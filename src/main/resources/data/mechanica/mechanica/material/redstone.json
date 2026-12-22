@@ -1,0 +1,18 @@
+{
+  "category": "mineral",
+  "translation_key": "material.mechanica.redstone",
+  "sources": [
+    "minecraft:redstone",
+    "minecraft:redstone_block"
+  ],
+  "properties": {
+    "density": 2500.0,
+    "hardness": 1.0,
+    "tensile_strength": 5.0,
+    "thermal_conductivity": 1.0,
+    "electrical_conductivity": 1000000.0,
+    "specific_heat": 800.0,
+    "max_operating_temperature": 700.0,
+    "wear_resistance": 0.1
+  }
+}

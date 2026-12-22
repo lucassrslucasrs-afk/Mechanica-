@@ -1,0 +1,80 @@
+package com.mechanica.structures.entity;
+
+import com.mechanica.structures.sync.Rider;
+import com.mechanica.structures.sync.StructureReplica;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.WeakHashMap;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3d;
+
+/**
+ * Estruturas vivas de cada mundo e colisao das outras entidades com elas. O jogo procura entidades so em secoes vizinhas,
+ * o que nao serve para uma estrutura de dezenas de blocos; daqui a lista propria.
+ *
+ * <p>Num mundo local, cliente e servidor usam esta classe em threads diferentes, cada um com o seu {@code Level}.
+ */
+public final class StructureTracker {
+    private static final Map<Level, Set<StructureEntity>> BY_LEVEL = Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<Entity, Rider> RIDERS = Collections.synchronizedMap(new WeakHashMap<>());
+
+    private StructureTracker() {}
+
+    static void touch(StructureEntity e) {
+        BY_LEVEL.computeIfAbsent(e.level(), l -> Collections.newSetFromMap(new WeakHashMap<>())).add(e);
+    }
+
+    private static List<StructureReplica> replicas(Level level) {
+        Set<StructureEntity> set = BY_LEVEL.get(level);
+        if (set == null || set.isEmpty()) {
+            return List.of();
+        }
+        set.removeIf(Entity::isRemoved);
+        List<StructureReplica> out = new ArrayList<>();
+        for (StructureEntity e : set) {
+            if (e.replica() != null) {
+                out.add(e.replica());
+            }
+        }
+        return out;
+    }
+
+    /** Chamar depois do tick da entidade, no lado que manda no movimento dela. */
+    public static void collide(Entity entity) {
+        if (entity instanceof StructureEntity || entity.noPhysics || entity.isPassenger() || entity.isSpectator()) {
+            return;
+        }
+        List<StructureReplica> structures = replicas(entity.level());
+        if (structures.isEmpty()) {
+            return;
+        }
+        double half = 0.5 * entity.getBbHeight();
+        Vector3d before = new Vector3d(entity.xo, entity.yo + half, entity.zo);
+        Vector3d after = new Vector3d(entity.getX(), entity.getY() + half, entity.getZ());
+        Rider.Result r = RIDERS.computeIfAbsent(entity, e -> new Rider())
+                .tick(structures, before, after, entity.getBbWidth(), entity.getBbHeight());
+        if (!r.changed()) {
+            return;
+        }
+        Vector3d c = r.center();
+        entity.setPos(c.x, c.y - half, c.z);
+        Vec3 v = entity.getDeltaMovement();
+        if (r.onGround()) {
+            entity.setOnGround(true);
+            entity.resetFallDistance();
+            entity.setDeltaMovement(v.x, Math.max(0.0, v.y), v.z);
+        } else {
+            // parede ou teto: corta so a parte do movimento que foi barrada
+            entity.setDeltaMovement(barred(v.x, c.x - after.x), barred(v.y, c.y - after.y), barred(v.z, c.z - after.z));
+        }
+    }
+
+    private static double barred(double velocity, double correction) {
+        return velocity * correction < 0.0 ? 0.0 : velocity;
+    }
+}

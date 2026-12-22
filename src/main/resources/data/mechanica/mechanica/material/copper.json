@@ -1,0 +1,19 @@
+{
+  "category": "metal",
+  "translation_key": "material.mechanica.copper",
+  "sources": [
+    "minecraft:copper_ingot",
+    "minecraft:copper_block",
+    "minecraft:raw_copper"
+  ],
+  "properties": {
+    "density": 8960.0,
+    "hardness": 3.0,
+    "tensile_strength": 220.0,
+    "thermal_conductivity": 400.0,
+    "electrical_conductivity": 59600000.0,
+    "specific_heat": 385.0,
+    "max_operating_temperature": 600.0,
+    "wear_resistance": 0.35
+  }
+}

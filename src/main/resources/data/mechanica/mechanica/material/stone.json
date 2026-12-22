@@ -1,0 +1,18 @@
+{
+  "category": "mineral",
+  "translation_key": "material.mechanica.stone",
+  "sources": [
+    "minecraft:stone",
+    "minecraft:cobblestone"
+  ],
+  "properties": {
+    "density": 2700.0,
+    "hardness": 6.0,
+    "tensile_strength": 15.0,
+    "thermal_conductivity": 2.5,
+    "electrical_conductivity": 1e-07,
+    "specific_heat": 790.0,
+    "max_operating_temperature": 800.0,
+    "wear_resistance": 0.45
+  }
+}

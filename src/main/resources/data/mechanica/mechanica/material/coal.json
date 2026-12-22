@@ -1,0 +1,18 @@
+{
+  "category": "fuel",
+  "translation_key": "material.mechanica.coal",
+  "sources": [
+    "minecraft:coal",
+    "minecraft:coal_block"
+  ],
+  "properties": {
+    "density": 1300.0,
+    "hardness": 1.5,
+    "tensile_strength": 5.0,
+    "thermal_conductivity": 0.3,
+    "electrical_conductivity": 1.0,
+    "specific_heat": 1260.0,
+    "max_operating_temperature": 550.0,
+    "wear_resistance": 0.1
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "phase": "gas",
+  "translation_key": "fluid.mechanica.air",
+  "fluids": [],
+  "molar_mass": 0.02897,
+  "viscosity": 1.8e-05,
+  "specific_heat": 1005.0,
+  "min_temperature": 80.0,
+  "max_temperature": 3000.0
+}

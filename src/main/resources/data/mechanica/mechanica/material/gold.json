@@ -1,0 +1,20 @@
+{
+  "category": "metal",
+  "translation_key": "material.mechanica.gold",
+  "sources": [
+    "minecraft:gold_ingot",
+    "minecraft:gold_nugget",
+    "minecraft:gold_block",
+    "minecraft:raw_gold"
+  ],
+  "properties": {
+    "density": 19320.0,
+    "hardness": 2.5,
+    "tensile_strength": 120.0,
+    "thermal_conductivity": 315.0,
+    "electrical_conductivity": 41000000.0,
+    "specific_heat": 129.0,
+    "max_operating_temperature": 900.0,
+    "wear_resistance": 0.2
+  }
+}

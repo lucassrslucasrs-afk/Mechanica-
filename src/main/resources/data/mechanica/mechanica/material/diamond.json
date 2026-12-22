@@ -1,0 +1,18 @@
+{
+  "category": "gem",
+  "translation_key": "material.mechanica.diamond",
+  "sources": [
+    "minecraft:diamond",
+    "minecraft:diamond_block"
+  ],
+  "properties": {
+    "density": 3510.0,
+    "hardness": 10.0,
+    "tensile_strength": 2800.0,
+    "thermal_conductivity": 2200.0,
+    "electrical_conductivity": 1e-13,
+    "specific_heat": 509.0,
+    "max_operating_temperature": 900.0,
+    "wear_resistance": 1.0
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "phase": "liquid",
+  "translation_key": "fluid.mechanica.water",
+  "fluids": [
+    "minecraft:water"
+  ],
+  "density": 1000.0,
+  "viscosity": 0.001,
+  "specific_heat": 4186.0,
+  "min_temperature": 273.15,
+  "max_temperature": 373.15
+}
