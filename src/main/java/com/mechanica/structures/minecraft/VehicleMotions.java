@@ -89,13 +89,14 @@ final class VehicleMotions {
         double[] flaps = built.parts().controls() == null ? null : built.parts().controls().deflections();
         Map<GridPos, Double> shafts = new HashMap<>();
         for (DriveLine line : built.parts().lines()) {
-            shafts.putAll(line.turns());
+            line.turns().forEach((pos, turn) -> shafts.put(pos, speed * turn));
         }
+        shafts.putAll(built.shafts());
         for (int i = 0; i < moving.size(); i++) {
             GridPos pos = moving.get(i);
             VehicleBlock.Kind kind = blocks.containsKey(pos) ? blocks.get(pos).kind() : null;
             out[i] = (float) (kind == VehicleBlock.Kind.WHEEL ? wheel : kind == VehicleBlock.Kind.PROPELLER ? propeller(built, pos)
-                    : kind == VehicleBlock.Kind.CONTROL_SURFACE ? flaps[built.surfaces().get(pos)] : speed * shafts.getOrDefault(pos, 0.0));
+                    : kind == VehicleBlock.Kind.CONTROL_SURFACE ? flaps[built.surfaces().get(pos)] : shafts.getOrDefault(pos, 0.0));
         }
         int next = 0;
         for (int i = 0; i < turning.size(); i++) {

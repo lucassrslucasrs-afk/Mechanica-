@@ -21,7 +21,9 @@ public enum VehicleState {
         /** Nenhum motor esta ligado as rodas. */
         NO_DRIVE,
         /** Engrenagens que pedem rotacoes diferentes. */
-        JAMMED
+        JAMMED,
+        /** Ha helice que nenhum motor gira. */
+        LOOSE_PROPELLER
     }
 
     public String translationKey() {

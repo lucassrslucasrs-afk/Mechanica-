@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import com.mechanica.api.network.Axis;
 import com.mechanica.api.network.Face;
 import com.mechanica.mechanical.grid.Cog;
+import com.mechanica.mechanical.grid.Corner;
 import com.mechanica.mechanical.grid.DriveTrace;
 import com.mechanica.mechanical.grid.Transmission;
 import com.mechanica.physics.aero.BodyDrag;
@@ -83,6 +84,23 @@ class VehicleBuilderTest {
             return put(VehicleBlock.of(Kind.ENGINE), 150, x, y, z);
         }
 
+        /** Uma ponta para a frente e outra para tras. */
+        Craft engineAlong(int x, int y, int z) {
+            engine(x, y, z);
+            return ends(Face.NORTH, Face.SOUTH, x, y, z);
+        }
+
+        Craft joint(Face a, Face b, int x, int y, int z) {
+            plain(25, x, y, z);
+            nodes.put(new GridPos(x, y, z), DriveTrace.Node.of(Map.of(a, Transmission.DIRECT, b, Corner.between(a, b))));
+            return this;
+        }
+
+        Craft ends(Face a, Face b, int x, int y, int z) {
+            nodes.put(new GridPos(x, y, z), shaft(a, b));
+            return this;
+        }
+
         Craft rod(int x, int y, int z) {
             return put(VehicleBlock.of(Kind.STEERING_ROD), 8, x, y, z);
         }
@@ -107,6 +125,7 @@ class VehicleBuilderTest {
         }
 
         Craft propeller(Face f, PropellerSize s, int x, int y, int z) {
+            ends(f, f.opposite(), x, y, z);
             return put(VehicleBlock.propeller(f, s), s.massKg(), x, y, z);
         }
 
@@ -300,9 +319,10 @@ class VehicleBuilderTest {
 
     @Test
     void helicopterOfBlocksTakesOffAndHovers() {
-        Craft c = cabin().engine(0, 2, 2).engine(0, 2, 3).frame(0, 3, 2).propeller(Face.UP, PropellerSize.LARGE, 0, 4, 2).propeller(Face.UP, PropellerSize.LARGE, 0, 5, 2);
+        Craft c = cabin().engineAlong(0, 2, 3).joint(Face.SOUTH, Face.UP, 0, 2, 2).plain(20, 0, 3, 2).ends(Face.UP, Face.DOWN, 0, 3, 2).propeller(Face.UP, PropellerSize.LARGE, 0, 4, 2).propeller(Face.UP, PropellerSize.LARGE, 0, 5, 2);
         c.ready(new GridPos(0, 2, 1), 0);
         assertEquals(VehicleKind.HELICOPTER, c.vehicle.kind());
+        assertEquals(VehicleBuilder.Advice.NONE, advice(c));
         assertTrue(c.built.parts().engines().size() == 4 && c.built.parts().engines().get(0).mount().leftHanded() != c.built.parts().engines().get(1).mount().leftHanded());
         c.run(0, 0, 1, 8);
         c.run(0, 0, 0, 10);
@@ -313,10 +333,18 @@ class VehicleBuilderTest {
         assertFalse(c.vehicle.instruments().warnings().contains(VehicleState.Warning.OVERWEIGHT));
     }
 
+    /** Um segundo motor na cauda, longe do rotor: o jogo avisa antes de o piloto perder o controle. */
+    @Test
+    void weightFarFromTheRotorIsReported() {
+        Craft c = cabin().frame(0, 1, 4).engineAlong(0, 2, 3).engineAlong(0, 2, 4).joint(Face.SOUTH, Face.UP, 0, 2, 2).plain(20, 0, 3, 2).ends(Face.UP, Face.DOWN, 0, 3, 2)
+                .propeller(Face.UP, PropellerSize.LARGE, 0, 4, 2).propeller(Face.UP, PropellerSize.LARGE, 0, 5, 2).ready(new GridPos(0, 2, 1), 0);
+        assertEquals(VehicleBuilder.Advice.ROTOR_OFF_CENTER, advice(c));
+    }
+
     /** Um motor so nao segura muito peso: o painel avisa. */
     @Test
     void stoneHelicopterIsTooHeavy() {
-        Craft c = cabin().engine(0, 2, 3).propeller(Face.UP, PropellerSize.SMALL, 0, 4, 2).propeller(Face.UP, PropellerSize.SMALL, 0, 5, 2);
+        Craft c = cabin().engineAlong(0, 2, 3).joint(Face.SOUTH, Face.UP, 0, 2, 2).plain(20, 0, 3, 2).ends(Face.UP, Face.DOWN, 0, 3, 2).propeller(Face.UP, PropellerSize.SMALL, 0, 4, 2).propeller(Face.UP, PropellerSize.SMALL, 0, 5, 2);
         c.plain(1500, 0, 0, 1).plain(1500, 0, 0, 2).ready(new GridPos(0, 2, 1), 0);
         c.run(0, 0, 1, 5);
         assertTrue(c.vehicle.instruments().warnings().contains(VehicleState.Warning.OVERWEIGHT));
@@ -329,7 +357,7 @@ class VehicleBuilderTest {
         for (int z = 0; z < 9; z++) {
             c.frame(0, 1, z);
         }
-        c.propeller(Face.NORTH, PropellerSize.MEDIUM, 0, 1, -1).engine(0, 2, 0).plain(40, 0, 2, 1).plain(15, 0, 2, 2);
+        c.propeller(Face.NORTH, PropellerSize.MEDIUM, 0, 1, -1).engineAlong(0, 1, 0).plain(40, 0, 2, 1).plain(15, 0, 2, 2);
         for (int side : new int[] {-1, 1}) {
             for (int i = 1; i <= 5; i++) {
                 for (int z = wing; z <= wing + 1; z++) {
@@ -371,8 +399,12 @@ class VehicleBuilderTest {
     }
 
     private static Craft airship(double gas) {
-        Craft c = cabin().engine(0, 2, 3).propeller(Face.UP, PropellerSize.SMALL, 0, 0, 1);
-        c.frame(-1, 1, 2).frame(1, 1, 2).propeller(Face.NORTH, PropellerSize.SMALL, -2, 1, 2).propeller(Face.NORTH, PropellerSize.SMALL, 2, 1, 2);
+        // um motor atravessado gira as duas dos lados e, por um par de engrenagens, a de baixo
+        Craft c = cabin().engine(0, 1, 3).cog(Cog.Size.SMALL, 1, 1, 3).cog(Cog.Size.SMALL, 1, 1, 2).shaft(-1, 1, 3);
+        c.joint(Face.EAST, Face.DOWN, 0, 1, 2).propeller(Face.UP, PropellerSize.SMALL, 0, 0, 2);
+        for (int x : new int[] {-2, 2}) {
+            c.joint(x < 0 ? Face.EAST : Face.WEST, Face.NORTH, x, 1, 3).propeller(Face.NORTH, PropellerSize.SMALL, x, 1, 2);
+        }
         for (int x = -4; x <= 4; x++) {
             for (int y = 3; y <= 11; y++) {
                 for (int z = -6; z <= 9; z++) {
@@ -409,12 +441,45 @@ class VehicleBuilderTest {
         assertEquals(VehicleKind.INERT, c.vehicle.kind());
     }
 
+    /** Motor a um bloco do eixo: o rotor fica parado, e o aviso diz por que. */
+    @Test
+    void aRotorOutOfReachStaysStill() {
+        Craft c = cabin().engineAlong(0, 2, 3).frame(0, 3, 2).propeller(Face.UP, PropellerSize.LARGE, 0, 4, 2).ready(new GridPos(0, 2, 1), 0);
+        assertTrue(c.built.parts().engines().isEmpty());
+        assertEquals(VehicleBuilder.Advice.LOOSE_PROPELLER, advice(c));
+        c.run(0, 0, 1, 5);
+        assertTrue(c.vehicle.instruments().warnings().contains(VehicleState.Warning.LOOSE_PROPELLER));
+        assertTrue(Math.abs(c.body.velocity().y()) < 0.1 && c.body.position().y() < 4, "" + c.body.position());
+    }
+
+    /** Dois grupos separados: cada motor so alimenta a sua helice; e a perda das engrenagens chega ao empuxo. */
+    @Test
+    void eachEngineFeedsOnlyItsOwnPropellers() {
+        Craft c = cabin().engineAlong(0, 1, 3).propeller(Face.SOUTH, PropellerSize.LARGE, 0, 1, 4)
+                .engine(0, 0, 0).cog(Cog.Size.SMALL, 1, 0, 0).cog(Cog.Size.LARGE, 1, 1, 1).propeller(Face.EAST, PropellerSize.LARGE, 2, 1, 1).ready(new GridPos(0, 2, 1), 0);
+        double direct = 2 * c.built.parts().engines().get(c.built.propellers().indexOf(new GridPos(0, 1, 4))).maxWatts();
+        double geared = 2 * c.built.parts().engines().get(c.built.propellers().indexOf(new GridPos(2, 1, 1))).maxWatts();
+        assertEquals(Math.min(PropellerSize.LARGE.maxWatts(), VehicleBuilder.ENGINE_WATTS), direct, 1.0e-6);
+        assertEquals(Math.min(PropellerSize.LARGE.maxWatts(), VehicleBuilder.ENGINE_WATTS * Cog.EFFICIENCY), geared, 1.0e-6);
+        assertTrue(c.built.parts().faults().isEmpty());
+        assertTrue(c.built.shafts().keySet().containsAll(List.of(new GridPos(0, 1, 3), new GridPos(1, 1, 1))));
+    }
+
+    /** O eixo aparece girando junto com a helice. */
+    @Test
+    void shaftsTurnWithTheRotor() {
+        Craft c = airplane(2);
+        assertEquals(0.0, c.built.shafts().get(new GridPos(0, 1, 0)), 0.0);
+        c.run(0, 0, 1, 6);
+        assertTrue(Math.abs(c.built.shafts().get(new GridPos(0, 1, 0))) > 20, "" + c.built.shafts());
+    }
+
     /** A helice de tras tambem empurra para a frente; so a de lado segue o bloco. */
     @Test
     void propellersPushTheUsefulWay() {
-        Craft c = cabin().engine(0, 2, 3).propeller(Face.SOUTH, PropellerSize.SMALL, 0, 1, 4).propeller(Face.EAST, PropellerSize.SMALL, 1, 1, 3).ready(new GridPos(0, 2, 1), 0);
+        Craft c = cabin().engineAlong(0, 1, 3).propeller(Face.SOUTH, PropellerSize.SMALL, 0, 1, 4).engine(0, 2, 3).propeller(Face.EAST, PropellerSize.SMALL, 1, 2, 3).ready(new GridPos(0, 2, 1), 0);
         List<Engine> e = c.built.parts().engines();
         assertEquals(new Vector3d(0, 0, -1), new Vector3d(e.get(c.built.propellers().indexOf(new GridPos(0, 1, 4))).mount().axis()));
-        assertEquals(new Vector3d(1, 0, 0), new Vector3d(e.get(c.built.propellers().indexOf(new GridPos(1, 1, 3))).mount().axis()));
+        assertEquals(new Vector3d(1, 0, 0), new Vector3d(e.get(c.built.propellers().indexOf(new GridPos(1, 2, 3))).mount().axis()));
     }
 }

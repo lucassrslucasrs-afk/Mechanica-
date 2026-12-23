@@ -10,7 +10,7 @@
 - A bomba puxa água ou lava do mundo sem gastar o bloco.
 - A caldeira não explode: o fogo se regula, falta de água o apaga e uma válvula solta o excesso.
 - Num veículo montado, as máquinas não trabalham e os baús não abrem; só as peças de veículo funcionam. É preciso desmontar para abastecer.
-- Nos carros, tudo precisa estar ligado. Em avião, helicóptero e dirigível, a força do motor ainda chega às hélices sem eixo, e os comandos, às asas sem barra.
+- Em avião, helicóptero e dirigível, os comandos ainda chegam às asas sem barra, e a relação das engrenagens não muda o empuxo.
 - Duas rodas do mesmo eixo podem girar em velocidades diferentes na curva, sem diferencial. Embreagem e variador de marchas não funcionam num veículo.
 - As pás das hélices atravessam blocos e não machucam ninguém.
 - Rodas sobem meia laje, não um bloco inteiro.

@@ -13,7 +13,7 @@ Construa com blocos, clique no **painel de comando** e pilote. A frente do veíc
 - **Barra de direção:** leva o volante do painel até as rodas. Liga-se sozinha ao que encosta.
 - **Envelope de balão:** feche uma caixa oca com ele. **Cilindro de hidrogênio** (5 kg): use no painel; só entra o que equilibra o peso.
 
-## Ligar o carro
+## Ligar as peças
 Nada funciona só por estar perto. A força e a direção seguem as peças.
 
 - **Força:** da ponta do motor até o lado de dentro da roda, por eixos, engrenagens, junta cardan, inversor ou polias. Encostar a roda direto na ponta do motor também vale. Roda sem ligação gira solta.
@@ -26,7 +26,15 @@ Nada funciona só por estar perto. A força e a direção seguem as peças.
 | pequena → grande | 2× | 54 km/h |
 | grande → pequena | metade | 216 km/h |
 
-As rodas ligadas ao mesmo motor precisam girar iguais e para o mesmo lado, senão a transmissão **trava**. Ao montar, o jogo avisa se falta ligar o motor, a direção, ou se travou. Os eixos encaixados vão com o carro mesmo sem cola.
+As rodas ligadas ao mesmo motor precisam girar iguais e para o mesmo lado, senão a transmissão **trava**. Ao montar, o jogo avisa se falta ligar o motor, a direção, ou se travou. Os eixos encaixados vão com o veículo mesmo sem cola.
+
+### Hélices
+- O eixo entra pelo cubo e sai do outro lado: dá para pôr uma hélice depois da outra na mesma linha.
+- O jeito mais simples é a ponta do motor encostada na hélice, como num avião.
+- **Rotor:** motor deitado, junta cardan virada para cima, um eixo em pé e o rotor na ponta.
+- **Várias hélices com um motor:** eixos e juntas levam a força, e engrenagens fazem os desvios.
+- Hélice sem ligação não gira, e o jogo avisa. Cada grupo de motores só alimenta as hélices ligadas a ele.
+- O cubo já tem redução: a relação das engrenagens não muda o empuxo. Cada encaixe perde um pouco de força.
 
 Vai junto tudo que encosta em peça de veículo, menos o que está abaixo da peça mais baixa. Deixe espaço dos lados: uma parede encostada iria junto.
 
@@ -44,8 +52,8 @@ A [cola forte](nucleo-de-fisica.md) também prende blocos ao veículo.
 
 ## Receitas que funcionam
 - **Carro:** rodas de trás com o motor atravessado entre elas, uma ponta para cada roda; barra de direção entre as da frente, subindo até o painel; armação e assento.
-- **Helicóptero:** 1 ou 2 motores e um rotor de 9 blocos em cima do centro.
-- **Avião:** hélice de 5 blocos na frente, asa de 5 blocos para cada lado, superfícies nas pontas e na cauda, uma em pé atrás, 2 rodas sob a asa e 1 na cauda. Acelere na pista por uns 6 segundos e segure para trás. Se a asa estiver na frente demais, o jogo avisa ao montar.
-- **Dirigível:** caixa de 9 × 9 × 16, 11 cilindros, uma hélice para cima e uma de cada lado.
+- **Helicóptero:** motor, junta cardan para cima, um eixo e dois rotores de 9 blocos, em cima do meio do peso. Se o peso estiver longe do rotor, o jogo avisa ao montar.
+- **Avião:** motor no nariz com a hélice de 5 blocos encostada na ponta, asa de 5 blocos para cada lado, superfícies nas pontas e na cauda, uma em pé atrás, 2 rodas sob a asa e 1 na cauda. Acelere na pista por uns 6 segundos e segure para trás. Se a asa estiver na frente demais, o jogo avisa ao montar.
+- **Dirigível:** caixa de 9 × 9 × 16, 11 cilindros, uma hélice para cima e uma de cada lado, ligadas ao mesmo motor por juntas e engrenagens.
 
-No código: `VehicleBuilder` transforma blocos em `VehicleParts`; `VehicleStores` cuida do carvão e do gás; `VehicleAssembly` monta e desmonta. `DriveTrace` segue eixos e engrenagens; `DriveBuilder` acha as rodas de cada motor e as ligadas ao volante.
+No código: `VehicleBuilder` transforma blocos em `VehicleParts`; `VehicleStores` cuida do carvão e do gás; `VehicleAssembly` monta e desmonta. `DriveTrace` segue eixos e engrenagens; `DriveBuilder` acha as rodas e hélices de cada motor e as ligadas ao volante.

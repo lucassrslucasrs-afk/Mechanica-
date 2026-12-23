@@ -3,6 +3,7 @@ package com.mechanica.industrial.minecraft;
 import com.mechanica.api.network.Face;
 import com.mechanica.mechanical.grid.Corner;
 import com.mechanica.mechanical.grid.Transmission;
+import com.mechanica.structures.minecraft.DriveBlocks;
 import com.mechanica.structures.minecraft.LevelStructureView;
 import com.mojang.serialization.MapCodec;
 import java.util.Arrays;
@@ -96,7 +97,8 @@ public final class CardanBlock extends ShaftPartBlock implements Transmitter {
     }
 
     private static boolean hasShaft(Level level, BlockPos pos, Direction side) {
-        return level.getBlockEntity(pos) instanceof ShaftNodeBlockEntity part && part.shaftEnds().contains(LevelStructureView.toFace(side));
+        return DriveBlocks.hasEnd(level.getBlockState(pos), side)
+                || level.getBlockEntity(pos) instanceof ShaftNodeBlockEntity part && part.shaftEnds().contains(LevelStructureView.toFace(side));
     }
 
     /** Mantem a ponta ligada a um eixo e gira a outra em volta dela. */

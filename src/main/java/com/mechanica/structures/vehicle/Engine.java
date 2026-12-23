@@ -68,6 +68,11 @@ public final class Engine {
         return omega;
     }
 
+    /** Rotacao em relacao a de potencia plena, sem sinal; zero antes do primeiro passo. */
+    double effort() {
+        return fullOmega > 0.0 ? Math.min(1.0, Math.abs(omega) / fullOmega) : 0.0;
+    }
+
     /** Potencia usada no ultimo passo (W). */
     public double shaftWatts() {
         return shaftWatts;

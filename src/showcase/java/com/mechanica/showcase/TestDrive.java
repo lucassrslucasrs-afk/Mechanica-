@@ -2,6 +2,7 @@ package com.mechanica.showcase;
 
 import com.mechanica.api.network.Face;
 import com.mechanica.core.MechanicaConstants;
+import com.mechanica.industrial.minecraft.CardanBlock;
 import com.mechanica.industrial.minecraft.Operable;
 import com.mechanica.structures.entity.StructureEntity;
 import com.mechanica.structures.minecraft.AirfoilBlock;
@@ -202,6 +203,19 @@ final class TestDrive {
             put(state(id).setValue(BlockStateProperties.AXIS, Direction.Axis.X), back, left, up);
         }
 
+        /** Eixo ou engrenagem em outra direcao. */
+        void along(String id, Direction.Axis axis, int back, int left, int up) {
+            put(state(id).setValue(BlockStateProperties.AXIS, axis), back, left, up);
+        }
+
+        /** Junta: uma ponta horizontal e a outra para onde o eixo vira. */
+        void joint(Direction from, Direction to, int back, int left, int up) {
+            boolean side = to.getAxis() != Direction.Axis.Y;
+            Direction facing = side && from.getClockWise() != to ? to : from;
+            put(state("cardan").setValue(BlockStateProperties.HORIZONTAL_FACING, facing)
+                    .setValue(CardanBlock.TURN, side ? CardanBlock.Turn.SIDE : to == Direction.UP ? CardanBlock.Turn.UP : CardanBlock.Turn.DOWN), back, left, up);
+        }
+
         /** Cola tudo entre dois cantos, com os cliques de um jogador. */
         void glue(BlockPos from, BlockPos to) {
             ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(MechanicaConstants.MOD_ID, "strong_glue")));
@@ -294,19 +308,19 @@ final class TestDrive {
             y.put("vehicle_frame", 3, left, 0);
             y.put("vehicle_frame", 3, left, 1);
         }
-        y.engine(2, 2);
         y.engine(3, 2);
-        y.put("vehicle_frame", 2, 0, 3);
+        y.joint(Direction.NORTH, Direction.UP, 2, 0, 2);
+        y.along("shaft", Direction.Axis.Y, 2, 0, 3);
         y.propeller(Direction.UP, 2, 2, 0, 4);
         y.propeller(Direction.UP, 2, 2, 0, 5);
     }
 
     private static void airplane(Yard y) {
         y.cabin();
-        for (int back = -1; back < 8; back++) {
+        for (int back = 0; back < 8; back++) {
             y.put("vehicle_frame", back, 0, 1);
         }
-        y.engine(-1, 2);
+        y.engine(-1, 1);
         y.propeller(Direction.SOUTH, 1, -2, 0, 1);
         for (int side : new int[] {-1, 1}) {
             for (int i = 1; i <= 5; i++) {
@@ -327,15 +341,20 @@ final class TestDrive {
 
     private static void airship(Yard y) {
         y.cabin();
-        for (int back = 0; back < 4; back++) {
-            y.put("vehicle_frame", back, 0, 1);
+        y.put("vehicle_frame", 0, 0, 1);
+        y.put("vehicle_frame", 1, 0, 1);
+        y.put("vehicle_frame", 2, 0, 2);
+        // um motor atravessado gira as duas dos lados e, por um par de engrenagens, a de baixo
+        y.engine(Direction.EAST, 3, 0, 1);
+        y.across("cogwheel", 3, 1, 1);
+        y.across("cogwheel", 2, 1, 1);
+        y.across("shaft", 3, -1, 1);
+        y.joint(Direction.EAST, Direction.DOWN, 2, 0, 1);
+        y.propeller(Direction.UP, 0, 2, 0, 0);
+        for (int left : new int[] {-2, 2}) {
+            y.joint(left < 0 ? Direction.EAST : Direction.WEST, Direction.SOUTH, 3, left, 1);
+            y.propeller(Direction.SOUTH, 0, 2, left, 1);
         }
-        y.engine(3, 2);
-        y.propeller(Direction.UP, 0, 1, 0, 0);
-        y.put("vehicle_frame", 2, -1, 1);
-        y.put("vehicle_frame", 2, 1, 1);
-        y.propeller(Direction.SOUTH, 0, 2, -2, 1);
-        y.propeller(Direction.SOUTH, 0, 2, 2, 1);
         for (int left = -4; left <= 4; left++) {
             for (int up = 3; up <= 11; up++) {
                 for (int back = -6; back <= 9; back++) {

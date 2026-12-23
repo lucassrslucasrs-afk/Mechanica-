@@ -586,6 +586,9 @@
   "vehicle.mechanica.warning.no_drive": "ENGINE NOT CONNECTED: use shafts",
   "vehicle.mechanica.warning.jammed": "DRIVETRAIN JAMMED",
   "vehicle.mechanica.advice.no_drive": "No wheel is connected to the engine: use shafts or gears. G takes it apart",
-  "vehicle.mechanica.advice.jammed": "The gears are jammed: every driven wheel must turn the same way and speed. G takes it apart",
-  "vehicle.mechanica.advice.no_steering": "No wheel is connected to the cockpit: use steering rods. G takes it apart"
+  "vehicle.mechanica.advice.jammed": "The gears are jammed: two paths ask for different speeds. G takes it apart",
+  "vehicle.mechanica.advice.no_steering": "No wheel is connected to the cockpit: use steering rods. G takes it apart",
+  "vehicle.mechanica.warning.loose_propeller": "LOOSE PROPELLER: connect it to the engine with shafts",
+  "vehicle.mechanica.advice.loose_propeller": "A propeller is not connected to an engine: use shafts, joints or gears. G takes it apart",
+  "vehicle.mechanica.advice.rotor_off_center": "Weight is far from the rotor: move the rotor over the centre of the weight, or balance nose and tail. Take it apart with G"
 }

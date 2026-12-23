@@ -36,6 +36,8 @@ public final class Vehicle {
     private static final double ATTITUDE_DAMPING = 4.0;
     /** Maior inclinacao do disco do rotor (rad). */
     private static final double MAX_CYCLIC = 0.2;
+    /** Quanto disso pode ser gasto so para compensar o peso fora do centro. */
+    private static final double TRIM_CYCLIC = 0.12;
     private static final double TURN_RATE = 0.6;
     private static final double TURN_GAIN = 1.5;
     // dirigivel
@@ -158,6 +160,9 @@ public final class Vehicle {
         if (pilot == null) {
             warnings.add(VehicleState.Warning.UNMANNED);
         }
+        if (running) {
+            warnings.addAll(parts.faults());
+        }
         double dryWeight = Constants.STANDARD_GRAVITY * (parts.aerostat() == null ? body.massKg() : parts.aerostat().dryMass().massKg());
         double watts = runEngines(body, keys, now, dryWeight - lift, supplyWatts, air, altitude, warnings, seconds);
         watts += roll(body, keys, pilot != null, supplyWatts, dryWeight, terrain, warnings, seconds);
@@ -261,6 +266,22 @@ public final class Vehicle {
         double toFront = Math.clamp(-moment.x / (height * totalLift), -MAX_CYCLIC, MAX_CYCLIC);
         double toRight = Math.clamp(moment.y / (height * totalLift), -MAX_CYCLIC, MAX_CYCLIC);
         return new Vector3d(e.mount().axis()).fma(toFront, axes.forward()).fma(toRight, axes.right());
+    }
+
+    /** Se o rotor consegue manter o helicoptero nivelado e ainda sobra inclinacao do disco para pilotar. */
+    boolean balanced(Vector3dc center, double density) {
+        double total = 0.0;
+        Vector3d lift = new Vector3d(); // onde a sustentacao age, em media
+        for (Engine e : parts.engines()) {
+            if (e.duty() == Engine.Duty.LIFT) {
+                double f = e.fullThrust(density);
+                lift.fma(f, e.mount().position());
+                total += f;
+            }
+        }
+        Vector3d arm = lift.div(total).sub(center);
+        double height = arm.dot(axes.up());
+        return Math.hypot(arm.dot(axes.forward()), arm.dot(axes.right())) <= TRIM_CYCLIC * Math.max(0.0, height);
     }
 
     // ---------- asas ----------

@@ -11,14 +11,15 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.SortedMap;
 import org.joml.Vector3d;
 
-/** Descobre que rodas cada motor gira, por eixos e engrenagens, e quais o volante vira, por barras de direcao. */
+/** Descobre que rodas e helices cada motor gira, por eixos e engrenagens, e quais o volante vira, por barras de direcao. */
 final class DriveBuilder {
     /** Giro ate onde o motor faz toda a forca, e giro maximo (rad/s). */
-    private static final double RATED_OMEGA = 40.0;
+    static final double RATED_OMEGA = 40.0;
     private static final double MAX_OMEGA = 60.0;
     private static final double TOLERANCE = 1.0e-6;
 
@@ -26,29 +27,44 @@ final class DriveBuilder {
     private final Map<GridPos, DriveTrace.Node> nodes;
     private final FlightAxes axes;
     private final double radius;
+    /** Um por grupo de motores ligados entre si. */
+    private final List<DriveTrace.Cluster> clusters = new ArrayList<>();
 
-    /** @param nodes tudo que passa rotacao, inclusive motores e rodas */
+    /** @param nodes tudo que passa rotacao, inclusive motores, rodas e helices */
     DriveBuilder(SortedMap<GridPos, VehicleBlock> blocks, Map<GridPos, DriveTrace.Node> nodes, FlightAxes axes, double radius) {
         this.blocks = blocks;
         this.nodes = nodes;
         this.axes = axes;
         this.radius = radius;
+        Set<GridPos> done = new HashSet<>();
+        for (GridPos pos : of(VehicleBlock.Kind.ENGINE)) {
+            if (!done.contains(pos)) {
+                DriveTrace.Cluster cluster = DriveTrace.from(pos, nodes::get, nodes.size() + 1);
+                done.addAll(cluster.turns().keySet());
+                clusters.add(cluster);
+            }
+        }
     }
 
     /** @param wheels rodas na ordem dos indices */
     List<DriveLine> lines(List<GridPos> wheels) {
-        List<DriveLine> out = new ArrayList<>();
-        Set<GridPos> done = new HashSet<>();
-        blocks.forEach((pos, b) -> {
-            if (b.kind() == VehicleBlock.Kind.ENGINE && !done.contains(pos)) {
-                DriveTrace.Cluster cluster = DriveTrace.from(pos, nodes::get, nodes.size() + 1);
-                done.addAll(cluster.turns().keySet());
-                DriveLine line = line(cluster, wheels);
-                if (line != null) {
-                    out.add(line);
-                }
+        return clusters.stream().map(c -> line(c, wheels)).filter(Objects::nonNull).toList();
+    }
+
+    /** Os motores de cada grupo repartem a potencia entre as helices dele. */
+    List<PropellerLine> propellers() {
+        List<PropellerLine> out = new ArrayList<>();
+        for (DriveTrace.Cluster cluster : clusters) {
+            List<GridPos> driven = of(VehicleBlock.Kind.PROPELLER).stream().filter(cluster.turns()::containsKey).toList();
+            if (driven.isEmpty()) {
+                continue;
             }
-        });
+            double installed = VehicleBuilder.ENGINE_WATTS * of(VehicleBlock.Kind.ENGINE).stream().filter(cluster.turns()::containsKey).count();
+            double wanted = driven.stream().mapToDouble(p -> blocks.get(p).size().maxWatts() / cluster.turns().get(p).efficiency()).sum(); // com as perdas do caminho
+            Map<GridPos, Double> ratios = new HashMap<>();
+            cluster.turns().forEach((pos, t) -> ratios.put(pos, t.ratio()));
+            out.add(new PropellerLine(driven, Math.min(1.0, installed / wanted), cluster.jammed(), ratios));
+        }
         return out;
     }
 

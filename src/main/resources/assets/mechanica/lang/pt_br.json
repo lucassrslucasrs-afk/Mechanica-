@@ -586,6 +586,9 @@
   "vehicle.mechanica.warning.no_drive": "MOTOR SEM RODAS: ligue com eixos",
   "vehicle.mechanica.warning.jammed": "TRANSMISSÃO TRAVADA",
   "vehicle.mechanica.advice.no_drive": "Nenhuma roda está ligada ao motor: use eixos ou engrenagens. G desmonta",
-  "vehicle.mechanica.advice.jammed": "As engrenagens travam: as rodas ligadas ao motor precisam girar iguais. G desmonta",
-  "vehicle.mechanica.advice.no_steering": "Nenhuma roda está ligada ao painel: use barras de direção. G desmonta"
+  "vehicle.mechanica.advice.jammed": "As engrenagens travam: dois caminhos pedem giros diferentes. G desmonta",
+  "vehicle.mechanica.advice.no_steering": "Nenhuma roda está ligada ao painel: use barras de direção. G desmonta",
+  "vehicle.mechanica.warning.loose_propeller": "HÉLICE SOLTA: ligue ao motor com eixos",
+  "vehicle.mechanica.advice.loose_propeller": "Há hélice sem ligação com um motor: use eixos, juntas ou engrenagens. G desmonta",
+  "vehicle.mechanica.advice.rotor_off_center": "Peso longe do rotor: ponha o rotor em cima do meio do peso, ou equilibre a frente e a cauda. Desmonte com G"
 }

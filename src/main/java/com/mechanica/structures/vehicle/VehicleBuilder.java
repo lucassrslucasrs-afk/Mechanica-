@@ -29,6 +29,7 @@ import com.mechanica.physics.propulsion.RotorMount;
 import com.mechanica.physics.propulsion.WheelTraction;
 import com.mechanica.structures.selection.GridPos;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -81,12 +82,28 @@ public final class VehicleBuilder {
      * Pecas prontas e de quais blocos vieram.
      *
      * @param propellers bloco de cada motor, na ordem de {@link VehicleParts#engines}; cada helice aparece duas vezes
+     * @param lines ligacao dos motores com as helices
      * @param surfaces superficie movel de cada bloco dela, pelo indice em {@link FlightControls}
      */
-    public record Built(VehicleParts parts, List<GridPos> propellers, Map<GridPos, Integer> surfaces) {}
+    public record Built(VehicleParts parts, List<GridPos> propellers, List<PropellerLine> lines, Map<GridPos, Integer> surfaces) {
+        /** Rotacao de cada eixo que leva forca as helices (rad/s), pelo lado positivo do eixo da grade. */
+        public Map<GridPos, Double> shafts() {
+            Map<GridPos, Double> out = new HashMap<>();
+            for (PropellerLine line : lines) {
+                double effort = 0.0;
+                for (GridPos p : line.propellers()) {
+                    int n = propellers.indexOf(p);
+                    effort = n < 0 ? effort : Math.max(effort, parts.engines().get(n).effort());
+                }
+                double omega = DriveBuilder.RATED_OMEGA * effort; // o cubo tem reducao: o eixo gira na faixa do motor
+                line.ratios().forEach((pos, ratio) -> out.put(pos, omega * ratio));
+            }
+            return out;
+        }
+    }
 
     /**
-     * @param nodes tudo que passa rotacao, inclusive motores e rodas
+     * @param nodes tudo que passa rotacao, inclusive motores, rodas e helices
      * @param solid todos os blocos da estrutura
      * @param gasKg hidrogenio disponivel; so entra nos envelopes o que equilibra o peso
      */
@@ -96,15 +113,35 @@ public final class VehicleBuilder {
     }
 
     private Built build(double gasKg) {
+        DriveBuilder drive = new DriveBuilder(blocks, nodes, axes, WHEEL_RADIUS);
+        List<PropellerLine> lines = drive.propellers();
         List<GridPos> propellers = new ArrayList<>();
-        List<Engine> engines = engines(propellers);
+        List<Engine> engines = engines(lines, propellers);
         double watts = installedWatts(blocks);
         Map<GridPos, Integer> surfaces = new HashMap<>();
         List<LiftingSurface> wings = WingBuilder.build(wingsOf(VehicleBlock.Kind.WING), solid).stream().map(WingStrip::surface).toList();
-        DriveBuilder drive = new DriveBuilder(blocks, nodes, axes, WHEEL_RADIUS);
         List<GridPos> wheels = blocks.keySet().stream().filter(p -> blocks.get(p).kind() == VehicleBlock.Kind.WHEEL).toList();
-        VehicleParts parts = new VehicleParts(engines, wings, controls(surfaces), aerostat(gasKg), null, wheels(wheels, drive.steered()), drive.lines(wheels), watts);
-        return new Built(parts, List.copyOf(propellers), Map.copyOf(surfaces));
+        VehicleParts parts = new VehicleParts(engines, wings, controls(surfaces), aerostat(gasKg), null, wheels(wheels, drive.steered()), drive.lines(wheels),
+                faults(lines), watts);
+        return new Built(parts, List.copyOf(propellers), lines, Map.copyOf(surfaces));
+    }
+
+    private Set<VehicleState.Warning> faults(List<PropellerLine> lines) {
+        Set<GridPos> loose = new HashSet<>();
+        blocks.forEach((pos, b) -> {
+            if (b.kind() == VehicleBlock.Kind.PROPELLER) {
+                loose.add(pos);
+            }
+        });
+        lines.forEach(l -> l.propellers().forEach(loose::remove));
+        Set<VehicleState.Warning> out = EnumSet.noneOf(VehicleState.Warning.class);
+        if (!loose.isEmpty()) {
+            out.add(VehicleState.Warning.LOOSE_PROPELLER);
+        }
+        if (lines.stream().anyMatch(PropellerLine::jammed)) {
+            out.add(VehicleState.Warning.JAMMED);
+        }
+        return out;
     }
 
     /** O que o jogador precisa mudar para o veiculo andar bem. */
@@ -119,7 +156,11 @@ public final class VehicleBuilder {
         /** Engrenagens que se contradizem. */
         JAMMED,
         /** Nenhuma roda esta ligada ao painel. */
-        NO_STEERING
+        NO_STEERING,
+        /** Ha helice que nenhum motor gira. */
+        LOOSE_PROPELLER,
+        /** O peso esta longe do eixo do rotor: inclinar o disco nao basta para segurar o helicoptero nivelado. */
+        ROTOR_OFF_CENTER
     }
 
     private static Advice ground(VehicleParts parts) {
@@ -132,10 +173,20 @@ public final class VehicleBuilder {
         return parts.wheels().stream().allMatch(w -> w.steer() == 0.0) ? Advice.NO_STEERING : Advice.NONE;
     }
 
-    /** Confere as ligacoes de um carro, ou um aviao na velocidade de cruzeiro; os outros tipos nao precisam. */
+    /** Confere as ligacoes, o peso embaixo do rotor de um helicoptero e o equilibrio de um aviao na velocidade de cruzeiro. */
     public static Advice advice(Vehicle vehicle, MassProperties mass, BodyDrag drag) {
+        Set<VehicleState.Warning> faults = vehicle.parts().faults();
+        if (faults.contains(VehicleState.Warning.JAMMED)) {
+            return Advice.JAMMED;
+        }
+        if (faults.contains(VehicleState.Warning.LOOSE_PROPELLER)) {
+            return Advice.LOOSE_PROPELLER;
+        }
         if (vehicle.kind() == VehicleKind.GROUND) {
             return ground(vehicle.parts());
+        }
+        if (vehicle.kind() == VehicleKind.HELICOPTER) {
+            return vehicle.balanced(mass.center(), AirState.SEA_LEVEL_DENSITY) ? Advice.NONE : Advice.ROTOR_OFF_CENTER;
         }
         if (vehicle.kind() != VehicleKind.AIRPLANE) {
             return Advice.NONE;
@@ -177,25 +228,17 @@ public final class VehicleBuilder {
         return b.facing().axis() == forward.axis() ? forward : b.facing() == Face.DOWN ? Face.UP : b.facing();
     }
 
-    private List<Engine> engines(List<GridPos> used) {
-        double installed = installedWatts(blocks);
-        double rated = 0.0;
-        for (VehicleBlock b : blocks.values()) {
-            rated += b.kind() == VehicleBlock.Kind.PROPELLER ? b.size().maxWatts() : 0.0;
-        }
+    /** So as helices ligadas a um motor, sem engrenagens travadas no caminho. */
+    private List<Engine> engines(List<PropellerLine> lines, List<GridPos> used) {
+        SortedMap<GridPos, Double> shares = new TreeMap<>();
+        lines.stream().filter(l -> !l.jammed()).forEach(l -> l.propellers().forEach(p -> shares.put(p, l.share())));
         List<Engine> out = new ArrayList<>();
-        if (installed == 0.0 || rated == 0.0) {
-            return out;
-        }
-        for (Map.Entry<GridPos, VehicleBlock> e : blocks.entrySet()) {
-            VehicleBlock b = e.getValue();
-            if (b.kind() != VehicleBlock.Kind.PROPELLER) {
-                continue;
-            }
+        for (Map.Entry<GridPos, Double> e : shares.entrySet()) {
+            VehicleBlock b = blocks.get(e.getKey());
             Face push = thrust(b);
             Vector3d axis = vector(push);
             double d = b.size().diameter();
-            double watts = b.size().maxWatts() * Math.min(1.0, installed / rated) / HALVES;
+            double watts = b.size().maxWatts() * e.getValue() / HALVES;
             double pitch = Math.abs(axis.dot(axes.forward())) > 0.5 ? CRUISE_PITCH : HOVER_PITCH;
             double thrust = new Propeller(spec(d, pitch, 1.0)).staticThrust(watts, AirState.SEA_LEVEL_DENSITY);
             PropellerSpec half = spec(d, pitch, INERTIA_PER_THRUST * thrust * d * d);
