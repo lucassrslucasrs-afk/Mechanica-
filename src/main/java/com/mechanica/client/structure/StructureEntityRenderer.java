@@ -1,5 +1,6 @@
 package com.mechanica.client.structure;
 
+import com.mechanica.client.render.PartDrawer;
 import com.mechanica.physics.body.BodyState;
 import com.mechanica.structures.entity.StructureEntity;
 import com.mechanica.structures.sync.StructureReplica;
@@ -41,6 +42,7 @@ public final class StructureEntityRenderer extends EntityRenderer<StructureEntit
             poses.pushPose();
             poses.translate(b.pos().x() - center.x(), b.pos().y() - center.y(), b.pos().z() - center.z());
             blocks.renderSingleBlock(b.state(), poses, buffers, light, OverlayTexture.NO_OVERLAY);
+            PartDrawer.drawStill(b.state(), poses, buffers, light, OverlayTexture.NO_OVERLAY);
             poses.popPose();
         }
         poses.popPose();

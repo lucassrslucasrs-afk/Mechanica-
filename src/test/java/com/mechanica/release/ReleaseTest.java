@@ -57,8 +57,32 @@ class ReleaseTest {
     void texturesAreVanillaSized() throws IOException {
         for (Path p : files(ASSETS.resolve("textures"), ".png")) {
             BufferedImage image = ImageIO.read(p.toFile());
+            boolean animated = Files.exists(Path.of(p + ".mcmeta"));
             assertEquals(16, image.getWidth(), p.toString());
-            assertEquals(16, image.getHeight(), p.toString());
+            assertEquals(0, image.getHeight() % 16, p.toString());
+            assertEquals(animated, image.getHeight() > 16, p.toString()); // quadros um embaixo do outro
+        }
+    }
+
+    /** Limites do jogo para modelos: fora deles o arquivo inteiro e recusado. */
+    @Test
+    void modelsRespectTheFormat() throws IOException {
+        for (Path p : files(ASSETS.resolve("models/block"), ".json")) {
+            Map<String, Object> model = Json.object(Json.parse(Files.readString(p)));
+            for (Object o : (List<?>) model.getOrDefault("elements", List.of())) {
+                Map<String, Object> element = Json.object(o);
+                List<?> from = (List<?>) element.get("from");
+                List<?> to = (List<?>) element.get("to");
+                for (int i = 0; i < 3; i++) {
+                    double a = ((Number) from.get(i)).doubleValue();
+                    double b = ((Number) to.get(i)).doubleValue();
+                    assertTrue(a >= -16.0 && b <= 32.0 && a < b, p + " " + from + " " + to);
+                }
+                if (element.containsKey("rotation")) {
+                    double angle = ((Number) Json.object(element.get("rotation")).get("angle")).doubleValue();
+                    assertTrue(Math.abs(angle) == 22.5 || Math.abs(angle) == 45.0, p + " " + angle);
+                }
+            }
         }
     }
 

@@ -18,6 +18,8 @@ import com.mechanica.industrial.minecraft.MachineToolBlockEntity;
 import com.mechanica.industrial.minecraft.ProcessingBlock;
 import com.mechanica.industrial.minecraft.ProcessingBlockEntity;
 import com.mechanica.industrial.minecraft.ProcessorCoreBlockEntity;
+import com.mechanica.industrial.minecraft.RotorBlockEntity;
+import com.mechanica.industrial.minecraft.RotorModuleBlock;
 import com.mechanica.industrial.minecraft.ShaftBlockEntity;
 import com.mechanica.storage.bulk.StorageKind;
 import com.mechanica.storage.minecraft.BinBlockEntity;
@@ -31,6 +33,7 @@ import com.mechanica.storage.minecraft.TransportBlock;
 import com.mechanica.storage.minecraft.TransportBlockEntity;
 import com.mechanica.storage.minecraft.WarehouseBlockEntity;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -63,6 +66,9 @@ public final class ModBlockEntities {
             () -> BlockEntityType.Builder.of(EngineCoreBlockEntity::new, ModBlocks.ENGINE_CORE.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ProcessorCoreBlockEntity>> PROCESSOR_CORE = REGISTER.register("processor_core",
             () -> BlockEntityType.Builder.of(ProcessorCoreBlockEntity::new, ModBlocks.PROCESSOR_CORE.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RotorBlockEntity>> ROTOR = REGISTER.register("rotor",
+            () -> BlockEntityType.Builder.of(RotorBlockEntity::new, ModBlocks.MODULES.values().stream().map(DeferredBlock::get)
+                    .filter(RotorModuleBlock.class::isInstance).toArray(Block[]::new)).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SensorBlockEntity>> SENSOR = REGISTER.register("sensor",
             () -> BlockEntityType.Builder.of(SensorBlockEntity::new, ModBlocks.SENSOR.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ClutchBlockEntity>> CLUTCH = REGISTER.register("clutch",

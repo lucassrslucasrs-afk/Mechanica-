@@ -12,6 +12,7 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.level.ChunkWatchEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
@@ -21,7 +22,9 @@ public final class IndustrialEvents {
 
     public static void register(IEventBus modEventBus) {
         modEventBus.addListener(IndustrialEvents::onCapabilities);
+        modEventBus.addListener(MotionNetwork::register);
         NeoForge.EVENT_BUS.addListener(IndustrialEvents::onCommands);
+        NeoForge.EVENT_BUS.addListener(IndustrialEvents::onChunkSent);
         NeoForge.EVENT_BUS.addListener(IndustrialEvents::onLevelTick);
         NeoForge.EVENT_BUS.addListener(IndustrialEvents::onLevelUnload);
     }
@@ -61,12 +64,19 @@ public final class IndustrialEvents {
     private static void onLevelTick(LevelTickEvent.Post event) {
         if (event.getLevel() instanceof ServerLevel level) {
             LevelShafts.tick(level);
+            LevelMotion.tick(level);
         }
+    }
+
+    /** Quem chega ve as maquinas ja em movimento. */
+    private static void onChunkSent(ChunkWatchEvent.Sent event) {
+        LevelMotion.get(event.getLevel()).sendChunk(event.getPlayer(), event.getPos(), event.getLevel().getGameTime());
     }
 
     private static void onLevelUnload(LevelEvent.Unload event) {
         if (event.getLevel() instanceof ServerLevel level) {
             LevelShafts.forget(level);
+            LevelMotion.forget(level);
             ProductionBus.forget(level);
         }
     }

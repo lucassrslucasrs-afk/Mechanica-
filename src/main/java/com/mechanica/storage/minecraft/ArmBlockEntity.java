@@ -74,6 +74,11 @@ public abstract class ArmBlockEntity extends ShaftNodeBlockEntity implements Ope
         return ends;
     }
 
+    @Override
+    public double workRate() {
+        return working ? Math.abs(shaftRate()) : 0.0;
+    }
+
     static void serverTick(Level level, BlockPos pos, BlockState state, ArmBlockEntity be) {
         if (be.wait > 0) {
             be.wait--;

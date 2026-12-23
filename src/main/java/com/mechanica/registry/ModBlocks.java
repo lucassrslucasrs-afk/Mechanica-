@@ -18,6 +18,7 @@ import com.mechanica.industrial.minecraft.MachineToolBlock;
 import com.mechanica.industrial.minecraft.ModuleBlock;
 import com.mechanica.industrial.minecraft.ProcessingBlock;
 import com.mechanica.industrial.minecraft.ProcessorCoreBlock;
+import com.mechanica.industrial.minecraft.RotorModuleBlock;
 import com.mechanica.industrial.minecraft.ShaftBlock;
 import com.mechanica.industrial.modular.ModuleKind;
 import com.mechanica.industrial.processing.ProcessKind;
@@ -38,7 +39,7 @@ import net.minecraft.world.level.material.MapColor;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** Registro de blocos. */
+/** Registro de blocos. Nenhum e um cubo fechado, entao nenhum esconde o vizinho. */
 public final class ModBlocks {
     private ModBlocks() {}
 
@@ -49,21 +50,21 @@ public final class ModBlocks {
     public static final DeferredBlock<ShaftBlock> SHAFT = REGISTER.registerBlock("shaft", ShaftBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0F, 6.0F).sound(SoundType.METAL).noOcclusion());
     public static final DeferredBlock<FuelEngineBlock> FUEL_ENGINE = REGISTER.registerBlock("fuel_engine", FuelEngineBlock::new,
-            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops()
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops()
                     .lightLevel(s -> s.getValue(FuelEngineBlock.LIT) ? FIRE_LIGHT : 0));
     public static final DeferredBlock<FoundryBlock> FOUNDRY = REGISTER.registerBlock("foundry", FoundryBlock::new,
-            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops()
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops()
                     .lightLevel(s -> s.getValue(FoundryBlock.LIT) ? FIRE_LIGHT : 0));
     public static final DeferredBlock<HeatTreaterBlock> HEAT_TREATER = REGISTER.registerBlock("heat_treater", HeatTreaterBlock::new,
-            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops()
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops()
                     .lightLevel(s -> s.getValue(HeatTreaterBlock.LIT) ? FIRE_LIGHT : 0));
     public static final DeferredBlock<CastingTableBlock> CASTING_TABLE = REGISTER.registerBlock("casting_table", CastingTableBlock::new,
-            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops().noOcclusion());
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops());
     public static final DeferredBlock<EngineCoreBlock> ENGINE_CORE = REGISTER.registerBlock("engine_core", EngineCoreBlock::new,
-            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops()
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops()
                     .lightLevel(s -> s.getValue(EngineCoreBlock.LIT) ? FIRE_LIGHT : 0));
     public static final DeferredBlock<ProcessorCoreBlock> PROCESSOR_CORE = REGISTER.registerBlock("processor_core", ProcessorCoreBlock::new,
-            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops());
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops());
     public static final DeferredBlock<SensorBlock> SENSOR = REGISTER.registerBlock("sensor", SensorBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1.0F, 3.0F).sound(SoundType.METAL).noOcclusion());
     public static final DeferredBlock<ClutchBlock> CLUTCH = REGISTER.registerBlock("clutch", ClutchBlock::new,
@@ -75,19 +76,19 @@ public final class ModBlocks {
     public static final DeferredBlock<LogicModuleBlock> LOGIC_MODULE = REGISTER.registerBlock("logic_module", LogicModuleBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(0.5F, 3.0F).sound(SoundType.METAL).noOcclusion());
     public static final DeferredBlock<ControllerBlock> CONTROLLER = REGISTER.registerBlock("controller", ControllerBlock::new,
-            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F, 6.0F).sound(SoundType.METAL));
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F, 6.0F).sound(SoundType.METAL).noOcclusion());
     public static final DeferredBlock<MonitorBlock> MONITOR = REGISTER.registerBlock("monitor", MonitorBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1.0F, 3.0F).sound(SoundType.METAL).noOcclusion());
     public static final DeferredBlock<LoaderBlock> LOADER = REGISTER.registerBlock("item_loader", LoaderBlock::new,
-            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1.5F, 3.0F).sound(SoundType.METAL));
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1.5F, 3.0F).sound(SoundType.METAL).noOcclusion());
     public static final DeferredBlock<DispatcherBlock> DISPATCHER = REGISTER.registerBlock("dispatcher", DispatcherBlock::new,
-            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1.5F, 3.0F).sound(SoundType.METAL));
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1.5F, 3.0F).sound(SoundType.METAL).noOcclusion());
     public static final DeferredBlock<SupplyPostBlock> SUPPLY_POST = REGISTER.registerBlock("supply_post", SupplyPostBlock::new,
-            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1.5F, 3.0F).sound(SoundType.METAL));
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1.5F, 3.0F).sound(SoundType.METAL).noOcclusion());
     public static final DeferredBlock<ProductionDeskBlock> PRODUCTION_DESK = REGISTER.registerBlock("production_desk", ProductionDeskBlock::new,
-            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0F, 6.0F).sound(SoundType.METAL));
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0F, 6.0F).sound(SoundType.METAL).noOcclusion());
     public static final DeferredBlock<WarehouseBlock> WAREHOUSE = REGISTER.registerBlock("warehouse", WarehouseBlock::new,
-            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0F, 6.0F).sound(SoundType.METAL));
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0F, 6.0F).sound(SoundType.METAL).noOcclusion());
     /** Um bloco por tipo de armazenamento. */
     public static final Map<StorageKind, DeferredBlock<StorageBlock>> STORAGES = new EnumMap<>(StorageKind.class);
     /** Um bloco por tipo de transportador. */
@@ -103,15 +104,15 @@ public final class ModBlocks {
     static {
         for (ProcessKind kind : ProcessKind.values()) {
             PROCESSING.put(kind, REGISTER.registerBlock(kind.id(), p -> new ProcessingBlock(kind, p),
-                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops()));
+                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops()));
         }
         for (ModuleKind kind : ModuleKind.values()) {
-            MODULES.put(kind, REGISTER.registerBlock(kind.id(), p -> new ModuleBlock(kind, p),
-                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops()));
+            MODULES.put(kind, REGISTER.registerBlock(kind.id(), p -> RotorModuleBlock.turns(kind) ? new RotorModuleBlock(kind, p) : new ModuleBlock(kind, p),
+                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops()));
         }
         for (StorageKind kind : StorageKind.values()) {
             STORAGES.put(kind, REGISTER.registerBlock(kind.id(), p -> new StorageBlock(kind, p),
-                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0F, 6.0F).sound(SoundType.METAL)));
+                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0F, 6.0F).sound(SoundType.METAL).noOcclusion()));
         }
         for (TransportKind kind : TransportKind.values()) {
             TRANSPORTS.put(kind, REGISTER.registerBlock(kind.id(), p -> new TransportBlock(kind, p),
@@ -119,7 +120,7 @@ public final class ModBlocks {
         }
         for (MachineTool kind : MachineTool.values()) {
             MACHINE_TOOLS.put(kind, REGISTER.registerBlock(kind.id(), p -> new MachineToolBlock(kind, p),
-                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops()));
+                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops()));
         }
     }
 }

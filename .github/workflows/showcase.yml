@@ -1,0 +1,42 @@
+# Abre o jogo de verdade com todos os blocos e tira fotos. Roda a mao, ou num envio com [vitrine] na mensagem.
+name: vitrine
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  fotos:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[vitrine]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 imagemagick
+      - name: Abrir o jogo e fotografar
+        run: |
+          chmod +x gradlew
+          mkdir -p run-showcase
+          printf 'onboardAccessibility:false\npauseOnLostFocus:false\nrenderDistance:4\nsimulationDistance:5\nguiScale:2\ntutorialStep:none\nnarrator:0\nsoundCategory_master:0.0\nmaxFps:30\n' > run-showcase/options.txt
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 1500 xvfb-run -a -s '-screen 0 1280x720x24' ./gradlew runShowcase --stacktrace --no-configuration-cache > showcase.log 2>&1 || (tail -n 150 showcase.log; exit 1)
+      - name: Avisos sobre modelos e texturas
+        if: always()
+        run: grep -iE 'mechanica' showcase.log | grep -iE 'warn|error|missing|unable|exception' | head -60 || true
+      - name: Fotos no registro
+        run: |
+          for f in run-showcase/vitrine/*.png; do
+            convert "$f" -resize 1100x -quality 72 out.jpg
+            echo "FOTO $(basename "$f" .png)"
+            base64 -w 3000 out.jpg
+            echo "FIM"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vitrine
+          path: |
+            run-showcase/vitrine/
+            showcase.log
+          if-no-files-found: ignore

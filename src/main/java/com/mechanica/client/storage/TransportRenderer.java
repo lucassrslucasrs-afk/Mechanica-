@@ -1,6 +1,7 @@
 package com.mechanica.client.storage;
 
 import com.mechanica.client.ClientConfig;
+import com.mechanica.client.render.MovingPartRenderer;
 import com.mechanica.storage.minecraft.Cargo;
 import com.mechanica.storage.minecraft.TransportBlockEntity;
 import com.mechanica.storage.transport.Belt;
@@ -13,15 +14,17 @@ import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemDisplayContext;
 
-/** Desenha os itens em cima dos transportadores. */
+/** Desenha a esteira andando e os itens em cima dela. */
 public final class TransportRenderer implements BlockEntityRenderer<TransportBlockEntity> {
     private static final double BELT_HEIGHT = 0.44;
     private static final float ITEM_SCALE = 0.5F;
 
     private final ItemRenderer items;
+    private final MovingPartRenderer<TransportBlockEntity> parts;
 
     public TransportRenderer(BlockEntityRendererProvider.Context context) {
         this.items = context.getItemRenderer();
+        this.parts = new MovingPartRenderer<>(context);
     }
 
     /** De mais longe um item de meio bloco quase nao se ve, e uma fabrica tem milhares. */
@@ -32,6 +35,7 @@ public final class TransportRenderer implements BlockEntityRenderer<TransportBlo
 
     @Override
     public void render(TransportBlockEntity belt, float partialTick, PoseStack poses, MultiBufferSource buffers, int light, int overlay) {
+        parts.render(belt, partialTick, poses, buffers, light, overlay);
         TransportKind kind = belt.kind();
         Direction facing = belt.facing();
         for (Belt.Parcel<Cargo> parcel : belt.parcels()) {

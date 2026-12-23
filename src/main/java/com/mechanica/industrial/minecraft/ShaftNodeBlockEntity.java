@@ -10,7 +10,10 @@ import com.mechanica.mechanical.NodeSpec;
 import com.mechanica.mechanical.NodeState;
 import com.mechanica.mechanical.grid.Transmission;
 import com.mechanica.physics.power.LoadProfile;
+import com.mechanica.structures.minecraft.LevelStructureView;
+import com.mechanica.structures.selection.GridPos;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
@@ -19,7 +22,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** Bloco que faz parte da rede mecanica: entra ao carregar e sai ao ser retirado ou descarregado. */
-public abstract class ShaftNodeBlockEntity extends PersistentBlockEntity implements IMeasurable {
+public abstract class ShaftNodeBlockEntity extends PersistentBlockEntity implements IMeasurable, MotionSource {
     private Set<Face> joinedEnds = Set.of();
     private Map<Face, Transmission> joinedTransmissions = Map.of();
 
@@ -66,6 +69,7 @@ public abstract class ShaftNodeBlockEntity extends PersistentBlockEntity impleme
                 return; // maquina sem eixo
             }
             LevelShafts.get(server).add(worldPosition, nodeSpec(), joinedEnds, joinedTransmissions);
+            LevelMotion.get(server).add(worldPosition, this);
         }
     }
 
@@ -100,12 +104,31 @@ public abstract class ShaftNodeBlockEntity extends PersistentBlockEntity impleme
     private void leave() {
         if (level instanceof ServerLevel server) {
             LevelShafts.get(server).remove(worldPosition);
+            LevelMotion.get(server).remove(worldPosition);
         }
     }
 
     @Override
     public Map<Quantity, Double> measurements() {
         return shaftEnds().isEmpty() ? new EnumMap<>(Quantity.class) : Readings.shaft(shaftState());
+    }
+
+    // ---------- para desenhar ----------
+
+    @Override
+    public double shaftRate() {
+        return shaftState().omega();
+    }
+
+    @Override
+    public double workRate() {
+        return 0.0;
+    }
+
+    @Override
+    public List<BlockPos> linked() {
+        GridPos here = LevelStructureView.toGridPos(worldPosition);
+        return joinedEnds.stream().map(f -> LevelStructureView.toBlockPos(here.relative(f))).toList();
     }
 
     /** Estado do eixo depois do ultimo tick; em repouso no cliente, que nao simula. */

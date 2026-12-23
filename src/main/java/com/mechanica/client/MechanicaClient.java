@@ -6,6 +6,10 @@ import com.mechanica.client.automation.MonitorScreen;
 import com.mechanica.client.automation.ProductionScreen;
 import com.mechanica.client.structure.StructureEntityRenderer;
 import com.mechanica.client.materials.MaterialTooltips;
+import com.mechanica.client.render.CastingTableRenderer;
+import com.mechanica.client.render.ClientMotion;
+import com.mechanica.client.render.MovingPartRenderer;
+import com.mechanica.client.render.PartDrawer;
 import com.mechanica.client.storage.BinRenderer;
 import com.mechanica.client.storage.TransportRenderer;
 import com.mechanica.client.structure.VehicleInput;
@@ -33,6 +37,8 @@ public final class MechanicaClient {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         modEventBus.addListener(this::clientSetup);
         modEventBus.addListener(this::registerRenderers);
+        modEventBus.addListener(PartDrawer::registerModels);
+        ClientMotion.register();
         VehicleInput.register(modEventBus);
         NeoForge.EVENT_BUS.addListener(MaterialTooltips::onTooltip);
         MonitorNetwork.setScreen(MonitorScreen::receive);
@@ -43,6 +49,18 @@ public final class MechanicaClient {
         event.registerEntityRenderer(ModEntities.STRUCTURE.get(), StructureEntityRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.TRANSPORT.get(), TransportRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.STORAGE_BIN.get(), BinRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.CASTING_TABLE.get(), CastingTableRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.SHAFT.get(), MovingPartRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.FUEL_ENGINE.get(), MovingPartRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.PROCESSING.get(), MovingPartRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.MACHINE_TOOL.get(), MovingPartRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.ENGINE_CORE.get(), MovingPartRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.PROCESSOR_CORE.get(), MovingPartRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.ROTOR.get(), MovingPartRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.CLUTCH.get(), MovingPartRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.SPEED_CONTROLLER.get(), MovingPartRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.LOADER.get(), MovingPartRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.DISPATCHER.get(), MovingPartRenderer::new);
     }
 
     private void clientSetup(FMLClientSetupEvent event) {

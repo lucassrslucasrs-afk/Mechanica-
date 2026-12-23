@@ -4,3 +4,5 @@ run/
 run-data/
 .idea/
 *.iml
+run-showcase/
+__pycache__/

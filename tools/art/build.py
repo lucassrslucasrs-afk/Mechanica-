@@ -1,0 +1,44 @@
+"""Gera texturas e modelos em src/main/resources. Uso: python3 tools/art/build.py"""
+import glob, json, os, re
+from blocks2 import *
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(HERE + '/../../src/main/resources/assets/mechanica')
+def auto(f, a, b):
+    return {'north': [16-b[0],16-b[1],16-a[0],16-a[1]], 'south': [a[0],16-b[1],b[0],16-a[1]], 'west': [a[2],16-b[1],b[2],16-a[1]], 'east': [16-b[2],16-b[1],16-a[2],16-a[1]], 'up': [a[0],a[2],b[0],b[2]], 'down': [a[0],16-b[2],b[0],16-a[2]]}[f]
+def clean(els):
+    for e in els:
+        for n, f in e['faces'].items():
+            if 'uv' not in f:  # sempre explicito e dentro da textura
+                u = auto(n, e['from'], e['to']); du, dv = u[2] - u[0], u[3] - u[1]
+                x = min(max(u[0], 0), 16 - min(16, du)); y = min(max(u[1], 0), 16 - min(16, dv)); f['uv'] = [round(q, 3) for q in (x, y, x + min(16, du), y + min(16, dv))]
+        e['from'] = [round(q, 3) for q in e['from']]; e['to'] = [round(q, 3) for q in e['to']]
+    return els
+def emit(path, textures, els, particle):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    used = {f['texture'][1:] for e in els for f in e['faces'].values()}
+    t = {k: v for k, v in textures.items() if k in used}; t['particle'] = particle
+    json.dump({'parent': 'minecraft:block/block', 'render_type': 'minecraft:cutout' if not any('glass' in v or 'mesh' in v for v in t.values()) else 'minecraft:translucent' if any('glass' in v for v in t.values()) else 'minecraft:cutout', 'textures': t, 'elements': els}, open(path, 'w'), separators=(',', ':'))
+def merged(name):
+    t, els, p = B[name]; t = dict(t); els = json.loads(json.dumps(els))
+    for i, q in enumerate(PARTS_OF.get(re.sub('_(0|on)$', '', name), [])):
+        q, off = q if isinstance(q, tuple) else (q, (0, 0, 0)); pt, pe, _ = P[q]; pe = json.loads(json.dumps(pe))
+        for k, v in pt.items(): t[f'{k}{i}'] = v
+        for e in pe:
+            for k in ('from', 'to'): e[k] = [round(a + b, 3) for a, b in zip(e[k], off)]
+            if 'rotation' in e: e['rotation']['origin'] = [a + b for a, b in zip(e['rotation']['origin'], off)]
+            for f in e['faces'].values(): f['texture'] += str(i)
+        els += pe
+    for e in els: [f.pop('cullface', None) for f in e['faces'].values()]
+    return t, els, p
+if __name__ == '__main__':
+    for f in glob.glob(ROOT + '/textures/block/*') + glob.glob(ROOT + '/models/block/*.json') + glob.glob(ROOT + '/models/block/part/*.json'): os.remove(f)
+    for n, t in T.items():
+        t.im.save(f'{ROOT}/textures/block/{n}.png')
+        if n in ANIM: json.dump({'animation': {'frametime': ANIM[n]}}, open(f'{ROOT}/textures/block/{n}.png.mcmeta', 'w'))
+    for d in (B, P):
+        for els in d.values(): clean(els[1])
+    for n, (t, e, p) in B.items(): emit(f'{ROOT}/models/block/{n}.json', t, e, p)
+    for n, (t, e, p) in P.items():
+        for q in e: [f.pop('cullface', None) for f in q['faces'].values()]
+        emit(f'{ROOT}/models/block/part/{n}.json', t, e, p)
+    for n in sorted({re.sub('_(on|alarm|\\d)$', '', k) for k in B}): emit(f'{ROOT}/models/item/{n}.json', *merged(n + '_0' if n + '_0' in B else n))
+    print(len(T), 'texturas,', len(B), 'modelos,', len(P), 'pecas')

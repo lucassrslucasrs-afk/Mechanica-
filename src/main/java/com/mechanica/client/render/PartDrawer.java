@@ -1,0 +1,147 @@
+package com.mechanica.client.render;
+
+import com.mechanica.core.MechanicaConstants;
+import com.mechanica.registry.Ids;
+import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.List;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+import net.minecraft.client.resources.model.ModelResourceLocation;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.model.data.ModelData;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+/** Desenha as pecas moveis de um bloco, viradas como o modelo parado dele. */
+public final class PartDrawer {
+    private static final float PIXEL = 1.0F / 16.0F;
+    private static final float QUARTER = (float) (Math.PI / 2.0);
+    private static final int SIDES = 4;
+    /** Peca da mesa de moldagem, desenhada a parte. */
+    static final String CAST_METAL = "cast_metal";
+
+    private PartDrawer() {}
+
+    /** Os modelos das pecas nao pertencem a nenhum estado de bloco: sem isto o jogo nao os carrega. */
+    public static void registerModels(ModelEvent.RegisterAdditional event) {
+        MovingParts.models().forEach(m -> event.register(location(m)));
+        event.register(location(CAST_METAL));
+    }
+
+    private static ModelResourceLocation location(String model) {
+        return ModelResourceLocation.standalone(Ids.id("block/part/" + model));
+    }
+
+    /** Pecas de um bloco do mundo, como estao agora. */
+    static void draw(BlockState state, BlockPos pos, float partialTick, PoseStack poses, MultiBufferSource buffers, int light, int overlay) {
+        ClientMotion.Turning turning = ClientMotion.of(pos);
+        double time = ClientMotion.time(partialTick);
+        draw(state, turning.shaft().angleAt(time), turning.work().angleAt(time), poses, buffers, light, overlay);
+    }
+
+    /** Pecas paradas, para blocos que fazem parte de um veiculo. */
+    public static void drawStill(BlockState state, PoseStack poses, MultiBufferSource buffers, int light, int overlay) {
+        draw(state, 0.0, 0.0, poses, buffers, light, overlay);
+    }
+
+    private static void draw(BlockState state, double shaft, double work, PoseStack poses, MultiBufferSource buffers, int light, int overlay) {
+        ResourceLocation id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        List<MovingPart> parts = id.getNamespace().equals(MechanicaConstants.MOD_ID) ? MovingParts.of(id.getPath()) : List.of();
+        if (parts.isEmpty()) {
+            return;
+        }
+        Quaternionf turned = rotation(state);
+        poses.pushPose();
+        around(poses, turned);
+        for (MovingPart part : parts) {
+            double angle = part.drive() == MovingPart.Drive.SHAFT ? shaft : work;
+            for (int side = 0; side < (part.everySide() ? SIDES : 1); side++) {
+                poses.pushPose();
+                if (side > 0) {
+                    around(poses, new Quaternionf().rotationY(side * QUARTER));
+                }
+                for (int copy = 0; copy < part.copies(); copy++) {
+                    poses.pushPose();
+                    for (Motion m : part.motions()) {
+                        move(poses, m, part.drive().worldwide() ? angle * sign(m, turned) : angle, copy * 16.0 / part.copies());
+                    }
+                    model(part.model(), poses, buffers, 1.0F, 1.0F, 1.0F, light, overlay);
+                    poses.popPose();
+                }
+                poses.popPose();
+            }
+        }
+        poses.popPose();
+    }
+
+    private static void move(PoseStack poses, Motion m, double angle, double offset) {
+        float value = (float) m.at(angle, offset);
+        Vector3f axis = axis(m);
+        if (!m.turns()) {
+            poses.translate(axis.x * value * PIXEL, axis.y * value * PIXEL, axis.z * value * PIXEL);
+            return;
+        }
+        float x = (float) m.x() * PIXEL;
+        float y = (float) m.y() * PIXEL;
+        float z = (float) m.z() * PIXEL;
+        poses.translate(x, y, z);
+        poses.mulPose(new Quaternionf().rotationAxis(value, axis));
+        poses.translate(-x, -y, -z);
+    }
+
+    private static Vector3f axis(Motion m) {
+        return switch (m.axis()) {
+            case X -> new Vector3f(1.0F, 0.0F, 0.0F);
+            case Y -> new Vector3f(0.0F, 1.0F, 0.0F);
+            case Z -> new Vector3f(0.0F, 0.0F, 1.0F);
+        };
+    }
+
+    /** A simulacao mede o giro pelo lado positivo do eixo do mundo; o do modelo pode apontar para o outro lado. */
+    private static double sign(Motion m, Quaternionf turned) {
+        Vector3f world = turned.transform(axis(m));
+        return world.x + world.y + world.z < 0.0F ? -1.0 : 1.0;
+    }
+
+    private static void around(PoseStack poses, Quaternionf q) {
+        poses.translate(0.5F, 0.5F, 0.5F);
+        poses.mulPose(q);
+        poses.translate(-0.5F, -0.5F, -0.5F);
+    }
+
+    /** O mesmo giro que os arquivos de {@code blockstates} dao ao modelo parado. */
+    private static Quaternionf rotation(BlockState state) {
+        if (state.hasProperty(BlockStateProperties.AXIS)) {
+            return switch (state.getValue(BlockStateProperties.AXIS)) {
+                case Y -> new Quaternionf();
+                case Z -> new Quaternionf().rotationX(-QUARTER);
+                case X -> new Quaternionf().rotationYXZ(-QUARTER, -QUARTER, 0.0F);
+            };
+        }
+        Direction front = state.hasProperty(BlockStateProperties.FACING) ? state.getValue(BlockStateProperties.FACING)
+                : state.hasProperty(BlockStateProperties.HORIZONTAL_FACING) ? state.getValue(BlockStateProperties.HORIZONTAL_FACING) : Direction.NORTH;
+        return switch (front) {
+            case NORTH -> new Quaternionf();
+            case EAST -> new Quaternionf().rotationY(-QUARTER);
+            case SOUTH -> new Quaternionf().rotationY(2.0F * QUARTER);
+            case WEST -> new Quaternionf().rotationY(QUARTER);
+            case DOWN -> new Quaternionf().rotationX(-QUARTER);
+            case UP -> new Quaternionf().rotationX(QUARTER);
+        };
+    }
+
+    static void model(String name, PoseStack poses, MultiBufferSource buffers, float red, float green, float blue, int light, int overlay) {
+        Minecraft game = Minecraft.getInstance();
+        BlockRenderDispatcher blocks = game.getBlockRenderer();
+        blocks.getModelRenderer().renderModel(poses.last(), buffers.getBuffer(Sheets.cutoutBlockSheet()), null,
+                game.getModelManager().getModel(location(name)), red, green, blue, light, overlay, ModelData.EMPTY, null);
+    }
+}

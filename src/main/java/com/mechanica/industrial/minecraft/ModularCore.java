@@ -4,8 +4,10 @@ import com.mechanica.industrial.modular.ModularBlueprint;
 import com.mechanica.industrial.modular.ModularLayout;
 import com.mechanica.industrial.modular.ModuleKind;
 import com.mechanica.structures.minecraft.LevelStructureView;
+import java.util.HashSet;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -30,22 +32,33 @@ final class ModularCore {
         return layout;
     }
 
-    /** Verdadeiro se os modulos mudaram desde a ultima vez. */
-    boolean refresh(ServerLevel level, BlockPos pos) {
+    /**
+     * @param motion como giram as turbinas e transmissoes ligadas ao nucleo
+     * @return verdadeiro se os modulos mudaram desde a ultima vez
+     */
+    boolean refresh(ServerLevel level, BlockPos pos, MotionSource motion) {
         if (wait-- > 0) {
             return false;
         }
         wait = INTERVAL - 1;
+        Set<BlockPos> rotors = new HashSet<>();
         Optional<ModularLayout> now = ModularLayout.scan(blueprint, LevelStructureView.toGridPos(pos), p -> {
             BlockPos at = LevelStructureView.toBlockPos(p);
             if (!level.isLoaded(at)) {
                 return null; // parte da maquina fora de alcance: vale o ultimo resultado
             }
             Block block = level.getBlockState(at).getBlock();
+            if (block instanceof RotorModuleBlock) {
+                rotors.add(at);
+            }
             return block instanceof ModuleBlock m ? Optional.of(new ModularLayout.Cell(m.kind()))
                     : block instanceof ModularBlock ? Optional.of(ModularLayout.Cell.CONTROLLER) : Optional.empty();
         });
-        if (now.isEmpty() || now.get().equals(layout)) {
+        if (now.isEmpty()) {
+            return false;
+        }
+        LevelMotion.get(level).follow(pos, rotors, motion);
+        if (now.get().equals(layout)) {
             return false;
         }
         layout = now.get();

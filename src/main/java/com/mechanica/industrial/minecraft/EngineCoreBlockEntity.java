@@ -18,6 +18,18 @@ public final class EngineCoreBlockEntity extends EngineBlockEntity {
     private static final double INERTIA = 20.0;
 
     private final ModularCore core = new ModularCore(ModularBlueprint.ENGINE);
+    /** Giro dos modulos: o do proprio nucleo, se a montagem esta certa. */
+    private final MotionSource rotors = new MotionSource() {
+        @Override
+        public double shaftRate() {
+            return 0.0;
+        }
+
+        @Override
+        public double workRate() {
+            return core.layout().valid() ? Math.abs(EngineCoreBlockEntity.this.shaftRate()) : 0.0;
+        }
+    };
 
     /** Ate a primeira busca vale a ficha do motor pequeno, mas nada queima com a montagem incompleta. */
     public EngineCoreBlockEntity(BlockPos pos, BlockState blockState) {
@@ -26,7 +38,7 @@ public final class EngineCoreBlockEntity extends EngineBlockEntity {
 
     @Override
     protected void run(ServerLevel server) {
-        if (core.refresh(server, worldPosition) && core.layout().valid()) {
+        if (core.refresh(server, worldPosition, rotors) && core.layout().valid()) {
             ModularLayout l = core.layout();
             resize(ModularPerformance.engineMachine(l), ModularPerformance.engine(l), ModularPerformance.engineInertia(l));
         }

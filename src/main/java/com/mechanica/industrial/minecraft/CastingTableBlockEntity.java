@@ -18,11 +18,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.Containers;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
@@ -39,6 +41,13 @@ public final class CastingTableBlockEntity extends PersistentBlockEntity impleme
     private static final String METAL = "metal";
     private static final String NEEDED = "needed_kg";
 
+    /** Passos de nivel e de temperatura que mudam o desenho. */
+    private static final int SHOWN_STEPS = 12;
+    private static final double SHOWN_KELVIN = 50.0;
+    private static final int LOOK_FACTOR = 100;
+
+    private int shown;
+    private boolean itemsChanged;
     private final ItemStackHandler items = new ItemStackHandler(2) {
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
@@ -52,6 +61,7 @@ public final class CastingTableBlockEntity extends PersistentBlockEntity impleme
 
         @Override
         protected void onContentsChanged(int slot) {
+            itemsChanged = true;
             setChanged();
         }
     };
@@ -99,6 +109,7 @@ public final class CastingTableBlockEntity extends PersistentBlockEntity impleme
     static void serverTick(Level level, BlockPos pos, BlockState state, CastingTableBlockEntity be) {
         if (!be.hasUnreadableData()) {
             be.run();
+            be.show();
         }
     }
 
@@ -119,6 +130,45 @@ public final class CastingTableBlockEntity extends PersistentBlockEntity impleme
                 m.release();
             }
         }
+    }
+
+    // ---------- para desenhar ----------
+
+    /** Avisa o cliente so quando o desenho muda. */
+    private void show() {
+        CastingMold m = mold();
+        int now = m.empty() ? 0 : 1 + (int) (SHOWN_STEPS * m.charge().totalKilograms() / m.neededKilograms())
+                + LOOK_FACTOR * (int) (m.charge().kelvin() / SHOWN_KELVIN);
+        if (now != shown || itemsChanged) {
+            shown = now;
+            itemsChanged = false;
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return clientData(registries);
+    }
+
+    @Override
+    public ClientboundBlockEntityDataPacket getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    /** Quanto do molde esta cheio, de 0 a 1, no ultimo aviso do servidor. */
+    public double shownFill() {
+        MetalCharge.Portion p = saved.contents().get(savedMetal);
+        return p == null || savedNeeded <= 0.0 ? 0.0 : Math.min(1.0, p.kilograms() / savedNeeded);
+    }
+
+    public double shownKelvin() {
+        return saved.kelvin();
+    }
+
+    /** A peca pronta ou, sem ela, o molde. */
+    public ItemStack shownItem() {
+        return vacant() ? moldItem() : items.getStackInSlot(PRODUCT);
     }
 
     // ---------- cliques ----------

@@ -1,0 +1,85 @@
+package com.mechanica.client.render;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import com.mechanica.api.network.Axis;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.Test;
+
+class MovingPartsTest {
+    private static final Path ASSETS = Path.of("src/main/resources/assets/mechanica");
+    /** Desenhada pela mesa de moldagem, fora da tabela. */
+    private static final String CAST_METAL = "cast_metal";
+
+    @Test
+    void everyPartHasAModelAndEveryModelIsUsed() throws IOException {
+        Set<String> drawn = new TreeSet<>(MovingParts.models());
+        drawn.add(CAST_METAL);
+        Set<String> made = new TreeSet<>();
+        try (Stream<Path> files = Files.list(ASSETS.resolve("models/block/part"))) {
+            files.forEach(p -> made.add(p.getFileName().toString().replace(".json", "")));
+        }
+        assertEquals(made, drawn);
+        MovingParts.blocks().forEach(b -> assertTrue(Files.exists(ASSETS.resolve("blockstates/" + b + ".json")), b));
+    }
+
+    /** Tudo parte da pose de repouso, senao uma maquina parada apareceria no meio do movimento. */
+    @Test
+    void restIsTheModelPose() {
+        for (String block : MovingParts.blocks()) {
+            for (MovingPart p : MovingParts.of(block)) {
+                p.motions().forEach(m -> assertEquals(0.0, m.at(0.0, 0.0), 1.0e-12, block + " " + p.model()));
+            }
+        }
+    }
+
+    /** O trabalho para com a maquina: so o que e do eixo segue o eixo. */
+    @Test
+    void toolsFollowTheWork() {
+        Set<String> onShaft = Set.of("stub", "shaft", "clutch_in", "speed_in", "flywheel", "piston");
+        for (String block : MovingParts.blocks()) {
+            for (MovingPart p : MovingParts.of(block)) {
+                assertEquals(onShaft.contains(p.model()), p.drive() == MovingPart.Drive.SHAFT, p.model());
+            }
+        }
+    }
+
+    @Test
+    void motionsStayInsideTheirRange() {
+        Motion hammer = Motion.hammer(Axis.Y, 1.0, -4.0);
+        Motion belt = Motion.scroll(Axis.Z, -16.0);
+        boolean struck = false;
+        for (double a = 0.0; a < 50.0; a += 0.01) {
+            double h = hammer.at(a, 0.0);
+            assertTrue(h <= 0.0 && h >= -4.0);
+            struck |= h == -4.0;
+            double z = belt.at(a, 12.0);
+            assertTrue(z >= 0.0 && z < 16.0);
+        }
+        assertTrue(struck);
+        assertEquals(4.0, belt.at(0.5, 12.0), 1.0e-9); // meio metro = meio bloco
+    }
+
+    /** Rolos em par giram para dentro. */
+    @Test
+    void crusherRollsPullInward() {
+        MovingPart left = MovingParts.of("crusher").get(1);
+        MovingPart right = MovingParts.of("crusher").get(2);
+        assertTrue(left.motions().get(0).at(1.0, 0.0) < 0.0);
+        assertTrue(right.motions().get(0).at(1.0, 0.0) > 0.0);
+    }
+
+    @Test
+    void hotMetalGlowsAndCoolsToGray() {
+        HeatColor cold = HeatColor.of(300.0);
+        HeatColor hot = HeatColor.of(1500.0);
+        assertEquals(cold, HeatColor.of(HeatColor.GLOW_KELVIN));
+        assertTrue(hot.red() > hot.green() && hot.green() > hot.blue());
+        assertEquals(HeatColor.of(5000.0), HeatColor.of(1700.0));
+    }
+}

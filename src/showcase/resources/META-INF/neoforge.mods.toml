@@ -1,0 +1,9 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="All rights reserved"
+
+[[mods]]
+modId="mechanica_showcase"
+version="1"
+displayName="Mechanica Showcase"
+description="Vitrine de desenvolvimento: monta uma cena com todos os blocos, tira fotos e fecha o jogo. Nao vai no JAR."

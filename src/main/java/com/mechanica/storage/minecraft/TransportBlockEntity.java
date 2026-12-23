@@ -112,6 +112,12 @@ public final class TransportBlockEntity extends ShaftNodeBlockEntity implements 
         return ends;
     }
 
+    /** Velocidade da esteira (m/s). */
+    @Override
+    public double workRate() {
+        return kind().powered() ? TransportPhysics.speed(kind(), shaftRate()) : 0.0;
+    }
+
     @Override
     public Map<Quantity, Double> measurements() {
         Map<Quantity, Double> out = super.measurements();

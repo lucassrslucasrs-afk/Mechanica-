@@ -1,0 +1,1 @@
+{"parent":"minecraft:block/block","render_type":"minecraft:cutout","textures":{"a":"mechanica:block/cast_metal","particle":"mechanica:block/cast_metal"},"elements":[{"from":[2,0,2],"to":[14,0.1,14],"faces":{"up":{"texture":"#a","tintindex":0,"uv":[2,2,14,14]}}}]}

@@ -26,6 +26,18 @@ public final class ProcessorCoreBlockEntity extends BatchMachineBlockEntity {
     private static final int HEAD_SLOT = ProcessKind.INPUT_SLOTS + ProcessKind.OUTPUT_SLOTS;
 
     private final ModularCore core = new ModularCore(ModularBlueprint.PROCESSOR);
+    /** Giro dos modulos: o do proprio nucleo, se a montagem esta certa. */
+    private final MotionSource rotors = new MotionSource() {
+        @Override
+        public double shaftRate() {
+            return 0.0;
+        }
+
+        @Override
+        public double workRate() {
+            return core.layout().valid() ? Math.abs(ProcessorCoreBlockEntity.this.workRate()) : 0.0;
+        }
+    };
     /** Processo com que a ficha atual foi calculada; nulo = nenhum. */
     private ProcessKind configured;
 
@@ -44,7 +56,7 @@ public final class ProcessorCoreBlockEntity extends BatchMachineBlockEntity {
 
     @Override
     protected void run(ServerLevel server) {
-        boolean changed = core.refresh(server, worldPosition);
+        boolean changed = core.refresh(server, worldPosition, rotors);
         ProcessKind now = kind().orElse(null);
         ModularLayout l = core.layout();
         if (l.valid() && now != null) {

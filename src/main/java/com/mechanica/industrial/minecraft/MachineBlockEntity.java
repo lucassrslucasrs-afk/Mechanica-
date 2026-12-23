@@ -140,6 +140,12 @@ public abstract class MachineBlockEntity extends ShaftNodeBlockEntity implements
         }
     }
 
+    /** A ferramenta so se mexe enquanto ha trabalho sendo feito. */
+    @Override
+    public double workRate() {
+        return state == MachineState.OPERATING ? Math.abs(shaftRate()) : 0.0;
+    }
+
     @Override
     protected Set<Face> shaftEnds() {
         return Set.of(LevelStructureView.toFace(getBlockState().getValue(MachineBlock.FACING).getOpposite()));
