@@ -283,6 +283,9 @@ public final class MachineGameTests {
         helper.setBlock(heater, ModBlocks.ELECTRIC_HEATER.get());
         helper.setBlock(boiler, ModBlocks.BOILER.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
         helper.setBlock(at(5), pipe(ModBlocks.HEAT_CONDUCTOR.get(), Direction.WEST, Direction.EAST));
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.WATER_BUCKET));
+        helper.useBlock(boiler, player); // seca, ela nao aceita calor
         double cold = read(helper, boiler, Quantity.TEMPERATURE);
         helper.succeedWhen(() -> {
             helper.assertTrue(read(helper, heater, Quantity.VOLTAGE) > 300.0, "aquecedor a " + read(helper, heater, Quantity.VOLTAGE) + " V");

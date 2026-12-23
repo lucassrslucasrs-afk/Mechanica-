@@ -16,6 +16,6 @@ A rede comum trabalha a 120 V; os aparelhos funcionam de 80 a 160 V. Clique em q
 - **Aquecedor elétrico:** até 30 kW, em 120 ou 480 V. Esquenta caldeira, fundição e forno de tratamento, encostado ou por condutor, sem combustível. Clique agachado liga e desliga; redstone desliga.
 - **Condutor de calor:** leva calor do quente para o frio. Encostado numa bateria, ajuda a resfriá-la.
 
-A 120 V, um aquecedor inteiro pede 250 A: ponha um transformador perto dele, ou ele derrete o cabo. Um motor a carvão pequeno só dá cerca de metade do que ele pede.
+A 120 V, um aquecedor inteiro pede 250 A: ponha um transformador perto dele, ou ele derrete o cabo. Um motor a carvão pequeno só lhe dá uns 12 kW: menos calor, mas funciona.
 
 No código: `WireGrid` junta cabos em fila e resolve a rede (`ElectricalNetwork`); `HeatGrid` leva o calor; `LevelWires` e `LevelHeat` os ligam ao mundo.

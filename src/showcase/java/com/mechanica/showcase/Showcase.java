@@ -252,6 +252,7 @@ public final class Showcase {
         place(level, o.east(5), facing(block("basic_battery"), Direction.SOUTH));
         place(level, o.east(11), block("electric_heater").defaultBlockState());
         place(level, o.east(13), facing(block("foundry"), Direction.SOUTH));
+        give(level, player, o.east(13), "minecraft:copper_ingot", 4);
         place(level, o.offset(2, 1, 0), facing(block("circuit_breaker"), Direction.EAST));
         place(level, o.offset(6, 1, 0), facing(block("fuse_box"), Direction.EAST));
         place(level, o.offset(7, 2, 0), block("electric_lamp").defaultBlockState());
