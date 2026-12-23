@@ -564,5 +564,6 @@
   "technology.mechanica.vehicles": "Veículos",
   "technology.mechanica.vehicles.about": "Monte um painel de comando",
   "vehicle.mechanica.advice.wing_too_far_forward": "Asa na frente demais: ponha a asa mais para trás ou o peso mais para a frente. Desmonte com G",
-  "vehicle.mechanica.advice.needs_fin": "Falta uma asa em pé na cauda (clique agachado). Desmonte com G"
+  "vehicle.mechanica.advice.needs_fin": "Falta uma asa em pé na cauda (clique agachado). Desmonte com G",
+  "vehicle.mechanica.righted": "Desvirado. Aperte G de novo para desmontar"
 }

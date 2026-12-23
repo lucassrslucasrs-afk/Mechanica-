@@ -20,8 +20,9 @@ public final class StructureBody {
      * @param origin posicao do mundo para o bloco local (0, 0, 0), como em {@code StructureAssembler.disassemble}
      * @param angleErrorRad quanto o corpo teria que girar para encaixar (inclui inclinacao)
      * @param offsetMeters quanto o bloco local (0, 0, 0) teria que andar para encaixar
+     * @param tiltRad so a inclinacao, sem o giro para os lados
      */
-    public record Alignment(GridPos origin, QuarterTurn turn, double angleErrorRad, double offsetMeters) {}
+    public record Alignment(GridPos origin, QuarterTurn turn, double angleErrorRad, double offsetMeters, double tiltRad) {}
 
     public static MassProperties massOf(AssembledStructure<?> structure) {
         MassProperties.Accumulator sum = new MassProperties.Accumulator();
@@ -46,6 +47,24 @@ public final class StructureBody {
         return new Quaterniond().fromAxisAngleRad(0.0, 1.0, 0.0, angle);
     }
 
+    /** Angulo entre o alto da estrutura e o do mundo; virar para os lados nao conta. */
+    private static double tilt(RigidBody body) {
+        return Math.acos(Math.clamp(body.orientation().transform(new Vector3d(0.0, 1.0, 0.0)).y, -1.0, 1.0));
+    }
+
+    /**
+     * Poe de pe um corpo tombado, no mesmo lugar e parado.
+     *
+     * @param forward frente na grade local, que continua apontando para o mesmo lado
+     * @param bottom bloco mais baixo da grade local
+     */
+    public static BodyState upright(RigidBody body, Vector3dc forward, int bottom, double floor) {
+        Vector3d nose = body.orientation().transform(forward, new Vector3d());
+        double yaw = Math.atan2(nose.x, nose.z) - Math.atan2(forward.x(), forward.z());
+        return new BodyState(new Vector3d(body.position().x(), floor + body.mass().center().y() - bottom, body.position().z()),
+                new Quaterniond().fromAxisAngleRad(0.0, 1.0, 0.0, yaw), new Vector3d(), new Vector3d());
+    }
+
     /** Encaixe mais proximo. Quem chama decide o erro aceitavel antes de desmontar. */
     public static Alignment align(RigidBody body) {
         QuarterTurn best = QuarterTurn.NONE;
@@ -57,9 +76,10 @@ public final class StructureBody {
                 best = t;
             }
         }
-        Vector3dc corner = body.toWorld(new Vector3d(0.5, 0.5, 0.5), new Vector3d());
+        // gira em torno do centro de massa: um veiculo longo e torto fica onde esta, em vez de girar em torno de uma ponta
+        Vector3dc corner = rotation(best).transform(new Vector3d(0.5, 0.5, 0.5).sub(body.mass().center())).add(body.position());
         GridPos origin = new GridPos((int) Math.floor(corner.x()), (int) Math.floor(corner.y()), (int) Math.floor(corner.z()));
         double offset = corner.distance(new Vector3d(origin.x() + 0.5, origin.y() + 0.5, origin.z() + 0.5));
-        return new Alignment(origin, best, 2.0 * Math.acos(Math.min(1.0, closeness)), offset);
+        return new Alignment(origin, best, 2.0 * Math.acos(Math.min(1.0, closeness)), offset, tilt(body));
     }
 }

@@ -231,7 +231,7 @@ public final class StructureNetwork {
     private static void receiveDock(DockPayload p, IPayloadContext context) {
         if (context.player() instanceof ServerPlayer player && PacketGuard.allowRequest(player) && player.getVehicle() instanceof StructureEntity entity
                 && entity.pilot() == player) {
-            player.displayClientMessage(VehicleAssembly.disassemble(StructureManager.get(player.serverLevel()), entity.structureId()), true);
+            player.displayClientMessage(VehicleAssembly.disassemble(StructureManager.get(player.serverLevel()), entity.structureId(), player), true);
         }
     }
 

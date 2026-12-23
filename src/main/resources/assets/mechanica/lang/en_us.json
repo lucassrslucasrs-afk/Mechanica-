@@ -564,5 +564,6 @@
   "technology.mechanica.vehicles": "Vehicles",
   "technology.mechanica.vehicles.about": "Build a cockpit",
   "vehicle.mechanica.advice.wing_too_far_forward": "The wing is too far forward: move it back, or move the weight forward. G takes it apart",
-  "vehicle.mechanica.advice.needs_fin": "It needs an upright wing at the tail (sneak-click). G takes it apart"
+  "vehicle.mechanica.advice.needs_fin": "It needs an upright wing at the tail (sneak-click). G takes it apart",
+  "vehicle.mechanica.righted": "Back on its wheels. Press G again to take it apart"
 }

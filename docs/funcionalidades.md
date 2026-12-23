@@ -15,19 +15,17 @@
 | Automação | sensor, acionador, módulo lógico, controlador programado em livro, painel com gráficos |
 | Eletricidade | gerador, cabo, motor, baterias, transformador, disjuntor, fusível, lâmpada |
 | Calor | aquecedor elétrico, condutor de calor |
+| Veículos | carro, helicóptero, avião e dirigível feitos de blocos |
 | Logística | esteira, elevador, calha, classificador, desvio, carregador, expedidor, posto |
 | Armazenamento | contêiner, caixa a granel, reservatório, central de armazém |
 | Gestão | mesa de produção com gargalos e estoque |
-| Progressão | 20 tecnologias |
+| Progressão | 21 tecnologias |
 | Mundo | peças em 15 tipos de baú, 8 trocas com aldeões |
 | Multijogador | permissões por dono ou equipe |
 | Consulta | `/mechanica recipe [item]` |
 
 ## Só para teste, por comando de administrador
-| Área | Situação |
-|---|---|
-| Estruturas móveis | montam e desmontam com `/mechanica structure`; física e colisão completas |
-| Veículos | avião, dirigível, helicóptero e carro voam ou andam com **peças invisíveis** (`structure kit`), que não são salvas |
+`/mechanica structure` monta qualquer estrutura, e `structure kit` põe peças invisíveis num veículo.
 
 ## Só o cálculo, sem blocos no jogo
 Prontos e testados fora do Minecraft, mas **o jogador não tem como usar**:
@@ -35,4 +33,4 @@ Prontos e testados fora do Minecraft, mas **o jogador não tem como usar**:
 - resistência estrutural dos blocos.
 
 ## Não existe
-Hélices, asas, rodas e envelopes como blocos; sons próprios; esteira inclinada; integração com JEI ou EMI.
+Sons próprios; esteira inclinada; integração com JEI ou EMI.

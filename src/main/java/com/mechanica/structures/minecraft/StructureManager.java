@@ -67,6 +67,8 @@ import org.joml.Vector3dc;
 public final class StructureManager {
     /** Inclinacao maxima aceita ao desmontar (rad, ~17 graus). */
     private static final double MAX_ALIGN_ANGLE = 0.3;
+    /** Folga do chao ao desvirar (m). */
+    private static final double RIGHTING_LIFT = 0.3;
     private static final double TICK_SECONDS = 0.05;
     /** Sem noticias do piloto por este tempo (ticks), os comandos voltam ao neutro. */
     private static final int KEYS_TIMEOUT = 40;
@@ -313,7 +315,7 @@ public final class StructureManager {
             throw new IllegalArgumentException("Estrutura inexistente: " + id);
         }
         StructureBody.Alignment fit = StructureBody.align(a.body);
-        if (fit.angleErrorRad() > MAX_ALIGN_ANGLE) {
+        if (fit.tiltRad() > MAX_ALIGN_ANGLE) {
             return new Disassembly(fit, null);
         }
         a.saveStores();
@@ -381,6 +383,22 @@ public final class StructureManager {
     /** Senta quem montou assim que a estrutura aparecer. */
     void boardWhenReady(UUID id, ServerPlayer player) {
         active.get(id).boarding = player.getUUID();
+    }
+
+    /** Poe de pe um veiculo tombado. Falso se ele nao esta tombado. */
+    boolean upright(UUID id, ServerPlayer pilot) {
+        Active a = active.get(id);
+        if (a.vehicle == null || a.entity == null || StructureBody.align(a.body).tiltRad() <= MAX_ALIGN_ANGLE) {
+            return false;
+        }
+        a.saveStores();
+        RigidBody dry = new RigidBody(a.mass, a.state()); // sem o gas, como o registro guarda
+        BodyState state = StructureBody.upright(dry, a.cabin.axes().forward(), a.shape.bounds().min().y(), a.entity.getBoundingBox().minY + RIGHTING_LIFT);
+        StructureRecord<BlockSnapshot> r = data.records.get(id);
+        r.setState(state);
+        deactivate(id);
+        activate(r).boarding = pilot.getUUID();
+        return true;
     }
 
     VehicleBuilder.Advice advice(UUID id) {

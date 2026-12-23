@@ -52,6 +52,10 @@ public final class Vehicle {
     private static final double MAX_STEER = 0.5;
     /** Velocidade em que o volante ja vira a metade (m/s). */
     private static final double STEER_SPEED = 10.0;
+    /** Parte da forca de lado que faria capotar. */
+    private static final double ROLLOVER_SHARE = 0.5;
+    /** Rodas mais perto do meio que isto (m) nao seguram o veiculo de lado. */
+    private static final double MIN_TRACK = 0.3;
     /** Forca maxima de arrancada, em relacao ao peso. */
     private static final double MAX_DRIVE = 0.6;
     private static final double MOVING_SPEED = 0.3;
@@ -309,7 +313,8 @@ public final class Vehicle {
         double watts = braking ? 0.0 : Math.min(parts.wheelWatts(), supply) * Math.abs(pedal);
         double drive = Math.signum(pedal) * Math.min(MAX_DRIVE * weight, watts / Math.max(1.0, Math.abs(speed)));
         long powered = parts.wheels().stream().filter(Wheel::powered).count();
-        double steer = MAX_STEER * keys.side() / (1.0 + Math.abs(speed) / STEER_SPEED);
+        double limit = safeSteer(body, speed);
+        double steer = Math.clamp(MAX_STEER * keys.side() / (1.0 + Math.abs(speed) / STEER_SPEED), -limit, limit);
         double share = body.massKg() / parts.wheels().size();
         // amortecedor e pneu sao fortes demais para um passo direto em veiculos leves
         ImplicitLoad.apply(body, b -> {
@@ -319,6 +324,25 @@ public final class Vehicle {
             }
         }, seconds);
         return grounded ? Math.abs(drive * speed) : 0.0;
+    }
+
+    /** Quanto o volante pode virar sem capotar: a forca de lado nao pode passar da que a bitola segura. */
+    private double safeSteer(RigidBody body, double speed) {
+        double half = Double.POSITIVE_INFINITY;
+        double height = 0.0;
+        double front = Double.NEGATIVE_INFINITY;
+        double back = Double.POSITIVE_INFINITY;
+        for (Wheel w : parts.wheels()) {
+            Vector3d arm = new Vector3d(w.mount()).sub(body.mass().center());
+            double side = Math.abs(arm.dot(axes.right()));
+            half = side > MIN_TRACK ? Math.min(half, side) : half;
+            height = Math.max(height, w.travelMeters() + w.traction().radiusMeters() - arm.dot(axes.up()));
+            front = Math.max(front, arm.dot(axes.forward()));
+            back = Math.min(back, arm.dot(axes.forward()));
+        }
+        double base = Math.max(1.0, front - back);
+        double sideways = ROLLOVER_SHARE * Constants.STANDARD_GRAVITY * Math.min(half, height) / Math.max(MIN_TRACK, height);
+        return Math.atan(sideways * base / Math.max(1.0e-6, speed * speed));
     }
 
     // ---------- painel ----------

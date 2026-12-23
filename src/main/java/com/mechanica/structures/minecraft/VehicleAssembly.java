@@ -95,13 +95,16 @@ final class VehicleAssembly {
         return new SelectionRequest(seed, SelectionMode.FRAME, Set.of(), Set.of(), region, limits, Set.of());
     }
 
-    static Component disassemble(StructureManager manager, UUID id) {
+    static Component disassemble(StructureManager manager, UUID id, ServerPlayer pilot) {
         Optional<Double> speed = manager.speed(id);
         if (speed.isEmpty()) {
             return Component.translatable(KEY + "none");
         }
         if (speed.get() > MAX_SPEED) {
             return Component.translatable("vehicle.mechanica.moving");
+        }
+        if (manager.upright(id, pilot)) {
+            return Component.translatable("vehicle.mechanica.righted");
         }
         StructureManager.Disassembly d = manager.disassemble(id);
         return describe(d);

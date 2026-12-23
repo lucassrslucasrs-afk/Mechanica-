@@ -1,6 +1,8 @@
 # Mudanças
 
 ## Ainda sem versão
+- Veículos de blocos: painel de comando, assento, armação, motor, hélice, asa, superfície de controle, roda e envelope. Montam com um clique, sem comando de administrador, e são salvos. Tecnologia nova: Veículos.
+- Veículos: hélices, rodas e superfícies se mexem de verdade; painel mostra o combustível; limites contra capotar e dar cambalhota.
 - Eletricidade: gerador, cabo, motor elétrico, três baterias, transformador, disjuntor, caixa de fusível e lâmpada. Tecnologia nova: Eletricidade.
 - Calor: aquecedor elétrico e condutor de calor. Caldeira, fundição e forno de tratamento aceitam calor de fora.
 - Fluidos: cano, válvula e bomba, com pressão, altura e vazão calculadas.

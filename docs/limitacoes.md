@@ -1,7 +1,7 @@
 # Limitações conhecidas
 
 ## Antes de tudo
-**O mod não está completo.** Ele compila com o NeoForge 21.1.265 e o servidor liga sem erros, e o cliente já abriu num teste automático que fotografa os blocos e as máquinas trabalhando. Telas, teclas e veículos ainda não foram vistos funcionando, e ninguém jogou.
+**O mod não está completo.** Ele compila com o NeoForge 21.1.265 e o servidor liga sem erros, e o cliente já abriu num teste automático que fotografa os blocos e as máquinas trabalhando. Telas ainda não foram vistas funcionando, e ninguém jogou.
 
 ## Anunciado no plano e ainda não disponível ao jogador
 - Eletricidade não dá choque nem curto na água, e não conversa com a energia (FE) de outros mods.
@@ -9,9 +9,10 @@
 - Canos não acompanham a temperatura do fluido, não guardam nada e não levam gases; canos de vapor não perdem pressão nem calor.
 - A bomba puxa água ou lava do mundo sem gastar o bloco.
 - A caldeira não explode: o fogo se regula, falta de água o apaga e uma válvula solta o excesso.
-- Peças de veículo: só invisíveis, por comando, e não são salvas.
-- Montar estruturas móveis exige comando de administrador.
-- Animação de hélices, que ainda não existem como blocos. Num veículo montado, as peças das máquinas aparecem paradas.
+- Num veículo montado, as máquinas não trabalham e os baús não abrem; só as peças de veículo funcionam. É preciso desmontar para abastecer.
+- As pás das hélices atravessam blocos e não machucam ninguém.
+- Rodas sobem meia laje, não um bloco inteiro.
+- Só carvão e carvão vegetal servem no motor de veículo; funis não o abastecem.
 - As peças giram na tela cinco vezes mais devagar que na simulação: na velocidade real pareceriam paradas ou ao contrário. As esteiras andam na velocidade certa.
 - Sons próprios.
 - A correia atravessa blocos no caminho, e a engrenagem grande só tem colisão no miolo. Num veículo montado, a correia não aparece.
@@ -19,13 +20,13 @@
 ## Jogando
 - Sem JEI nem EMI; use `/mechanica recipe`.
 - No modo Pacífico não há varas de blaze, então não há motor grande.
-- A montadora tem 42 opções trocadas uma a uma; clicar com a peça pronta escolhe direto.
+- A montadora tem 52 opções trocadas uma a uma; clicar com a peça pronta escolhe direto.
 - Areia no moedor pequeno é lenta.
 - As mensagens dos blocos usam sempre Celsius.
 
 ## Multijogador
 - Funis e carregadores de outra pessoa ignoram as permissões.
-- Veículos não têm dono.
+- Qualquer um pode pilotar um veículo montado.
 - Quem anda sobre uma estrutura rápida pode sentir solavancos e parecer tremer para os outros.
 
 ## Dados e desempenho

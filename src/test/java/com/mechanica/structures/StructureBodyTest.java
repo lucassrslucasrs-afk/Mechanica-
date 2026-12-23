@@ -3,6 +3,7 @@ package com.mechanica.structures;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.mechanica.physics.body.BodyState;
+import com.mechanica.physics.body.MassProperties;
 import com.mechanica.physics.body.RigidBody;
 import com.mechanica.structures.assembly.AssembledStructure;
 import com.mechanica.structures.assembly.QuarterTurn;
@@ -86,5 +87,21 @@ class StructureBodyTest {
         assertEquals(5000, BlockMass.estimatedDensity(50), 0);
         assertTrue(BlockMass.estimatedDensity(-1) > 0);
         assertThrows(IllegalArgumentException.class, () -> BlockMass.of(0, 1));
+    }
+
+    @Test
+    void aFallenBodyStandsUpWithoutTurning() {
+        MassProperties.Accumulator sum = new MassProperties.Accumulator();
+        for (int z = 0; z < 5; z++) {
+            sum.addBlock(100, 0.5, 2.5, z + 0.5);
+        }
+        MassProperties mass = sum.build();
+        RigidBody fallen = new RigidBody(mass, new BodyState(new Vector3d(10, 3, 20), new Quaterniond().fromAxisAngleRad(0, 1, 0, 0.7).mul(new Quaterniond().fromAxisAngleRad(0, 0, 1, 2.5)), new Vector3d(), new Vector3d()));
+        assertEquals(2.5, StructureBody.align(fallen).tiltRad(), 1e-9);
+        Vector3d nose = fallen.orientation().transform(new Vector3d(0, 0, 1));
+        RigidBody up = new RigidBody(mass, StructureBody.upright(fallen, new Vector3d(0, 0, 1), 2, 7.0));
+        assertEquals(0.0, StructureBody.align(up).tiltRad(), 1e-7);
+        assertTrue(up.orientation().transform(new Vector3d(0, 0, 1)).distance(nose) < 1e-9);
+        assertEquals(7.0, up.toWorld(new Vector3d(0, 2, 0), new Vector3d()).y, 1e-9);
     }
 }

@@ -156,6 +156,23 @@ class VehicleBuilderTest {
         assertTrue(c.body.velocity().length() < 0.2, "" + c.body.velocity());
     }
 
+    /** Volante todo virado, acelerando sempre: alto e estreito, mas nao capota. */
+    @Test
+    void carDoesNotRollOverInATurn() {
+        Craft c = cabin().engine(0, 2, 3);
+        for (int x : new int[] {-1, 1}) {
+            for (int z : new int[] {0, 3}) {
+                c.wheel(x, 0, z).frame(x, 1, z);
+            }
+        }
+        c.ready(new GridPos(0, 2, 1), 0);
+        c.run(1, 0, 0, 5);
+        c.run(1, 1, 0, 6);
+        c.run(1, -1, 0, 6);
+        assertTrue(Math.abs(c.vehicle.instruments().rollDegrees()) < 25, "" + c.vehicle.instruments().rollDegrees());
+        assertTrue(c.speed() > 5, "" + c.speed());
+    }
+
     @Test
     void helicopterOfBlocksTakesOffAndHovers() {
         Craft c = cabin().engine(0, 2, 2).engine(0, 2, 3).frame(0, 3, 2).propeller(Face.UP, PropellerSize.LARGE, 0, 4, 2).propeller(Face.UP, PropellerSize.LARGE, 0, 5, 2);
