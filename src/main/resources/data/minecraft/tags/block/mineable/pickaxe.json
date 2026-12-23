@@ -1,6 +1,11 @@
 {
   "values": [
     "mechanica:shaft",
+    "mechanica:cogwheel",
+    "mechanica:large_cogwheel",
+    "mechanica:pulley",
+    "mechanica:cardan",
+    "mechanica:reverser",
     "mechanica:fuel_engine",
     "mechanica:crusher",
     "mechanica:shredder",

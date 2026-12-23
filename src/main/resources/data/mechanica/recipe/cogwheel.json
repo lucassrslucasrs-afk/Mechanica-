@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "G",
+    "S"
+  ],
+  "key": {
+    "G": {
+      "item": "mechanica:iron_gear"
+    },
+    "S": {
+      "item": "mechanica:shaft"
+    }
+  },
+  "result": {
+    "id": "mechanica:cogwheel",
+    "count": 1
+  }
+}

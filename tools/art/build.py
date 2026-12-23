@@ -1,6 +1,6 @@
 """Gera texturas e modelos em src/main/resources. Uso: python3 tools/art/build.py"""
 import glob, json, os, re
-from blocks2 import *
+from blocks3 import *
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(HERE + '/../../src/main/resources/assets/mechanica')
 def auto(f, a, b):
     return {'north': [16-b[0],16-b[1],16-a[0],16-a[1]], 'south': [a[0],16-b[1],b[0],16-a[1]], 'west': [a[2],16-b[1],b[2],16-a[1]], 'east': [16-b[2],16-b[1],16-a[2],16-a[1]], 'up': [a[0],a[2],b[0],b[2]], 'down': [a[0],16-b[2],b[0],16-a[2]]}[f]
@@ -12,11 +12,13 @@ def clean(els):
                 x = min(max(u[0], 0), 16 - min(16, du)); y = min(max(u[1], 0), 16 - min(16, dv)); f['uv'] = [round(q, 3) for q in (x, y, x + min(16, du), y + min(16, dv))]
         e['from'] = [round(q, 3) for q in e['from']]; e['to'] = [round(q, 3) for q in e['to']]
     return els
-def emit(path, textures, els, particle):
+def emit(path, textures, els, particle, scale=None):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     used = {f['texture'][1:] for e in els for f in e['faces'].values()}
     t = {k: v for k, v in textures.items() if k in used}; t['particle'] = particle
-    json.dump({'parent': 'minecraft:block/block', 'render_type': 'minecraft:cutout' if not any('glass' in v or 'mesh' in v for v in t.values()) else 'minecraft:translucent' if any('glass' in v for v in t.values()) else 'minecraft:cutout', 'textures': t, 'elements': els}, open(path, 'w'), separators=(',', ':'))
+    pose = {'display': {'gui': {'rotation': [30, 225, 0], 'scale': [scale] * 3}, 'ground': {'translation': [0, 3, 0], 'scale': [scale * .4] * 3}, 'fixed': {'scale': [scale * .8] * 3},
+            'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 2.5, 0], 'scale': [scale * .6] * 3}, 'firstperson_righthand': {'rotation': [0, 45, 0], 'scale': [scale * .64] * 3}, 'firstperson_lefthand': {'rotation': [0, 225, 0], 'scale': [scale * .64] * 3}}} if scale else {}
+    json.dump({'parent': 'minecraft:block/block', **pose, 'render_type': 'minecraft:cutout' if not any('glass' in v or 'mesh' in v for v in t.values()) else 'minecraft:translucent' if any('glass' in v for v in t.values()) else 'minecraft:cutout', 'textures': t, 'elements': els}, open(path, 'w'), separators=(',', ':'))
 def merged(name):
     t, els, p = B[name]; t = dict(t); els = json.loads(json.dumps(els))
     for i, q in enumerate(PARTS_OF.get(re.sub('_(0|on)$', '', name), [])):
@@ -40,5 +42,7 @@ if __name__ == '__main__':
     for n, (t, e, p) in P.items():
         for q in e: [f.pop('cullface', None) for f in q['faces'].values()]
         emit(f'{ROOT}/models/block/part/{n}.json', t, e, p)
-    for n in sorted({re.sub('_(on|alarm|\\d)$', '', k) for k in B}): emit(f'{ROOT}/models/item/{n}.json', *merged(n + '_0' if n + '_0' in B else n))
+    for n in sorted({re.sub('_(on|alarm|\\d)$', '', k) for k in B} - {'cardan_up'}): emit(f"{ROOT}/models/item/{n.removesuffix('_side')}.json", *merged(n + '_0' if n + '_0' in B else n), DISPLAY.get(n))
+    for n, t in ITEMS.items():
+        t.im.save(f'{ROOT}/textures/item/{n}.png'); json.dump({'parent': 'minecraft:item/generated', 'textures': {'layer0': f'mechanica:item/{n}'}}, open(f'{ROOT}/models/item/{n}.json', 'w'))
     print(len(T), 'texturas,', len(B), 'modelos,', len(P), 'pecas')

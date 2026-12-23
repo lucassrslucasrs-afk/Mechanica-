@@ -464,5 +464,19 @@
   "command.mechanica.recipe.line": "%s: %s → %s",
   "command.mechanica.recipe.bench": "it also has a crafting or furnace recipe; see the recipe book",
   "command.mechanica.recipe.hold": "Hold an item or type its name",
-  "command.mechanica.recipe.molten": "molten %s"
+  "command.mechanica.recipe.molten": "molten %s",
+  "block.mechanica.cogwheel": "Cogwheel",
+  "block.mechanica.large_cogwheel": "Large Cogwheel",
+  "block.mechanica.pulley": "Pulley",
+  "item.mechanica.drive_belt": "Drive Belt",
+  "block.mechanica.cardan": "Cardan Joint",
+  "block.mechanica.reverser": "Rotation Reverser",
+  "machine.mechanica.teeth": "%s teeth",
+  "belt.mechanica.first": "Now click the other pulley",
+  "belt.mechanica.joined": "Pulleys joined",
+  "belt.mechanica.occupied": "This pulley already has a belt. Sneak with an empty hand to remove it",
+  "belt.mechanica.not_aligned": "The pulleys must turn in the same plane",
+  "belt.mechanica.too_far": "Too far: %s blocks at most",
+  "belt.mechanica.not_enough": "Not enough chain: %s needed",
+  "material.mechanica.use.drive_belt": "Joins two pulleys up to 8 blocks apart"
 }

@@ -1,0 +1,53 @@
+{
+  "variants": {
+    "facing=north,turn=up": {
+      "model": "mechanica:block/cardan_up"
+    },
+    "facing=north,turn=down": {
+      "model": "mechanica:block/cardan_up",
+      "x": 90
+    },
+    "facing=north,turn=side": {
+      "model": "mechanica:block/cardan_side"
+    },
+    "facing=east,turn=up": {
+      "model": "mechanica:block/cardan_up",
+      "y": 90
+    },
+    "facing=east,turn=down": {
+      "model": "mechanica:block/cardan_up",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,turn=side": {
+      "model": "mechanica:block/cardan_side",
+      "y": 90
+    },
+    "facing=south,turn=up": {
+      "model": "mechanica:block/cardan_up",
+      "y": 180
+    },
+    "facing=south,turn=down": {
+      "model": "mechanica:block/cardan_up",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,turn=side": {
+      "model": "mechanica:block/cardan_side",
+      "y": 180
+    },
+    "facing=west,turn=up": {
+      "model": "mechanica:block/cardan_up",
+      "y": 270
+    },
+    "facing=west,turn=down": {
+      "model": "mechanica:block/cardan_up",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,turn=side": {
+      "model": "mechanica:block/cardan_side",
+      "y": 270
+    }
+  }
+}

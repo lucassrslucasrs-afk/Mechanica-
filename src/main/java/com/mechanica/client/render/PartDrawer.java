@@ -1,6 +1,7 @@
 package com.mechanica.client.render;
 
 import com.mechanica.core.MechanicaConstants;
+import com.mechanica.industrial.minecraft.CardanBlock;
 import com.mechanica.registry.Ids;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
@@ -44,17 +45,17 @@ public final class PartDrawer {
     static void draw(BlockState state, BlockPos pos, float partialTick, PoseStack poses, MultiBufferSource buffers, int light, int overlay) {
         ClientMotion.Turning turning = ClientMotion.of(pos);
         double time = ClientMotion.time(partialTick);
-        draw(state, turning.shaft().angleAt(time), turning.work().angleAt(time), poses, buffers, light, overlay);
+        draw(state, (pos.getX() + pos.getY() + pos.getZ()) % 2 != 0, turning.shaft().angleAt(time), turning.work().angleAt(time), poses, buffers, light, overlay);
     }
 
     /** Pecas paradas, para blocos que fazem parte de um veiculo. */
     public static void drawStill(BlockState state, PoseStack poses, MultiBufferSource buffers, int light, int overlay) {
-        draw(state, 0.0, 0.0, poses, buffers, light, overlay);
+        draw(state, false, 0.0, 0.0, poses, buffers, light, overlay);
     }
 
-    private static void draw(BlockState state, double shaft, double work, PoseStack poses, MultiBufferSource buffers, int light, int overlay) {
+    private static void draw(BlockState state, boolean odd, double shaft, double work, PoseStack poses, MultiBufferSource buffers, int light, int overlay) {
         ResourceLocation id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
-        List<MovingPart> parts = id.getNamespace().equals(MechanicaConstants.MOD_ID) ? MovingParts.of(id.getPath()) : List.of();
+        List<MovingPart> parts = id.getNamespace().equals(MechanicaConstants.MOD_ID) ? MovingParts.of(shape(id.getPath(), state)) : List.of();
         if (parts.isEmpty()) {
             return;
         }
@@ -73,6 +74,9 @@ public final class PartDrawer {
                     for (Motion m : part.motions()) {
                         move(poses, m, part.drive().worldwide() ? angle * sign(m, turned) : angle, copy * 16.0 / part.copies());
                     }
+                    if (part.teeth() != null) {
+                        around(poses, new Quaternionf().rotationY((float) part.toothOffset(odd)));
+                    }
                     model(part.model(), poses, buffers, 1.0F, 1.0F, 1.0F, light, overlay);
                     poses.popPose();
                 }
@@ -80,6 +84,11 @@ public final class PartDrawer {
             }
         }
         poses.popPose();
+    }
+
+    /** A junta cardan tem dois desenhos: virando de lado e virando para cima, que de ponta-cabeca vira para baixo. */
+    private static String shape(String block, BlockState state) {
+        return !state.hasProperty(CardanBlock.TURN) ? block : block + (state.getValue(CardanBlock.TURN) == CardanBlock.Turn.SIDE ? "_side" : "_up");
     }
 
     private static void move(PoseStack poses, Motion m, double angle, double offset) {
@@ -125,6 +134,10 @@ public final class PartDrawer {
                 case Z -> new Quaternionf().rotationX(-QUARTER);
                 case X -> new Quaternionf().rotationYXZ(-QUARTER, -QUARTER, 0.0F);
             };
+        }
+        if (state.hasProperty(CardanBlock.TURN) && state.getValue(CardanBlock.TURN) == CardanBlock.Turn.DOWN) {
+            float turn = (float) Math.toRadians(180.0F - state.getValue(CardanBlock.FACING).toYRot());
+            return new Quaternionf().rotationYXZ(turn, -QUARTER, 0.0F);
         }
         Direction front = state.hasProperty(BlockStateProperties.FACING) ? state.getValue(BlockStateProperties.FACING)
                 : state.hasProperty(BlockStateProperties.HORIZONTAL_FACING) ? state.getValue(BlockStateProperties.HORIZONTAL_FACING) : Direction.NORTH;

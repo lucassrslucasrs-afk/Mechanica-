@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mechanica:block/reverser"
+    },
+    "facing=east": {
+      "model": "mechanica:block/reverser",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mechanica:block/reverser",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanica:block/reverser",
+      "y": 270
+    },
+    "facing=down": {
+      "model": "mechanica:block/reverser",
+      "x": 90
+    },
+    "facing=up": {
+      "model": "mechanica:block/reverser",
+      "x": 270
+    }
+  }
+}

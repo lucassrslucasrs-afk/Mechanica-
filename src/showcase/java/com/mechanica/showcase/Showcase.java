@@ -2,6 +2,7 @@ package com.mechanica.showcase;
 
 import com.mechanica.automation.minecraft.AttachedBlock;
 import com.mechanica.core.MechanicaConstants;
+import com.mechanica.industrial.minecraft.CardanBlock;
 import com.mechanica.industrial.minecraft.MachineBlock;
 import com.mechanica.industrial.minecraft.MachineToolBlock;
 import com.mechanica.industrial.minecraft.Operable;
@@ -27,6 +28,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
@@ -39,6 +41,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -48,11 +52,12 @@ import net.neoforged.neoforge.common.NeoForge;
 @Mod(value = "mechanica_showcase", dist = Dist.CLIENT)
 public final class Showcase {
     private static final int GROUND = -60;
-    private static final int COLUMNS = 9;
+    private static final int COLUMNS = 10;
     private static final int LINE_Z = 40;
     private static final int MAX_RECIPES = 30;
     private static final int CORE_X = 6;
     private static final int CORE_Z = LINE_Z - 20;
+    private static final int GEARS_Z = LINE_Z - 10;
     private static final int BUILD_AT = 60;
     private static final int WARM_UP = 260;
     /** Quadros de uma sequencia, um a cada dois ticks. */
@@ -69,6 +74,8 @@ public final class Showcase {
             new Shot("linha_c", 10.0, GROUND + 1.9, LINE_Z + 3.4, 180.0F, 38.0F, SETTLE, FRAMES),
             new Shot("grandes", 9.0, GROUND + 2.6, LINE_Z - 14.0, 180.0F, 20.0F, SETTLE, FRAMES),
             new Shot("eixos", -4.0, GROUND + 2.2, LINE_Z + 4.0, 180.0F, 36.0F, SETTLE, FRAMES),
+            new Shot("transmissao_a", 1.5, GROUND + 2.6, GEARS_Z + 5.5, 180.0F, 24.0F, SETTLE, FRAMES),
+            new Shot("transmissao_b", 0.5, GROUND + 1.4, GEARS_Z + 2.6, 150.0F, 12.0F, SETTLE, FRAMES),
             new Shot("blocos_1", 4.5, GROUND + 4.5, 15.5, 180.0F, 12.0F, SETTLE, 1),
             new Shot("blocos_2", 12.5, GROUND + 4.5, 15.5, 180.0F, 12.0F, SETTLE, 1));
 
@@ -203,6 +210,7 @@ public final class Showcase {
         }
         line(level, player);
         large(level, player);
+        gears(level, player);
     }
 
     private static void give(ServerLevel level, ServerPlayer player, BlockPos at, String item, int count) {
@@ -241,6 +249,41 @@ public final class Showcase {
         module(level, processor.above(2).east(), "bearing_module");
         give(level, player, processor, "mechanica:crusher", 1);
         give(level, player, processor, "minecraft:cobblestone", 64);
+    }
+
+    private static void along(ServerLevel level, BlockPos at, String id, Direction.Axis axis) {
+        level.setBlock(at, block(id).defaultBlockState().setValue(BlockStateProperties.AXIS, axis), Block.UPDATE_ALL);
+    }
+
+    /** Todas as transmissoes numa parede, com os eixos apontando para a camera. */
+    private static void gears(ServerLevel level, ServerPlayer player) {
+        BlockPos o = new BlockPos(0, GROUND, GEARS_Z);
+        level.setBlock(o.offset(0, 0, -1), facing(block("fuel_engine"), Direction.NORTH), Block.UPDATE_ALL);
+        give(level, player, o.offset(0, 0, -1), "minecraft:coal", 64);
+        along(level, o, "cogwheel", Direction.Axis.Z);
+        along(level, o.east(), "cogwheel", Direction.Axis.Z);
+        along(level, o.offset(2, 1, 0), "large_cogwheel", Direction.Axis.Z);
+        along(level, o.offset(2, 1, 1), "pulley", Direction.Axis.Z);
+        along(level, o.offset(5, 2, 1), "pulley", Direction.Axis.Z);
+        along(level, o.offset(5, 2, 2), "shaft", Direction.Axis.Z);
+        along(level, o.offset(0, 0, 1), "pulley", Direction.Axis.Z);
+        along(level, o.offset(-2, 1, 1), "pulley", Direction.Axis.Z);
+        level.setBlock(o.offset(-2, 1, 0), block("cardan").defaultBlockState().setValue(CardanBlock.FACING, Direction.SOUTH).setValue(CardanBlock.TURN, CardanBlock.Turn.UP), Block.UPDATE_ALL);
+        level.setBlock(o.offset(-2, 2, 0), facing(block("reverser"), Direction.UP), Block.UPDATE_ALL);
+        level.setBlock(o.offset(-2, 3, 0), block("cardan").defaultBlockState().setValue(CardanBlock.FACING, Direction.EAST).setValue(CardanBlock.TURN, CardanBlock.Turn.DOWN), Block.UPDATE_ALL);
+        along(level, o.offset(-1, 3, 0), "shaft", Direction.Axis.X);
+        level.setBlock(o.offset(0, 3, 0), block("cardan").defaultBlockState().setValue(CardanBlock.FACING, Direction.SOUTH).setValue(CardanBlock.TURN, CardanBlock.Turn.SIDE), Block.UPDATE_ALL);
+        along(level, o.offset(0, 3, 1), "shaft", Direction.Axis.Z);
+        belt(level, player, o.offset(2, 1, 1), o.offset(5, 2, 1), "mechanica:drive_belt");
+        belt(level, player, o.offset(0, 0, 1), o.offset(-2, 1, 1), "minecraft:chain");
+    }
+
+    private static void belt(ServerLevel level, ServerPlayer player, BlockPos a, BlockPos b, String item) {
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(item)), 16));
+        for (BlockPos p : List.of(a, b)) {
+            level.getBlockState(p).useItemOn(player.getMainHandItem(), level, player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(p), Direction.SOUTH, p, false));
+        }
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
     }
 
     private static void module(ServerLevel level, BlockPos at, String id) {

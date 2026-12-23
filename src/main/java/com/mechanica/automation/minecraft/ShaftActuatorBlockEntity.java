@@ -91,7 +91,7 @@ public abstract class ShaftActuatorBlockEntity extends ShaftNodeBlockEntity impl
         }
         BlockPos out = worldPosition.relative(getBlockState().getValue(ShaftActuatorBlock.FACING));
         return level.isLoaded(out) && level.getBlockEntity(out) instanceof ShaftNodeBlockEntity next
-                && next.linked().contains(worldPosition) ? next.shaftRate() : 0.0;
+                && next.hasEnd(output().opposite()) ? next.shaftRate() : 0.0;
     }
 
     static void serverTick(Level level, BlockPos pos, BlockState state, ShaftActuatorBlockEntity be) {

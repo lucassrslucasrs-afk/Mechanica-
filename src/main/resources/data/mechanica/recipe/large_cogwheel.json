@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "WGW",
+    "GSG",
+    "WGW"
+  ],
+  "key": {
+    "G": {
+      "item": "mechanica:iron_gear"
+    },
+    "S": {
+      "item": "mechanica:shaft"
+    },
+    "W": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "result": {
+    "id": "mechanica:large_cogwheel",
+    "count": 1
+  }
+}

@@ -8,12 +8,10 @@ import com.mechanica.data.PersistentBlockEntity;
 import com.mechanica.mechanical.ClusterStatus;
 import com.mechanica.mechanical.NodeSpec;
 import com.mechanica.mechanical.NodeState;
+import com.mechanica.mechanical.grid.Cog;
 import com.mechanica.mechanical.grid.Transmission;
 import com.mechanica.physics.power.LoadProfile;
-import com.mechanica.structures.minecraft.LevelStructureView;
-import com.mechanica.structures.selection.GridPos;
 import java.util.EnumMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
@@ -38,6 +36,19 @@ public abstract class ShaftNodeBlockEntity extends PersistentBlockEntity impleme
     /** Pontas que nao sao rigidas: embreagem, variador. */
     protected Map<Face, Transmission> transmissions() {
         return Map.of();
+    }
+
+    /** Dentes em volta do bloco, ou nulo. */
+    protected Cog cog() {
+        return null;
+    }
+
+    /** Acabou de entrar na rede. */
+    protected void joined(ServerLevel server) {}
+
+    /** Verdadeiro se ha uma ponta de eixo nesta face. So no servidor. */
+    public final boolean hasEnd(Face face) {
+        return joinedEnds.contains(face);
     }
 
     /** Leva {@link #transmissions} para a rede, sem parar o eixo. */
@@ -68,8 +79,9 @@ public abstract class ShaftNodeBlockEntity extends PersistentBlockEntity impleme
             if (joinedEnds.isEmpty()) {
                 return; // maquina sem eixo
             }
-            LevelShafts.get(server).add(worldPosition, nodeSpec(), joinedEnds, joinedTransmissions);
+            LevelShafts.get(server).add(worldPosition, nodeSpec(), joinedEnds, joinedTransmissions, cog());
             LevelMotion.get(server).add(worldPosition, this);
+            joined(server);
         }
     }
 
@@ -126,9 +138,8 @@ public abstract class ShaftNodeBlockEntity extends PersistentBlockEntity impleme
     }
 
     @Override
-    public List<BlockPos> linked() {
-        GridPos here = LevelStructureView.toGridPos(worldPosition);
-        return joinedEnds.stream().map(f -> LevelStructureView.toBlockPos(here.relative(f))).toList();
+    public Map<BlockPos, Double> linked() {
+        return level instanceof ServerLevel server ? LevelShafts.get(server).speedRatios(worldPosition) : Map.of();
     }
 
     /** Estado do eixo depois do ultimo tick; em repouso no cliente, que nao simula. */

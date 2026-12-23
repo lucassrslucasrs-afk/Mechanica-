@@ -13,6 +13,7 @@ import static com.mechanica.client.render.MovingPart.Drive.SHAFT;
 import static com.mechanica.client.render.MovingPart.Drive.WORK;
 import static com.mechanica.client.render.MovingPart.part;
 
+import com.mechanica.mechanical.grid.Cog;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -32,6 +33,7 @@ final class MovingParts {
     /** Radianos por metro de esteira. */
     private static final double ROLL = 5.0;
 
+    private static final MovingPart AXLE = part("shaft", SHAFT, spin(Y, 8, 8, 8, SLOW));
     private static final MovingPart STUB = part("stub", SHAFT, spin(Z, 8, 8, 8, SLOW));
     private static final List<MovingPart> BELT = List.of(
             part("belt_slat", WORK, scroll(Z, -TRUE_SPEED)).repeated(4),
@@ -39,7 +41,14 @@ final class MovingParts {
             part("belt_roller_back", WORK, spin(X, 8, 2.5, 14, -ROLL)));
 
     private static final Map<String, List<MovingPart>> BY_BLOCK = Map.ofEntries(
-            Map.entry("shaft", List.of(part("shaft", SHAFT, spin(Y, 8, 8, 8, SLOW)))),
+            Map.entry("shaft", List.of(AXLE)),
+            Map.entry("cogwheel", List.of(AXLE, part("cogwheel", SHAFT, spin(Y, 8, 8, 8, SLOW)).meshing(Cog.Size.SMALL))),
+            Map.entry("large_cogwheel", List.of(AXLE, part("large_cogwheel", SHAFT, spin(Y, 8, 8, 8, SLOW)).meshing(Cog.Size.LARGE))),
+            Map.entry("pulley", List.of(AXLE, part("pulley_wheel", SHAFT, spin(Y, 8, 8, 8, SLOW)))),
+            Map.entry("reverser", List.of(part("reverser_in", SHAFT, spin(Z, 8, 8, 8, SLOW)), part("reverser_out", OUTPUT, spin(Z, 8, 8, 8, SLOW)),
+                    part("reverser_idler", SHAFT, spin(X, 8, 8, 8, SLOW)))),
+            Map.entry("cardan_side", List.of(part("cardan_north", SHAFT, spin(Z, 8, 8, 8, SLOW)), part("cardan_east", OUTPUT, spin(X, 8, 8, 8, SLOW)))),
+            Map.entry("cardan_up", List.of(part("cardan_north", SHAFT, spin(Z, 8, 8, 8, SLOW)), part("cardan_up", OUTPUT, spin(Y, 8, 8, 8, SLOW)))),
             Map.entry("clutch", List.of(part("clutch_in", SHAFT, spin(Z, 8, 8, 8, SLOW)), part("clutch_out", OUTPUT, spin(Z, 8, 8, 8, SLOW)))),
             Map.entry("speed_controller", List.of(part("speed_in", SHAFT, spin(Z, 8, 8, 8, SLOW)), part("speed_out", OUTPUT, spin(Z, 8, 8, 8, SLOW)))),
             Map.entry("fuel_engine", List.of(STUB, part("flywheel", SHAFT, spin(X, 8, 8, 8, SLOW)), part("piston", SHAFT, slide(Z, 2 * SLOW, 1.2)))),

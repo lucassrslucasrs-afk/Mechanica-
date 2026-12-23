@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "PL ",
+    "SGL",
+    " SP"
+  ],
+  "key": {
+    "L": {
+      "item": "minecraft:leather"
+    },
+    "P": {
+      "item": "mechanica:iron_plate"
+    },
+    "S": {
+      "item": "mechanica:shaft"
+    },
+    "G": {
+      "item": "mechanica:iron_gear"
+    }
+  },
+  "result": {
+    "id": "mechanica:cardan",
+    "count": 1
+  }
+}

@@ -32,7 +32,9 @@
       "mechanica:iron_ingot_from_smelting_dust",
       "mechanica:iron_ingot_from_blasting_dust",
       "mechanica:copper_ingot_from_smelting_dust",
-      "mechanica:copper_ingot_from_blasting_dust"
+      "mechanica:copper_ingot_from_blasting_dust",
+      "mechanica:pulley",
+      "mechanica:drive_belt"
     ]
   }
 }

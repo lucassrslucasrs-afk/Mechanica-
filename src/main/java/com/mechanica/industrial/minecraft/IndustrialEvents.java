@@ -49,7 +49,8 @@ public final class IndustrialEvents {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.HEAT_TREATER.get(), (machine, side) -> machine.automation());
         event.registerBlockEntity(MechanicaCapabilities.MACHINE, ModBlockEntities.HEAT_TREATER.get(), (machine, side) -> machine);
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.CASTING_TABLE.get(), (table, side) -> table.automation());
-        for (BlockEntityType<? extends BlockEntity> type : List.of(ModBlockEntities.SHAFT.get(), ModBlockEntities.FUEL_ENGINE.get(),
+        for (BlockEntityType<? extends BlockEntity> type : List.of(ModBlockEntities.SHAFT.get(), ModBlockEntities.TRANSMISSION.get(), ModBlockEntities.PULLEY.get(),
+                ModBlockEntities.FUEL_ENGINE.get(),
                 ModBlockEntities.PROCESSING.get(), ModBlockEntities.MACHINE_TOOL.get(), ModBlockEntities.ENGINE_CORE.get(), ModBlockEntities.PROCESSOR_CORE.get(),
                 ModBlockEntities.FOUNDRY.get(), ModBlockEntities.HEAT_TREATER.get(), ModBlockEntities.CASTING_TABLE.get())) {
             event.registerBlockEntity(MechanicaCapabilities.MEASURABLE, type, (block, side) -> (IMeasurable) block);

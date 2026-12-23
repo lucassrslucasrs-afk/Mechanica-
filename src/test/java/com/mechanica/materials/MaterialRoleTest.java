@@ -34,7 +34,7 @@ class MaterialRoleTest {
         return out;
     }
 
-    /** Para que cada item serve: o que se faz com ele, mais "combustivel" e "corte". */
+    /** Para que cada item serve: o que se faz com ele, mais "combustivel", "corte" e "ligar polias". */
     private static Map<String, Set<String>> uses() throws IOException {
         Map<String, Set<String>> out = new TreeMap<>();
         for (Crafting.Way w : new Crafting().ways()) {
@@ -42,6 +42,7 @@ class MaterialRoleTest {
         }
         Json.object(read("data/neoforge/data_maps/item/furnace_fuels.json").get("values"))
                 .keySet().forEach(i -> out.computeIfAbsent(i, k -> new TreeSet<>()).add("combustivel"));
+        out.computeIfAbsent("mechanica:drive_belt", k -> new TreeSet<>()).add("ligar polias"); // usada direto no mundo
         return out;
     }
 

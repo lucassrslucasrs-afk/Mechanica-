@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "mechanica:block/pulley"
+    },
+    "axis=z": {
+      "model": "mechanica:block/pulley",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "mechanica:block/pulley",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

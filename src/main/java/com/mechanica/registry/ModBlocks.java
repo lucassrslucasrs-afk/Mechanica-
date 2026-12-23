@@ -8,7 +8,11 @@ import com.mechanica.automation.minecraft.MonitorBlock;
 import com.mechanica.automation.minecraft.SensorBlock;
 import com.mechanica.automation.minecraft.SpeedControllerBlock;
 import com.mechanica.core.MechanicaConstants;
+import com.mechanica.industrial.minecraft.CardanBlock;
 import com.mechanica.industrial.minecraft.CastingTableBlock;
+import com.mechanica.industrial.minecraft.CogwheelBlock;
+import com.mechanica.industrial.minecraft.PulleyBlock;
+import com.mechanica.industrial.minecraft.ReverserBlock;
 import com.mechanica.industrial.machining.MachineTool;
 import com.mechanica.industrial.minecraft.EngineCoreBlock;
 import com.mechanica.industrial.minecraft.FoundryBlock;
@@ -22,6 +26,7 @@ import com.mechanica.industrial.minecraft.RotorModuleBlock;
 import com.mechanica.industrial.minecraft.ShaftBlock;
 import com.mechanica.industrial.modular.ModuleKind;
 import com.mechanica.industrial.processing.ProcessKind;
+import com.mechanica.mechanical.grid.Cog;
 import com.mechanica.storage.bulk.StorageKind;
 import com.mechanica.storage.minecraft.DispatcherBlock;
 import com.mechanica.storage.minecraft.LoaderBlock;
@@ -49,6 +54,12 @@ public final class ModBlocks {
 
     public static final DeferredBlock<ShaftBlock> SHAFT = REGISTER.registerBlock("shaft", ShaftBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0F, 6.0F).sound(SoundType.METAL).noOcclusion());
+    public static final DeferredBlock<CogwheelBlock> COGWHEEL = REGISTER.registerBlock("cogwheel", p -> new CogwheelBlock(Cog.Size.SMALL, p), transmission());
+    public static final DeferredBlock<CogwheelBlock> LARGE_COGWHEEL = REGISTER.registerBlock("large_cogwheel", p -> new CogwheelBlock(Cog.Size.LARGE, p),
+            transmission());
+    public static final DeferredBlock<PulleyBlock> PULLEY = REGISTER.registerBlock("pulley", PulleyBlock::new, transmission());
+    public static final DeferredBlock<CardanBlock> CARDAN = REGISTER.registerBlock("cardan", CardanBlock::new, transmission());
+    public static final DeferredBlock<ReverserBlock> REVERSER = REGISTER.registerBlock("reverser", ReverserBlock::new, transmission());
     public static final DeferredBlock<FuelEngineBlock> FUEL_ENGINE = REGISTER.registerBlock("fuel_engine", FuelEngineBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops()
                     .lightLevel(s -> s.getValue(FuelEngineBlock.LIT) ? FIRE_LIGHT : 0));
@@ -100,6 +111,10 @@ public final class ModBlocks {
     public static final Map<MachineTool, DeferredBlock<MachineToolBlock>> MACHINE_TOOLS = new EnumMap<>(MachineTool.class);
 
     public static final Map<ModuleKind, DeferredBlock<ModuleBlock>> MODULES = new EnumMap<>(ModuleKind.class);
+
+    private static BlockBehaviour.Properties transmission() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0F, 6.0F).sound(SoundType.METAL).noOcclusion();
+    }
 
     static {
         for (ProcessKind kind : ProcessKind.values()) {

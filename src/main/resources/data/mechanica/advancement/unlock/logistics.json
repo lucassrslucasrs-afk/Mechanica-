@@ -26,7 +26,11 @@
       "mechanica:conveyor",
       "mechanica:item_elevator",
       "mechanica:splitter",
-      "mechanica:item_loader"
+      "mechanica:item_loader",
+      "mechanica:cogwheel",
+      "mechanica:large_cogwheel",
+      "mechanica:cardan",
+      "mechanica:reverser"
     ]
   }
 }

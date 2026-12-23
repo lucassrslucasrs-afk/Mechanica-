@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "mechanica:block/cogwheel"
+    },
+    "axis=z": {
+      "model": "mechanica:block/cogwheel",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "mechanica:block/cogwheel",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

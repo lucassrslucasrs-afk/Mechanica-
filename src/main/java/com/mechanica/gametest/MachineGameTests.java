@@ -3,8 +3,11 @@ package com.mechanica.gametest;
 import com.mechanica.config.MechanicaConfig;
 import com.mechanica.core.MechanicaConstants;
 import com.mechanica.data.PersistentBlockEntity;
+import com.mechanica.industrial.minecraft.AxisPartBlock;
+import com.mechanica.industrial.minecraft.CardanBlock;
 import com.mechanica.industrial.minecraft.MachineBlock;
-import com.mechanica.industrial.minecraft.ShaftBlock;
+import com.mechanica.industrial.minecraft.ReverserBlock;
+import com.mechanica.industrial.minecraft.ShaftNodeBlockEntity;
 import com.mechanica.industrial.processing.ProcessKind;
 import com.mechanica.registry.ModBlocks;
 import com.mechanica.registry.ModDataComponents;
@@ -27,10 +30,13 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -82,7 +88,7 @@ public final class MachineGameTests {
     public static void enginePressesAPlate(GameTestHelper helper) {
         engine(helper);
         for (int x = 2; x <= 3; x++) {
-            helper.setBlock(at(x), ModBlocks.SHAFT.get().defaultBlockState().setValue(ShaftBlock.AXIS, Direction.Axis.X));
+            helper.setBlock(at(x), ModBlocks.SHAFT.get().defaultBlockState().setValue(AxisPartBlock.AXIS, Direction.Axis.X));
         }
         helper.setBlock(at(4), ModBlocks.PROCESSING.get(ProcessKind.PRESS).get().defaultBlockState().setValue(MachineBlock.FACING, Direction.EAST));
         put(helper, at(4), new ItemStack(Items.IRON_INGOT, 1));
@@ -99,6 +105,53 @@ public final class MachineGameTests {
         helper.setBlock(at(5), Blocks.CHEST);
         put(helper, at(2), new ItemStack(Items.COBBLESTONE, 4));
         helper.succeedWhen(() -> helper.assertTrue(count(inventory(helper, at(5), Direction.UP), Items.COBBLESTONE) == 4, "o bau ainda nao recebeu tudo"));
+    }
+
+    private static double omega(GameTestHelper helper, BlockPos pos) {
+        return helper.getLevel().getBlockEntity(helper.absolutePos(pos)) instanceof ShaftNodeBlockEntity part ? part.shaftState().omega() : Double.NaN;
+    }
+
+    private static void assertRatio(GameTestHelper helper, BlockPos pos, double ratio) {
+        double reference = omega(helper, at(1));
+        helper.assertTrue(Math.abs(omega(helper, pos) - ratio * reference) < 1.0e-6 * reference, pos + ": " + omega(helper, pos) + " de " + reference);
+    }
+
+    /** Motor, inversor, engrenagens, correia e junta cardan, um depois do outro; quebrar a polia solta o resto. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = ONE_MINUTE)
+    public static void transmissionsPassTheRotationOn(GameTestHelper helper) {
+        BlockPos small = at(3);
+        BlockPos large = small.offset(0, 1, 1);
+        BlockPos pulley = large.east();
+        BlockPos far = pulley.north(3);
+        BlockPos corner = far.east();
+        BlockPos top = corner.above();
+        engine(helper);
+        helper.setBlock(at(2), ModBlocks.REVERSER.get().defaultBlockState().setValue(ReverserBlock.FACING, Direction.EAST));
+        helper.setBlock(small, ModBlocks.COGWHEEL.get().defaultBlockState().setValue(AxisPartBlock.AXIS, Direction.Axis.X));
+        helper.setBlock(large, ModBlocks.LARGE_COGWHEEL.get().defaultBlockState().setValue(AxisPartBlock.AXIS, Direction.Axis.X));
+        helper.setBlock(pulley, ModBlocks.PULLEY.get().defaultBlockState().setValue(AxisPartBlock.AXIS, Direction.Axis.X));
+        helper.setBlock(far, ModBlocks.PULLEY.get().defaultBlockState().setValue(AxisPartBlock.AXIS, Direction.Axis.X));
+        helper.setBlock(corner, ModBlocks.CARDAN.get().defaultBlockState().setValue(CardanBlock.FACING, Direction.WEST).setValue(CardanBlock.TURN, CardanBlock.Turn.UP));
+        helper.setBlock(top, ModBlocks.SHAFT.get().defaultBlockState().setValue(AxisPartBlock.AXIS, Direction.Axis.Y));
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.DRIVE_BELT.get()));
+        helper.useBlock(pulley, player);
+        helper.useBlock(far, player);
+        helper.assertTrue(player.getMainHandItem().isEmpty(), "a correia nao foi usada");
+        helper.runAfterDelay(ONE_MINUTE / 4, () -> {
+            helper.assertTrue(omega(helper, at(1)) > 10.0, "o motor nao gira");
+            assertRatio(helper, small, -1.0);
+            assertRatio(helper, large, 0.5);
+            assertRatio(helper, far, 0.5);
+            assertRatio(helper, top, 0.5);
+            helper.getLevel().destroyBlock(helper.absolutePos(pulley), true);
+            helper.assertTrue(helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(pulley)).inflate(2.0)).stream()
+                    .mapToInt(e -> e.getItem().is(ModItems.DRIVE_BELT.get()) ? e.getItem().getCount() : 0).sum() == 1, "a correia nao caiu");
+            helper.runAfterDelay(ONE_MINUTE / 2, () -> {
+                helper.assertTrue(omega(helper, large) > 1.0 && omega(helper, far) == 0.0, "sem correia a segunda polia deveria parar");
+                helper.succeed();
+            });
+        });
     }
 
     /** Quebrar um contêiner cheio solta um item so, com tudo dentro. */

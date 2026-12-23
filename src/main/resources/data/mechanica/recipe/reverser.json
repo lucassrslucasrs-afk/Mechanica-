@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "PGP",
+    "SGS",
+    "PGP"
+  ],
+  "key": {
+    "P": {
+      "item": "mechanica:iron_plate"
+    },
+    "S": {
+      "item": "mechanica:shaft"
+    },
+    "G": {
+      "item": "mechanica:iron_gear"
+    }
+  },
+  "result": {
+    "id": "mechanica:reverser",
+    "count": 1
+  }
+}

@@ -10,6 +10,7 @@ import com.mechanica.client.render.CastingTableRenderer;
 import com.mechanica.client.render.ClientMotion;
 import com.mechanica.client.render.MovingPartRenderer;
 import com.mechanica.client.render.PartDrawer;
+import com.mechanica.client.render.PulleyRenderer;
 import com.mechanica.client.storage.BinRenderer;
 import com.mechanica.client.storage.TransportRenderer;
 import com.mechanica.client.structure.VehicleInput;
@@ -51,6 +52,8 @@ public final class MechanicaClient {
         event.registerBlockEntityRenderer(ModBlockEntities.STORAGE_BIN.get(), BinRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.CASTING_TABLE.get(), CastingTableRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.SHAFT.get(), MovingPartRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.TRANSMISSION.get(), MovingPartRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.PULLEY.get(), PulleyRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.FUEL_ENGINE.get(), MovingPartRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.PROCESSING.get(), MovingPartRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.MACHINE_TOOL.get(), MovingPartRenderer::new);

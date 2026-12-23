@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "LLL",
+    " P ",
+    "LLL"
+  ],
+  "key": {
+    "L": {
+      "item": "minecraft:leather"
+    },
+    "P": {
+      "item": "mechanica:iron_plate"
+    }
+  },
+  "result": {
+    "id": "mechanica:drive_belt",
+    "count": 2
+  }
+}

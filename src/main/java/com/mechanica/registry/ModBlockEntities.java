@@ -18,9 +18,11 @@ import com.mechanica.industrial.minecraft.MachineToolBlockEntity;
 import com.mechanica.industrial.minecraft.ProcessingBlock;
 import com.mechanica.industrial.minecraft.ProcessingBlockEntity;
 import com.mechanica.industrial.minecraft.ProcessorCoreBlockEntity;
+import com.mechanica.industrial.minecraft.PulleyBlockEntity;
 import com.mechanica.industrial.minecraft.RotorBlockEntity;
 import com.mechanica.industrial.minecraft.RotorModuleBlock;
 import com.mechanica.industrial.minecraft.ShaftBlockEntity;
+import com.mechanica.industrial.minecraft.TransmissionBlockEntity;
 import com.mechanica.storage.bulk.StorageKind;
 import com.mechanica.storage.minecraft.BinBlockEntity;
 import com.mechanica.storage.minecraft.ContainerBlockEntity;
@@ -48,6 +50,11 @@ public final class ModBlockEntities {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ShaftBlockEntity>> SHAFT = REGISTER.register("shaft",
             () -> BlockEntityType.Builder.of(ShaftBlockEntity::new, ModBlocks.SHAFT.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TransmissionBlockEntity>> TRANSMISSION = REGISTER.register("transmission",
+            () -> BlockEntityType.Builder.of(TransmissionBlockEntity::new, ModBlocks.COGWHEEL.get(), ModBlocks.LARGE_COGWHEEL.get(),
+                    ModBlocks.CARDAN.get(), ModBlocks.REVERSER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PulleyBlockEntity>> PULLEY = REGISTER.register("pulley",
+            () -> BlockEntityType.Builder.of(PulleyBlockEntity::new, ModBlocks.PULLEY.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FuelEngineBlockEntity>> FUEL_ENGINE = REGISTER.register("fuel_engine",
             () -> BlockEntityType.Builder.of(FuelEngineBlockEntity::new, ModBlocks.FUEL_ENGINE.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ProcessingBlockEntity>> PROCESSING = REGISTER.register("processing",

@@ -196,6 +196,17 @@ public final class MechanicalNetwork implements INetwork {
         topologyVersion++;
     }
 
+    /** Nos ligados e engatados a este: a velocidade deste dividida pela de cada um. */
+    public Map<Integer, Double> speedRatios(int id) {
+        Map<Integer, Double> out = new TreeMap<>();
+        for (Edge e : require(id).edges.values()) {
+            if (e.engaged) {
+                out.put(e.other(id), e.factorFrom(e.other(id)));
+            }
+        }
+        return out;
+    }
+
     /** Engata ou desengata (embreagem) uma ligacao existente. */
     public void setEngaged(int a, int b, boolean engaged) {
         Edge e = require(a).edges.get(b);

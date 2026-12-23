@@ -464,5 +464,19 @@
   "command.mechanica.recipe.line": "%s: %s → %s",
   "command.mechanica.recipe.bench": "também tem receita de bancada ou fornalha; veja o livro de receitas",
   "command.mechanica.recipe.hold": "Segure um item ou escreva o nome dele",
-  "command.mechanica.recipe.molten": "%s derretido"
+  "command.mechanica.recipe.molten": "%s derretido",
+  "block.mechanica.cogwheel": "Engrenagem de eixo",
+  "block.mechanica.large_cogwheel": "Engrenagem de eixo grande",
+  "block.mechanica.pulley": "Polia",
+  "item.mechanica.drive_belt": "Correia",
+  "block.mechanica.cardan": "Junta cardan",
+  "block.mechanica.reverser": "Inversor de rotação",
+  "machine.mechanica.teeth": "%s dentes",
+  "belt.mechanica.first": "Agora clique na outra polia",
+  "belt.mechanica.joined": "Polias ligadas",
+  "belt.mechanica.occupied": "Esta polia já tem correia. Agachado, com a mão vazia, você a tira",
+  "belt.mechanica.not_aligned": "As polias precisam girar no mesmo plano",
+  "belt.mechanica.too_far": "Longe demais: no máximo %s blocos",
+  "belt.mechanica.not_enough": "Faltam correntes: são precisas %s",
+  "material.mechanica.use.drive_belt": "Liga duas polias a até 8 blocos"
 }

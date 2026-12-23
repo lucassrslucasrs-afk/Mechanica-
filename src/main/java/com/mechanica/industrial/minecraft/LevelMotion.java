@@ -1,6 +1,7 @@
 package com.mechanica.industrial.minecraft;
 
 import com.mechanica.mechanical.Spin;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -25,6 +26,7 @@ public final class LevelMotion {
         private Spin work = Spin.REST;
         /** Ainda nao anunciado: o cliente pode ter guardado o giro do bloco que estava ali antes. */
         private boolean fresh = true;
+        private boolean aligned;
 
         private Entry(MotionSource source) {
             this.source = source;
@@ -104,6 +106,7 @@ public final class LevelMotion {
 
     private void announce(ServerLevel level) {
         long now = level.getGameTime();
+        alignFresh(now);
         List<BlockPos> stopped = new ArrayList<>();
         chunks.forEach((key, chunk) -> {
             List<MotionNetwork.Item> changed = new ArrayList<>();
@@ -116,7 +119,7 @@ public final class LevelMotion {
                     return;
                 }
                 if (turned) {
-                    e.shaft = aligned(e, shaft, now);
+                    e.shaft = e.shaft.withRate(shaft, now);
                 }
                 if (worked) {
                     e.work = e.work.withRate(work, now);
@@ -134,17 +137,38 @@ public final class LevelMotion {
         stopped.forEach(this::remove);
     }
 
-    /** Um eixo que comeca a girar copia a posicao do vizinho, para os dois parecerem uma peca so. */
-    private Spin aligned(Entry e, double rate, long now) {
-        if (e.shaft.equals(Spin.REST)) {
-            for (BlockPos p : e.source.linked()) {
-                Entry other = chunks.getOrDefault(ChunkPos.asLong(p), Map.of()).get(p);
-                if (other != null && other.shaft.omega() != 0.0 && !other.shaft.differsFrom(rate)) {
-                    return other.shaft;
+    private Entry entry(BlockPos pos) {
+        return chunks.getOrDefault(ChunkPos.asLong(pos), Map.of()).get(pos);
+    }
+
+    /** Os blocos que chegam copiam a posicao dos que ja giram presos a eles: dentes encaixam e eixos parecem uma peca so. */
+    private void alignFresh(long now) {
+        ArrayDeque<Entry> open = new ArrayDeque<>();
+        chunks.values().forEach(chunk -> chunk.values().stream().filter(e -> e.fresh && align(e, now)).forEach(open::add));
+        while (!open.isEmpty()) {
+            for (BlockPos p : open.poll().source.linked().keySet()) {
+                Entry next = entry(p);
+                if (next != null && next.fresh && align(next, now)) {
+                    open.add(next);
                 }
             }
         }
-        return e.shaft.withRate(rate, now);
+    }
+
+    /** Falso se nao ha vizinho com posicao conhecida, ou se ja foi alinhado. */
+    private boolean align(Entry e, long now) {
+        if (e.aligned) {
+            return false;
+        }
+        for (Map.Entry<BlockPos, Double> link : e.source.linked().entrySet()) {
+            Entry other = entry(link.getKey());
+            if (other != null && (!other.fresh || other.aligned)) {
+                e.shaft = new Spin(link.getValue() * other.shaft.angleAt(now), now, link.getValue() * other.shaft.omega());
+                e.aligned = true;
+                return true;
+            }
+        }
+        return false;
     }
 
     private static MotionNetwork.Item item(BlockPos pos, Entry e, long now) {

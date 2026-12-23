@@ -13,6 +13,12 @@ public final class ModItems {
     public static final DeferredRegister.Items REGISTER = DeferredRegister.createItems(MechanicaConstants.MOD_ID);
 
     public static final DeferredItem<BlockItem> SHAFT = REGISTER.registerSimpleBlockItem(ModBlocks.SHAFT);
+    public static final DeferredItem<BlockItem> COGWHEEL = REGISTER.registerSimpleBlockItem(ModBlocks.COGWHEEL);
+    public static final DeferredItem<BlockItem> LARGE_COGWHEEL = REGISTER.registerSimpleBlockItem(ModBlocks.LARGE_COGWHEEL);
+    public static final DeferredItem<BlockItem> PULLEY = REGISTER.registerSimpleBlockItem(ModBlocks.PULLEY);
+    public static final DeferredItem<Item> DRIVE_BELT = REGISTER.registerSimpleItem("drive_belt");
+    public static final DeferredItem<BlockItem> CARDAN = REGISTER.registerSimpleBlockItem(ModBlocks.CARDAN);
+    public static final DeferredItem<BlockItem> REVERSER = REGISTER.registerSimpleBlockItem(ModBlocks.REVERSER);
     public static final DeferredItem<BlockItem> FUEL_ENGINE = REGISTER.registerSimpleBlockItem(ModBlocks.FUEL_ENGINE);
 
     public static final DeferredItem<Item> IRON_PLATE = REGISTER.registerSimpleItem("iron_plate");

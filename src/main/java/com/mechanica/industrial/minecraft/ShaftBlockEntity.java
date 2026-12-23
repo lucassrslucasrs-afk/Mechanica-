@@ -5,7 +5,6 @@ import com.mechanica.data.migration.MigrationChain;
 import com.mechanica.mechanical.Friction;
 import com.mechanica.mechanical.NodeSpec;
 import com.mechanica.registry.ModBlockEntities;
-import java.util.EnumSet;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -28,11 +27,7 @@ public final class ShaftBlockEntity extends ShaftNodeBlockEntity {
 
     @Override
     protected Set<Face> shaftEnds() {
-        return switch (getBlockState().getValue(ShaftBlock.AXIS)) {
-            case X -> EnumSet.of(Face.WEST, Face.EAST);
-            case Y -> EnumSet.of(Face.DOWN, Face.UP);
-            case Z -> EnumSet.of(Face.NORTH, Face.SOUTH);
-        };
+        return AxisPartBlock.axisEnds(getBlockState());
     }
 
     @Override
