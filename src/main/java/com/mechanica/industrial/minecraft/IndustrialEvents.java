@@ -23,7 +23,6 @@ public final class IndustrialEvents {
     public static void register(IEventBus modEventBus) {
         modEventBus.addListener(IndustrialEvents::onCapabilities);
         modEventBus.addListener(MotionNetwork::register);
-        modEventBus.addListener(ArmNetwork::register);
         NeoForge.EVENT_BUS.addListener(IndustrialEvents::onCommands);
         NeoForge.EVENT_BUS.addListener(IndustrialEvents::onChunkSent);
         NeoForge.EVENT_BUS.addListener(IndustrialEvents::onLevelTick);
@@ -45,9 +44,6 @@ public final class IndustrialEvents {
         event.registerBlockEntity(MechanicaCapabilities.MACHINE, ModBlockEntities.ENGINE_CORE.get(), (machine, side) -> machine);
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.PROCESSOR_CORE.get(), (machine, side) -> machine.automation());
         event.registerBlockEntity(MechanicaCapabilities.MACHINE, ModBlockEntities.PROCESSOR_CORE.get(), (machine, side) -> machine);
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.EXCAVATOR.get(), (machine, side) -> machine.automation());
-        event.registerBlockEntity(MechanicaCapabilities.MACHINE, ModBlockEntities.EXCAVATOR.get(), (machine, side) -> machine);
-        event.registerBlockEntity(MechanicaCapabilities.MACHINE, ModBlockEntities.CRANE.get(), (machine, side) -> machine);
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.FOUNDRY.get(), (machine, side) -> machine.automation());
         event.registerBlockEntity(MechanicaCapabilities.MACHINE, ModBlockEntities.FOUNDRY.get(), (machine, side) -> machine);
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.HEAT_TREATER.get(), (machine, side) -> machine.automation());
@@ -59,14 +55,13 @@ public final class IndustrialEvents {
         event.registerBlockEntity(MechanicaCapabilities.MACHINE, ModBlockEntities.BOILER.get(), (boiler, side) -> boiler);
         event.registerBlockEntity(MechanicaCapabilities.CONTROLLABLE, ModBlockEntities.STEAM_TURBINE.get(), (turbine, side) -> turbine);
         for (BlockEntityType<? extends BlockEntity> type : List.of(ModBlockEntities.SHAFT.get(), ModBlockEntities.TRANSMISSION.get(), ModBlockEntities.PULLEY.get(),
-                ModBlockEntities.EXCAVATOR.get(), ModBlockEntities.CRANE.get(),
                 ModBlockEntities.BOILER.get(), ModBlockEntities.STEAM_TURBINE.get(), ModBlockEntities.CONDENSER.get(),
                 ModBlockEntities.FUEL_ENGINE.get(),
                 ModBlockEntities.PROCESSING.get(), ModBlockEntities.MACHINE_TOOL.get(), ModBlockEntities.ENGINE_CORE.get(), ModBlockEntities.PROCESSOR_CORE.get(),
                 ModBlockEntities.FOUNDRY.get(), ModBlockEntities.HEAT_TREATER.get(), ModBlockEntities.CASTING_TABLE.get())) {
             event.registerBlockEntity(MechanicaCapabilities.MEASURABLE, type, (block, side) -> (IMeasurable) block);
         }
-        for (BlockEntityType<? extends MachineBlockEntity> type : List.of(ModBlockEntities.EXCAVATOR.get(), ModBlockEntities.CRANE.get(), ModBlockEntities.BOILER.get(), ModBlockEntities.FUEL_ENGINE.get(), ModBlockEntities.PROCESSING.get(), ModBlockEntities.MACHINE_TOOL.get(),
+        for (BlockEntityType<? extends MachineBlockEntity> type : List.of(ModBlockEntities.BOILER.get(), ModBlockEntities.FUEL_ENGINE.get(), ModBlockEntities.PROCESSING.get(), ModBlockEntities.MACHINE_TOOL.get(),
                 ModBlockEntities.ENGINE_CORE.get(), ModBlockEntities.PROCESSOR_CORE.get(), ModBlockEntities.FOUNDRY.get(), ModBlockEntities.HEAT_TREATER.get())) {
             event.registerBlockEntity(MechanicaCapabilities.CONTROLLABLE, type, (machine, side) -> machine);
         }

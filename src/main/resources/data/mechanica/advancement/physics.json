@@ -1,0 +1,65 @@
+{
+  "parent": "mechanica:foundry",
+  "display": {
+    "icon": {
+      "id": "mechanica:physics_core"
+    },
+    "title": {
+      "translate": "technology.mechanica.physics"
+    },
+    "description": {
+      "translate": "technology.mechanica.physics.about"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "physics_core": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:foundry": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:physics_core"
+          }
+        ]
+      }
+    },
+    "strong_glue": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:foundry": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:strong_glue"
+          }
+        ]
+      }
+    }
+  }
+}

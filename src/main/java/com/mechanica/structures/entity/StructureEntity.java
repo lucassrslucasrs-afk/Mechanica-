@@ -39,6 +39,7 @@ public class StructureEntity extends Entity {
 
     private UUID structureId;
     private Cabin cabin = Cabin.NONE;
+    private List<GridPos> cores = List.of();
     private Instruments instruments;
     private StructureReplica replica;
     private List<VisibleBlock> visible = List.of();
@@ -94,6 +95,15 @@ public class StructureEntity extends Entity {
 
     public void setCabin(Cabin c) {
         cabin = c;
+    }
+
+    /** Nucleos de fisica, na grade local. */
+    public List<GridPos> cores() {
+        return cores;
+    }
+
+    public void setCores(List<GridPos> found) {
+        cores = List.copyOf(found);
     }
 
     /** Cliente: ultima leitura do painel, ou nulo. */

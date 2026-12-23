@@ -1,11 +1,15 @@
 package com.mechanica.client.structure;
 
 import com.mechanica.api.network.Face;
+import com.mechanica.physics.body.RigidBody;
 import com.mechanica.registry.Ids;
 import com.mechanica.structures.entity.StructureEntity;
+import com.mechanica.structures.minecraft.GlueNetwork;
 import com.mechanica.structures.minecraft.StructureNetwork;
 import com.mechanica.structures.vehicle.Cabin;
 import com.mechanica.structures.vehicle.PilotKeys;
+import com.mechanica.structures.vehicle.Ray;
+import com.mechanica.structures.vehicle.Seat;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
@@ -96,7 +100,7 @@ public final class VehicleInput {
         return (positive.isDown() ? 1 : 0) - (negative.isDown() ? 1 : 0);
     }
 
-    /** O jogo nao encontra blocos de uma estrutura na mira; aqui procuramos os assentos. */
+    /** O jogo nao encontra blocos de uma estrutura na mira; aqui procuramos os assentos e os nucleos. */
     private static void onUse(InputEvent.InteractionKeyMappingTriggered event) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
@@ -110,13 +114,16 @@ public final class VehicleInput {
         if (mc.hitResult != null && mc.hitResult.getType() != HitResult.Type.MISS) {
             reach = Math.min(reach, mc.hitResult.getLocation().distanceTo(eye)); // algo do mundo esta na frente
         }
+        Vector3d from = new Vector3d(eye.x, eye.y, eye.z);
+        Vector3d dir = new Vector3d(look.x, look.y, look.z);
         for (var entity : mc.level.entitiesForRendering()) {
             if (entity instanceof StructureEntity structure && structure.replica() != null) {
-                int seat = structure.cabin().pick(structure.replica().current(), new Vector3d(eye.x, eye.y, eye.z),
-                        new Vector3d(look.x, look.y, look.z), reach);
-                if (seat >= 0) {
-                    PacketDistributor.sendToServer(new StructureNetwork.SitPayload(structure.getId(), seat));
-                    event.setSwingHand(false);
+                RigidBody body = structure.replica().current();
+                Ray.Hit seat = Ray.pick(structure.cabin().seats().stream().map(Seat::pos).toList(), body, from, dir, reach);
+                Ray.Hit core = Ray.pick(structure.cores(), body, from, dir, seat == null ? reach : seat.distance());
+                if (seat != null || core != null) {
+                    PacketDistributor.sendToServer(core != null ? new GlueNetwork.CorePayload(structure.getId()) : new StructureNetwork.SitPayload(structure.getId(), seat.index()));
+                    event.setSwingHand(core != null);
                     event.setCanceled(true);
                     return;
                 }

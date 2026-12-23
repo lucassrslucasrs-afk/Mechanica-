@@ -1,7 +1,7 @@
 package com.mechanica.registry;
 
 import com.mechanica.core.MechanicaConstants;
-import com.mechanica.industrial.minecraft.CraneMarkerItem;
+import com.mechanica.structures.minecraft.StrongGlueItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -50,7 +50,7 @@ public final class ModItems {
     public static final DeferredItem<Item> COPPER_COIL = REGISTER.registerSimpleItem("copper_coil");
     public static final DeferredItem<Item> RADIATOR = REGISTER.registerSimpleItem("radiator");
     public static final DeferredItem<Item> HYDROGEN_CYLINDER = REGISTER.registerSimpleItem("hydrogen_cylinder");
-    public static final DeferredItem<CraneMarkerItem> CRANE_MARKER = REGISTER.registerItem("crane_marker", CraneMarkerItem::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<StrongGlueItem> STRONG_GLUE = REGISTER.registerItem("strong_glue", StrongGlueItem::new, new Item.Properties().durability(128));
     public static final DeferredItem<Item> MACHINE_FRAME = REGISTER.registerSimpleItem("machine_frame");
 
     // ferramentas de corte: a durabilidade e quanto material cortam (ver MachiningMath.toolDamage)
@@ -79,6 +79,7 @@ public final class ModItems {
         REGISTER.registerSimpleBlockItem(ModBlocks.ELECTRIC_LAMP);
         REGISTER.registerSimpleBlockItem(ModBlocks.ELECTRIC_HEATER);
         REGISTER.registerSimpleBlockItem(ModBlocks.HEAT_CONDUCTOR);
+        REGISTER.registerSimpleBlockItem(ModBlocks.PHYSICS_CORE);
         REGISTER.registerSimpleBlockItem(ModBlocks.COCKPIT);
         REGISTER.registerSimpleBlockItem(ModBlocks.VEHICLE_SEAT);
         REGISTER.registerSimpleBlockItem(ModBlocks.VEHICLE_FRAME);
@@ -88,8 +89,6 @@ public final class ModItems {
         REGISTER.registerSimpleBlockItem(ModBlocks.CONTROL_SURFACE);
         REGISTER.registerSimpleBlockItem(ModBlocks.VEHICLE_WHEEL);
         REGISTER.registerSimpleBlockItem(ModBlocks.ENVELOPE);
-        REGISTER.registerSimpleBlockItem(ModBlocks.CRANE);
-        REGISTER.registerSimpleBlockItem(ModBlocks.EXCAVATOR);
         REGISTER.registerSimpleBlockItem(ModBlocks.SENSOR);
         REGISTER.registerSimpleBlockItem(ModBlocks.CLUTCH);
         REGISTER.registerSimpleBlockItem(ModBlocks.SPEED_CONTROLLER);

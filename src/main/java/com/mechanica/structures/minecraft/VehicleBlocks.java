@@ -48,6 +48,11 @@ final class VehicleBlocks {
         return out.isEmpty() ? structure.parts().keySet() : out;
     }
 
+    /** Nucleos de fisica: um clique num deles desmonta a estrutura. */
+    static List<GridPos> coresOf(AssembledStructure<BlockSnapshot> structure) {
+        return structure.parts().entrySet().stream().filter(e -> e.getValue().block().state().getBlock() instanceof PhysicsCoreBlock).map(Map.Entry::getKey).toList();
+    }
+
     static Cabin cabinOf(AssembledStructure<BlockSnapshot> structure) {
         List<Seat> seats = new ArrayList<>();
         Set<GridPos> controllers = new HashSet<>();

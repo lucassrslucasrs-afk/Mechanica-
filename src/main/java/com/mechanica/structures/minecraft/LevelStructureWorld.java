@@ -57,7 +57,7 @@ public final class LevelStructureWorld implements StructureWorld<BlockSnapshot> 
     public BlockSnapshot capture(GridPos p) {
         BlockPos pos = LevelStructureView.toBlockPos(p);
         BlockEntity be = level.getBlockEntity(pos);
-        return new BlockSnapshot(level.getBlockState(pos), be == null ? null : be.saveWithId(level.registryAccess()));
+        return new BlockSnapshot(PhysicsCoreBlock.running(level.getBlockState(pos), true), be == null ? null : be.saveWithId(level.registryAccess()));
     }
 
     @Override
@@ -77,7 +77,7 @@ public final class LevelStructureWorld implements StructureWorld<BlockSnapshot> 
     @Override
     public boolean place(GridPos p, BlockSnapshot block) {
         BlockPos pos = LevelStructureView.toBlockPos(p);
-        BlockState state = block.state();
+        BlockState state = PhysicsCoreBlock.running(block.state(), false);
         if (state.hasProperty(BlockStateProperties.WATERLOGGED)) {
             state = state.setValue(BlockStateProperties.WATERLOGGED, level.getFluidState(pos).getType() == Fluids.WATER);
         }
@@ -100,10 +100,12 @@ public final class LevelStructureWorld implements StructureWorld<BlockSnapshot> 
 
     @Override
     public boolean holds(GridPos p, BlockSnapshot block) {
-        return withoutWater(level.getBlockState(LevelStructureView.toBlockPos(p))) == withoutWater(block.state());
+        return comparable(level.getBlockState(LevelStructureView.toBlockPos(p))) == comparable(block.state());
     }
 
-    private static BlockState withoutWater(BlockState state) {
+    /** Sem o que muda sozinho entre a copia e o bloco no mundo. */
+    private static BlockState comparable(BlockState block) {
+        BlockState state = PhysicsCoreBlock.idle(block);
         return state.hasProperty(BlockStateProperties.WATERLOGGED) ? state.setValue(BlockStateProperties.WATERLOGGED, false) : state;
     }
 
@@ -120,6 +122,9 @@ public final class LevelStructureWorld implements StructureWorld<BlockSnapshot> 
 
     @Override
     public void settle(List<GridPos> changed) {
+        for (GridPos p : changed) {
+            PhysicsCoreBlock.readSignal(level, LevelStructureView.toBlockPos(p)); // antes dos avisos: sinal que ja existia nao e um sinal novo
+        }
         for (GridPos p : changed) {
             BlockPos pos = LevelStructureView.toBlockPos(p);
             BlockState state = level.getBlockState(pos);

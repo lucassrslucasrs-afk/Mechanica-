@@ -331,6 +331,7 @@ public final class StructureNetwork {
             }
             entity.setVisibleBlocks(visible(s, moving), new PartMotions(spins));
             entity.setCabin(VehicleBlocks.cabinOf(s));
+            entity.setCores(VehicleBlocks.coresOf(s));
             entity.setReplica(new StructureReplica(shape, StructureBody.massOf(s), BodyState.atRest(
                     new org.joml.Vector3d(entity.getX(), entity.getY(), entity.getZ()))));
         } catch (DataCorruptionException | IOException | RuntimeException e) {

@@ -24,6 +24,11 @@ public record GridBox(GridPos min, GridPos max) {
                 && p.z() >= min.z() && p.z() <= max.z();
     }
 
+    /** Cubo em volta de um bloco. */
+    public static GridBox around(GridPos p, int reach) {
+        return new GridBox(new GridPos(p.x() - reach, p.y() - reach, p.z() - reach), new GridPos(p.x() + reach, p.y() + reach, p.z() + reach));
+    }
+
     /** Maior dimensao, em blocos. */
     public int extent() {
         return 1 + Math.max(max.x() - min.x(), Math.max(max.y() - min.y(), max.z() - min.z()));

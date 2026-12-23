@@ -18,7 +18,7 @@ public record Owner(UUID id, String name) {
     }
 
     /** Nulo se o bloco nao tem dono. */
-    static Owner read(CompoundTag tag) {
+    public static Owner read(CompoundTag tag) {
         return tag.hasUUID(ID) ? new Owner(tag.getUUID(ID), tag.getString(NAME)) : null;
     }
 

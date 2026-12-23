@@ -26,6 +26,10 @@ public record SelectionRequest(GridPos seed, SelectionMode mode, Set<GridPos> ex
         return new SelectionRequest(seed, mode, Set.of(), Set.of(), null, limits, Set.of());
     }
 
+    public SelectionRequest withBonds(Set<Bond> glue) {
+        return new SelectionRequest(seed, mode, excluded, glue, region, limits, required);
+    }
+
     boolean allows(GridPos p) {
         return !excluded.contains(p) && (region == null || region.contains(p));
     }

@@ -69,19 +69,8 @@ public record Cabin(List<Seat> seats, int pilot) {
 
     /** Assento na mira, ou -1. @param look direcao unitaria no mundo */
     public int pick(RigidBody body, Vector3dc eye, Vector3dc look, double reach) {
-        Vector3d from = body.toLocal(eye, new Vector3d());
-        Vector3d dir = body.orientation().transformInverse(look, new Vector3d());
-        int best = -1;
-        double nearest = reach;
-        for (int i = 0; i < seats.size(); i++) {
-            GridPos p = seats.get(i).pos();
-            double d = Ray.enter(from, dir, p.x(), p.y(), p.z(), p.x() + 1.0, p.y() + 1.0, p.z() + 1.0);
-            if (d <= nearest) {
-                nearest = d;
-                best = i;
-            }
-        }
-        return best;
+        Ray.Hit hit = Ray.pick(seats.stream().map(Seat::pos).toList(), body, eye, look, reach);
+        return hit == null ? -1 : hit.index();
     }
 
     /** Direcao horizontal da grade no mundo, em graus do jogo (0 = sul, 90 = oeste). */

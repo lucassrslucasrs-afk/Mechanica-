@@ -18,9 +18,9 @@
 - A correia atravessa blocos no caminho, e a engrenagem grande só tem colisão no miolo. Num veículo montado, a correia não aparece.
 
 ## Jogando
-- O braço da escavadeira e a lança e a carga do guindaste atravessam blocos e jogadores.
-- O guindaste não alcança veículos montados: ponha a carga antes de montar.
-- A escavadeira não anda sozinha: terminada a cava, é preciso mudá-la de lugar.
+- Um corpo solto não gira sobre um eixo nem anda num trilho: ainda não há mancal nem pistão, como no Create. Ele só cai, bate e rola, ou voa com peças de veículo.
+- Não dá para empurrar um corpo solto com a mão.
+- Sinal de redstone solta o corpo, mas não o prende de volta.
 - Sem JEI nem EMI; use `/mechanica recipe`.
 - No modo Pacífico não há varas de blaze, então não há motor grande.
 - A montadora tem 55 opções trocadas uma a uma; clicar com a peça pronta escolhe direto.

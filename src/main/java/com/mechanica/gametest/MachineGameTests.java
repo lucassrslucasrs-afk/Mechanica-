@@ -11,8 +11,6 @@ import com.mechanica.fluid.minecraft.FluidPumpBlock;
 import com.mechanica.industrial.minecraft.AxisPartBlock;
 import com.mechanica.industrial.minecraft.CardanBlock;
 import com.mechanica.industrial.minecraft.ConnectedPipeBlock;
-import com.mechanica.industrial.minecraft.CraneBlockEntity;
-import com.mechanica.industrial.minecraft.ExcavatorBlockEntity;
 import com.mechanica.industrial.minecraft.MachineBlock;
 import com.mechanica.industrial.minecraft.Operable;
 import com.mechanica.industrial.minecraft.ReverserBlock;
@@ -29,11 +27,14 @@ import com.mechanica.structures.assembly.AssemblyResult;
 import com.mechanica.structures.assembly.DisassemblyResult;
 import com.mechanica.structures.minecraft.BlockSnapshot;
 import com.mechanica.structures.minecraft.LevelStructureView;
+import com.mechanica.structures.minecraft.PhysicsCoreBlock;
 import com.mechanica.structures.minecraft.StructureManager;
+import com.mechanica.structures.selection.GridPos;
 import com.mechanica.structures.selection.SelectionMode;
 import com.mechanica.structures.selection.SelectionRequest;
 import com.mechanica.structures.selection.StructureLimits;
 import java.util.List;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -331,99 +332,77 @@ public final class MachineGameTests {
         helper.succeed();
     }
 
-    /** A escavadeira tira a terra da cava, guarda, e nao mexe no bau que esta nela. */
-    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
-    public static void excavatorDigsAroundAChest(GameTestHelper helper) {
-        BlockPos chest = at(3).below().north();
-        for (int x = 3; x <= 5; x++) {
-            helper.setBlock(at(x).below(), Blocks.DIRT);
-        }
-        helper.setBlock(chest, Blocks.CHEST);
-        put(helper, chest, new ItemStack(Items.DIAMOND, 3));
-        engine(helper);
-        helper.setBlock(at(2), ModBlocks.EXCAVATOR.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.EAST));
-        helper.succeedWhen(() -> {
-            helper.assertTrue(count(inventory(helper, at(2), Direction.DOWN), Items.DIRT) >= 3, "terra ainda nao guardada");
-            helper.assertBlockPresent(Blocks.AIR, at(4).below());
-            helper.assertTrue(count(inventory(helper, chest, Direction.UP), Items.DIAMOND) == 3, "mexeu no bau");
-        });
-    }
-
-    private static void mark(GameTestHelper helper, Player player, BlockPos pos, Direction face) {
-        ItemStack marker = new ItemStack(ModItems.CRANE_MARKER.get());
+    private static void glue(GameTestHelper helper, Player player, BlockPos pos) {
+        ItemStack stack = player.getMainHandItem();
         BlockPos real = helper.absolutePos(pos);
-        marker.onItemUseFirst(new UseOnContext(helper.getLevel(), player, InteractionHand.MAIN_HAND, marker, new BlockHitResult(Vec3.atCenterOf(real), face, real, false)));
+        stack.onItemUseFirst(new UseOnContext(helper.getLevel(), player, InteractionHand.MAIN_HAND, stack, new BlockHitResult(Vec3.atCenterOf(real), Direction.UP, real, false)));
     }
 
-    /** Guindaste com motor, mastro e trajeto marcado, e um bau com diamantes no ponto de carga; retorna o destino. */
-    private static BlockPos crane(GameTestHelper helper) {
-        BlockPos floor = at(2).offset(0, -1, 3);
-        engine(helper);
-        helper.setBlock(at(2), ModBlocks.CRANE.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.EAST));
-        for (int y = 1; y <= 3; y++) {
-            helper.setBlock(at(2).above(y), ModBlocks.VEHICLE_FRAME.get());
-        }
-        helper.setBlock(floor, Blocks.STONE);
+    /** Nucleo, tabua e bau com diamantes colados, e uma pedra encostada sem cola; retorna o jogador, ja de mao vazia. */
+    private static Player gluedCore(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        helper.setBlock(at(3), ModBlocks.PHYSICS_CORE.get());
+        helper.setBlock(at(4), Blocks.OAK_PLANKS);
         helper.setBlock(at(5), Blocks.CHEST);
+        helper.setBlock(at(6), Blocks.STONE);
         put(helper, at(5), new ItemStack(Items.DIAMOND, 5));
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        mark(helper, player, at(2), Direction.UP);
-        mark(helper, player, at(5), Direction.UP);
-        mark(helper, player, floor, Direction.UP);
-        return floor.above();
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.STRONG_GLUE.get()));
+        glue(helper, player, at(3));
+        glue(helper, player, at(5));
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        return player;
     }
 
-    private static void assertChest(GameTestHelper helper, BlockPos pos) {
-        helper.assertBlockPresent(Blocks.CHEST, pos);
-        helper.assertTrue(count(inventory(helper, pos, Direction.UP), Items.DIAMOND) == 5, "o conteudo se perdeu");
+    /** A estrutura solta que tem o bau do teste; nulo se nenhuma. */
+    private static UUID loose(GameTestHelper helper) {
+        Vec3 near = Vec3.atCenterOf(helper.absolutePos(at(4)));
+        return StructureManager.get(helper.getLevel()).nearest(near.x, near.y, near.z, 6.0).orElse(null);
     }
 
-    private static CraneBlockEntity craneBlock(GameTestHelper helper) {
-        return (CraneBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(at(2)));
-    }
-
-    private static void assertCarrying(GameTestHelper helper) {
-        helper.assertTrue(craneBlock(helper).cargoState() != null, "ainda sem carga");
-    }
-
-    /** O guindaste leva um bau cheio para o outro lado; salvar e ler de novo no meio do caminho nao muda nada. */
-    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 3 * ONE_MINUTE)
-    public static void craneCarriesAFullChestEvenAcrossASave(GameTestHelper helper) {
-        BlockPos to = crane(helper);
-        HolderLookup.Provider registries = helper.getLevel().registryAccess();
-        helper.startSequence().thenWaitUntil(() -> assertCarrying(helper)).thenIdle(20).thenExecute(() -> {
-            helper.assertBlockPresent(Blocks.AIR, at(5));
-            CompoundTag saved = craneBlock(helper).saveWithFullMetadata(registries);
-            craneBlock(helper).loadWithComponents(saved, registries);
-            assertCarrying(helper);
-        }).thenWaitUntil(() -> {
-            assertChest(helper, to);
-            helper.assertTrue(craneBlock(helper).cargoState() == null, "a carga continua no gancho");
+    /** So o colado vai junto; ele cai, e desmontado volta a ser bloco, com o conteudo e ainda colado. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 200)
+    public static void theCoreReleasesOnlyWhatIsGlued(GameTestHelper helper) {
+        Player player = gluedCore(helper);
+        helper.useBlock(at(3), player);
+        StructureManager manager = StructureManager.get(helper.getLevel());
+        UUID id = loose(helper);
+        helper.assertTrue(id != null && manager.records().get(id).structure().parts().size() == 3, "nao soltou os tres blocos");
+        double top = manager.records().get(id).state().position().y();
+        helper.assertBlockPresent(Blocks.AIR, at(5));
+        helper.assertBlockPresent(Blocks.STONE, at(6));
+        helper.startSequence().thenWaitUntil(() -> helper.assertTrue(manager.records().get(id).state().position().y() < top - 1.0, "nao caiu")).thenIdle(40).thenExecute(() -> {
+            StructureManager.Disassembly d = manager.disassemble(id);
+            helper.assertTrue(d.result() != null && d.result().status() == DisassemblyResult.Status.PLACED, "nao voltou: " + d);
+            BlockPos chest = null;
+            BlockPos core = null;
+            for (GridPos p : d.result().positions()) {
+                BlockPos pos = LevelStructureView.toBlockPos(p);
+                chest = helper.getLevel().getBlockState(pos).is(Blocks.CHEST) ? pos : chest;
+                core = helper.getLevel().getBlockState(pos).is(ModBlocks.PHYSICS_CORE.get()) ? pos : core;
+            }
+            helper.assertTrue(chest != null && core != null, "faltou bloco");
+            helper.assertTrue(count(inventory(helper, helper.relativePos(chest), Direction.UP), Items.DIAMOND) == 5, "o conteudo se perdeu");
+            helper.assertTrue(!helper.getLevel().getBlockState(core).getValue(PhysicsCoreBlock.ACTIVE), "o nucleo ficou aceso");
+            helper.useBlock(helper.relativePos(core), player); // ainda colado: solta de novo sem mais cola
+            UUID again = loose(helper);
+            helper.assertTrue(again != null && manager.records().get(again).structure().parts().size() == 3, "a cola se perdeu");
+            manager.disassemble(again);
         }).thenSucceed();
     }
 
-    /** Quebrada com a cacamba cheia, a escavadeira solta tudo o que cavou. */
-    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
-    public static void aBrokenExcavatorDropsItsBucket(GameTestHelper helper) {
-        for (int x = 3; x <= 5; x++) {
-            helper.setBlock(at(x).below(), Blocks.DIAMOND_ORE);
-        }
-        engine(helper);
-        helper.setBlock(at(2), ModBlocks.EXCAVATOR.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.EAST));
-        helper.startSequence().thenWaitUntil(() -> helper.assertTrue(
-                helper.getLevel().getBlockEntity(helper.absolutePos(at(2))) instanceof ExcavatorBlockEntity e && e.bucketBlocks() >= 2, "cacamba ainda vazia"))
-                .thenExecute(() -> helper.getLevel().destroyBlock(helper.absolutePos(at(2)), true)).thenIdle(2)
-                .thenExecute(() -> helper.assertTrue(helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(at(2))).inflate(3.0)).stream()
-                        .mapToInt(e -> e.getItem().is(Items.DIAMOND) ? e.getItem().getCount() : 0).sum() >= 2, "o que estava na cacamba sumiu")).thenSucceed();
-    }
-
-    /** Quebrado com carga, ele a devolve inteira ao ponto de carga. */
-    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 3 * ONE_MINUTE)
-    public static void aBrokenCraneGivesTheLoadBack(GameTestHelper helper) {
-        crane(helper);
-        helper.startSequence().thenWaitUntil(() -> assertCarrying(helper)).thenIdle(20)
-                .thenExecute(() -> helper.getLevel().destroyBlock(helper.absolutePos(at(2)), true))
-                .thenExecute(() -> assertChest(helper, at(5))).thenSucceed();
+    /** Redstone tambem solta, e um bloco quebrado leva a cola dele embora. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 100)
+    public static void redstoneStartsTheCore(GameTestHelper helper) {
+        gluedCore(helper);
+        helper.destroyBlock(at(5));
+        helper.setBlock(at(5), Blocks.COBBLESTONE);
+        helper.setBlock(at(3).above(), Blocks.REDSTONE_BLOCK);
+        StructureManager manager = StructureManager.get(helper.getLevel());
+        helper.startSequence().thenWaitUntil(() -> helper.assertTrue(loose(helper) != null, "o sinal nao soltou")).thenExecute(() -> {
+            helper.assertBlockPresent(Blocks.COBBLESTONE, at(5));
+            helper.assertTrue(manager.records().get(loose(helper)).structure().parts().size() == 2, "a cola do bloco quebrado ficou");
+            manager.disassemble(loose(helper));
+        }).thenSucceed();
     }
 
     /** Um veiculo pesa o que os blocos dele dizem, e carvao e gas voltam com eles ao desmontar. */

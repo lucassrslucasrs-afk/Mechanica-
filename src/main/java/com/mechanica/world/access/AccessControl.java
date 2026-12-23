@@ -40,12 +40,29 @@ public final class AccessControl {
     }
 
     public static boolean allowed(Player player, BlockEntity block) {
+        return !(block instanceof PersistentBlockEntity ours) || allowed(player, ours.owner());
+    }
+
+    /** @param owner nulo se o bloco nao tem dono */
+    public static boolean allowed(Player player, Owner owner) {
+        MachineAccess mode = mode();
+        if (mode == MachineAccess.OPEN || owner == null) {
+            return true;
+        }
+        return mode.allows(true, owner.id().equals(player.getUUID()), sameTeam(player, owner), player.hasPermissions(OPERATOR_LEVEL));
+    }
+
+    /** O mesmo para um bloco que age sozinho, em nome de quem o colocou. @param actor nulo se ninguem o colocou */
+    public static boolean allowed(Level level, Owner actor, BlockEntity block) {
         MachineAccess mode = mode();
         if (mode == MachineAccess.OPEN || !(block instanceof PersistentBlockEntity ours) || ours.owner() == null) {
             return true;
         }
-        Owner owner = ours.owner();
-        return mode.allows(true, owner.id().equals(player.getUUID()), sameTeam(player, owner), player.hasPermissions(OPERATOR_LEVEL));
+        if (actor == null) {
+            return false;
+        }
+        PlayerTeam team = level.getScoreboard().getPlayersTeam(actor.name());
+        return mode.allows(true, ours.owner().id().equals(actor.id()), team != null && team == level.getScoreboard().getPlayersTeam(ours.owner().name()), false);
     }
 
     /** O mesmo que {@link #allowed}, avisando o jogador da recusa. Um bloco com dados ilegiveis so um administrador no criativo

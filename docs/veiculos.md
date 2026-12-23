@@ -14,6 +14,8 @@ Construa com blocos, clique no **painel de comando** e pilote. A frente do veíc
 
 Vai junto tudo que encosta em peça de veículo, menos o que está abaixo da peça mais baixa. Deixe espaço dos lados: uma parede encostada iria junto.
 
+A [cola forte](nucleo-de-fisica.md) também prende blocos ao veículo.
+
 ## Teclas
 | | Frente / trás | Lados | Pular / correr |
 |---|---|---|---|

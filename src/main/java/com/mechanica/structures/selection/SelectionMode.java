@@ -1,7 +1,9 @@
 package com.mechanica.structures.selection;
 
-/** Como blocos comuns se unem. Cola, metades e apoios valem nos dois modos. */
+/** Como blocos comuns se unem. Cola, metades e apoios valem em todos os modos. */
 public enum SelectionMode {
+    /** So a cola une: nada vai junto sem que o jogador tenha colado. */
+    GLUED,
     /**
      * Padrao seguro: so o chassi une os blocos encostados nele. Uma casa ao lado perde no maximo a camada que toca o
      * chassi, e isso aparece como aviso.

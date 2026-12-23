@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "mechanica:block/physics_core"
+    },
+    "active=true": {
+      "model": "mechanica:block/physics_core_on"
+    }
+  }
+}

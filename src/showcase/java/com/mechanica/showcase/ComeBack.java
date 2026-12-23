@@ -1,23 +1,24 @@
 package com.mechanica.showcase;
 
-import com.mechanica.industrial.minecraft.CraneBlockEntity;
-import com.mechanica.industrial.minecraft.Operable;
 import com.mechanica.structures.entity.StructureEntity;
 import com.mechanica.structures.minecraft.StructureManager;
+import com.mechanica.structures.selection.GridPos;
 import com.mojang.logging.LogUtils;
 import java.util.function.BiConsumer;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.GenericMessageScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
-import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.GameType;
+import org.joml.Vector3d;
 
-/** Sai do mundo com uma carga pendurada e veiculos montados, volta, e confere que esta tudo la. */
+/** Sai do mundo com estruturas soltas, volta, confere que esta tudo la e prende uma delas clicando no nucleo, como um jogador. */
 final class ComeBack {
     private enum Stage {
-        LIFTING,
+        RESTING,
         LEAVING,
         TITLE,
         LOADING,
@@ -27,17 +28,12 @@ final class ComeBack {
     private static final int PATIENCE = 1200;
     private static final int LOOK = 100;
 
-    private final BlockPos crane;
-    private final Runnable visit;
     private final BiConsumer<Minecraft, String> camera;
-    private Stage stage = Stage.LIFTING;
+    private Stage stage = Stage.RESTING;
     private int ticks;
-    private volatile boolean hanging;
     private volatile String before;
 
-    ComeBack(BlockPos crane, Runnable visit, BiConsumer<Minecraft, String> camera) {
-        this.crane = crane;
-        this.visit = visit;
+    ComeBack(BiConsumer<Minecraft, String> camera) {
         this.camera = camera;
     }
 
@@ -49,13 +45,11 @@ final class ComeBack {
     void run(Minecraft game) {
         ticks++;
         switch (stage) {
-            case LIFTING -> {
+            case RESTING -> {
                 if (ticks == 1) {
                     game.getSingleplayerServer().execute(() -> player(game).stopRiding());
-                    visit.run();
-                }
-                game.getSingleplayerServer().execute(() -> hanging = level(game).getBlockEntity(crane) instanceof CraneBlockEntity c && c.cargoState() != null);
-                if (hanging && ticks > LOOK || ticks > PATIENCE) {
+                    game.getSingleplayerServer().execute(() -> approach(game));
+                } else if (ticks > LOOK) {
                     game.getSingleplayerServer().execute(() -> before = describe(game));
                     next(Stage.LEAVING);
                 }
@@ -91,13 +85,36 @@ final class ComeBack {
                 if (ticks == 2) {
                     game.getSingleplayerServer().execute(() -> LogUtils.getLogger().info("[vitrine] ao voltar:    {}", describe(game)));
                 } else if (ticks == LOOK) {
+                    game.getSingleplayerServer().execute(() -> approach(game));
+                } else if (ticks == 2 * LOOK) {
                     camera.accept(game, "volta_00");
-                } else if (ticks == 6 * LOOK) {
-                    game.getSingleplayerServer().execute(() -> LogUtils.getLogger().info("[vitrine] mais tarde:   {}", describe(game)));
-                } else if (ticks > 6 * LOOK + 5) {
+                } else if (ticks == 2 * LOOK + 5 || ticks == 3 * LOOK) { // tombado, o primeiro clique so o poe de pe
+                    KeyMapping.click(game.options.keyUse.getKey());
+                } else if (ticks == 3 * LOOK - 5) {
+                    game.getSingleplayerServer().execute(() -> approach(game));
+                } else if (ticks == 4 * LOOK) {
                     camera.accept(game, "volta_01");
+                    game.getSingleplayerServer().execute(() -> LogUtils.getLogger().info("[vitrine] mais tarde:   {}", describe(game)));
+                } else if (ticks > 4 * LOOK + 5) {
                     game.stop();
                 }
+            }
+        }
+    }
+
+    /** Perto do nucleo solto, olhando para ele. */
+    private static void approach(Minecraft game) {
+        for (var e : level(game).getAllEntities()) {
+            if (e instanceof StructureEntity s && !s.cores().isEmpty() && s.replica() != null) {
+                GridPos c = s.cores().get(0);
+                Vector3d core = s.replica().current().toWorld(new Vector3d(c.x() + 0.5, c.y() + 0.5, c.z() + 0.5), new Vector3d());
+                ServerPlayer player = player(game);
+                player.setGameMode(GameType.SPECTATOR); // atravessa paredes para chegar; volta ao criativo ja voando
+                player.setGameMode(GameType.CREATIVE);
+                player.getAbilities().flying = true;
+                player.onUpdateAbilities();
+                player.connection.teleport(core.x, core.y - player.getEyeHeight() + 1.5, core.z + 3.2, 180.0F, 25.0F);
+                return;
             }
         }
     }
@@ -113,8 +130,7 @@ final class ComeBack {
     private String describe(Minecraft game) {
         ServerLevel level = level(game);
         StringBuilder out = new StringBuilder();
-        out.append(level.getBlockEntity(crane) instanceof Operable machine ? machine.report().getString() : "guindaste sumiu");
-        StructureManager.get(level).records().forEach((id, r) -> out.append(String.format(" / veiculo %s: %d blocos, %.0f kg em %.0f %.0f %.0f", id.toString().substring(0, 4),
+        StructureManager.get(level).records().forEach((id, r) -> out.append(String.format(" / solto %s: %d blocos, %.0f kg em %.0f %.0f %.0f", id.toString().substring(0, 4),
                 r.structure().parts().size(), r.structure().massKg(), r.state().position().x, r.state().position().y, r.state().position().z)));
         int seen = 0;
         for (var e : level.getAllEntities()) {

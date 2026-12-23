@@ -10,6 +10,7 @@ import com.mechanica.industrial.minecraft.Operable;
 import com.mechanica.industrial.minecraft.ShaftNodeBlockEntity;
 import com.mechanica.registry.ModBlocks;
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mechanica.structures.minecraft.StructureManager;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -62,9 +63,10 @@ public final class Showcase {
     private static final int CORE_Z = LINE_Z - 20;
     private static final int GEARS_Z = LINE_Z - 10;
     private static final int WIRES_Z = LINE_Z + 16;
-    private static final int HEAVY_Z = 22;
-    private static final int DIG_X = 36;
-    private static final int LIFT_X = -26;
+    /** Onde o conjunto colado comeca, no alto de uma escadaria. */
+    private static final int DROP_X = -36;
+    private static final int DROP_Z = 22;
+    private static final int DROP_Y = GROUND + 8;
     private static final int PARK_Z = WIRES_Z + 34;
     /** Tempo para a caldeira chegar a pressao. */
     private static final int STEAM_UP = 1500;
@@ -93,8 +95,9 @@ public final class Showcase {
             new Shot("eletrica_a", 2.5, GROUND + 2.4, WIRES_Z + 4.5, 180.0F, 20.0F, SETTLE, FRAMES),
             new Shot("eletrica_b", 10.5, GROUND + 2.4, WIRES_Z + 4.5, 180.0F, 20.0F, SETTLE, 1),
             new Shot("eletrica_c", 0.5, GROUND + 1.6, WIRES_Z + 2.6, 215.0F, 18.0F, SETTLE, FRAMES),
-            new Shot("escavadeira", DIG_X + 6.5, GROUND + 13.0, HEAVY_Z + 8.5, 150.0F, 38.0F, SETTLE, 60),
-            new Shot("guindaste", LIFT_X + 6.5, GROUND + 7.0, HEAVY_Z + 14.0, 158.0F, 14.0F, 40, 90),
+            new Shot("caixa", DROP_X - 3.0, GROUND + 9.4, DROP_Z + 9.0, 205.0F, 14.0F, SETTLE, 1),
+            new Shot("cola", DROP_X - 3.0, GROUND + 9.4, DROP_Z + 9.0, 205.0F, 14.0F, SETTLE, 1),
+            new Shot("nucleo", DROP_X + 6.0, GROUND + 6.0, DROP_Z + 13.0, 180.0F, 14.0F, SETTLE, 60),
             new Shot("veiculos_a", 4.5, GROUND + 4.0, PARK_Z + 13.0, 180.0F, 14.0F, SETTLE, 1),
             new Shot("veiculos_b", 26.0, GROUND + 6.0, PARK_Z + 20.0, 190.0F, 8.0F, SETTLE, 1),
             new Shot("blocos_1", 4.5, GROUND + 4.5, 15.5, 180.0F, 12.0F, SETTLE, 1),
@@ -150,7 +153,7 @@ public final class Showcase {
         if (drive != null) {
             if (!drive.run(game)) {
                 drive = null;
-                comeBack = new ComeBack(new BlockPos(LIFT_X, GROUND, HEAVY_Z), () -> aim(game, SHOTS.stream().filter(s -> s.name.equals("guindaste")).findFirst().orElseThrow()), Showcase::save);
+                comeBack = new ComeBack(Showcase::save);
             }
             return;
         }
@@ -180,9 +183,7 @@ public final class Showcase {
     }
 
     private static void aim(Minecraft game, Shot shot) {
-        if (shot.name.equals("guindaste")) {
-            game.getSingleplayerServer().execute(() -> load(game.getSingleplayerServer().overworld()));
-        }
+        game.getSingleplayerServer().execute(() -> prepare(shot.name, game.getSingleplayerServer().overworld(), game.getSingleplayerServer().getPlayerList().getPlayers().get(0)));
         game.getSingleplayerServer().execute(() -> {
             ServerPlayer player = game.getSingleplayerServer().getPlayerList().getPlayers().get(0);
             player.setGameMode(GameType.SPECTATOR);
@@ -219,11 +220,8 @@ public final class Showcase {
                 LogUtils.getLogger().info("[vitrine] {}: {}", level.getBlockState(p).getBlock().getName().getString(), part.measurements());
             }
         }
-        for (BlockPos p : List.of(new BlockPos(DIG_X, GROUND + 7, HEAVY_Z), new BlockPos(LIFT_X, GROUND, HEAVY_Z))) {
-            if (level.getBlockEntity(p) instanceof Operable machine) {
-                LogUtils.getLogger().info("[vitrine] grande: {}", machine.report().getString());
-            }
-        }
+        StructureManager.get(level).records().forEach((id, r) -> LogUtils.getLogger().info("[vitrine] solto: {} blocos, {} kg em {}, girando a {} rad/s", r.structure().parts().size(),
+                Math.round(r.structure().massKg()), r.state().position(), r.state().angularVelocity().length()));
         for (int x : new int[] {CORE_X, CORE_X + 5}) {
             if (level.getBlockEntity(new BlockPos(x, GROUND, CORE_Z)) instanceof Operable machine) {
                 LogUtils.getLogger().info("[vitrine] nucleo: {}", machine.report().getString());
@@ -270,49 +268,44 @@ public final class Showcase {
         gears(level, player);
         steam(level, player);
         wires(level, player);
-        digger(level, player);
-        crane(level, player);
+        drop(level);
         TestDrive.build(level, player, PARK_Z);
     }
 
-    /** Escavadeira numa colina de camadas, com braco medio. */
-    private static void digger(ServerLevel level, ServerPlayer player) {
-        int top = GROUND + 7;
-        List<Block> layers = List.of(Blocks.STONE, Blocks.COAL_ORE, Blocks.STONE, Blocks.IRON_ORE, Blocks.STONE, Blocks.DIRT, Blocks.GRASS_BLOCK);
-        for (BlockPos p : BlockPos.betweenClosed(DIG_X - 3, GROUND, HEAVY_Z - 5, DIG_X + 8, top - 1, HEAVY_Z + 5)) {
-            level.setBlock(p, layers.get(p.getY() - GROUND).defaultBlockState(), Block.UPDATE_CLIENTS);
-        }
-        BlockPos machine = new BlockPos(DIG_X, top, HEAVY_Z);
-        level.setBlock(machine.west(), facing(block("fuel_engine"), Direction.WEST), Block.UPDATE_ALL);
-        give(level, player, machine.west(), "minecraft:coal", 64);
-        level.setBlock(machine, facing(block("excavator"), Direction.EAST), Block.UPDATE_ALL);
-        give(level, player, machine, "mechanica:vehicle_frame", 1);
-        give(level, player, machine, "mechanica:vehicle_frame", 1);
-    }
-
-    /** Guindaste de sete armacoes, com o trajeto marcado como um jogador faria. */
-    private static void crane(ServerLevel level, ServerPlayer player) {
-        BlockPos base = new BlockPos(LIFT_X, GROUND, HEAVY_Z);
-        for (BlockPos p : BlockPos.betweenClosed(LIFT_X - 6, GROUND - 1, HEAVY_Z - 6, LIFT_X + 10, GROUND - 1, HEAVY_Z + 12)) {
+    /** Um conjunto de blocos variados em volta de um nucleo, na beira de uma escadaria. */
+    private static void drop(ServerLevel level) {
+        for (BlockPos p : BlockPos.betweenClosed(DROP_X - 6, GROUND - 1, DROP_Z - 7, DROP_X + 24, GROUND - 1, DROP_Z + 14)) {
             level.setBlock(p, Blocks.SMOOTH_STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
         }
-        level.setBlock(base.west(), facing(block("fuel_engine"), Direction.WEST), Block.UPDATE_ALL);
-        give(level, player, base.west(), "minecraft:coal", 64);
-        level.setBlock(base, facing(block("crane"), Direction.EAST), Block.UPDATE_ALL);
-        for (int i = 1; i <= 7; i++) {
-            level.setBlock(base.above(i), block("vehicle_frame").defaultBlockState(), Block.UPDATE_ALL);
+        for (int step = 0; step < DROP_Y - GROUND; step++) {
+            for (BlockPos p : BlockPos.betweenClosed(DROP_X - 5, GROUND, DROP_Z - 5, DROP_X + step + 1, DROP_Y - 1 - step, DROP_Z + 5)) {
+                level.setBlock(p, Blocks.STONE_BRICKS.defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
         }
-        BlockPos pickup = base.east(7);
-        load(level);
-        ItemStack marker = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("mechanica:crane_marker")));
-        for (BlockPos p : List.of(base, pickup, base.offset(2, -1, 7))) {
-            marker.onItemUseFirst(new UseOnContext(level, player, InteractionHand.MAIN_HAND, marker, new BlockHitResult(Vec3.atCenterOf(p), Direction.UP, p, false)));
+        List<Block> mix = List.of(Blocks.OAK_PLANKS, Blocks.COPPER_BLOCK, Blocks.GLASS, Blocks.RED_WOOL, Blocks.BRICKS);
+        for (BlockPos p : BlockPos.betweenClosed(DROP_X + 1, DROP_Y, DROP_Z - 1, DROP_X + 3, DROP_Y + 3, DROP_Z + 1)) {
+            level.setBlock(p, mix.get(Math.floorMod(p.getX() + 2 * p.getY() + 3 * p.getZ(), mix.size())).defaultBlockState(), Block.UPDATE_ALL);
         }
+        level.setBlock(core(), block("physics_core").defaultBlockState(), Block.UPDATE_ALL);
+        level.setBlock(new BlockPos(DROP_X - 1, DROP_Y, DROP_Z), Blocks.HAY_BLOCK.defaultBlockState(), Block.UPDATE_ALL); // sem cola: fica
     }
 
-    /** Uma carga nova no ponto de carga. */
-    private static void load(ServerLevel level) {
-        level.setBlock(new BlockPos(LIFT_X + 7, GROUND, HEAVY_Z), block("container").defaultBlockState(), Block.UPDATE_ALL);
+    private static BlockPos core() {
+        return new BlockPos(DROP_X + 2, DROP_Y + 1, DROP_Z + 1);
+    }
+
+    /** O que o jogador faz antes de cada foto do nucleo: marcar um canto, colar, soltar. */
+    private static void prepare(String shot, ServerLevel level, ServerPlayer player) {
+        ItemStack glue = shot.equals("caixa") || shot.equals("cola") ? new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("mechanica:strong_glue"))) : ItemStack.EMPTY;
+        player.setItemInHand(InteractionHand.MAIN_HAND, glue);
+        if (!glue.isEmpty()) {
+            player.setGameMode(GameType.CREATIVE);
+            BlockPos p = shot.equals("caixa") ? new BlockPos(DROP_X + 1, DROP_Y, DROP_Z - 1) : new BlockPos(DROP_X + 3, DROP_Y + 3, DROP_Z + 1);
+            glue.onItemUseFirst(new UseOnContext(level, player, InteractionHand.MAIN_HAND, glue, new BlockHitResult(Vec3.atCenterOf(p), Direction.UP, p, false)));
+        } else if (shot.equals("nucleo") && level.getBlockEntity(core()) instanceof Operable core) {
+            LogUtils.getLogger().info("[vitrine] nucleo de fisica: {}", core.report().getString());
+            LogUtils.getLogger().info("[vitrine] nucleo de fisica: {}", core.useEmptyHand(player).getString());
+        }
     }
 
     /** Dois geradores, disjuntor, motor, lampada, bateria, fusivel, transformador e aquecedor esquentando uma fundicao. */

@@ -1,10 +1,34 @@
 package com.mechanica.structures.vehicle;
 
+import com.mechanica.physics.body.RigidBody;
+import com.mechanica.structures.selection.GridPos;
+import java.util.List;
+import org.joml.Vector3d;
 import org.joml.Vector3dc;
 
 /** Raio contra caixa alinhada aos eixos. */
-final class Ray {
+public final class Ray {
+    /** @param distance m do olho ate o bloco */
+    public record Hit(int index, double distance) {}
+
     private Ray() {}
+
+    /** O bloco mais proximo na mira, entre alguns de uma estrutura; nulo se nenhum. @param look direcao unitaria no mundo */
+    public static Hit pick(List<GridPos> blocks, RigidBody body, Vector3dc eye, Vector3dc look, double reach) {
+        Vector3d from = body.toLocal(eye, new Vector3d());
+        Vector3d dir = body.orientation().transformInverse(look, new Vector3d());
+        Hit best = null;
+        double nearest = reach;
+        for (int i = 0; i < blocks.size(); i++) {
+            GridPos p = blocks.get(i);
+            double d = enter(from, dir, p.x(), p.y(), p.z(), p.x() + 1.0, p.y() + 1.0, p.z() + 1.0);
+            if (d <= nearest) {
+                nearest = d;
+                best = new Hit(i, d);
+            }
+        }
+        return best;
+    }
 
     /** Distancia ate entrar na caixa; 0 se ja esta dentro; infinito se erra. {@code dir} unitario. */
     static double enter(Vector3dc from, Vector3dc dir, double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {

@@ -21,6 +21,7 @@ public final class StructureEvents {
 
     public static void register(IEventBus modEventBus) {
         modEventBus.addListener(StructureNetwork::register);
+        modEventBus.addListener(GlueNetwork::register);
         NeoForge.EVENT_BUS.addListener(StructureEvents::onCommands);
         NeoForge.EVENT_BUS.addListener(StructureEvents::onLevelTick);
         NeoForge.EVENT_BUS.addListener(StructureEvents::onLevelSave);
@@ -77,6 +78,9 @@ public final class StructureEvents {
     private static void onPlayerTick(PlayerTickEvent.Post event) {
         if (event.getEntity().level().isClientSide && event.getEntity().isLocalPlayer()) {
             StructureTracker.collide(event.getEntity());
+        }
+        if (event.getEntity() instanceof ServerPlayer player) {
+            GlueNetwork.update(player);
         }
     }
 }

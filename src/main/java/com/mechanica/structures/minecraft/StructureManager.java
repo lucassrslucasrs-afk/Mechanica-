@@ -23,6 +23,8 @@ import com.mechanica.structures.body.StructureBody;
 import com.mechanica.structures.entity.StructureEntity;
 import com.mechanica.structures.recovery.StructureRecord;
 import com.mechanica.structures.recovery.StructureRecovery;
+import com.mechanica.structures.selection.Bond;
+import com.mechanica.structures.selection.GridBox;
 import com.mechanica.structures.selection.GridPos;
 import com.mechanica.structures.selection.SelectionRequest;
 import com.mechanica.structures.selection.StructureSelection;
@@ -50,8 +52,10 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.SortedMap;
+import java.util.TreeSet;
 import java.util.UUID;
 import java.util.WeakHashMap;
+import java.util.function.UnaryOperator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -69,6 +73,7 @@ public final class StructureManager {
     private static final double MAX_ALIGN_ANGLE = 0.3;
     /** Folga do chao ao desvirar (m). */
     private static final double RIGHTING_LIFT = 0.3;
+    private static final Vector3dc NORTH = new Vector3d(0.0, 0.0, -1.0);
     private static final double TICK_SECONDS = 0.05;
     /** Sem noticias do piloto por este tempo (ticks), os comandos voltam ao neutro. */
     private static final int KEYS_TIMEOUT = 40;
@@ -179,6 +184,7 @@ public final class StructureManager {
 
     private final ServerLevel level;
     private final StructureSavedData data;
+    private final GlueData glue;
     private final Path file;
     private final LevelStructureWorld world;
     private final LevelTerrainView terrain;
@@ -192,6 +198,7 @@ public final class StructureManager {
                 .resolve("data").resolve(StructureSavedData.NAME + ".dat");
         checkFile();
         this.data = level.getDataStorage().computeIfAbsent(StructureSavedData.factory(), StructureSavedData.NAME);
+        this.glue = GlueData.get(level);
         this.world = new LevelStructureWorld(level, MaterialBlockMass.ofStructures(level.registryAccess()));
         this.terrain = new LevelTerrainView(level);
         this.collisions = new CollisionWorld(terrain);
@@ -243,6 +250,7 @@ public final class StructureManager {
                 Mechanica.LOGGER.info("[mechanica] Estrutura {} tinha troca pendente ({}): {} de {} blocos ficam com ela", id,
                         r.pending().exchange(), fixed.map(f -> f.structure().parts().size()).orElse(0), r.structure().parts().size());
                 data.setDirty();
+                reglue(r, fixed.map(f -> f.structure().parts().keySet()).orElse(new TreeSet<>()));
                 if (fixed.isEmpty()) {
                     data.records.remove(id);
                     continue;
@@ -251,6 +259,22 @@ public final class StructureManager {
                 data.records.put(id, r);
             }
             activate(r);
+        }
+    }
+
+    /** Depois de uma troca interrompida: a cola acompanha cada bloco para o lado em que ele ficou. */
+    private void reglue(StructureRecord<BlockSnapshot> before, Set<GridPos> kept) {
+        QuarterTurn turn = before.pending().turn();
+        GridPos o = before.pending().origin();
+        UnaryOperator<GridPos> place = local -> {
+            GridPos p = turn.rotate(local);
+            return new GridPos(p.x() + o.x(), p.y() + o.y(), p.z() + o.z());
+        };
+        kept.forEach(p -> glue.unglue(place.apply(p)));
+        for (Bond b : before.structure().bonds()) {
+            if (!kept.contains(b.pos()) && !kept.contains(b.pos().relative(b.face()))) {
+                glue.add(List.of(new Bond(place.apply(b.pos()), turn.rotate(b.face()))));
+            }
         }
     }
 
@@ -286,7 +310,8 @@ public final class StructureManager {
     // ---------- operacoes ----------
 
     /** Seleciona e monta. Sem previa na tela, a selecao feita agora vale como a aprovada. */
-    public AssemblyResult<BlockSnapshot> assemble(SelectionRequest request) {
+    public AssemblyResult<BlockSnapshot> assemble(SelectionRequest wanted) {
+        SelectionRequest request = glued(wanted);
         StructureSelection selection = StructureSelector.select(world, request);
         AssemblyResult<BlockSnapshot> result = StructureAssembler.assemble(world, request, selection);
         if (result.failure() != null) {
@@ -294,6 +319,7 @@ public final class StructureManager {
         }
         AssembledStructure<BlockSnapshot> s = result.structure();
         if (s != null) { // inclusive em PARTIAL: os blocos que nao voltaram ao mundo sao guardados
+            s.parts().keySet().forEach(p -> glue.unglue(new GridPos(p.x() + request.seed().x(), p.y() + request.seed().y(), p.z() + request.seed().z())));
             RigidBody start = StructureBody.create(s, request.seed());
             StructureRecord<BlockSnapshot> r = new StructureRecord<>(s, start.state(), new StructureRecord.Pending(
                     StructureRecord.Exchange.TAKEN, request.seed(), QuarterTurn.NONE, StructureRecord.SAVES_TO_CONFIRM));
@@ -302,6 +328,11 @@ public final class StructureManager {
             activate(r);
         }
         return result;
+    }
+
+    /** O mesmo pedido, com a cola que ha por perto. */
+    SelectionRequest glued(SelectionRequest request) {
+        return request.withBonds(glue.within(GridBox.around(request.seed(), request.limits().maxExtent())));
     }
 
     /** Devolve ao mundo no encaixe mais proximo. */
@@ -320,6 +351,7 @@ public final class StructureManager {
         if (result.failure() != null) {
             Mechanica.LOGGER.error("[mechanica] Desmontagem {}: {}", result.status(), result.failure());
         }
+        glue.add(result.bonds());
         switch (result.status()) {
             case PLACED -> {
                 deactivate(id);
@@ -381,19 +413,19 @@ public final class StructureManager {
         active.get(id).boarding = player.getUUID();
     }
 
-    /** Poe de pe um veiculo tombado. Falso se ele nao esta tombado. */
+    /** Poe de pe uma estrutura tombada. Falso se ela nao esta tombada. @param pilot quem volta a sentar, ou nulo */
     boolean upright(UUID id, ServerPlayer pilot) {
         Active a = active.get(id);
-        if (a.vehicle == null || a.entity == null || StructureBody.align(a.body).tiltRad() <= MAX_ALIGN_ANGLE) {
+        if (a.entity == null || StructureBody.align(a.body).tiltRad() <= MAX_ALIGN_ANGLE) {
             return false;
         }
         a.saveStores();
         RigidBody dry = new RigidBody(a.mass, a.state()); // sem o gas, como o registro guarda
-        BodyState state = StructureBody.upright(dry, a.cabin.axes().forward(), a.shape.bounds().min().y(), a.entity.getBoundingBox().minY + RIGHTING_LIFT);
+        BodyState state = StructureBody.upright(dry, a.cabin.hasPilotSeat() ? a.cabin.axes().forward() : NORTH, a.shape.bounds().min().y(), a.entity.getBoundingBox().minY + RIGHTING_LIFT);
         StructureRecord<BlockSnapshot> r = data.records.get(id);
         r.setState(state);
         deactivate(id);
-        activate(r).boarding = pilot.getUUID();
+        activate(r).boarding = pilot == null ? null : pilot.getUUID();
         return true;
     }
 
@@ -461,6 +493,9 @@ public final class StructureManager {
     }
 
     void onBlockChanged(BlockPos pos) {
+        if (level.getBlockState(pos).isAir()) {
+            glue.unglue(LevelStructureView.toGridPos(pos)); // o bloco saiu dali
+        }
         collisions.onTerrainChanged(LevelStructureView.toGridPos(pos));
     }
 
@@ -540,6 +575,7 @@ public final class StructureManager {
         StructureEntity entity = new StructureEntity(ModEntities.STRUCTURE.get(), level);
         entity.setStructureId(id);
         entity.setCabin(a.cabin);
+        entity.setCores(VehicleBlocks.coresOf(a.structure));
         entity.setReplica(new StructureReplica(a.shape, a.mass, a.state()));
         if (level.addFreshEntity(entity)) {
             a.entity = entity;

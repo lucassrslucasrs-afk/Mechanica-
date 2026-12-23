@@ -78,7 +78,6 @@
     "mechanica:control_surface",
     "mechanica:vehicle_wheel",
     "mechanica:envelope",
-    "mechanica:crane",
-    "mechanica:excavator"
+    "mechanica:physics_core"
   ]
 }

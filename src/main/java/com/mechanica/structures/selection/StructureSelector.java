@@ -121,6 +121,9 @@ public final class StructureSelector {
             // tocha, alavanca etc.: acompanham so o bloco em que se apoiam
             return ta.support() == face || tb.support() == face.opposite();
         }
+        if (request.mode() == SelectionMode.GLUED) {
+            return false;
+        }
         return request.mode() == SelectionMode.CONNECTED || ta.role() == StructureRole.FRAME || tb.role() == StructureRole.FRAME;
     }
 

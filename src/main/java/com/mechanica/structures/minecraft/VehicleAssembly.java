@@ -40,7 +40,7 @@ final class VehicleAssembly {
         }
         StructureManager manager = StructureManager.get(level);
         StructureLimits limits = StructureLimits.of(MechanicaConfig.serverSettings());
-        SelectionRequest request = request(level, LevelStructureView.toGridPos(cockpit), limits);
+        SelectionRequest request = manager.glued(request(level, LevelStructureView.toGridPos(cockpit), limits));
         StructureSelection selection = StructureSelector.select(manager.view(), request);
         for (SelectionIssue issue : selection.issues()) {
             if (issue.kind().blocking()) {
@@ -95,6 +95,7 @@ final class VehicleAssembly {
         return new SelectionRequest(seed, SelectionMode.FRAME, Set.of(), Set.of(), region, limits, Set.of());
     }
 
+    /** @param pilot quem volta a sentar se ela estiver tombada, ou nulo */
     static Component disassemble(StructureManager manager, UUID id, ServerPlayer pilot) {
         Optional<Double> speed = manager.speed(id);
         if (speed.isEmpty()) {

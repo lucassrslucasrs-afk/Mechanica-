@@ -30,8 +30,6 @@ import com.mechanica.industrial.minecraft.ReverserBlock;
 import com.mechanica.industrial.machining.MachineTool;
 import com.mechanica.industrial.minecraft.EngineCoreBlock;
 import com.mechanica.industrial.minecraft.FoundryBlock;
-import com.mechanica.industrial.minecraft.CraneBlock;
-import com.mechanica.industrial.minecraft.ExcavatorBlock;
 import com.mechanica.industrial.minecraft.FuelEngineBlock;
 import com.mechanica.industrial.minecraft.HeatTreaterBlock;
 import com.mechanica.industrial.minecraft.MachineToolBlock;
@@ -58,6 +56,7 @@ import com.mechanica.structures.minecraft.AirfoilBlock;
 import com.mechanica.structures.minecraft.CockpitBlock;
 import com.mechanica.structures.minecraft.ControlSurfaceBlock;
 import com.mechanica.structures.minecraft.EnvelopeBlock;
+import com.mechanica.structures.minecraft.PhysicsCoreBlock;
 import com.mechanica.structures.minecraft.PropellerBlock;
 import com.mechanica.structures.minecraft.SeatBlock;
 import com.mechanica.structures.minecraft.VehicleEngineBlock;
@@ -121,6 +120,8 @@ public final class ModBlocks {
                     .lightLevel(s -> s.getValue(ElectricHeaterBlock.LIT) ? HEATER_LIGHT : 0));
     public static final DeferredBlock<HeatConductorBlock> HEAT_CONDUCTOR = REGISTER.registerBlock("heat_conductor", HeatConductorBlock::new,
             transmission());
+    public static final DeferredBlock<PhysicsCoreBlock> PHYSICS_CORE = REGISTER.registerBlock("physics_core", PhysicsCoreBlock::new,
+            vehicle());
     public static final DeferredBlock<CockpitBlock> COCKPIT = REGISTER.registerBlock("cockpit", CockpitBlock::new,
             vehicle());
     public static final DeferredBlock<SeatBlock> VEHICLE_SEAT = REGISTER.registerBlock("vehicle_seat", SeatBlock::new,
@@ -139,10 +140,6 @@ public final class ModBlocks {
             vehicle());
     public static final DeferredBlock<EnvelopeBlock> ENVELOPE = REGISTER.registerBlock("envelope", EnvelopeBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).strength(0.4F, 1.0F).sound(SoundType.WOOL));
-    public static final DeferredBlock<CraneBlock> CRANE = REGISTER.registerBlock("crane", CraneBlock::new,
-            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops());
-    public static final DeferredBlock<ExcavatorBlock> EXCAVATOR = REGISTER.registerBlock("excavator", ExcavatorBlock::new,
-            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops());
     public static final DeferredBlock<FuelEngineBlock> FUEL_ENGINE = REGISTER.registerBlock("fuel_engine", FuelEngineBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops()
                     .lightLevel(s -> s.getValue(FuelEngineBlock.LIT) ? FIRE_LIGHT : 0));

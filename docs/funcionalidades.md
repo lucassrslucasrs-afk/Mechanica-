@@ -15,7 +15,7 @@
 | Automação | sensor, acionador, módulo lógico, controlador programado em livro, painel com gráficos |
 | Eletricidade | gerador, cabo, motor, baterias, transformador, disjuntor, fusível, lâmpada |
 | Calor | aquecedor elétrico, condutor de calor |
-| Máquinas grandes | escavadeira, guindaste |
+| Física | núcleo de física e cola forte: soltam no mundo qualquer conjunto de blocos |
 | Veículos | carro, helicóptero, avião e dirigível feitos de blocos |
 | Logística | esteira, elevador, calha, classificador, desvio, carregador, expedidor, posto |
 | Armazenamento | contêiner, caixa a granel, reservatório, central de armazém |

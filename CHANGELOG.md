@@ -1,5 +1,11 @@
 # Mudanças
 
+## Próxima versão
+- **Núcleo de física** e **cola forte**: tudo que for colado no núcleo vira um corpo só, que cai, bate e rola. Ativa com um clique ou com redstone; outro clique devolve os blocos.
+- O painel de comando também leva o que estiver colado no veículo.
+- Tecnologia nova: Corpos soltos.
+- **Removidos:** guindaste, escavadeira e marcador de guindaste. Num mundo da 0.10.0-beta.1, eles somem; tire o que estiver dentro antes de atualizar.
+
 ## 0.10.0-beta.1
 Todos os blocos da lista agora existem no jogo: 80. Falta jogar.
 
