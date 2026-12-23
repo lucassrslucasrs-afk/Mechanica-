@@ -398,17 +398,18 @@ public final class MachineGameTests {
         helper.setBlock(at(2).above(), ModBlocks.COCKPIT.get());
         helper.setBlock(seat, ModBlocks.VEHICLE_SEAT.get());
         helper.setBlock(at(3), ModBlocks.VEHICLE_FRAME.get());
-        helper.setBlock(at(4), ModBlocks.VEHICLE_ENGINE.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
-        helper.setBlock(at(5), ModBlocks.CARDAN.get().defaultBlockState().setValue(CardanBlock.FACING, Direction.WEST).setValue(CardanBlock.TURN, CardanBlock.Turn.DOWN));
-        helper.setBlock(at(5).below(), ModBlocks.PROPELLER.get().defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
-        helper.setBlock(at(5).below(2), Blocks.STONE);
+        helper.setBlock(at(4), ModBlocks.SHAFT.get().defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X)); // a armacao so encosta no eixo
+        helper.setBlock(at(5), ModBlocks.VEHICLE_ENGINE.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
+        helper.setBlock(at(6), ModBlocks.CARDAN.get().defaultBlockState().setValue(CardanBlock.FACING, Direction.WEST).setValue(CardanBlock.TURN, CardanBlock.Turn.DOWN));
+        helper.setBlock(at(6).below(), ModBlocks.PROPELLER.get().defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
+        helper.setBlock(at(6).below(2), Blocks.STONE);
         helper.useBlock(at(2).above(), FakePlayerFactory.getMinecraft(helper.getLevel()));
         StructureManager manager = StructureManager.get(helper.getLevel());
         UUID id = loose(helper);
         helper.assertTrue(id != null, "nao montou");
         int parts = manager.records().get(id).structure().parts().size();
         manager.disassemble(id);
-        helper.assertTrue(parts == 6, "foram " + parts + " blocos");
+        helper.assertTrue(parts == 7, "foram " + parts + " blocos");
         helper.succeed();
     }
 

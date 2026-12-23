@@ -10,6 +10,7 @@ import com.mechanica.structures.selection.GridPos;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
@@ -63,19 +64,34 @@ public final class DriveBlocks {
      */
     record Linked(Set<Bond> joints, Set<GridPos> blocks) {}
 
-    /** Encaixes entre as pecas ligadas a motores, rodas e helices no mundo: elas vao com o veiculo mesmo sem cola. */
+    /**
+     * Encaixes no mundo entre as pecas ligadas a motores, rodas e helices: elas vao com o veiculo mesmo sem cola. Basta uma delas
+     * encostar numa peca de veiculo; eixos de uma fabrica, sem nada disso na linha, ficam.
+     */
     static Linked links(Level level, Collection<GridPos> blocks, int maxBlocks) {
-        Set<Bond> out = new HashSet<>();
-        Set<GridPos> seen = new HashSet<>();
-        for (GridPos start : blocks) {
-            BlockState state = level.getBlockState(LevelStructureView.toBlockPos(start));
-            if ((state.getBlock() instanceof VehicleEngineBlock || state.getBlock() instanceof WheelBlock || state.getBlock() instanceof PropellerBlock) && !seen.contains(start)) {
-                DriveTrace.Cluster c = DriveTrace.from(start, p -> inWorld(level, p), maxBlocks);
-                seen.addAll(c.turns().keySet());
-                out.addAll(c.joints());
+        Set<GridPos> starts = new LinkedHashSet<>();
+        for (GridPos pos : blocks) {
+            starts.add(pos);
+            if (level.getBlockState(LevelStructureView.toBlockPos(pos)).is(StructureTags.FRAME)) {
+                for (Face f : Face.values()) {
+                    starts.add(pos.relative(f));
+                }
             }
         }
-        return new Linked(out, seen);
+        Set<Bond> joints = new HashSet<>();
+        Set<GridPos> linked = new HashSet<>();
+        Set<GridPos> seen = new HashSet<>();
+        for (GridPos start : starts) {
+            if (!seen.contains(start) && inWorld(level, start) != null) {
+                DriveTrace.Cluster c = DriveTrace.from(start, p -> inWorld(level, p), maxBlocks);
+                seen.addAll(c.turns().keySet());
+                if (c.turns().keySet().stream().anyMatch(p -> level.getBlockState(LevelStructureView.toBlockPos(p)).getBlock() instanceof VehiclePart)) {
+                    joints.addAll(c.joints());
+                    linked.addAll(c.turns().keySet());
+                }
+            }
+        }
+        return new Linked(joints, linked);
     }
 
     private static DriveTrace.Node inWorld(Level level, GridPos p) {
