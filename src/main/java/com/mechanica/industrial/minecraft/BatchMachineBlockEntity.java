@@ -182,14 +182,6 @@ public abstract class BatchMachineBlockEntity extends MachineBlockEntity {
         replan();
     }
 
-    private ItemStack[] copyOutputs() {
-        ItemStack[] out = new ItemStack[outputs];
-        for (int i = 0; i < out.length; i++) {
-            out[i] = items.getStackInSlot(inputs + i).copy();
-        }
-        return out;
-    }
-
     private final class Work implements MachineWork {
         @Override
         public Optional<Job> next() {
@@ -205,8 +197,8 @@ public abstract class BatchMachineBlockEntity extends MachineBlockEntity {
         @Override
         public boolean hasRoom(Job job) {
             if (room == null) {
-                ItemStack[] out = copyOutputs();
-                room = plan().orElseThrow().recipe().products().stream().allMatch(product -> store(out, product.copy()));
+                ItemStack[] out = OutputSlots.copy(items, inputs, outputs);
+                room = plan().orElseThrow().recipe().products().stream().allMatch(product -> OutputSlots.store(out, product.copy()));
             }
             return room;
         }
@@ -217,34 +209,18 @@ public abstract class BatchMachineBlockEntity extends MachineBlockEntity {
             for (int i = 0; i < p.taken().length; i++) {
                 ProductionBus.consumed(level, worldPosition, items.extractItem(i, p.taken()[i], false));
             }
-            ItemStack[] out = copyOutputs();
+            ItemStack[] out = OutputSlots.copy(items, inputs, outputs);
             for (int i = 0; i < p.recipe().products().size(); i++) {
                 double chance = p.recipe().chances().get(i);
                 if (chance >= 1.0 || level.random.nextDouble() < chance) {
                     ProductionBus.produced(level, worldPosition, p.recipe().products().get(i));
-                    store(out, p.recipe().products().get(i).copy());
+                    OutputSlots.store(out, p.recipe().products().get(i).copy());
                 }
             }
             for (int i = 0; i < out.length; i++) {
                 items.setStackInSlot(inputs + i, out[i]);
             }
             finished(p.recipe());
-        }
-
-        /** Guarda em {@code out}, juntando com pilhas iguais; falso se nao coube tudo. */
-        private static boolean store(ItemStack[] out, ItemStack stack) {
-            for (int pass = 0; pass < 2; pass++) { // primeiro completa pilhas, depois ocupa vazios
-                for (int i = 0; i < out.length && !stack.isEmpty(); i++) {
-                    if (out[i].isEmpty() && pass == 1) {
-                        out[i] = stack.split(stack.getMaxStackSize());
-                    } else if (!out[i].isEmpty() && ItemStack.isSameItemSameComponents(out[i], stack)) {
-                        int moved = Math.min(stack.getCount(), out[i].getMaxStackSize() - out[i].getCount());
-                        out[i].grow(moved);
-                        stack.shrink(moved);
-                    }
-                }
-            }
-            return stack.isEmpty();
         }
     }
 
@@ -278,16 +254,6 @@ public abstract class BatchMachineBlockEntity extends MachineBlockEntity {
     /** Devolve ao jogador o que esta na entrada. */
     final void returnInputs(Player player) {
         give(0, inputs, player);
-    }
-
-    private void give(int from, int to, Player player) {
-        for (int i = from; i < to; i++) {
-            ItemStack stack = items.getStackInSlot(i);
-            if (!stack.isEmpty()) {
-                items.setStackInSlot(i, ItemStack.EMPTY);
-                player.getInventory().placeItemBackInInventory(stack);
-            }
-        }
     }
 
     IItemHandler automation() {

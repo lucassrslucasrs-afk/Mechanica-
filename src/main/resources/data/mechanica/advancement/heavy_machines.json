@@ -1,0 +1,41 @@
+{
+  "parent": "mechanica:machining",
+  "display": {
+    "icon": {
+      "id": "mechanica:excavator"
+    },
+    "title": {
+      "translate": "technology.mechanica.heavy_machines"
+    },
+    "description": {
+      "translate": "technology.mechanica.heavy_machines.about"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "excavator": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:machining": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:excavator"
+          }
+        ]
+      }
+    }
+  }
+}

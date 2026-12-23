@@ -38,6 +38,7 @@ public final class PartDrawer {
     public static void registerModels(ModelEvent.RegisterAdditional event) {
         MovingParts.models().forEach(m -> event.register(location(m)));
         event.register(location(CAST_METAL));
+        MovingParts.ARMS.forEach(m -> event.register(location(m)));
     }
 
     private static ModelResourceLocation location(String model) {

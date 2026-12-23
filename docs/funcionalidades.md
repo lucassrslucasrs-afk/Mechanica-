@@ -15,11 +15,12 @@
 | Automação | sensor, acionador, módulo lógico, controlador programado em livro, painel com gráficos |
 | Eletricidade | gerador, cabo, motor, baterias, transformador, disjuntor, fusível, lâmpada |
 | Calor | aquecedor elétrico, condutor de calor |
+| Máquinas grandes | escavadeira, guindaste |
 | Veículos | carro, helicóptero, avião e dirigível feitos de blocos |
 | Logística | esteira, elevador, calha, classificador, desvio, carregador, expedidor, posto |
 | Armazenamento | contêiner, caixa a granel, reservatório, central de armazém |
 | Gestão | mesa de produção com gargalos e estoque |
-| Progressão | 21 tecnologias |
+| Progressão | 22 tecnologias |
 | Mundo | peças em 15 tipos de baú, 8 trocas com aldeões |
 | Multijogador | permissões por dono ou equipe |
 | Consulta | `/mechanica recipe [item]` |

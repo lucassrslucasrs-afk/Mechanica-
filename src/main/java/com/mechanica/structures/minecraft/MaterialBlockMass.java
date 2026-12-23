@@ -1,5 +1,6 @@
 package com.mechanica.structures.minecraft;
 
+import com.mechanica.config.MechanicaConfig;
 import com.mechanica.materials.MaterialDefinition;
 import com.mechanica.materials.PhysicalProperties;
 import com.mechanica.materials.SourceRef;
@@ -37,6 +38,16 @@ public final class MaterialBlockMass implements ToDoubleFunction<BlockState> {
                 }
             });
         }
+    }
+
+    /**
+     * Massa de um bloco que anda, com a reducao da configuracao. As pecas de veiculo ja tem a massa certa: a reducao e so para
+     * blocos macicos.
+     */
+    public static ToDoubleFunction<BlockState> ofStructures(RegistryAccess access) {
+        MaterialBlockMass solid = new MaterialBlockMass(access);
+        return state -> state.getBlock() instanceof FixedMass part ? part.massKg(state)
+                : solid.applyAsDouble(state) * MechanicaConfig.serverSettings().structureWeightPercent() / 100.0;
     }
 
     /** As fontes sao itens; vale quando existe um bloco ou tag de bloco de mesmo nome. */

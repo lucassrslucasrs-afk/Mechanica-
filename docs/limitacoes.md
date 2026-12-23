@@ -18,9 +18,12 @@
 - A correia atravessa blocos no caminho, e a engrenagem grande só tem colisão no miolo. Num veículo montado, a correia não aparece.
 
 ## Jogando
+- O braço da escavadeira e a lança e a carga do guindaste atravessam blocos e jogadores.
+- O guindaste não alcança veículos montados: ponha a carga antes de montar.
+- A escavadeira não anda sozinha: terminada a cava, é preciso mudá-la de lugar.
 - Sem JEI nem EMI; use `/mechanica recipe`.
 - No modo Pacífico não há varas de blaze, então não há motor grande.
-- A montadora tem 52 opções trocadas uma a uma; clicar com a peça pronta escolhe direto.
+- A montadora tem 55 opções trocadas uma a uma; clicar com a peça pronta escolhe direto.
 - Areia no moedor pequeno é lenta.
 - As mensagens dos blocos usam sempre Celsius.
 

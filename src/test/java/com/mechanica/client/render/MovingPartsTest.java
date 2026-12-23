@@ -20,6 +20,7 @@ class MovingPartsTest {
     void everyPartHasAModelAndEveryModelIsUsed() throws IOException {
         Set<String> drawn = new TreeSet<>(MovingParts.models());
         drawn.add(CAST_METAL);
+        drawn.addAll(MovingParts.ARMS);
         Set<String> made = new TreeSet<>();
         try (Stream<Path> files = Files.list(ASSETS.resolve("models/block/part"))) {
             files.forEach(p -> made.add(p.getFileName().toString().replace(".json", "")));

@@ -30,6 +30,8 @@ import com.mechanica.industrial.minecraft.ReverserBlock;
 import com.mechanica.industrial.machining.MachineTool;
 import com.mechanica.industrial.minecraft.EngineCoreBlock;
 import com.mechanica.industrial.minecraft.FoundryBlock;
+import com.mechanica.industrial.minecraft.CraneBlock;
+import com.mechanica.industrial.minecraft.ExcavatorBlock;
 import com.mechanica.industrial.minecraft.FuelEngineBlock;
 import com.mechanica.industrial.minecraft.HeatTreaterBlock;
 import com.mechanica.industrial.minecraft.MachineToolBlock;
@@ -137,6 +139,10 @@ public final class ModBlocks {
             vehicle());
     public static final DeferredBlock<EnvelopeBlock> ENVELOPE = REGISTER.registerBlock("envelope", EnvelopeBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).strength(0.4F, 1.0F).sound(SoundType.WOOL));
+    public static final DeferredBlock<CraneBlock> CRANE = REGISTER.registerBlock("crane", CraneBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops());
+    public static final DeferredBlock<ExcavatorBlock> EXCAVATOR = REGISTER.registerBlock("excavator", ExcavatorBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops());
     public static final DeferredBlock<FuelEngineBlock> FUEL_ENGINE = REGISTER.registerBlock("fuel_engine", FuelEngineBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops()
                     .lightLevel(s -> s.getValue(FuelEngineBlock.LIT) ? FIRE_LIGHT : 0));

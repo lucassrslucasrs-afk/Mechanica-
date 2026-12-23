@@ -192,11 +192,7 @@ public final class StructureManager {
                 .resolve("data").resolve(StructureSavedData.NAME + ".dat");
         checkFile();
         this.data = level.getDataStorage().computeIfAbsent(StructureSavedData.factory(), StructureSavedData.NAME);
-        MaterialBlockMass solid = new MaterialBlockMass(level.registryAccess());
-        this.world = new LevelStructureWorld(level,
-                // as pecas de veiculo ja tem a massa certa: a reducao e para blocos macicos
-                state -> state.getBlock() instanceof FixedMass part ? part.massKg(state)
-                        : solid.applyAsDouble(state) * MechanicaConfig.serverSettings().structureWeightPercent() / 100.0);
+        this.world = new LevelStructureWorld(level, MaterialBlockMass.ofStructures(level.registryAccess()));
         this.terrain = new LevelTerrainView(level);
         this.collisions = new CollisionWorld(terrain);
         recover();

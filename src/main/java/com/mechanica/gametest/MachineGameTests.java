@@ -44,6 +44,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -51,6 +52,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
@@ -324,6 +327,54 @@ public final class MachineGameTests {
         helper.assertTrue(count(inventory(helper, pos, Direction.UP), Items.DIAMOND) == 0, "da para tirar itens que tambem estao na copia");
         helper.assertTrue(broken.getCompound("items").equals(block.saveWithFullMetadata(registries).getCompound("items")), "a copia mudou");
         helper.succeed();
+    }
+
+    /** A escavadeira tira a terra da cava, guarda, e nao mexe no bau que esta nela. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void excavatorDigsAroundAChest(GameTestHelper helper) {
+        BlockPos chest = at(3).below().north();
+        for (int x = 3; x <= 5; x++) {
+            helper.setBlock(at(x).below(), Blocks.DIRT);
+        }
+        helper.setBlock(chest, Blocks.CHEST);
+        put(helper, chest, new ItemStack(Items.DIAMOND, 3));
+        engine(helper);
+        helper.setBlock(at(2), ModBlocks.EXCAVATOR.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.EAST));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(count(inventory(helper, at(2), Direction.DOWN), Items.DIRT) >= 3, "terra ainda nao guardada");
+            helper.assertBlockPresent(Blocks.AIR, at(4).below());
+            helper.assertTrue(count(inventory(helper, chest, Direction.UP), Items.DIAMOND) == 3, "mexeu no bau");
+        });
+    }
+
+    private static void mark(GameTestHelper helper, Player player, BlockPos pos, Direction face) {
+        ItemStack marker = new ItemStack(ModItems.CRANE_MARKER.get());
+        BlockPos real = helper.absolutePos(pos);
+        marker.onItemUseFirst(new UseOnContext(helper.getLevel(), player, InteractionHand.MAIN_HAND, marker, new BlockHitResult(Vec3.atCenterOf(real), face, real, false)));
+    }
+
+    /** O guindaste leva um bau cheio para o outro lado, com tudo dentro. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 3 * ONE_MINUTE)
+    public static void craneCarriesAFullChest(GameTestHelper helper) {
+        BlockPos from = at(5);
+        BlockPos floor = at(2).offset(0, -1, 3);
+        engine(helper);
+        helper.setBlock(at(2), ModBlocks.CRANE.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.EAST));
+        for (int y = 1; y <= 3; y++) {
+            helper.setBlock(at(2).above(y), ModBlocks.VEHICLE_FRAME.get());
+        }
+        helper.setBlock(floor, Blocks.STONE);
+        helper.setBlock(from, Blocks.CHEST);
+        put(helper, from, new ItemStack(Items.DIAMOND, 5));
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        mark(helper, player, at(2), Direction.UP);
+        mark(helper, player, from, Direction.UP);
+        mark(helper, player, floor, Direction.UP);
+        helper.succeedWhen(() -> {
+            helper.assertBlockPresent(Blocks.AIR, from);
+            helper.assertBlockPresent(Blocks.CHEST, floor.above());
+            helper.assertTrue(count(inventory(helper, floor.above(), Direction.UP), Items.DIAMOND) == 5, "o conteudo se perdeu");
+        });
     }
 
     /** Um veiculo pesa o que os blocos dele dizem, e carvao e gas voltam com eles ao desmontar. */

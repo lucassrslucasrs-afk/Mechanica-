@@ -18,6 +18,8 @@ public final class ModMachineCategories {
             REGISTER.register("mechanical_processing", () -> new MachineCategory("machine_category.mechanica.mechanical_processing"));
     public static final DeferredHolder<MachineCategory, MachineCategory> METALLURGY =
             REGISTER.register("metallurgy", () -> new MachineCategory("machine_category.mechanica.metallurgy"));
+    public static final DeferredHolder<MachineCategory, MachineCategory> HEAVY =
+            REGISTER.register("heavy", () -> new MachineCategory("machine_category.mechanica.heavy"));
     public static final DeferredHolder<MachineCategory, MachineCategory> FABRICATION =
             REGISTER.register("fabrication", () -> new MachineCategory("machine_category.mechanica.fabrication"));
 }

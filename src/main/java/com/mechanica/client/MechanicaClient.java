@@ -8,6 +8,8 @@ import com.mechanica.client.structure.StructureEntityRenderer;
 import com.mechanica.client.materials.MaterialTooltips;
 import com.mechanica.client.render.CastingTableRenderer;
 import com.mechanica.client.render.ClientMotion;
+import com.mechanica.client.render.CraneRenderer;
+import com.mechanica.client.render.ExcavatorRenderer;
 import com.mechanica.client.render.MovingPartRenderer;
 import com.mechanica.client.render.PartDrawer;
 import com.mechanica.client.render.PulleyRenderer;
@@ -65,6 +67,8 @@ public final class MechanicaClient {
         event.registerBlockEntityRenderer(ModBlockEntities.GENERATOR.get(), MovingPartRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.ELECTRIC_MOTOR.get(), MovingPartRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.VEHICLE_PART.get(), MovingPartRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.EXCAVATOR.get(), ExcavatorRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.CRANE.get(), CraneRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.CLUTCH.get(), MovingPartRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.SPEED_CONTROLLER.get(), MovingPartRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.LOADER.get(), MovingPartRenderer::new);

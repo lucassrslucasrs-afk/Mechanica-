@@ -1,0 +1,25 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:steel_rod",
+      "count": 1
+    },
+    {
+      "item": "mechanica:copper_wire",
+      "count": 1
+    },
+    {
+      "item": "minecraft:redstone",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:crane_marker",
+      "count": 1
+    }
+  ],
+  "energy_j": 5000.0,
+  "tolerance_mm": 0.2
+}

@@ -1,0 +1,29 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:machine_frame",
+      "count": 2
+    },
+    {
+      "item": "mechanica:steel_plate",
+      "count": 8
+    },
+    {
+      "item": "mechanica:steel_gear",
+      "count": 4
+    },
+    {
+      "item": "mechanica:hardened_steel_ingot",
+      "count": 4
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:excavator",
+      "count": 1
+    }
+  ],
+  "energy_j": 90000.0,
+  "tolerance_mm": 0.2
+}

@@ -57,6 +57,8 @@ final class MovingParts {
             Map.entry("vehicle_wheel", List.of(part("wheel_tire", SHAFT, spin(Z, 8, 7, 8, 1.0)))),
             Map.entry("control_surface", List.of(part("flap", WORK, spin(X, 8, 8, 9, 1.0)))),
             Map.entry("control_surface_upright", List.of(part("flap_upright", WORK, spin(Y, 8, 8, 9, -1.0)))),
+            Map.entry("excavator", List.of(STUB)),
+            Map.entry("crane", List.of(STUB)),
             Map.entry("clutch", List.of(part("clutch_in", SHAFT, spin(Z, 8, 8, 8, SLOW)), part("clutch_out", OUTPUT, spin(Z, 8, 8, 8, SLOW)))),
             Map.entry("speed_controller", List.of(part("speed_in", SHAFT, spin(Z, 8, 8, 8, SLOW)), part("speed_out", OUTPUT, spin(Z, 8, 8, 8, SLOW)))),
             Map.entry("fuel_engine", List.of(STUB, part("flywheel", SHAFT, spin(X, 8, 8, 8, SLOW)), part("piston", SHAFT, slide(Z, 2 * SLOW, 1.2)))),
@@ -84,6 +86,10 @@ final class MovingParts {
             Map.entry("item_elevator", List.of(part("lift_bucket", WORK, scroll(Y, TRUE_SPEED)).repeated(2))),
             Map.entry("item_loader", List.of(part("loader_piston", WORK, slide(Z, SLOW, 2.0)))),
             Map.entry("dispatcher", List.of(part("loader_piston", WORK, slide(Z, SLOW, 2.0)), part("dispatch_dial", WORK, spin(Y, 8, 8, 11.4, SLOW)))));
+
+    /** Pecas dos bracos grandes, que {@link ArmDrawing} poe no lugar uma a uma. */
+    static final Set<String> ARMS = Set.of("excavator_cab", "boom_section", "stick_section", "arm_joint", "excavator_bucket", "crane_head", "jib_section",
+            "crane_weight", "crane_trolley", "crane_rope", "crane_hook");
 
     private MovingParts() {}
 

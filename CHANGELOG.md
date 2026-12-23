@@ -1,6 +1,7 @@
 # Mudanças
 
 ## Ainda sem versão
+- Máquinas grandes: escavadeira, com três tamanhos de cava, e guindaste, que leva blocos com o conteúdo. Item novo: marcador de guindaste. Tecnologia nova: Máquinas grandes.
 - Veículos de blocos: painel de comando, assento, armação, motor, hélice, asa, superfície de controle, roda e envelope. Montam com um clique, sem comando de administrador, e são salvos. Tecnologia nova: Veículos.
 - Veículos: hélices, rodas e superfícies se mexem de verdade; painel mostra o combustível; limites contra capotar e dar cambalhota.
 - Eletricidade: gerador, cabo, motor elétrico, três baterias, transformador, disjuntor, caixa de fusível e lâmpada. Tecnologia nova: Eletricidade.

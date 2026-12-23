@@ -212,6 +212,17 @@ public abstract class MachineBlockEntity extends ShaftNodeBlockEntity implements
 
     // ---------- inventario ----------
 
+    /** Entrega ao jogador os compartimentos de {@code from} ate antes de {@code to}. */
+    protected final void give(int from, int to, Player player) {
+        for (int i = from; i < to; i++) {
+            ItemStack stack = items.getStackInSlot(i);
+            if (!stack.isEmpty()) {
+                items.setStackInSlot(i, ItemStack.EMPTY);
+                player.getInventory().placeItemBackInInventory(stack);
+            }
+        }
+    }
+
     /** Quanto ha dentro, na mesma escala de um bau. */
     final int comparatorSignal() {
         return ItemHandlerHelper.calcRedstoneFromInventory(items);
