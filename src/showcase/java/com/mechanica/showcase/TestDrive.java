@@ -46,7 +46,7 @@ final class TestDrive {
     private static final int BOARD = 40;
     private static final int FRAME_TICKS = 2;
     private static final List<Ride> RIDES = List.of(
-            new Ride("carro", -8, 2, 6.0F, 40.0F, List.of(new Leg(60, 0, 0, 0, 0), new Leg(60, 1, 0, 0, 24), new Leg(50, 1, 1, 0, 24), new Leg(120, 0, 0, 1, 0))),
+            new Ride("carro", -8, 2, 5.0F, 150.0F, List.of(new Leg(60, 0, 0, 0, 0), new Leg(30, 1, 0, 0, 15), new Leg(56, 1, 1, 0, 28), new Leg(56, 1, -1, 0, 28), new Leg(60, 1, 0, 0, 0), new Leg(120, 0, 0, 1, 0))),
             new Ride("helicoptero", 2, 2, 13.0F, 35.0F, List.of(new Leg(60, 0, 0, 0, 0), new Leg(120, 0, 0, 1, 24), new Leg(80, 1, 0, 0, 24), new Leg(80, 0, 1, 0, 0),
                     new Leg(120, 0, 0, 0, 0), new Leg(260, 0, 0, -1, 0))),
             new Ride("aviao", 14, 2, 15.0F, 40.0F, List.of(new Leg(60, 0, 0, 0, 0), new Leg(200, 0, 0, 1, 12), new Leg(60, -1, 0, 1, 24), new Leg(100, 0, 0, 0, 24), new Leg(40, 0, 1, 0, 12),

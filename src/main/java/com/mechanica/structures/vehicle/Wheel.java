@@ -24,9 +24,13 @@ public record Wheel(Vector3dc mount, WheelTraction traction, double travelMeters
     private static final double DAMPING_RATIO = 0.7;
     /** Forca maxima da mola em relacao ao peso normal: limita o salto quando o chao aparece de repente. */
     private static final double MAX_LOAD = 3.0;
-    /** Abaixo disso o atrito lateral e o freio cedem aos poucos, para parar sem tremer (m/s). */
+    /** Abaixo disso o freio cede aos poucos, para parar sem tremer (m/s). */
     private static final double GRIP_SPEED = 0.3;
+    /** O mesmo de lado: menor, para uma forca pequena e constante nao arrastar o carro aos poucos. */
+    private static final double SIDE_GRIP_SPEED = 0.1;
     private static final double RAY_STEP = 0.1;
+    /** Com o alto mais deitado que isto, a roda esta contra uma parede, e nao no chao. */
+    private static final double UPRIGHT = 0.5;
     /** Pneu agarra mais que bloco contra bloco. */
     private static final double TIRE_GRIP = 1.4;
 
@@ -56,28 +60,31 @@ public record Wheel(Vector3dc mount, WheelTraction traction, double travelMeters
             return false;
         }
         Vector3d point = new Vector3d(top).fma(-ground.distance, up);
+        // o chao de blocos e plano: ele empurra para cima, e nao para onde a carroceria inclinou, senao ela puxaria para o lado
+        Vector3d normal = up.y > UPRIGHT ? new Vector3d(0.0, 1.0, 0.0) : up;
         Vector3d v = body.velocityAt(point, new Vector3d());
         double weight = shareKg * gravity;
         double stiffness = weight / STATIC_SINK;
         double damping = 2.0 * DAMPING_RATIO * Math.sqrt(stiffness * shareKg);
-        double load = Math.clamp(stiffness * (length - ground.distance) - damping * v.dot(up), 0.0, MAX_LOAD * weight);
+        double load = Math.clamp(stiffness * (length - ground.distance) - damping * v.dot(normal), 0.0, MAX_LOAD * weight);
         Vector3d forward = new Vector3d(axes.forward());
         if (steer != 0.0) {
             // girar para a direita e girar em torno de "baixo"
             new Quaterniond().fromAxisAngleRad(axes.down().x, axes.down().y, axes.down().z, steer * steerRad).transform(forward);
         }
         body.orientation().transform(forward);
-        Vector3d side = forward.cross(up, new Vector3d());
+        forward.fma(-forward.dot(normal), normal).normalize();
+        Vector3d side = forward.cross(normal, new Vector3d());
         double along = v.dot(forward);
         double across = v.dot(side);
         double grip = ground.friction * load;
         double drag = traction.at(along / traction.radiusMeters(), along, load, ground.friction).rollingNewtons();
         double pull = driveNewtons - brake * grip * along / Math.hypot(along, GRIP_SPEED);
-        double slide = -grip * across / Math.hypot(across, GRIP_SPEED);
+        double slide = -grip * across / Math.hypot(across, SIDE_GRIP_SPEED);
         // o pneu tem uma aderencia so, dividida entre acelerar e virar
         double total = Math.hypot(pull, slide);
         double scale = total > grip ? grip / total : 1.0;
-        body.applyForce(new Vector3d(up).mul(load).fma(scale * pull + drag, forward).fma(scale * slide, side), point);
+        body.applyForce(new Vector3d(normal).mul(load).fma(scale * pull + drag, forward).fma(scale * slide, side), point);
         return true;
     }
 

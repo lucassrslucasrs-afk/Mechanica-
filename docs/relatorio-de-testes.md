@@ -2,7 +2,7 @@
 
 | Verificação | Resultado |
 |---|---|
-| Testes de cálculo e integração | **718 de 718** |
+| Testes de cálculo e integração | **719 de 719** |
 | Texturas, modelos, textos, receitas | completos: nada faltando |
 | Faces sobrepostas nos modelos (piscam no jogo) | havia 196; restaram **0** |
 | Compilação com o NeoForge real | **passou** (21.1.265, Java 21) |
@@ -10,7 +10,8 @@
 | Servidor dedicado novo, com o JAR: ligar, comandar, salvar e desligar, duas vezes | **passou**, sem erros do mod |
 | Cliente do jogo: montar as cenas e fotografar | feito, em computador do GitHub, sem placa de vídeo |
 | Aparência e movimento dos blocos | vistos em fotos seguidas |
-| Carro, helicóptero, avião e dirigível | pilotados pelo teste automático, com as teclas; pouso do avião não visto |
+| Carro de armação, com duas engrenagens, e carro de blocos comuns colados, com engrenagem reduzida e dois motores | dirigidos pelo teste automático: aceleram, viram e freiam; o reduzido parou nos 53 km/h, para um limite calculado de 54 |
+| Helicóptero, avião e dirigível | pilotados pelo teste automático, com as teclas; pouso do avião não visto |
 | Núcleo de física: colar, soltar, cair de uma escada, sair do mundo, voltar e prender com um clique | visto em fotos, com um conjunto de 36 blocos |
 | Pessoa jogando | **não executado** |
 | Dois jogadores de verdade | **não executado** |

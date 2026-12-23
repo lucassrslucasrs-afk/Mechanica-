@@ -242,6 +242,18 @@ class VehicleBuilderTest {
         assertEquals(List.of(0.0, 0.0, 1.0, 1.0), steer);
     }
 
+    /** Motor de um lado so: o carro inclina um pouco, mas nao puxa para aquele lado. */
+    @Test
+    void anUnevenCarStillGoesStraight() {
+        Craft c = finished(chassis().cog(Cog.Size.SMALL, 0, 0, 3).cog(Cog.Size.SMALL, 0, 1, 3).engine(1, 1, 3).rod(0, 0, 0).rod(0, 1, 0));
+        c.run(0, 0, 0, 2);
+        double h = c.vehicle.instruments().headingDegrees();
+        c.run(1, 0, 0, 6);
+        assertTrue(Math.abs(c.vehicle.instruments().rollDegrees()) > 0.5, "" + c.vehicle.instruments().rollDegrees());
+        assertTrue(c.speed() > 10, "" + c.speed());
+        assertEquals(0, Math.IEEEremainder(c.vehicle.instruments().headingDegrees() - h, 360), 3);
+    }
+
     /** Barra ate as rodas de tras: elas viram ao contrario, e o carro vira mais fechado. */
     @Test
     void rearWheelsSteerTheOtherWay() {
