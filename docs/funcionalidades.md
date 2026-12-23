@@ -35,4 +35,4 @@ Prontos e testados fora do Minecraft, mas **o jogador não tem como usar**:
 - resistência estrutural dos blocos.
 
 ## Não existe
-Hélices, asas, rodas e envelopes como blocos; animação de eixos e engrenagens; sons próprios; esteira inclinada; integração com JEI ou EMI.
+Hélices, asas, rodas e envelopes como blocos; sons próprios; esteira inclinada; integração com JEI ou EMI.

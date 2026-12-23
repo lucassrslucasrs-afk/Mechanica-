@@ -1,7 +1,9 @@
 package com.mechanica.showcase;
 
+import com.mechanica.automation.minecraft.AttachedBlock;
 import com.mechanica.core.MechanicaConstants;
 import com.mechanica.industrial.minecraft.MachineBlock;
+import com.mechanica.industrial.minecraft.MachineToolBlock;
 import com.mechanica.industrial.minecraft.Operable;
 import com.mechanica.registry.ModBlocks;
 import com.mojang.blaze3d.platform.NativeImage;
@@ -48,6 +50,7 @@ public final class Showcase {
     private static final int GROUND = -60;
     private static final int COLUMNS = 9;
     private static final int LINE_Z = 40;
+    private static final int MAX_RECIPES = 30;
     private static final int CORE_X = 6;
     private static final int CORE_Z = LINE_Z - 20;
     private static final int BUILD_AT = 60;
@@ -61,9 +64,9 @@ public final class Showcase {
     private record Shot(String name, double x, double y, double z, float yaw, float pitch, int delay, int frames) {}
 
     private static final List<Shot> SHOTS = List.of(
-            new Shot("linha_a", 1.5, GROUND + 1.9, LINE_Z + 4.6, 180.0F, 32.0F, WARM_UP, FRAMES),
-            new Shot("linha_b", 5.5, GROUND + 1.9, LINE_Z + 4.6, 180.0F, 32.0F, SETTLE, FRAMES),
-            new Shot("linha_c", 10.0, GROUND + 1.9, LINE_Z + 4.6, 180.0F, 32.0F, SETTLE, FRAMES),
+            new Shot("linha_a", 1.5, GROUND + 1.9, LINE_Z + 3.4, 180.0F, 38.0F, WARM_UP, FRAMES),
+            new Shot("linha_b", 5.5, GROUND + 1.9, LINE_Z + 3.4, 180.0F, 38.0F, SETTLE, FRAMES),
+            new Shot("linha_c", 10.0, GROUND + 1.9, LINE_Z + 3.4, 180.0F, 38.0F, SETTLE, FRAMES),
             new Shot("grandes", 9.0, GROUND + 2.6, LINE_Z - 14.0, 180.0F, 20.0F, SETTLE, FRAMES),
             new Shot("eixos", -4.0, GROUND + 2.2, LINE_Z + 4.0, 180.0F, 36.0F, SETTLE, FRAMES),
             new Shot("blocos_1", 4.5, GROUND + 4.5, 15.5, 180.0F, 12.0F, SETTLE, 1),
@@ -193,7 +196,9 @@ public final class Showcase {
             for (BlockPos p : BlockPos.betweenClosed(at.atY(GROUND), at.below())) {
                 level.setBlock(p, Blocks.SMOOTH_STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
             }
-            level.setBlock(at, facing(holder.get(), Direction.SOUTH), Block.UPDATE_CLIENTS);
+            // estes ficam presos no bloco para onde apontam
+            boolean attached = holder.get() instanceof AttachedBlock;
+            level.setBlock(at, facing(holder.get(), attached ? Direction.NORTH : Direction.SOUTH), Block.UPDATE_CLIENTS);
             i++;
         }
         line(level, player);
@@ -202,7 +207,11 @@ public final class Showcase {
 
     private static void give(ServerLevel level, ServerPlayer player, BlockPos at, String item, int count) {
         if (level.getBlockEntity(at) instanceof Operable machine) {
-            machine.useItem(new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(item)), count), player);
+            // ferramentas so aceitam o material da peca escolhida: agachado passa para a proxima
+            boolean tool = level.getBlockState(at).getBlock() instanceof MachineToolBlock;
+            for (int i = 0; i < MAX_RECIPES && !machine.useItem(new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(item)), count), player) && tool; i++) {
+                machine.useSneaking(player);
+            }
         }
     }
 

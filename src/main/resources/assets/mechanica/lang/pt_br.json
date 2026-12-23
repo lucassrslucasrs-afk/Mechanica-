@@ -8,7 +8,7 @@
   "mechanica.configuration.section.mechanica.server.toml.title": "Mechanica: mundo",
   "mechanica.configuration.temperatureUnit": "Unidade de temperatura",
   "mechanica.configuration.detailedTooltips": "Dicas detalhadas",
-  "mechanica.configuration.animationDistanceBlocks": "Distância dos itens em esteiras",
+  "mechanica.configuration.animationDistanceBlocks": "Distância das esteiras em movimento",
   "mechanica.configuration.hudOpacity": "Opacidade do painel de voo",
   "mechanica.configuration.debugLogging": "Registro detalhado",
   "mechanica.configuration.simulation": "Simulação",

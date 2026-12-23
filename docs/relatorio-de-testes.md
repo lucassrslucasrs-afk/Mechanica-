@@ -7,9 +7,10 @@
 | Compilação com o NeoForge real | **passou** (21.1.265, Java 21) |
 | Testes dentro do jogo (9) | **9 de 9** |
 | Servidor dedicado novo, com o JAR: ligar, comandar, salvar e desligar, duas vezes | **passou**, sem erros do mod |
-| Cliente do jogo: abrir | **não executado** |
+| Cliente do jogo: abrir, montar uma cena e fotografar | feito, em computador do GitHub, sem placa de vídeo |
 | Dois jogadores de verdade | **não executado** |
-| Aparência, teclas e telas em jogo | **não verificado** |
+| Aparência e movimento dos blocos | vistos em fotos seguidas |
+| Teclas, telas e veículos em jogo | **não verificado** |
 
 ## Para completar
 Execução de 23/12/2026: github.com/lucassrslucasrs-afk/Mechanica-/actions/runs/51302634123. O `build.yml` repete tudo a cada envio.

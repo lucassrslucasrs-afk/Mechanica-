@@ -19,7 +19,7 @@ public final class ClientConfig {
             .define("detailedTooltips", true);
 
     public static final ModConfigSpec.IntValue ANIMATION_DISTANCE = BUILDER
-            .comment("Distancia maxima (blocos) para desenhar itens em movimento nas esteiras.")
+            .comment("Distancia maxima (blocos) para desenhar as esteiras andando e os itens nelas. As outras maquinas nao mudam.")
             .defineInRange("animationDistanceBlocks",
                     ConfigLimits.ANIMATION_DISTANCE_BLOCKS.def(),
                     ConfigLimits.ANIMATION_DISTANCE_BLOCKS.min(),

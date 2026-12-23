@@ -1,5 +1,11 @@
 # Mudanças
 
+## Ainda sem versão
+- Os 45 blocos ganharam textura e modelo próprios, no estilo do jogo.
+- Peças que se movem de acordo com a simulação: eixos, volantes, pistões, rolos, lâminas, mó, prensa, serra, torno, broca, fresa, braços, esteiras, turbinas e engrenagens. Máquina parada não se mexe.
+- Mesa de moldagem mostra o molde, o metal subindo e esfriando, e a peça pronta.
+- Desenhos gerados por `tools/art`; vitrine que abre o jogo e tira fotos.
+
 ## 0.9.0-beta.1
 Primeira versão reunindo os 60 módulos do plano. Compila e passa nos testes automáticos; falta jogar.
 

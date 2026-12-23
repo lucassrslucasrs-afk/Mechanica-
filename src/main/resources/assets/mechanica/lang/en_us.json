@@ -8,7 +8,7 @@
   "mechanica.configuration.section.mechanica.server.toml.title": "Mechanica: world",
   "mechanica.configuration.temperatureUnit": "Temperature unit",
   "mechanica.configuration.detailedTooltips": "Detailed tooltips",
-  "mechanica.configuration.animationDistanceBlocks": "Distance of items on conveyors",
+  "mechanica.configuration.animationDistanceBlocks": "Distance of moving conveyors",
   "mechanica.configuration.hudOpacity": "Flight panel opacity",
   "mechanica.configuration.debugLogging": "Detailed log",
   "mechanica.configuration.simulation": "Simulation",
