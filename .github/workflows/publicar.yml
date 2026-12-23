@@ -1,0 +1,33 @@
+# Publica uma versao de teste com o JAR em Releases. So roda a mao ou num envio com [publicar] na mensagem, e so depois de tudo passar.
+name: publicar
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  publicar:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[publicar]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - name: Baixar as bibliotecas (tenta de novo se o servidor estiver cheio)
+        run: |
+          chmod +x gradlew
+          for t in 1 2 3 4 5; do ./gradlew help --no-configuration-cache > /dev/null 2>&1 && exit 0; sleep $((t * 20)); done
+          ./gradlew help --no-configuration-cache
+      - run: ./gradlew build --stacktrace --no-configuration-cache
+      - run: ./gradlew runGameTestServer --stacktrace --no-configuration-cache
+      - name: Publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(grep '^mod_version=' gradle.properties | cut -d= -f2)
+          jar="build/libs/mechanica-$version.jar"
+          test -f "$jar"
+          gh release create "v$version" "$jar" --target "$GITHUB_SHA" --prerelease --title "Mechanica $version" --notes-file docs/notas-da-versao.md
+          gh release view "v$version" --json url,assets --jq '.url, .assets[].name, .assets[].size'

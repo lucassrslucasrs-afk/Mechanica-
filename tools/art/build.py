@@ -1,6 +1,7 @@
 """Gera texturas e modelos em src/main/resources. Uso: python3 tools/art/build.py"""
 import glob, json, os, re
 from blocks7 import *
+ALONE = {'drive_belt', 'drive_chain'}  # usadas direto pelo desenho da correia
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(HERE + '/../../src/main/resources/assets/mechanica')
 def auto(f, a, b):
     return {'north': [16-b[0],16-b[1],16-a[0],16-a[1]], 'south': [a[0],16-b[1],b[0],16-a[1]], 'west': [a[2],16-b[1],b[2],16-a[1]], 'east': [16-b[2],16-b[1],16-a[2],16-a[1]], 'up': [a[0],a[2],b[0],b[2]], 'down': [a[0],16-b[2],b[0],16-a[2]]}[f]
@@ -12,7 +13,26 @@ def clean(els):
                 x = min(max(u[0], 0), 16 - min(16, du)); y = min(max(u[1], 0), 16 - min(16, dv)); f['uv'] = [round(q, 3) for q in (x, y, x + min(16, du), y + min(16, dv))]
         e['from'] = [round(q, 3) for q in e['from']]; e['to'] = [round(q, 3) for q in e['to']]
     return els
+SIDES = {'down': (1, 'from', -1), 'up': (1, 'to', 1), 'north': (2, 'from', -1), 'south': (2, 'to', 1), 'west': (0, 'from', -1), 'east': (0, 'to', 1)}
+def clashes(els, textures):
+    """Faces no mesmo plano, sobrepostas e com desenhos diferentes: o jogo nao sabe qual mostrar, e elas piscam."""
+    flat = [e for e in els if 'rotation' not in e]
+    for i, a in enumerate(flat):
+        for b in flat[i + 1:]:
+            for side, (axis, end, out) in SIDES.items():
+                if side in a['faces'] and side in b['faces'] and abs(a[end][axis] - b[end][axis]) < 1e-3 and textures[a['faces'][side]['texture'][1:]] != textures[b['faces'][side]['texture'][1:]]:
+                    over = [min(a['to'][k], b['to'][k]) - max(a['from'][k], b['from'][k]) for k in range(3) if k != axis]
+                    if min(over) > .01: yield a, b, side, axis, end, out
+def separate(els, textures):
+    """A face menor passa um fio de cabelo a frente da outra."""
+    size = lambda e, axis: (e['to'][(axis + 1) % 3] - e['from'][(axis + 1) % 3]) * (e['to'][(axis + 2) % 3] - e['from'][(axis + 2) % 3])
+    for _ in range(200):
+        found = next(clashes(els, textures), None)
+        if not found: return
+        a, b, _, axis, end, out = found; e = b if size(b, axis) <= size(a, axis) else a
+        e[end][axis] = round(e[end][axis] + out * .02, 3)
 def emit(path, textures, els, particle, scale=None):
+    els = json.loads(json.dumps(els)); separate(els, textures); assert not list(clashes(els, textures)), path
     os.makedirs(os.path.dirname(path), exist_ok=True)
     used = {f['texture'][1:] for e in els for f in e['faces'].values()}
     t = {k: v for k, v in textures.items() if k in used}; t['particle'] = particle
@@ -42,7 +62,9 @@ def merged(name):
     return t, els, p
 if __name__ == '__main__':
     for f in glob.glob(ROOT + '/textures/block/*') + glob.glob(ROOT + '/models/block/*.json') + glob.glob(ROOT + '/models/block/part/*.json'): os.remove(f)
+    drawn = {v for els in (*B.values(), *P.values()) for v in (*els[0].values(), els[2])}
     for n, t in T.items():
+        if K + n not in drawn and n not in ALONE: continue
         t.im.save(f'{ROOT}/textures/block/{n}.png')
         if n in ANIM: json.dump({'animation': {'frametime': ANIM[n]}}, open(f'{ROOT}/textures/block/{n}.png.mcmeta', 'w'))
     for d in (B, P):

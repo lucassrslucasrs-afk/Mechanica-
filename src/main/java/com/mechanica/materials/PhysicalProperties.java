@@ -1,5 +1,6 @@
 package com.mechanica.materials;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -38,7 +39,7 @@ public record PhysicalProperties(
      * presente; lanca {@link IllegalArgumentException} se o conjunto for parcial ou invalido.
      */
     public static Optional<PhysicalProperties> fromMap(Map<String, Double> m) {
-        java.util.List<String> errors = MaterialProperty.validate(m);
+        List<String> errors = MaterialProperty.validate(m);
         if (!errors.isEmpty()) {
             throw new IllegalArgumentException(String.join("; ", errors));
         }

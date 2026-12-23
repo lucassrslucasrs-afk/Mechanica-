@@ -5,8 +5,10 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeMap;
 
@@ -124,7 +126,7 @@ public final class StructureSelector {
 
     /** Depois da busca completa: o que a estrutura prende, corta ou deixa para tras. */
     private void inspectEdges() {
-        java.util.Set<GridPos> left = new java.util.HashSet<>();
+        Set<GridPos> left = new HashSet<>();
         for (Map.Entry<GridPos, BlockTraits> e : selected.entrySet()) {
             GridPos pos = e.getKey();
             BlockTraits t = e.getValue();

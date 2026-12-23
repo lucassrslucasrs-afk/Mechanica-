@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 
 /**
  * Rede eletrica em corrente continua: nos (juncoes com fonte e/ou carga) ligados por cabos com resistencia
@@ -54,7 +55,7 @@ public final class ElectricalNetwork implements INetwork {
     private final Map<Integer, NodeElectricalState> nodeStates = new HashMap<>();
     private final Map<Integer, ClusterReport> reports = new HashMap<>();
     private final Map<Long, CableState> cableStates = new HashMap<>();
-    private final Set<Integer> dirty = new java.util.TreeSet<>();
+    private final Set<Integer> dirty = new TreeSet<>();
     private int nextId = 1;
     private long topologyVersion;
     private long clusterSolves;

@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
 
@@ -60,7 +61,7 @@ public record MaterialDefinition(
     }
 
     /** Propriedades fisicas completas, se o material as define (e e valido). */
-    public java.util.Optional<PhysicalProperties> physical() {
+    public Optional<PhysicalProperties> physical() {
         return PhysicalProperties.fromMap(properties);
     }
 }

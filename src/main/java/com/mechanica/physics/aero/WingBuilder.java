@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import org.joml.Vector3d;
 
 /**
@@ -63,7 +64,7 @@ public final class WingBuilder {
     private static List<Group> group(Map<GridPos, WingBlock> wings) {
         List<Group> groups = new ArrayList<>();
         Set<GridPos> done = new HashSet<>();
-        for (GridPos start : new java.util.TreeSet<>(wings.keySet())) {
+        for (GridPos start : new TreeSet<>(wings.keySet())) {
             if (!done.add(start)) {
                 continue;
             }

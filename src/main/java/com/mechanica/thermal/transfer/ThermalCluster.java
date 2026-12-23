@@ -4,6 +4,7 @@ import com.mechanica.physics.math.SpdSolver;
 import com.mechanica.thermal.ThermalEvent;
 import com.mechanica.thermal.ThermalMath;
 import com.mechanica.thermal.ThermalSpec;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -243,7 +244,7 @@ final class ThermalCluster {
             return null;
         }
         double[] equal = new double[n];
-        java.util.Arrays.fill(equal, ThermalMath.equilibriumTemperature(capacity, kelvin));
+        Arrays.fill(equal, ThermalMath.equilibriumTemperature(capacity, kelvin));
         return equal;
     }
 

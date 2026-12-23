@@ -1,6 +1,5 @@
 package com.mechanica.industrial.heavy;
 
-import com.mechanica.industrial.machine.MachineIssue;
 import com.mechanica.physics.Constants;
 import java.util.Optional;
 

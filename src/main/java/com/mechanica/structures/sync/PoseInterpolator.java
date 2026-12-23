@@ -1,6 +1,7 @@
 package com.mechanica.structures.sync;
 
 import com.mechanica.physics.body.BodyState;
+import com.mechanica.physics.math.AngularMath;
 import java.util.Map;
 import java.util.TreeMap;
 import org.joml.Quaterniond;
@@ -86,7 +87,7 @@ public final class PoseInterpolator {
     }
 
     private static BodyState extrapolate(BodyState s, double seconds) {
-        Quaterniond q = com.mechanica.physics.math.AngularMath.integrateOrientationWorld(new Quaterniond(s.orientation()),
+        Quaterniond q = AngularMath.integrateOrientationWorld(new Quaterniond(s.orientation()),
                 s.angularVelocity(), seconds);
         return new BodyState(new Vector3d(s.position()).fma(seconds, s.velocity()), q, s.velocity(), s.angularVelocity());
     }

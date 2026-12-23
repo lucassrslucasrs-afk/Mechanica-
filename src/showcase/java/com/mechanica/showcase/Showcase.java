@@ -93,7 +93,7 @@ public final class Showcase {
             new Shot("eletrica_a", 2.5, GROUND + 2.4, WIRES_Z + 4.5, 180.0F, 20.0F, SETTLE, FRAMES),
             new Shot("eletrica_b", 10.5, GROUND + 2.4, WIRES_Z + 4.5, 180.0F, 20.0F, SETTLE, 1),
             new Shot("eletrica_c", 0.5, GROUND + 1.6, WIRES_Z + 2.6, 215.0F, 18.0F, SETTLE, FRAMES),
-            new Shot("escavadeira", DIG_X + 6.5, GROUND + 11.5, HEAVY_Z + 7.0, 150.0F, 38.0F, SETTLE, 60),
+            new Shot("escavadeira", DIG_X + 6.5, GROUND + 13.0, HEAVY_Z + 8.5, 150.0F, 38.0F, SETTLE, 60),
             new Shot("guindaste", LIFT_X + 6.5, GROUND + 7.0, HEAVY_Z + 14.0, 158.0F, 14.0F, 40, 90),
             new Shot("veiculos_a", 4.5, GROUND + 4.0, PARK_Z + 13.0, 180.0F, 14.0F, SETTLE, 1),
             new Shot("veiculos_b", 26.0, GROUND + 6.0, PARK_Z + 20.0, 190.0F, 8.0F, SETTLE, 1),
@@ -118,7 +118,9 @@ public final class Showcase {
     private int due = BUILD_AT;
     private int frame;
     private boolean built;
-    /** Ultima parte: pilotar os veiculos. */
+    /** Depois de tudo: sair do mundo e voltar. */
+    private ComeBack comeBack;
+    /** Penultima parte: pilotar os veiculos. */
     private TestDrive drive;
 
     public Showcase() {
@@ -134,6 +136,10 @@ public final class Showcase {
                     new WorldOptions(1L, false, false),
                     r -> r.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions(), game.screen);
         }
+        if (comeBack != null) {
+            comeBack.run(game);
+            return;
+        }
         if (game.player == null || game.level == null || game.getSingleplayerServer() == null) {
             return;
         }
@@ -143,7 +149,8 @@ public final class Showcase {
         }
         if (drive != null) {
             if (!drive.run(game)) {
-                game.stop();
+                drive = null;
+                comeBack = new ComeBack(new BlockPos(LIFT_X, GROUND, HEAVY_Z), () -> aim(game, SHOTS.stream().filter(s -> s.name.equals("guindaste")).findFirst().orElseThrow()), Showcase::save);
             }
             return;
         }
@@ -279,6 +286,7 @@ public final class Showcase {
         level.setBlock(machine.west(), facing(block("fuel_engine"), Direction.WEST), Block.UPDATE_ALL);
         give(level, player, machine.west(), "minecraft:coal", 64);
         level.setBlock(machine, facing(block("excavator"), Direction.EAST), Block.UPDATE_ALL);
+        give(level, player, machine, "mechanica:vehicle_frame", 1);
         give(level, player, machine, "mechanica:vehicle_frame", 1);
     }
 

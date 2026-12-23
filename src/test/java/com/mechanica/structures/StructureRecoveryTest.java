@@ -2,7 +2,6 @@ package com.mechanica.structures;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import com.mechanica.api.network.Face;
 import com.mechanica.physics.body.BodyState;
 import com.mechanica.structures.assembly.*;
 import com.mechanica.structures.recovery.StructureRecord;
@@ -13,7 +12,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
-import java.util.Set;
 import org.joml.Vector3d;
 import org.junit.jupiter.api.Test;
 

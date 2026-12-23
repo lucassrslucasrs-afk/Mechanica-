@@ -11,6 +11,7 @@ import com.mechanica.fluid.minecraft.FluidPumpBlock;
 import com.mechanica.industrial.minecraft.AxisPartBlock;
 import com.mechanica.industrial.minecraft.CardanBlock;
 import com.mechanica.industrial.minecraft.ConnectedPipeBlock;
+import com.mechanica.industrial.minecraft.CraneBlockEntity;
 import com.mechanica.industrial.minecraft.MachineBlock;
 import com.mechanica.industrial.minecraft.Operable;
 import com.mechanica.industrial.minecraft.ReverserBlock;
@@ -353,10 +354,8 @@ public final class MachineGameTests {
         marker.onItemUseFirst(new UseOnContext(helper.getLevel(), player, InteractionHand.MAIN_HAND, marker, new BlockHitResult(Vec3.atCenterOf(real), face, real, false)));
     }
 
-    /** O guindaste leva um bau cheio para o outro lado, com tudo dentro. */
-    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 3 * ONE_MINUTE)
-    public static void craneCarriesAFullChest(GameTestHelper helper) {
-        BlockPos from = at(5);
+    /** Guindaste com motor, mastro e trajeto marcado, e um bau com diamantes no ponto de carga; retorna o destino. */
+    private static BlockPos crane(GameTestHelper helper) {
         BlockPos floor = at(2).offset(0, -1, 3);
         engine(helper);
         helper.setBlock(at(2), ModBlocks.CRANE.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.EAST));
@@ -364,17 +363,51 @@ public final class MachineGameTests {
             helper.setBlock(at(2).above(y), ModBlocks.VEHICLE_FRAME.get());
         }
         helper.setBlock(floor, Blocks.STONE);
-        helper.setBlock(from, Blocks.CHEST);
-        put(helper, from, new ItemStack(Items.DIAMOND, 5));
+        helper.setBlock(at(5), Blocks.CHEST);
+        put(helper, at(5), new ItemStack(Items.DIAMOND, 5));
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         mark(helper, player, at(2), Direction.UP);
-        mark(helper, player, from, Direction.UP);
+        mark(helper, player, at(5), Direction.UP);
         mark(helper, player, floor, Direction.UP);
-        helper.succeedWhen(() -> {
-            helper.assertBlockPresent(Blocks.AIR, from);
-            helper.assertBlockPresent(Blocks.CHEST, floor.above());
-            helper.assertTrue(count(inventory(helper, floor.above(), Direction.UP), Items.DIAMOND) == 5, "o conteudo se perdeu");
-        });
+        return floor.above();
+    }
+
+    private static void assertChest(GameTestHelper helper, BlockPos pos) {
+        helper.assertBlockPresent(Blocks.CHEST, pos);
+        helper.assertTrue(count(inventory(helper, pos, Direction.UP), Items.DIAMOND) == 5, "o conteudo se perdeu");
+    }
+
+    private static CraneBlockEntity craneBlock(GameTestHelper helper) {
+        return (CraneBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(at(2)));
+    }
+
+    private static void assertCarrying(GameTestHelper helper) {
+        helper.assertTrue(craneBlock(helper).cargoState() != null, "ainda sem carga");
+    }
+
+    /** O guindaste leva um bau cheio para o outro lado; salvar e ler de novo no meio do caminho nao muda nada. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 3 * ONE_MINUTE)
+    public static void craneCarriesAFullChestEvenAcrossASave(GameTestHelper helper) {
+        BlockPos to = crane(helper);
+        HolderLookup.Provider registries = helper.getLevel().registryAccess();
+        helper.startSequence().thenWaitUntil(() -> assertCarrying(helper)).thenIdle(20).thenExecute(() -> {
+            helper.assertBlockPresent(Blocks.AIR, at(5));
+            CompoundTag saved = craneBlock(helper).saveWithFullMetadata(registries);
+            craneBlock(helper).loadWithComponents(saved, registries);
+            assertCarrying(helper);
+        }).thenWaitUntil(() -> {
+            assertChest(helper, to);
+            helper.assertTrue(craneBlock(helper).cargoState() == null, "a carga continua no gancho");
+        }).thenSucceed();
+    }
+
+    /** Quebrado com carga, ele a devolve inteira ao ponto de carga. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 3 * ONE_MINUTE)
+    public static void aBrokenCraneGivesTheLoadBack(GameTestHelper helper) {
+        crane(helper);
+        helper.startSequence().thenWaitUntil(() -> assertCarrying(helper)).thenIdle(20)
+                .thenExecute(() -> helper.getLevel().destroyBlock(helper.absolutePos(at(2)), true))
+                .thenExecute(() -> assertChest(helper, at(5))).thenSucceed();
     }
 
     /** Um veiculo pesa o que os blocos dele dizem, e carvao e gas voltam com eles ao desmontar. */

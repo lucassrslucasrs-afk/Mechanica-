@@ -1,6 +1,7 @@
 package com.mechanica.structures.minecraft;
 
 import com.mechanica.Mechanica;
+import com.mechanica.api.network.Face;
 import com.mechanica.data.DataCorruptionException;
 import com.mechanica.network.PacketGuard;
 import com.mechanica.physics.body.BodyState;
@@ -343,7 +344,7 @@ public final class StructureNetwork {
         moving.forEach(p -> numbers.put(p, numbers.size()));
         List<StructureEntity.VisibleBlock> out = new ArrayList<>();
         s.parts().forEach((pos, part) -> {
-            for (com.mechanica.api.network.Face face : com.mechanica.api.network.Face.values()) {
+            for (Face face : Face.values()) {
                 AssembledStructure.Part<BlockSnapshot> next = s.parts().get(pos.relative(face));
                 if (next == null || !next.block().state().canOcclude()) {
                     out.add(new StructureEntity.VisibleBlock(pos, part.block().state(), numbers.getOrDefault(pos, -1)));

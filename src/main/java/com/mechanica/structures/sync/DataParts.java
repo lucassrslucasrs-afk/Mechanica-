@@ -2,6 +2,7 @@ package com.mechanica.structures.sync;
 
 import com.mechanica.data.DataCorruptionException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /** Divide dados grandes em partes que cabem num pacote e os remonta, com limites contra dados invalidos. */
@@ -24,7 +25,7 @@ public final class DataParts {
         List<Part> parts = new ArrayList<>();
         for (int i = 0; i < total; i++) {
             int from = i * PART_BYTES;
-            parts.add(new Part(i, total, java.util.Arrays.copyOfRange(data, from, Math.min(data.length, from + PART_BYTES))));
+            parts.add(new Part(i, total, Arrays.copyOfRange(data, from, Math.min(data.length, from + PART_BYTES))));
         }
         return parts;
     }

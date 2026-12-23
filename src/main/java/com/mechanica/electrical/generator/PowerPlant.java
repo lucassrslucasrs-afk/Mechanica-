@@ -6,6 +6,7 @@ import com.mechanica.physics.electrical.SeriesCircuit;
 import com.mechanica.physics.electrical.SourceModel;
 import com.mechanica.physics.power.TorqueSource;
 import com.mechanica.physics.power.Transmission;
+import java.util.Optional;
 
 /**
  * Grupo gerador: fonte de torque (motor/turbina/roda) -> caixa de transmissao -> gerador CC -> linha -> carga.
@@ -47,7 +48,7 @@ public final class PowerPlant {
     }
 
     private CircuitSolution electrical(double omegaGen) {
-        java.util.Optional<SourceModel> src = generator.sourceModel(omegaGen);
+        Optional<SourceModel> src = generator.sourceModel(omegaGen);
         if (src.isEmpty()) {
             return new CircuitSolution(0, 0, 0, 0, 0, 0, 0, true);
         }

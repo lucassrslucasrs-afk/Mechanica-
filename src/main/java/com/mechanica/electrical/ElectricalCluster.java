@@ -1,6 +1,7 @@
 package com.mechanica.electrical;
 
 import com.mechanica.physics.math.SpdSolver;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -195,7 +196,7 @@ final class ElectricalCluster {
             demand += cp[i];
         }
         CableState[] cables = new CableState[ea.length];
-        java.util.Arrays.fill(cables, CableState.IDLE);
+        Arrays.fill(cables, CableState.IDLE);
         return new Result(nodes, cables, ClusterReport.dead(demand));
     }
 }

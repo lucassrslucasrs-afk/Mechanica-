@@ -1,6 +1,7 @@
 package com.mechanica.fluid;
 
 import com.mechanica.physics.math.SpdSolver;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -249,7 +250,7 @@ final class FluidCluster {
         }
         double[] in = new double[n];
         for (int sweep = 0; sweep < MAX_MIXING_SWEEPS; sweep++) {
-            java.util.Arrays.fill(in, 0.0);
+            Arrays.fill(in, 0.0);
             for (int k = 0; k < flow.length; k++) {
                 boolean forward = flow[k] > 0.0;
                 int into = forward ? to[k] : from[k];
