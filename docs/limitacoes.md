@@ -12,6 +12,7 @@
 - Num veículo montado, as máquinas não trabalham e os baús não abrem; só as peças de veículo funcionam. É preciso desmontar para abastecer.
 - Em avião, helicóptero e dirigível, os comandos ainda chegam às asas sem barra, e a relação das engrenagens não muda o empuxo.
 - Duas rodas do mesmo eixo podem girar em velocidades diferentes na curva, sem diferencial. Embreagem e variador de marchas não funcionam num veículo.
+- O dirigível empina ao andar, porque as hélices ficam bem abaixo do balão, e o jogo alivia a força para ele não virar.
 - As pás das hélices atravessam blocos e não machucam ninguém.
 - Rodas sobem meia laje, não um bloco inteiro.
 - Só carvão e carvão vegetal servem no motor de veículo; funis não o abastecem.
