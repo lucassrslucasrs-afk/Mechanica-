@@ -4,6 +4,7 @@
 Todos os blocos da lista agora existem no jogo: 80. Falta jogar.
 
 - Modelos revisados: faces sobrepostas que piscavam foram separadas.
+- Guindaste e escavadeira quebrados durante o trabalho devolvem o que carregavam.
 - Máquinas grandes: escavadeira, com três tamanhos de cava, e guindaste, que leva blocos com o conteúdo. Item novo: marcador de guindaste. Tecnologia nova: Máquinas grandes.
 - Veículos de blocos: painel de comando, assento, armação, motor, hélice, asa, superfície de controle, roda e envelope. Montam com um clique, sem comando de administrador, e são salvos. Tecnologia nova: Veículos.
 - Veículos: hélices, rodas e superfícies se mexem de verdade; painel mostra o combustível; limites contra capotar e dar cambalhota.
