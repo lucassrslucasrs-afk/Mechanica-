@@ -10,6 +10,7 @@
 - Animação de hélices, que ainda não existem como blocos. Num veículo montado, as peças das máquinas aparecem paradas.
 - As peças giram na tela cinco vezes mais devagar que na simulação: na velocidade real pareceriam paradas ou ao contrário. As esteiras andam na velocidade certa.
 - Sons próprios.
+- A correia atravessa blocos no caminho, e a engrenagem grande só tem colisão no miolo. Num veículo montado, a correia não aparece.
 
 ## Jogando
 - Sem JEI nem EMI; use `/mechanica recipe`.

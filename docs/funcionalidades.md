@@ -5,7 +5,7 @@
 ## No jogo
 | Área | O que há |
 |---|---|
-| Energia | motor a combustão, eixos, embreagem, variador de 16 marchas |
+| Energia | motor a combustão, eixos, engrenagens, polias com correia ou corrente, junta cardan, inversor, embreagem, variador de 16 marchas |
 | Processamento | britador, triturador, moedor, prensa, misturador, separador, compactador |
 | Metalurgia | fundição, mesa de moldagem, forno de tratamento; aço, aço temperado, liga vermelha |
 | Usinagem | serra, torno, furadeira, fresadora, montadora; 41 operações |
