@@ -114,6 +114,25 @@ class WireGridTest {
         return g.loadWatts(at(length + 1, 0)) / (130.0 * g.amperes(at(0, 0)));
     }
 
+    /** Rede alta que desaba nao pode passar por rede comum. */
+    @Test
+    void transformerLetsGoOfAWeakNetwork() {
+        source(at(0, 0), 120);
+        grid.add(at(1, 0), WirePart.transformer(Face.EAST, new TransformerSpec(4.0, 25_000, 0.98, 0.004, 1.5)));
+        load(at(2, 0), ElectricalLoad.resistive(100.0));
+        double[] supply = {120, 90, 70, 90, 120};
+        boolean[] works = {true, true, false, false, true};
+        for (int i = 0; i < supply.length; i++) {
+            source(at(0, 0), supply[i]);
+            for (int t = 0; t < 10; t++) {
+                grid.advance(TICK);
+            }
+            assertEquals(works[i], grid.outputVolts(at(1, 0)) > 300.0, supply[i] + " V: " + grid.outputVolts(at(1, 0)));
+        }
+        assertTrue(MainsVoltage.usable(MainsVoltage.onCommonScale(grid.volts(at(2, 0)))));
+        assertEquals(120.0, MainsVoltage.onCommonScale(120.0));
+    }
+
     @Test
     void breakerOpensAndClosesAgainFuseMustBeReplaced() {
         source(at(0, 0), 120);

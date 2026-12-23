@@ -13,10 +13,12 @@
 | Usinagem | serra, torno, furadeira, fresadora, montadora; 41 operações |
 | Máquinas grandes | motor e processador modulares, com seis tipos de módulo |
 | Automação | sensor, acionador, módulo lógico, controlador programado em livro, painel com gráficos |
+| Eletricidade | gerador, cabo, motor, baterias, transformador, disjuntor, fusível, lâmpada |
+| Calor | aquecedor elétrico, condutor de calor |
 | Logística | esteira, elevador, calha, classificador, desvio, carregador, expedidor, posto |
 | Armazenamento | contêiner, caixa a granel, reservatório, central de armazém |
 | Gestão | mesa de produção com gargalos e estoque |
-| Progressão | 19 tecnologias |
+| Progressão | 20 tecnologias |
 | Mundo | peças em 15 tipos de baú, 8 trocas com aldeões |
 | Multijogador | permissões por dono ou equipe |
 | Consulta | `/mechanica recipe [item]` |
@@ -30,8 +32,6 @@
 ## Só o cálculo, sem blocos no jogo
 Prontos e testados fora do Minecraft, mas **o jogador não tem como usar**:
 
-- eletricidade: redes, geradores, baterias, transformadores, disjuntores;
-- redes de calor entre blocos;
 - resistência estrutural dos blocos.
 
 ## Não existe

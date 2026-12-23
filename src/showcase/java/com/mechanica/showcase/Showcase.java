@@ -84,7 +84,7 @@ public final class Showcase {
             new Shot("vapor_a", 11.5, GROUND + 2.6, GEARS_Z + 6.5, 180.0F, 22.0F, STEAM_UP, FRAMES),
             new Shot("vapor_b", 15.0, GROUND + 3.0, GEARS_Z + 4.5, 160.0F, 26.0F, SETTLE, 1),
             new Shot("eletrica_a", 2.5, GROUND + 2.4, WIRES_Z + 4.5, 180.0F, 20.0F, SETTLE, FRAMES),
-            new Shot("eletrica_b", 9.0, GROUND + 2.4, WIRES_Z + 4.5, 180.0F, 20.0F, SETTLE, 1),
+            new Shot("eletrica_b", 10.5, GROUND + 2.4, WIRES_Z + 4.5, 180.0F, 20.0F, SETTLE, 1),
             new Shot("eletrica_c", 0.5, GROUND + 1.6, WIRES_Z + 2.6, 215.0F, 18.0F, SETTLE, FRAMES),
             new Shot("blocos_1", 4.5, GROUND + 4.5, 15.5, 180.0F, 12.0F, SETTLE, 1),
             new Shot("blocos_2", 13.0, GROUND + 4.5, 15.5, 180.0F, 12.0F, SETTLE, 1),
@@ -183,7 +183,7 @@ public final class Showcase {
             LogUtils.getLogger().info("[vitrine] caldeira: {} / condensador: {} / turbina a {} rad/s", boiler.report().getString(), condenser.report().getString(),
                     turbine.shaftState().omega());
         }
-        for (BlockPos p : BlockPos.betweenClosed(0, GROUND, WIRES_Z, 11, GROUND + 2, WIRES_Z)) {
+        for (BlockPos p : BlockPos.betweenClosed(0, GROUND, WIRES_Z, 13, GROUND + 2, WIRES_Z)) {
             if (level.getBlockEntity(p) instanceof Operable part) {
                 LogUtils.getLogger().info("[vitrine] {}: {}", level.getBlockState(p).getBlock().getName().getString(), part.report().getString());
             } else if (level.getBlockEntity(p) instanceof IMeasurable part) {
@@ -241,7 +241,7 @@ public final class Showcase {
     /** Dois geradores, disjuntor, motor, lampada, bateria, fusivel, transformador e aquecedor esquentando uma fundicao. */
     private static void wires(ServerLevel level, ServerPlayer player) {
         BlockPos o = new BlockPos(0, GROUND, WIRES_Z);
-        for (int x = 0; x < 2; x++) {
+        for (int x : new int[] {0, 1, 9}) {
             level.setBlock(o.offset(x, 0, -1), facing(block("fuel_engine"), Direction.NORTH), Block.UPDATE_ALL);
             give(level, player, o.offset(x, 0, -1), "minecraft:coal", 64);
             place(level, o.east(x), facing(block("generator"), Direction.SOUTH));
@@ -250,15 +250,16 @@ public final class Showcase {
         along(level, o.offset(3, 0, -1), "shaft", Direction.Axis.Z);
         place(level, o.offset(4, 2, 0), block("electric_lamp").defaultBlockState());
         place(level, o.east(5), facing(block("basic_battery"), Direction.SOUTH));
-        place(level, o.east(9), block("electric_heater").defaultBlockState());
-        place(level, o.east(11), facing(block("foundry"), Direction.SOUTH));
+        place(level, o.east(11), block("electric_heater").defaultBlockState());
+        place(level, o.east(13), facing(block("foundry"), Direction.SOUTH));
         place(level, o.offset(2, 1, 0), facing(block("circuit_breaker"), Direction.EAST));
         place(level, o.offset(6, 1, 0), facing(block("fuse_box"), Direction.EAST));
-        place(level, o.offset(8, 1, 0), facing(block("transformer"), Direction.EAST));
-        for (int x : new int[] {0, 1, 3, 4, 5, 7, 9}) {
+        place(level, o.offset(7, 2, 0), block("electric_lamp").defaultBlockState());
+        place(level, o.offset(10, 1, 0), facing(block("transformer"), Direction.EAST));
+        for (int x : new int[] {0, 1, 3, 4, 5, 7, 9, 11}) {
             place(level, o.offset(x, 1, 0), block("electric_cable").defaultBlockState());
         }
-        place(level, o.east(10), block("heat_conductor").defaultBlockState());
+        place(level, o.east(12), block("heat_conductor").defaultBlockState());
     }
 
     private static void give(ServerLevel level, ServerPlayer player, BlockPos at, String item, int count) {

@@ -1,6 +1,8 @@
 # Mudanças
 
 ## Ainda sem versão
+- Eletricidade: gerador, cabo, motor elétrico, três baterias, transformador, disjuntor, caixa de fusível e lâmpada. Tecnologia nova: Eletricidade.
+- Calor: aquecedor elétrico e condutor de calor. Caldeira, fundição e forno de tratamento aceitam calor de fora.
 - Fluidos: cano, válvula e bomba, com pressão, altura e vazão calculadas.
 - Vapor: caldeira, cano de vapor, turbina e condensador. Tecnologia nova: Vapor.
 - Transmissões: engrenagem de eixo pequena e grande, polia, correia (ou corrente), junta cardan e inversor de rotação.

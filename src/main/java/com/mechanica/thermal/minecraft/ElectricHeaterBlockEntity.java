@@ -34,7 +34,6 @@ public final class ElectricHeaterBlockEntity extends PersistentBlockEntity imple
     private static final MigrationChain<CompoundTag> MIGRATIONS = MigrationChain.<CompoundTag>builder(1).build();
     private static final HeatGrid.Cell ELEMENT = new HeatGrid.Cell(12_000.0, 3_000.0, 2.0);
     private static final double RATED_WATTS = 30_000.0;
-    private static final double MAX_VOLTS = 600.0;
     /** O termostato fecha aos poucos, ate esta temperatura (K). */
     private static final double MAX_KELVIN = 2000.0;
     private static final double BAND_KELVIN = 100.0;
@@ -90,8 +89,8 @@ public final class ElectricHeaterBlockEntity extends PersistentBlockEntity imple
     private void run(ServerLevel server, LevelWires wires) {
         blocked = server.hasNeighborSignal(worldPosition);
         double kelvin = heat.kelvin(level, worldPosition);
-        double volts = wires.volts(worldPosition);
-        double wanted = on && !blocked && volts >= MainsVoltage.MIN && volts <= MAX_VOLTS
+        double volts = MainsVoltage.onCommonScale(wires.volts(worldPosition));
+        double wanted = on && !blocked && MainsVoltage.usable(volts)
                 ? RATED_WATTS * MainsVoltage.foldback(volts) * Math.clamp((MAX_KELVIN - kelvin) / BAND_KELVIN, 0.0, 1.0) : 0.0;
         demand = Math.min(wanted, demand + RAMP_WATTS);
         if ((demand == 0.0) != (asked == 0.0) || Math.abs(demand - asked) > STEP * asked) {

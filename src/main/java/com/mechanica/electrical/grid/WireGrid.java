@@ -46,6 +46,8 @@ public final class WireGrid {
         /** No de cada lado; o mesmo nos dois em aparelhos e bifurcacoes; 0 em cabos de passagem. */
         int in;
         int out;
+        /** Entrada do transformador, depois do rele. */
+        int core;
         Stretch stretch;
         TransformerLink link;
 
@@ -236,6 +238,11 @@ public final class WireGrid {
         }
         List<GridPos> melted = new ArrayList<>();
         for (Entry e : entries.values()) {
+            if (e.link != null && e.closed != strongEnough(e)) {
+                e.closed = !e.closed;
+                network.setClosed(e.in, e.core, e.closed);
+                changed = true;
+            }
             if (e.part.device() != null && e.closed && e.part.device().update(amperes(e.pos), seconds)) {
                 e.closed = false;
                 network.setClosed(e.in, e.out, false);
@@ -250,6 +257,15 @@ public final class WireGrid {
             }
         }
         return melted;
+    }
+
+    /**
+     * Rele de tensao baixa do transformador. Sem ele, uma rede alta que desaba passaria por rede comum, e os aparelhos
+     * continuariam a pedir tudo ate parar o gerador. Desliga abaixo do minimo e so religa com a tensao recuperada.
+     */
+    private boolean strongEnough(Entry e) {
+        double low = e.part.transformer().turnsRatio() < 1.0 ? 1.0 / e.part.transformer().turnsRatio() : 1.0;
+        return network.lastState(e.in).voltageVolts() >= low * (e.closed ? MainsVoltage.MIN : MainsVoltage.COMFORT);
     }
 
     /** Falso se os transformadores ainda nao se acertaram; continua no proximo passo. */
@@ -301,7 +317,10 @@ public final class WireGrid {
                 network.connect(e.in, e.out, new CableSpec(CONTACT_OHMS, UNLIMITED));
                 network.setClosed(e.in, e.out, e.closed);
             } else if (e.part.kind() == WirePart.Kind.TRANSFORMER) {
-                e.link = new TransformerLink(network, e.in, e.out, e.part.transformer());
+                e.core = network.addNode(ElectricalNodeSpec.junction());
+                network.connect(e.in, e.core, new CableSpec(CONTACT_OHMS, UNLIMITED));
+                network.setClosed(e.in, e.core, e.closed);
+                e.link = new TransformerLink(network, e.core, e.out, e.part.transformer());
                 links.add(e.link);
             }
         }

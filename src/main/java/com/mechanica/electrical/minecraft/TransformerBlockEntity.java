@@ -1,6 +1,7 @@
 package com.mechanica.electrical.minecraft;
 
 import com.mechanica.data.migration.MigrationChain;
+import com.mechanica.electrical.grid.MainsVoltage;
 import com.mechanica.electrical.grid.WirePart;
 import com.mechanica.electrical.transformer.TransformerSpec;
 import com.mechanica.industrial.minecraft.Operable;
@@ -19,9 +20,8 @@ import net.minecraft.world.level.block.state.BlockState;
 /** Transformador. A energia passa so da entrada para a saida. */
 public final class TransformerBlockEntity extends WirePartBlockEntity implements Operable {
     private static final MigrationChain<CompoundTag> MIGRATIONS = MigrationChain.<CompoundTag>builder(1).build();
-    private static final double RATIO = 4.0;
-    private static final TransformerSpec UP = spec(RATIO);
-    private static final TransformerSpec DOWN = spec(1.0 / RATIO);
+    private static final TransformerSpec UP = spec(MainsVoltage.HIGH_RATIO);
+    private static final TransformerSpec DOWN = spec(1.0 / MainsVoltage.HIGH_RATIO);
 
     public TransformerBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.TRANSFORMER.get(), pos, state);

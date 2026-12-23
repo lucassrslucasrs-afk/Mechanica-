@@ -4,7 +4,8 @@
 **O mod não está completo.** Ele compila com o NeoForge 21.1.265 e o servidor liga sem erros, e o cliente já abriu num teste automático que fotografa os blocos e as máquinas trabalhando. Telas, teclas e veículos ainda não foram vistos funcionando, e ninguém jogou.
 
 ## Anunciado no plano e ainda não disponível ao jogador
-- Eletricidade e redes de calor: só o cálculo existe.
+- Eletricidade não dá choque nem curto na água, e não conversa com a energia (FE) de outros mods.
+- Bateria quebrada perde a carga.
 - Canos não acompanham a temperatura do fluido, não guardam nada e não levam gases; canos de vapor não perdem pressão nem calor.
 - A bomba puxa água ou lava do mundo sem gastar o bloco.
 - A caldeira não explode: o fogo se regula, falta de água o apaga e uma válvula solta o excesso.
@@ -18,7 +19,7 @@
 ## Jogando
 - Sem JEI nem EMI; use `/mechanica recipe`.
 - No modo Pacífico não há varas de blaze, então não há motor grande.
-- A montadora tem 23 opções trocadas uma a uma; clicar com a peça pronta escolhe direto.
+- A montadora tem 42 opções trocadas uma a uma; clicar com a peça pronta escolhe direto.
 - Areia no moedor pequeno é lenta.
 - As mensagens dos blocos usam sempre Celsius.
 
