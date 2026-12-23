@@ -381,9 +381,9 @@ public final class MachineGameTests {
                 core = helper.getLevel().getBlockState(pos).is(ModBlocks.PHYSICS_CORE.get()) ? pos : core;
             }
             helper.assertTrue(chest != null && core != null, "faltou bloco");
-            helper.assertTrue(count(inventory(helper, helper.relativePos(chest), Direction.UP), Items.DIAMOND) == 5, "o conteudo se perdeu");
+            helper.assertTrue(count(helper.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, chest, Direction.UP), Items.DIAMOND) == 5, "o conteudo se perdeu");
             helper.assertTrue(!helper.getLevel().getBlockState(core).getValue(PhysicsCoreBlock.ACTIVE), "o nucleo ficou aceso");
-            helper.useBlock(helper.relativePos(core), player); // ainda colado: solta de novo sem mais cola
+            ((Operable) helper.getLevel().getBlockEntity(core)).useEmptyHand(player); // ainda colado: solta de novo sem mais cola
             UUID again = loose(helper);
             helper.assertTrue(again != null && manager.records().get(again).structure().parts().size() == 3, "a cola se perdeu");
             manager.disassemble(again);
