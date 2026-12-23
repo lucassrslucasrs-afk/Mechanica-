@@ -1,0 +1,37 @@
+{
+  "display": {
+    "icon": {
+      "id": "mechanica:fuel_engine"
+    },
+    "title": {
+      "translate": "technology.mechanica.power"
+    },
+    "description": {
+      "translate": "technology.mechanica.power.about"
+    },
+    "frame": "task",
+    "background": "minecraft:textures/block/polished_deepslate.png"
+  },
+  "criteria": {
+    "fuel_engine": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanica:fuel_engine"
+          }
+        ]
+      }
+    },
+    "press": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanica:press"
+          }
+        ]
+      }
+    }
+  }
+}

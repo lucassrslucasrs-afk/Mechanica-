@@ -1,8 +1,7 @@
 package com.mechanica.api.machine;
 
 /**
- * Contrato minimo de uma maquina industrial. Entradas, saidas, condicoes operacionais e componentes
- * necessarios serao adicionados como metodos {@code default}/novas interfaces no Modulo 36.
+ * Contrato minimo de uma maquina industrial.
  */
 public interface IMachine {
     MachineCategory category();
@@ -14,4 +13,6 @@ public interface IMachine {
 
     /** Potencia efetivamente consumida/produzida agora (W). */
     double currentPowerWatts();
+
+    MachineTotals totals();
 }

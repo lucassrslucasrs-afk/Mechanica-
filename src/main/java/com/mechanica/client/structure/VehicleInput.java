@@ -1,0 +1,116 @@
+package com.mechanica.client.structure;
+
+import com.mechanica.api.network.Face;
+import com.mechanica.registry.Ids;
+import com.mechanica.structures.entity.StructureEntity;
+import com.mechanica.structures.minecraft.StructureNetwork;
+import com.mechanica.structures.vehicle.Cabin;
+import com.mechanica.structures.vehicle.PilotKeys;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.network.PacketDistributor;
+import org.joml.Vector3d;
+import org.lwjgl.glfw.GLFW;
+
+/**
+ * Sentar com o botao de usar e pilotar com as teclas de andar, pular (subir) e correr (descer). Agachar levanta, como em
+ * qualquer montaria.
+ */
+public final class VehicleInput {
+    private static final double REACH = 5.0;
+    /** Repete os comandos mesmo sem mudanca (ticks), para o servidor saber que o piloto continua la. */
+    private static final int REFRESH = 10;
+    private static final KeyMapping ENGINE = new KeyMapping("key.mechanica.engine", GLFW.GLFW_KEY_R, "key.categories.mechanica");
+
+    private static PilotKeys sent = PilotKeys.NONE;
+    private static int sinceSent;
+
+    private VehicleInput() {}
+
+    public static void register(IEventBus modEventBus) {
+        modEventBus.addListener(VehicleInput::onRegisterKeys);
+        modEventBus.addListener(VehicleInput::onRegisterLayers);
+        NeoForge.EVENT_BUS.addListener(VehicleInput::onTick);
+        NeoForge.EVENT_BUS.addListener(VehicleInput::onUse);
+    }
+
+    private static void onRegisterKeys(RegisterKeyMappingsEvent event) {
+        event.register(ENGINE);
+    }
+
+    private static void onRegisterLayers(RegisterGuiLayersEvent event) {
+        event.registerAboveAll(Ids.id("vehicle_panel"), VehicleHud::render);
+    }
+
+    private static void onTick(ClientTickEvent.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+        boolean toggle = false;
+        while (ENGINE.consumeClick()) {
+            toggle = !toggle;
+        }
+        LocalPlayer player = mc.player;
+        if (player == null || mc.isPaused() || !(player.getVehicle() instanceof StructureEntity entity) || entity.replica() == null) {
+            sent = PilotKeys.NONE;
+            return;
+        }
+        // a vista gira junto com o veiculo
+        double turn = Cabin.yawDegrees(entity.replica().current(), Face.SOUTH) - Cabin.yawDegrees(entity.replica().previous(), Face.SOUTH);
+        player.setYRot(player.getYRot() + (float) Math.IEEEremainder(turn, 360.0));
+        if (entity.pilot() != player) {
+            return;
+        }
+        PilotKeys now = read(mc.options);
+        if (toggle || !now.equals(sent) || ++sinceSent >= REFRESH) {
+            PacketDistributor.sendToServer(new StructureNetwork.KeysPayload(now, toggle));
+            sent = now;
+            sinceSent = 0;
+        }
+    }
+
+    private static PilotKeys read(Options o) {
+        return new PilotKeys(axis(o.keyUp, o.keyDown), axis(o.keyRight, o.keyLeft), axis(o.keyJump, o.keySprint));
+    }
+
+    private static int axis(KeyMapping positive, KeyMapping negative) {
+        return (positive.isDown() ? 1 : 0) - (negative.isDown() ? 1 : 0);
+    }
+
+    /** O jogo nao encontra blocos de uma estrutura na mira; aqui procuramos os assentos. */
+    private static void onUse(InputEvent.InteractionKeyMappingTriggered event) {
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+        if (!event.isUseItem() || event.getHand() != InteractionHand.MAIN_HAND || player == null || player.isPassenger()
+                || player.isShiftKeyDown()) {
+            return;
+        }
+        Vec3 eye = player.getEyePosition();
+        Vec3 look = player.getLookAngle();
+        double reach = REACH;
+        if (mc.hitResult != null && mc.hitResult.getType() != HitResult.Type.MISS) {
+            reach = Math.min(reach, mc.hitResult.getLocation().distanceTo(eye)); // algo do mundo esta na frente
+        }
+        for (var entity : mc.level.entitiesForRendering()) {
+            if (entity instanceof StructureEntity structure && structure.replica() != null) {
+                int seat = structure.cabin().pick(structure.replica().current(), new Vector3d(eye.x, eye.y, eye.z),
+                        new Vector3d(look.x, look.y, look.z), reach);
+                if (seat >= 0) {
+                    PacketDistributor.sendToServer(new StructureNetwork.SitPayload(structure.getId(), seat));
+                    event.setSwingHand(false);
+                    event.setCanceled(true);
+                    return;
+                }
+            }
+        }
+    }
+}

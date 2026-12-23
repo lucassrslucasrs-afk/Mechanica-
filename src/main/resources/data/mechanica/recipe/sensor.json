@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "PQP",
+    "RWR"
+  ],
+  "key": {
+    "P": {
+      "item": "mechanica:iron_plate"
+    },
+    "Q": {
+      "item": "minecraft:quartz"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "W": {
+      "item": "mechanica:copper_wire"
+    }
+  },
+  "result": {
+    "id": "mechanica:sensor",
+    "count": 2
+  }
+}

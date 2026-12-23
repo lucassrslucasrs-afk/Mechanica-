@@ -1,0 +1,89 @@
+{
+  "parent": "mechanica:processing",
+  "display": {
+    "icon": {
+      "id": "mechanica:foundry"
+    },
+    "title": {
+      "translate": "technology.mechanica.foundry"
+    },
+    "description": {
+      "translate": "technology.mechanica.foundry.about"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "foundry": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:processing": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:foundry"
+          }
+        ]
+      }
+    },
+    "casting_table": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:processing": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:casting_table"
+          }
+        ]
+      }
+    },
+    "iron_gear": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:processing": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:iron_gear"
+          }
+        ]
+      }
+    }
+  }
+}

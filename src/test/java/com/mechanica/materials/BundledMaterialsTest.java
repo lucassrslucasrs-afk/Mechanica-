@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 
 /** Le os JSON de materiais EMBUTIDOS (sem biblioteca JSON) e valida propriedades e fontes. */
 class BundledMaterialsTest {
-    private static final List<String> NAMES = List.of("iron", "copper", "gold", "diamond", "coal", "wood", "stone", "redstone");
+    private static final List<String> NAMES = List.of("iron", "copper", "gold", "diamond", "coal", "wood", "stone", "redstone", "steel", "hardened_steel", "red_alloy");
 
     private static String read(String name) throws Exception {
         try (InputStream in = BundledMaterialsTest.class.getResourceAsStream("/data/mechanica/mechanica/material/" + name + ".json")) {

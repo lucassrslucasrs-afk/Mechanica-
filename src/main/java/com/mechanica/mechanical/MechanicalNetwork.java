@@ -3,7 +3,6 @@ package com.mechanica.mechanical;
 import com.mechanica.api.network.INetwork;
 import com.mechanica.api.network.NetworkDomain;
 import com.mechanica.physics.power.LoadProfile;
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -18,7 +17,7 @@ import java.util.TreeSet;
  * Rede mecanica: grafo de nos ligados por relacoes de velocidade {@code omega_b = ratio x omega_a}.
  *
  * <p>Ligacoes desengatadas (embreagens) nao transmitem. Cada agrupamento conectado por ligacoes engatadas
- * e resolvido em regime permanente por {@link ClusterSolver}. Mudancas marcam apenas os nos afetados como
+ * e resolvido em regime permanente por {@link ClusterModel}. Mudancas marcam apenas os nos afetados como
  * "sujos": {@link #solve()} recalcula SO os agrupamentos que contem nos sujos; os demais mantem o resultado
  * em cache. A topologia so muda com adicao/remocao de nos e ligacoes e com engate/desengate
  * ({@link #topologyVersion()}); mudar parametros de fonte/carga nao altera a topologia.
@@ -54,20 +53,30 @@ public final class MechanicalNetwork implements INetwork {
 
     private static final class Node {
         NodeSpec spec;
-        double omega; // velocidade dinamica atual do eixo
         final Map<Integer, Edge> edges = new TreeMap<>();
+        /** Agrupamento que calculou este no e a posicao dele la; nulo ate a primeira solucao. */
+        ClusterModel model;
+        int index;
+        /** Velocidade imposta de fora, a valer na proxima solucao; NaN = nenhuma. */
+        double imposed = Double.NaN;
 
         Node(NodeSpec spec) {
             this.spec = spec;
         }
+
+        /** Velocidade atual do eixo (rad/s). */
+        double omega() {
+            return !Double.isNaN(imposed) ? imposed : model == null ? 0.0 : model.omega(index);
+        }
     }
 
     private final int maxNodes;
-    private final Map<Integer, Node> nodes = new TreeMap<>();
-    private final Map<Integer, NodeState> results = new HashMap<>();
-    private final Map<Integer, ClusterModel> modelOf = new HashMap<>();
+    private final Map<Integer, Node> nodes = new HashMap<>();
     private final Set<ClusterModel> active = new LinkedHashSet<>();
+    /** Nos com ligacoes mudadas: o agrupamento e redescoberto. */
     private final Set<Integer> dirty = new TreeSet<>();
+    /** Nos so com valores mudados (carga, potencia): a forma do agrupamento e reaproveitada. */
+    private final Set<Integer> retuned = new TreeSet<>();
     private int nextId = 1;
     private long topologyVersion;
     private long clusterSolves;
@@ -110,7 +119,7 @@ public final class MechanicalNetwork implements INetwork {
     public double totalKineticEnergy() {
         double e = 0.0;
         for (Node n : nodes.values()) {
-            e += 0.5 * n.spec.inertiaKgM2() * n.omega * n.omega;
+            e += 0.5 * n.spec.inertiaKgM2() * n.omega() * n.omega();
         }
         return e;
     }
@@ -137,13 +146,12 @@ public final class MechanicalNetwork implements INetwork {
             nodes.get(other).edges.remove(id);
             dirty.add(other);
         }
-        ClusterModel old = modelOf.remove(id);
-        if (old != null) {
-            active.remove(old);
+        if (n.model != null) {
+            active.remove(n.model);
         }
         nodes.remove(id);
-        results.remove(id);
         dirty.remove(id);
+        retuned.remove(id);
         topologyVersion++;
     }
 
@@ -207,7 +215,7 @@ public final class MechanicalNetwork implements INetwork {
     public void setInputPower(int id, double watts) {
         Node n = require(id);
         n.spec = n.spec.withInputPower(watts);
-        dirty.add(id);
+        retuned.add(id);
     }
 
     /** Define a velocidade angular dinamica de um no (condicao inicial); o agrupamento e reprojetado. */
@@ -215,26 +223,26 @@ public final class MechanicalNetwork implements INetwork {
         if (!Double.isFinite(omega)) {
             throw new IllegalArgumentException("omega nao finito: " + omega);
         }
-        require(id).omega = omega;
+        require(id).imposed = omega;
         dirty.add(id);
     }
 
     public void setFriction(int id, Friction friction) {
         Node n = require(id);
         n.spec = n.spec.withFriction(friction);
-        dirty.add(id);
+        retuned.add(id);
     }
 
     public void setInertia(int id, double inertiaKgM2) {
         Node n = require(id);
         n.spec = n.spec.withInertia(inertiaKgM2);
-        dirty.add(id);
+        retuned.add(id);
     }
 
     public void setLoad(int id, LoadProfile load) {
         Node n = require(id);
         n.spec = n.spec.withLoad(load);
-        dirty.add(id);
+        retuned.add(id);
     }
 
     // ---- solucao ----
@@ -258,9 +266,7 @@ public final class MechanicalNetwork implements INetwork {
         rebuildDirty(false);
         int stepped = 0;
         for (ClusterModel m : new ArrayList<>(active)) {
-            if (m.advance(dtSeconds)) {
-                publish(m);
-            }
+            m.advance(dtSeconds);
             stepped++;
             if (m.settled) {
                 active.remove(m);
@@ -272,117 +278,120 @@ public final class MechanicalNetwork implements INetwork {
 
     /** Estado do no apos {@link #solve()}/{@link #advance(double)}. Falha se houver alteracoes pendentes nele. */
     public NodeState state(int id) {
-        require(id);
-        if (dirty.contains(id)) {
+        Node n = require(id);
+        if (dirty.contains(id) || retuned.contains(id)) {
             throw new IllegalStateException("No " + id + " com alteracoes pendentes: chame solve() ou advance()");
         }
-        return results.get(id);
+        return n.model == null ? null : n.model.state(n.index);
+    }
+
+    /** Ultimo estado publicado, mesmo com alteracoes pendentes; em repouso se o no ainda nao foi resolvido. */
+    public NodeState lastState(int id) {
+        Node n = require(id);
+        return n.model == null ? NodeState.atRest(ClusterStatus.IDLE) : n.model.state(n.index);
+    }
+
+    public int maxNodes() {
+        return maxNodes;
     }
 
     private int rebuildDirty(boolean settleToSteady) {
-        if (dirty.isEmpty()) {
+        if (dirty.isEmpty() && retuned.isEmpty()) {
             return 0;
         }
-        Set<Integer> done = new HashSet<>();
-        int rebuilt = 0;
-        for (int seed : new ArrayList<>(dirty)) {
-            if (!nodes.containsKey(seed) || done.contains(seed)) {
-                continue;
+        Set<ClusterModel> fresh = new HashSet<>();
+        for (int seed : dirty) {
+            if (!fresh.contains(nodes.get(seed).model)) {
+                fresh.add(install(explore(seed), settleToSteady));
             }
-            ClusterModel m = buildCluster(seed, settleToSteady);
-            for (int id : m.ids) {
-                ClusterModel old = modelOf.put(id, m);
-                if (old != null) {
-                    active.remove(old);
-                }
+        }
+        for (int seed : retuned) {
+            // se uma ligacao mudou, o agrupamento ja foi refeito acima, com os valores novos
+            if (!fresh.contains(nodes.get(seed).model)) {
+                fresh.add(install(nodes.get(seed).model.shape, settleToSteady));
             }
-            publish(m);
-            if (!m.settled) {
-                active.add(m);
-            }
-            done.addAll(m.ids);
-            rebuilt++;
         }
         dirty.clear();
-        clusterSolves += rebuilt;
-        return rebuilt;
+        retuned.clear();
+        clusterSolves += fresh.size();
+        return fresh.size();
     }
 
-    private void publish(ClusterModel m) {
-        NodeState[] states = m.states();
-        for (int i = 0; i < m.n; i++) {
-            int id = m.ids.get(i);
-            results.put(id, states[i]);
-            nodes.get(id).omega = states[i].omega();
+    /** Monta o modelo com os valores atuais dos nos, conservando o momento angular, e o poe no lugar dos anteriores. */
+    private ClusterModel install(ClusterTopology shape, boolean settleToSteady) {
+        int size = shape.size();
+        Node[] members = new Node[size];
+        NodeSpec[] specs = new NodeSpec[size];
+        double[] omega = new double[size];
+        for (int i = 0; i < size; i++) {
+            Node node = nodes.get(shape.ids[i]);
+            members[i] = node;
+            specs[i] = node.spec;
+            omega[i] = node.omega();
         }
+        ClusterModel m = new ClusterModel(shape, specs);
+        if (shape.conflict) {
+            m.jam();
+        } else if (settleToSteady || m.jEff <= 0.0) {
+            m.settleToSteady();
+        } else {
+            m.start(ClusterModel.projectOmega(shape.rho, specs, omega, m.jEff));
+        }
+        ClusterModel last = null;
+        for (int i = 0; i < size; i++) {
+            Node node = members[i];
+            if (node.model != null && node.model != last) {
+                last = node.model;
+                active.remove(last);
+            }
+            node.model = m;
+            node.index = i;
+            node.imposed = Double.NaN;
+        }
+        if (!m.settled) {
+            active.add(m);
+        }
+        return m;
     }
 
-    private ClusterModel buildCluster(int seed, boolean settleToSteady) {
+    /** Percorre as ligacoes engatadas a partir de um no. */
+    private ClusterTopology explore(int seed) {
         List<Integer> ids = new ArrayList<>();
         Map<Integer, Integer> index = new HashMap<>();
-        List<Double> rhoList = new ArrayList<>();
-        List<Integer> parentList = new ArrayList<>();
-        List<Double> etaList = new ArrayList<>();
+        List<Double> rho = new ArrayList<>();
+        List<Integer> parent = new ArrayList<>();
+        List<Double> eta = new ArrayList<>();
         boolean conflict = false;
-
-        ArrayDeque<Integer> queue = new ArrayDeque<>();
-        queue.add(seed);
         index.put(seed, 0);
         ids.add(seed);
-        rhoList.add(1.0);
-        parentList.add(-1);
-        etaList.add(1.0);
-        while (!queue.isEmpty()) {
-            int cur = queue.poll();
-            int curIdx = index.get(cur);
-            double rhoCur = rhoList.get(curIdx);
-            for (Edge e : nodes.get(cur).edges.values()) {
+        rho.add(1.0);
+        parent.add(-1);
+        eta.add(1.0);
+        for (int cur = 0; cur < ids.size(); cur++) { // em largura: o pai sempre vem antes
+            int id = ids.get(cur);
+            double rhoCur = rho.get(cur);
+            for (Edge e : nodes.get(id).edges.values()) {
                 if (!e.engaged) {
                     continue;
                 }
-                int nb = e.other(cur);
-                double rhoNb = rhoCur * e.factorFrom(cur);
+                int nb = e.other(id);
+                double rhoNb = rhoCur * e.factorFrom(id);
                 Integer idx = index.get(nb);
                 if (idx == null) {
                     index.put(nb, ids.size());
                     ids.add(nb);
-                    rhoList.add(rhoNb);
-                    parentList.add(curIdx);
-                    etaList.add(e.efficiency);
-                    queue.add(nb);
+                    rho.add(rhoNb);
+                    parent.add(cur);
+                    eta.add(e.efficiency);
                 } else {
-                    double known = rhoList.get(idx);
+                    double known = rho.get(idx);
                     double scale = Math.max(Math.abs(known), Math.abs(rhoNb));
-                    if (Math.abs(known - rhoNb) > CONFLICT_TOLERANCE * scale) {
-                        conflict = true;
-                    }
+                    conflict |= Math.abs(known - rhoNb) > CONFLICT_TOLERANCE * scale;
                 }
             }
         }
-        int size = ids.size();
-        double[] rho = new double[size];
-        int[] parent = new int[size];
-        double[] eta = new double[size];
-        NodeSpec[] specs = new NodeSpec[size];
-        double[] nodeOmega = new double[size];
-        for (int i = 0; i < size; i++) {
-            rho[i] = rhoList.get(i);
-            parent[i] = parentList.get(i);
-            eta[i] = etaList.get(i);
-            Node node = nodes.get(ids.get(i));
-            specs[i] = node.spec;
-            nodeOmega[i] = node.omega;
-        }
-        ClusterModel m = new ClusterModel(ids, rho, parent, eta, specs, conflict);
-        if (conflict) {
-            m.omegaRef = 0.0;
-            m.settled = true;
-        } else if (settleToSteady || m.jEff <= 0.0) {
-            m.settleToSteady();
-        } else {
-            m.omegaRef = ClusterModel.projectOmega(rho, specs, nodeOmega, m.jEff);
-        }
-        return m;
+        return new ClusterTopology(ids.stream().mapToInt(Integer::intValue).toArray(), rho.stream().mapToDouble(Double::doubleValue).toArray(),
+                parent.stream().mapToInt(Integer::intValue).toArray(), eta.stream().mapToDouble(Double::doubleValue).toArray(), conflict);
     }
 
     private Node require(int id) {

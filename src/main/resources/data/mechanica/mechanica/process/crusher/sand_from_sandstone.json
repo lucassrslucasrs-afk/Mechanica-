@@ -1,0 +1,23 @@
+{
+  "machine": "crusher",
+  "inputs": [
+    {
+      "item": "minecraft:sandstone",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "minecraft:sand",
+      "count": 4
+    }
+  ],
+  "properties": {
+    "density": 2200,
+    "hardness": 5,
+    "tensile_mpa": 5
+  },
+  "volume": 1,
+  "feed_mm": 1000,
+  "product_mm": 2
+}

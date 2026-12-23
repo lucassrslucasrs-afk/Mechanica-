@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    "CPC",
+    "PPP"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:chest"
+    },
+    "P": {
+      "item": "mechanica:iron_plate"
+    }
+  },
+  "result": {
+    "id": "mechanica:container",
+    "count": 1
+  }
+}

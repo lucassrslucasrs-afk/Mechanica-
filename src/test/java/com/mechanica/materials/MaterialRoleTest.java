@@ -1,0 +1,83 @@
+package com.mechanica.materials;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import com.mechanica.progression.Crafting;
+import com.mechanica.testing.Json;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
+import org.junit.jupiter.api.Test;
+
+/** Todo material tem um papel, uma funcao de verdade e um texto que a explica. */
+class MaterialRoleTest {
+    private static final Path RESOURCES = Path.of("src/main/resources");
+
+    private static Map<String, Object> read(String path) throws IOException {
+        return Json.object(Json.parse(Files.readString(RESOURCES.resolve(path))));
+    }
+
+    private static Map<String, MaterialRole> roles() throws IOException {
+        Map<String, MaterialRole> out = new TreeMap<>();
+        for (MaterialRole role : MaterialRole.values()) {
+            for (Object item : Json.list(read("data/mechanica/tags/item/" + role.tagPath() + ".json").get("values"))) {
+                assertNull(out.put(item.toString(), role), item + " com dois papeis");
+            }
+        }
+        return out;
+    }
+
+    /** Para que cada item serve: o que se faz com ele, mais "combustivel" e "corte". */
+    private static Map<String, Set<String>> uses() throws IOException {
+        Map<String, Set<String>> out = new TreeMap<>();
+        for (Crafting.Way w : new Crafting().ways()) {
+            w.inputs().forEach(i -> out.computeIfAbsent(i, k -> new TreeSet<>()).add(w.output()));
+        }
+        Json.object(read("data/neoforge/data_maps/item/furnace_fuels.json").get("values"))
+                .keySet().forEach(i -> out.computeIfAbsent(i, k -> new TreeSet<>()).add("combustivel"));
+        return out;
+    }
+
+    @Test
+    void everyItemHasOneRoleAndItsTexts() throws IOException {
+        for (String lang : List.of("pt_br", "en_us")) {
+            Map<String, Object> texts = read("assets/mechanica/lang/" + lang + ".json");
+            Set<String> items = texts.keySet().stream().filter(k -> k.startsWith("item.mechanica.")).map(k -> k.substring("item.mechanica.".length()))
+                    .collect(Collectors.toCollection(TreeSet::new));
+            assertEquals(items, roles().keySet().stream().map(k -> k.substring("mechanica:".length())).collect(Collectors.toCollection(TreeSet::new)));
+            items.forEach(i -> assertTrue(texts.containsKey("material.mechanica.use." + i), i));
+            for (MaterialRole r : MaterialRole.values()) {
+                assertTrue(texts.containsKey("material.mechanica.role." + r.id()), r.id());
+            }
+        }
+    }
+
+    @Test
+    void everyItemIsUsefulAndNoneIsRedundant() throws IOException {
+        Map<String, Set<String>> uses = uses();
+        Map<String, MaterialRole> roles = roles();
+        List<String> problems = new ArrayList<>();
+        List<String> seen = new ArrayList<>();
+        roles.forEach((item, role) -> {
+            Set<String> mine = uses.getOrDefault(item, Set.of());
+            // derreter de volta nao conta: serviria para qualquer peca de metal
+            if (mine.stream().allMatch(Crafting::isMelt)) {
+                problems.add(item + " nao serve para nada");
+            }
+            for (String other : seen) {
+                if (roles.get(other) == role && uses.getOrDefault(other, Set.of()).equals(mine)) {
+                    problems.add(item + " faz o mesmo que " + other);
+                }
+            }
+            seen.add(item);
+        });
+        assertEquals(List.of(), problems);
+    }
+}

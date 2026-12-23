@@ -1,0 +1,96 @@
+{
+  "variants": {
+    "facing=north,lit=false,triggered=false": {
+      "model": "mechanica:block/monitor"
+    },
+    "facing=north,lit=false,triggered=true": {
+      "model": "mechanica:block/monitor_alarm"
+    },
+    "facing=north,lit=true,triggered=false": {
+      "model": "mechanica:block/monitor_on"
+    },
+    "facing=north,lit=true,triggered=true": {
+      "model": "mechanica:block/monitor_alarm"
+    },
+    "facing=east,lit=false,triggered=false": {
+      "model": "mechanica:block/monitor",
+      "y": 90
+    },
+    "facing=east,lit=false,triggered=true": {
+      "model": "mechanica:block/monitor_alarm",
+      "y": 90
+    },
+    "facing=east,lit=true,triggered=false": {
+      "model": "mechanica:block/monitor_on",
+      "y": 90
+    },
+    "facing=east,lit=true,triggered=true": {
+      "model": "mechanica:block/monitor_alarm",
+      "y": 90
+    },
+    "facing=south,lit=false,triggered=false": {
+      "model": "mechanica:block/monitor",
+      "y": 180
+    },
+    "facing=south,lit=false,triggered=true": {
+      "model": "mechanica:block/monitor_alarm",
+      "y": 180
+    },
+    "facing=south,lit=true,triggered=false": {
+      "model": "mechanica:block/monitor_on",
+      "y": 180
+    },
+    "facing=south,lit=true,triggered=true": {
+      "model": "mechanica:block/monitor_alarm",
+      "y": 180
+    },
+    "facing=west,lit=false,triggered=false": {
+      "model": "mechanica:block/monitor",
+      "y": 270
+    },
+    "facing=west,lit=false,triggered=true": {
+      "model": "mechanica:block/monitor_alarm",
+      "y": 270
+    },
+    "facing=west,lit=true,triggered=false": {
+      "model": "mechanica:block/monitor_on",
+      "y": 270
+    },
+    "facing=west,lit=true,triggered=true": {
+      "model": "mechanica:block/monitor_alarm",
+      "y": 270
+    },
+    "facing=down,lit=false,triggered=false": {
+      "model": "mechanica:block/monitor",
+      "x": 90
+    },
+    "facing=down,lit=false,triggered=true": {
+      "model": "mechanica:block/monitor_alarm",
+      "x": 90
+    },
+    "facing=down,lit=true,triggered=false": {
+      "model": "mechanica:block/monitor_on",
+      "x": 90
+    },
+    "facing=down,lit=true,triggered=true": {
+      "model": "mechanica:block/monitor_alarm",
+      "x": 90
+    },
+    "facing=up,lit=false,triggered=false": {
+      "model": "mechanica:block/monitor",
+      "x": 270
+    },
+    "facing=up,lit=false,triggered=true": {
+      "model": "mechanica:block/monitor_alarm",
+      "x": 270
+    },
+    "facing=up,lit=true,triggered=false": {
+      "model": "mechanica:block/monitor_on",
+      "x": 270
+    },
+    "facing=up,lit=true,triggered=true": {
+      "model": "mechanica:block/monitor_alarm",
+      "x": 270
+    }
+  }
+}

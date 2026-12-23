@@ -1,0 +1,29 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:iron_gear",
+      "count": 4
+    },
+    {
+      "item": "mechanica:logic_module",
+      "count": 1
+    },
+    {
+      "item": "mechanica:machine_frame",
+      "count": 1
+    },
+    {
+      "item": "mechanica:bearing",
+      "count": 2
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:speed_controller",
+      "count": 1
+    }
+  ],
+  "energy_j": 60000.0,
+  "tolerance_mm": 0.1
+}

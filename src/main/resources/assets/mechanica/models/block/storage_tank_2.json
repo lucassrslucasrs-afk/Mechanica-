@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "mechanica:block/storage_tank_top",
+    "side": "mechanica:block/storage_tank_side",
+    "front": "mechanica:block/storage_tank_front_2"
+  }
+}

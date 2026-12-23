@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PXP",
+    "XSX",
+    "PCP"
+  ],
+  "key": {
+    "P": {
+      "item": "mechanica:iron_plate"
+    },
+    "X": {
+      "item": "minecraft:piston"
+    },
+    "S": {
+      "item": "mechanica:shaft"
+    },
+    "C": {
+      "item": "minecraft:smooth_stone"
+    }
+  },
+  "result": {
+    "id": "mechanica:compactor",
+    "count": 1
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "N",
+    "C",
+    "G"
+  ],
+  "key": {
+    "C": {
+      "item": "mechanica:conveyor"
+    },
+    "G": {
+      "item": "mechanica:iron_gear"
+    },
+    "N": {
+      "item": "mechanica:sensor"
+    }
+  },
+  "result": {
+    "id": "mechanica:sorter",
+    "count": 1
+  }
+}

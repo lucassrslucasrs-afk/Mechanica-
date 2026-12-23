@@ -1,0 +1,22 @@
+{
+  "machine": "compactor",
+  "inputs": [
+    {
+      "item": "minecraft:sand",
+      "count": 4
+    }
+  ],
+  "outputs": [
+    {
+      "item": "minecraft:sandstone",
+      "count": 1
+    }
+  ],
+  "properties": {
+    "density": 1500,
+    "hardness": 6,
+    "tensile_mpa": 3
+  },
+  "volume": 4,
+  "strain": 0.5
+}

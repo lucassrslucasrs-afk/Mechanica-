@@ -1,0 +1,30 @@
+package com.mechanica.structures.vehicle;
+
+import com.mechanica.physics.aero.BodyDrag;
+import com.mechanica.physics.aero.FlightControls;
+import com.mechanica.physics.aero.LiftingSurface;
+import com.mechanica.physics.buoyancy.Aerostat;
+import java.util.List;
+
+/**
+ * Pecas que fazem uma estrutura andar. Qualquer combinacao vale.
+ *
+ * @param wings asas fixas
+ * @param controls superficies moveis, ou nulo
+ * @param aerostat envelopes de gas, ou nulo
+ * @param extraDrag resistencia do ar de pecas que nao sao blocos da estrutura, ou nulo
+ * @param wheelWatts potencia para as rodas
+ */
+public record VehicleParts(List<Engine> engines, List<LiftingSurface> wings, FlightControls controls, Aerostat aerostat,
+                           BodyDrag extraDrag, List<Wheel> wheels, double wheelWatts) {
+    public static final VehicleParts NONE = new VehicleParts(List.of(), List.of(), null, null, null, List.of(), 0.0);
+
+    public VehicleParts {
+        engines = List.copyOf(engines);
+        wings = List.copyOf(wings);
+        wheels = List.copyOf(wheels);
+        if (!(wheelWatts >= 0.0) || !Double.isFinite(wheelWatts)) {
+            throw new IllegalArgumentException("Potencia das rodas invalida: " + wheelWatts);
+        }
+    }
+}

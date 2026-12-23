@@ -1,0 +1,13 @@
+{
+  "values": {
+    "mechanica:coal_dust": {
+      "burn_time": 1600
+    },
+    "mechanica:sawdust": {
+      "burn_time": 100
+    },
+    "mechanica:fuel_briquette": {
+      "burn_time": 1600
+    }
+  }
+}

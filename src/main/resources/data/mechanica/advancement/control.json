@@ -1,0 +1,67 @@
+{
+  "parent": "mechanica:automation",
+  "display": {
+    "icon": {
+      "id": "mechanica:controller"
+    },
+    "title": {
+      "translate": "technology.mechanica.control"
+    },
+    "description": {
+      "translate": "technology.mechanica.control.about"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "controller": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:automation": true,
+                  "mechanica:machining": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:controller"
+          }
+        ]
+      }
+    },
+    "speed_controller": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:automation": true,
+                  "mechanica:machining": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:speed_controller"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "north": "mechanica:block/supply_post_front",
+    "south": "mechanica:block/item_loader_back",
+    "east": "mechanica:block/supply_post_side",
+    "west": "mechanica:block/supply_post_side",
+    "up": "mechanica:block/supply_post_side",
+    "down": "mechanica:block/supply_post_side",
+    "particle": "mechanica:block/tool_side"
+  }
+}

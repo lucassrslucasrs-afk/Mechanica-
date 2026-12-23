@@ -1,0 +1,79 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "front": "mechanica:block/sensor_front_on",
+    "side": "mechanica:block/tool_side",
+    "particle": "mechanica:block/tool_side"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        4,
+        0
+      ],
+      "to": [
+        12,
+        12,
+        5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#side",
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ],
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#front",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#side",
+          "uv": [
+            0,
+            4,
+            5,
+            12
+          ]
+        },
+        "west": {
+          "texture": "#side",
+          "uv": [
+            0,
+            4,
+            5,
+            12
+          ]
+        },
+        "up": {
+          "texture": "#side",
+          "uv": [
+            4,
+            0,
+            12,
+            5
+          ]
+        },
+        "down": {
+          "texture": "#side",
+          "uv": [
+            4,
+            0,
+            12,
+            5
+          ]
+        }
+      }
+    }
+  ]
+}

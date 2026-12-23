@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "entries": [
+    "mechanica:village_smith",
+    "mechanica:mineshaft",
+    "mechanica:shipwreck",
+    "mechanica:stronghold",
+    "mechanica:nether_fortress",
+    "mechanica:bastion",
+    "mechanica:trial_chamber",
+    "mechanica:ancient_city",
+    "mechanica:end_city"
+  ]
+}

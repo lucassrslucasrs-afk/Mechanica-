@@ -1,0 +1,67 @@
+{
+  "parent": "mechanica:logistics",
+  "display": {
+    "icon": {
+      "id": "mechanica:dispatcher"
+    },
+    "title": {
+      "translate": "technology.mechanica.supply"
+    },
+    "description": {
+      "translate": "technology.mechanica.supply.about"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "dispatcher": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:logistics": true,
+                  "mechanica:automation": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:dispatcher"
+          }
+        ]
+      }
+    },
+    "supply_post": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:logistics": true,
+                  "mechanica:automation": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:supply_post"
+          }
+        ]
+      }
+    }
+  }
+}

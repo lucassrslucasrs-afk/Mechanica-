@@ -1,0 +1,65 @@
+{
+  "parent": "mechanica:power",
+  "display": {
+    "icon": {
+      "id": "mechanica:grinder"
+    },
+    "title": {
+      "translate": "technology.mechanica.processing"
+    },
+    "description": {
+      "translate": "technology.mechanica.processing.about"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "iron_plate": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:power": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:iron_plate"
+          }
+        ]
+      }
+    },
+    "grinder": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:power": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:grinder"
+          }
+        ]
+      }
+    }
+  }
+}

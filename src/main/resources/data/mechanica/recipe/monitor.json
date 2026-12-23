@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "PGP",
+    "WSW",
+    "PRP"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "P": {
+      "item": "mechanica:iron_plate"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "S": {
+      "item": "mechanica:sensor"
+    },
+    "W": {
+      "item": "mechanica:copper_wire"
+    }
+  },
+  "result": {
+    "id": "mechanica:monitor",
+    "count": 1
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "machine": "crusher",
+  "inputs": [
+    {
+      "item": "minecraft:andesite",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "minecraft:gravel",
+      "count": 1
+    }
+  ],
+  "material": "mechanica:stone",
+  "volume": 1,
+  "feed_mm": 300,
+  "product_mm": 30
+}

@@ -6,8 +6,10 @@ import com.mechanica.structures.selection.SelectionIssue;
 import com.mechanica.structures.selection.SelectionMode;
 import com.mechanica.structures.selection.SelectionRequest;
 import com.mechanica.structures.selection.StructureLimits;
+import com.mechanica.structures.vehicle.VehicleKind;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.Locale;
@@ -33,17 +35,42 @@ final class StructureCommands {
     private StructureCommands() {}
 
     static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        dispatcher.register(Commands.literal("mechanica").requires(s -> s.hasPermission(2)).then(Commands.literal("structure")
+        dispatcher.register(Commands.literal("mechanica").then(Commands.literal("structure").requires(s -> s.hasPermission(2))
                 .then(Commands.literal("assemble")
                         .executes(c -> assemble(c, SelectionMode.FRAME))
                         .then(Commands.literal("connected").executes(c -> assemble(c, SelectionMode.CONNECTED))))
                 .then(Commands.literal("disassemble").executes(StructureCommands::disassemble))
+                .then(kits())
                 .then(Commands.literal("list").executes(StructureCommands::list))
                 .then(Commands.literal("push")
                         .then(Commands.argument("x", DoubleArgumentType.doubleArg(-100, 100))
                                 .then(Commands.argument("y", DoubleArgumentType.doubleArg(-100, 100))
                                         .then(Commands.argument("z", DoubleArgumentType.doubleArg(-100, 100))
                                                 .executes(StructureCommands::push)))))));
+    }
+
+    /** {@code kit airplane|airship|helicopter|ground}: pecas invisiveis para testar a pilotagem. */
+    private static LiteralArgumentBuilder<CommandSourceStack> kits() {
+        LiteralArgumentBuilder<CommandSourceStack> kit = Commands.literal("kit");
+        for (VehicleKind kind : VehicleKind.values()) {
+            if (kind != VehicleKind.INERT) {
+                kit.then(Commands.literal(kind.name().toLowerCase(Locale.ROOT)).executes(c -> equip(c, kind)));
+            }
+        }
+        return kit;
+    }
+
+    private static int equip(CommandContext<CommandSourceStack> c, VehicleKind kind) {
+        StructureManager manager = StructureManager.get(c.getSource().getLevel());
+        Optional<UUID> id = nearest(c, manager);
+        if (id.isEmpty()) {
+            return fail(c, Component.translatable(KEY + "none"));
+        }
+        return switch (manager.equip(id.get(), kind)) {
+            case OK -> ok(c, Component.translatable(KEY + "equipped"));
+            case NO_PILOT_SEAT -> fail(c, Component.translatable(KEY + "no_pilot_seat"));
+            case TOO_HEAVY -> fail(c, Component.translatable(KEY + "kit_too_heavy"));
+        };
     }
 
     private static int assemble(CommandContext<CommandSourceStack> c, SelectionMode mode) throws CommandSyntaxException {

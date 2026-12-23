@@ -1,0 +1,18 @@
+{
+  "machine": "press",
+  "inputs": [
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:iron_plate",
+      "count": 1
+    }
+  ],
+  "material": "mechanica:iron",
+  "volume": 0.1111,
+  "strain": 0.3
+}

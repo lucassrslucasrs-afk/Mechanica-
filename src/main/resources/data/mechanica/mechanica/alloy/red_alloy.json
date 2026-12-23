@@ -1,0 +1,9 @@
+{
+  "result": "mechanica:red_alloy",
+  "parts": {
+    "mechanica:copper": 0.78185,
+    "mechanica:redstone": 0.21815
+  },
+  "min_kelvin": 1400.0,
+  "rate": 0.5
+}

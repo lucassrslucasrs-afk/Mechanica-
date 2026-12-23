@@ -1,0 +1,42 @@
+{
+  "parent": "mechanica:machining",
+  "display": {
+    "icon": {
+      "id": "mechanica:warehouse"
+    },
+    "title": {
+      "translate": "technology.mechanica.warehouse"
+    },
+    "description": {
+      "translate": "technology.mechanica.warehouse.about"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "warehouse": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:storage": true,
+                  "mechanica:machining": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:warehouse"
+          }
+        ]
+      }
+    }
+  }
+}

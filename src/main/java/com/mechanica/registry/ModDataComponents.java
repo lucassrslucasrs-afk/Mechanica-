@@ -1,0 +1,20 @@
+package com.mechanica.registry;
+
+import com.mechanica.core.MechanicaConstants;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.item.component.CustomData;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/** Dados que os itens do mod carregam. */
+public final class ModDataComponents {
+    private ModDataComponents() {}
+
+    public static final DeferredRegister<DataComponentType<?>> REGISTER =
+            DeferredRegister.create(Registries.DATA_COMPONENT_TYPE, MechanicaConstants.MOD_ID);
+
+    /** Conteudo de um bloco de armazenamento retirado do mundo. So existe se ele nao estava vazio. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<CustomData>> STORED = REGISTER.register("stored",
+            () -> DataComponentType.<CustomData>builder().persistent(CustomData.CODEC).networkSynchronized(CustomData.STREAM_CODEC).build());
+}

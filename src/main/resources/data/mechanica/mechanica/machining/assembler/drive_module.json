@@ -1,0 +1,29 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:casing_module",
+      "count": 4
+    },
+    {
+      "item": "mechanica:precision_gear",
+      "count": 3
+    },
+    {
+      "item": "mechanica:machine_frame",
+      "count": 1
+    },
+    {
+      "item": "mechanica:bearing",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:drive_module",
+      "count": 2
+    }
+  ],
+  "energy_j": 90000.0,
+  "tolerance_mm": 0.06
+}

@@ -1,0 +1,18 @@
+{
+  "machine": "drill",
+  "inputs": [
+    {
+      "item": "minecraft:copper_ingot",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:nozzle",
+      "count": 1
+    }
+  ],
+  "material": "mechanica:copper",
+  "removed_cm3": 20.0,
+  "tolerance_mm": 0.08
+}

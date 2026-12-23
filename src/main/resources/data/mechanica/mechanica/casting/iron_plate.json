@@ -1,0 +1,6 @@
+{
+  "material": "mechanica:iron",
+  "mold": "mechanica:plate_mold",
+  "ingots": 1.0,
+  "output": "mechanica:iron_plate"
+}

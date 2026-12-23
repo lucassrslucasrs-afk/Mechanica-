@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mechanica:block/casting_table"
+    },
+    "facing=east": {
+      "model": "mechanica:block/casting_table",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mechanica:block/casting_table",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanica:block/casting_table",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "values": [
+    "mechanica:iron_plate",
+    "mechanica:copper_plate",
+    "mechanica:iron_dust",
+    "mechanica:copper_dust",
+    "mechanica:coal_dust"
+  ]
+}

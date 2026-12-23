@@ -10,8 +10,10 @@ import org.joml.Vector3dc;
  *
  * @param position centro do disco na grade local
  * @param axis sentido do empuxo na grade local, para rotacao positiva (vetor unitario)
+ * @param leftHanded pas espelhadas: empurra para o mesmo lado girando ao contrario, e a reacao do motor se inverte. Um par
+ *     de cada tipo se anula
  */
-public record RotorMount(Propeller propeller, Vector3dc position, Vector3dc axis) {
+public record RotorMount(Propeller propeller, Vector3dc position, Vector3dc axis, boolean leftHanded) {
     public RotorMount {
         if (propeller == null) {
             throw new IllegalArgumentException("propeller obrigatorio");
@@ -22,6 +24,10 @@ public record RotorMount(Propeller propeller, Vector3dc position, Vector3dc axis
             throw new IllegalArgumentException("Eixo nulo");
         }
         axis = new Vector3d(axis).mul(1.0 / length);
+    }
+
+    public RotorMount(Propeller propeller, Vector3dc position, Vector3dc axis) {
+        this(propeller, position, axis, false);
     }
 
     /** Velocidade do disco em relacao ao ar, ao longo do eixo de empuxo (m/s). */
@@ -40,9 +46,10 @@ public record RotorMount(Propeller propeller, Vector3dc position, Vector3dc axis
         PropellerState s = propeller.at(omega, airspeed(body, air), air.density());
         Vector3d direction = body.orientation().transform(axis, new Vector3d());
         body.applyForce(new Vector3d(direction).mul(s.thrustNewtons()), body.toWorld(position, new Vector3d()));
-        body.applyTorque(new Vector3d(direction).mul(-motorTorqueNm));
+        double hand = leftHanded ? -1.0 : 1.0;
+        body.applyTorque(new Vector3d(direction).mul(-hand * motorTorqueNm));
         // girar o corpo gira o momento angular da helice: ele reage com -Omega x H
-        Vector3d momentum = new Vector3d(direction).mul(propeller.spec().inertiaKgM2() * omega);
+        Vector3d momentum = new Vector3d(direction).mul(hand * propeller.spec().inertiaKgM2() * omega);
         body.applyTorque(body.angularVelocity().cross(momentum, new Vector3d()).negate());
         return s;
     }

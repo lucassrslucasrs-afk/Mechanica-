@@ -47,7 +47,9 @@ public final class StructureSavedData extends SavedData {
             CompoundTag t = list.getCompound(i);
             try {
                 StructureRecord<BlockSnapshot> r = read(t, registries);
-                data.records.put(r.structure().id(), r);
+                if (data.records.putIfAbsent(r.structure().id(), r) != null) {
+                    throw new DataCorruptionException("Estrutura repetida: " + r.structure().id());
+                }
             } catch (DataCorruptionException | RuntimeException e) {
                 data.unreadable.add(t.copy());
                 Mechanica.LOGGER.error("[mechanica] Estrutura ilegivel; dados preservados sem alteracao", e);

@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mechanica:block/supply_post"
+    },
+    "facing=east": {
+      "model": "mechanica:block/supply_post",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mechanica:block/supply_post",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanica:block/supply_post",
+      "y": 270
+    },
+    "facing=down": {
+      "model": "mechanica:block/supply_post",
+      "x": 90
+    },
+    "facing=up": {
+      "model": "mechanica:block/supply_post",
+      "x": 270
+    }
+  }
+}

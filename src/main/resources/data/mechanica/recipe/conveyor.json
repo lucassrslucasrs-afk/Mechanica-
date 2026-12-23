@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "LLL",
+    "GSG"
+  ],
+  "key": {
+    "G": {
+      "item": "mechanica:iron_gear"
+    },
+    "L": {
+      "item": "minecraft:leather"
+    },
+    "S": {
+      "item": "mechanica:shaft"
+    }
+  },
+  "result": {
+    "id": "mechanica:conveyor",
+    "count": 6
+  }
+}

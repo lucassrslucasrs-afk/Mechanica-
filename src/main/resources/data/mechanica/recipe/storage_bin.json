@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LPL",
+    "LCL",
+    "LPL"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:chest"
+    },
+    "L": {
+      "tag": "minecraft:planks"
+    },
+    "P": {
+      "item": "mechanica:iron_plate"
+    }
+  },
+  "result": {
+    "id": "mechanica:storage_bin",
+    "count": 1
+  }
+}

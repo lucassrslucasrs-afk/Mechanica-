@@ -1,0 +1,21 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:bearing_ring",
+      "count": 2
+    },
+    {
+      "item": "mechanica:steel_rod",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:bearing",
+      "count": 1
+    }
+  ],
+  "energy_j": 15000.0,
+  "tolerance_mm": 0.05
+}

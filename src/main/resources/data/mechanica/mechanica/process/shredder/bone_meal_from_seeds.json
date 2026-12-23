@@ -1,0 +1,21 @@
+{
+  "machine": "shredder",
+  "inputs": [
+    {
+      "item": "minecraft:wheat_seeds",
+      "count": 16
+    }
+  ],
+  "outputs": [
+    {
+      "item": "minecraft:bone_meal",
+      "count": 1
+    }
+  ],
+  "properties": {
+    "density": 300,
+    "hardness": 1,
+    "tensile_mpa": 10
+  },
+  "volume": 0.5
+}

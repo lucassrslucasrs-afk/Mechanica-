@@ -1,0 +1,18 @@
+{
+  "machine": "press",
+  "inputs": [
+    {
+      "item": "minecraft:copper_ingot",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:copper_plate",
+      "count": 1
+    }
+  ],
+  "material": "mechanica:copper",
+  "volume": 0.1111,
+  "strain": 0.3
+}

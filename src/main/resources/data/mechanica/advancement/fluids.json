@@ -1,0 +1,41 @@
+{
+  "parent": "mechanica:machining",
+  "display": {
+    "icon": {
+      "id": "mechanica:storage_tank"
+    },
+    "title": {
+      "translate": "technology.mechanica.fluids"
+    },
+    "description": {
+      "translate": "technology.mechanica.fluids.about"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "storage_tank": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:machining": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:storage_tank"
+          }
+        ]
+      }
+    }
+  }
+}

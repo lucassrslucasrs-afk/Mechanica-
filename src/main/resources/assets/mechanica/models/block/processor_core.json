@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "north": "mechanica:block/processor_core_front",
+    "south": "minecraft:block/piston_bottom",
+    "east": "mechanica:block/casing_module",
+    "west": "mechanica:block/casing_module",
+    "up": "mechanica:block/casing_module",
+    "down": "mechanica:block/casing_module",
+    "particle": "mechanica:block/casing_module"
+  }
+}

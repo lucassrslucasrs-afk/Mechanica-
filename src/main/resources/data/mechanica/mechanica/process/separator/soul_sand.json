@@ -1,0 +1,27 @@
+{
+  "machine": "separator",
+  "inputs": [
+    {
+      "item": "minecraft:soul_sand",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "minecraft:sand",
+      "count": 1,
+      "chance": 0.5
+    },
+    {
+      "item": "minecraft:quartz",
+      "count": 1,
+      "chance": 0.25
+    }
+  ],
+  "properties": {
+    "density": 1600,
+    "hardness": 6,
+    "tensile_mpa": 0
+  },
+  "volume": 1
+}

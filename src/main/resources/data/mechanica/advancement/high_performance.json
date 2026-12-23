@@ -1,0 +1,67 @@
+{
+  "parent": "mechanica:modular",
+  "display": {
+    "icon": {
+      "id": "mechanica:turbine_module"
+    },
+    "title": {
+      "translate": "technology.mechanica.high_performance"
+    },
+    "description": {
+      "translate": "technology.mechanica.high_performance.about"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "turbine_module": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:modular": true,
+                  "mechanica:precision": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:turbine_module"
+          }
+        ]
+      }
+    },
+    "drive_module": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:modular": true,
+                  "mechanica:precision": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:drive_module"
+          }
+        ]
+      }
+    }
+  }
+}

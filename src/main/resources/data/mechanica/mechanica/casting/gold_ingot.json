@@ -1,0 +1,6 @@
+{
+  "material": "mechanica:gold",
+  "mold": "mechanica:ingot_mold",
+  "ingots": 1.0,
+  "output": "minecraft:gold_ingot"
+}

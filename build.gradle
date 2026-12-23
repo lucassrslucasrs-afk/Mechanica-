@@ -185,6 +185,13 @@ publishing {
     }
 }
 
+// Os testes que rodam dentro do jogo ficam fora do JAR distribuido.
+tasks.named('jar', Jar).configure {
+    from('LICENSE.txt')
+    exclude 'com/mechanica/gametest/**'
+    exclude 'data/mechanica/structure/gametest_*.nbt'
+}
+
 tasks.withType(Test).configureEach {
     useJUnitPlatform()
 }

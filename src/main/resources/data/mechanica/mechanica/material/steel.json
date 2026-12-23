@@ -1,0 +1,20 @@
+{
+  "category": "alloy",
+  "translation_key": "material.mechanica.steel",
+  "sources": [
+    "mechanica:steel_ingot",
+    "mechanica:steel_plate"
+  ],
+  "properties": {
+    "density": 7850.0,
+    "hardness": 5.5,
+    "tensile_strength": 650.0,
+    "thermal_conductivity": 45.0,
+    "electrical_conductivity": 6000000.0,
+    "specific_heat": 470.0,
+    "max_operating_temperature": 900.0,
+    "wear_resistance": 0.7,
+    "melting_point": 1720.0,
+    "latent_heat": 250000.0
+  }
+}

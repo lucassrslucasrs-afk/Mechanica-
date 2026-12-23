@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "RQR",
+    "WPW"
+  ],
+  "key": {
+    "P": {
+      "item": "mechanica:copper_plate"
+    },
+    "Q": {
+      "item": "minecraft:quartz"
+    },
+    "R": {
+      "item": "mechanica:red_alloy_ingot"
+    },
+    "W": {
+      "item": "mechanica:copper_wire"
+    }
+  },
+  "result": {
+    "id": "mechanica:logic_module",
+    "count": 2
+  }
+}

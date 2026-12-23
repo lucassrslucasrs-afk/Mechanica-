@@ -1,0 +1,25 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "minecraft:leather",
+      "count": 2
+    },
+    {
+      "item": "mechanica:iron_gear",
+      "count": 1
+    },
+    {
+      "item": "mechanica:shaft",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:conveyor",
+      "count": 6
+    }
+  ],
+  "energy_j": 15000.0,
+  "tolerance_mm": 0.3
+}

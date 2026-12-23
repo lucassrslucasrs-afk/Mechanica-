@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "north": "mechanica:block/mill_front",
+    "south": "minecraft:block/piston_bottom",
+    "east": "mechanica:block/tool_side",
+    "west": "mechanica:block/tool_side",
+    "up": "mechanica:block/tool_top",
+    "down": "mechanica:block/tool_top",
+    "particle": "mechanica:block/tool_side"
+  }
+}

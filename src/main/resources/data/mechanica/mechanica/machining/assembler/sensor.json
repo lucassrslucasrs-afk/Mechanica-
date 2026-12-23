@@ -1,0 +1,29 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:iron_plate",
+      "count": 1
+    },
+    {
+      "item": "minecraft:quartz",
+      "count": 1
+    },
+    {
+      "item": "minecraft:redstone",
+      "count": 1
+    },
+    {
+      "item": "mechanica:copper_wire",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:sensor",
+      "count": 2
+    }
+  ],
+  "energy_j": 10000.0,
+  "tolerance_mm": 0.15
+}

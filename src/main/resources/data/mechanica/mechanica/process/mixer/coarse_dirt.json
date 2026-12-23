@@ -1,0 +1,25 @@
+{
+  "machine": "mixer",
+  "inputs": [
+    {
+      "item": "minecraft:dirt",
+      "count": 2
+    },
+    {
+      "item": "minecraft:gravel",
+      "count": 2
+    }
+  ],
+  "outputs": [
+    {
+      "item": "minecraft:coarse_dirt",
+      "count": 4
+    }
+  ],
+  "properties": {
+    "density": 1600,
+    "hardness": 6,
+    "tensile_mpa": 0
+  },
+  "volume": 4
+}

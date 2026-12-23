@@ -1,0 +1,29 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:red_alloy_ingot",
+      "count": 1
+    },
+    {
+      "item": "minecraft:quartz",
+      "count": 1
+    },
+    {
+      "item": "mechanica:copper_wire",
+      "count": 2
+    },
+    {
+      "item": "mechanica:copper_plate",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:logic_module",
+      "count": 2
+    }
+  ],
+  "energy_j": 10000.0,
+  "tolerance_mm": 0.1
+}

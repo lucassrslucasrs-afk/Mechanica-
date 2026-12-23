@@ -1,0 +1,19 @@
+{
+  "machine": "grinder",
+  "inputs": [
+    {
+      "item": "minecraft:gravel",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "minecraft:sand",
+      "count": 1
+    }
+  ],
+  "material": "mechanica:stone",
+  "volume": 1,
+  "feed_mm": 30,
+  "product_mm": 2
+}

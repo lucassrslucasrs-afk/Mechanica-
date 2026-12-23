@@ -6,6 +6,16 @@ import com.mechanica.api.instrument.InstrumentType;
 import com.mechanica.api.machine.MachineCategory;
 import com.mechanica.fluid.FluidCodecs;
 import com.mechanica.fluid.FluidDefinition;
+import com.mechanica.industrial.machining.CuttingTool;
+import com.mechanica.industrial.machining.MachiningDefinition;
+import com.mechanica.industrial.metallurgy.MetallurgyDefinitions.AlloyRecipe;
+import com.mechanica.industrial.metallurgy.MetallurgyDefinitions.Casting;
+import com.mechanica.industrial.metallurgy.MetallurgyDefinitions.Charge;
+import com.mechanica.industrial.metallurgy.MetallurgyDefinitions.Treatment;
+import com.mechanica.industrial.minecraft.MachiningCodecs;
+import com.mechanica.industrial.minecraft.MetallurgyCodecs;
+import com.mechanica.industrial.minecraft.ProcessCodecs;
+import com.mechanica.industrial.processing.ProcessDefinition;
 import com.mechanica.materials.MaterialCodecs;
 import com.mechanica.materials.MaterialDefinition;
 import net.minecraft.core.Registry;
@@ -39,6 +49,20 @@ public final class MechanicaRegistries {
     public static final ResourceKey<Registry<FluidDefinition>> FLUID_KEY =
             ResourceKey.createRegistryKey(Ids.id("fluid"));
 
+    /** Processos mecanicos: registry de DATAPACK (JSON em data/<ns>/mechanica/process/). */
+    public static final ResourceKey<Registry<ProcessDefinition>> PROCESS_KEY =
+            ResourceKey.createRegistryKey(Ids.id("process"));
+
+    /** Metalurgia: registries de DATAPACK (data/<ns>/mechanica/charge, alloy, casting e heat_treatment). */
+    public static final ResourceKey<Registry<Charge>> CHARGE_KEY = ResourceKey.createRegistryKey(Ids.id("charge"));
+    public static final ResourceKey<Registry<AlloyRecipe>> ALLOY_KEY = ResourceKey.createRegistryKey(Ids.id("alloy"));
+    public static final ResourceKey<Registry<Casting>> CASTING_KEY = ResourceKey.createRegistryKey(Ids.id("casting"));
+    public static final ResourceKey<Registry<Treatment>> TREATMENT_KEY = ResourceKey.createRegistryKey(Ids.id("heat_treatment"));
+
+    /** Fabricacao: registries de DATAPACK (data/<ns>/mechanica/machining e cutting_tool). */
+    public static final ResourceKey<Registry<MachiningDefinition>> MACHINING_KEY = ResourceKey.createRegistryKey(Ids.id("machining"));
+    public static final ResourceKey<Registry<CuttingTool>> CUTTING_TOOL_KEY = ResourceKey.createRegistryKey(Ids.id("cutting_tool"));
+
     // sync(true): sincroniza ids inteiros com clientes (necessario para rede). Ver docs de RegistryBuilder.
     public static final Registry<EnergyType> ENERGY_TYPES =
             new RegistryBuilder<>(ENERGY_TYPE_KEY).sync(true).create();
@@ -61,6 +85,13 @@ public final class MechanicaRegistries {
     public static void onNewDataPackRegistry(DataPackRegistryEvent.NewRegistry event) {
         event.dataPackRegistry(MATERIAL_KEY, MaterialCodecs.CODEC, MaterialCodecs.CODEC);
         event.dataPackRegistry(FLUID_KEY, FluidCodecs.CODEC, FluidCodecs.CODEC);
+        event.dataPackRegistry(PROCESS_KEY, ProcessCodecs.CODEC, ProcessCodecs.CODEC);
+        event.dataPackRegistry(MACHINING_KEY, MachiningCodecs.OPERATION, MachiningCodecs.OPERATION);
+        event.dataPackRegistry(CUTTING_TOOL_KEY, MachiningCodecs.TOOL, MachiningCodecs.TOOL);
+        event.dataPackRegistry(CHARGE_KEY, MetallurgyCodecs.CHARGE, MetallurgyCodecs.CHARGE);
+        event.dataPackRegistry(ALLOY_KEY, MetallurgyCodecs.ALLOY, MetallurgyCodecs.ALLOY);
+        event.dataPackRegistry(CASTING_KEY, MetallurgyCodecs.CASTING, MetallurgyCodecs.CASTING);
+        event.dataPackRegistry(TREATMENT_KEY, MetallurgyCodecs.TREATMENT, MetallurgyCodecs.TREATMENT);
     }
 
     /** Registry de materiais do mundo/servidor atual. */

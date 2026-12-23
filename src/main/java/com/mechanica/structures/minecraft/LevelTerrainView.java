@@ -18,6 +18,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -26,6 +27,8 @@ public final class LevelTerrainView implements TerrainView {
     /** Deslizamento de um bloco comum no Minecraft. */
     private static final double DEFAULT_SLIPPERINESS = 0.6;
     private static final double SLIME_RESTITUTION = 0.8;
+
+    private static final int SECTION_BITS = 4;
 
     private final Level level;
 
@@ -42,6 +45,27 @@ public final class LevelTerrainView implements TerrainView {
     public CellShape shape(GridPos p) {
         BlockPos pos = LevelStructureView.toBlockPos(p);
         return shape(level.getBlockState(pos), level, pos);
+    }
+
+    /** Olha so se cada secao de 16 blocos e toda de ar. */
+    @Override
+    public boolean isOpen(GridPos min, GridPos max) {
+        for (int x = min.x() >> SECTION_BITS; x <= max.x() >> SECTION_BITS; x++) {
+            for (int z = min.z() >> SECTION_BITS; z <= max.z() >> SECTION_BITS; z++) {
+                if (!level.hasChunk(x, z)) {
+                    return false;
+                }
+                LevelChunk chunk = level.getChunk(x, z);
+                int first = Math.max(0, chunk.getSectionIndex(min.y()));
+                int last = Math.min(chunk.getSectionsCount() - 1, chunk.getSectionIndex(max.y()));
+                for (int i = first; i <= last; i++) {
+                    if (!chunk.getSection(i).hasOnlyAir()) {
+                        return false;
+                    }
+                }
+            }
+        }
+        return true;
     }
 
     /** Forma de uma estrutura montada. Refazer quando um bloco dela mudar. */

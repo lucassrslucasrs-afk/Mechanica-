@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "PWP",
+    "RLR",
+    "PNP"
+  ],
+  "key": {
+    "L": {
+      "item": "mechanica:item_loader"
+    },
+    "N": {
+      "item": "mechanica:sensor"
+    },
+    "P": {
+      "item": "mechanica:iron_plate"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "W": {
+      "item": "mechanica:logic_module"
+    }
+  },
+  "result": {
+    "id": "mechanica:dispatcher",
+    "count": 1
+  }
+}

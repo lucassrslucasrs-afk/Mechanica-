@@ -2,8 +2,6 @@ package com.mechanica.mechanical;
 
 import com.mechanica.physics.math.Integrators;
 import com.mechanica.physics.power.LoadProfile;
-import com.mechanica.physics.power.TorqueSource;
-import java.util.List;
 
 /**
  * Modelo de um agrupamento de nos acoplados (uma arvore geradora BFS com razoes {@code rho_i = omega_i / omega_ref}).
@@ -23,14 +21,10 @@ final class ClusterModel {
 
     record Steady(double omega, int direction, boolean stalled, boolean overload) {}
 
-    final List<Integer> ids;
+    final ClusterTopology shape;
     final int n;
     private final double[] rho;
-    private final int[] parent;
-    private final double[] eta;
     private final NodeSpec[] specs;
-    private final LoadProfile[] loads;
-    private final boolean conflict;
     private final boolean hasSource;
     private final boolean anyPowered;
     final double jEff;
@@ -39,42 +33,71 @@ final class ClusterModel {
     double omegaRef;
     boolean settled;
 
-    // vetores de trabalho
-    private final double[] nodeTorque;
-    private final double[] q;
+    /** Nos com fonte. */
+    private final int[] sources;
+    // cargas e atrito de cada peca rigida, refletidos ao eixo de referencia: a + b |w| + c w²
+    private final double[] constant;
+    private final double[] linear;
+    private final double[] quadratic;
+
+    // resultado do ultimo net()
+    private final double[] torque;
     private final double[] loss;
 
-    ClusterModel(List<Integer> ids, double[] rho, int[] parent, double[] eta, NodeSpec[] specs, boolean conflict) {
-        this.ids = ids;
-        this.n = ids.size();
-        this.rho = rho;
-        this.parent = parent;
-        this.eta = eta;
+    // estados calculados so para quem pergunta
+    private final NodeState[] cache;
+    private final int[] cachedAt;
+    private int moment = 1;
+    private ClusterStatus shownStatus;
+    private double shownDirection;
+    private boolean shownAtRest;
+
+    ClusterModel(ClusterTopology shape, NodeSpec[] specs) {
+        this.shape = shape;
+        this.n = shape.size();
+        this.rho = shape.rho;
         this.specs = specs;
-        this.conflict = conflict;
-        this.loads = new LoadProfile[n];
-        boolean src = false;
+        this.constant = new double[shape.pieces()];
+        this.linear = new double[shape.pieces()];
+        this.quadratic = new double[shape.pieces()];
+        this.torque = new double[shape.pieces()];
+        this.loss = new double[shape.pieces()];
+        this.cache = new NodeState[n];
+        this.cachedAt = new int[n];
         boolean powered = false;
         double j = 0.0;
+        int count = 0;
         for (int i = 0; i < n; i++) {
-            loads[i] = specs[i].effectiveLoad();
-            if (specs[i].source() != null) {
-                src = true;
-                powered |= specs[i].inputPowerWatts() > 0.0;
+            NodeSpec s = specs[i];
+            double r = Math.abs(rho[i]);
+            LoadProfile load = s.effectiveLoad();
+            if (load != null) {
+                int g = shape.piece[i];
+                constant[g] += r * load.staticTorque();
+                linear[g] += r * r * load.viscous();
+                quadratic[g] += r * r * r * load.quadratic();
             }
-            j += specs[i].inertiaKgM2() * rho[i] * rho[i];
+            if (s.source() != null) {
+                count++;
+                powered |= s.inputPowerWatts() > 0.0;
+            }
+            j += s.inertiaKgM2() * r * r;
         }
-        this.hasSource = src;
+        this.sources = new int[count];
+        for (int i = 0, k = 0; k < count; i++) {
+            if (specs[i].source() != null) {
+                sources[k++] = i;
+            }
+        }
+        this.hasSource = count > 0;
         this.anyPowered = powered;
         this.jEff = j;
-        this.nodeTorque = new double[n];
-        this.q = new double[n];
-        this.loss = new double[n];
-        this.steady = conflict ? new Steady(0.0, 0, false, false) : computeSteady();
+        this.steady = shape.conflict ? new Steady(0.0, 0, false, false) : computeSteady();
+        refresh();
     }
 
     ClusterStatus status() {
-        if (conflict) {
+        if (shape.conflict) {
             return ClusterStatus.JAMMED;
         }
         if (!hasSource) {
@@ -98,31 +121,31 @@ final class ClusterModel {
         return num / jEff;
     }
 
-    /** Torque liquido refletido N(omega_ref); {@code d} e o sentido do movimento (ou da tendencia, se parado). */
+    /** Torque da fonte de um no a esta velocidade de referencia. */
+    private double sourceTorque(int i, double w) {
+        NodeSpec s = specs[i];
+        return s.driveSign() * s.source().availableTorque(s.driveSign() * rho[i] * w, s.inputPowerWatts());
+    }
+
+    /**
+     * Torque liquido refletido N(omega_ref); {@code d} e o sentido do movimento (ou da tendencia, se parado). O atrito segue
+     * {@code d}, fixo durante um passo, e nao o sinal instantaneo.
+     */
     private double net(double w, double d) {
-        for (int i = 0; i < n; i++) {
-            double wi = rho[i] * w;
-            double t = 0.0;
-            TorqueSource src = specs[i].source();
-            if (src != null) {
-                t += specs[i].driveSign() * src.availableTorque(specs[i].driveSign() * wi, specs[i].inputPowerWatts());
-            }
-            LoadProfile l = loads[i];
-            if (l != null) {
-                // o sentido do atrito segue o sentido do movimento d (fixo durante um passo), nao o sinal instantaneo
-                t -= Math.signum(rho[i]) * d * l.requiredTorque(Math.abs(wi));
-            }
-            nodeTorque[i] = t;
-            q[i] = rho[i] * t;
+        double speed = Math.abs(w);
+        for (int g = 0; g < torque.length; g++) {
+            torque[g] = -d * (constant[g] + (linear[g] + quadratic[g] * speed) * speed);
         }
-        for (int i = n - 1; i >= 1; i--) {
-            boolean forward = q[i] * d >= 0.0;
-            double factor = forward ? eta[i] : 1.0 / eta[i];
-            loss[i] = Math.abs(q[i] * w) * (forward ? 1.0 - eta[i] : 1.0 / eta[i] - 1.0);
-            q[parent[i]] += factor * q[i];
+        for (int i : sources) {
+            torque[shape.piece[i]] += rho[i] * sourceTorque(i, w);
         }
-        loss[0] = 0.0;
-        return q[0];
+        for (int g = torque.length - 1; g >= 1; g--) {
+            boolean forward = torque[g] * d >= 0.0;
+            double eta = shape.efficiency[g];
+            loss[g] = Math.abs(torque[g] * w) * (forward ? 1.0 - eta : 1.0 / eta - 1.0);
+            torque[shape.parentPiece[g]] += (forward ? eta : 1.0 / eta) * torque[g];
+        }
+        return torque[0];
     }
 
     private Steady computeSteady() {
@@ -139,13 +162,10 @@ final class ClusterModel {
             return new Steady(0.0, 0, true, false);
         }
         double uMax = 0.0;
-        for (int i = 0; i < n; i++) {
-            TorqueSource src = specs[i].source();
-            if (src != null) {
-                double dr = specs[i].driveSign() * rho[i];
-                if (dr * s > 0.0) {
-                    uMax = Math.max(uMax, src.noLoadOmega() / Math.abs(dr));
-                }
+        for (int i : sources) {
+            double dr = specs[i].driveSign() * rho[i];
+            if (dr * s > 0.0) {
+                uMax = Math.max(uMax, specs[i].source().noLoadOmega() / Math.abs(dr));
             }
         }
         double u;
@@ -156,6 +176,9 @@ final class ClusterModel {
             double hi = uMax;
             for (int k = 0; k < ITERATIONS; k++) {
                 double mid = 0.5 * (lo + hi);
+                if (mid == lo || mid == hi) {
+                    break; // chegou ao limite dos numeros
+                }
                 if (s * net(s * mid, s) >= 0.0) {
                     lo = mid;
                 } else {
@@ -165,43 +188,65 @@ final class ClusterModel {
             u = lo;
         }
         double w = s * u;
-        net(w, s);
         boolean overload = false;
-        for (int i = 0; i < n; i++) {
-            TorqueSource src = specs[i].source();
-            if (src != null) {
-                double t = src.availableTorque(specs[i].driveSign() * rho[i] * w, specs[i].inputPowerWatts());
-                overload |= t > src.ratedTorque() * (1.0 + 1e-9);
-            }
+        for (int i : sources) {
+            overload |= specs[i].driveSign() * sourceTorque(i, w) > specs[i].source().ratedTorque() * (1.0 + 1e-9);
         }
         return new Steady(w, s, false, overload);
     }
 
-    /** Estados dos nos para a velocidade de referencia atual. */
-    NodeState[] states() {
-        ClusterStatus st = status();
-        NodeState[] out = new NodeState[n];
-        boolean atRest = omegaRef == 0.0 && (conflict || st == ClusterStatus.IDLE || st == ClusterStatus.UNPOWERED
-                || st == ClusterStatus.STALLED);
-        if (conflict || atRest) {
-            for (int i = 0; i < n; i++) {
-                out[i] = NodeState.atRest(st);
-            }
-            return out;
+    /** A velocidade mudou: os estados serao recalculados quando alguem perguntar. */
+    private void refresh() {
+        moment++;
+        shownStatus = status();
+        shownAtRest = shape.conflict || omegaRef == 0.0 && (shownStatus == ClusterStatus.IDLE || shownStatus == ClusterStatus.UNPOWERED
+                || shownStatus == ClusterStatus.STALLED);
+        if (!shownAtRest) {
+            shownDirection = omegaRef != 0.0 ? Math.signum(omegaRef) : steady.direction();
+            net(omegaRef, shownDirection);
         }
-        double d = omegaRef != 0.0 ? Math.signum(omegaRef) : steady.direction();
-        net(omegaRef, d);
-        for (int i = 0; i < n; i++) {
-            double wi = rho[i] * omegaRef;
-            out[i] = new NodeState(wi, nodeTorque[i], nodeTorque[i] * wi, st, loss[i]);
+    }
+
+    double omega(int i) {
+        return shownAtRest ? 0.0 : rho[i] * omegaRef;
+    }
+
+    /** Estado de um no depois do ultimo passo. */
+    NodeState state(int i) {
+        if (cachedAt[i] != moment) {
+            cachedAt[i] = moment;
+            cache[i] = shownAtRest ? NodeState.atRest(shownStatus) : moving(i);
         }
-        return out;
+        return cache[i];
+    }
+
+    private NodeState moving(int i) {
+        double w = rho[i] * omegaRef;
+        double t = specs[i].source() == null ? 0.0 : sourceTorque(i, omegaRef);
+        LoadProfile load = specs[i].effectiveLoad();
+        if (load != null) {
+            t -= Math.signum(rho[i]) * shownDirection * load.requiredTorque(Math.abs(w));
+        }
+        int g = shape.piece[i];
+        return new NodeState(w, t, t * w, shownStatus, g > 0 && shape.head[g] == i ? loss[g] : 0.0);
+    }
+
+    /** Comeca nesta velocidade de referencia. */
+    void start(double omega) {
+        omegaRef = omega;
+        refresh();
+    }
+
+    /** Travado por ligacoes incompativeis. */
+    void jam() {
+        settled = true;
+        start(0.0);
     }
 
     /** Define a velocidade como a de regime (modo quase-estatico). */
     void settleToSteady() {
-        omegaRef = steady.omega();
         settled = true;
+        start(steady.omega());
     }
 
     /**
@@ -209,10 +254,18 @@ final class ClusterModel {
      * quando o torque liquido some ou quando nao ha como se mover (travado/parado).
      */
     boolean advance(double dt) {
+        boolean moved = step(dt);
+        if (moved) {
+            refresh();
+        }
+        return moved;
+    }
+
+    private boolean step(double dt) {
         if (settled) {
             return false;
         }
-        if (conflict) {
+        if (shape.conflict) {
             settled = true;
             return false;
         }

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mechanica:block/lathe"
+    },
+    "facing=east": {
+      "model": "mechanica:block/lathe",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mechanica:block/lathe",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanica:block/lathe",
+      "y": 270
+    }
+  }
+}

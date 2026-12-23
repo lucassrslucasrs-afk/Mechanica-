@@ -1,0 +1,38 @@
+# Funcionalidades
+
+"No jogo" quer dizer que há blocos, itens e receitas, e que o código está ligado ao Minecraft. **Nada foi confirmado jogando ainda.**
+
+## No jogo
+| Área | O que há |
+|---|---|
+| Energia | motor a combustão, eixos, embreagem, variador de 16 marchas |
+| Processamento | britador, triturador, moedor, prensa, misturador, separador, compactador |
+| Metalurgia | fundição, mesa de moldagem, forno de tratamento; aço, aço temperado, liga vermelha |
+| Usinagem | serra, torno, furadeira, fresadora, montadora; 41 operações |
+| Máquinas grandes | motor e processador modulares, com seis tipos de módulo |
+| Automação | sensor, acionador, módulo lógico, controlador programado em livro, painel com gráficos |
+| Logística | esteira, elevador, calha, classificador, desvio, carregador, expedidor, posto |
+| Armazenamento | contêiner, caixa a granel, reservatório, central de armazém |
+| Gestão | mesa de produção com gargalos e estoque |
+| Progressão | 18 tecnologias em 8 níveis |
+| Mundo | peças em 15 tipos de baú, 8 trocas com aldeões |
+| Multijogador | permissões por dono ou equipe |
+| Consulta | `/mechanica recipe [item]` |
+
+## Só para teste, por comando de administrador
+| Área | Situação |
+|---|---|
+| Estruturas móveis | montam e desmontam com `/mechanica structure`; física e colisão completas |
+| Veículos | avião, dirigível, helicóptero e carro voam ou andam com **peças invisíveis** (`structure kit`), que não são salvas |
+
+## Só o cálculo, sem blocos no jogo
+Prontos e testados fora do Minecraft, mas **o jogador não tem como usar**:
+
+- eletricidade: redes, geradores, baterias, transformadores, disjuntores;
+- redes de calor entre blocos;
+- tubulações, bombas e válvulas de fluido;
+- caldeiras e turbinas a vapor;
+- resistência estrutural dos blocos.
+
+## Não existe
+Hélices, asas, rodas e envelopes como blocos; animação de eixos e engrenagens; sons próprios; esteira inclinada; integração com JEI ou EMI.

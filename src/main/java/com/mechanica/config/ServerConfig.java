@@ -32,7 +32,7 @@ public final class ServerConfig {
     }
 
     public static final ModConfigSpec.IntValue TICK_BUDGET_MILLIS = BUILDER
-            .comment("Orcamento maximo de tempo por tick (ms) para a simulacao industrial.")
+            .comment("Orcamento maximo de tempo por tick (ms) para a fisica das estruturas moveis; passando dele, alguns ticks sao pulados.")
             .defineInRange("tickBudgetMillis",
                     ConfigLimits.TICK_BUDGET_MILLIS.def(),
                     ConfigLimits.TICK_BUDGET_MILLIS.min(),
@@ -70,16 +70,37 @@ public final class ServerConfig {
                     ConfigLimits.MAX_STRUCTURE_EXTENT_BLOCKS.min(),
                     ConfigLimits.MAX_STRUCTURE_EXTENT_BLOCKS.max());
 
+    public static final ModConfigSpec.IntValue STRUCTURE_WEIGHT_PERCENT = BUILDER
+            .comment("Peso dos blocos em estruturas moveis, em % do bloco macico. Vale para estruturas montadas depois da mudanca.")
+            .defineInRange("weightPercent",
+                    ConfigLimits.STRUCTURE_WEIGHT_PERCENT.def(),
+                    ConfigLimits.STRUCTURE_WEIGHT_PERCENT.min(),
+                    ConfigLimits.STRUCTURE_WEIGHT_PERCENT.max());
+
     static {
-        BUILDER.pop().push("performance");
+        BUILDER.pop().push("storage");
     }
 
-    public static final ModConfigSpec.IntValue OFFSCREEN_SIMULATION_INTERVAL_TICKS = BUILDER
-            .comment("Intervalo (ticks) de simulacao de redes sem jogadores por perto. 1 = sem reducao.")
-            .defineInRange("offscreenSimulationIntervalTicks",
-                    ConfigLimits.OFFSCREEN_SIMULATION_INTERVAL_TICKS.def(),
-                    ConfigLimits.OFFSCREEN_SIMULATION_INTERVAL_TICKS.min(),
-                    ConfigLimits.OFFSCREEN_SIMULATION_INTERVAL_TICKS.max());
+    public static final ModConfigSpec.IntValue BIN_STACKS = BUILDER
+            .comment("Pilhas que cabem numa caixa a granel. Diminuir nao apaga itens ja guardados.")
+            .defineInRange("binStacks", ConfigLimits.BIN_STACKS.def(), ConfigLimits.BIN_STACKS.min(), ConfigLimits.BIN_STACKS.max());
+
+    public static final ModConfigSpec.IntValue TANK_BUCKETS = BUILDER
+            .comment("Baldes que cabem num reservatorio. Diminuir nao apaga o liquido ja guardado.")
+            .defineInRange("tankBuckets", ConfigLimits.TANK_BUCKETS.def(), ConfigLimits.TANK_BUCKETS.min(), ConfigLimits.TANK_BUCKETS.max());
+
+    public static final ModConfigSpec.IntValue WAREHOUSE_BLOCKS = BUILDER
+            .comment("Maximo de blocos de armazenamento ligados a um armazem.")
+            .defineInRange("warehouseBlocks", ConfigLimits.WAREHOUSE_BLOCKS.def(), ConfigLimits.WAREHOUSE_BLOCKS.min(), ConfigLimits.WAREHOUSE_BLOCKS.max());
+
+    static {
+        BUILDER.pop().push("multiplayer");
+    }
+
+    public static final ModConfigSpec.EnumValue<MachineAccess> MACHINE_ACCESS = BUILDER
+            .comment("Quem usa e quebra as maquinas de outro jogador: OPEN (todos), TEAM (o dono e a equipe dele) ou OWNER (so o dono).",
+                    "Administradores sempre podem. Blocos sem dono conhecido sao de todos.")
+            .defineEnum("machineAccess", MachineAccess.OPEN);
 
     static {
         BUILDER.pop();
@@ -94,9 +115,11 @@ public final class ServerConfig {
                 DIFFICULTY.get(),
                 TICK_BUDGET_MILLIS.getAsInt(),
                 MAX_NETWORK_NODES.getAsInt(),
-                OFFSCREEN_SIMULATION_INTERVAL_TICKS.getAsInt(),
                 MAX_STRUCTURE_BLOCKS.getAsInt(),
                 MAX_STRUCTURE_MASS_TONNES.getAsInt(),
-                MAX_STRUCTURE_EXTENT_BLOCKS.getAsInt());
+                MAX_STRUCTURE_EXTENT_BLOCKS.getAsInt(),
+                STRUCTURE_WEIGHT_PERCENT.getAsInt(),
+                new StorageSettings(BIN_STACKS.getAsInt(), TANK_BUCKETS.getAsInt(), WAREHOUSE_BLOCKS.getAsInt()),
+                MACHINE_ACCESS.get());
     }
 }

@@ -1,0 +1,9 @@
+{
+  "input": "mechanica:hardened_steel_ingot",
+  "output": "mechanica:steel_ingot",
+  "material": "mechanica:steel",
+  "ingots": 1.0,
+  "soak_kelvin": 950.0,
+  "soak_seconds": 15.0,
+  "quench": false
+}

@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "north": "mechanica:block/dispatcher_front",
+    "south": "mechanica:block/item_loader_back",
+    "east": "mechanica:block/dispatcher_side",
+    "west": "mechanica:block/dispatcher_side",
+    "up": "mechanica:block/dispatcher_side",
+    "down": "mechanica:block/dispatcher_side",
+    "particle": "mechanica:block/tool_side"
+  }
+}

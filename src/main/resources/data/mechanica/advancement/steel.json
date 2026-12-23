@@ -1,0 +1,65 @@
+{
+  "parent": "mechanica:foundry",
+  "display": {
+    "icon": {
+      "id": "mechanica:steel_ingot"
+    },
+    "title": {
+      "translate": "technology.mechanica.steel"
+    },
+    "description": {
+      "translate": "technology.mechanica.steel.about"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "steel_ingot": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:foundry": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:steel_ingot"
+          }
+        ]
+      }
+    },
+    "steel_plate": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:foundry": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:steel_plate"
+          }
+        ]
+      }
+    }
+  }
+}

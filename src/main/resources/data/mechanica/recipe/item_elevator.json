@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "PCP",
+    "PGP",
+    "PCP"
+  ],
+  "key": {
+    "C": {
+      "item": "mechanica:conveyor"
+    },
+    "G": {
+      "item": "mechanica:iron_gear"
+    },
+    "P": {
+      "item": "mechanica:iron_plate"
+    }
+  },
+  "result": {
+    "id": "mechanica:item_elevator",
+    "count": 2
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "machine": "saw",
+  "inputs": [
+    {
+      "item": "#minecraft:spruce_logs",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "minecraft:spruce_planks",
+      "count": 6
+    },
+    {
+      "item": "mechanica:sawdust",
+      "count": 1
+    }
+  ],
+  "material": "mechanica:wood",
+  "removed_cm3": 100.0,
+  "tolerance_mm": 1.0
+}

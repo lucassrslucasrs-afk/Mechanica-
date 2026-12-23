@@ -1,0 +1,29 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:monitor",
+      "count": 2
+    },
+    {
+      "item": "mechanica:sensor",
+      "count": 1
+    },
+    {
+      "item": "mechanica:machine_frame",
+      "count": 1
+    },
+    {
+      "item": "mechanica:logic_module",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:production_desk",
+      "count": 1
+    }
+  ],
+  "energy_j": 45000.0,
+  "tolerance_mm": 0.2
+}

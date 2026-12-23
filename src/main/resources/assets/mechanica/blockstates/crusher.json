@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mechanica:block/crusher"
+    },
+    "facing=east": {
+      "model": "mechanica:block/crusher",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mechanica:block/crusher",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanica:block/crusher",
+      "y": 270
+    }
+  }
+}

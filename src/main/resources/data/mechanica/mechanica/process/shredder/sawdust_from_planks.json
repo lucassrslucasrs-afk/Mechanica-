@@ -1,0 +1,17 @@
+{
+  "machine": "shredder",
+  "inputs": [
+    {
+      "item": "#minecraft:planks",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:sawdust",
+      "count": 2
+    }
+  ],
+  "material": "mechanica:wood",
+  "volume": 0.25
+}

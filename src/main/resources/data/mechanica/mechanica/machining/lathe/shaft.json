@@ -1,0 +1,18 @@
+{
+  "machine": "lathe",
+  "inputs": [
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:shaft",
+      "count": 3
+    }
+  ],
+  "material": "mechanica:iron",
+  "removed_cm3": 20.0,
+  "tolerance_mm": 0.1
+}

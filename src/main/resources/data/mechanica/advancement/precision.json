@@ -1,0 +1,65 @@
+{
+  "parent": "mechanica:machining",
+  "display": {
+    "icon": {
+      "id": "mechanica:precision_gear"
+    },
+    "title": {
+      "translate": "technology.mechanica.precision"
+    },
+    "description": {
+      "translate": "technology.mechanica.precision.about"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "precision_gear": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:machining": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:precision_gear"
+          }
+        ]
+      }
+    },
+    "turbine_blade": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:machining": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:turbine_blade"
+          }
+        ]
+      }
+    }
+  }
+}

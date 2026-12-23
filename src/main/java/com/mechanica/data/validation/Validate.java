@@ -35,4 +35,11 @@ public final class Validate {
         }
         return value;
     }
+
+    public static long inRange(long value, long min, long max, String field) throws DataCorruptionException {
+        if (value < min || value > max) {
+            throw new DataCorruptionException("Valor fora de [" + min + ", " + max + "] em '" + field + "': " + value);
+        }
+        return value;
+    }
 }

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PXP",
+    "XSX",
+    "PCP"
+  ],
+  "key": {
+    "P": {
+      "item": "mechanica:iron_plate"
+    },
+    "X": {
+      "item": "minecraft:smooth_stone"
+    },
+    "S": {
+      "item": "mechanica:shaft"
+    },
+    "C": {
+      "item": "mechanica:copper_plate"
+    }
+  },
+  "result": {
+    "id": "mechanica:grinder",
+    "count": 1
+  }
+}

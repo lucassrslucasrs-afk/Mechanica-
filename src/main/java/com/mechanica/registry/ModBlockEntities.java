@@ -1,8 +1,39 @@
 package com.mechanica.registry;
 
+import com.mechanica.automation.minecraft.ClutchBlockEntity;
+import com.mechanica.automation.minecraft.ControllerBlockEntity;
+import com.mechanica.automation.minecraft.LogicModuleBlockEntity;
+import com.mechanica.automation.minecraft.MachineControllerBlockEntity;
+import com.mechanica.automation.minecraft.MonitorBlockEntity;
+import com.mechanica.automation.minecraft.SensorBlockEntity;
+import com.mechanica.automation.minecraft.SpeedControllerBlockEntity;
 import com.mechanica.core.MechanicaConstants;
+import com.mechanica.industrial.minecraft.CastingTableBlockEntity;
+import com.mechanica.industrial.minecraft.EngineCoreBlockEntity;
+import com.mechanica.industrial.minecraft.FoundryBlockEntity;
+import com.mechanica.industrial.minecraft.FuelEngineBlockEntity;
+import com.mechanica.industrial.minecraft.HeatTreaterBlockEntity;
+import com.mechanica.industrial.minecraft.MachineToolBlock;
+import com.mechanica.industrial.minecraft.MachineToolBlockEntity;
+import com.mechanica.industrial.minecraft.ProcessingBlock;
+import com.mechanica.industrial.minecraft.ProcessingBlockEntity;
+import com.mechanica.industrial.minecraft.ProcessorCoreBlockEntity;
+import com.mechanica.industrial.minecraft.ShaftBlockEntity;
+import com.mechanica.storage.bulk.StorageKind;
+import com.mechanica.storage.minecraft.BinBlockEntity;
+import com.mechanica.storage.minecraft.ContainerBlockEntity;
+import com.mechanica.storage.minecraft.DispatcherBlockEntity;
+import com.mechanica.storage.minecraft.LoaderBlockEntity;
+import com.mechanica.storage.minecraft.ProductionDeskBlockEntity;
+import com.mechanica.storage.minecraft.SupplyPostBlockEntity;
+import com.mechanica.storage.minecraft.TankBlockEntity;
+import com.mechanica.storage.minecraft.TransportBlock;
+import com.mechanica.storage.minecraft.TransportBlockEntity;
+import com.mechanica.storage.minecraft.WarehouseBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /** Registro de block entities. Conteudo e adicionado pelos modulos correspondentes. */
@@ -11,4 +42,58 @@ public final class ModBlockEntities {
 
     public static final DeferredRegister<BlockEntityType<?>> REGISTER =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MechanicaConstants.MOD_ID);
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ShaftBlockEntity>> SHAFT = REGISTER.register("shaft",
+            () -> BlockEntityType.Builder.of(ShaftBlockEntity::new, ModBlocks.SHAFT.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FuelEngineBlockEntity>> FUEL_ENGINE = REGISTER.register("fuel_engine",
+            () -> BlockEntityType.Builder.of(FuelEngineBlockEntity::new, ModBlocks.FUEL_ENGINE.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ProcessingBlockEntity>> PROCESSING = REGISTER.register("processing",
+            () -> BlockEntityType.Builder.of(ProcessingBlockEntity::new, ModBlocks.PROCESSING.values().stream().map(DeferredBlock::get)
+                    .toArray(ProcessingBlock[]::new)).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FoundryBlockEntity>> FOUNDRY = REGISTER.register("foundry",
+            () -> BlockEntityType.Builder.of(FoundryBlockEntity::new, ModBlocks.FOUNDRY.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CastingTableBlockEntity>> CASTING_TABLE = REGISTER.register("casting_table",
+            () -> BlockEntityType.Builder.of(CastingTableBlockEntity::new, ModBlocks.CASTING_TABLE.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<HeatTreaterBlockEntity>> HEAT_TREATER = REGISTER.register("heat_treater",
+            () -> BlockEntityType.Builder.of(HeatTreaterBlockEntity::new, ModBlocks.HEAT_TREATER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MachineToolBlockEntity>> MACHINE_TOOL = REGISTER.register("machine_tool",
+            () -> BlockEntityType.Builder.of(MachineToolBlockEntity::new, ModBlocks.MACHINE_TOOLS.values().stream().map(DeferredBlock::get)
+                    .toArray(MachineToolBlock[]::new)).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EngineCoreBlockEntity>> ENGINE_CORE = REGISTER.register("engine_core",
+            () -> BlockEntityType.Builder.of(EngineCoreBlockEntity::new, ModBlocks.ENGINE_CORE.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ProcessorCoreBlockEntity>> PROCESSOR_CORE = REGISTER.register("processor_core",
+            () -> BlockEntityType.Builder.of(ProcessorCoreBlockEntity::new, ModBlocks.PROCESSOR_CORE.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SensorBlockEntity>> SENSOR = REGISTER.register("sensor",
+            () -> BlockEntityType.Builder.of(SensorBlockEntity::new, ModBlocks.SENSOR.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ClutchBlockEntity>> CLUTCH = REGISTER.register("clutch",
+            () -> BlockEntityType.Builder.of(ClutchBlockEntity::new, ModBlocks.CLUTCH.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SpeedControllerBlockEntity>> SPEED_CONTROLLER = REGISTER.register("speed_controller",
+            () -> BlockEntityType.Builder.of(SpeedControllerBlockEntity::new, ModBlocks.SPEED_CONTROLLER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MachineControllerBlockEntity>> MACHINE_CONTROLLER = REGISTER.register("machine_controller",
+            () -> BlockEntityType.Builder.of(MachineControllerBlockEntity::new, ModBlocks.MACHINE_CONTROLLER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LogicModuleBlockEntity>> LOGIC_MODULE = REGISTER.register("logic_module",
+            () -> BlockEntityType.Builder.of(LogicModuleBlockEntity::new, ModBlocks.LOGIC_MODULE.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ControllerBlockEntity>> CONTROLLER = REGISTER.register("controller",
+            () -> BlockEntityType.Builder.of(ControllerBlockEntity::new, ModBlocks.CONTROLLER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MonitorBlockEntity>> MONITOR = REGISTER.register("monitor",
+            () -> BlockEntityType.Builder.of(MonitorBlockEntity::new, ModBlocks.MONITOR.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TransportBlockEntity>> TRANSPORT = REGISTER.register("transport",
+            () -> BlockEntityType.Builder.of(TransportBlockEntity::new, ModBlocks.TRANSPORTS.values().stream().map(DeferredBlock::get)
+                    .toArray(TransportBlock[]::new)).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LoaderBlockEntity>> LOADER = REGISTER.register("item_loader",
+            () -> BlockEntityType.Builder.of(LoaderBlockEntity::new, ModBlocks.LOADER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ContainerBlockEntity>> CONTAINER = REGISTER.register("container",
+            () -> BlockEntityType.Builder.of(ContainerBlockEntity::new, ModBlocks.STORAGES.get(StorageKind.CONTAINER).get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BinBlockEntity>> STORAGE_BIN = REGISTER.register("storage_bin",
+            () -> BlockEntityType.Builder.of(BinBlockEntity::new, ModBlocks.STORAGES.get(StorageKind.BIN).get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TankBlockEntity>> STORAGE_TANK = REGISTER.register("storage_tank",
+            () -> BlockEntityType.Builder.of(TankBlockEntity::new, ModBlocks.STORAGES.get(StorageKind.TANK).get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WarehouseBlockEntity>> WAREHOUSE = REGISTER.register("warehouse",
+            () -> BlockEntityType.Builder.of(WarehouseBlockEntity::new, ModBlocks.WAREHOUSE.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DispatcherBlockEntity>> DISPATCHER = REGISTER.register("dispatcher",
+            () -> BlockEntityType.Builder.of(DispatcherBlockEntity::new, ModBlocks.DISPATCHER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SupplyPostBlockEntity>> SUPPLY_POST = REGISTER.register("supply_post",
+            () -> BlockEntityType.Builder.of(SupplyPostBlockEntity::new, ModBlocks.SUPPLY_POST.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ProductionDeskBlockEntity>> PRODUCTION_DESK = REGISTER.register("production_desk",
+            () -> BlockEntityType.Builder.of(ProductionDeskBlockEntity::new, ModBlocks.PRODUCTION_DESK.get()).build(null));
 }

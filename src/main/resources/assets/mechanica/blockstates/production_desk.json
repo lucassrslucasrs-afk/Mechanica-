@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mechanica:block/production_desk"
+    },
+    "facing=east": {
+      "model": "mechanica:block/production_desk",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mechanica:block/production_desk",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanica:block/production_desk",
+      "y": 270
+    }
+  }
+}

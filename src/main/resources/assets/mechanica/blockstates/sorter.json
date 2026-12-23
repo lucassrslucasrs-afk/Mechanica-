@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mechanica:block/sorter"
+    },
+    "facing=east": {
+      "model": "mechanica:block/sorter",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mechanica:block/sorter",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanica:block/sorter",
+      "y": 270
+    }
+  }
+}

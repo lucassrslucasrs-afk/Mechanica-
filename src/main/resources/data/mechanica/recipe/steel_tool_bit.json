@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "S",
+    "S",
+    "I"
+  ],
+  "key": {
+    "S": {
+      "item": "mechanica:steel_ingot"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "id": "mechanica:steel_tool_bit",
+    "count": 1
+  }
+}

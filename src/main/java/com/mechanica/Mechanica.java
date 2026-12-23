@@ -1,13 +1,18 @@
 package com.mechanica;
 
+import com.mechanica.automation.minecraft.AutomationEvents;
 import com.mechanica.config.MechanicaConfig;
 import com.mechanica.core.MechanicaConstants;
 import com.mechanica.core.system.Environment;
 import com.mechanica.core.system.InitReport;
 import com.mechanica.core.system.SystemRegistry;
+import com.mechanica.industrial.minecraft.IndustrialEvents;
 import com.mechanica.integration.IntegrationManager;
 import com.mechanica.registry.MechanicaRegistration;
 import com.mechanica.structures.minecraft.StructureEvents;
+import com.mechanica.storage.minecraft.StorageEvents;
+import com.mechanica.world.access.AccessControl;
+import com.mechanica.world.village.VillageEvents;
 import com.mojang.logging.LogUtils;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -34,6 +39,11 @@ public final class Mechanica {
         MechanicaConfig.register(modEventBus, modContainer);
         MechanicaRegistration.register(modEventBus);
         StructureEvents.register(modEventBus);
+        IndustrialEvents.register(modEventBus);
+        AutomationEvents.register(modEventBus);
+        StorageEvents.register(modEventBus);
+        VillageEvents.register();
+        AccessControl.register();
         modEventBus.addListener(this::commonSetup);
         LOGGER.info("[{}] Construtor comum executado ({} sistema(s) registrado(s))",
                 MechanicaConstants.MOD_ID, SYSTEMS.size());

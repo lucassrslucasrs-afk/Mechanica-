@@ -1,0 +1,28 @@
+{
+  "machine": "grinder",
+  "inputs": [
+    {
+      "item": "minecraft:raw_copper",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:copper_dust",
+      "count": 1
+    },
+    {
+      "item": "mechanica:copper_dust",
+      "count": 1,
+      "chance": 0.25
+    }
+  ],
+  "volume": 0.1111,
+  "feed_mm": 50,
+  "product_mm": 0.1,
+  "properties": {
+    "density": 2700,
+    "hardness": 4,
+    "tensile_mpa": 10
+  }
+}

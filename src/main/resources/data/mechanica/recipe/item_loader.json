@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "PGP",
+    "SHS",
+    "PGP"
+  ],
+  "key": {
+    "G": {
+      "item": "mechanica:iron_gear"
+    },
+    "H": {
+      "item": "minecraft:hopper"
+    },
+    "P": {
+      "item": "mechanica:iron_plate"
+    },
+    "S": {
+      "item": "mechanica:shaft"
+    }
+  },
+  "result": {
+    "id": "mechanica:item_loader",
+    "count": 1
+  }
+}

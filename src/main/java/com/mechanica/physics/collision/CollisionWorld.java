@@ -80,6 +80,7 @@ public final class CollisionWorld {
     private final Map<Integer, Entry> entries = new LinkedHashMap<>();
     private final Map<GridPos, Collider[]> terrainCache = new HashMap<>();
     private final Map<GridPos, CellShape> shapeCache = new HashMap<>();
+    private final TerrainWindow window = new TerrainWindow(this::terrainAt);
     private final Map<Pair, List<Contact>> previous = new HashMap<>();
     private final BoxCollision boxes = new BoxCollision();
     private final ContactSolver solver = new ContactSolver();
@@ -396,6 +397,13 @@ public final class CollisionWorld {
 
     private List<Contact> againstTerrain(Entry e, double margin) {
         List<Contact> out = new ArrayList<>();
+        // um bloco a mais que a caixa do corpo: a forma de cada bloco do terreno depende dos vizinhos
+        GridPos low = new GridPos(floor(e.min.x) - 1, floor(e.min.y) - 1, floor(e.min.z) - 1);
+        GridPos high = new GridPos(floor(e.max.x) + 1, floor(e.max.y) + 1, floor(e.max.z) + 1);
+        if (terrain.isOpen(low, high)) {
+            return out;
+        }
+        window.move(low.x(), low.y(), low.z(), high.x(), high.y(), high.z());
         boxB.setAxes(e.body.orientation(), temp);
         boxA.setAxes(IDENTITY, temp);
         for (Collider c : e.shape.colliders()) {
@@ -406,7 +414,7 @@ public final class CollisionWorld {
             for (int x = floor(boxB.cx - rx); x <= floor(boxB.cx + rx); x++) {
                 for (int y = floor(boxB.cy - ry); y <= floor(boxB.cy + ry); y++) {
                     for (int z = floor(boxB.cz - rz); z <= floor(boxB.cz + rz); z++) {
-                        for (Collider t : terrainAt(new GridPos(x, y, z))) {
+                        for (Collider t : window.at(x, y, z)) {
                             boxA.cx = t.x();
                             boxA.cy = t.y();
                             boxA.cz = t.z();

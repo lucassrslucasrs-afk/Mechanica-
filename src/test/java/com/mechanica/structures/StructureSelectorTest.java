@@ -321,9 +321,11 @@ class StructureSelectorTest {
         assertEquals(1e7, l.maxMassKg(), 1e-6);
         assertEquals(64, l.maxExtent());
         ServerSettings d = ServerSettings.defaults();
-        assertThrows(IllegalArgumentException.class, () -> new ServerSettings(d.ambientTemperatureKelvin(), d.difficulty(), 10, 4096, 20, 1, 100, 64));
-        assertThrows(IllegalArgumentException.class, () -> new ServerSettings(d.ambientTemperatureKelvin(), d.difficulty(), 10, 4096, 20, 100, 1, 64));
-        assertThrows(IllegalArgumentException.class, () -> new ServerSettings(d.ambientTemperatureKelvin(), d.difficulty(), 10, 4096, 20, 100, 100, 1));
+        assertThrows(IllegalArgumentException.class, () -> new ServerSettings(d.ambientTemperatureKelvin(), d.difficulty(), 10, 4096, 1, 100, 64, 10));
+        assertThrows(IllegalArgumentException.class, () -> new ServerSettings(d.ambientTemperatureKelvin(), d.difficulty(), 10, 4096, 100, 1, 64, 10));
+        assertThrows(IllegalArgumentException.class, () -> new ServerSettings(d.ambientTemperatureKelvin(), d.difficulty(), 10, 4096, 100, 100, 1, 10));
+        assertThrows(IllegalArgumentException.class, () -> new ServerSettings(d.ambientTemperatureKelvin(), d.difficulty(), 10, 4096, 100, 100, 64, 0));
+        assertEquals(10, d.structureWeightPercent());
         assertThrows(IllegalArgumentException.class, () -> new StructureLimits(0, 1, 1));
         assertThrows(IllegalArgumentException.class, () -> BlockTraits.ordinary(0, 1));
         assertThrows(IllegalArgumentException.class, () -> new GridBox(at(1, 0, 0), at(0, 0, 0)));

@@ -1,0 +1,26 @@
+{
+  "machine": "shredder",
+  "inputs": [
+    {
+      "item": "minecraft:sugar_cane",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "minecraft:sugar",
+      "count": 1
+    },
+    {
+      "item": "minecraft:sugar",
+      "count": 1,
+      "chance": 0.5
+    }
+  ],
+  "properties": {
+    "density": 500,
+    "hardness": 1,
+    "tensile_mpa": 20
+  },
+  "volume": 0.1
+}

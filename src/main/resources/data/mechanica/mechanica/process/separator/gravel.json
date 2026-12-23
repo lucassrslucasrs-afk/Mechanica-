@@ -1,0 +1,27 @@
+{
+  "machine": "separator",
+  "inputs": [
+    {
+      "item": "minecraft:gravel",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "minecraft:flint",
+      "count": 1,
+      "chance": 0.6
+    },
+    {
+      "item": "minecraft:iron_nugget",
+      "count": 1,
+      "chance": 0.15
+    }
+  ],
+  "properties": {
+    "density": 1600,
+    "hardness": 6,
+    "tensile_mpa": 0
+  },
+  "volume": 1
+}

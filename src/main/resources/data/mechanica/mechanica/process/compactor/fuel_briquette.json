@@ -1,0 +1,22 @@
+{
+  "machine": "compactor",
+  "inputs": [
+    {
+      "item": "mechanica:sawdust",
+      "count": 8
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:fuel_briquette",
+      "count": 1
+    }
+  ],
+  "properties": {
+    "density": 300,
+    "hardness": 2,
+    "tensile_mpa": 10
+  },
+  "volume": 1,
+  "strain": 1.0
+}

@@ -15,6 +15,8 @@
     "electrical_conductivity": 41000000.0,
     "specific_heat": 129.0,
     "max_operating_temperature": 900.0,
-    "wear_resistance": 0.2
+    "wear_resistance": 0.2,
+    "melting_point": 1337.0,
+    "latent_heat": 64000.0
   }
 }

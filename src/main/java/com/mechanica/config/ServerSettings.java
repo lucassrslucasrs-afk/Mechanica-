@@ -13,10 +13,12 @@ public record ServerSettings(
         SimulationDifficulty difficulty,
         int tickBudgetMillis,
         int maxNetworkNodes,
-        int offscreenSimulationIntervalTicks,
         int maxStructureBlocks,
         int maxStructureMassTonnes,
-        int maxStructureExtentBlocks) {
+        int maxStructureExtentBlocks,
+        int structureWeightPercent,
+        StorageSettings storage,
+        MachineAccess machineAccess) {
 
     public ServerSettings {
         double minK = Temperature.celsiusToKelvin(ConfigLimits.AMBIENT_TEMPERATURE_CELSIUS.min());
@@ -33,9 +35,6 @@ public record ServerSettings(
         if (!ConfigLimits.MAX_NETWORK_NODES.contains(maxNetworkNodes)) {
             throw new IllegalArgumentException("maxNetworkNodes fora da faixa: " + maxNetworkNodes);
         }
-        if (!ConfigLimits.OFFSCREEN_SIMULATION_INTERVAL_TICKS.contains(offscreenSimulationIntervalTicks)) {
-            throw new IllegalArgumentException("offscreenSimulationIntervalTicks fora da faixa: " + offscreenSimulationIntervalTicks);
-        }
         if (!ConfigLimits.MAX_STRUCTURE_BLOCKS.contains(maxStructureBlocks)) {
             throw new IllegalArgumentException("maxStructureBlocks fora da faixa: " + maxStructureBlocks);
         }
@@ -45,14 +44,31 @@ public record ServerSettings(
         if (!ConfigLimits.MAX_STRUCTURE_EXTENT_BLOCKS.contains(maxStructureExtentBlocks)) {
             throw new IllegalArgumentException("maxStructureExtentBlocks fora da faixa: " + maxStructureExtentBlocks);
         }
+        if (storage == null) {
+            throw new IllegalArgumentException("storage obrigatorio");
+        }
+        if (machineAccess == null) {
+            throw new IllegalArgumentException("machineAccess obrigatorio");
+        }
+        if (!ConfigLimits.STRUCTURE_WEIGHT_PERCENT.contains(structureWeightPercent)) {
+            throw new IllegalArgumentException("structureWeightPercent fora da faixa: " + structureWeightPercent);
+        }
+    }
+
+    /** Com o armazenamento e as permissoes padrao. */
+    public ServerSettings(double ambientTemperatureKelvin, SimulationDifficulty difficulty, int tickBudgetMillis, int maxNetworkNodes,
+                          int maxStructureBlocks, int maxStructureMassTonnes, int maxStructureExtentBlocks,
+                          int structureWeightPercent) {
+        this(ambientTemperatureKelvin, difficulty, tickBudgetMillis, maxNetworkNodes, maxStructureBlocks,
+                maxStructureMassTonnes, maxStructureExtentBlocks, structureWeightPercent, StorageSettings.defaults(), MachineAccess.OPEN);
     }
 
     /** Com os limites padrao de estruturas moveis. */
     public ServerSettings(double ambientTemperatureKelvin, SimulationDifficulty difficulty, int tickBudgetMillis,
-                          int maxNetworkNodes, int offscreenSimulationIntervalTicks) {
-        this(ambientTemperatureKelvin, difficulty, tickBudgetMillis, maxNetworkNodes, offscreenSimulationIntervalTicks,
+                          int maxNetworkNodes) {
+        this(ambientTemperatureKelvin, difficulty, tickBudgetMillis, maxNetworkNodes,
                 ConfigLimits.MAX_STRUCTURE_BLOCKS.def(), ConfigLimits.MAX_STRUCTURE_MASS_TONNES.def(),
-                ConfigLimits.MAX_STRUCTURE_EXTENT_BLOCKS.def());
+                ConfigLimits.MAX_STRUCTURE_EXTENT_BLOCKS.def(), ConfigLimits.STRUCTURE_WEIGHT_PERCENT.def());
     }
 
     public static ServerSettings defaults() {
@@ -60,7 +76,6 @@ public record ServerSettings(
                 Temperature.celsiusToKelvin(ConfigLimits.AMBIENT_TEMPERATURE_CELSIUS.def()),
                 SimulationDifficulty.STANDARD,
                 ConfigLimits.TICK_BUDGET_MILLIS.def(),
-                ConfigLimits.MAX_NETWORK_NODES.def(),
-                ConfigLimits.OFFSCREEN_SIMULATION_INTERVAL_TICKS.def());
+                ConfigLimits.MAX_NETWORK_NODES.def());
     }
 }

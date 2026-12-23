@@ -1,0 +1,307 @@
+package com.mechanica.structures.vehicle;
+
+import com.mechanica.physics.Constants;
+import com.mechanica.physics.aero.FlightAxes;
+import com.mechanica.physics.aero.LiftingSurface;
+import com.mechanica.physics.aero.PilotInput;
+import com.mechanica.physics.aero.StabilityAssist;
+import com.mechanica.physics.body.BodyState;
+import com.mechanica.physics.body.ImplicitLoad;
+import com.mechanica.physics.body.RigidBody;
+import com.mechanica.physics.buoyancy.Atmosphere;
+import com.mechanica.physics.collision.TerrainView;
+import com.mechanica.physics.propulsion.AirState;
+import java.util.EnumSet;
+import java.util.List;
+import org.joml.Vector3d;
+import org.joml.Vector3dc;
+
+/**
+ * Nucleo de qualquer veiculo: le os comandos, controla motores e superficies e aplica as forcas ao corpo da estrutura.
+ * O que muda de um tipo para outro sao as {@link VehicleParts}. Usar so na thread de simulacao do servidor.
+ */
+public final class Vehicle {
+    private static final double SPOOL_SECONDS = 2.0;
+    private static final double THROTTLE_PER_SECOND = 0.5;
+    // controle de altitude
+    private static final double CLIMB_SPEED = 4.0;
+    private static final double ALTITUDE_GAIN = 0.6;
+    private static final double CLIMB_GAIN = 1.5;
+    private static final double MAX_VERTICAL_ACCELERATION = 3.0;
+    // controle de atitude do helicoptero
+    private static final double MAX_TILT = Math.toRadians(18);
+    private static final double BRAKE_TILT_PER_SPEED = 0.06;
+    private static final double ATTITUDE_STIFFNESS = 4.0;
+    private static final double ATTITUDE_DAMPING = 4.0;
+    /** Maior inclinacao do disco do rotor (rad). */
+    private static final double MAX_CYCLIC = 0.2;
+    private static final double TURN_RATE = 0.6;
+    private static final double TURN_GAIN = 1.5;
+    // voo reto do aviao
+    private static final double PITCH_PER_CLIMB = 0.05;
+    private static final double TRIM_PER_CLIMB = 0.03;
+    private static final double MAX_TRIM = 0.5;
+    // chao
+    private static final double MAX_STEER = 0.5;
+    /** Velocidade em que o volante ja vira a metade (m/s). */
+    private static final double STEER_SPEED = 10.0;
+    /** Forca maxima de arrancada, em relacao ao peso. */
+    private static final double MAX_DRIVE = 0.6;
+    private static final double MOVING_SPEED = 0.3;
+    /** Abaixo disso (m/s) a asa nao trabalha e o aviso de estol nao faz sentido. */
+    private static final double MIN_AIRSPEED = 5.0;
+
+    private final VehicleParts parts;
+    private final FlightAxes axes;
+    private final VehicleKind kind;
+    private boolean running;
+    private double spool;
+    private double throttle;
+    private double holdAltitude = Double.NaN;
+    private boolean grounded;
+    private double trim;
+    private Instruments instruments;
+
+    public Vehicle(VehicleParts parts, FlightAxes axes) {
+        this.parts = parts;
+        this.axes = axes;
+        this.kind = VehicleKind.of(parts);
+    }
+
+    public VehicleKind kind() {
+        return kind;
+    }
+
+    public FlightAxes axes() {
+        return axes;
+    }
+
+    public boolean running() {
+        return running;
+    }
+
+    public void setRunning(boolean on) {
+        running = on;
+        if (!on) {
+            throttle = 0.0;
+        }
+    }
+
+    /** Painel do ultimo passo; nulo antes do primeiro. */
+    public Instruments instruments() {
+        return instruments;
+    }
+
+    /** Estado do corpo em relacao a massa seca da estrutura, para salvar e enviar: o gas nao conta. */
+    public BodyState structureState(RigidBody body) {
+        return parts.aerostat() == null ? body.state() : parts.aerostat().stateToSave(body);
+    }
+
+    /**
+     * Aplica peso, empuxo, asas, motores e rodas para o proximo passo. Substitui {@code applyGravity}; a resistencia do ar
+     * dos blocos continua por conta de quem chama.
+     *
+     * @param pilot comandos, ou nulo sem piloto
+     * @param supplyWatts potencia que a fonte de energia aguenta
+     * @param seaLevel altura do nivel do mar no mundo
+     */
+    public void tick(RigidBody body, PilotKeys pilot, double supplyWatts, AirState air, double seaLevel, TerrainView terrain, double seconds) {
+        if (!(supplyWatts >= 0.0) || !(seconds > 0.0) || !Double.isFinite(seconds) || !Double.isFinite(seaLevel)) {
+            throw new IllegalArgumentException("Passo invalido");
+        }
+        PilotKeys keys = pilot == null ? PilotKeys.NONE : pilot;
+        // a da estrutura: o centro de massa do corpo muda com o gas
+        double altitude = structureState(body).position().y - seaLevel;
+        spool = Math.clamp(spool + (running ? seconds : -seconds) / SPOOL_SECONDS, 0.0, 1.0);
+        double lift = 0.0; // sustentada pelo gas (N)
+        if (parts.aerostat() == null || air.density() == 0.0) {
+            body.applyGravity(1.0);
+        } else {
+            Atmosphere outside = new Atmosphere(air.density(), Atmosphere.STANDARD_KELVIN);
+            parts.aerostat().update(body, outside, null, new Vector3d(axes.up()), 1.0, seconds);
+            lift = Constants.STANDARD_GRAVITY * parts.aerostat().cells().stream().mapToDouble(c -> c.liftKg(outside)).sum();
+        }
+        if (parts.extraDrag() != null) {
+            parts.extraDrag().apply(body, air);
+        }
+        AttitudeReading now = AttitudeReading.of(body, axes);
+        EnumSet<VehicleState.Warning> warnings = EnumSet.noneOf(VehicleState.Warning.class);
+        if (pilot == null) {
+            warnings.add(VehicleState.Warning.UNMANNED);
+        }
+        double dryWeight = Constants.STANDARD_GRAVITY * (parts.aerostat() == null ? body.massKg() : parts.aerostat().dryMass().massKg());
+        double watts = runEngines(body, keys, now, dryWeight - lift, supplyWatts, air, altitude, warnings, seconds);
+        watts += roll(body, keys, pilot != null, supplyWatts, dryWeight, terrain, seconds);
+        if (fly(body, keys, air, seconds) && !grounded) {
+            warnings.add(VehicleState.Warning.STALL);
+        }
+        read(body, now, air, altitude, watts, warnings);
+    }
+
+    // ---------- motores ----------
+
+    /** @param weight peso que os motores precisam segurar (N); negativo se o gas sobra */
+    private double runEngines(RigidBody body, PilotKeys keys, AttitudeReading now, double weight, double supply, AirState air, double altitude,
+                              EnumSet<VehicleState.Warning> warnings, double seconds) {
+        List<Engine> engines = parts.engines();
+        if (engines.isEmpty() || air.density() == 0.0) {
+            return 0.0;
+        }
+        double thrust = switch (kind) {
+            case AIRPLANE -> throttle = Math.clamp(throttle + (running ? keys.vertical() * THROTTLE_PER_SECOND * seconds : 0.0), 0.0, 1.0);
+            case AIRSHIP -> throttle = keys.forward();
+            default -> throttle = 0.0;
+        };
+        double full = 0.0; // empuxo vertical maximo
+        for (Engine e : engines) {
+            full += e.duty() == Engine.Duty.LIFT ? e.fullThrust(air.density()) * e.mount().axis().dot(axes.up()) : 0.0;
+        }
+        double collective = 0.0;
+        if (kind.holdsAltitude() && full > 0.0) {
+            if (running && weight > full) {
+                warnings.add(VehicleState.Warning.OVERWEIGHT);
+            }
+            collective = collective(body, keys, now, weight, full, altitude);
+        }
+        double yaw = Double.NaN;
+        if (kind.holdsAltitude()) {
+            Vector3d down = axes.down();
+            double inertia = body.mass().inertia().transform(down, new Vector3d()).dot(down);
+            yaw = inertia * TURN_GAIN * (TURN_RATE * keys.side() - now.rates().z);
+        }
+        double[] demand = ThrustAllocator.allocate(engines, body.mass().center(), axes.down(), air.density(), thrust, collective, yaw);
+        double wanted = 0.0;
+        for (int i = 0; i < demand.length; i++) {
+            demand[i] *= spool;
+            wanted += Math.pow(Math.abs(demand[i]), 1.5) * engines.get(i).maxWatts();
+        }
+        double share = !running ? 0.0 : wanted > supply ? supply / wanted : 1.0;
+        if (running && wanted > supply) {
+            warnings.add(VehicleState.Warning.LOW_POWER);
+        }
+        Vector3d tilt = kind == VehicleKind.HELICOPTER ? cyclicMoment(body, keys, now) : null;
+        double watts = 0.0;
+        for (int i = 0; i < demand.length; i++) {
+            Engine e = engines.get(i);
+            Vector3dc axis = tilt != null && e.duty() == Engine.Duty.LIFT ? cyclicAxis(body, e, tilt, full * collective) : e.mount().axis();
+            e.step(body, demand[i], share, axis, air, seconds);
+            watts += e.shaftWatts();
+        }
+        return watts;
+    }
+
+    /** Fracao do empuxo vertical para subir, descer ou manter a altitude em que o piloto soltou o comando. */
+    private double collective(RigidBody body, PilotKeys keys, AttitudeReading now, double weight, double full, double altitude) {
+        if (keys.vertical() != 0 || Double.isNaN(holdAltitude) || !running) {
+            holdAltitude = altitude;
+        }
+        double climb = keys.vertical() != 0 ? CLIMB_SPEED * keys.vertical()
+                : Math.clamp(ALTITUDE_GAIN * (holdAltitude - altitude), -CLIMB_SPEED, CLIMB_SPEED);
+        double acceleration = Math.clamp(CLIMB_GAIN * (climb - body.velocity().y()), -MAX_VERTICAL_ACCELERATION, MAX_VERTICAL_ACCELERATION);
+        double needed = (weight + body.massKg() * acceleration) / (full * Math.max(0.5, now.upright()));
+        // rotor de helicoptero nao puxa para baixo; helice vertical de dirigivel pode
+        return Math.clamp(needed, kind == VehicleKind.HELICOPTER ? 0.0 : -1.0, 1.0);
+    }
+
+    /** Torque (arfagem, rolagem) para chegar a inclinacao pedida; sem comando, inclina contra a velocidade e para. */
+    private Vector3d cyclicMoment(RigidBody body, PilotKeys keys, AttitudeReading now) {
+        Vector3d local = body.orientation().transformInverse(body.velocity(), new Vector3d());
+        double pitch = keys.forward() != 0 ? -keys.forward() * MAX_TILT
+                : Math.clamp(BRAKE_TILT_PER_SPEED * local.dot(axes.forward()), -MAX_TILT, MAX_TILT);
+        double roll = Math.clamp(-BRAKE_TILT_PER_SPEED * local.dot(axes.right()), -MAX_TILT, MAX_TILT);
+        Vector3d right = axes.right();
+        Vector3d forward = new Vector3d(axes.forward());
+        double pitchInertia = body.mass().inertia().transform(right, new Vector3d()).dot(right);
+        double rollInertia = body.mass().inertia().transform(forward, new Vector3d()).dot(forward);
+        return new Vector3d(pitchInertia * (ATTITUDE_STIFFNESS * (pitch - now.pitch()) - ATTITUDE_DAMPING * now.rates().x),
+                rollInertia * (ATTITUDE_STIFFNESS * (roll - now.roll()) - ATTITUDE_DAMPING * now.rates().y), 0.0);
+    }
+
+    /** Inclina o disco: a forca lateral, acima do centro de massa, gira o corpo. */
+    private Vector3dc cyclicAxis(RigidBody body, Engine e, Vector3d moment, double totalLift) {
+        double height = new Vector3d(e.mount().position()).sub(body.mass().center()).dot(axes.up());
+        if (height <= 0.0 || totalLift <= 0.0) {
+            return e.mount().axis();
+        }
+        // up x forward = -right; up x right = forward
+        double toFront = Math.clamp(-moment.x / (height * totalLift), -MAX_CYCLIC, MAX_CYCLIC);
+        double toRight = Math.clamp(moment.y / (height * totalLift), -MAX_CYCLIC, MAX_CYCLIC);
+        return new Vector3d(e.mount().axis()).fma(toFront, axes.forward()).fma(toRight, axes.right());
+    }
+
+    // ---------- asas ----------
+
+    /** @return verdadeiro se alguma asa estolou em velocidade de voo */
+    private boolean fly(RigidBody body, PilotKeys keys, AirState air, double seconds) {
+        boolean stalled = false;
+        for (LiftingSurface s : parts.wings()) {
+            stalled |= s.load(body, air).stalled();
+        }
+        if (parts.controls() != null) {
+            // nos demais tipos os lados viram, e nao inclinam
+            PilotInput input = kind == VehicleKind.AIRPLANE ? new PilotInput(-keys.forward(), keys.side(), 0) : new PilotInput(0, 0, keys.side());
+            PilotInput assisted = StabilityAssist.STANDARD.apply(input, body, axes);
+            if (kind == VehicleKind.AIRPLANE && keys.forward() == 0 && !grounded) {
+                // piloto soltou: ajusta o profundor aos poucos ate parar de subir ou descer
+                trim = Math.clamp(trim - TRIM_PER_CLIMB * body.velocity().y() * seconds, -MAX_TRIM, MAX_TRIM);
+                assisted = new PilotInput(Math.clamp(assisted.pitch() + trim - PITCH_PER_CLIMB * body.velocity().y(), -1.0, 1.0),
+                        assisted.roll(), assisted.yaw());
+            }
+            parts.controls().update(assisted, body, axes, air, seconds);
+        }
+        if (!parts.wings().isEmpty() || parts.controls() != null) {
+            ImplicitLoad.apply(body, b -> airLoads(b, air), seconds);
+        }
+        return stalled && new Vector3d(body.velocity()).sub(air.wind()).length() > MIN_AIRSPEED;
+    }
+
+    private void airLoads(RigidBody body, AirState air) {
+        parts.wings().forEach(s -> s.apply(body, air));
+        if (parts.controls() != null) {
+            parts.controls().apply(body, air);
+        }
+    }
+
+    // ---------- rodas ----------
+
+    private double roll(RigidBody body, PilotKeys keys, boolean manned, double supply, double weight, TerrainView terrain,
+                        double seconds) {
+        grounded = false;
+        if (parts.wheels().isEmpty()) {
+            return 0.0;
+        }
+        double speed = body.orientation().transformInverse(body.velocity(), new Vector3d()).dot(axes.forward());
+        boolean car = kind == VehicleKind.GROUND;
+        double pedal = car && manned && running ? keys.forward() * spool : 0.0;
+        if (car) {
+            throttle = pedal;
+        }
+        boolean opposing = pedal * speed < 0.0 && Math.abs(speed) > 1.0; // tras em movimento freia antes de dar re
+        boolean braking = opposing || (car ? !manned || !running || keys.vertical() > 0 : !manned || throttle == 0.0 && keys.vertical() < 0);
+        double watts = braking ? 0.0 : Math.min(parts.wheelWatts(), supply) * Math.abs(pedal);
+        double drive = Math.signum(pedal) * Math.min(MAX_DRIVE * weight, watts / Math.max(1.0, Math.abs(speed)));
+        long powered = parts.wheels().stream().filter(Wheel::powered).count();
+        double steer = MAX_STEER * keys.side() / (1.0 + Math.abs(speed) / STEER_SPEED);
+        double share = body.massKg() / parts.wheels().size();
+        // amortecedor e pneu sao fortes demais para um passo direto em veiculos leves
+        ImplicitLoad.apply(body, b -> {
+            for (Wheel w : parts.wheels()) {
+                grounded |= w.apply(b, terrain, axes, share, Constants.STANDARD_GRAVITY, powered == 0 ? 0.0 : drive / powered,
+                        braking ? 1.0 : 0.0, steer);
+            }
+        }, seconds);
+        return grounded ? Math.abs(drive * speed) : 0.0;
+    }
+
+    // ---------- painel ----------
+
+    private void read(RigidBody body, AttitudeReading now, AirState air, double altitude, double watts, EnumSet<VehicleState.Warning> warnings) {
+        Vector3d nose = body.orientation().transform(axes.forward(), new Vector3d());
+        double heading = Math.toDegrees(Math.atan2(nose.x, -nose.z)); // norte = -Z, leste = +X
+        double speed = new Vector3d(body.velocity()).sub(air.wind()).length();
+        VehicleState state = !running ? VehicleState.OFF : spool < 1.0 ? VehicleState.STARTING
+                : body.velocity().length() < MOVING_SPEED ? VehicleState.READY : VehicleState.OPERATING;
+        instruments = new Instruments(kind, state, warnings, speed, altitude, body.velocity().y(), heading < 0.0 ? heading + 360.0 : heading,
+                Math.toDegrees(now.pitch()), Math.toDegrees(now.roll()), throttle, watts / 1000.0);
+    }
+}

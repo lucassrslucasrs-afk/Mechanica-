@@ -1,0 +1,26 @@
+{
+  "machine": "shredder",
+  "inputs": [
+    {
+      "item": "#minecraft:wool",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "minecraft:string",
+      "count": 3
+    },
+    {
+      "item": "minecraft:string",
+      "count": 1,
+      "chance": 0.5
+    }
+  ],
+  "properties": {
+    "density": 300,
+    "hardness": 1,
+    "tensile_mpa": 20
+  },
+  "volume": 0.2
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mechanica:block/conveyor"
+    },
+    "facing=east": {
+      "model": "mechanica:block/conveyor",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mechanica:block/conveyor",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanica:block/conveyor",
+      "y": 270
+    }
+  }
+}

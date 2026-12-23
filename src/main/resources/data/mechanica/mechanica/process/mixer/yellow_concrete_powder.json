@@ -1,0 +1,29 @@
+{
+  "machine": "mixer",
+  "inputs": [
+    {
+      "item": "minecraft:sand",
+      "count": 4
+    },
+    {
+      "item": "minecraft:gravel",
+      "count": 4
+    },
+    {
+      "item": "minecraft:yellow_dye",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "minecraft:yellow_concrete_powder",
+      "count": 8
+    }
+  ],
+  "properties": {
+    "density": 1600,
+    "hardness": 6,
+    "tensile_mpa": 0
+  },
+  "volume": 8
+}

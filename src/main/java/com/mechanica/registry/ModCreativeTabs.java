@@ -5,7 +5,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -19,8 +18,7 @@ public final class ModCreativeTabs {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAIN = REGISTER.register("main",
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup." + MechanicaConstants.MOD_ID))
-                    // Icone provisorio vanilla ate existir um item proprio.
-                    .icon(() -> new ItemStack(Items.IRON_INGOT))
+                    .icon(() -> new ItemStack(ModItems.FUEL_ENGINE.get()))
                     .displayItems((parameters, output) ->
                             ModItems.REGISTER.getEntries().forEach(holder -> output.accept(holder.get())))
                     .build());

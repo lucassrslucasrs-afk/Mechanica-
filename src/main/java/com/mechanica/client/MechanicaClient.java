@@ -1,9 +1,18 @@
 package com.mechanica.client;
 
 import com.mechanica.Mechanica;
+import com.mechanica.automation.minecraft.MonitorNetwork;
+import com.mechanica.client.automation.MonitorScreen;
+import com.mechanica.client.automation.ProductionScreen;
 import com.mechanica.client.structure.StructureEntityRenderer;
+import com.mechanica.client.materials.MaterialTooltips;
+import com.mechanica.client.storage.BinRenderer;
+import com.mechanica.client.storage.TransportRenderer;
+import com.mechanica.client.structure.VehicleInput;
 import com.mechanica.core.MechanicaConstants;
+import com.mechanica.registry.ModBlockEntities;
 import com.mechanica.registry.ModEntities;
+import com.mechanica.storage.minecraft.ProductionNetwork;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -13,6 +22,7 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
+import net.neoforged.neoforge.common.NeoForge;
 
 /** Ponto de entrada EXCLUSIVO do cliente (nao e carregado em servidores dedicados). */
 @Mod(value = MechanicaConstants.MOD_ID, dist = Dist.CLIENT)
@@ -23,10 +33,16 @@ public final class MechanicaClient {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         modEventBus.addListener(this::clientSetup);
         modEventBus.addListener(this::registerRenderers);
+        VehicleInput.register(modEventBus);
+        NeoForge.EVENT_BUS.addListener(MaterialTooltips::onTooltip);
+        MonitorNetwork.setScreen(MonitorScreen::receive);
+        ProductionNetwork.setScreen(ProductionScreen::receive);
     }
 
     private void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.STRUCTURE.get(), StructureEntityRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.TRANSPORT.get(), TransportRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.STORAGE_BIN.get(), BinRenderer::new);
     }
 
     private void clientSetup(FMLClientSetupEvent event) {

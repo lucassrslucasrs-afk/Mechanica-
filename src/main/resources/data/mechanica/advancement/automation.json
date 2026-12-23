@@ -1,0 +1,65 @@
+{
+  "parent": "mechanica:cutting",
+  "display": {
+    "icon": {
+      "id": "mechanica:sensor"
+    },
+    "title": {
+      "translate": "technology.mechanica.automation"
+    },
+    "description": {
+      "translate": "technology.mechanica.automation.about"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "sensor": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:cutting": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:sensor"
+          }
+        ]
+      }
+    },
+    "logic_module": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:cutting": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:logic_module"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,4 +1,4 @@
-# Compila o mod e roda os testes nos computadores do GitHub a cada envio.
+# Compila o mod, roda os testes de calculo, os testes dentro do jogo e liga um servidor de verdade nos computadores do GitHub a cada envio.
 # O JAR e os relatorios ficam em Actions > (ultima execucao) > Artifacts.
 name: build
 on: [push, workflow_dispatch]
@@ -15,7 +15,14 @@ jobs:
           distribution: temurin
           java-version: '21'
       - run: chmod +x gradlew
-      - run: ./gradlew build --stacktrace --no-configuration-cache
+      - name: Compilar e testar os calculos
+        run: ./gradlew build --stacktrace --no-configuration-cache
+      - name: Testes dentro do jogo
+        run: ./gradlew runGameTestServer --stacktrace --no-configuration-cache
+      - name: Instalacao limpa, ligar e desligar duas vezes
+        run: |
+          version=$(grep '^neo_version=' gradle.properties | cut -d= -f2)
+          .github/scripts/server-smoke.sh build/libs/mechanica-*.jar "$version" "$RUNNER_TEMP/server"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -23,4 +30,6 @@ jobs:
           path: |
             build/libs/*.jar
             build/reports/tests/
+            run/logs/
+            ${{ runner.temp }}/server/server-*.log
           if-no-files-found: ignore

@@ -1,0 +1,65 @@
+{
+  "parent": "mechanica:foundry",
+  "display": {
+    "icon": {
+      "id": "mechanica:conveyor"
+    },
+    "title": {
+      "translate": "technology.mechanica.logistics"
+    },
+    "description": {
+      "translate": "technology.mechanica.logistics.about"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "conveyor": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:foundry": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:conveyor"
+          }
+        ]
+      }
+    },
+    "item_loader": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:foundry": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:item_loader"
+          }
+        ]
+      }
+    }
+  }
+}

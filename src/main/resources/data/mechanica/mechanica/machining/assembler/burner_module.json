@@ -1,0 +1,29 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "minecraft:blaze_rod",
+      "count": 2
+    },
+    {
+      "item": "mechanica:nozzle",
+      "count": 2
+    },
+    {
+      "item": "mechanica:valve",
+      "count": 2
+    },
+    {
+      "item": "mechanica:machine_frame",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:burner_module",
+      "count": 2
+    }
+  ],
+  "energy_j": 60000.0,
+  "tolerance_mm": 0.1
+}

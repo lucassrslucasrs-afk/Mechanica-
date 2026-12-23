@@ -1,0 +1,27 @@
+{
+  "machine": "separator",
+  "inputs": [
+    {
+      "item": "minecraft:dirt",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "minecraft:clay_ball",
+      "count": 1,
+      "chance": 0.4
+    },
+    {
+      "item": "minecraft:sand",
+      "count": 1,
+      "chance": 0.4
+    }
+  ],
+  "properties": {
+    "density": 1400,
+    "hardness": 3,
+    "tensile_mpa": 0
+  },
+  "volume": 1
+}

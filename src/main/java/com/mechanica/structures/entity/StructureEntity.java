@@ -4,15 +4,22 @@ import com.mechanica.physics.body.BodyState;
 import com.mechanica.structures.selection.GridPos;
 import com.mechanica.structures.sync.PoseInterpolator;
 import com.mechanica.structures.sync.StructureReplica;
+import com.mechanica.structures.vehicle.Cabin;
+import com.mechanica.structures.vehicle.Instruments;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3d;
 
 /**
@@ -23,7 +30,15 @@ public class StructureEntity extends Entity {
     /** Bloco visivel, na grade local. */
     public record VisibleBlock(GridPos pos, BlockState state) {}
 
+    /** Assento de cada passageiro (id do jogador -> indice em {@link Cabin#seats}). */
+    private static final EntityDataAccessor<CompoundTag> SEATS =
+            SynchedEntityData.defineId(StructureEntity.class, EntityDataSerializers.COMPOUND_TAG);
+    /** Distancia maxima (m) para sentar. */
+    private static final double SIT_REACH = 6.0;
+
     private UUID structureId;
+    private Cabin cabin = Cabin.NONE;
+    private Instruments instruments;
     private StructureReplica replica;
     private List<VisibleBlock> visible = List.of();
     private final PoseInterpolator interpolator = new PoseInterpolator();
@@ -61,6 +76,106 @@ public class StructureEntity extends Entity {
 
     public void setVisibleBlocks(List<VisibleBlock> blocks) {
         visible = List.copyOf(blocks);
+    }
+
+    // ---------- assentos ----------
+
+    public Cabin cabin() {
+        return cabin;
+    }
+
+    public void setCabin(Cabin c) {
+        cabin = c;
+    }
+
+    /** Cliente: ultima leitura do painel, ou nulo. */
+    public Instruments instruments() {
+        return instruments;
+    }
+
+    public void setInstruments(Instruments i) {
+        instruments = i;
+    }
+
+    /** Assento de um passageiro, ou -1. */
+    public int seatOf(Entity passenger) {
+        CompoundTag seats = getEntityData().get(SEATS);
+        String key = passenger.getStringUUID();
+        int seat = seats.contains(key) ? seats.getInt(key) : -1;
+        return seat < cabin.seats().size() ? seat : -1;
+    }
+
+    /** Quem esta no assento, ou nulo. */
+    private Entity occupant(int seat) {
+        for (Entity e : getPassengers()) {
+            if (seatOf(e) == seat) {
+                return e;
+            }
+        }
+        return null;
+    }
+
+    /** Jogador no comando, ou nulo. */
+    public Player pilot() {
+        return cabin.hasPilotSeat() && occupant(cabin.pilot()) instanceof Player p ? p : null;
+    }
+
+    /** Servidor: senta o jogador, se o assento existe, esta livre e ao alcance. */
+    public boolean sit(Player player, int seat) {
+        if (replica == null || seat < 0 || seat >= cabin.seats().size() || occupant(seat) != null || player.isPassenger()
+                || player.isSpectator()) {
+            return false;
+        }
+        Vector3d at = cabin.seatPoint(seat, replica.current());
+        if (at.distance(new Vector3d(player.getX(), player.getY(), player.getZ())) > SIT_REACH) {
+            return false;
+        }
+        // antes de montar: o jogo ja pergunta a posicao do passageiro ao montar
+        assign(player, seat);
+        if (!player.startRiding(this, true)) {
+            assign(player, -1);
+            return false;
+        }
+        return true;
+    }
+
+    private void assign(Entity passenger, int seat) {
+        CompoundTag seats = getEntityData().get(SEATS).copy(); // o jogo so envia se o objeto mudar
+        if (seat < 0) {
+            seats.remove(passenger.getStringUUID());
+        } else {
+            seats.putInt(passenger.getStringUUID(), seat);
+        }
+        getEntityData().set(SEATS, seats);
+    }
+
+    @Override
+    protected void removePassenger(Entity passenger) {
+        super.removePassenger(passenger);
+        if (!level().isClientSide) {
+            assign(passenger, -1);
+        }
+    }
+
+    @Override
+    protected boolean canAddPassenger(Entity passenger) {
+        return getPassengers().size() < cabin.seats().size();
+    }
+
+    @Override
+    public Vec3 getPassengerRidingPosition(Entity passenger) {
+        int seat = seatOf(passenger);
+        if (replica == null || seat < 0) { // os dados podem chegar depois do passageiro
+            return position();
+        }
+        Vector3d p = cabin.seatPoint(seat, replica.current());
+        return new Vec3(p.x, p.y, p.z);
+    }
+
+    @Override
+    public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
+        // removePassenger ja apagou o assento: sai de onde estava, um pouco acima
+        return new Vec3(passenger.getX(), passenger.getY() + 1.0, passenger.getZ());
     }
 
     /** Pose vinda do servidor. */
@@ -122,7 +237,9 @@ public class StructureEntity extends Entity {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {}
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(SEATS, new CompoundTag());
+    }
 
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {}

@@ -50,9 +50,19 @@ public final class ConfigLimits {
     /** Maior dimensao de uma estrutura movel, em blocos. */
     public static final IntRange MAX_STRUCTURE_EXTENT_BLOCKS = new IntRange(4, 64, 256);
 
-    // --- Servidor: desempenho (gameplay) ---
-    /** Intervalo, em ticks, de simulacao de redes sem jogador por perto. 1 = sem reducao. */
-    public static final IntRange OFFSCREEN_SIMULATION_INTERVAL_TICKS = new IntRange(1, 20, 200);
+    /**
+     * Peso de um bloco dentro de uma estrutura movel, em % do bloco macico. Blocos de veiculo contam como ocos: com o
+     * peso real nada voaria com as maquinas do jogo.
+     */
+    public static final IntRange STRUCTURE_WEIGHT_PERCENT = new IntRange(1, 10, 100);
+
+    // --- Servidor: armazenamento (gameplay) ---
+    /** Pilhas numa caixa a granel. */
+    public static final IntRange BIN_STACKS = new IntRange(1, 64, 4096);
+    /** Baldes num reservatorio de um bloco. */
+    public static final IntRange TANK_BUCKETS = new IntRange(1, 16, 1024);
+    /** Blocos de armazenamento que um armazem alcanca. */
+    public static final IntRange WAREHOUSE_BLOCKS = new IntRange(1, 64, 512);
 
     // --- Cliente: visualizacao (gameplay/UX) ---
     /** Distancia maxima, em blocos, para animar componentes. */

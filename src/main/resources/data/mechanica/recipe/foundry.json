@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BUB",
+    "BFB",
+    "PPP"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:bricks"
+    },
+    "U": {
+      "item": "minecraft:bucket"
+    },
+    "F": {
+      "item": "minecraft:blast_furnace"
+    },
+    "P": {
+      "item": "mechanica:iron_plate"
+    }
+  },
+  "result": {
+    "id": "mechanica:foundry",
+    "count": 1
+  }
+}

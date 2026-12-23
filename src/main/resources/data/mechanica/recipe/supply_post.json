@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "PNP",
+    "RHR"
+  ],
+  "key": {
+    "H": {
+      "item": "minecraft:hopper"
+    },
+    "N": {
+      "item": "mechanica:sensor"
+    },
+    "P": {
+      "item": "mechanica:conveyor"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "id": "mechanica:supply_post",
+    "count": 1
+  }
+}

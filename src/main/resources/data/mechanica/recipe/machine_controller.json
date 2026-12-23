@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "PLP",
+    "RWR"
+  ],
+  "key": {
+    "L": {
+      "item": "minecraft:lever"
+    },
+    "P": {
+      "item": "mechanica:iron_plate"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "W": {
+      "item": "mechanica:copper_wire"
+    }
+  },
+  "result": {
+    "id": "mechanica:machine_controller",
+    "count": 1
+  }
+}

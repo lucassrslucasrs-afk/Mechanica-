@@ -2,6 +2,7 @@ package com.mechanica.structures.minecraft;
 
 import com.mechanica.Mechanica;
 import com.mechanica.data.DataCorruptionException;
+import com.mechanica.network.PacketGuard;
 import com.mechanica.physics.body.BodyState;
 import com.mechanica.physics.collision.BodyShape;
 import com.mechanica.registry.Ids;
@@ -12,6 +13,8 @@ import com.mechanica.structures.recovery.StructureRecord;
 import com.mechanica.structures.selection.GridPos;
 import com.mechanica.structures.sync.DataParts;
 import com.mechanica.structures.sync.StructureReplica;
+import com.mechanica.structures.vehicle.Instruments;
+import com.mechanica.structures.vehicle.PilotKeys;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -27,13 +30,14 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-/** Pacotes das estruturas. So do servidor para o cliente: o cliente nunca informa estado. */
+/** Pacotes das estruturas. O cliente nunca informa estado: so pede para sentar e diz que teclas o piloto aperta. */
 public final class StructureNetwork {
-    private static final String VERSION = "1";
+    private static final String VERSION = "2";
     /** Limite de memoria ao ler o NBT recebido. */
     private static final long MAX_NBT_BYTES = 64L * 1024 * 1024;
 
@@ -83,6 +87,67 @@ public final class StructureNetwork {
         }
     }
 
+    /** Pedido para sentar. */
+    public record SitPayload(int entityId, int seat) implements CustomPacketPayload {
+        public static final Type<SitPayload> TYPE = new Type<>(Ids.id("structure_sit"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, SitPayload> CODEC = StreamCodec.of(
+                (buf, p) -> {
+                    buf.writeVarInt(p.entityId);
+                    buf.writeVarInt(p.seat);
+                },
+                buf -> new SitPayload(buf.readVarInt(), buf.readVarInt()));
+
+        @Override
+        public Type<SitPayload> type() {
+            return TYPE;
+        }
+    }
+
+    /** Teclas do piloto. @param toggleEngine liga ou desliga o motor */
+    public record KeysPayload(PilotKeys keys, boolean toggleEngine) implements CustomPacketPayload {
+        public static final Type<KeysPayload> TYPE = new Type<>(Ids.id("structure_keys"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, KeysPayload> CODEC = StreamCodec.of(
+                (buf, p) -> {
+                    buf.writeByte(p.keys.forward());
+                    buf.writeByte(p.keys.side());
+                    buf.writeByte(p.keys.vertical());
+                    buf.writeBoolean(p.toggleEngine);
+                },
+                buf -> new KeysPayload(new PilotKeys(buf.readByte(), buf.readByte(), buf.readByte()), buf.readBoolean()));
+
+        @Override
+        public Type<KeysPayload> type() {
+            return TYPE;
+        }
+    }
+
+    /** Painel, enviado a quem esta sentado. */
+    public record PanelPayload(int entityId, int flags, float[] values) implements CustomPacketPayload {
+        public static final Type<PanelPayload> TYPE = new Type<>(Ids.id("structure_panel"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, PanelPayload> CODEC = StreamCodec.of(
+                (buf, p) -> {
+                    buf.writeVarInt(p.entityId);
+                    buf.writeVarInt(p.flags);
+                    for (float v : p.values) {
+                        buf.writeFloat(v);
+                    }
+                },
+                buf -> {
+                    int id = buf.readVarInt();
+                    int flags = buf.readVarInt();
+                    float[] v = new float[Instruments.VALUES];
+                    for (int i = 0; i < v.length; i++) {
+                        v[i] = buf.readFloat();
+                    }
+                    return new PanelPayload(id, flags, v);
+                });
+
+        @Override
+        public Type<PanelPayload> type() {
+            return TYPE;
+        }
+    }
+
     /** Partes recebidas por entidade; so usado na thread do cliente. */
     private static final Map<StructureEntity, DataParts> INCOMING = new WeakHashMap<>();
 
@@ -91,13 +156,41 @@ public final class StructureNetwork {
     static void register(RegisterPayloadHandlersEvent event) {
         event.registrar(VERSION)
                 .playToClient(DataPayload.TYPE, DataPayload.CODEC, StructureNetwork::receiveData)
-                .playToClient(PosePayload.TYPE, PosePayload.CODEC, StructureNetwork::receivePose);
+                .playToClient(PosePayload.TYPE, PosePayload.CODEC, StructureNetwork::receivePose)
+                .playToClient(PanelPayload.TYPE, PanelPayload.CODEC, StructureNetwork::receivePanel)
+                .playToServer(SitPayload.TYPE, SitPayload.CODEC, StructureNetwork::receiveSit)
+                .playToServer(KeysPayload.TYPE, KeysPayload.CODEC, StructureNetwork::receiveKeys);
     }
 
     // ---------- servidor ----------
 
     static void sendPose(StructureEntity entity, long tick, BodyState state) {
         PacketDistributor.sendToPlayersTrackingEntity(entity, new PosePayload(entity.getId(), tick, state.toArray()));
+    }
+
+    static void sendPanel(StructureEntity entity, Instruments i) {
+        for (Entity e : entity.getPassengers()) {
+            if (e instanceof ServerPlayer player) {
+                PacketDistributor.sendToPlayer(player, new PanelPayload(entity.getId(), i.flags(), i.values()));
+            }
+        }
+    }
+
+    private static void receiveSit(SitPayload p, IPayloadContext context) {
+        if (!(context.player() instanceof ServerPlayer player) || !PacketGuard.allowRequest(player)) {
+            return;
+        }
+        StructureEntity entity = entity(p.entityId, context);
+        if (entity != null) {
+            entity.sit(player, p.seat); // confere alcance e se esta livre
+        }
+    }
+
+    private static void receiveKeys(KeysPayload p, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && PacketGuard.allowKeys(player) && player.getVehicle() instanceof StructureEntity entity
+                && entity.pilot() == player) {
+            StructureManager.get(player.serverLevel()).control(entity.structureId(), p.keys, p.toggleEngine);
+        }
     }
 
     /** Envia blocos (sem inventarios) e a pose atual a quem comecou a ver a estrutura. */
@@ -135,6 +228,18 @@ public final class StructureNetwork {
         }
     }
 
+    private static void receivePanel(PanelPayload p, IPayloadContext context) {
+        StructureEntity entity = entity(p.entityId, context);
+        if (entity == null) {
+            return;
+        }
+        try {
+            entity.setInstruments(Instruments.read(p.flags, p.values));
+        } catch (IllegalArgumentException e) {
+            Mechanica.LOGGER.warn("[mechanica] Painel invalido ignorado", e);
+        }
+    }
+
     private static void receiveData(DataPayload p, IPayloadContext context) {
         StructureEntity entity = entity(p.entityId, context);
         if (entity == null) {
@@ -152,6 +257,7 @@ public final class StructureNetwork {
             BodyShape shape = LevelTerrainView.shapeOf(s);
             entity.setStructureId(s.id());
             entity.setVisibleBlocks(visible(s));
+            entity.setCabin(VehicleBlocks.cabinOf(s));
             entity.setReplica(new StructureReplica(shape, StructureBody.massOf(s), BodyState.atRest(
                     new org.joml.Vector3d(entity.getX(), entity.getY(), entity.getZ()))));
         } catch (DataCorruptionException | IOException | RuntimeException e) {

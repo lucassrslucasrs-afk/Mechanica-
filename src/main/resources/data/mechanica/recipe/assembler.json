@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PXP",
+    "GSG",
+    "PCP"
+  ],
+  "key": {
+    "P": {
+      "item": "mechanica:steel_plate"
+    },
+    "X": {
+      "item": "minecraft:piston"
+    },
+    "G": {
+      "item": "mechanica:steel_gear"
+    },
+    "S": {
+      "item": "mechanica:shaft"
+    },
+    "C": {
+      "item": "mechanica:hardened_steel_ingot"
+    }
+  },
+  "result": {
+    "id": "mechanica:assembler",
+    "count": 1
+  }
+}

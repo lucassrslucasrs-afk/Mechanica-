@@ -34,7 +34,7 @@ Cada um tem texto em pt_br e en_us.
 | `terrain` | terreno natural | terra, areia, cascalho, argila, pedras naturais, end stone |
 | `immovable` | nunca se move | bedrock, portais, spawners, deepslate reforçado |
 | `joint` | fica no mundo | vazia |
-| `controller` | assento ou painel | vazia |
+| `controller` | assento ou painel | `minecraft:lectern` (provisório, M35) |
 
 Bloco inquebrável também é tratado como imóvel. Pedra natural conta como terreno mesmo quando usada em construção; colar resolve.
 

@@ -1,0 +1,29 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:casing_module",
+      "count": 4
+    },
+    {
+      "item": "mechanica:copper_coil",
+      "count": 1
+    },
+    {
+      "item": "mechanica:precision_gear",
+      "count": 2
+    },
+    {
+      "item": "mechanica:machine_frame",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:processor_core",
+      "count": 1
+    }
+  ],
+  "energy_j": 120000.0,
+  "tolerance_mm": 0.06
+}

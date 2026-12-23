@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mechanica:block/processor_core"
+    },
+    "facing=east": {
+      "model": "mechanica:block/processor_core",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mechanica:block/processor_core",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanica:block/processor_core",
+      "y": 270
+    }
+  }
+}

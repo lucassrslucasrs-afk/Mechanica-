@@ -1,0 +1,38 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "ready": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:power": true
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "mechanica:crusher",
+      "mechanica:grinder",
+      "mechanica:separator",
+      "mechanica:mixer",
+      "mechanica:compactor",
+      "mechanica:shredder",
+      "mechanica:iron_ingot_from_smelting_dust",
+      "mechanica:iron_ingot_from_blasting_dust",
+      "mechanica:copper_ingot_from_smelting_dust",
+      "mechanica:copper_ingot_from_blasting_dust"
+    ]
+  }
+}

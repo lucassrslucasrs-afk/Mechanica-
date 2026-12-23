@@ -1,0 +1,18 @@
+{
+  "machine": "lathe",
+  "inputs": [
+    {
+      "item": "mechanica:steel_ingot",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:bearing_ring",
+      "count": 2
+    }
+  ],
+  "material": "mechanica:steel",
+  "removed_cm3": 35.0,
+  "tolerance_mm": 0.02
+}

@@ -1,0 +1,10 @@
+Mechanica
+Copyright (c) 2026 Mechanica Team
+
+Todos os direitos reservados. Este projeto nao autoriza copia, redistribuicao nem modificacao sem permissao dos autores.
+All rights reserved.
+
+O projeto parte do modelo oficial NeoForge MDK (licenca MIT) e usa o Gradle Wrapper (Apache License 2.0).
+Os testes usam JUnit 5 (Eclipse Public License 2.0) e JOML (licenca MIT), que nao entram no JAR.
+Texturas, modelos e textos sao originais do projeto; alguns modelos citam texturas do proprio Minecraft, que nao sao distribuidas aqui.
+Minecraft e marca da Mojang/Microsoft. Este mod nao e oficial nem tem ligacao com elas.

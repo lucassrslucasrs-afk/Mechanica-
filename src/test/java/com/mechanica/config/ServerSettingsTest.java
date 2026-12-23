@@ -6,8 +6,8 @@ import com.mechanica.physics.units.Temperature;
 import org.junit.jupiter.api.Test;
 
 class ServerSettingsTest {
-    private static ServerSettings with(double k, int budget, int nodes, int interval) {
-        return new ServerSettings(k, SimulationDifficulty.STANDARD, budget, nodes, interval);
+    private static ServerSettings with(double k, int budget, int nodes) {
+        return new ServerSettings(k, SimulationDifficulty.STANDARD, budget, nodes);
     }
 
     @Test
@@ -25,13 +25,12 @@ class ServerSettingsTest {
 
     @Test
     void rejectsImpossibleValues() {
-        assertThrows(IllegalArgumentException.class, () -> with(0.0, 10, 4096, 20));
-        assertThrows(IllegalArgumentException.class, () -> with(-5.0, 10, 4096, 20));
-        assertThrows(IllegalArgumentException.class, () -> with(Double.NaN, 10, 4096, 20));
-        assertThrows(IllegalArgumentException.class, () -> with(293.15, 0, 4096, 20));
-        assertThrows(IllegalArgumentException.class, () -> with(293.15, 10, 1, 20));
-        assertThrows(IllegalArgumentException.class, () -> with(293.15, 10, 4096, 0));
-        assertThrows(IllegalArgumentException.class, () -> new ServerSettings(293.15, null, 10, 4096, 20));
+        assertThrows(IllegalArgumentException.class, () -> with(0.0, 10, 4096));
+        assertThrows(IllegalArgumentException.class, () -> with(-5.0, 10, 4096));
+        assertThrows(IllegalArgumentException.class, () -> with(Double.NaN, 10, 4096));
+        assertThrows(IllegalArgumentException.class, () -> with(293.15, 0, 4096));
+        assertThrows(IllegalArgumentException.class, () -> with(293.15, 10, 1));
+        assertThrows(IllegalArgumentException.class, () -> new ServerSettings(293.15, null, 10, 4096));
     }
 
     @Test

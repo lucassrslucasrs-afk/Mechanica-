@@ -1,0 +1,23 @@
+{
+  "machine": "grinder",
+  "inputs": [
+    {
+      "item": "minecraft:blaze_rod",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "minecraft:blaze_powder",
+      "count": 3
+    }
+  ],
+  "properties": {
+    "density": 2000,
+    "hardness": 3,
+    "tensile_mpa": 15
+  },
+  "volume": 0.02,
+  "feed_mm": 100,
+  "product_mm": 0.5
+}

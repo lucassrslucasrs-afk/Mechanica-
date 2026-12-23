@@ -1,0 +1,24 @@
+{
+  "machine": "grinder",
+  "inputs": [
+    {
+      "item": "minecraft:raw_iron",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:iron_dust",
+      "count": 1
+    },
+    {
+      "item": "mechanica:iron_dust",
+      "count": 1,
+      "chance": 0.25
+    }
+  ],
+  "material": "mechanica:stone",
+  "volume": 0.1111,
+  "feed_mm": 50,
+  "product_mm": 0.1
+}

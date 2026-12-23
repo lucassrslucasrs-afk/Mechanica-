@@ -1,0 +1,89 @@
+{
+  "parent": "mechanica:heat_treatment",
+  "display": {
+    "icon": {
+      "id": "mechanica:lathe"
+    },
+    "title": {
+      "translate": "technology.mechanica.machining"
+    },
+    "description": {
+      "translate": "technology.mechanica.machining.about"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "steel_rod": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:heat_treatment": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:steel_rod"
+          }
+        ]
+      }
+    },
+    "bearing": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:heat_treatment": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:bearing"
+          }
+        ]
+      }
+    },
+    "machine_frame": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:heat_treatment": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:machine_frame"
+          }
+        ]
+      }
+    }
+  }
+}

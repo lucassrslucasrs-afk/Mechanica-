@@ -13,7 +13,11 @@ public enum Quantity {
     FLUID_FLOW("m³/s"),
     /** Nivel de reservatorio como fracao 0..1. */
     FILL_FRACTION("fracao"),
-    ITEM_COUNT("itens");
+    ITEM_COUNT("itens"),
+    /** Estado de maquina, pela ordem de {@code MachineState}. */
+    MACHINE_STATE("estado"),
+    /** Posicao de um atuador, de 0 (recolhido, fechado, solto) a 1. */
+    POSITION("posicao");
 
     private final String unitSymbol;
 

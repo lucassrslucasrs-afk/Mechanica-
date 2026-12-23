@@ -1,0 +1,28 @@
+{
+  "machine": "grinder",
+  "inputs": [
+    {
+      "item": "minecraft:bone",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "minecraft:bone_meal",
+      "count": 4
+    },
+    {
+      "item": "minecraft:bone_meal",
+      "count": 1,
+      "chance": 0.5
+    }
+  ],
+  "properties": {
+    "density": 1900,
+    "hardness": 4,
+    "tensile_mpa": 15
+  },
+  "volume": 0.02,
+  "feed_mm": 100,
+  "product_mm": 0.5
+}

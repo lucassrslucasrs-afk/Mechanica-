@@ -3,10 +3,14 @@ package com.mechanica.structures.minecraft;
 import com.mechanica.Mechanica;
 import com.mechanica.config.MechanicaConfig;
 import com.mechanica.config.ServerSettings;
+import com.mechanica.data.backup.FileGuard;
+import com.mechanica.physics.aero.BodyDrag;
+import com.mechanica.physics.body.BodyState;
 import com.mechanica.physics.body.MassProperties;
 import com.mechanica.physics.body.RigidBody;
 import com.mechanica.physics.collision.BodyShape;
 import com.mechanica.physics.collision.CollisionWorld;
+import com.mechanica.physics.propulsion.AirState;
 import com.mechanica.registry.ModEntities;
 import com.mechanica.structures.assembly.AssembledStructure;
 import com.mechanica.structures.assembly.AssemblyResult;
@@ -24,6 +28,14 @@ import com.mechanica.structures.selection.StructureSelector;
 import com.mechanica.structures.sync.PoseSender;
 import com.mechanica.structures.sync.StepThrottle;
 import com.mechanica.structures.sync.StructureReplica;
+import com.mechanica.structures.vehicle.Cabin;
+import com.mechanica.structures.vehicle.PilotKeys;
+import com.mechanica.structures.vehicle.TestKits;
+import com.mechanica.structures.vehicle.Vehicle;
+import com.mechanica.structures.vehicle.VehicleKind;
+import com.mechanica.structures.vehicle.VehicleParts;
+import java.io.IOException;
+import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -34,6 +46,8 @@ import java.util.UUID;
 import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.storage.LevelResource;
 import org.joml.Vector3d;
 
 /**
@@ -44,6 +58,11 @@ public final class StructureManager {
     /** Inclinacao maxima aceita ao desmontar (rad, ~17 graus). */
     private static final double MAX_ALIGN_ANGLE = 0.3;
     private static final double TICK_SECONDS = 0.05;
+    /** Sem noticias do piloto por este tempo (ticks), os comandos voltam ao neutro. */
+    private static final int KEYS_TIMEOUT = 40;
+    private static final int PANEL_INTERVAL = 4;
+    /** Enquanto nao ha rede de energia ligada ao veiculo (W). */
+    private static final double UNLIMITED_SUPPLY = 1.0e12;
     private static final Map<ServerLevel, StructureManager> MANAGERS = new WeakHashMap<>();
 
     private static final class Active {
@@ -51,14 +70,32 @@ public final class StructureManager {
         final RigidBody body;
         final BodyShape shape;
         final int bodyId;
+        final BodyDrag drag;
         final PoseSender sender = new PoseSender();
+        /** Massa so dos blocos; a do corpo pode incluir gas. */
+        final MassProperties mass;
+        final Cabin cabin;
         StructureEntity entity;
+        /** Nulo sem assento de piloto. */
+        Vehicle vehicle;
+        PilotKeys keys = PilotKeys.NONE;
+        int keysAge;
 
         Active(AssembledStructure<BlockSnapshot> structure, RigidBody body, BodyShape shape, int bodyId) {
             this.structure = structure;
             this.body = body;
             this.shape = shape;
             this.bodyId = bodyId;
+            this.drag = new BodyDrag(structure.parts().keySet());
+            this.mass = body.mass();
+            this.cabin = VehicleBlocks.cabinOf(structure);
+            if (cabin.hasPilotSeat()) {
+                this.vehicle = new Vehicle(VehicleParts.NONE, cabin.axes()); // as pecas vem com os blocos de maquina
+            }
+        }
+
+        BodyState state() {
+            return vehicle == null ? body.state() : vehicle.structureState(body);
         }
     }
 
@@ -67,17 +104,47 @@ public final class StructureManager {
 
     private final ServerLevel level;
     private final StructureSavedData data;
+    private final Path file;
     private final LevelStructureWorld world;
+    private final LevelTerrainView terrain;
     private final CollisionWorld collisions;
     private final StepThrottle throttle = new StepThrottle();
     private final Map<UUID, Active> active = new LinkedHashMap<>();
 
     private StructureManager(ServerLevel level) {
         this.level = level;
+        this.file = DimensionType.getStorageFolder(level.dimension(), level.getServer().getWorldPath(LevelResource.ROOT))
+                .resolve("data").resolve(StructureSavedData.NAME + ".dat");
+        checkFile();
         this.data = level.getDataStorage().computeIfAbsent(StructureSavedData.factory(), StructureSavedData.NAME);
-        this.world = new LevelStructureWorld(level, new MaterialBlockMass(level.registryAccess()));
-        this.collisions = new CollisionWorld(new LevelTerrainView(level));
+        MaterialBlockMass solid = new MaterialBlockMass(level.registryAccess());
+        this.world = new LevelStructureWorld(level,
+                state -> solid.applyAsDouble(state) * MechanicaConfig.serverSettings().structureWeightPercent() / 100.0);
+        this.terrain = new LevelTerrainView(level);
+        this.collisions = new CollisionWorld(terrain);
         recover();
+    }
+
+    /** Antes de o jogo ler: um arquivo estragado viraria um registro vazio, e as estruturas sumiriam. */
+    private void checkFile() {
+        try {
+            FileGuard.Outcome outcome = FileGuard.prepare(file);
+            if (outcome == FileGuard.Outcome.RESTORED) {
+                Mechanica.LOGGER.error("[mechanica] {} estava estragado; a ultima copia boa foi usada", file);
+            } else if (outcome == FileGuard.Outcome.LOST) {
+                Mechanica.LOGGER.error("[mechanica] {} estava estragado e nao ha copia; o original foi guardado ao lado", file);
+            }
+        } catch (IOException e) {
+            Mechanica.LOGGER.error("[mechanica] Falha ao conferir {}", file, e);
+        }
+    }
+
+    private void backup() {
+        try {
+            FileGuard.backup(file);
+        } catch (IOException e) {
+            Mechanica.LOGGER.warn("[mechanica] Falha ao copiar {}", file, e);
+        }
     }
 
     /** Cria na primeira vez, o que tambem recupera trocas interrompidas; chamar com o mundo ja carregado. */
@@ -193,7 +260,7 @@ public final class StructureManager {
                 RigidBody rest = new RigidBody(StructureBody.massOf(a.structure), a.body.state());
                 Vector3d shift = corner.sub(rest.toWorld(new Vector3d(), new Vector3d()));
                 var state = rest.state();
-                StructureRecord<BlockSnapshot> r = new StructureRecord<>(a.structure, new com.mechanica.physics.body.BodyState(
+                StructureRecord<BlockSnapshot> r = new StructureRecord<>(a.structure, new BodyState(
                         shift.add(state.position()), state.orientation(), new Vector3d(), new Vector3d()), null);
                 data.records.put(id, r);
                 flush();
@@ -209,6 +276,41 @@ public final class StructureManager {
         Active a = active.get(id);
         a.body.setVelocity(new Vector3d(a.body.velocity()).add(x, y, z));
         collisions.wake(a.bodyId);
+    }
+
+    /** Resultado de {@link #equip}. */
+    public enum Equip {
+        OK,
+        NO_PILOT_SEAT,
+        TOO_HEAVY
+    }
+
+    /** Poe pecas invisiveis de teste num veiculo. Nao sao salvas. */
+    public Equip equip(UUID id, VehicleKind kind) {
+        Active a = active.get(id);
+        if (!a.cabin.hasPilotSeat()) {
+            return Equip.NO_PILOT_SEAT;
+        }
+        if (a.mass.massKg() > TestKits.MAX_MASS_KG) {
+            return Equip.TOO_HEAVY;
+        }
+        a.body.setMass(a.mass); // o kit anterior podia ter gas
+        a.vehicle = new Vehicle(TestKits.of(kind, a.mass, a.shape.bounds(), a.cabin.axes()), a.cabin.axes());
+        collisions.wake(a.bodyId);
+        return Equip.OK;
+    }
+
+    /** Comandos do piloto; quem chama ja conferiu que e ele. */
+    void control(UUID id, PilotKeys keys, boolean toggleEngine) {
+        Active a = active.get(id);
+        if (a == null || a.vehicle == null) {
+            return;
+        }
+        a.keys = keys;
+        a.keysAge = 0;
+        if (toggleEngine) {
+            a.vehicle.setRunning(!a.vehicle.running());
+        }
     }
 
     /** Estrutura mais proxima do ponto, ate {@code range} metros do centro dela. */
@@ -235,9 +337,13 @@ public final class StructureManager {
     private void flush() {
         data.setDirty();
         level.getDataStorage().save();
+        backup();
     }
 
     void onLevelSaved() {
+        if (!data.records.isEmpty()) {
+            backup();
+        }
         if (data.records.values().removeIf(StructureRecord::onWorldSaved) | !data.records.isEmpty()) {
             data.setDirty();
         }
@@ -257,7 +363,13 @@ public final class StructureManager {
         if (throttle.ready(settings.tickBudgetMillis())) {
             long start = System.nanoTime();
             for (Active a : active.values()) {
-                a.body.applyGravity(1.0);
+                AirState air = AirState.still(a.body.position().y() - level.getSeaLevel(), 1.0);
+                if (a.vehicle == null) {
+                    a.body.applyGravity(1.0);
+                } else {
+                    drive(a, air);
+                }
+                a.drag.apply(a.body, air);
             }
             collisions.step(TICK_SECONDS);
             throttle.spent((System.nanoTime() - start) / 1.0e6, settings.tickBudgetMillis());
@@ -265,7 +377,7 @@ public final class StructureManager {
         long time = level.getGameTime();
         for (Map.Entry<UUID, Active> e : active.entrySet()) {
             Active a = e.getValue();
-            var state = a.body.state();
+            BodyState state = a.state();
             data.records.get(e.getKey()).setState(state);
             represent(e.getKey(), a);
             if (a.entity != null) {
@@ -273,9 +385,23 @@ public final class StructureManager {
                 if (a.sender.shouldSend(time, state)) {
                     StructureNetwork.sendPose(a.entity, time, state);
                 }
+                if (time % PANEL_INTERVAL == 0 && a.vehicle != null && a.vehicle.instruments() != null) {
+                    StructureNetwork.sendPanel(a.entity, a.vehicle.instruments());
+                }
             }
         }
         data.setDirty();
+    }
+
+    private void drive(Active a, AirState air) {
+        boolean manned = a.entity != null && !a.entity.isRemoved() && a.entity.pilot() != null;
+        if (!manned || ++a.keysAge > KEYS_TIMEOUT) {
+            a.keys = PilotKeys.NONE;
+        }
+        a.vehicle.tick(a.body, manned ? a.keys : null, UNLIMITED_SUPPLY, air, level.getSeaLevel(), terrain, TICK_SECONDS);
+        if (a.vehicle.running()) {
+            collisions.wake(a.bodyId); // parado no ar ou no chao, ainda precisa responder aos comandos
+        }
     }
 
     /** Garante a entidade enquanto o lugar estiver carregado; o jogo a descarta junto com o chunk. */
@@ -290,7 +416,8 @@ public final class StructureManager {
         }
         StructureEntity entity = new StructureEntity(ModEntities.STRUCTURE.get(), level);
         entity.setStructureId(id);
-        entity.setReplica(new StructureReplica(a.shape, a.body.mass(), a.body.state()));
+        entity.setCabin(a.cabin);
+        entity.setReplica(new StructureReplica(a.shape, a.mass, a.state()));
         if (level.addFreshEntity(entity)) {
             a.entity = entity;
         }

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "mechanica:block/tool_top",
+    "bottom": "mechanica:block/tool_side",
+    "side": "mechanica:block/warehouse_side"
+  }
+}

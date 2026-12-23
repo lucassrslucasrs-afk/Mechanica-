@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "lit=false,triggered=false": {
+      "model": "mechanica:block/controller"
+    },
+    "lit=false,triggered=true": {
+      "model": "mechanica:block/controller_alarm"
+    },
+    "lit=true,triggered=false": {
+      "model": "mechanica:block/controller_on"
+    },
+    "lit=true,triggered=true": {
+      "model": "mechanica:block/controller_alarm"
+    }
+  }
+}

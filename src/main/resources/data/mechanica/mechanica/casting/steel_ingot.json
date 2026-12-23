@@ -1,0 +1,6 @@
+{
+  "material": "mechanica:steel",
+  "mold": "mechanica:ingot_mold",
+  "ingots": 1.0,
+  "output": "mechanica:steel_ingot"
+}

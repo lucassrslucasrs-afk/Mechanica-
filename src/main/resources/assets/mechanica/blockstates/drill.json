@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mechanica:block/drill"
+    },
+    "facing=east": {
+      "model": "mechanica:block/drill",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mechanica:block/drill",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanica:block/drill",
+      "y": 270
+    }
+  }
+}

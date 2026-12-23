@@ -1,0 +1,22 @@
+{
+  "machine": "compactor",
+  "inputs": [
+    {
+      "item": "minecraft:snow_block",
+      "count": 2
+    }
+  ],
+  "outputs": [
+    {
+      "item": "minecraft:ice",
+      "count": 1
+    }
+  ],
+  "properties": {
+    "density": 400,
+    "hardness": 1,
+    "tensile_mpa": 3
+  },
+  "volume": 2,
+  "strain": 1.0
+}

@@ -1,0 +1,19 @@
+{
+  "machine": "grinder",
+  "inputs": [
+    {
+      "item": "minecraft:coal",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:coal_dust",
+      "count": 1
+    }
+  ],
+  "material": "mechanica:coal",
+  "volume": 0.1111,
+  "feed_mm": 50,
+  "product_mm": 0.1
+}

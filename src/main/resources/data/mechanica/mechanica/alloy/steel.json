@@ -1,0 +1,9 @@
+{
+  "result": "mechanica:steel",
+  "parts": {
+    "mechanica:iron": 0.98,
+    "mechanica:coal": 0.02
+  },
+  "min_kelvin": 1811.0,
+  "rate": 0.5
+}

@@ -7,9 +7,14 @@ modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
 authors="Mechanica Team"
+logoFile="mechanica.png"
+logoBlur=false
 description='''
-Ecossistema de engenharia industrial para Minecraft: simulacao mecanica, eletrica, termica,
-estrutural e de automacao, com identidade visual vanilla.
+Medieval industrial engineering: coal engines, shafts, processing and machining, steel and alloys, automation,
+logistics and production control, with real torque, heat and wear. Does not need Create. Beta version.
+
+Engenharia medieval industrial: motores a carvao, eixos, processamento, usinagem, aco e ligas, automacao, logistica e
+controle de producao, com torque, calor e desgaste de verdade. Nao precisa do Create. Versao beta.
 '''
 
 [[dependencies.${mod_id}]]

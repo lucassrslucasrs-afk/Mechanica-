@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "mechanica:block/foundry_front",
+    "side": "minecraft:block/bricks",
+    "top": "mechanica:block/foundry_top"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "machine": "mill",
+  "inputs": [
+    {
+      "item": "mechanica:steel_gear",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:precision_gear",
+      "count": 1
+    }
+  ],
+  "material": "mechanica:steel",
+  "removed_cm3": 15.0,
+  "tolerance_mm": 0.025
+}

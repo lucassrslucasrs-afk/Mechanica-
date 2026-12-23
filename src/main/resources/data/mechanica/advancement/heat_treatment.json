@@ -1,0 +1,41 @@
+{
+  "parent": "mechanica:steel",
+  "display": {
+    "icon": {
+      "id": "mechanica:hardened_steel_ingot"
+    },
+    "title": {
+      "translate": "technology.mechanica.heat_treatment"
+    },
+    "description": {
+      "translate": "technology.mechanica.heat_treatment.about"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "hardened_steel_ingot": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:steel": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:hardened_steel_ingot"
+          }
+        ]
+      }
+    }
+  }
+}

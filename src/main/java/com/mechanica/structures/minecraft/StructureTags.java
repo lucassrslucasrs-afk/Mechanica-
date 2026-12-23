@@ -12,6 +12,7 @@ public final class StructureTags {
     public static final TagKey<Block> IMMOVABLE = tag("immovable");
     public static final TagKey<Block> JOINT = tag("joint");
     public static final TagKey<Block> CONTROLLER = tag("controller");
+    public static final TagKey<Block> SEAT = tag("seat");
 
     private StructureTags() {}
 

@@ -1,6 +1,9 @@
 package com.mechanica.registry;
 
 import com.mechanica.core.MechanicaConstants;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /** Registro de itens. */
@@ -8,4 +11,66 @@ public final class ModItems {
     private ModItems() {}
 
     public static final DeferredRegister.Items REGISTER = DeferredRegister.createItems(MechanicaConstants.MOD_ID);
+
+    public static final DeferredItem<BlockItem> SHAFT = REGISTER.registerSimpleBlockItem(ModBlocks.SHAFT);
+    public static final DeferredItem<BlockItem> FUEL_ENGINE = REGISTER.registerSimpleBlockItem(ModBlocks.FUEL_ENGINE);
+
+    public static final DeferredItem<Item> IRON_PLATE = REGISTER.registerSimpleItem("iron_plate");
+    public static final DeferredItem<Item> COPPER_PLATE = REGISTER.registerSimpleItem("copper_plate");
+    public static final DeferredItem<Item> IRON_DUST = REGISTER.registerSimpleItem("iron_dust");
+    public static final DeferredItem<Item> COPPER_DUST = REGISTER.registerSimpleItem("copper_dust");
+    public static final DeferredItem<Item> COAL_DUST = REGISTER.registerSimpleItem("coal_dust");
+    public static final DeferredItem<Item> SAWDUST = REGISTER.registerSimpleItem("sawdust");
+    public static final DeferredItem<Item> FUEL_BRIQUETTE = REGISTER.registerSimpleItem("fuel_briquette");
+    public static final DeferredItem<Item> STEEL_INGOT = REGISTER.registerSimpleItem("steel_ingot");
+    public static final DeferredItem<Item> STEEL_PLATE = REGISTER.registerSimpleItem("steel_plate");
+    public static final DeferredItem<Item> HARDENED_STEEL_INGOT = REGISTER.registerSimpleItem("hardened_steel_ingot");
+    public static final DeferredItem<Item> RED_ALLOY_INGOT = REGISTER.registerSimpleItem("red_alloy_ingot");
+    public static final DeferredItem<Item> IRON_GEAR = REGISTER.registerSimpleItem("iron_gear");
+    public static final DeferredItem<Item> STEEL_GEAR = REGISTER.registerSimpleItem("steel_gear");
+    public static final DeferredItem<Item> INGOT_MOLD = REGISTER.registerSimpleItem("ingot_mold");
+    public static final DeferredItem<Item> PLATE_MOLD = REGISTER.registerSimpleItem("plate_mold");
+    public static final DeferredItem<Item> GEAR_MOLD = REGISTER.registerSimpleItem("gear_mold");
+    public static final DeferredItem<Item> STEEL_ROD = REGISTER.registerSimpleItem("steel_rod");
+    public static final DeferredItem<Item> BEARING_RING = REGISTER.registerSimpleItem("bearing_ring");
+    public static final DeferredItem<Item> VALVE_BODY = REGISTER.registerSimpleItem("valve_body");
+    public static final DeferredItem<Item> NOZZLE = REGISTER.registerSimpleItem("nozzle");
+    public static final DeferredItem<Item> PRECISION_GEAR = REGISTER.registerSimpleItem("precision_gear");
+    public static final DeferredItem<Item> TURBINE_BLADE = REGISTER.registerSimpleItem("turbine_blade");
+    public static final DeferredItem<Item> COPPER_WIRE = REGISTER.registerSimpleItem("copper_wire");
+    public static final DeferredItem<Item> BEARING = REGISTER.registerSimpleItem("bearing");
+    public static final DeferredItem<Item> VALVE = REGISTER.registerSimpleItem("valve");
+    public static final DeferredItem<Item> COPPER_COIL = REGISTER.registerSimpleItem("copper_coil");
+    public static final DeferredItem<Item> RADIATOR = REGISTER.registerSimpleItem("radiator");
+    public static final DeferredItem<Item> MACHINE_FRAME = REGISTER.registerSimpleItem("machine_frame");
+
+    // ferramentas de corte: a durabilidade e quanto material cortam (ver MachiningMath.toolDamage)
+    public static final DeferredItem<Item> STEEL_TOOL_BIT = REGISTER.registerSimpleItem("steel_tool_bit", new Item.Properties().durability(400));
+    public static final DeferredItem<Item> HARDENED_TOOL_BIT = REGISTER.registerSimpleItem("hardened_tool_bit", new Item.Properties().durability(1500));
+    public static final DeferredItem<Item> DIAMOND_TOOL_BIT = REGISTER.registerSimpleItem("diamond_tool_bit", new Item.Properties().durability(5000));
+
+    static {
+        REGISTER.registerSimpleBlockItem(ModBlocks.FOUNDRY);
+        REGISTER.registerSimpleBlockItem(ModBlocks.CASTING_TABLE);
+        REGISTER.registerSimpleBlockItem(ModBlocks.HEAT_TREATER);
+        REGISTER.registerSimpleBlockItem(ModBlocks.SENSOR);
+        REGISTER.registerSimpleBlockItem(ModBlocks.CLUTCH);
+        REGISTER.registerSimpleBlockItem(ModBlocks.SPEED_CONTROLLER);
+        REGISTER.registerSimpleBlockItem(ModBlocks.MACHINE_CONTROLLER);
+        REGISTER.registerSimpleBlockItem(ModBlocks.LOGIC_MODULE);
+        REGISTER.registerSimpleBlockItem(ModBlocks.CONTROLLER);
+        REGISTER.registerSimpleBlockItem(ModBlocks.MONITOR);
+        REGISTER.registerSimpleBlockItem(ModBlocks.LOADER);
+        REGISTER.registerSimpleBlockItem(ModBlocks.DISPATCHER);
+        REGISTER.registerSimpleBlockItem(ModBlocks.SUPPLY_POST);
+        REGISTER.registerSimpleBlockItem(ModBlocks.WAREHOUSE);
+        REGISTER.registerSimpleBlockItem(ModBlocks.PRODUCTION_DESK);
+        ModBlocks.STORAGES.values().forEach(REGISTER::registerSimpleBlockItem);
+        ModBlocks.TRANSPORTS.values().forEach(REGISTER::registerSimpleBlockItem);
+        REGISTER.registerSimpleBlockItem(ModBlocks.ENGINE_CORE);
+        REGISTER.registerSimpleBlockItem(ModBlocks.PROCESSOR_CORE);
+        ModBlocks.MODULES.values().forEach(REGISTER::registerSimpleBlockItem);
+        ModBlocks.PROCESSING.values().forEach(REGISTER::registerSimpleBlockItem);
+        ModBlocks.MACHINE_TOOLS.values().forEach(REGISTER::registerSimpleBlockItem);
+    }
 }

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "G",
+    "C",
+    "G"
+  ],
+  "key": {
+    "C": {
+      "item": "mechanica:conveyor"
+    },
+    "G": {
+      "item": "mechanica:iron_gear"
+    }
+  },
+  "result": {
+    "id": "mechanica:splitter",
+    "count": 1
+  }
+}
