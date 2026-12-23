@@ -1,6 +1,6 @@
 """Gera texturas e modelos em src/main/resources. Uso: python3 tools/art/build.py"""
 import glob, json, os, re
-from blocks5 import *
+from blocks6 import *
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(HERE + '/../../src/main/resources/assets/mechanica')
 def auto(f, a, b):
     return {'north': [16-b[0],16-b[1],16-a[0],16-a[1]], 'south': [a[0],16-b[1],b[0],16-a[1]], 'west': [a[2],16-b[1],b[2],16-a[1]], 'east': [16-b[2],16-b[1],16-a[2],16-a[1]], 'up': [a[0],a[2],b[0],b[2]], 'down': [a[0],16-b[2],b[0],16-a[2]]}[f]
@@ -51,7 +51,7 @@ if __name__ == '__main__':
     for n, (t, e, p) in P.items():
         for q in e: [f.pop('cullface', None) for f in q['faces'].values()]
         emit(f'{ROOT}/models/block/part/{n}.json', t, e, p)
-    for n in sorted({re.sub('_(on|alarm|\\d)$', '', k) for k in B} - {'cardan_up', 'fluid_pipe_arm', 'steam_pipe_arm', 'fluid_valve_open', 'electric_cable_arm', 'heat_conductor_arm', 'transformer_up', 'circuit_breaker_closed', 'fuse_box_closed', 'electric_lamp_dim', 'electric_lamp_bright'}): emit(f"{ROOT}/models/item/{n.removesuffix('_side').replace('_pipe_core', '_pipe').replace('_cable_core', '_cable').replace('_conductor_core', '_conductor')}.json", *merged(n + '_0' if n + '_0' in B else n), DISPLAY.get(n))
+    for n in sorted({re.sub('_(on|alarm|\\d)$', '', k) for k in B} - {'cardan_up', 'fluid_pipe_arm', 'steam_pipe_arm', 'fluid_valve_open', 'electric_cable_arm', 'heat_conductor_arm', 'transformer_up', 'circuit_breaker_closed', 'fuse_box_closed', 'electric_lamp_dim', 'electric_lamp_bright', 'wing_upright', 'control_surface_upright'}): emit(f"{ROOT}/models/item/{n.removesuffix('_side').replace('_pipe_core', '_pipe').replace('_cable_core', '_cable').replace('_conductor_core', '_conductor')}.json", *merged(n + '_0' if n + '_0' in B else n), DISPLAY.get(n))
     for n, t in ITEMS.items():
         t.im.save(f'{ROOT}/textures/item/{n}.png'); json.dump({'parent': 'minecraft:item/generated', 'textures': {'layer0': f'mechanica:item/{n}'}}, open(f'{ROOT}/models/item/{n}.json', 'w'))
     print(len(T), 'texturas,', len(B), 'modelos,', len(P), 'pecas')

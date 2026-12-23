@@ -332,7 +332,7 @@ class VehicleTest {
     @Test
     void panelSurvivesTheNetworkAndBadDataIsRefused() {
         Instruments a = new Instruments(VehicleKind.AIRSHIP, VehicleState.STARTING, Set.of(VehicleState.Warning.STALL, VehicleState.Warning.UNMANNED),
-                1.5, 100, -2, 270, 5, -5, 0.5, 40);
+                1.5, 100, -2, 270, 5, -5, 0.5, 40, 0.75);
         assertEquals(a, Instruments.read(a.flags(), a.values()));
         assertThrows(IllegalArgumentException.class, () -> Instruments.read(a.flags(), new float[3]));
         assertThrows(IllegalArgumentException.class, () -> Instruments.read(15, a.values()));

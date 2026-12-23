@@ -12,6 +12,7 @@ import com.mechanica.industrial.minecraft.AxisPartBlock;
 import com.mechanica.industrial.minecraft.CardanBlock;
 import com.mechanica.industrial.minecraft.ConnectedPipeBlock;
 import com.mechanica.industrial.minecraft.MachineBlock;
+import com.mechanica.industrial.minecraft.Operable;
 import com.mechanica.industrial.minecraft.ReverserBlock;
 import com.mechanica.industrial.minecraft.ShaftNodeBlockEntity;
 import com.mechanica.industrial.minecraft.SteamTurbineBlock;
@@ -323,6 +324,44 @@ public final class MachineGameTests {
         helper.assertTrue(count(inventory(helper, pos, Direction.UP), Items.DIAMOND) == 0, "da para tirar itens que tambem estao na copia");
         helper.assertTrue(broken.getCompound("items").equals(block.saveWithFullMetadata(registries).getCompound("items")), "a copia mudou");
         helper.succeed();
+    }
+
+    /** Um veiculo pesa o que os blocos dele dizem, e carvao e gas voltam com eles ao desmontar. */
+    @GameTest(template = ContentGameTests.ROOM)
+    public static void vehicleKeepsItsFuelAndGas(GameTestHelper helper) {
+        BlockPos cockpit = at(3).above();
+        BlockPos engine = at(5).above();
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        for (int x = 3; x <= 5; x++) {
+            helper.setBlock(at(x), ModBlocks.VEHICLE_FRAME.get());
+        }
+        helper.setBlock(cockpit, ModBlocks.COCKPIT.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
+        helper.setBlock(cockpit.east(), ModBlocks.VEHICLE_SEAT.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
+        helper.setBlock(engine, ModBlocks.VEHICLE_ENGINE.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.COAL, 64));
+        helper.useBlock(engine, player);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.HYDROGEN_CYLINDER.get(), 16));
+        helper.useBlock(cockpit, player);
+        String fuel = report(helper, engine);
+        String gas = report(helper, cockpit);
+        StructureManager manager = StructureManager.get(helper.getLevel());
+        AssemblyResult<BlockSnapshot> made = manager.assemble(SelectionRequest.of(LevelStructureView.toGridPos(helper.absolutePos(cockpit)), SelectionMode.CONNECTED,
+                StructureLimits.of(MechanicaConfig.serverSettings())));
+        helper.assertTrue(made.structure() != null && made.structure().parts().size() == 6, "montagem: " + made.status());
+        helper.assertTrue(Math.abs(made.structure().massKg() - (3 * 25 + 40 + 15 + 150)) < 1.0e-6, made.structure().massKg() + " kg");
+        StructureManager.Disassembly back = manager.disassemble(made.structure().id());
+        helper.assertTrue(back.result() != null && back.result().status() == DisassemblyResult.Status.PLACED, "desmontagem falhou");
+        helper.assertTrue(report(helper, engine).equals(fuel) && report(helper, cockpit).equals(gas), report(helper, engine) + ", " + report(helper, cockpit));
+        helper.getLevel().destroyBlock(helper.absolutePos(engine), true);
+        helper.runAfterDelay(2, () -> {
+            helper.assertTrue(helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(engine)).inflate(3.0)).stream()
+                    .mapToInt(e -> e.getItem().is(Items.CHARCOAL) ? e.getItem().getCount() : 0).sum() == 64, "o carvao nao voltou");
+            helper.succeed();
+        });
+    }
+
+    private static String report(GameTestHelper helper, BlockPos pos) {
+        return helper.getLevel().getBlockEntity(helper.absolutePos(pos)) instanceof Operable block ? block.report().toString() : "nada em " + pos;
     }
 
     /** Montar tira os blocos do mundo; desmontar devolve todos ao lugar. */

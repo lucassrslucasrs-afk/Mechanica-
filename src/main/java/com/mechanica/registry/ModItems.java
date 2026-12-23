@@ -48,6 +48,7 @@ public final class ModItems {
     public static final DeferredItem<Item> VALVE = REGISTER.registerSimpleItem("valve");
     public static final DeferredItem<Item> COPPER_COIL = REGISTER.registerSimpleItem("copper_coil");
     public static final DeferredItem<Item> RADIATOR = REGISTER.registerSimpleItem("radiator");
+    public static final DeferredItem<Item> HYDROGEN_CYLINDER = REGISTER.registerSimpleItem("hydrogen_cylinder");
     public static final DeferredItem<Item> MACHINE_FRAME = REGISTER.registerSimpleItem("machine_frame");
 
     // ferramentas de corte: a durabilidade e quanto material cortam (ver MachiningMath.toolDamage)
@@ -76,6 +77,15 @@ public final class ModItems {
         REGISTER.registerSimpleBlockItem(ModBlocks.ELECTRIC_LAMP);
         REGISTER.registerSimpleBlockItem(ModBlocks.ELECTRIC_HEATER);
         REGISTER.registerSimpleBlockItem(ModBlocks.HEAT_CONDUCTOR);
+        REGISTER.registerSimpleBlockItem(ModBlocks.COCKPIT);
+        REGISTER.registerSimpleBlockItem(ModBlocks.VEHICLE_SEAT);
+        REGISTER.registerSimpleBlockItem(ModBlocks.VEHICLE_FRAME);
+        REGISTER.registerSimpleBlockItem(ModBlocks.VEHICLE_ENGINE);
+        REGISTER.registerSimpleBlockItem(ModBlocks.PROPELLER);
+        REGISTER.registerSimpleBlockItem(ModBlocks.WING);
+        REGISTER.registerSimpleBlockItem(ModBlocks.CONTROL_SURFACE);
+        REGISTER.registerSimpleBlockItem(ModBlocks.VEHICLE_WHEEL);
+        REGISTER.registerSimpleBlockItem(ModBlocks.ENVELOPE);
         REGISTER.registerSimpleBlockItem(ModBlocks.SENSOR);
         REGISTER.registerSimpleBlockItem(ModBlocks.CLUTCH);
         REGISTER.registerSimpleBlockItem(ModBlocks.SPEED_CONTROLLER);

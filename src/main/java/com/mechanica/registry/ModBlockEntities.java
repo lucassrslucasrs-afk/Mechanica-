@@ -16,6 +16,9 @@ import com.mechanica.electrical.minecraft.BatteryBlockEntity;
 import com.mechanica.electrical.minecraft.ProtectionBlockEntity;
 import com.mechanica.electrical.minecraft.TransformerBlockEntity;
 import com.mechanica.electrical.minecraft.ElectricLampBlockEntity;
+import com.mechanica.structures.minecraft.CockpitBlockEntity;
+import com.mechanica.structures.minecraft.VehicleEngineBlockEntity;
+import com.mechanica.structures.minecraft.VehiclePartBlockEntity;
 import com.mechanica.thermal.minecraft.ElectricHeaterBlockEntity;
 import com.mechanica.thermal.minecraft.HeatConductorBlockEntity;
 import com.mechanica.fluid.minecraft.FluidPipeBlockEntity;
@@ -102,6 +105,12 @@ public final class ModBlockEntities {
             () -> BlockEntityType.Builder.of(ElectricHeaterBlockEntity::new, ModBlocks.ELECTRIC_HEATER.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<HeatConductorBlockEntity>> HEAT_CONDUCTOR = REGISTER.register("heat_conductor",
             () -> BlockEntityType.Builder.of(HeatConductorBlockEntity::new, ModBlocks.HEAT_CONDUCTOR.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CockpitBlockEntity>> COCKPIT = REGISTER.register("cockpit",
+            () -> BlockEntityType.Builder.of(CockpitBlockEntity::new, ModBlocks.COCKPIT.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VehicleEngineBlockEntity>> VEHICLE_ENGINE = REGISTER.register("vehicle_engine",
+            () -> BlockEntityType.Builder.of(VehicleEngineBlockEntity::new, ModBlocks.VEHICLE_ENGINE.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VehiclePartBlockEntity>> VEHICLE_PART = REGISTER.register("vehicle_part",
+            () -> BlockEntityType.Builder.of(VehiclePartBlockEntity::new, ModBlocks.PROPELLER.get(), ModBlocks.CONTROL_SURFACE.get(), ModBlocks.VEHICLE_WHEEL.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FuelEngineBlockEntity>> FUEL_ENGINE = REGISTER.register("fuel_engine",
             () -> BlockEntityType.Builder.of(FuelEngineBlockEntity::new, ModBlocks.FUEL_ENGINE.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ProcessingBlockEntity>> PROCESSING = REGISTER.register("processing",

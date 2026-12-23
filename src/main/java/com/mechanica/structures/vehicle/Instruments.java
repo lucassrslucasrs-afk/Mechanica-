@@ -14,22 +14,27 @@ import java.util.Set;
  * @param rollDegrees positivo = asa direita abaixada
  * @param throttle -1 a 1
  * @param powerKilowatts potencia em uso
+ * @param fuel de 0 a 1; NaN se o veiculo nao tem tanque
  */
 public record Instruments(VehicleKind kind, VehicleState state, Set<VehicleState.Warning> warnings, double airspeed, double altitude,
                           double climb, double headingDegrees, double pitchDegrees, double rollDegrees, double throttle,
-                          double powerKilowatts) {
+                          double powerKilowatts, double fuel) {
     /** Quantidade de numeros de {@link #values}. */
-    public static final int VALUES = 8;
+    public static final int VALUES = 9;
 
     public Instruments {
         warnings = Set.copyOf(warnings);
+    }
+
+    public Instruments withFuel(double fraction) {
+        return new Instruments(kind, state, warnings, airspeed, altitude, climb, headingDegrees, pitchDegrees, rollDegrees, throttle, powerKilowatts, fraction);
     }
 
     // ---------- rede ----------
 
     public float[] values() {
         return new float[] {(float) airspeed, (float) altitude, (float) climb, (float) headingDegrees, (float) pitchDegrees,
-                (float) rollDegrees, (float) throttle, (float) powerKilowatts};
+                (float) rollDegrees, (float) throttle, (float) powerKilowatts, (float) fuel};
     }
 
     /** Tipo, estado e avisos num inteiro. */
@@ -54,6 +59,6 @@ public record Instruments(VehicleKind kind, VehicleState state, Set<VehicleState
                 warnings.add(w);
             }
         }
-        return new Instruments(VehicleKind.values()[kind], VehicleState.values()[state], warnings, v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7]);
+        return new Instruments(VehicleKind.values()[kind], VehicleState.values()[state], warnings, v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8]);
     }
 }

@@ -42,7 +42,7 @@ public final class StructureEntityRenderer extends EntityRenderer<StructureEntit
             poses.pushPose();
             poses.translate(b.pos().x() - center.x(), b.pos().y() - center.y(), b.pos().z() - center.z());
             blocks.renderSingleBlock(b.state(), poses, buffers, light, OverlayTexture.NO_OVERLAY);
-            PartDrawer.drawStill(b.state(), poses, buffers, light, OverlayTexture.NO_OVERLAY);
+            PartDrawer.drawAt(b.state(), entity.motions().angle(b.part(), partialTick), poses, buffers, light, OverlayTexture.NO_OVERLAY);
             poses.popPose();
         }
         poses.popPose();

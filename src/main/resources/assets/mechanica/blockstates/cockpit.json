@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mechanica:block/cockpit"
+    },
+    "facing=east": {
+      "model": "mechanica:block/cockpit",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mechanica:block/cockpit",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanica:block/cockpit",
+      "y": 270
+    }
+  }
+}

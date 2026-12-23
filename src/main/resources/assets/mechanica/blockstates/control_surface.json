@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,upright=false": {
+      "model": "mechanica:block/control_surface"
+    },
+    "facing=north,upright=true": {
+      "model": "mechanica:block/control_surface_upright"
+    },
+    "facing=east,upright=false": {
+      "model": "mechanica:block/control_surface",
+      "y": 90
+    },
+    "facing=east,upright=true": {
+      "model": "mechanica:block/control_surface_upright",
+      "y": 90
+    },
+    "facing=south,upright=false": {
+      "model": "mechanica:block/control_surface",
+      "y": 180
+    },
+    "facing=south,upright=true": {
+      "model": "mechanica:block/control_surface_upright",
+      "y": 180
+    },
+    "facing=west,upright=false": {
+      "model": "mechanica:block/control_surface",
+      "y": 270
+    },
+    "facing=west,upright=true": {
+      "model": "mechanica:block/control_surface_upright",
+      "y": 270
+    }
+  }
+}

@@ -68,6 +68,15 @@
     "mechanica:fuse_box",
     "mechanica:electric_lamp",
     "mechanica:electric_heater",
-    "mechanica:heat_conductor"
+    "mechanica:heat_conductor",
+    "mechanica:cockpit",
+    "mechanica:vehicle_seat",
+    "mechanica:vehicle_frame",
+    "mechanica:vehicle_engine",
+    "mechanica:propeller",
+    "mechanica:wing",
+    "mechanica:control_surface",
+    "mechanica:vehicle_wheel",
+    "mechanica:envelope"
   ]
 }

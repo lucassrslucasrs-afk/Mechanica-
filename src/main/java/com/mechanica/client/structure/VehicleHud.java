@@ -64,6 +64,9 @@ final class VehicleHud {
         }
         out.add(reading(ModInstruments.THROTTLE.get().translationKey(), "%.0f%%", 100.0 * i.throttle()));
         out.add(reading(ModInstruments.POWER.get().translationKey(), "%.0f kW", i.powerKilowatts()));
+        if (!Double.isNaN(i.fuel())) {
+            out.add(reading("vehicle.mechanica.fuel", "%.0f%%", 100.0 * i.fuel()));
+        }
         for (VehicleState.Warning w : VehicleState.Warning.values()) {
             if (i.warnings().contains(w)) {
                 out.add(new Line(Component.translatable("vehicle.mechanica.warning." + w.name().toLowerCase(Locale.ROOT)), ALERT));

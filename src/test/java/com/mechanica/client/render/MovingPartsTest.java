@@ -25,7 +25,7 @@ class MovingPartsTest {
             files.forEach(p -> made.add(p.getFileName().toString().replace(".json", "")));
         }
         assertEquals(made, drawn);
-        MovingParts.blocks().forEach(b -> assertTrue(Files.exists(ASSETS.resolve("blockstates/" + b.replaceFirst("^cardan_.*", "cardan") + ".json")), b));
+        MovingParts.blocks().forEach(b -> assertTrue(Files.exists(ASSETS.resolve("blockstates/" + b.replaceFirst("^cardan_.*", "cardan").replace("_upright", "") + ".json")), b));
     }
 
     /** Tudo parte da pose de repouso, senao uma maquina parada apareceria no meio do movimento. */
@@ -43,7 +43,7 @@ class MovingPartsTest {
     void toolsFollowTheWork() {
         Set<String> onShaft = Set.of("stub", "shaft", "clutch_in", "speed_in", "flywheel", "piston", "cogwheel", "large_cogwheel", "pulley_wheel",
                 "reverser_in", "reverser_idler", "cardan_north", "pump_axle_x", "pump_axle_y", "dynamo_rotor",
-                "motor_fan");
+                "motor_fan", "propeller_blades", "wheel_tire");
         for (String block : MovingParts.blocks()) {
             for (MovingPart p : MovingParts.of(block)) {
                 assertEquals(onShaft.contains(p.model()), p.drive() == MovingPart.Drive.SHAFT, p.model());

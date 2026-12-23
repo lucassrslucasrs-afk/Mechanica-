@@ -1,10 +1,12 @@
 package com.mechanica.client.render;
 
+import com.mechanica.structures.minecraft.PropellerBlock;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.phys.AABB;
 
 /** Desenha as pecas moveis de qualquer bloco da tabela {@link MovingParts}. */
 public final class MovingPartRenderer<T extends BlockEntity> implements BlockEntityRenderer<T> {
@@ -16,6 +18,13 @@ public final class MovingPartRenderer<T extends BlockEntity> implements BlockEnt
     @Override
     public int getViewDistance() {
         return VIEW_DISTANCE;
+    }
+
+    /** As pas passam muito do bloco: sem isto sumiriam com ele fora da tela. */
+    @Override
+    public AABB getRenderBoundingBox(T block) {
+        AABB cube = new AABB(block.getBlockPos());
+        return block.getBlockState().hasProperty(PropellerBlock.SIZE) ? cube.inflate(0.5 * PropellerBlock.size(block.getBlockState()).diameter()) : cube;
     }
 
     @Override

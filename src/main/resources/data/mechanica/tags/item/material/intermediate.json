@@ -4,6 +4,7 @@
     "mechanica:steel_rod",
     "mechanica:bearing_ring",
     "mechanica:valve_body",
-    "mechanica:drive_belt"
+    "mechanica:drive_belt",
+    "mechanica:hydrogen_cylinder"
   ]
 }

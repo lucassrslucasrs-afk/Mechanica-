@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,upright=false": {
+      "model": "mechanica:block/wing"
+    },
+    "facing=north,upright=true": {
+      "model": "mechanica:block/wing_upright"
+    },
+    "facing=east,upright=false": {
+      "model": "mechanica:block/wing",
+      "y": 90
+    },
+    "facing=east,upright=true": {
+      "model": "mechanica:block/wing_upright",
+      "y": 90
+    },
+    "facing=south,upright=false": {
+      "model": "mechanica:block/wing",
+      "y": 180
+    },
+    "facing=south,upright=true": {
+      "model": "mechanica:block/wing_upright",
+      "y": 180
+    },
+    "facing=west,upright=false": {
+      "model": "mechanica:block/wing",
+      "y": 270
+    },
+    "facing=west,upright=true": {
+      "model": "mechanica:block/wing_upright",
+      "y": 270
+    }
+  }
+}

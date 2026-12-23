@@ -33,6 +33,8 @@ public final class VehicleInput {
     private static final int REFRESH = 10;
     private static final KeyMapping ENGINE = new KeyMapping("key.mechanica.engine", GLFW.GLFW_KEY_R, "key.categories.mechanica");
 
+    private static final KeyMapping DOCK = new KeyMapping("key.mechanica.dock", GLFW.GLFW_KEY_G, "key.categories.mechanica");
+
     private static PilotKeys sent = PilotKeys.NONE;
     private static int sinceSent;
 
@@ -47,6 +49,7 @@ public final class VehicleInput {
 
     private static void onRegisterKeys(RegisterKeyMappingsEvent event) {
         event.register(ENGINE);
+        event.register(DOCK);
     }
 
     private static void onRegisterLayers(RegisterGuiLayersEvent event) {
@@ -59,6 +62,10 @@ public final class VehicleInput {
         while (ENGINE.consumeClick()) {
             toggle = !toggle;
         }
+        boolean dock = false;
+        while (DOCK.consumeClick()) {
+            dock = true;
+        }
         LocalPlayer player = mc.player;
         if (player == null || mc.isPaused() || !(player.getVehicle() instanceof StructureEntity entity) || entity.replica() == null) {
             sent = PilotKeys.NONE;
@@ -69,6 +76,9 @@ public final class VehicleInput {
         player.setYRot(player.getYRot() + (float) Math.IEEEremainder(turn, 360.0));
         if (entity.pilot() != player) {
             return;
+        }
+        if (dock) {
+            PacketDistributor.sendToServer(new StructureNetwork.DockPayload());
         }
         PilotKeys now = read(mc.options);
         if (toggle || !now.equals(sent) || ++sinceSent >= REFRESH) {

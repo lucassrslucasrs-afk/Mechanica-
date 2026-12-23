@@ -1,6 +1,15 @@
 {
   "values": [
     "minecraft:slime_block",
-    "minecraft:honey_block"
+    "minecraft:honey_block",
+    "mechanica:cockpit",
+    "mechanica:vehicle_seat",
+    "mechanica:vehicle_frame",
+    "mechanica:vehicle_engine",
+    "mechanica:propeller",
+    "mechanica:wing",
+    "mechanica:control_surface",
+    "mechanica:vehicle_wheel",
+    "mechanica:envelope"
   ]
 }

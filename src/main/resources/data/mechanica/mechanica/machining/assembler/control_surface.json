@@ -1,0 +1,25 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:wing",
+      "count": 2
+    },
+    {
+      "item": "mechanica:copper_wire",
+      "count": 1
+    },
+    {
+      "item": "mechanica:steel_rod",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:control_surface",
+      "count": 2
+    }
+  ],
+  "energy_j": 15000.0,
+  "tolerance_mm": 0.2
+}

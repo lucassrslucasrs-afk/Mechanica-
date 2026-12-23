@@ -1,0 +1,42 @@
+{
+  "parent": "mechanica:machining",
+  "display": {
+    "icon": {
+      "id": "mechanica:cockpit"
+    },
+    "title": {
+      "translate": "technology.mechanica.vehicles"
+    },
+    "description": {
+      "translate": "technology.mechanica.vehicles.about"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "cockpit": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:cutting": true,
+                  "mechanica:machining": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:cockpit"
+          }
+        ]
+      }
+    }
+  }
+}

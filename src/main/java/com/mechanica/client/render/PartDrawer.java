@@ -3,6 +3,9 @@ package com.mechanica.client.render;
 import com.mechanica.core.MechanicaConstants;
 import com.mechanica.industrial.minecraft.CardanBlock;
 import com.mechanica.registry.Ids;
+import com.mechanica.structures.minecraft.AirfoilBlock;
+import com.mechanica.structures.minecraft.PropellerBlock;
+import com.mechanica.structures.vehicle.PropellerSize;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
 import net.minecraft.client.Minecraft;
@@ -48,9 +51,9 @@ public final class PartDrawer {
         draw(state, (pos.getX() + pos.getY() + pos.getZ()) % 2 != 0, turning.shaft().angleAt(time), turning.work().angleAt(time), poses, buffers, light, overlay);
     }
 
-    /** Pecas paradas, para blocos que fazem parte de um veiculo. */
-    public static void drawStill(BlockState state, PoseStack poses, MultiBufferSource buffers, int light, int overlay) {
-        draw(state, false, 0.0, 0.0, poses, buffers, light, overlay);
+    /** Blocos que fazem parte de um veiculo. @param angle giro da peca (rad); zero para as maquinas, que la ficam paradas */
+    public static void drawAt(BlockState state, double angle, PoseStack poses, MultiBufferSource buffers, int light, int overlay) {
+        draw(state, false, angle, angle, poses, buffers, light, overlay);
     }
 
     private static void draw(BlockState state, boolean odd, double shaft, double work, PoseStack poses, MultiBufferSource buffers, int light, int overlay) {
@@ -62,6 +65,7 @@ public final class PartDrawer {
         Quaternionf turned = rotation(state);
         poses.pushPose();
         around(poses, turned);
+        resize(poses, state);
         for (MovingPart part : parts) {
             double angle = part.drive() == MovingPart.Drive.SHAFT ? shaft : work;
             for (int side = 0; side < (part.everySide() ? SIDES : 1); side++) {
@@ -86,8 +90,21 @@ public final class PartDrawer {
         poses.popPose();
     }
 
+    /** As pas sao desenhadas com o menor diametro; as outras helices as esticam no plano do disco. */
+    private static void resize(PoseStack poses, BlockState state) {
+        if (state.hasProperty(PropellerBlock.SIZE)) {
+            float scale = (float) PropellerBlock.size(state).diameter() / PropellerSize.SMALL.diameter();
+            poses.translate(0.5F, 0.5F, 0.0F);
+            poses.scale(scale, scale, 1.0F);
+            poses.translate(-0.5F, -0.5F, 0.0F);
+        }
+    }
+
     /** A junta cardan tem dois desenhos: virando de lado e virando para cima, que de ponta-cabeca vira para baixo. */
     private static String shape(String block, BlockState state) {
+        if (state.hasProperty(AirfoilBlock.UPRIGHT) && state.getValue(AirfoilBlock.UPRIGHT)) {
+            return block + "_upright";
+        }
         return !state.hasProperty(CardanBlock.TURN) ? block : block + (state.getValue(CardanBlock.TURN) == CardanBlock.Turn.SIDE ? "_side" : "_up");
     }
 

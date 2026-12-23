@@ -72,6 +72,15 @@ public final class Vehicle {
         return kind;
     }
 
+    public VehicleParts parts() {
+        return parts;
+    }
+
+    /** Alguma roda encostou no chao no ultimo passo. */
+    public boolean grounded() {
+        return grounded;
+    }
+
     public FlightAxes axes() {
         return axes;
     }
@@ -302,6 +311,6 @@ public final class Vehicle {
         VehicleState state = !running ? VehicleState.OFF : spool < 1.0 ? VehicleState.STARTING
                 : body.velocity().length() < MOVING_SPEED ? VehicleState.READY : VehicleState.OPERATING;
         instruments = new Instruments(kind, state, warnings, speed, altitude, body.velocity().y(), heading < 0.0 ? heading + 360.0 : heading,
-                Math.toDegrees(now.pitch()), Math.toDegrees(now.roll()), throttle, watts / 1000.0);
+                Math.toDegrees(now.pitch()), Math.toDegrees(now.roll()), throttle, watts / 1000.0, Double.NaN);
     }
 }

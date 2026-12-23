@@ -52,6 +52,15 @@ import com.mechanica.storage.minecraft.SupplyPostBlock;
 import com.mechanica.storage.minecraft.TransportBlock;
 import com.mechanica.storage.minecraft.WarehouseBlock;
 import com.mechanica.storage.transport.TransportKind;
+import com.mechanica.structures.minecraft.AirfoilBlock;
+import com.mechanica.structures.minecraft.CockpitBlock;
+import com.mechanica.structures.minecraft.ControlSurfaceBlock;
+import com.mechanica.structures.minecraft.EnvelopeBlock;
+import com.mechanica.structures.minecraft.PropellerBlock;
+import com.mechanica.structures.minecraft.SeatBlock;
+import com.mechanica.structures.minecraft.VehicleEngineBlock;
+import com.mechanica.structures.minecraft.VehicleFrameBlock;
+import com.mechanica.structures.minecraft.WheelBlock;
 import com.mechanica.thermal.minecraft.ElectricHeaterBlock;
 import com.mechanica.thermal.minecraft.HeatConductorBlock;
 import java.util.EnumMap;
@@ -110,6 +119,24 @@ public final class ModBlocks {
                     .lightLevel(s -> s.getValue(ElectricHeaterBlock.LIT) ? HEATER_LIGHT : 0));
     public static final DeferredBlock<HeatConductorBlock> HEAT_CONDUCTOR = REGISTER.registerBlock("heat_conductor", HeatConductorBlock::new,
             transmission());
+    public static final DeferredBlock<CockpitBlock> COCKPIT = REGISTER.registerBlock("cockpit", CockpitBlock::new,
+            vehicle());
+    public static final DeferredBlock<SeatBlock> VEHICLE_SEAT = REGISTER.registerBlock("vehicle_seat", SeatBlock::new,
+            vehicle());
+    public static final DeferredBlock<VehicleFrameBlock> VEHICLE_FRAME = REGISTER.registerBlock("vehicle_frame", VehicleFrameBlock::new,
+            vehicle());
+    public static final DeferredBlock<VehicleEngineBlock> VEHICLE_ENGINE = REGISTER.registerBlock("vehicle_engine", VehicleEngineBlock::new,
+            vehicle());
+    public static final DeferredBlock<PropellerBlock> PROPELLER = REGISTER.registerBlock("propeller", PropellerBlock::new,
+            vehicle());
+    public static final DeferredBlock<AirfoilBlock> WING = REGISTER.registerBlock("wing", AirfoilBlock::new,
+            vehicle());
+    public static final DeferredBlock<ControlSurfaceBlock> CONTROL_SURFACE = REGISTER.registerBlock("control_surface", ControlSurfaceBlock::new,
+            vehicle());
+    public static final DeferredBlock<WheelBlock> VEHICLE_WHEEL = REGISTER.registerBlock("vehicle_wheel", WheelBlock::new,
+            vehicle());
+    public static final DeferredBlock<EnvelopeBlock> ENVELOPE = REGISTER.registerBlock("envelope", EnvelopeBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).strength(0.4F, 1.0F).sound(SoundType.WOOL));
     public static final DeferredBlock<FuelEngineBlock> FUEL_ENGINE = REGISTER.registerBlock("fuel_engine", FuelEngineBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops()
                     .lightLevel(s -> s.getValue(FuelEngineBlock.LIT) ? FIRE_LIGHT : 0));
@@ -161,6 +188,10 @@ public final class ModBlocks {
     public static final Map<MachineTool, DeferredBlock<MachineToolBlock>> MACHINE_TOOLS = new EnumMap<>(MachineTool.class);
 
     public static final Map<ModuleKind, DeferredBlock<ModuleBlock>> MODULES = new EnumMap<>(ModuleKind.class);
+
+    private static BlockBehaviour.Properties vehicle() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1.5F, 3.0F).sound(SoundType.METAL).noOcclusion();
+    }
 
     private static BlockBehaviour.Properties transmission() {
         return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0F, 6.0F).sound(SoundType.METAL).noOcclusion();

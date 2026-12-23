@@ -1,0 +1,21 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:steel_rod",
+      "count": 4
+    },
+    {
+      "item": "mechanica:iron_plate",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:vehicle_frame",
+      "count": 4
+    }
+  ],
+  "energy_j": 20000.0,
+  "tolerance_mm": 0.2
+}

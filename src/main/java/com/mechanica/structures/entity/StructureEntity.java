@@ -2,6 +2,7 @@ package com.mechanica.structures.entity;
 
 import com.mechanica.physics.body.BodyState;
 import com.mechanica.structures.selection.GridPos;
+import com.mechanica.structures.sync.PartMotions;
 import com.mechanica.structures.sync.PoseInterpolator;
 import com.mechanica.structures.sync.StructureReplica;
 import com.mechanica.structures.vehicle.Cabin;
@@ -27,8 +28,8 @@ import org.joml.Vector3d;
  * segue as poses recebidas. Nunca e salva: os blocos moram no registro do mundo.
  */
 public class StructureEntity extends Entity {
-    /** Bloco visivel, na grade local. */
-    public record VisibleBlock(GridPos pos, BlockState state) {}
+    /** Bloco visivel, na grade local. @param part numero em {@link #motions}, ou -1 */
+    public record VisibleBlock(GridPos pos, BlockState state, int part) {}
 
     /** Assento de cada passageiro (id do jogador -> indice em {@link Cabin#seats}). */
     private static final EntityDataAccessor<CompoundTag> SEATS =
@@ -41,6 +42,7 @@ public class StructureEntity extends Entity {
     private Instruments instruments;
     private StructureReplica replica;
     private List<VisibleBlock> visible = List.of();
+    private PartMotions motions;
     private final PoseInterpolator interpolator = new PoseInterpolator();
     private double halfX;
     private double halfY;
@@ -74,8 +76,14 @@ public class StructureEntity extends Entity {
         return visible;
     }
 
-    public void setVisibleBlocks(List<VisibleBlock> blocks) {
+    public void setVisibleBlocks(List<VisibleBlock> blocks, PartMotions moving) {
         visible = List.copyOf(blocks);
+        motions = moving;
+    }
+
+    /** Cliente: pecas que giram ou inclinam; nulo ate os dados chegarem. */
+    public PartMotions motions() {
+        return motions;
     }
 
     // ---------- assentos ----------
@@ -206,6 +214,9 @@ public class StructureEntity extends Entity {
         if (level().isClientSide && replica != null && interpolator.ready()) {
             replica.advance(interpolator.tick());
             follow();
+        }
+        if (level().isClientSide && motions != null) {
+            motions.tick();
         }
     }
 

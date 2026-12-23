@@ -1,0 +1,270 @@
+package com.mechanica.structures.vehicle;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import com.mechanica.api.network.Face;
+import com.mechanica.physics.aero.BodyDrag;
+import com.mechanica.physics.body.BodyState;
+import com.mechanica.physics.body.MassProperties;
+import com.mechanica.physics.body.RigidBody;
+import com.mechanica.physics.collision.BodyShape;
+import com.mechanica.physics.collision.CellBox;
+import com.mechanica.physics.collision.CellShape;
+import com.mechanica.physics.collision.CollisionWorld;
+import com.mechanica.physics.collision.Surface;
+import com.mechanica.physics.collision.TerrainView;
+import com.mechanica.physics.propulsion.AirState;
+import com.mechanica.structures.selection.GridPos;
+import com.mechanica.structures.vehicle.VehicleBlock.Kind;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import org.joml.Quaterniond;
+import org.joml.Vector3d;
+import org.junit.jupiter.api.Test;
+
+/** Veiculos feitos so de blocos que o jogador tem, com as massas do jogo. A frente e o norte (-Z). */
+class VehicleBuilderTest {
+    private static final double DT = 0.05;
+    private static final TerrainView FLAT = new TerrainView() {
+        @Override
+        public boolean isLoaded(GridPos pos) {
+            return true;
+        }
+
+        @Override
+        public CellShape shape(GridPos pos) {
+            return pos.y() < 0 ? CellShape.FULL : CellShape.EMPTY;
+        }
+    };
+
+    private static final class Craft {
+        final TreeMap<GridPos, VehicleBlock> blocks = new TreeMap<>();
+        final Map<GridPos, Double> masses = new HashMap<>();
+        final Map<GridPos, CellShape> cells = new HashMap<>();
+        VehicleBuilder.Built built;
+        Vehicle vehicle;
+        RigidBody body;
+        CollisionWorld world;
+        BodyDrag drag;
+        MassProperties mass;
+        int id;
+
+        Craft plain(double kg, int x, int y, int z) {
+            GridPos p = new GridPos(x, y, z);
+            masses.put(p, kg);
+            cells.put(p, CellShape.FULL);
+            return this;
+        }
+
+        Craft frame(int x, int y, int z) {
+            return plain(25, x, y, z);
+        }
+
+        Craft put(VehicleBlock b, double kg, int x, int y, int z) {
+            plain(kg, x, y, z);
+            blocks.put(new GridPos(x, y, z), b);
+            if (b.kind() == Kind.WHEEL) {
+                cells.put(new GridPos(x, y, z), CellShape.partial(List.of(new CellBox(0, 0.5, 0, 1, 1, 1)), Surface.DEFAULT));
+            }
+            return this;
+        }
+
+        Craft engine(int x, int y, int z) {
+            return put(VehicleBlock.of(Kind.ENGINE), 150, x, y, z);
+        }
+
+        Craft wheel(int x, int y, int z) {
+            return put(VehicleBlock.of(Kind.WHEEL), 25, x, y, z);
+        }
+
+        Craft propeller(Face f, PropellerSize s, int x, int y, int z) {
+            return put(VehicleBlock.propeller(f, s), s.massKg(), x, y, z);
+        }
+
+        Craft wing(Kind k, boolean upright, int x, int y, int z) {
+            return put(VehicleBlock.wing(k, upright), 12, x, y, z);
+        }
+
+        Craft ready(GridPos seat, double gas) {
+            MassProperties.Accumulator sum = new MassProperties.Accumulator();
+            masses.forEach((p, kg) -> sum.addBlock(kg, p.x() + 0.5, p.y() + 0.5, p.z() + 0.5));
+            mass = sum.build();
+            var axes = new Cabin(List.of(new Seat(seat, Face.NORTH)), 0).axes();
+            built = VehicleBuilder.build(blocks, cells.keySet(), mass, axes, gas);
+            vehicle = new Vehicle(built.parts(), axes);
+            int low = cells.keySet().stream().mapToInt(GridPos::y).min().orElseThrow();
+            body = new RigidBody(mass, new BodyState(new Vector3d(mass.center()).sub(0, low, 0), new Quaterniond(), new Vector3d(), new Vector3d()));
+            Set<GridPos> windy = new HashSet<>(cells.keySet());
+            blocks.forEach((p, b) -> {
+                if (b.kind().hasOwnDrag()) {
+                    windy.remove(p);
+                }
+            });
+            drag = new BodyDrag(windy);
+            world = new CollisionWorld(FLAT);
+            id = world.add(body, new BodyShape(cells));
+            vehicle.setRunning(true);
+            return this;
+        }
+
+        void run(int forward, int side, int vertical, double seconds) {
+            double watts = VehicleBuilder.installedWatts(blocks);
+            for (int i = 0; i < seconds / DT; i++) {
+                AirState air = AirState.still(body.position().y(), 1);
+                vehicle.tick(body, new PilotKeys(forward, side, vertical), watts, air, 0, FLAT, DT);
+                drag.apply(body, air);
+                world.wake(id);
+                world.step(DT);
+            }
+        }
+
+        double speed() {
+            return body.orientation().transformInverse(body.velocity(), new Vector3d()).dot(vehicle.axes().forward());
+        }
+    }
+
+    /** Fuselagem de armacao com cabine: 5 de comprimento. */
+    private static Craft cabin() {
+        Craft c = new Craft();
+        for (int z = 0; z < 4; z++) {
+            c.frame(0, 1, z);
+        }
+        return c.plain(40, 0, 2, 0).plain(15, 0, 2, 1);
+    }
+
+    @Test
+    void carOfBlocksDrivesAndSteers() {
+        Craft c = cabin().engine(0, 2, 3);
+        for (int x : new int[] {-1, 1}) {
+            c.wheel(x, 1, 0).wheel(x, 1, 3);
+        }
+        c.ready(new GridPos(0, 2, 1), 0);
+        assertEquals(VehicleKind.GROUND, c.vehicle.kind());
+        c.run(0, 0, 0, 3);
+        assertEquals(0.1, c.body.position().y() - c.mass.center().y() + 1, 0.05, "folga embaixo da roda"); // o bloco mais baixo esta em y = 1
+        c.run(1, 0, 0, 6);
+        assertTrue(c.speed() > 8, "" + c.speed());
+        assertTrue(c.vehicle.grounded());
+        double h = c.vehicle.instruments().headingDegrees();
+        c.run(1, 1, 0, 2);
+        assertTrue(Math.IEEEremainder(c.vehicle.instruments().headingDegrees() - h, 360) > 10);
+        c.run(0, 0, 1, 6);
+        assertTrue(c.body.velocity().length() < 0.2, "" + c.body.velocity());
+    }
+
+    @Test
+    void helicopterOfBlocksTakesOffAndHovers() {
+        Craft c = cabin().engine(0, 2, 2).engine(0, 2, 3).frame(0, 3, 2).propeller(Face.UP, PropellerSize.LARGE, 0, 4, 2).propeller(Face.UP, PropellerSize.LARGE, 0, 5, 2);
+        c.ready(new GridPos(0, 2, 1), 0);
+        assertEquals(VehicleKind.HELICOPTER, c.vehicle.kind());
+        assertTrue(c.built.parts().engines().get(0).mount().leftHanded() != c.built.parts().engines().get(1).mount().leftHanded());
+        c.run(0, 0, 1, 8);
+        c.run(0, 0, 0, 10);
+        assertTrue(c.body.position().y() > 12, "" + c.body.position());
+        assertTrue(c.body.velocity().length() < 0.3, "" + c.body.velocity());
+        c.run(1, 0, 0, 6);
+        assertTrue(c.speed() > 5, "" + c.speed());
+        assertFalse(c.vehicle.instruments().warnings().contains(VehicleState.Warning.OVERWEIGHT));
+    }
+
+    /** Um motor so nao segura muito peso: o painel avisa. */
+    @Test
+    void stoneHelicopterIsTooHeavy() {
+        Craft c = cabin().engine(0, 2, 3).propeller(Face.UP, PropellerSize.SMALL, 0, 4, 2).propeller(Face.UP, PropellerSize.SMALL, 0, 5, 2);
+        c.plain(1500, 0, 0, 1).plain(1500, 0, 0, 2).ready(new GridPos(0, 2, 1), 0);
+        c.run(0, 0, 1, 5);
+        assertTrue(c.vehicle.instruments().warnings().contains(VehicleState.Warning.OVERWEIGHT));
+        assertTrue(c.body.position().y() < 5);
+    }
+
+    @Test
+    void airplaneOfBlocksFlies() {
+        Craft c = new Craft();
+        for (int z = 0; z < 9; z++) {
+            c.frame(0, 1, z);
+        }
+        c.propeller(Face.NORTH, PropellerSize.MEDIUM, 0, 1, -1).engine(0, 2, 0).plain(40, 0, 2, 1).plain(15, 0, 2, 2);
+        for (int side : new int[] {-1, 1}) {
+            for (int i = 1; i <= 5; i++) {
+                for (int z = 1; z <= 2; z++) {
+                    c.wing(Kind.WING, false, side * i, 1, z);
+                }
+                if (i >= 4) {
+                    c.wing(Kind.CONTROL_SURFACE, false, side * i, 1, 3);
+                }
+            }
+            c.wing(Kind.CONTROL_SURFACE, false, side, 1, 8).wing(Kind.CONTROL_SURFACE, false, 2 * side, 1, 8);
+            c.wheel(side, 0, 1);
+        }
+        c.wing(Kind.CONTROL_SURFACE, true, 0, 2, 8).wing(Kind.CONTROL_SURFACE, true, 0, 3, 8).wheel(0, 0, 7);
+        c.ready(new GridPos(0, 2, 2), 0);
+        assertEquals(VehicleKind.AIRPLANE, c.vehicle.kind());
+        assertEquals(10, c.built.surfaces().size());
+        assertFalse(c.built.surfaces().get(new GridPos(4, 1, 3)).equals(c.built.surfaces().get(new GridPos(-4, 1, 3))));
+        c.run(0, 0, 0, 2);
+        c.run(0, 0, 1, 10);
+        assertTrue(c.speed() > 15, "" + c.speed());
+        c.run(-1, 0, 1, 4);
+        c.run(0, 0, 0, 25);
+        assertTrue(c.body.position().y() > 8, c.body.position() + " a " + c.speed());
+        double h = c.vehicle.instruments().headingDegrees();
+        c.run(0, 1, 0, 1.5);
+        c.run(-1, 0, 0, 2);
+        c.run(0, 0, 0, 20);
+        assertTrue(Math.IEEEremainder(c.vehicle.instruments().headingDegrees() - h, 360) > 5);
+        assertTrue(c.body.position().y() > 5, "" + c.body.position());
+        assertFalse(c.vehicle.instruments().warnings().contains(VehicleState.Warning.STALL));
+    }
+
+    private static Craft airship(double gas) {
+        Craft c = cabin().engine(0, 2, 3).propeller(Face.UP, PropellerSize.SMALL, 0, 0, 1);
+        c.frame(-1, 1, 2).frame(1, 1, 2).propeller(Face.NORTH, PropellerSize.SMALL, -2, 1, 2).propeller(Face.NORTH, PropellerSize.SMALL, 2, 1, 2);
+        for (int x = -4; x <= 4; x++) {
+            for (int y = 3; y <= 11; y++) {
+                for (int z = -6; z <= 9; z++) {
+                    if (x == -4 || x == 4 || y == 3 || y == 11 || z == -6 || z == 9) {
+                        c.put(VehicleBlock.of(Kind.ENVELOPE), 0.5, x, y, z);
+                    }
+                }
+            }
+        }
+        return c.ready(new GridPos(0, 2, 1), gas);
+    }
+
+    @Test
+    void airshipOfBlocksFloatsOnlyWithGas() {
+        Craft c = airship(1000);
+        assertEquals(VehicleKind.AIRSHIP, c.vehicle.kind());
+        double used = c.built.parts().aerostat().cells().stream().mapToDouble(g -> g.massKg()).sum();
+        assertEquals(c.mass.massKg() / 13.37, used, 1.0); // so o que equilibra o peso
+        c.run(0, 0, 1, 10);
+        assertTrue(c.body.position().y() > c.mass.center().y() + 5, c.body.position() + " " + c.vehicle.instruments() + " " + c.mass.massKg() + " gas " + used);
+        c.run(1, 0, 0, 10);
+        assertTrue(c.speed() > 3, "" + c.speed());
+        Craft empty = airship(0);
+        empty.run(0, 0, 0, 5);
+        empty.vehicle.setRunning(false);
+        empty.run(0, 0, 0, 5);
+        assertTrue(empty.body.position().y() < empty.mass.center().y() + 5); // no chao, talvez tombado
+    }
+
+    @Test
+    void withoutEngineNothingPushes() {
+        Craft c = cabin().propeller(Face.NORTH, PropellerSize.SMALL, 0, 1, -1).ready(new GridPos(0, 2, 1), 0);
+        assertTrue(c.built.parts().engines().isEmpty());
+        assertEquals(VehicleKind.INERT, c.vehicle.kind());
+    }
+
+    /** A helice de tras tambem empurra para a frente; so a de lado segue o bloco. */
+    @Test
+    void propellersPushTheUsefulWay() {
+        Craft c = cabin().engine(0, 2, 3).propeller(Face.SOUTH, PropellerSize.SMALL, 0, 1, 4).propeller(Face.EAST, PropellerSize.SMALL, 1, 1, 3).ready(new GridPos(0, 2, 1), 0);
+        List<Engine> e = c.built.parts().engines();
+        assertEquals(new Vector3d(0, 0, -1), new Vector3d(e.get(c.built.propellers().indexOf(new GridPos(0, 1, 4))).mount().axis()));
+        assertEquals(new Vector3d(1, 0, 0), new Vector3d(e.get(c.built.propellers().indexOf(new GridPos(1, 1, 3))).mount().axis()));
+    }
+}

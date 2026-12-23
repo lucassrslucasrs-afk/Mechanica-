@@ -2,6 +2,7 @@ package com.mechanica.structures.minecraft;
 
 import com.mechanica.config.MechanicaConfig;
 import com.mechanica.structures.assembly.AssemblyResult;
+import com.mechanica.structures.assembly.DisassemblyResult;
 import com.mechanica.structures.selection.SelectionIssue;
 import com.mechanica.structures.selection.SelectionMode;
 import com.mechanica.structures.selection.SelectionRequest;
@@ -105,15 +106,8 @@ final class StructureCommands {
             return fail(c, Component.translatable(KEY + "none"));
         }
         StructureManager.Disassembly d = manager.disassemble(id.get());
-        if (d.result() == null) {
-            return fail(c, Component.translatable(KEY + "tilted"));
-        }
-        return switch (d.result().status()) {
-            case PLACED -> ok(c, Component.translatable(KEY + "placed"));
-            case BLOCKED -> fail(c, Component.translatable(KEY + "blocked", d.result().positions().size()));
-            case ROLLED_BACK -> fail(c, Component.translatable(KEY + "failed"));
-            case PARTIAL -> fail(c, Component.translatable(KEY + "partial"));
-        };
+        boolean placed = d.result() != null && d.result().status() == DisassemblyResult.Status.PLACED;
+        return placed ? ok(c, VehicleAssembly.describe(d)) : fail(c, VehicleAssembly.describe(d));
     }
 
     private static int push(CommandContext<CommandSourceStack> c) {

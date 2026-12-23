@@ -239,6 +239,6 @@ class MultiplayerTest {
             }
         });
         // um pacote novo do cliente precisa ser revisto e acrescentado aqui
-        assertEquals(List.of("MonitorNetwork.java:Request", "ProductionNetwork.java:Request", "StructureNetwork.java:SitPayload", "StructureNetwork.java:KeysPayload"), sent);
+        assertEquals(List.of("MonitorNetwork.java:Request", "ProductionNetwork.java:Request", "StructureNetwork.java:DockPayload", "StructureNetwork.java:SitPayload", "StructureNetwork.java:KeysPayload"), sent);
     }
 }

@@ -19,7 +19,7 @@ import org.joml.Vector3dc;
 public record Cabin(List<Seat> seats, int pilot) {
     public static final Cabin NONE = new Cabin(List.of(), -1);
     /** Distancia maxima, em blocos, entre o assento do piloto e o painel. */
-    private static final int REACH = 2;
+    public static final int REACH = 2;
     /** Altura do assento dentro do bloco (m). */
     private static final double SEAT_HEIGHT = 0.5;
 

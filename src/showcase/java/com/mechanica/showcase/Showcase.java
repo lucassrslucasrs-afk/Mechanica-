@@ -61,6 +61,7 @@ public final class Showcase {
     private static final int CORE_Z = LINE_Z - 20;
     private static final int GEARS_Z = LINE_Z - 10;
     private static final int WIRES_Z = LINE_Z + 16;
+    private static final int PARK_Z = WIRES_Z + 34;
     /** Tempo para a caldeira chegar a pressao. */
     private static final int STEAM_UP = 1500;
     private static final int BUILD_AT = 60;
@@ -86,6 +87,8 @@ public final class Showcase {
             new Shot("eletrica_a", 2.5, GROUND + 2.4, WIRES_Z + 4.5, 180.0F, 20.0F, SETTLE, FRAMES),
             new Shot("eletrica_b", 10.5, GROUND + 2.4, WIRES_Z + 4.5, 180.0F, 20.0F, SETTLE, 1),
             new Shot("eletrica_c", 0.5, GROUND + 1.6, WIRES_Z + 2.6, 215.0F, 18.0F, SETTLE, FRAMES),
+            new Shot("veiculos_a", 4.5, GROUND + 4.0, PARK_Z + 13.0, 180.0F, 14.0F, SETTLE, 1),
+            new Shot("veiculos_b", 26.0, GROUND + 6.0, PARK_Z + 20.0, 190.0F, 8.0F, SETTLE, 1),
             new Shot("blocos_1", 4.5, GROUND + 4.5, 15.5, 180.0F, 12.0F, SETTLE, 1),
             new Shot("blocos_2", 13.0, GROUND + 4.5, 15.5, 180.0F, 12.0F, SETTLE, 1),
             new Shot("blocos_3", 21.5, GROUND + 4.5, 15.5, 180.0F, 12.0F, SETTLE, 1));
@@ -107,6 +110,8 @@ public final class Showcase {
     private int due = BUILD_AT;
     private int frame;
     private boolean built;
+    /** Ultima parte: pilotar os veiculos. */
+    private TestDrive drive;
 
     public Showcase() {
         NeoForge.EVENT_BUS.addListener(this::onTick);
@@ -128,6 +133,12 @@ public final class Showcase {
         if (game.screen != null) {
             game.setScreen(null);
         }
+        if (drive != null) {
+            if (!drive.run(game)) {
+                game.stop();
+            }
+            return;
+        }
         ticks++;
         if (!built && ticks >= BUILD_AT) {
             built = true;
@@ -145,7 +156,7 @@ public final class Showcase {
             game.getSingleplayerServer().execute(() -> report(game));
             next++;
             if (next == SHOTS.size()) {
-                game.stop();
+                drive = new TestDrive(PARK_Z, Showcase::save);
                 return;
             }
             aim(game, SHOTS.get(next));
@@ -217,7 +228,7 @@ public final class Showcase {
         level.setDayTime(5000L);
         level.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, level.getServer());
         level.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, level.getServer());
-        for (BlockPos p : BlockPos.betweenClosed(-12, GROUND - 1, -4, 30, GROUND - 1, WIRES_Z + 10)) {
+        for (BlockPos p : BlockPos.betweenClosed(-12, GROUND - 1, -4, 44, GROUND - 1, PARK_Z + 20)) {
             level.setBlock(p, Blocks.SMOOTH_STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
         }
         int i = 0;
@@ -236,6 +247,7 @@ public final class Showcase {
         gears(level, player);
         steam(level, player);
         wires(level, player);
+        TestDrive.build(level, player, PARK_Z);
     }
 
     /** Dois geradores, disjuntor, motor, lampada, bateria, fusivel, transformador e aquecedor esquentando uma fundicao. */

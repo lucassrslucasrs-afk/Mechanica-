@@ -1,0 +1,245 @@
+package com.mechanica.structures.vehicle;
+
+import com.mechanica.api.network.Face;
+import com.mechanica.fluid.FluidPhase;
+import com.mechanica.fluid.FluidProperties;
+import com.mechanica.physics.aero.ControlSurface;
+import com.mechanica.physics.aero.FlightAxes;
+import com.mechanica.physics.aero.FlightControls;
+import com.mechanica.physics.aero.LiftingSurface;
+import com.mechanica.physics.aero.WingBlock;
+import com.mechanica.physics.aero.WingBuilder;
+import com.mechanica.physics.aero.WingStrip;
+import com.mechanica.physics.body.MassProperties;
+import com.mechanica.physics.buoyancy.Aerostat;
+import com.mechanica.physics.buoyancy.Atmosphere;
+import com.mechanica.physics.buoyancy.Compartment;
+import com.mechanica.physics.buoyancy.EnvelopeFinder;
+import com.mechanica.physics.buoyancy.EnvelopeSpec;
+import com.mechanica.physics.buoyancy.GasCell;
+import com.mechanica.physics.propulsion.AirState;
+import com.mechanica.physics.propulsion.Propeller;
+import com.mechanica.physics.propulsion.PropellerSpec;
+import com.mechanica.physics.propulsion.RotorMount;
+import com.mechanica.physics.propulsion.WheelTraction;
+import com.mechanica.structures.selection.GridPos;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.SortedMap;
+import java.util.TreeMap;
+import org.joml.Vector3d;
+
+/** Le os blocos de um veiculo e monta motores, asas, rodas e envelopes. A frente e para onde o piloto olha. */
+public final class VehicleBuilder {
+    /** Potencia de um bloco de motor (W). */
+    public static final double ENGINE_WATTS = 300_000.0;
+    public static final double WHEEL_RADIUS = 0.5;
+    /** Da ponta de cima da roda ao chao: a altura do bloco, a folga e o quanto a mola cede. */
+    private static final double WHEEL_REACH = 1.25;
+    private static final double ROLLING_RESISTANCE = 0.02;
+    private static final int BLADES = 4;
+    private static final double CHORD = 0.04;
+    /** Passo em relacao ao diametro: curto para pairar, longo para voar depressa. */
+    private static final double HOVER_PITCH = 0.6;
+    private static final double CRUISE_PITCH = 1.0;
+    private static final double INERTIA_PER_THRUST = 2.0e-4;
+    private static final double MAX_RPM = 6000.0;
+    /** Parte movel da superficie de controle. */
+    private static final double FLAP = 0.4;
+    private static final double MAX_DEFLECTION = 0.4;
+    private static final double DEFLECTION_RATE = 2.0;
+    private static final double HINGE_TORQUE = 1.0e6;
+    private static final FluidProperties HYDROGEN = new FluidProperties(FluidPhase.GAS, 0, 0.002016, 8.8e-6, 14_300, 80, 3000);
+
+    private final SortedMap<GridPos, VehicleBlock> blocks;
+    private final Set<GridPos> solid;
+    private final MassProperties mass;
+    private final FlightAxes axes;
+
+    private VehicleBuilder(SortedMap<GridPos, VehicleBlock> blocks, Set<GridPos> solid, MassProperties mass, FlightAxes axes) {
+        this.blocks = blocks;
+        this.solid = solid;
+        this.mass = mass;
+        this.axes = axes;
+    }
+
+    /**
+     * Pecas prontas e de quais blocos vieram.
+     *
+     * @param propellers helice de cada motor, na ordem de {@link VehicleParts#engines}
+     * @param surfaces superficie movel de cada bloco dela, pelo indice em {@link FlightControls}
+     */
+    public record Built(VehicleParts parts, List<GridPos> propellers, Map<GridPos, Integer> surfaces) {}
+
+    /**
+     * @param solid todos os blocos da estrutura
+     * @param gasKg hidrogenio disponivel; so entra nos envelopes o que equilibra o peso
+     */
+    public static Built build(SortedMap<GridPos, VehicleBlock> blocks, Set<GridPos> solid, MassProperties mass, FlightAxes axes, double gasKg) {
+        return new VehicleBuilder(new TreeMap<>(blocks), solid, mass, axes).build(gasKg);
+    }
+
+    private Built build(double gasKg) {
+        List<GridPos> propellers = new ArrayList<>();
+        List<Engine> engines = engines(propellers);
+        double watts = installedWatts(blocks);
+        Map<GridPos, Integer> surfaces = new HashMap<>();
+        List<LiftingSurface> wings = WingBuilder.build(wingsOf(VehicleBlock.Kind.WING), solid).stream().map(WingStrip::surface).toList();
+        VehicleParts parts = new VehicleParts(engines, wings, controls(surfaces), aerostat(gasKg), null, wheels(watts > 0.0), watts);
+        return new Built(parts, List.copyOf(propellers), Map.copyOf(surfaces));
+    }
+
+    public static double installedWatts(Map<GridPos, VehicleBlock> blocks) {
+        return ENGINE_WATTS * blocks.values().stream().filter(b -> b.kind() == VehicleBlock.Kind.ENGINE).count();
+    }
+
+    private static Vector3d center(GridPos p) {
+        return new Vector3d(p.x() + 0.5, p.y() + 0.5, p.z() + 0.5);
+    }
+
+    private static Vector3d vector(Face f) {
+        GridPos d = new GridPos(0, 0, 0).relative(f);
+        return new Vector3d(d.x(), d.y(), d.z());
+    }
+
+    private Face forward() {
+        for (Face f : Face.values()) {
+            if (vector(f).dot(axes.forward()) > 0.5) {
+                return f;
+            }
+        }
+        throw new IllegalStateException();
+    }
+
+    // ---------- helices ----------
+
+    /** Empuxa para a frente ou para cima, qualquer que seja o lado do bloco; so a de lado segue o bloco. */
+    private Face thrust(VehicleBlock b) {
+        Face forward = forward();
+        return b.facing().axis() == forward.axis() ? forward : b.facing() == Face.DOWN ? Face.UP : b.facing();
+    }
+
+    private List<Engine> engines(List<GridPos> used) {
+        double installed = installedWatts(blocks);
+        double rated = 0.0;
+        for (VehicleBlock b : blocks.values()) {
+            rated += b.kind() == VehicleBlock.Kind.PROPELLER ? b.size().maxWatts() : 0.0;
+        }
+        List<Engine> out = new ArrayList<>();
+        if (installed == 0.0 || rated == 0.0) {
+            return out;
+        }
+        Map<Face, Boolean> lastHand = new HashMap<>();
+        for (Map.Entry<GridPos, VehicleBlock> e : blocks.entrySet()) {
+            VehicleBlock b = e.getValue();
+            if (b.kind() != VehicleBlock.Kind.PROPELLER) {
+                continue;
+            }
+            Face push = thrust(b);
+            Vector3d axis = vector(push);
+            // vizinhas de mesmo eixo giram em sentidos opostos, para uma anular a reacao da outra
+            boolean left = lastHand.merge(push, false, (old, ignored) -> !old);
+            double d = b.size().diameter();
+            double watts = b.size().maxWatts() * Math.min(1.0, installed / rated);
+            double pitch = Math.abs(axis.dot(axes.forward())) > 0.5 ? CRUISE_PITCH : HOVER_PITCH;
+            double thrust = new Propeller(spec(d, pitch, 1.0)).staticThrust(watts, AirState.SEA_LEVEL_DENSITY);
+            out.add(new Engine(new RotorMount(new Propeller(spec(d, pitch, INERTIA_PER_THRUST * thrust * d * d)), center(e.getKey()), axis, left), watts, axes));
+            used.add(e.getKey());
+        }
+        return out;
+    }
+
+    private static PropellerSpec spec(double diameter, double pitch, double inertia) {
+        return new PropellerSpec(diameter, pitch * diameter, BLADES, CHORD * diameter, inertia, MAX_RPM);
+    }
+
+    // ---------- asas ----------
+
+    private Map<GridPos, WingBlock> wingsOf(VehicleBlock.Kind kind) {
+        Face forward = forward();
+        Face side = null;
+        for (Face f : Face.values()) {
+            side = vector(f).dot(axes.right()) > 0.5 ? f : side;
+        }
+        // a deriva e simetrica; so a asa deitada tem perfil curvo, e a superficie movel nunca
+        WingBlock flat = new WingBlock(Face.UP, forward, kind == VehicleBlock.Kind.WING);
+        WingBlock fin = new WingBlock(side, forward, false);
+        Map<GridPos, WingBlock> out = new HashMap<>();
+        blocks.forEach((pos, b) -> {
+            if (b.kind() == kind) {
+                out.put(pos, b.upright() ? fin : flat);
+            }
+        });
+        return out;
+    }
+
+    /** Nulo sem superficies moveis. */
+    private FlightControls controls(Map<GridPos, Integer> surfaceOf) {
+        Map<GridPos, WingBlock> found = wingsOf(VehicleBlock.Kind.CONTROL_SURFACE);
+        if (found.isEmpty()) {
+            return null;
+        }
+        List<ControlSurface> out = WingBuilder.build(found, solid).stream()
+                .map(s -> new ControlSurface(s, FLAP, MAX_DEFLECTION, DEFLECTION_RATE, HINGE_TORQUE)).toList();
+        found.forEach((pos, wing) -> {
+            Vector3d up = vector(wing.up());
+            double nearest = Double.POSITIVE_INFINITY;
+            for (int i = 0; i < out.size(); i++) {
+                LiftingSurface s = out.get(i).strip().surface();
+                double d = s.up().dot(up) > 0.5 ? center(pos).distance(new Vector3d(s.position())) : Double.POSITIVE_INFINITY;
+                if (d < nearest) {
+                    nearest = d;
+                    surfaceOf.put(pos, i);
+                }
+            }
+        });
+        return new FlightControls(out, null);
+    }
+
+    // ---------- rodas ----------
+
+    /** As da frente do centro de massa viram com o volante; todas puxam. */
+    private List<Wheel> wheels(boolean powered) {
+        List<Wheel> out = new ArrayList<>();
+        blocks.forEach((pos, b) -> {
+            if (b.kind() == VehicleBlock.Kind.WHEEL) {
+                Vector3d at = center(pos);
+                boolean front = new Vector3d(at).sub(mass.center()).dot(axes.forward()) > 0.0;
+                out.add(new Wheel(at.fma(0.5, axes.up()), new WheelTraction(WHEEL_RADIUS, ROLLING_RESISTANCE), WHEEL_REACH - WHEEL_RADIUS, front, powered));
+            }
+        });
+        return out;
+    }
+
+    // ---------- envelopes ----------
+
+    /** Nulo se nenhum envelope segura gas. */
+    private Aerostat aerostat(double gasKg) {
+        Set<GridPos> airtight = new HashSet<>();
+        blocks.forEach((pos, b) -> {
+            if (b.kind() == VehicleBlock.Kind.ENVELOPE) {
+                airtight.add(pos);
+            }
+        });
+        Set<GridPos> porous = new HashSet<>(solid);
+        porous.removeAll(airtight);
+        List<Compartment> spaces = EnvelopeFinder.find(airtight, porous, Face.UP);
+        if (spaces.isEmpty()) {
+            return null;
+        }
+        Atmosphere sea = Atmosphere.still(0.0, 1.0);
+        double volume = spaces.stream().mapToDouble(Compartment::volume).sum();
+        double wanted = Math.min(gasKg, mass.massKg() / (Atmosphere.AIR_MOLAR_MASS / HYDROGEN.molarMass() - 1.0));
+        List<GasCell> cells = new ArrayList<>();
+        for (Compartment space : spaces) {
+            GasCell cell = new GasCell(space, EnvelopeSpec.CANVAS, HYDROGEN, 0.0, sea.kelvin());
+            cell.fill(wanted * space.volume() / volume, sea.kelvin(), sea);
+            cells.add(cell);
+        }
+        return new Aerostat(mass, cells);
+    }
+}
