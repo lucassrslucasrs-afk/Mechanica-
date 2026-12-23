@@ -69,6 +69,13 @@ public abstract class ShaftNodeBlockEntity extends PersistentBlockEntity impleme
         }
     }
 
+    /** Potencia que entra no eixo por este bloco (W); so em nos com fonte. {@link #nodeSpec} tambem deve inclui-la. */
+    protected final void setShaftPower(double watts) {
+        if (level instanceof ServerLevel server && LevelShafts.get(server).contains(worldPosition)) {
+            LevelShafts.get(server).setInputPower(worldPosition, watts);
+        }
+    }
+
     @Override
     public void onLoad() {
         super.onLoad();

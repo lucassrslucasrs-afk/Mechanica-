@@ -150,6 +150,11 @@ public final class ElectricalNetwork implements INetwork {
         topologyVersion++;
     }
 
+    /** Verdadeiro se ha um cabo direto entre os dois, aberto ou fechado. */
+    public boolean linked(int a, int b) {
+        return require(a).edges.containsKey(b);
+    }
+
     /** Abre ou fecha um cabo (interruptor). */
     public void setClosed(int a, int b, boolean closed) {
         Edge e = require(a).edges.get(b);
@@ -202,6 +207,18 @@ public final class ElectricalNetwork implements INetwork {
         require(id);
         checkClean(id);
         return nodeStates.get(id);
+    }
+
+    /** Ultimo estado calculado, mesmo com alteracoes pendentes; sem tensao se o no ainda nao foi resolvido. */
+    public NodeElectricalState lastState(int id) {
+        require(id);
+        return nodeStates.getOrDefault(id, NodeElectricalState.dead(0.0));
+    }
+
+    /** Ultima corrente calculada (A), sem sinal, mesmo com alteracoes pendentes. */
+    public double lastCurrent(int a, int b) {
+        CableState s = cableStates.get(key(a, b));
+        return s == null ? 0.0 : Math.abs(s.currentAmperes());
     }
 
     /** Balanco do agrupamento ao qual o no pertence. */

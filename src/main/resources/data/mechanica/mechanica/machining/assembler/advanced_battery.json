@@ -1,0 +1,29 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:basic_battery",
+      "count": 2
+    },
+    {
+      "item": "mechanica:steel_plate",
+      "count": 4
+    },
+    {
+      "item": "minecraft:redstone",
+      "count": 8
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 2
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:advanced_battery",
+      "count": 1
+    }
+  ],
+  "energy_j": 60000.0,
+  "tolerance_mm": 0.2
+}

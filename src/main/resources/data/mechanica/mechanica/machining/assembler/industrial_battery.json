@@ -1,0 +1,29 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:advanced_battery",
+      "count": 2
+    },
+    {
+      "item": "mechanica:hardened_steel_ingot",
+      "count": 4
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 2
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 4
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:industrial_battery",
+      "count": 1
+    }
+  ],
+  "energy_j": 90000.0,
+  "tolerance_mm": 0.2
+}

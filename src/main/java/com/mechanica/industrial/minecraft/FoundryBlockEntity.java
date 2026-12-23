@@ -15,6 +15,7 @@ import com.mechanica.thermal.combustion.CombustionStep;
 import com.mechanica.thermal.combustion.FireboxState;
 import com.mechanica.thermal.combustion.FireboxStateNbt;
 import com.mechanica.thermal.combustion.FireboxStatus;
+import com.mechanica.thermal.grid.HeatPort;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
@@ -67,6 +68,32 @@ public final class FoundryBlockEntity extends HotMachineBlockEntity {
     }
 
     @Override
+    protected HeatPort heatBody() {
+        MetalCharge bath = foundry().charge();
+        return new HeatPort() {
+            @Override
+            public double kelvin() {
+                return bath.kelvin();
+            }
+
+            @Override
+            public double heatCapacity() {
+                return bath.capacity();
+            }
+
+            @Override
+            public boolean wantsHeat() {
+                return bath.kelvin() < foundry().targetKelvin(book().alloys());
+            }
+
+            @Override
+            public void addHeat(double joules) {
+                bath.heat(joules);
+            }
+        };
+    }
+
+    @Override
     protected boolean accepts(int slot, ItemStack stack) {
         if (slot == FUEL_SLOT) {
             return isFuel(stack) && (level == null || book().charge(stack) == null); // po de carvao e ingrediente
@@ -84,7 +111,7 @@ public final class FoundryBlockEntity extends HotMachineBlockEntity {
         if (stop.isEmpty()) {
             pour(server, f);
         }
-        MachineIssue issue = stop.orElse(f.fireStatus() == FireboxStatus.NO_FUEL ? MachineIssue.of(MachineIssue.Kind.NO_FUEL)
+        MachineIssue issue = stop.orElse(f.fireStatus() == FireboxStatus.NO_FUEL && !heatedFromOutside() ? MachineIssue.of(MachineIssue.Kind.NO_FUEL)
                 : f.charge().totalKilograms() == 0.0 ? MachineIssue.of(MachineIssue.Kind.NO_INPUT)
                 : waiting ? MachineIssue.of(MachineIssue.Kind.OUTPUT_FULL) : null);
         setState(issue == null ? MachineState.OPERATING : issue.state(), issue);

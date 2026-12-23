@@ -1,0 +1,21 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:copper_plate",
+      "count": 2
+    },
+    {
+      "item": "mechanica:copper_wire",
+      "count": 2
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:heat_conductor",
+      "count": 4
+    }
+  ],
+  "energy_j": 15000.0,
+  "tolerance_mm": 0.2
+}

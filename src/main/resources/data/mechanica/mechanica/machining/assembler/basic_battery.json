@@ -1,0 +1,29 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:copper_plate",
+      "count": 4
+    },
+    {
+      "item": "mechanica:iron_plate",
+      "count": 4
+    },
+    {
+      "item": "minecraft:redstone",
+      "count": 6
+    },
+    {
+      "item": "mechanica:electric_cable",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:basic_battery",
+      "count": 1
+    }
+  ],
+  "energy_j": 40000.0,
+  "tolerance_mm": 0.2
+}

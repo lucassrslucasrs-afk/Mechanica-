@@ -27,28 +27,40 @@ public abstract class ConnectedPipeBlock extends Block {
     public static final Map<Direction, BooleanProperty> SIDES = new EnumMap<>(Map.of(
             Direction.DOWN, BlockStateProperties.DOWN, Direction.UP, BlockStateProperties.UP, Direction.NORTH, BlockStateProperties.NORTH,
             Direction.SOUTH, BlockStateProperties.SOUTH, Direction.WEST, BlockStateProperties.WEST, Direction.EAST, BlockStateProperties.EAST));
-    private static final VoxelShape CORE = Block.box(4.5, 4.5, 4.5, 11.5, 11.5, 11.5);
-    private static final Map<Direction, VoxelShape> ARMS = new EnumMap<>(Map.of(
-            Direction.DOWN, Block.box(5, 0, 5, 11, 5, 11), Direction.UP, Block.box(5, 11, 5, 11, 16, 11),
-            Direction.NORTH, Block.box(5, 5, 0, 11, 11, 5), Direction.SOUTH, Block.box(5, 5, 11, 11, 11, 16),
-            Direction.WEST, Block.box(0, 5, 5, 5, 11, 11), Direction.EAST, Block.box(11, 5, 5, 16, 11, 11)));
+    private static final double PIPE_RADIUS = 3.0;
 
     private final Map<BlockState, VoxelShape> shapes;
 
     protected ConnectedPipeBlock(BlockBehaviour.Properties properties) {
+        this(properties, PIPE_RADIUS);
+    }
+
+    /** @param radius metade da grossura, em dezesseis avos de bloco */
+    protected ConnectedPipeBlock(BlockBehaviour.Properties properties, double radius) {
         super(properties);
         BlockState bare = stateDefinition.any();
         for (BooleanProperty side : SIDES.values()) {
             bare = bare.setValue(side, false);
         }
         registerDefaultState(bare);
-        shapes = getShapeForEachState(ConnectedPipeBlock::shape);
+        shapes = getShapeForEachState(state -> shape(state, radius));
     }
 
-    private static VoxelShape shape(BlockState state) {
-        VoxelShape out = CORE;
-        for (Map.Entry<Direction, VoxelShape> arm : ARMS.entrySet()) {
-            out = state.getValue(SIDES.get(arm.getKey())) ? Shapes.or(out, arm.getValue()) : out;
+    private static VoxelShape shape(BlockState state, double radius) {
+        double low = 8.0 - radius;
+        double high = 8.0 + radius;
+        VoxelShape out = Block.box(low, low, low, high, high, high);
+        for (Map.Entry<Direction, BooleanProperty> side : SIDES.entrySet()) {
+            if (state.getValue(side.getValue())) {
+                out = Shapes.or(out, switch (side.getKey()) {
+                    case DOWN -> Block.box(low, 0, low, high, low, high);
+                    case UP -> Block.box(low, high, low, high, 16, high);
+                    case NORTH -> Block.box(low, low, 0, high, high, low);
+                    case SOUTH -> Block.box(low, low, high, high, high, 16);
+                    case WEST -> Block.box(0, low, low, low, high, high);
+                    case EAST -> Block.box(high, low, low, 16, high, high);
+                });
+            }
         }
         return out;
     }

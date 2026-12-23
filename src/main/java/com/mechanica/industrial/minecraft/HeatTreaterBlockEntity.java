@@ -14,6 +14,7 @@ import com.mechanica.thermal.combustion.FireboxState;
 import com.mechanica.thermal.combustion.FireboxStateNbt;
 import com.mechanica.thermal.combustion.FireboxStatus;
 import java.util.Locale;
+import com.mechanica.thermal.grid.HeatPort;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
@@ -48,6 +49,32 @@ public final class HeatTreaterBlockEntity extends HotMachineBlockEntity {
 
     private MetallurgyBook book() {
         return MetallurgyBook.of(level.registryAccess());
+    }
+
+    @Override
+    protected HeatPort heatBody() {
+        MetallurgyBook.Treatment t = book().treatment(items.getStackInSlot(INPUT));
+        return t == null || !furnace.takesHeat() ? null : new HeatPort() {
+            @Override
+            public double kelvin() {
+                return furnace.state().kelvin();
+            }
+
+            @Override
+            public double heatCapacity() {
+                return TreatmentFurnace.capacity(t.kilograms(), t.specificHeat());
+            }
+
+            @Override
+            public boolean wantsHeat() {
+                return furnace.state().kelvin() < TreatmentFurnace.limitKelvin(t.recipe());
+            }
+
+            @Override
+            public void addHeat(double joules) {
+                furnace.addHeat(joules, heatCapacity());
+            }
+        };
     }
 
     @Override
@@ -89,7 +116,7 @@ public final class HeatTreaterBlockEntity extends HotMachineBlockEntity {
             furnace.unload(ambientKelvin());
         }
         finish(stop.orElse(!moving ? MachineIssue.of(MachineIssue.Kind.NO_WATER)
-                : furnace.fireStatus() == FireboxStatus.NO_FUEL ? MachineIssue.of(MachineIssue.Kind.NO_FUEL) : null));
+                : furnace.fireStatus() == FireboxStatus.NO_FUEL && !heatedFromOutside() ? MachineIssue.of(MachineIssue.Kind.NO_FUEL) : null));
     }
 
     private void finish(MachineIssue issue) {

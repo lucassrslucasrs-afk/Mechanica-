@@ -56,6 +56,18 @@
     "mechanica:steam_pipe",
     "mechanica:boiler",
     "mechanica:steam_turbine",
-    "mechanica:condenser"
+    "mechanica:condenser",
+    "mechanica:electric_cable",
+    "mechanica:generator",
+    "mechanica:electric_motor",
+    "mechanica:basic_battery",
+    "mechanica:advanced_battery",
+    "mechanica:industrial_battery",
+    "mechanica:transformer",
+    "mechanica:circuit_breaker",
+    "mechanica:fuse_box",
+    "mechanica:electric_lamp",
+    "mechanica:electric_heater",
+    "mechanica:heat_conductor"
   ]
 }

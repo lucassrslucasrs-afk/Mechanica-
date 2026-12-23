@@ -1,0 +1,362 @@
+package com.mechanica.electrical.grid;
+
+import com.mechanica.api.network.Face;
+import com.mechanica.electrical.CableSpec;
+import com.mechanica.electrical.ElectricalLoad;
+import com.mechanica.electrical.ElectricalNetwork;
+import com.mechanica.electrical.ElectricalNodeSpec;
+import com.mechanica.electrical.NodeElectricalState;
+import com.mechanica.electrical.protection.Fuse;
+import com.mechanica.electrical.transformer.ElectricalCoupling;
+import com.mechanica.electrical.transformer.TransformerLink;
+import com.mechanica.electrical.transformer.TransformerStatus;
+import com.mechanica.physics.electrical.SourceModel;
+import com.mechanica.structures.selection.GridPos;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+
+/**
+ * Toda a fiacao de um mundo. Pecas vizinhas com contatos encostados se ligam sozinhas. Cabos em fila viram um cabo so, com o
+ * comprimento somado: a conta cresce com os aparelhos e as bifurcacoes, nao com os metros de fio.
+ */
+public final class WireGrid {
+    /** Um bloco de cabo de cobre, ida e volta (ohm). APROXIMACAO: um pouco pior que o real, para a distancia pesar. */
+    static final double OHMS_PER_BLOCK = 0.003;
+    private static final double CONTACT_OHMS = 0.001;
+    /** Corrente que um cabo aguenta para sempre (A). */
+    public static final double CABLE_AMPERES = 150.0;
+    /** Aquecimento que derrete um cabo (A²·s): com 200 A, dez segundos. */
+    private static final double CABLE_MELT = 175_000.0;
+    private static final double CABLE_COOLING_SECONDS = 10.0;
+    private static final double UNLIMITED = 1.0e9;
+    private static final double TOLERANCE_WATTS = 1.0;
+    private static final int MAX_SWEEPS = 20;
+
+    private static final class Entry {
+        final GridPos pos;
+        final WirePart part;
+        SourceModel source;
+        ElectricalLoad load;
+        boolean closed = true;
+        /** No de cada lado; o mesmo nos dois em aparelhos e bifurcacoes; 0 em cabos de passagem. */
+        int in;
+        int out;
+        Stretch stretch;
+        TransformerLink link;
+
+        Entry(GridPos pos, WirePart part) {
+            this.pos = pos;
+            this.part = part;
+        }
+
+        boolean split() {
+            return part.outlet() != null;
+        }
+
+        int node(Face side) {
+            return side == part.outlet() ? out : in;
+        }
+    }
+
+    /** Fila de cabos entre dois nos. */
+    private static final class Stretch {
+        final List<Entry> cables = new ArrayList<>();
+        final Fuse heat = new Fuse(CABLE_AMPERES, CABLE_MELT, CABLE_COOLING_SECONDS);
+        int a;
+        int b;
+    }
+
+    private final int maxParts;
+    private final Map<GridPos, Entry> entries = new LinkedHashMap<>();
+    private List<Stretch> stretches = List.of();
+    private List<TransformerLink> links = List.of();
+    private ElectricalNetwork network = new ElectricalNetwork(1);
+    private boolean dirty;
+    private boolean changed;
+
+    public WireGrid(int maxParts) {
+        this.maxParts = maxParts;
+    }
+
+    // ---------- pecas ----------
+
+    /** Poe uma peca; se ja havia outra ali, troca. Falso se a rede esta cheia. */
+    public boolean add(GridPos pos, WirePart part) {
+        Entry old = entries.get(pos);
+        if (old == null && entries.size() >= maxParts) {
+            return false;
+        }
+        Entry e = new Entry(pos, part);
+        if (old != null && old.part.kind() == part.kind()) {
+            e.source = old.source;
+            e.load = old.load;
+            e.closed = old.closed;
+        }
+        entries.put(pos, e);
+        dirty = true;
+        return true;
+    }
+
+    public void remove(GridPos pos) {
+        dirty |= entries.remove(pos) != null;
+    }
+
+    public boolean contains(GridPos pos) {
+        return entries.containsKey(pos);
+    }
+
+    public int size() {
+        return entries.size();
+    }
+
+    // ---------- comandos ----------
+
+    /** Fonte de um aparelho; nula = desligada. */
+    public void setSource(GridPos pos, SourceModel source) {
+        Entry e = entries.get(pos);
+        if (e != null && !Objects.equals(e.source, source)) {
+            e.source = source;
+            if (!dirty) {
+                network.setSource(e.in, source);
+                changed = true;
+            }
+        }
+    }
+
+    /** Carga de um aparelho; nula = desligada. */
+    public void setLoad(GridPos pos, ElectricalLoad load) {
+        Entry e = entries.get(pos);
+        if (e != null && !Objects.equals(e.load, load)) {
+            e.load = load;
+            if (!dirty) {
+                network.setLoad(e.in, load);
+                changed = true;
+            }
+        }
+    }
+
+    /** Abre ou fecha um contato. Fechar rearma a protecao; se for um fusivel, conta como novo. */
+    public void setClosed(GridPos pos, boolean closed) {
+        Entry e = entries.get(pos);
+        if (e != null && e.closed != closed) {
+            e.closed = closed;
+            if (closed && e.part.device() instanceof Fuse fuse) {
+                fuse.replace();
+            } else if (closed && e.part.device() != null) {
+                e.part.device().reset();
+            }
+            if (!dirty) {
+                network.setClosed(e.in, e.out, closed);
+                changed = true;
+            }
+        }
+    }
+
+    /** Religa um transformador que se desligou por sobrecarga. */
+    public void resetTransformer(GridPos pos) {
+        Entry e = entries.get(pos);
+        if (e != null && e.link != null) {
+            e.link.reset();
+            changed = true;
+        }
+    }
+
+    // ---------- leitura ----------
+
+    /** Tensao do bloco; em pecas com dois lados, a da entrada. */
+    public double volts(GridPos pos) {
+        Entry e = entries.get(pos);
+        if (e == null || dirty) {
+            return 0.0;
+        }
+        return e.in != 0 ? network.lastState(e.in).voltageVolts() : e.stretch == null || e.stretch.a == 0 ? 0.0 : network.lastState(e.stretch.a).voltageVolts();
+    }
+
+    public double outputVolts(GridPos pos) {
+        Entry e = entries.get(pos);
+        return e == null || dirty || e.out == 0 ? 0.0 : network.lastState(e.out).voltageVolts();
+    }
+
+    /** Corrente (A): a que passa por cabos e contatos, ou a que a fonte ou a carga troca com a rede. Fontes que absorvem dao negativo. */
+    public double amperes(GridPos pos) {
+        Entry e = entries.get(pos);
+        if (e == null || dirty) {
+            return 0.0;
+        }
+        if (e.stretch != null) {
+            return current(e.stretch);
+        }
+        if (e.part.kind() == WirePart.Kind.GATE) {
+            return network.lastCurrent(e.in, e.out);
+        }
+        if (e.in == 0) {
+            return 0.0;
+        }
+        NodeElectricalState s = network.lastState(e.in);
+        return e.source != null ? s.sourceCurrentAmperes() : s.loadCurrentAmperes();
+    }
+
+    /** Potencia que chegou a carga do aparelho (W). */
+    public double loadWatts(GridPos pos) {
+        Entry e = entries.get(pos);
+        return e == null || dirty || e.in == 0 ? 0.0 : network.lastState(e.in).loadPowerWatts();
+    }
+
+    /** Potencia que sai do transformador (W). */
+    public double transformedWatts(GridPos pos) {
+        Entry e = entries.get(pos);
+        return e == null || e.link == null ? 0.0 : e.link.secondaryPowerWatts();
+    }
+
+    /** Verdadeiro se a protecao desta peca desligou. */
+    public boolean tripped(GridPos pos) {
+        Entry e = entries.get(pos);
+        return e != null && (e.link != null ? e.link.status() == TransformerStatus.TRIPPED
+                : e.part.device() != null && e.part.device().isTripped());
+    }
+
+    private double current(Stretch s) {
+        return s.a == 0 || s.b == 0 ? 0.0 : network.lastCurrent(s.a, s.b);
+    }
+
+    // ---------- passo ----------
+
+    /** Resolve a rede e aquece cabos e protecoes. Retorna os cabos que derreteram: quem chama os tira do mundo. */
+    public List<GridPos> advance(double seconds) {
+        if (dirty) {
+            rebuild();
+        }
+        if (changed) {
+            changed = !settle();
+        }
+        List<GridPos> melted = new ArrayList<>();
+        for (Entry e : entries.values()) {
+            if (e.part.device() != null && e.closed && e.part.device().update(amperes(e.pos), seconds)) {
+                e.closed = false;
+                network.setClosed(e.in, e.out, false);
+                changed = true;
+                settle(); // as leituras seguintes ja sao da rede aberta
+            }
+        }
+        for (Stretch s : stretches) {
+            if (s.heat.update(current(s), seconds)) {
+                melted.add(s.cables.get(s.cables.size() / 2).pos);
+                s.heat.replace();
+            }
+        }
+        return melted;
+    }
+
+    /** Falso se os transformadores ainda nao se acertaram; continua no proximo passo. */
+    private boolean settle() {
+        if (links.isEmpty()) {
+            network.solve();
+            return true;
+        }
+        return ElectricalCoupling.solve(network, links, TOLERANCE_WATTS, MAX_SWEEPS).converged();
+    }
+
+    // ---------- montagem ----------
+
+    private Entry linked(Entry e, Face side) {
+        Entry other = e.part.ends().contains(side) ? entries.get(e.pos.relative(side)) : null;
+        return other != null && other.part.ends().contains(side.opposite()) ? other : null;
+    }
+
+    private boolean passage(Entry e) {
+        if (e.part.kind() != WirePart.Kind.CABLE) {
+            return false;
+        }
+        int links = 0;
+        for (Face f : Face.values()) {
+            links += linked(e, f) != null ? 1 : 0;
+        }
+        return links == 2;
+    }
+
+    private void rebuild() {
+        dirty = false;
+        changed = true;
+        network = new ElectricalNetwork(Math.max(1, 3 * entries.size()));
+        stretches = new ArrayList<>();
+        links = new ArrayList<>();
+        Set<Entry> passages = new HashSet<>();
+        for (Entry e : entries.values()) {
+            e.stretch = null;
+            e.link = null;
+            e.in = 0;
+            e.out = 0;
+            if (passage(e)) {
+                passages.add(e);
+                continue;
+            }
+            e.in = network.addNode(new ElectricalNodeSpec(e.source, e.load));
+            e.out = e.split() ? network.addNode(ElectricalNodeSpec.junction()) : e.in;
+            if (e.part.kind() == WirePart.Kind.GATE) {
+                network.connect(e.in, e.out, new CableSpec(CONTACT_OHMS, UNLIMITED));
+                network.setClosed(e.in, e.out, e.closed);
+            } else if (e.part.kind() == WirePart.Kind.TRANSFORMER) {
+                e.link = new TransformerLink(network, e.in, e.out, e.part.transformer());
+                links.add(e.link);
+            }
+        }
+        for (Entry e : entries.values()) {
+            if (!passages.contains(e)) {
+                for (Face f : e.part.ends()) {
+                    if (linked(e, f) != null) {
+                        walk(e, f, passages);
+                    }
+                }
+            }
+        }
+    }
+
+    /** Segue os cabos de passagem ate o proximo no. Cada fila e achada pelas duas pontas; vale uma. */
+    private void walk(Entry from, Face side, Set<Entry> passages) {
+        Stretch s = new Stretch();
+        Entry at = linked(from, side);
+        Face entered = side.opposite();
+        while (passages.contains(at)) {
+            s.cables.add(at);
+            Face out = entered;
+            for (Face f : at.part.ends()) {
+                out = f != entered && linked(at, f) != null ? f : out;
+            }
+            at = linked(at, out);
+            entered = out.opposite();
+        }
+        int order = from.pos.compareTo(at.pos);
+        int a = from.node(side);
+        int b = at.node(entered);
+        if (order > 0 || order == 0 && side.ordinal() > entered.ordinal() || a == b) {
+            return;
+        }
+        if (s.cables.isEmpty()) {
+            join(a, b, CONTACT_OHMS);
+            return;
+        }
+        double ohms = OHMS_PER_BLOCK * s.cables.size() + CONTACT_OHMS;
+        s.a = a;
+        s.b = join(a, b, ohms);
+        s.cables.forEach(c -> c.stretch = s);
+        stretches.add(s);
+    }
+
+    /** Liga dois nos; se ja estao ligados por outro caminho, poe um no no meio. Retorna o no em que o primeiro foi ligado. */
+    private int join(int a, int b, double ohms) {
+        boolean free = !network.linked(a, b);
+        if (free) {
+            network.connect(a, b, new CableSpec(ohms, UNLIMITED));
+            return b;
+        }
+        int middle = network.addNode(ElectricalNodeSpec.junction());
+        network.connect(a, middle, new CableSpec(0.5 * ohms, UNLIMITED));
+        network.connect(middle, b, new CableSpec(0.5 * ohms, UNLIMITED));
+        return middle;
+    }
+}

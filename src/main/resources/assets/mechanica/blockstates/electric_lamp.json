@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "level=0": {
+      "model": "mechanica:block/electric_lamp"
+    },
+    "level=1": {
+      "model": "mechanica:block/electric_lamp_dim"
+    },
+    "level=2": {
+      "model": "mechanica:block/electric_lamp_dim"
+    },
+    "level=3": {
+      "model": "mechanica:block/electric_lamp_dim"
+    },
+    "level=4": {
+      "model": "mechanica:block/electric_lamp_dim"
+    },
+    "level=5": {
+      "model": "mechanica:block/electric_lamp_dim"
+    },
+    "level=6": {
+      "model": "mechanica:block/electric_lamp_dim"
+    },
+    "level=7": {
+      "model": "mechanica:block/electric_lamp_dim"
+    },
+    "level=8": {
+      "model": "mechanica:block/electric_lamp_dim"
+    },
+    "level=9": {
+      "model": "mechanica:block/electric_lamp_dim"
+    },
+    "level=10": {
+      "model": "mechanica:block/electric_lamp_dim"
+    },
+    "level=11": {
+      "model": "mechanica:block/electric_lamp_bright"
+    },
+    "level=12": {
+      "model": "mechanica:block/electric_lamp_bright"
+    },
+    "level=13": {
+      "model": "mechanica:block/electric_lamp_bright"
+    },
+    "level=14": {
+      "model": "mechanica:block/electric_lamp_bright"
+    },
+    "level=15": {
+      "model": "mechanica:block/electric_lamp_bright"
+    }
+  }
+}

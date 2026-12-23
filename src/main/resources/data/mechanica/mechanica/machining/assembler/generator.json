@@ -1,0 +1,29 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:copper_coil",
+      "count": 3
+    },
+    {
+      "item": "mechanica:steel_plate",
+      "count": 3
+    },
+    {
+      "item": "mechanica:bearing",
+      "count": 1
+    },
+    {
+      "item": "mechanica:shaft",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:generator",
+      "count": 1
+    }
+  ],
+  "energy_j": 60000.0,
+  "tolerance_mm": 0.2
+}

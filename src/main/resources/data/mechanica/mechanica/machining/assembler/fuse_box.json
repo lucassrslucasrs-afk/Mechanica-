@@ -1,0 +1,29 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:copper_wire",
+      "count": 1
+    },
+    {
+      "item": "minecraft:glass",
+      "count": 1
+    },
+    {
+      "item": "mechanica:iron_plate",
+      "count": 1
+    },
+    {
+      "item": "mechanica:electric_cable",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:fuse_box",
+      "count": 1
+    }
+  ],
+  "energy_j": 15000.0,
+  "tolerance_mm": 0.2
+}

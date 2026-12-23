@@ -1,6 +1,7 @@
 package com.mechanica.showcase;
 
 import com.mechanica.automation.minecraft.AttachedBlock;
+import com.mechanica.api.sensor.IMeasurable;
 import com.mechanica.core.MechanicaConstants;
 import com.mechanica.industrial.minecraft.CardanBlock;
 import com.mechanica.industrial.minecraft.MachineBlock;
@@ -53,12 +54,13 @@ import net.neoforged.neoforge.common.NeoForge;
 @Mod(value = "mechanica_showcase", dist = Dist.CLIENT)
 public final class Showcase {
     private static final int GROUND = -60;
-    private static final int COLUMNS = 10;
+    private static final int COLUMNS = 14;
     private static final int LINE_Z = 40;
     private static final int MAX_RECIPES = 30;
     private static final int CORE_X = 6;
     private static final int CORE_Z = LINE_Z - 20;
     private static final int GEARS_Z = LINE_Z - 10;
+    private static final int WIRES_Z = LINE_Z + 16;
     /** Tempo para a caldeira chegar a pressao. */
     private static final int STEAM_UP = 1500;
     private static final int BUILD_AT = 60;
@@ -81,8 +83,12 @@ public final class Showcase {
             new Shot("transmissao_b", 0.5, GROUND + 1.4, GEARS_Z + 2.6, 150.0F, 12.0F, SETTLE, FRAMES),
             new Shot("vapor_a", 11.5, GROUND + 2.6, GEARS_Z + 6.5, 180.0F, 22.0F, STEAM_UP, FRAMES),
             new Shot("vapor_b", 15.0, GROUND + 3.0, GEARS_Z + 4.5, 160.0F, 26.0F, SETTLE, 1),
+            new Shot("eletrica_a", 2.5, GROUND + 2.4, WIRES_Z + 4.5, 180.0F, 20.0F, SETTLE, FRAMES),
+            new Shot("eletrica_b", 9.0, GROUND + 2.4, WIRES_Z + 4.5, 180.0F, 20.0F, SETTLE, 1),
+            new Shot("eletrica_c", 0.5, GROUND + 1.6, WIRES_Z + 2.6, 215.0F, 18.0F, SETTLE, FRAMES),
             new Shot("blocos_1", 4.5, GROUND + 4.5, 15.5, 180.0F, 12.0F, SETTLE, 1),
-            new Shot("blocos_2", 12.5, GROUND + 4.5, 15.5, 180.0F, 12.0F, SETTLE, 1));
+            new Shot("blocos_2", 13.0, GROUND + 4.5, 15.5, 180.0F, 12.0F, SETTLE, 1),
+            new Shot("blocos_3", 21.5, GROUND + 4.5, 15.5, 180.0F, 12.0F, SETTLE, 1));
 
     /** Maquinas da linha e o que cada uma recebe. */
     private static final List<Map.Entry<String, List<String>>> LINE = List.of(
@@ -177,6 +183,13 @@ public final class Showcase {
             LogUtils.getLogger().info("[vitrine] caldeira: {} / condensador: {} / turbina a {} rad/s", boiler.report().getString(), condenser.report().getString(),
                     turbine.shaftState().omega());
         }
+        for (BlockPos p : BlockPos.betweenClosed(0, GROUND, WIRES_Z, 11, GROUND + 2, WIRES_Z)) {
+            if (level.getBlockEntity(p) instanceof Operable part) {
+                LogUtils.getLogger().info("[vitrine] {}: {}", level.getBlockState(p).getBlock().getName().getString(), part.report().getString());
+            } else if (level.getBlockEntity(p) instanceof IMeasurable part) {
+                LogUtils.getLogger().info("[vitrine] {}: {}", level.getBlockState(p).getBlock().getName().getString(), part.measurements());
+            }
+        }
         for (int x : new int[] {CORE_X, CORE_X + 5}) {
             if (level.getBlockEntity(new BlockPos(x, GROUND, CORE_Z)) instanceof Operable machine) {
                 LogUtils.getLogger().info("[vitrine] nucleo: {}", machine.report().getString());
@@ -204,7 +217,7 @@ public final class Showcase {
         level.setDayTime(5000L);
         level.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, level.getServer());
         level.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, level.getServer());
-        for (BlockPos p : BlockPos.betweenClosed(-12, GROUND - 1, -4, 26, GROUND - 1, LINE_Z + 10)) {
+        for (BlockPos p : BlockPos.betweenClosed(-12, GROUND - 1, -4, 30, GROUND - 1, WIRES_Z + 10)) {
             level.setBlock(p, Blocks.SMOOTH_STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
         }
         int i = 0;
@@ -222,6 +235,30 @@ public final class Showcase {
         large(level, player);
         gears(level, player);
         steam(level, player);
+        wires(level, player);
+    }
+
+    /** Dois geradores, disjuntor, motor, lampada, bateria, fusivel, transformador e aquecedor esquentando uma fundicao. */
+    private static void wires(ServerLevel level, ServerPlayer player) {
+        BlockPos o = new BlockPos(0, GROUND, WIRES_Z);
+        for (int x = 0; x < 2; x++) {
+            level.setBlock(o.offset(x, 0, -1), facing(block("fuel_engine"), Direction.NORTH), Block.UPDATE_ALL);
+            give(level, player, o.offset(x, 0, -1), "minecraft:coal", 64);
+            place(level, o.east(x), facing(block("generator"), Direction.SOUTH));
+        }
+        place(level, o.east(3), facing(block("electric_motor"), Direction.SOUTH));
+        along(level, o.offset(3, 0, -1), "shaft", Direction.Axis.Z);
+        place(level, o.offset(4, 2, 0), block("electric_lamp").defaultBlockState());
+        place(level, o.east(5), facing(block("basic_battery"), Direction.SOUTH));
+        place(level, o.east(9), block("electric_heater").defaultBlockState());
+        place(level, o.east(11), facing(block("foundry"), Direction.SOUTH));
+        place(level, o.offset(2, 1, 0), facing(block("circuit_breaker"), Direction.EAST));
+        place(level, o.offset(6, 1, 0), facing(block("fuse_box"), Direction.EAST));
+        place(level, o.offset(8, 1, 0), facing(block("transformer"), Direction.EAST));
+        for (int x : new int[] {0, 1, 3, 4, 5, 7, 9}) {
+            place(level, o.offset(x, 1, 0), block("electric_cable").defaultBlockState());
+        }
+        place(level, o.east(10), block("heat_conductor").defaultBlockState());
     }
 
     private static void give(ServerLevel level, ServerPlayer player, BlockPos at, String item, int count) {

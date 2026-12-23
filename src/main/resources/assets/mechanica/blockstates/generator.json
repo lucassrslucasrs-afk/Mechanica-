@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mechanica:block/generator"
+    },
+    "facing=east": {
+      "model": "mechanica:block/generator",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mechanica:block/generator",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanica:block/generator",
+      "y": 270
+    }
+  }
+}

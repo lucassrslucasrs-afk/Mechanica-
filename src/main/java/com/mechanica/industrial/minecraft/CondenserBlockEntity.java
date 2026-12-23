@@ -13,6 +13,8 @@ import com.mechanica.fluid.grid.PipeSocket;
 import com.mechanica.industrial.steam.Condenser;
 import com.mechanica.physics.units.Temperature;
 import com.mechanica.registry.ModBlockEntities;
+import com.mechanica.thermal.grid.HeatPort;
+import com.mechanica.thermal.grid.HeatSocket;
 import com.mechanica.thermal.steam.SteamVessel;
 import com.mechanica.thermal.steam.VesselState;
 import com.mechanica.thermal.steam.VesselStateNbt;
@@ -36,7 +38,7 @@ import net.neoforged.neoforge.fluids.FluidUtil;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 /** Condensador. A turbina poe vapor; canos e baldes tiram a agua. */
-public final class CondenserBlockEntity extends PersistentBlockEntity implements Operable, IMeasurable, PipeSocket {
+public final class CondenserBlockEntity extends PersistentBlockEntity implements Operable, IMeasurable, PipeSocket, HeatSocket {
     private static final MigrationChain<CompoundTag> MIGRATIONS = MigrationChain.<CompoundTag>builder(1).build();
     private static final double TICK_SECONDS = 0.05;
     private static final int LOOK_TICKS = 20;
@@ -93,6 +95,32 @@ public final class CondenserBlockEntity extends PersistentBlockEntity implements
     @Override
     public PipePort pipePort(Face side) {
         return side != Face.UP && !hasUnreadableData() ? water : null;
+    }
+
+    /** Condutores tambem levam embora o calor do vapor. */
+    @Override
+    public HeatPort heatPort(Face side) {
+        return hasUnreadableData() || vessel().massKg() == 0.0 ? null : new HeatPort() {
+            @Override
+            public double kelvin() {
+                return vessel().kelvin();
+            }
+
+            @Override
+            public double heatCapacity() {
+                return vessel().heatCapacity();
+            }
+
+            @Override
+            public boolean wantsHeat() {
+                return false;
+            }
+
+            @Override
+            public void addHeat(double joules) {
+                vessel().addHeat(joules);
+            }
+        };
     }
 
     IFluidHandler waterAutomation() {

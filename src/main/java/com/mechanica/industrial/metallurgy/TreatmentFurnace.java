@@ -59,6 +59,26 @@ public final class TreatmentFurnace {
         return status;
     }
 
+    /** Forno e peca, enquanto aquecem juntos (J/K). */
+    public static double capacity(double kilograms, double specificHeat) {
+        return CHAMBER_CAPACITY + kilograms * specificHeat;
+    }
+
+    /** Acima disto (K) o fogo descansa. */
+    public static double limitKelvin(HeatTreatment t) {
+        return t.soakKelvin() + OVERSHOOT;
+    }
+
+    /** Verdadeiro nas etapas em que calor ajuda. */
+    public boolean takesHeat() {
+        return state.phase() == Phase.HEATING || state.phase() == Phase.SOAKING;
+    }
+
+    /** Calor que nao vem do fogo. */
+    public void addHeat(double joules, double capacity) {
+        state = new State(state.phase(), Math.max(1.0, state.kelvin() + joules / capacity), state.soakedSeconds());
+    }
+
     public void load(double kelvin) {
         if (state.phase() != Phase.EMPTY) {
             throw new IllegalStateException("Forno ocupado");
@@ -84,8 +104,8 @@ public final class TreatmentFurnace {
                 return true;
             }
             case HEATING, SOAKING -> {
-                double capacity = CHAMBER_CAPACITY + kilograms * specificHeat;
-                boolean burn = on && state.kelvin() < t.soakKelvin() + OVERSHOOT;
+                double capacity = capacity(kilograms, specificHeat);
+                boolean burn = on && state.kelvin() < limitKelvin(t);
                 var step = firebox.step(seconds, state.kelvin(), capacity, burn ? FireboxControl.FULL : FireboxControl.OFF, fuel, ambientKelvin);
                 status = step.status();
                 double now = ThermalMath.temperatureAfter(new ThermalSpec(capacity, CHAMBER_LOSS), state.kelvin(), ambientKelvin, 0.0, seconds)

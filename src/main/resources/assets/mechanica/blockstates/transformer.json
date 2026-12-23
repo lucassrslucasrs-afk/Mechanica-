@@ -1,0 +1,50 @@
+{
+  "variants": {
+    "enabled=false,facing=north": {
+      "model": "mechanica:block/transformer"
+    },
+    "enabled=true,facing=north": {
+      "model": "mechanica:block/transformer_up"
+    },
+    "enabled=false,facing=east": {
+      "model": "mechanica:block/transformer",
+      "y": 90
+    },
+    "enabled=true,facing=east": {
+      "model": "mechanica:block/transformer_up",
+      "y": 90
+    },
+    "enabled=false,facing=south": {
+      "model": "mechanica:block/transformer",
+      "y": 180
+    },
+    "enabled=true,facing=south": {
+      "model": "mechanica:block/transformer_up",
+      "y": 180
+    },
+    "enabled=false,facing=west": {
+      "model": "mechanica:block/transformer",
+      "y": 270
+    },
+    "enabled=true,facing=west": {
+      "model": "mechanica:block/transformer_up",
+      "y": 270
+    },
+    "enabled=false,facing=up": {
+      "model": "mechanica:block/transformer",
+      "x": 270
+    },
+    "enabled=true,facing=up": {
+      "model": "mechanica:block/transformer_up",
+      "x": 270
+    },
+    "enabled=false,facing=down": {
+      "model": "mechanica:block/transformer",
+      "x": 90
+    },
+    "enabled=true,facing=down": {
+      "model": "mechanica:block/transformer_up",
+      "x": 90
+    }
+  }
+}

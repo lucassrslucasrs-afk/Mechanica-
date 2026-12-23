@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "mechanica:block/electric_heater"
+    },
+    "lit=true": {
+      "model": "mechanica:block/electric_heater_on"
+    }
+  }
+}

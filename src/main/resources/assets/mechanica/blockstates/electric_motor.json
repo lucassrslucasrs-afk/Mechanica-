@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mechanica:block/electric_motor"
+    },
+    "facing=east": {
+      "model": "mechanica:block/electric_motor",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mechanica:block/electric_motor",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanica:block/electric_motor",
+      "y": 270
+    }
+  }
+}

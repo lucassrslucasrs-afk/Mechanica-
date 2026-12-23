@@ -1,0 +1,42 @@
+{
+  "parent": "mechanica:machining",
+  "display": {
+    "icon": {
+      "id": "mechanica:generator"
+    },
+    "title": {
+      "translate": "technology.mechanica.electricity"
+    },
+    "description": {
+      "translate": "technology.mechanica.electricity.about"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "generator": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:cutting": true,
+                  "mechanica:machining": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:generator"
+          }
+        ]
+      }
+    }
+  }
+}

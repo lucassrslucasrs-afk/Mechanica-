@@ -66,6 +66,16 @@ public final class ModItems {
         REGISTER.registerSimpleBlockItem(ModBlocks.BOILER);
         REGISTER.registerSimpleBlockItem(ModBlocks.STEAM_TURBINE);
         REGISTER.registerSimpleBlockItem(ModBlocks.CONDENSER);
+        REGISTER.registerSimpleBlockItem(ModBlocks.ELECTRIC_CABLE);
+        REGISTER.registerSimpleBlockItem(ModBlocks.GENERATOR);
+        REGISTER.registerSimpleBlockItem(ModBlocks.ELECTRIC_MOTOR);
+        ModBlocks.BATTERIES.values().forEach(REGISTER::registerSimpleBlockItem);
+        REGISTER.registerSimpleBlockItem(ModBlocks.TRANSFORMER);
+        REGISTER.registerSimpleBlockItem(ModBlocks.CIRCUIT_BREAKER);
+        REGISTER.registerSimpleBlockItem(ModBlocks.FUSE_BOX);
+        REGISTER.registerSimpleBlockItem(ModBlocks.ELECTRIC_LAMP);
+        REGISTER.registerSimpleBlockItem(ModBlocks.ELECTRIC_HEATER);
+        REGISTER.registerSimpleBlockItem(ModBlocks.HEAT_CONDUCTOR);
         REGISTER.registerSimpleBlockItem(ModBlocks.SENSOR);
         REGISTER.registerSimpleBlockItem(ModBlocks.CLUTCH);
         REGISTER.registerSimpleBlockItem(ModBlocks.SPEED_CONTROLLER);

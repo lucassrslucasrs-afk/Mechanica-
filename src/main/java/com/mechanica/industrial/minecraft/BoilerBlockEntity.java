@@ -18,6 +18,7 @@ import com.mechanica.thermal.combustion.CombustionStep;
 import com.mechanica.thermal.combustion.FireboxState;
 import com.mechanica.thermal.combustion.FireboxStateNbt;
 import com.mechanica.thermal.combustion.FireboxStatus;
+import com.mechanica.thermal.grid.HeatPort;
 import com.mechanica.thermal.steam.SteamVessel;
 import com.mechanica.thermal.steam.VesselState;
 import com.mechanica.thermal.steam.VesselStateNbt;
@@ -74,6 +75,33 @@ public final class BoilerBlockEntity extends HotMachineBlockEntity implements Pi
         return hasUnreadableData() ? null : water;
     }
 
+    /** Calor de fora obedece as mesmas protecoes do fogo. */
+    @Override
+    protected HeatPort heatBody() {
+        SteamVessel v = vessel();
+        return v.massKg() == 0.0 ? null : new HeatPort() {
+            @Override
+            public double kelvin() {
+                return v.kelvin();
+            }
+
+            @Override
+            public double heatCapacity() {
+                return v.heatCapacity();
+            }
+
+            @Override
+            public boolean wantsHeat() {
+                return !boiler.lowWater() && v.pressure() < Boiler.WORKING_PRESSURE;
+            }
+
+            @Override
+            public void addHeat(double joules) {
+                v.addHeat(joules);
+            }
+        };
+    }
+
     @Override
     protected boolean accepts(int slot, ItemStack stack) {
         return isFuel(stack);
@@ -100,7 +128,7 @@ public final class BoilerBlockEntity extends HotMachineBlockEntity implements Pi
         }
         MachineIssue issue = stop.orElse(vessel().status() == VesselStatus.RUPTURED ? MachineIssue.of(MachineIssue.Kind.WORN_OUT)
                 : boiler.lowWater() ? MachineIssue.of(MachineIssue.Kind.NO_WATER)
-                : step.status() == FireboxStatus.NO_FUEL ? MachineIssue.of(MachineIssue.Kind.NO_FUEL) : null);
+                : step.status() == FireboxStatus.NO_FUEL && !heatedFromOutside() ? MachineIssue.of(MachineIssue.Kind.NO_FUEL) : null);
         setState(issue == null ? MachineState.OPERATING : issue.state(), issue);
     }
 

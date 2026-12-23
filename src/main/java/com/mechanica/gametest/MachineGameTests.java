@@ -1,8 +1,12 @@
 package com.mechanica.gametest;
 
+import com.mechanica.api.sensor.IMeasurable;
+import com.mechanica.api.sensor.Quantity;
 import com.mechanica.config.MechanicaConfig;
 import com.mechanica.core.MechanicaConstants;
 import com.mechanica.data.PersistentBlockEntity;
+import com.mechanica.electrical.minecraft.ElectricLampBlock;
+import com.mechanica.electrical.storage.BatteryTier;
 import com.mechanica.fluid.minecraft.FluidPumpBlock;
 import com.mechanica.industrial.minecraft.AxisPartBlock;
 import com.mechanica.industrial.minecraft.CardanBlock;
@@ -43,6 +47,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -212,6 +217,76 @@ public final class MachineGameTests {
         helper.succeedWhen(() -> {
             helper.assertTrue(omega(helper, turbine.south()) > 20.0, "eixo a " + omega(helper, turbine.south()) + " rad/s");
             helper.assertTrue(fluid(helper, condenser) > 0, "o vapor nao virou agua");
+        });
+    }
+
+    private static double read(GameTestHelper helper, BlockPos pos, Quantity quantity) {
+        return helper.getLevel().getBlockEntity(helper.absolutePos(pos)) instanceof IMeasurable part ? part.measurements().get(quantity) : Double.NaN;
+    }
+
+    private static BlockState rotary(Block block, Direction front) {
+        return block.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, front);
+    }
+
+    /** Carvao vira giro, giro vira eletricidade, e ela gira outro eixo do outro lado do cabo e acende uma lampada. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void electricityTurnsAnotherShaft(GameTestHelper helper) {
+        BlockPos lamp = at(3).above();
+        engine(helper);
+        helper.setBlock(at(2), rotary(ModBlocks.GENERATOR.get(), Direction.EAST));
+        helper.setBlock(at(3), pipe(ModBlocks.ELECTRIC_CABLE.get(), Direction.WEST, Direction.EAST, Direction.UP));
+        helper.setBlock(lamp, ModBlocks.ELECTRIC_LAMP.get());
+        helper.setBlock(at(4), rotary(ModBlocks.ELECTRIC_MOTOR.get(), Direction.WEST));
+        helper.setBlock(at(5), ModBlocks.SHAFT.get().defaultBlockState().setValue(AxisPartBlock.AXIS, Direction.Axis.X));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(omega(helper, at(5)) > 20.0, "segundo eixo a " + omega(helper, at(5)) + " rad/s");
+            helper.assertTrue(helper.getBlockState(lamp).getValue(ElectricLampBlock.LEVEL) >= 12, "lampada fraca a " + read(helper, lamp, Quantity.VOLTAGE) + " V");
+        });
+    }
+
+    /** A bateria carrega, segura a lampada sem o gerador, e o disjuntor a apaga. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 3 * ONE_MINUTE)
+    public static void batteryKeepsTheLampOn(GameTestHelper helper) {
+        BlockPos battery = at(3).above();
+        BlockPos breaker = at(4);
+        BlockPos lamp = at(5);
+        engine(helper);
+        helper.setBlock(at(2), rotary(ModBlocks.GENERATOR.get(), Direction.EAST));
+        helper.setBlock(at(3), pipe(ModBlocks.ELECTRIC_CABLE.get(), Direction.WEST, Direction.EAST, Direction.UP));
+        helper.setBlock(battery, ModBlocks.BATTERIES.get(BatteryTier.BASIC).get());
+        helper.setBlock(breaker, ModBlocks.CIRCUIT_BREAKER.get().defaultBlockState().setValue(BlockStateProperties.FACING, Direction.EAST));
+        helper.setBlock(lamp, ModBlocks.ELECTRIC_LAMP.get());
+        helper.runAfterDelay(ONE_MINUTE, () -> {
+            double stored = read(helper, battery, Quantity.ENERGY);
+            helper.assertTrue(stored > 10_000.0, "a bateria so guardou " + stored + " J");
+            helper.setBlock(at(2), Blocks.AIR);
+            helper.runAfterDelay(ONE_MINUTE / 6, () -> {
+                helper.assertTrue(helper.getBlockState(lamp).getValue(ElectricLampBlock.LEVEL) > 0, "a bateria nao segurou a lampada");
+                helper.assertTrue(read(helper, battery, Quantity.ENERGY) < stored, "a bateria nao gastou nada");
+                helper.useBlock(breaker, helper.makeMockPlayer(GameType.SURVIVAL));
+                helper.runAfterDelay(5, () -> {
+                    helper.assertTrue(helper.getBlockState(lamp).getValue(ElectricLampBlock.LEVEL) == 0, "o disjuntor nao cortou");
+                    helper.succeed();
+                });
+            });
+        });
+    }
+
+    /** Transformador, aquecedor em alta tensao e condutor de calor: a caldeira esquenta sem fogo. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 3 * ONE_MINUTE)
+    public static void electricHeatReachesABoiler(GameTestHelper helper) {
+        BlockPos heater = at(4);
+        BlockPos boiler = at(6);
+        engine(helper);
+        helper.setBlock(at(2), rotary(ModBlocks.GENERATOR.get(), Direction.EAST));
+        helper.setBlock(at(3), ModBlocks.TRANSFORMER.get().defaultBlockState().setValue(BlockStateProperties.FACING, Direction.EAST));
+        helper.setBlock(heater, ModBlocks.ELECTRIC_HEATER.get());
+        helper.setBlock(boiler, ModBlocks.BOILER.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
+        helper.setBlock(at(5), pipe(ModBlocks.HEAT_CONDUCTOR.get(), Direction.WEST, Direction.EAST));
+        double cold = read(helper, boiler, Quantity.TEMPERATURE);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(read(helper, heater, Quantity.VOLTAGE) > 300.0, "aquecedor a " + read(helper, heater, Quantity.VOLTAGE) + " V");
+            helper.assertTrue(read(helper, boiler, Quantity.TEMPERATURE) > cold + 3.0, "caldeira a " + read(helper, boiler, Quantity.TEMPERATURE) + " K");
         });
     }
 

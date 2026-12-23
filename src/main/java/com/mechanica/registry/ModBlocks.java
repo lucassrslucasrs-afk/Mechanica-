@@ -8,6 +8,15 @@ import com.mechanica.automation.minecraft.MonitorBlock;
 import com.mechanica.automation.minecraft.SensorBlock;
 import com.mechanica.automation.minecraft.SpeedControllerBlock;
 import com.mechanica.core.MechanicaConstants;
+import com.mechanica.electrical.minecraft.BatteryBlock;
+import com.mechanica.electrical.minecraft.CircuitBreakerBlock;
+import com.mechanica.electrical.minecraft.ElectricCableBlock;
+import com.mechanica.electrical.minecraft.ElectricLampBlock;
+import com.mechanica.electrical.minecraft.ElectricMotorBlock;
+import com.mechanica.electrical.minecraft.FuseBoxBlock;
+import com.mechanica.electrical.minecraft.GeneratorBlock;
+import com.mechanica.electrical.minecraft.TransformerBlock;
+import com.mechanica.electrical.storage.BatteryTier;
 import com.mechanica.fluid.minecraft.FluidPipeBlock;
 import com.mechanica.fluid.minecraft.FluidPumpBlock;
 import com.mechanica.fluid.minecraft.FluidValveBlock;
@@ -43,6 +52,8 @@ import com.mechanica.storage.minecraft.SupplyPostBlock;
 import com.mechanica.storage.minecraft.TransportBlock;
 import com.mechanica.storage.minecraft.WarehouseBlock;
 import com.mechanica.storage.transport.TransportKind;
+import com.mechanica.thermal.minecraft.ElectricHeaterBlock;
+import com.mechanica.thermal.minecraft.HeatConductorBlock;
 import java.util.EnumMap;
 import java.util.Map;
 import net.minecraft.world.level.block.SoundType;
@@ -56,6 +67,7 @@ public final class ModBlocks {
     private ModBlocks() {}
 
     private static final int FIRE_LIGHT = 13;
+    private static final int HEATER_LIGHT = 7;
 
     public static final DeferredRegister.Blocks REGISTER = DeferredRegister.createBlocks(MechanicaConstants.MOD_ID);
 
@@ -78,6 +90,26 @@ public final class ModBlocks {
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops());
     public static final DeferredBlock<CondenserBlock> CONDENSER = REGISTER.registerBlock("condenser", CondenserBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops());
+    public static final DeferredBlock<ElectricCableBlock> ELECTRIC_CABLE = REGISTER.registerBlock("electric_cable", ElectricCableBlock::new,
+            transmission());
+    public static final DeferredBlock<GeneratorBlock> GENERATOR = REGISTER.registerBlock("generator", GeneratorBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops());
+    public static final DeferredBlock<ElectricMotorBlock> ELECTRIC_MOTOR = REGISTER.registerBlock("electric_motor", ElectricMotorBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops());
+    public static final DeferredBlock<TransformerBlock> TRANSFORMER = REGISTER.registerBlock("transformer", TransformerBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops());
+    public static final DeferredBlock<CircuitBreakerBlock> CIRCUIT_BREAKER = REGISTER.registerBlock("circuit_breaker", CircuitBreakerBlock::new,
+            transmission());
+    public static final DeferredBlock<FuseBoxBlock> FUSE_BOX = REGISTER.registerBlock("fuse_box", FuseBoxBlock::new,
+            transmission());
+    public static final DeferredBlock<ElectricLampBlock> ELECTRIC_LAMP = REGISTER.registerBlock("electric_lamp", ElectricLampBlock::new,
+            transmission()
+                    .lightLevel(s -> s.getValue(ElectricLampBlock.LEVEL)));
+    public static final DeferredBlock<ElectricHeaterBlock> ELECTRIC_HEATER = REGISTER.registerBlock("electric_heater", ElectricHeaterBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops()
+                    .lightLevel(s -> s.getValue(ElectricHeaterBlock.LIT) ? HEATER_LIGHT : 0));
+    public static final DeferredBlock<HeatConductorBlock> HEAT_CONDUCTOR = REGISTER.registerBlock("heat_conductor", HeatConductorBlock::new,
+            transmission());
     public static final DeferredBlock<FuelEngineBlock> FUEL_ENGINE = REGISTER.registerBlock("fuel_engine", FuelEngineBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops()
                     .lightLevel(s -> s.getValue(FuelEngineBlock.LIT) ? FIRE_LIGHT : 0));
@@ -134,7 +166,14 @@ public final class ModBlocks {
         return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0F, 6.0F).sound(SoundType.METAL).noOcclusion();
     }
 
+    /** Um bloco por nivel. */
+    public static final Map<BatteryTier, DeferredBlock<BatteryBlock>> BATTERIES = new EnumMap<>(BatteryTier.class);
+
     static {
+        for (BatteryTier tier : BatteryTier.values()) {
+            BATTERIES.put(tier, REGISTER.registerBlock(BatteryBlock.id(tier), p -> new BatteryBlock(tier, p),
+                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops()));
+        }
         for (ProcessKind kind : ProcessKind.values()) {
             PROCESSING.put(kind, REGISTER.registerBlock(kind.id(), p -> new ProcessingBlock(kind, p),
                     BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops()));

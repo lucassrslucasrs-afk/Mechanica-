@@ -1,0 +1,29 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:copper_coil",
+      "count": 1
+    },
+    {
+      "item": "mechanica:iron_plate",
+      "count": 2
+    },
+    {
+      "item": "minecraft:lever",
+      "count": 1
+    },
+    {
+      "item": "mechanica:electric_cable",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:circuit_breaker",
+      "count": 1
+    }
+  ],
+  "energy_j": 20000.0,
+  "tolerance_mm": 0.2
+}

@@ -51,6 +51,8 @@ final class MovingParts {
             Map.entry("cardan_up", List.of(part("cardan_north", SHAFT, spin(Z, 8, 8, 8, SLOW)), part("cardan_up", OUTPUT, spin(Y, 8, 8, 8, SLOW)))),
             Map.entry("steam_turbine", List.of(STUB, part("turbine_rotor", WORK, spin(Z, 8, 8, 8, SLOW)))),
             Map.entry("fluid_pump", List.of(part("pump_axle_x", SHAFT, spin(X, 8, 8, 8, SLOW)), part("pump_axle_y", SHAFT, spin(Y, 8, 8, 8, SLOW)))),
+            Map.entry("generator", List.of(STUB, part("dynamo_rotor", SHAFT, spin(Z, 8, 8, 8, SLOW)))),
+            Map.entry("electric_motor", List.of(STUB, part("motor_fan", SHAFT, spin(Z, 8, 8, 8, SLOW)))),
             Map.entry("clutch", List.of(part("clutch_in", SHAFT, spin(Z, 8, 8, 8, SLOW)), part("clutch_out", OUTPUT, spin(Z, 8, 8, 8, SLOW)))),
             Map.entry("speed_controller", List.of(part("speed_in", SHAFT, spin(Z, 8, 8, 8, SLOW)), part("speed_out", OUTPUT, spin(Z, 8, 8, 8, SLOW)))),
             Map.entry("fuel_engine", List.of(STUB, part("flywheel", SHAFT, spin(X, 8, 8, 8, SLOW)), part("piston", SHAFT, slide(Z, 2 * SLOW, 1.2)))),
