@@ -16,11 +16,19 @@ public record VehicleBlock(Kind kind, Face facing, boolean upright, PropellerSiz
         WING,
         CONTROL_SURFACE,
         WHEEL,
-        ENVELOPE;
+        ENVELOPE,
+        COCKPIT,
+        /** Leva o volante ate as rodas. */
+        STEERING_ROD;
 
         /** Verdadeiro se tem uma peca que se mexe enquanto o veiculo anda. */
         public boolean moves() {
-            return this == PROPELLER || this == CONTROL_SURFACE || this == WHEEL;
+            return this == PROPELLER || this == CONTROL_SURFACE || this == WHEEL || this == ENGINE;
+        }
+
+        /** Verdadeiro se acompanha o volante. */
+        public boolean steers() {
+            return this == WHEEL || this == COCKPIT;
         }
 
         /** Verdadeiro se a resistencia do ar ja esta na conta da propria peca. */

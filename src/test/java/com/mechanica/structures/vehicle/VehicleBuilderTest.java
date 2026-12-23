@@ -2,7 +2,11 @@ package com.mechanica.structures.vehicle;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.mechanica.api.network.Axis;
 import com.mechanica.api.network.Face;
+import com.mechanica.mechanical.grid.Cog;
+import com.mechanica.mechanical.grid.DriveTrace;
+import com.mechanica.mechanical.grid.Transmission;
 import com.mechanica.physics.aero.BodyDrag;
 import com.mechanica.physics.body.BodyState;
 import com.mechanica.physics.body.MassProperties;
@@ -43,6 +47,7 @@ class VehicleBuilderTest {
 
     private static final class Craft {
         final TreeMap<GridPos, VehicleBlock> blocks = new TreeMap<>();
+        final Map<GridPos, DriveTrace.Node> nodes = new HashMap<>();
         final Map<GridPos, Double> masses = new HashMap<>();
         final Map<GridPos, CellShape> cells = new HashMap<>();
         VehicleBuilder.Built built;
@@ -74,10 +79,30 @@ class VehicleBuilderTest {
         }
 
         Craft engine(int x, int y, int z) {
+            nodes.put(new GridPos(x, y, z), shaft(Face.EAST, Face.WEST)); // atravessado: uma ponta para cada lado
             return put(VehicleBlock.of(Kind.ENGINE), 150, x, y, z);
         }
 
+        Craft rod(int x, int y, int z) {
+            return put(VehicleBlock.of(Kind.STEERING_ROD), 8, x, y, z);
+        }
+
+        Craft shaft(int x, int y, int z) {
+            nodes.put(new GridPos(x, y, z), shaft(Face.EAST, Face.WEST));
+            return plain(20, x, y, z);
+        }
+
+        Craft cog(Cog.Size size, int x, int y, int z) {
+            nodes.put(new GridPos(x, y, z), new DriveTrace.Node(shaft(Face.EAST, Face.WEST).ends(), new Cog(Axis.X, size), null, 1.0));
+            return plain(20, x, y, z);
+        }
+
+        private static DriveTrace.Node shaft(Face a, Face b) {
+            return DriveTrace.Node.of(Map.of(a, Transmission.DIRECT, b, Transmission.DIRECT));
+        }
+
         Craft wheel(int x, int y, int z) {
+            nodes.put(new GridPos(x, y, z), DriveTrace.Node.of(Map.of(x > 0 ? Face.WEST : Face.EAST, Transmission.DIRECT)));
             return put(VehicleBlock.of(Kind.WHEEL), 25, x, y, z);
         }
 
@@ -94,7 +119,7 @@ class VehicleBuilderTest {
             masses.forEach((p, kg) -> sum.addBlock(kg, p.x() + 0.5, p.y() + 0.5, p.z() + 0.5));
             mass = sum.build();
             var axes = new Cabin(List.of(new Seat(seat, Face.NORTH)), 0).axes();
-            built = VehicleBuilder.build(blocks, cells.keySet(), mass, axes, gas);
+            built = VehicleBuilder.build(blocks, nodes, cells.keySet(), mass, axes, gas);
             vehicle = new Vehicle(built.parts(), axes);
             int low = cells.keySet().stream().mapToInt(GridPos::y).min().orElseThrow();
             body = new RigidBody(mass, new BodyState(new Vector3d(mass.center()).sub(0, low, 0), new Quaterniond(), new Vector3d(), new Vector3d()));
@@ -133,12 +158,12 @@ class VehicleBuilderTest {
         for (int z = 0; z < 4; z++) {
             c.frame(0, 1, z);
         }
-        return c.plain(40, 0, 2, 0).plain(15, 0, 2, 1);
+        return c.put(VehicleBlock.of(Kind.COCKPIT), 40, 0, 2, 0).plain(15, 0, 2, 1);
     }
 
     @Test
     void carOfBlocksDrivesAndSteers() {
-        Craft c = cabin().engine(0, 2, 3);
+        Craft c = cabin().engine(0, 1, 3).rod(0, 1, 0); // motor entre as rodas de tras, barra entre as da frente
         for (int x : new int[] {-1, 1}) {
             c.wheel(x, 1, 0).wheel(x, 1, 3);
         }
@@ -159,7 +184,7 @@ class VehicleBuilderTest {
     /** Volante todo virado, acelerando sempre: alto e estreito, mas nao capota. */
     @Test
     void carDoesNotRollOverInATurn() {
-        Craft c = cabin().engine(0, 2, 3);
+        Craft c = cabin().engine(0, 0, 3).rod(0, 0, 0).rod(0, 1, 0);
         for (int x : new int[] {-1, 1}) {
             for (int z : new int[] {0, 3}) {
                 c.wheel(x, 0, z).frame(x, 1, z);
@@ -171,6 +196,94 @@ class VehicleBuilderTest {
         c.run(1, -1, 0, 6);
         assertTrue(Math.abs(c.vehicle.instruments().rollDegrees()) < 25, "" + c.vehicle.instruments().rollDegrees());
         assertTrue(c.speed() > 5, "" + c.speed());
+    }
+
+    /** Quatro rodas, com o que for posto entre elas. */
+    private static Craft chassis() {
+        Craft c = cabin();
+        for (int x : new int[] {-1, 1}) {
+            for (int z : new int[] {0, 3}) {
+                c.wheel(x, 0, z).frame(x, 1, z);
+            }
+        }
+        return c;
+    }
+
+    private static Craft finished(Craft c) {
+        return c.ready(new GridPos(0, 2, 1), 0);
+    }
+
+    private static VehicleBuilder.Advice advice(Craft c) {
+        return VehicleBuilder.advice(c.vehicle, c.mass, c.drag);
+    }
+
+    @Test
+    void nothingTurnsWithoutShafts() {
+        Craft c = finished(chassis().engine(0, 2, 3).rod(0, 0, 0).rod(0, 1, 0));
+        assertEquals(VehicleBuilder.Advice.NO_DRIVE, advice(c));
+        c.run(1, 0, 0, 5);
+        assertTrue(Math.abs(c.speed()) < 0.1, "" + c.speed());
+        assertTrue(c.vehicle.instruments().warnings().contains(VehicleState.Warning.NO_DRIVE));
+    }
+
+    /** Anda, mas nao faz curva. */
+    @Test
+    void withoutRodsTheWheelDoesNothing() {
+        Craft c = finished(chassis().engine(0, 0, 3).rod(0, 1, 0)); // a barra nao chega as rodas
+        assertEquals(VehicleBuilder.Advice.NO_STEERING, advice(c));
+        c.run(1, 0, 0, 3);
+        double h = c.vehicle.instruments().headingDegrees();
+        c.run(1, 1, 0, 3);
+        assertTrue(c.speed() > 5, "" + c.speed());
+        assertEquals(0, Math.IEEEremainder(c.vehicle.instruments().headingDegrees() - h, 360), 0.5);
+        Craft one = finished(chassis().engine(0, 0, 3).rod(0, 0, 0).rod(0, 1, 0));
+        assertEquals(VehicleBuilder.Advice.NONE, advice(one));
+        List<Double> steer = one.built.parts().wheels().stream().map(Wheel::steer).sorted().toList();
+        assertEquals(List.of(0.0, 0.0, 1.0, 1.0), steer);
+    }
+
+    /** Barra ate as rodas de tras: elas viram ao contrario, e o carro vira mais fechado. */
+    @Test
+    void rearWheelsSteerTheOtherWay() {
+        Craft c = finished(chassis().rod(0, 0, 0).rod(0, 1, 0).rod(0, 1, 1).rod(0, 1, 2).rod(0, 1, 3).rod(0, 0, 3).engine(0, 2, 3));
+        c.built.parts().wheels().forEach(w -> assertEquals(w.mount().z() < 2 ? 1.0 : -1.0, w.steer()));
+    }
+
+    /** Pequena no motor e grande na roda: o dobro da forca, menos a perda dos dentes, e metade da velocidade. */
+    @Test
+    void gearsTradeSpeedForForce() {
+        Craft fast = finished(chassis().engine(0, 0, 3).rod(0, 0, 0).rod(0, 1, 0));
+        Craft strong = chassis().cog(Cog.Size.LARGE, 0, 0, 3).cog(Cog.Size.SMALL, 0, 1, 2).engine(1, 1, 2).rod(0, 0, 0).rod(0, 1, 0);
+        strong.plain(20_000, 0, 1, 1);
+        finished(strong);
+        DriveLine one = fast.built.parts().lines().get(0);
+        DriveLine two = strong.built.parts().lines().get(0);
+        assertEquals(2.0 * Cog.EFFICIENCY, two.maxForce() / one.maxForce(), 1.0e-9);
+        assertEquals(0.5, two.maxSpeed() / one.maxSpeed(), 1.0e-9);
+        assertEquals(2, two.wheels().size());
+        assertFalse(two.jammed());
+        // o eixo do motor gira ao contrario do da roda, e o dobro
+        assertEquals(-2.0, two.turns().get(new GridPos(1, 1, 2)) / two.turns().get(new GridPos(1, 0, 3)), 1.0e-9);
+        strong.run(1, 0, 0, 4);
+        assertTrue(strong.speed() > 2, "" + strong.speed());
+        fast.run(1, 0, 0, 25);
+        assertTrue(fast.speed() > 20 && fast.speed() <= one.maxSpeed() + 0.1, "" + fast.speed());
+        fast.run(-1, 0, 0, 25);
+        assertTrue(fast.speed() < -5, "re: " + fast.speed());
+    }
+
+    /** A frente engrenada para girar ao contrario da de tras: uma segura a outra. */
+    @Test
+    void wheelsTurningAgainstEachOtherJam() {
+        Craft c = chassis().engine(0, 0, 3).cog(Cog.Size.LARGE, 0, 1, 2).cog(Cog.Size.SMALL, 0, 0, 1).cog(Cog.Size.SMALL, 0, 0, 0);
+        c.nodes.put(new GridPos(0, 0, 3), new DriveTrace.Node(Craft.shaft(Face.EAST, Face.WEST).ends(), new Cog(Axis.X, Cog.Size.SMALL), null, 1.0));
+        finished(c);
+        DriveLine line = c.built.parts().lines().get(0);
+        assertEquals(4, line.wheels().size());
+        assertTrue(line.jammed());
+        assertEquals(VehicleBuilder.Advice.JAMMED, advice(c));
+        c.run(1, 0, 0, 3);
+        assertTrue(Math.abs(c.speed()) < 0.1 && c.vehicle.instruments().warnings().contains(VehicleState.Warning.JAMMED));
     }
 
     @Test

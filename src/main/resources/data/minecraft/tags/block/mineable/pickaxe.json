@@ -78,6 +78,7 @@
     "mechanica:control_surface",
     "mechanica:vehicle_wheel",
     "mechanica:envelope",
-    "mechanica:physics_core"
+    "mechanica:physics_core",
+    "mechanica:steering_rod"
   ]
 }

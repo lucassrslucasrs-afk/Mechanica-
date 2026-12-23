@@ -2,9 +2,12 @@ package com.mechanica.client.render;
 
 import com.mechanica.core.MechanicaConstants;
 import com.mechanica.industrial.minecraft.CardanBlock;
+import com.mechanica.industrial.minecraft.ShaftParts;
 import com.mechanica.registry.Ids;
 import com.mechanica.structures.minecraft.AirfoilBlock;
+import com.mechanica.structures.minecraft.CockpitBlock;
 import com.mechanica.structures.minecraft.PropellerBlock;
+import com.mechanica.structures.minecraft.VehicleEngineBlock;
 import com.mechanica.structures.vehicle.PropellerSize;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
@@ -29,6 +32,8 @@ public final class PartDrawer {
     private static final float PIXEL = 1.0F / 16.0F;
     private static final float QUARTER = (float) (Math.PI / 2.0);
     private static final int SIDES = 4;
+    /** Quanto o volante do painel gira para cada giro das rodas. */
+    private static final double STEERING_WHEEL = 4.0;
     /** Peca da mesa de moldagem, desenhada a parte. */
     static final String CAST_METAL = "cast_metal";
 
@@ -51,9 +56,25 @@ public final class PartDrawer {
         draw(state, (pos.getX() + pos.getY() + pos.getZ()) % 2 != 0, turning.shaft().angleAt(time), turning.work().angleAt(time), poses, buffers, light, overlay);
     }
 
-    /** Blocos que fazem parte de um veiculo. @param angle giro da peca (rad); zero para as maquinas, que la ficam paradas */
-    public static void drawAt(BlockState state, double angle, PoseStack poses, MultiBufferSource buffers, int light, int overlay) {
-        draw(state, false, angle, angle, poses, buffers, light, overlay);
+    /**
+     * Blocos que fazem parte de um veiculo.
+     *
+     * @param odd paridade da soma das coordenadas, para os dentes encaixarem
+     * @param angle giro da peca (rad); zero para as maquinas, que la ficam paradas
+     * @param steer quanto as rodas viraram (rad); positivo = direita
+     */
+    public static void drawAt(BlockState state, boolean odd, double angle, double steer, PoseStack poses, MultiBufferSource buffers, int light, int overlay) {
+        if (state.getBlock() instanceof CockpitBlock) {
+            double wheel = steer * STEERING_WHEEL;
+            draw(state, odd, wheel, wheel, poses, buffers, light, overlay);
+            return;
+        }
+        // os eixos andam junto com a roda, que gira na velocidade certa, e nao mais devagar como nas maquinas
+        double shaft = ShaftParts.is(state) || state.getBlock() instanceof VehicleEngineBlock ? angle / MovingParts.SLOW : angle;
+        poses.pushPose();
+        around(poses, new Quaternionf().rotationY((float) -steer));
+        draw(state, odd, shaft, shaft * ShaftParts.outputRatio(state), poses, buffers, light, overlay);
+        poses.popPose();
     }
 
     private static void draw(BlockState state, boolean odd, double shaft, double work, PoseStack poses, MultiBufferSource buffers, int light, int overlay) {

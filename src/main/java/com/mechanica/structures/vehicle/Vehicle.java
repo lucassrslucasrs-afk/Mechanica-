@@ -11,6 +11,7 @@ import com.mechanica.physics.body.RigidBody;
 import com.mechanica.physics.buoyancy.Atmosphere;
 import com.mechanica.physics.collision.TerrainView;
 import com.mechanica.physics.propulsion.AirState;
+import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
 import org.joml.Vector3d;
@@ -59,6 +60,8 @@ public final class Vehicle {
     /** Forca maxima de arrancada, em relacao ao peso. */
     private static final double MAX_DRIVE = 0.6;
     private static final double MOVING_SPEED = 0.3;
+    /** Mais devagar que isto (m/s), um carro sem forca nas rodas nao sai rolando sozinho. */
+    private static final double PARKED_SPEED = 0.5;
     /** Abaixo disso (m/s) a asa nao trabalha e o aviso de estol nao faz sentido. */
     private static final double MIN_AIRSPEED = 5.0;
 
@@ -70,6 +73,7 @@ public final class Vehicle {
     private double throttle;
     private double holdAltitude = Double.NaN;
     private boolean grounded;
+    private double steering;
     private double trim;
     private Instruments instruments;
 
@@ -90,6 +94,11 @@ public final class Vehicle {
     /** Alguma roda encostou no chao no ultimo passo. */
     public boolean grounded() {
         return grounded;
+    }
+
+    /** Angulo das rodas da frente no ultimo passo (rad); positivo = direita. */
+    public double steering() {
+        return steering;
     }
 
     public FlightAxes axes() {
@@ -151,7 +160,7 @@ public final class Vehicle {
         }
         double dryWeight = Constants.STANDARD_GRAVITY * (parts.aerostat() == null ? body.massKg() : parts.aerostat().dryMass().massKg());
         double watts = runEngines(body, keys, now, dryWeight - lift, supplyWatts, air, altitude, warnings, seconds);
-        watts += roll(body, keys, pilot != null, supplyWatts, dryWeight, terrain, seconds);
+        watts += roll(body, keys, pilot != null, supplyWatts, dryWeight, terrain, warnings, seconds);
         if (fly(body, keys, now, air, seconds) && !grounded) {
             warnings.add(VehicleState.Warning.STALL);
         }
@@ -297,7 +306,7 @@ public final class Vehicle {
     // ---------- rodas ----------
 
     private double roll(RigidBody body, PilotKeys keys, boolean manned, double supply, double weight, TerrainView terrain,
-                        double seconds) {
+                        EnumSet<VehicleState.Warning> warnings, double seconds) {
         grounded = false;
         if (parts.wheels().isEmpty()) {
             return 0.0;
@@ -307,23 +316,59 @@ public final class Vehicle {
         double pedal = car && manned && running ? keys.forward() * spool : 0.0;
         if (car) {
             throttle = pedal;
+            if (running && parts.lines().stream().noneMatch(l -> !l.jammed())) {
+                warnings.add(parts.lines().isEmpty() ? VehicleState.Warning.NO_DRIVE : VehicleState.Warning.JAMMED);
+            }
         }
         boolean opposing = pedal * speed < 0.0 && Math.abs(speed) > 1.0; // tras em movimento freia antes de dar re
         boolean braking = opposing || (car ? !manned || !running || keys.vertical() > 0 : !manned || throttle == 0.0 && keys.vertical() < 0);
-        double watts = braking ? 0.0 : Math.min(parts.wheelWatts(), supply) * Math.abs(pedal);
-        double drive = Math.signum(pedal) * Math.min(MAX_DRIVE * weight, watts / Math.max(1.0, Math.abs(speed)));
-        long powered = parts.wheels().stream().filter(Wheel::powered).count();
+        double[] push = braking ? new double[parts.wheels().size()] : drive(pedal, speed, supply, weight);
+        double watts = 0.0;
+        for (double f : push) {
+            watts += Math.abs(f * speed);
+        }
+        double[] brakes = brakes(braking || car && pushless(push) && Math.abs(speed) < PARKED_SPEED);
         double limit = safeSteer(body, speed);
-        double steer = Math.clamp(MAX_STEER * keys.side() / (1.0 + Math.abs(speed) / STEER_SPEED), -limit, limit);
+        steering = Math.clamp(MAX_STEER * keys.side() / (1.0 + Math.abs(speed) / STEER_SPEED), -limit, limit);
         double share = body.massKg() / parts.wheels().size();
         // amortecedor e pneu sao fortes demais para um passo direto em veiculos leves
         ImplicitLoad.apply(body, b -> {
-            for (Wheel w : parts.wheels()) {
-                grounded |= w.apply(b, terrain, axes, share, Constants.STANDARD_GRAVITY, powered == 0 ? 0.0 : drive / powered,
-                        braking ? 1.0 : 0.0, steer);
+            for (int i = 0; i < push.length; i++) {
+                grounded |= parts.wheels().get(i).apply(b, terrain, axes, share, Constants.STANDARD_GRAVITY, push[i], brakes[i], steering);
             }
         }, seconds);
-        return grounded ? Math.abs(drive * speed) : 0.0;
+        return grounded ? watts : 0.0;
+    }
+
+    private static boolean pushless(double[] push) {
+        return Arrays.stream(push).allMatch(f -> f == 0.0);
+    }
+
+    /** Quase parado e sem forca, o carro fica onde esta; uma transmissao travada segura as rodas dela em qualquer velocidade. */
+    private double[] brakes(boolean all) {
+        double[] out = new double[parts.wheels().size()];
+        Arrays.fill(out, all ? 1.0 : 0.0);
+        parts.lines().stream().filter(DriveLine::jammed).flatMap(l -> l.wheels().stream()).forEach(i -> out[i] = 1.0);
+        return out;
+    }
+
+    /** Forca em cada roda: so as ligadas a um motor puxam. */
+    private double[] drive(double pedal, double speed, double supply, double weight) {
+        double[] push = new double[parts.wheels().size()];
+        double installed = parts.lines().stream().mapToDouble(DriveLine::watts).sum();
+        double share = installed > supply ? supply / installed : 1.0;
+        double total = 0.0;
+        for (DriveLine line : parts.lines()) {
+            double each = line.force(pedal, speed, share) / line.wheels().size(); // o diferencial divide por igual
+            for (int wheel : line.wheels()) {
+                push[wheel] += each;
+                total += Math.abs(each);
+            }
+        }
+        for (int i = 0; i < push.length && total > MAX_DRIVE * weight; i++) {
+            push[i] *= MAX_DRIVE * weight / total;
+        }
+        return push;
     }
 
     /** Quanto o volante pode virar sem capotar: a forca de lado nao pode passar da que a bitola segura. */
@@ -332,6 +377,7 @@ public final class Vehicle {
         double height = 0.0;
         double front = Double.NEGATIVE_INFINITY;
         double back = Double.POSITIVE_INFINITY;
+        boolean rear = false;
         for (Wheel w : parts.wheels()) {
             Vector3d arm = new Vector3d(w.mount()).sub(body.mass().center());
             double side = Math.abs(arm.dot(axes.right()));
@@ -339,8 +385,9 @@ public final class Vehicle {
             height = Math.max(height, w.travelMeters() + w.traction().radiusMeters() - arm.dot(axes.up()));
             front = Math.max(front, arm.dot(axes.forward()));
             back = Math.min(back, arm.dot(axes.forward()));
+            rear |= w.steer() < 0.0;
         }
-        double base = Math.max(1.0, front - back);
+        double base = Math.max(1.0, rear ? 0.5 * (front - back) : front - back); // com as quatro virando, a curva fecha o dobro
         double sideways = ROLLOVER_SHARE * Constants.STANDARD_GRAVITY * Math.min(half, height) / Math.max(MIN_TRACK, height);
         return Math.atan(sideways * base / Math.max(1.0e-6, speed * speed));
     }

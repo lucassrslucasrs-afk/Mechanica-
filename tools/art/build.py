@@ -40,7 +40,7 @@ def emit(path, textures, els, particle, scale=None):
             'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 2.5, 0], 'scale': [scale * .6] * 3}, 'firstperson_righthand': {'rotation': [0, 45, 0], 'scale': [scale * .64] * 3}, 'firstperson_lefthand': {'rotation': [0, 225, 0], 'scale': [scale * .64] * 3}}} if scale else {}
     json.dump({'parent': 'minecraft:block/block', **pose, 'render_type': 'minecraft:cutout' if not any('glass' in v or 'mesh' in v for v in t.values()) else 'minecraft:translucent' if any('glass' in v for v in t.values()) else 'minecraft:cutout', 'textures': t, 'elements': els}, open(path, 'w'), separators=(',', ':'))
 def merged(name):
-    if name in ('fluid_pipe_core', 'steam_pipe_core', 'electric_cable_core', 'heat_conductor_core'):
+    if name in ('fluid_pipe_core', 'steam_pipe_core', 'electric_cable_core', 'heat_conductor_core', 'steering_rod_core'):
         t, els, p = B[name[:-5] + '_arm']; north = json.loads(json.dumps(els)); t = dict(t, core=p)
         south = json.loads(json.dumps(els))
         for e in south: e['from'][2], e['to'][2] = 16 - e['to'][2], 16 - e['from'][2]
@@ -73,7 +73,7 @@ if __name__ == '__main__':
     for n, (t, e, p) in P.items():
         for q in e: [f.pop('cullface', None) for f in q['faces'].values()]
         emit(f'{ROOT}/models/block/part/{n}.json', t, e, p)
-    for n in sorted({re.sub('_(on|alarm|\\d)$', '', k) for k in B} - {'cardan_up', 'fluid_pipe_arm', 'steam_pipe_arm', 'fluid_valve_open', 'electric_cable_arm', 'heat_conductor_arm', 'transformer_up', 'circuit_breaker_closed', 'fuse_box_closed', 'electric_lamp_dim', 'electric_lamp_bright', 'wing_upright', 'control_surface_upright'}): emit(f"{ROOT}/models/item/{n.removesuffix('_side').replace('_pipe_core', '_pipe').replace('_cable_core', '_cable').replace('_conductor_core', '_conductor')}.json", *merged(n + '_0' if n + '_0' in B else n), DISPLAY.get(n))
+    for n in sorted({re.sub('_(on|alarm|\\d)$', '', k) for k in B} - {'cardan_up', 'fluid_pipe_arm', 'steam_pipe_arm', 'fluid_valve_open', 'electric_cable_arm', 'heat_conductor_arm', 'steering_rod_arm', 'transformer_up', 'circuit_breaker_closed', 'fuse_box_closed', 'electric_lamp_dim', 'electric_lamp_bright', 'wing_upright', 'control_surface_upright'}): emit(f"{ROOT}/models/item/{n.removesuffix('_side').replace('_pipe_core', '_pipe').replace('_cable_core', '_cable').replace('_conductor_core', '_conductor').replace('_rod_core', '_rod')}.json", *merged(n + '_0' if n + '_0' in B else n), DISPLAY.get(n))
     for n, t in ITEMS.items():
         t.im.save(f'{ROOT}/textures/item/{n}.png'); json.dump({'parent': 'minecraft:item/generated', 'textures': {'layer0': f'mechanica:item/{n}'}}, open(f'{ROOT}/models/item/{n}.json', 'w'))
     print(len(T), 'texturas,', len(B), 'modelos,', len(P), 'pecas')

@@ -1,6 +1,7 @@
 package com.mechanica.structures.minecraft;
 
 import com.mechanica.industrial.minecraft.OperableBlock;
+import com.mechanica.structures.vehicle.VehicleBlock;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -15,7 +16,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 
 /** Painel de comando. Um clique monta o veiculo e senta o piloto; cilindros de hidrogenio enchem a reserva de gas. */
-public final class CockpitBlock extends OperableBlock implements FixedMass {
+public final class CockpitBlock extends OperableBlock implements VehiclePart {
     public static final MapCodec<CockpitBlock> CODEC = simpleCodec(CockpitBlock::new);
     /** Frente. */
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -49,6 +50,11 @@ public final class CockpitBlock extends OperableBlock implements FixedMass {
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new CockpitBlockEntity(pos, state);
+    }
+
+    @Override
+    public VehicleBlock vehicleBlock(BlockState state) {
+        return VehicleBlock.of(VehicleBlock.Kind.COCKPIT);
     }
 
     @Override

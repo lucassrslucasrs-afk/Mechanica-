@@ -111,7 +111,7 @@ public final class StructureSelector {
 
     /** Verdadeiro se {@code a} e o vizinho em {@code face} se movem juntos. Simetrica. */
     private boolean linked(GridPos a, BlockTraits ta, Face face, BlockTraits tb) {
-        if (fastened(a, ta, face, tb)) {
+        if (fastened(a, ta, face, tb) || !request.links().isEmpty() && request.links().contains(new Bond(a, face))) {
             return true;
         }
         if (ta.mobility() == Mobility.TERRAIN || tb.mobility() == Mobility.TERRAIN) {

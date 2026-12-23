@@ -24,7 +24,9 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
@@ -33,7 +35,7 @@ import net.neoforged.neoforge.client.event.CalculateDetachedCameraDistanceEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import org.lwjgl.glfw.GLFW;
 
-/** Monta quatro veiculos com blocos e pilota um de cada vez, como um jogador: cliques no painel e teclas. A frente e o sul. */
+/** Monta os veiculos com blocos e pilota um de cada vez, como um jogador: cliques no painel e teclas. A frente e o sul. */
 final class TestDrive {
     /** Teclas seguradas por {@code ticks}; {@code photos} quadros gravados no fim. */
     private record Leg(int ticks, int forward, int side, int vertical, int photos) {}
@@ -44,12 +46,13 @@ final class TestDrive {
     private static final int BOARD = 40;
     private static final int FRAME_TICKS = 2;
     private static final List<Ride> RIDES = List.of(
-            new Ride("carro", -8, 2, 9.0F, 40.0F, List.of(new Leg(60, 0, 0, 0, 0), new Leg(60, 1, 0, 0, 24), new Leg(50, 1, 1, 0, 8), new Leg(120, 0, 0, 1, 0))),
+            new Ride("carro", -8, 2, 6.0F, 40.0F, List.of(new Leg(60, 0, 0, 0, 0), new Leg(60, 1, 0, 0, 24), new Leg(50, 1, 1, 0, 24), new Leg(120, 0, 0, 1, 0))),
             new Ride("helicoptero", 2, 2, 13.0F, 35.0F, List.of(new Leg(60, 0, 0, 0, 0), new Leg(120, 0, 0, 1, 24), new Leg(80, 1, 0, 0, 24), new Leg(80, 0, 1, 0, 0),
                     new Leg(120, 0, 0, 0, 0), new Leg(260, 0, 0, -1, 0))),
             new Ride("aviao", 14, 2, 15.0F, 40.0F, List.of(new Leg(60, 0, 0, 0, 0), new Leg(200, 0, 0, 1, 12), new Leg(60, -1, 0, 1, 24), new Leg(100, 0, 0, 0, 24), new Leg(40, 0, 1, 0, 12),
                     new Leg(100, 0, 0, 0, 0))),
-            new Ride("dirigivel", 32, 2, 26.0F, 50.0F, List.of(new Leg(60, 0, 0, 0, 0), new Leg(160, 0, 0, 1, 12), new Leg(160, 1, 0, 0, 24), new Leg(60, 0, 0, 0, 0))));
+            new Ride("dirigivel", 32, 2, 26.0F, 50.0F, List.of(new Leg(60, 0, 0, 0, 0), new Leg(160, 0, 0, 1, 12), new Leg(160, 1, 0, 0, 24), new Leg(60, 0, 0, 0, 0))),
+            new Ride("jipe", -20, 2, 10.0F, 145.0F, List.of(new Leg(60, 0, 0, 0, 0), new Leg(80, 1, 0, 0, 24), new Leg(70, 1, 1, 0, 36), new Leg(80, 0, 0, 1, 0))));
 
     private final int parkZ;
     private final BiConsumer<Minecraft, String> camera;
@@ -170,7 +173,8 @@ final class TestDrive {
         }
 
         void put(BlockState state, int back, int left, int up) {
-            level.setBlock(at(back, left, up), state, Block.UPDATE_ALL);
+            BlockPos pos = at(back, left, up);
+            level.setBlock(pos, Block.updateFromNeighbourShapes(state, level, pos), Block.UPDATE_ALL);
         }
 
         void cabin() {
@@ -179,14 +183,31 @@ final class TestDrive {
         }
 
         void engine(int back, int up) {
-            put(state("vehicle_engine").setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH), back, 0, up);
-            if (level.getBlockEntity(at(back, 0, up)) instanceof Operable tank) {
+            engine(Direction.NORTH, back, 0, up);
+        }
+
+        void engine(Direction facing, int back, int left, int up) {
+            put(state("vehicle_engine").setValue(BlockStateProperties.HORIZONTAL_FACING, facing), back, left, up);
+            if (level.getBlockEntity(at(back, left, up)) instanceof Operable tank) {
                 tank.useItem(new ItemStack(Items.COAL_BLOCK, 20), player);
             }
         }
 
         void wheel(int back, int left, int up) {
             put(state("vehicle_wheel").setValue(BlockStateProperties.HORIZONTAL_FACING, left < 0 ? Direction.WEST : Direction.EAST), back, left, up);
+        }
+
+        /** Eixo ou engrenagem atravessado no veiculo. */
+        void across(String id, int back, int left, int up) {
+            put(state(id).setValue(BlockStateProperties.AXIS, Direction.Axis.X), back, left, up);
+        }
+
+        /** Cola tudo entre dois cantos, com os cliques de um jogador. */
+        void glue(BlockPos from, BlockPos to) {
+            ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(MechanicaConstants.MOD_ID, "strong_glue")));
+            for (BlockPos p : List.of(from, to)) {
+                stack.onItemUseFirst(new UseOnContext(level, player, InteractionHand.MAIN_HAND, stack, new BlockHitResult(Vec3.atCenterOf(p), Direction.UP, p, false)));
+            }
         }
 
         void propeller(Direction facing, int size, int back, int left, int up) {
@@ -207,20 +228,59 @@ final class TestDrive {
         helicopter(new Yard(level, player, RIDES.get(1).x(), parkZ));
         airplane(new Yard(level, player, RIDES.get(2).x(), parkZ));
         airship(new Yard(level, player, RIDES.get(3).x(), parkZ));
+        jeep(new Yard(level, player, RIDES.get(4).x(), parkZ));
     }
 
+    /** Tracao atras por duas engrenagens; direcao na frente por barras. */
     private static void car(Yard y) {
         y.cabin();
-        for (int back = 0; back < 4; back++) {
-            y.put("vehicle_frame", back, 0, 1);
+        y.put("steering_rod", 0, 0, 0);
+        y.put("steering_rod", 0, 0, 1);
+        y.across("cogwheel", 3, 0, 0);
+        y.across("cogwheel", 3, 0, 1);
+        y.engine(Direction.EAST, 3, 1, 1);
+        y.put("vehicle_frame", 1, 0, 1);
+        y.put("vehicle_frame", 2, 0, 1);
+        y.put("vehicle_frame", 3, -1, 1);
+        for (int left : new int[] {-1, 1}) {
+            y.wheel(0, left, 0);
+            y.wheel(3, left, 0);
+            y.put("vehicle_frame", 0, left, 1);
+            y.put("vehicle_frame", 2, left, 1);
         }
-        y.engine(3, 2);
-        for (int back : new int[] {0, 3}) {
-            y.wheel(back, -1, 0);
-            y.wheel(back, 1, 0);
-            y.put("vehicle_frame", back, -1, 1);
-            y.put("vehicle_frame", back, 1, 1);
+    }
+
+    /** Carro de formato livre, de blocos do jogo e cola: dois motores numa engrenagem pequena que gira uma grande. */
+    private static void jeep(Yard y) {
+        y.cabin();
+        y.put("steering_rod", 0, 0, 1);
+        y.across("large_cogwheel", 4, 0, 0);
+        y.across("cogwheel", 3, 0, 1);
+        for (int left : new int[] {-1, 1}) {
+            y.across("shaft", 4, left, 0);
+            y.engine(Direction.EAST, 3, left, 1);
         }
+        for (int left = -1; left <= 1; left++) {
+            y.put("steering_rod", 0, left, 0);
+        }
+        for (int left : new int[] {-2, 2}) {
+            y.wheel(0, left, 0);
+            y.wheel(4, left, 0);
+        }
+        for (int back = -1; back <= 5; back++) {
+            for (int left = -2; left <= 2; left++) {
+                boolean gears = left == 0 && (back == 0 || back == 4) || back == 3 && Math.abs(left) < 2;
+                if (!gears) {
+                    y.put(Blocks.SPRUCE_PLANKS.defaultBlockState(), back, left, 1);
+                }
+                if (Math.abs(left) == 2 || back == -1 || back == 5) {
+                    y.put((back == 2 ? Blocks.GLASS : Blocks.RED_CONCRETE).defaultBlockState(), back, left, 2);
+                }
+            }
+        }
+        y.put(Blocks.BARREL.defaultBlockState(), 4, 1, 2);
+        y.put(Blocks.HAY_BLOCK.defaultBlockState(), 4, -1, 2);
+        y.glue(y.at(-1, -2, 0), y.at(5, 2, 2));
     }
 
     private static void helicopter(Yard y) {

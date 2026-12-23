@@ -28,8 +28,13 @@ import org.joml.Vector3d;
  * segue as poses recebidas. Nunca e salva: os blocos moram no registro do mundo.
  */
 public class StructureEntity extends Entity {
-    /** Bloco visivel, na grade local. @param part numero em {@link #motions}, ou -1 */
-    public record VisibleBlock(GridPos pos, BlockState state, int part) {}
+    /**
+     * Bloco visivel, na grade local.
+     *
+     * @param part numero do giro em {@link #motions}, ou -1
+     * @param turn numero do angulo do volante, ou -1
+     */
+    public record VisibleBlock(GridPos pos, BlockState state, int part, int turn) {}
 
     /** Assento de cada passageiro (id do jogador -> indice em {@link Cabin#seats}). */
     private static final EntityDataAccessor<CompoundTag> SEATS =

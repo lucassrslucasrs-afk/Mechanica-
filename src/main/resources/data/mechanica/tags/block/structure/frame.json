@@ -10,6 +10,7 @@
     "mechanica:wing",
     "mechanica:control_surface",
     "mechanica:vehicle_wheel",
-    "mechanica:envelope"
+    "mechanica:envelope",
+    "mechanica:steering_rod"
   ]
 }

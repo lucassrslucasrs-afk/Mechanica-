@@ -303,7 +303,7 @@ class VehicleTest {
         Engine main = new Engine(new com.mechanica.physics.propulsion.RotorMount(p, new Vector3d(0, 2, 0), new Vector3d(0, 1, 0)), 500_000, axes);
         Engine tail = new Engine(new com.mechanica.physics.propulsion.RotorMount(t, new Vector3d(0, 0, -7), new Vector3d(1, 0, 0)), 80_000, axes);
         assertEquals(Engine.Duty.YAW, tail.duty());
-        Vehicle v = new Vehicle(new VehicleParts(List.of(main, tail), List.of(), null, null, null, List.of(), 0), axes);
+        Vehicle v = new Vehicle(new VehicleParts(List.of(main, tail), List.of(), null, null, null, List.of(), List.of(), 0), axes);
         RigidBody b = new RigidBody(m, BodyState.atRest(new Vector3d(0, 100, 0)));
         v.setRunning(true);
         for (int i = 0; i < 600; i++) {

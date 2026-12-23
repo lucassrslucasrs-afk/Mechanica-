@@ -59,6 +59,7 @@ import com.mechanica.structures.minecraft.EnvelopeBlock;
 import com.mechanica.structures.minecraft.PhysicsCoreBlock;
 import com.mechanica.structures.minecraft.PropellerBlock;
 import com.mechanica.structures.minecraft.SeatBlock;
+import com.mechanica.structures.minecraft.SteeringRodBlock;
 import com.mechanica.structures.minecraft.VehicleEngineBlock;
 import com.mechanica.structures.minecraft.VehicleFrameBlock;
 import com.mechanica.structures.minecraft.WheelBlock;
@@ -137,6 +138,8 @@ public final class ModBlocks {
     public static final DeferredBlock<ControlSurfaceBlock> CONTROL_SURFACE = REGISTER.registerBlock("control_surface", ControlSurfaceBlock::new,
             vehicle());
     public static final DeferredBlock<WheelBlock> VEHICLE_WHEEL = REGISTER.registerBlock("vehicle_wheel", WheelBlock::new,
+            vehicle());
+    public static final DeferredBlock<SteeringRodBlock> STEERING_ROD = REGISTER.registerBlock("steering_rod", SteeringRodBlock::new,
             vehicle());
     public static final DeferredBlock<EnvelopeBlock> ENVELOPE = REGISTER.registerBlock("envelope", EnvelopeBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).strength(0.4F, 1.0F).sound(SoundType.WOOL));

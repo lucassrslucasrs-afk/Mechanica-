@@ -32,11 +32,6 @@ final class VehicleBlocks {
         return out;
     }
 
-    /** Pecas que se mexem, na ordem em que servidor e cliente as numeram. */
-    static List<GridPos> movingParts(SortedMap<GridPos, VehicleBlock> parts) {
-        return parts.entrySet().stream().filter(e -> e.getValue().kind().moves()).map(Map.Entry::getKey).toList();
-    }
-
     /** Blocos que pegam vento; asas e helices fazem a propria conta. */
     static Set<GridPos> windyBlocks(AssembledStructure<BlockSnapshot> structure) {
         Set<GridPos> out = new HashSet<>(structure.parts().keySet());

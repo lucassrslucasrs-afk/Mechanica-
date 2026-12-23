@@ -3,6 +3,7 @@ package com.mechanica.structures.vehicle;
 import com.mechanica.api.network.Face;
 import com.mechanica.fluid.FluidPhase;
 import com.mechanica.fluid.FluidProperties;
+import com.mechanica.mechanical.grid.DriveTrace;
 import com.mechanica.physics.aero.BodyDrag;
 import com.mechanica.physics.aero.ControlSurface;
 import com.mechanica.physics.aero.FlightAxes;
@@ -63,12 +64,14 @@ public final class VehicleBuilder {
     private static final FluidProperties HYDROGEN = new FluidProperties(FluidPhase.GAS, 0, 0.002016, 8.8e-6, 14_300, 80, 3000);
 
     private final SortedMap<GridPos, VehicleBlock> blocks;
+    private final Map<GridPos, DriveTrace.Node> nodes;
     private final Set<GridPos> solid;
     private final MassProperties mass;
     private final FlightAxes axes;
 
-    private VehicleBuilder(SortedMap<GridPos, VehicleBlock> blocks, Set<GridPos> solid, MassProperties mass, FlightAxes axes) {
+    private VehicleBuilder(SortedMap<GridPos, VehicleBlock> blocks, Map<GridPos, DriveTrace.Node> nodes, Set<GridPos> solid, MassProperties mass, FlightAxes axes) {
         this.blocks = blocks;
+        this.nodes = nodes;
         this.solid = solid;
         this.mass = mass;
         this.axes = axes;
@@ -83,11 +86,13 @@ public final class VehicleBuilder {
     public record Built(VehicleParts parts, List<GridPos> propellers, Map<GridPos, Integer> surfaces) {}
 
     /**
+     * @param nodes tudo que passa rotacao, inclusive motores e rodas
      * @param solid todos os blocos da estrutura
      * @param gasKg hidrogenio disponivel; so entra nos envelopes o que equilibra o peso
      */
-    public static Built build(SortedMap<GridPos, VehicleBlock> blocks, Set<GridPos> solid, MassProperties mass, FlightAxes axes, double gasKg) {
-        return new VehicleBuilder(new TreeMap<>(blocks), solid, mass, axes).build(gasKg);
+    public static Built build(SortedMap<GridPos, VehicleBlock> blocks, Map<GridPos, DriveTrace.Node> nodes, Set<GridPos> solid, MassProperties mass,
+                              FlightAxes axes, double gasKg) {
+        return new VehicleBuilder(new TreeMap<>(blocks), nodes, solid, mass, axes).build(gasKg);
     }
 
     private Built build(double gasKg) {
@@ -96,21 +101,42 @@ public final class VehicleBuilder {
         double watts = installedWatts(blocks);
         Map<GridPos, Integer> surfaces = new HashMap<>();
         List<LiftingSurface> wings = WingBuilder.build(wingsOf(VehicleBlock.Kind.WING), solid).stream().map(WingStrip::surface).toList();
-        VehicleParts parts = new VehicleParts(engines, wings, controls(surfaces), aerostat(gasKg), null, wheels(watts > 0.0), watts);
+        DriveBuilder drive = new DriveBuilder(blocks, nodes, axes, WHEEL_RADIUS);
+        List<GridPos> wheels = blocks.keySet().stream().filter(p -> blocks.get(p).kind() == VehicleBlock.Kind.WHEEL).toList();
+        VehicleParts parts = new VehicleParts(engines, wings, controls(surfaces), aerostat(gasKg), null, wheels(wheels, drive.steered()), drive.lines(wheels), watts);
         return new Built(parts, List.copyOf(propellers), Map.copyOf(surfaces));
     }
 
-    /** O que o jogador precisa mudar para um aviao voar bem. */
+    /** O que o jogador precisa mudar para o veiculo andar bem. */
     public enum Advice {
         NONE,
         /** O ar levanta o nariz cada vez mais: a asa esta na frente do peso. */
         WING_TOO_FAR_FORWARD,
         /** Nada alinha o nariz com o vento. */
-        NEEDS_FIN
+        NEEDS_FIN,
+        /** Nenhum motor esta ligado as rodas. */
+        NO_DRIVE,
+        /** Engrenagens que se contradizem. */
+        JAMMED,
+        /** Nenhuma roda esta ligada ao painel. */
+        NO_STEERING
     }
 
-    /** Confere um aviao na velocidade de cruzeiro; os outros tipos nao precisam. */
+    private static Advice ground(VehicleParts parts) {
+        if (parts.lines().isEmpty()) {
+            return Advice.NO_DRIVE;
+        }
+        if (parts.lines().stream().anyMatch(DriveLine::jammed)) {
+            return Advice.JAMMED;
+        }
+        return parts.wheels().stream().allMatch(w -> w.steer() == 0.0) ? Advice.NO_STEERING : Advice.NONE;
+    }
+
+    /** Confere as ligacoes de um carro, ou um aviao na velocidade de cruzeiro; os outros tipos nao precisam. */
     public static Advice advice(Vehicle vehicle, MassProperties mass, BodyDrag drag) {
+        if (vehicle.kind() == VehicleKind.GROUND) {
+            return ground(vehicle.parts());
+        }
         if (vehicle.kind() != VehicleKind.AIRPLANE) {
             return Advice.NONE;
         }
@@ -231,16 +257,20 @@ public final class VehicleBuilder {
 
     // ---------- rodas ----------
 
-    /** As da frente do centro de massa viram com o volante; todas puxam. */
-    private List<Wheel> wheels(boolean powered) {
+    /**
+     * Ligadas ao painel, as da frente do centro de massa viram para onde o volante aponta, e as de tras, ao contrario. O trem de pouso
+     * de quem voa ainda dispensa a ligacao.
+     */
+    private List<Wheel> wheels(List<GridPos> found, Set<GridPos> linked) {
+        boolean flies = blocks.values().stream().anyMatch(b -> b.kind() == VehicleBlock.Kind.PROPELLER || b.kind() == VehicleBlock.Kind.CONTROL_SURFACE
+                || b.kind() == VehicleBlock.Kind.ENVELOPE);
         List<Wheel> out = new ArrayList<>();
-        blocks.forEach((pos, b) -> {
-            if (b.kind() == VehicleBlock.Kind.WHEEL) {
-                Vector3d at = center(pos);
-                boolean front = new Vector3d(at).sub(mass.center()).dot(axes.forward()) > 0.0;
-                out.add(new Wheel(at.fma(0.5, axes.up()), new WheelTraction(WHEEL_RADIUS, ROLLING_RESISTANCE), WHEEL_REACH - WHEEL_RADIUS, front, powered));
-            }
-        });
+        for (GridPos pos : found) {
+            Vector3d at = center(pos);
+            boolean front = new Vector3d(at).sub(mass.center()).dot(axes.forward()) > 0.0;
+            double steer = flies ? front ? 1.0 : 0.0 : !linked.contains(pos) ? 0.0 : front ? 1.0 : -1.0;
+            out.add(new Wheel(at.fma(0.5, axes.up()), new WheelTraction(WHEEL_RADIUS, ROLLING_RESISTANCE), WHEEL_REACH - WHEEL_RADIUS, steer));
+        }
         return out;
     }
 

@@ -17,6 +17,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -134,6 +135,34 @@ public final class PulleyBlockEntity extends ShaftNodeBlockEntity implements Cle
     @Override
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    // ---------- fora do mundo ----------
+
+    /** @param offset desta polia para a outra */
+    record Belt(BeltKind kind, BlockPos offset) {}
+
+    /** Correia nos dados guardados de uma polia; nulo se nao ha. */
+    static Belt beltOf(CompoundTag data) {
+        for (BeltKind k : BeltKind.values()) {
+            if (k.name().equals(data.getString(KIND))) {
+                return new Belt(k, new BlockPos(data.getInt(X), data.getInt(Y), data.getInt(Z)));
+            }
+        }
+        return null;
+    }
+
+    /** Os mesmos dados, com a outra polia do lado certo depois de o conjunto girar. */
+    public static CompoundTag turned(CompoundTag data, Rotation rotation) {
+        Belt belt = data == null ? null : beltOf(data);
+        if (belt == null) {
+            return data;
+        }
+        BlockPos to = belt.offset.rotate(rotation);
+        CompoundTag out = data.copy();
+        out.putInt(X, to.getX());
+        out.putInt(Z, to.getZ());
+        return out;
     }
 
     // ---------- persistencia ----------

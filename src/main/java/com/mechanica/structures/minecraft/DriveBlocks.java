@@ -1,0 +1,72 @@
+package com.mechanica.structures.minecraft;
+
+import com.mechanica.api.network.Face;
+import com.mechanica.industrial.minecraft.ShaftParts;
+import com.mechanica.mechanical.grid.DriveTrace;
+import com.mechanica.mechanical.grid.Transmission;
+import com.mechanica.structures.assembly.AssembledStructure;
+import com.mechanica.structures.selection.Bond;
+import com.mechanica.structures.selection.GridPos;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+
+/** Acha o que passa a forca do motor as rodas: as pecas de transmissao do mod, mais as pontas do motor e da roda. */
+final class DriveBlocks {
+    private DriveBlocks() {}
+
+    /** Nulo se o bloco nao passa rotacao num veiculo. */
+    private static DriveTrace.Node node(BlockState state, CompoundTag data, GridPos pos) {
+        if (state.getBlock() instanceof VehicleEngineBlock) {
+            Face front = LevelStructureView.toFace(state.getValue(VehicleEngineBlock.FACING));
+            return DriveTrace.Node.of(Map.of(front, Transmission.DIRECT, front.opposite(), Transmission.DIRECT));
+        }
+        if (state.getBlock() instanceof WheelBlock) {
+            return DriveTrace.Node.of(Map.of(LevelStructureView.toFace(state.getValue(WheelBlock.FACING)).opposite(), Transmission.DIRECT));
+        }
+        return ShaftParts.node(state, data, pos);
+    }
+
+    static Map<GridPos, DriveTrace.Node> of(AssembledStructure<BlockSnapshot> structure) {
+        Map<GridPos, DriveTrace.Node> out = new HashMap<>();
+        structure.parts().forEach((pos, part) -> {
+            DriveTrace.Node n = node(part.block().state(), part.block().data(), pos);
+            if (n != null) {
+                out.put(pos, n);
+            }
+        });
+        return out;
+    }
+
+    /** Encaixes entre as pecas ligadas a motores e rodas no mundo: elas vao com o veiculo mesmo sem cola. */
+    static Set<Bond> links(Level level, Collection<GridPos> blocks, int maxBlocks) {
+        Set<Bond> out = new HashSet<>();
+        Set<GridPos> seen = new HashSet<>();
+        for (GridPos start : blocks) {
+            BlockState state = level.getBlockState(LevelStructureView.toBlockPos(start));
+            if ((state.getBlock() instanceof VehicleEngineBlock || state.getBlock() instanceof WheelBlock) && !seen.contains(start)) {
+                DriveTrace.Cluster c = DriveTrace.from(start, p -> inWorld(level, p), maxBlocks);
+                seen.addAll(c.turns().keySet());
+                out.addAll(c.joints());
+            }
+        }
+        return out;
+    }
+
+    private static DriveTrace.Node inWorld(Level level, GridPos p) {
+        BlockPos pos = LevelStructureView.toBlockPos(p);
+        if (!level.isLoaded(pos)) {
+            return null;
+        }
+        BlockState state = level.getBlockState(pos);
+        BlockEntity block = ShaftParts.is(state) ? level.getBlockEntity(pos) : null;
+        return node(state, block == null ? null : block.saveWithoutMetadata(level.registryAccess()), p);
+    }
+}

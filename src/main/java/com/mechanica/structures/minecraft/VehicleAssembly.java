@@ -41,6 +41,8 @@ final class VehicleAssembly {
         StructureManager manager = StructureManager.get(level);
         StructureLimits limits = StructureLimits.of(MechanicaConfig.serverSettings());
         SelectionRequest request = manager.glued(request(level, LevelStructureView.toGridPos(cockpit), limits));
+        // eixos e engrenagens encaixados num motor ou numa roda vao junto, ate o fim da linha
+        request = request.withLinks(DriveBlocks.links(level, StructureSelector.select(manager.view(), request).blocks().keySet(), limits.maxBlocks()));
         StructureSelection selection = StructureSelector.select(manager.view(), request);
         for (SelectionIssue issue : selection.issues()) {
             if (issue.kind().blocking()) {

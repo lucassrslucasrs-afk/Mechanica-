@@ -5,7 +5,6 @@ import com.mechanica.config.MechanicaConfig;
 import com.mechanica.config.ServerSettings;
 import com.mechanica.data.backup.FileGuard;
 import com.mechanica.physics.aero.BodyDrag;
-import com.mechanica.physics.aero.FlightAxes;
 import com.mechanica.physics.body.BodyState;
 import com.mechanica.physics.body.MassProperties;
 import com.mechanica.physics.body.RigidBody;
@@ -30,12 +29,10 @@ import com.mechanica.structures.selection.SelectionRequest;
 import com.mechanica.structures.selection.StructureSelection;
 import com.mechanica.structures.selection.StructureSelector;
 import com.mechanica.structures.selection.StructureView;
-import com.mechanica.structures.sync.PartMotions;
 import com.mechanica.structures.sync.PoseSender;
 import com.mechanica.structures.sync.StepThrottle;
 import com.mechanica.structures.sync.StructureReplica;
 import com.mechanica.structures.vehicle.Cabin;
-import com.mechanica.structures.vehicle.Engine;
 import com.mechanica.structures.vehicle.PilotKeys;
 import com.mechanica.structures.vehicle.TestKits;
 import com.mechanica.structures.vehicle.Vehicle;
@@ -99,7 +96,7 @@ public final class StructureManager {
         final Cabin cabin;
         final VehicleStores stores;
         final SortedMap<GridPos, VehicleBlock> blocks;
-        final List<GridPos> moving;
+        final VehicleMotions moving;
         /** Ultimos valores enviados, um por peca de {@link #moving}. */
         float[] motions;
         /** Nulo sem piloto ou com o kit de teste, que nao tem blocos nem gasta nada. */
@@ -122,12 +119,12 @@ public final class StructureManager {
             this.drag = new BodyDrag(VehicleBlocks.windyBlocks(structure));
             this.stores = new VehicleStores(structure);
             this.blocks = VehicleBlocks.partsOf(structure);
-            this.moving = VehicleBlocks.movingParts(blocks);
+            this.moving = new VehicleMotions(structure, blocks);
             this.motions = new float[moving.size()];
             this.mass = body.mass();
             this.cabin = VehicleBlocks.cabinOf(structure);
             if (cabin.hasPilotSeat()) {
-                this.built = VehicleBuilder.build(blocks, structure.parts().keySet(), mass, cabin.axes(), stores.gasKg());
+                this.built = VehicleBuilder.build(blocks, DriveBlocks.of(structure), structure.parts().keySet(), mass, cabin.axes(), stores.gasKg());
                 this.vehicle = new Vehicle(built.parts(), cabin.axes());
                 this.spareGas = stores.gasKg() - gasInEnvelopes();
             }
@@ -140,38 +137,6 @@ public final class StructureManager {
         /** Guarda combustivel e gas nos blocos deles. */
         void saveStores() {
             stores.save(built == null ? -1.0 : spareGas + gasInEnvelopes());
-        }
-
-        /** O que cada peca faz agora: ver {@link PartMotions}. O sentido e o do lado positivo do eixo da grade. */
-        float[] readMotions() {
-            float[] out = new float[moving.size()];
-            if (built == null) {
-                return out;
-            }
-            FlightAxes axes = vehicle.axes();
-            double rolled = vehicle.grounded() ? body.orientation().transformInverse(body.velocity(), new Vector3d()).dot(axes.forward()) / VehicleBuilder.WHEEL_RADIUS : 0.0;
-            double[] flaps = built.parts().controls() == null ? null : built.parts().controls().deflections();
-            for (int i = 0; i < out.length; i++) {
-                GridPos pos = moving.get(i);
-                out[i] = (float) switch (blocks.get(pos).kind()) {
-                    case WHEEL -> rolled * along(axes.up().cross(axes.forward(), new Vector3d()));
-                    case PROPELLER -> {
-                        int n = built.propellers().indexOf(pos);
-                        if (n < 0) {
-                            yield 0.0;
-                        }
-                        Engine e = built.parts().engines().get(n);
-                        yield e.omega() * along(e.mount().axis()) * (e.mount().leftHanded() ? -1.0 : 1.0);
-                    }
-                    case CONTROL_SURFACE -> flaps[built.surfaces().get(pos)];
-                    default -> 0.0;
-                };
-            }
-            return out;
-        }
-
-        private static double along(Vector3dc axis) {
-            return axis.x() + axis.y() + axis.z();
         }
 
         BodyState state() {
@@ -538,7 +503,7 @@ public final class StructureManager {
                     StructureNetwork.sendPanel(a.entity, a.vehicle.instruments().withFuel(a.stores.fuelFraction()));
                 }
                 if (time % PANEL_INTERVAL == 0 && !a.moving.isEmpty()) {
-                    float[] now = a.readMotions();
+                    float[] now = a.moving.read(a.built, a.vehicle, a.body);
                     if (time % MOTION_REFRESH == 0 || !Arrays.equals(now, a.motions)) {
                         a.motions = now;
                         StructureNetwork.sendMotions(a.entity, now);
@@ -554,7 +519,7 @@ public final class StructureManager {
         if (!manned || ++a.keysAge > KEYS_TIMEOUT) {
             a.keys = PilotKeys.NONE;
         }
-        double supply = a.built == null ? KIT_SUPPLY : a.stores.hasFuel() ? a.built.parts().wheelWatts() : 0.0;
+        double supply = a.built == null ? KIT_SUPPLY : a.stores.hasFuel() ? a.built.parts().installedWatts() : 0.0;
         a.vehicle.tick(a.body, manned ? a.keys : null, supply, air, level.getSeaLevel(), terrain, TICK_SECONDS);
         if (a.vehicle.running()) {
             a.stores.burn(a.built == null ? 0.0 : (1000.0 * a.vehicle.instruments().powerKilowatts() + IDLE * supply) * TICK_SECONDS);

@@ -52,7 +52,8 @@ public final class TestKits {
             case AIRPLANE -> airplane(mass, bounds, axes);
             case AIRSHIP -> airship(mass, bounds, axes);
             case HELICOPTER -> helicopter(mass, bounds, axes);
-            case GROUND -> new VehicleParts(List.of(), List.of(), null, null, null, wheels(mass, bounds, axes, true), 20.0 * mass.massKg());
+            case GROUND -> new VehicleParts(List.of(), List.of(), null, null, null, wheels(mass, bounds, axes),
+                    List.of(DriveLine.direct(20.0 * mass.massKg(), List.of(0, 1, 2, 3))), 20.0 * mass.massKg());
             case INERT -> VehicleParts.NONE;
         };
     }
@@ -87,7 +88,7 @@ public final class TestKits {
         double top = reach(m, b, axes.up());
         double thrust = 0.8 * m.massKg() * G; // dois rotores em sentidos opostos: 1,6 vez o peso
         return new VehicleParts(List.of(engine(at(m, axes, 0, 0, top + 1.5), axes.up(), false, thrust, 250, 0.6, axes),
-                engine(at(m, axes, 0, 0, top + 2.5), axes.up(), true, thrust, 250, 0.6, axes)), List.of(), null, null, null, List.of(), 0.0);
+                engine(at(m, axes, 0, 0, top + 2.5), axes.up(), true, thrust, 250, 0.6, axes)), List.of(), null, null, null, List.of(), List.of(), 0.0);
     }
 
     private static VehicleParts airship(MassProperties m, GridBox b, FlightAxes axes) {
@@ -120,7 +121,7 @@ public final class TestKits {
         List<Engine> engines = List.of(engine(at(m, axes, 0, -side, middle), axes.forward(), false, 0.15 * weight, 300, 0.6, axes),
                 engine(at(m, axes, 0, side, middle), axes.forward(), true, 0.15 * weight, 300, 0.6, axes),
                 engine(at(m, axes, 0, 0, 0), axes.up(), false, 0.15 * weight, 300, 0.6, axes));
-        return new VehicleParts(engines, List.of(), null, new Aerostat(m, List.of(gas)), new BodyDrag(shell), List.of(), 0.0);
+        return new VehicleParts(engines, List.of(), null, new Aerostat(m, List.of(gas)), new BodyDrag(shell), List.of(), List.of(), 0.0);
     }
 
     private static VehicleParts airplane(MassProperties m, GridBox b, FlightAxes axes) {
@@ -148,11 +149,11 @@ public final class TestKits {
         double nose = reach(m, b, axes.forward()) + 1.0;
         return new VehicleParts(List.of(engine(at(m, axes, nose, 0, 0), axes.forward(), false, 0.25 * weight, 300, 1.0, axes),
                 engine(at(m, axes, nose + 0.5, 0, 0), axes.forward(), true, 0.25 * weight, 300, 1.0, axes)), fixed,
-                new FlightControls(moving, null), null, null, wheels(m, b, axes, false), 0.0);
+                new FlightControls(moving, null), null, null, wheels(m, b, axes), List.of(), 0.0);
     }
 
     /** Quatro rodas nos cantos, afastadas o bastante para nao tombar. */
-    private static List<Wheel> wheels(MassProperties m, GridBox b, FlightAxes axes, boolean powered) {
+    private static List<Wheel> wheels(MassProperties m, GridBox b, FlightAxes axes) {
         double front = Math.max(1.5, reach(m, b, axes.forward()) - 0.5);
         double back = Math.max(1.5, reach(m, b, new Vector3d(axes.forward()).negate()) - 0.5);
         double height = reach(m, b, axes.down());
@@ -162,7 +163,7 @@ public final class TestKits {
         for (double f : new double[] {half, -half}) {
             for (double r : new double[] {wide, -wide}) {
                 // comeca dentro do bloco de baixo, para achar o chao mesmo encostado nele
-                out.add(new Wheel(at(m, axes, f, r, -height + 0.5), new WheelTraction(0.4, 0.02), 0.9, f > 0.0, powered));
+                out.add(new Wheel(at(m, axes, f, r, -height + 0.5), new WheelTraction(0.4, 0.02), 0.9, f > 0.0 ? 1.0 : 0.0));
             }
         }
         return out;

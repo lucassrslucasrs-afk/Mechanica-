@@ -1,0 +1,135 @@
+package com.mechanica.structures.vehicle;
+
+import com.mechanica.api.network.Face;
+import com.mechanica.mechanical.grid.DriveTrace;
+import com.mechanica.physics.aero.FlightAxes;
+import com.mechanica.structures.selection.GridPos;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.SortedMap;
+import org.joml.Vector3d;
+
+/** Descobre que rodas cada motor gira, por eixos e engrenagens, e quais o volante vira, por barras de direcao. */
+final class DriveBuilder {
+    /** Giro ate onde o motor faz toda a forca, e giro maximo (rad/s). */
+    private static final double RATED_OMEGA = 40.0;
+    private static final double MAX_OMEGA = 60.0;
+    private static final double TOLERANCE = 1.0e-6;
+
+    private final SortedMap<GridPos, VehicleBlock> blocks;
+    private final Map<GridPos, DriveTrace.Node> nodes;
+    private final FlightAxes axes;
+    private final double radius;
+
+    /** @param nodes tudo que passa rotacao, inclusive motores e rodas */
+    DriveBuilder(SortedMap<GridPos, VehicleBlock> blocks, Map<GridPos, DriveTrace.Node> nodes, FlightAxes axes, double radius) {
+        this.blocks = blocks;
+        this.nodes = nodes;
+        this.axes = axes;
+        this.radius = radius;
+    }
+
+    /** @param wheels rodas na ordem dos indices */
+    List<DriveLine> lines(List<GridPos> wheels) {
+        List<DriveLine> out = new ArrayList<>();
+        Set<GridPos> done = new HashSet<>();
+        blocks.forEach((pos, b) -> {
+            if (b.kind() == VehicleBlock.Kind.ENGINE && !done.contains(pos)) {
+                DriveTrace.Cluster cluster = DriveTrace.from(pos, nodes::get, nodes.size() + 1);
+                done.addAll(cluster.turns().keySet());
+                DriveLine line = line(cluster, wheels);
+                if (line != null) {
+                    out.add(line);
+                }
+            }
+        });
+        return out;
+    }
+
+    /** Nulo se nenhuma roda esta ligada. */
+    private DriveLine line(DriveTrace.Cluster cluster, List<GridPos> wheels) {
+        List<Integer> driven = new ArrayList<>();
+        double ratio = Double.NaN; // da roda, em relacao ao primeiro bloco
+        double efficiency = 0.0;
+        boolean jammed = cluster.jammed();
+        for (int i = 0; i < wheels.size(); i++) {
+            DriveTrace.Turn t = cluster.turns().get(wheels.get(i));
+            if (t == null || !rolls(wheels.get(i))) {
+                continue;
+            }
+            // no mesmo chao todas rodam iguais: engrenadas de outro jeito, uma segura a outra
+            jammed |= !driven.isEmpty() && Math.abs(t.ratio() - ratio) > TOLERANCE * Math.abs(ratio);
+            ratio = driven.isEmpty() ? t.ratio() : ratio;
+            efficiency += t.efficiency();
+            driven.add(i);
+        }
+        if (driven.isEmpty()) {
+            return null;
+        }
+        double watts = 0.0;
+        double force = 0.0;
+        double top = Double.POSITIVE_INFINITY;
+        for (Map.Entry<GridPos, DriveTrace.Turn> e : cluster.turns().entrySet()) {
+            VehicleBlock b = blocks.get(e.getKey());
+            if (b != null && b.kind() == VehicleBlock.Kind.ENGINE) {
+                double reduction = Math.abs(e.getValue().ratio() / ratio); // voltas do motor por volta da roda
+                watts += VehicleBuilder.ENGINE_WATTS;
+                force += VehicleBuilder.ENGINE_WATTS / RATED_OMEGA * reduction / radius;
+                top = Math.min(top, MAX_OMEGA / reduction * radius);
+            }
+        }
+        efficiency /= driven.size();
+        Map<GridPos, Double> turns = new HashMap<>();
+        if (!jammed) {
+            Vector3d side = new Vector3d(axes.up()).cross(axes.forward());
+            double first = (side.x + side.y + side.z) / (radius * ratio); // rad/s do primeiro bloco por m/s
+            cluster.turns().forEach((pos, t) -> turns.put(pos, first * t.ratio()));
+        }
+        return new DriveLine(watts * efficiency, force * efficiency, top, driven, jammed, turns);
+    }
+
+    /** O eixo da roda precisa ficar de lado, senao ela so arrasta. */
+    private boolean rolls(GridPos wheel) {
+        Face end = nodes.get(wheel).ends().keySet().iterator().next();
+        GridPos d = new GridPos(0, 0, 0).relative(end);
+        return Math.abs(new Vector3d(d.x(), d.y(), d.z()).dot(axes.right())) > 0.5;
+    }
+
+    /** Rodas ligadas a um painel por barras de direcao. A barra pode chegar por qualquer lado, menos o de fora. */
+    Set<GridPos> steered() {
+        Set<GridPos> out = new HashSet<>();
+        Set<GridPos> seen = new HashSet<>(of(VehicleBlock.Kind.COCKPIT));
+        ArrayDeque<GridPos> open = new ArrayDeque<>(seen);
+        while (!open.isEmpty()) {
+            GridPos pos = open.poll();
+            boolean rod = blocks.get(pos).kind() == VehicleBlock.Kind.STEERING_ROD;
+            for (Face f : Face.values()) {
+                GridPos to = pos.relative(f);
+                VehicleBlock b = blocks.get(to);
+                if (b == null) {
+                    continue;
+                }
+                if (b.kind() == VehicleBlock.Kind.STEERING_ROD && seen.add(to)) {
+                    open.add(to);
+                } else if (rod && b.kind() == VehicleBlock.Kind.WHEEL && !outside(to, f.opposite())) {
+                    out.add(to);
+                }
+            }
+        }
+        return out;
+    }
+
+    private boolean outside(GridPos wheel, Face side) {
+        return nodes.get(wheel).ends().containsKey(side.opposite());
+    }
+
+    private Collection<GridPos> of(VehicleBlock.Kind kind) {
+        return blocks.entrySet().stream().filter(e -> e.getValue().kind() == kind).map(Map.Entry::getKey).toList();
+    }
+}

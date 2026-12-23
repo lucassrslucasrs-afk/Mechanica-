@@ -17,7 +17,11 @@ public enum VehicleState {
         OVERWEIGHT,
         /** A fonte nao da a potencia pedida. */
         LOW_POWER,
-        UNMANNED
+        UNMANNED,
+        /** Nenhum motor esta ligado as rodas. */
+        NO_DRIVE,
+        /** Engrenagens que pedem rotacoes diferentes. */
+        JAMMED
     }
 
     public String translationKey() {

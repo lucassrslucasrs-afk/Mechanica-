@@ -581,5 +581,11 @@
   "glue.mechanica.released": "Released from %s neighbours",
   "glue.mechanica.denied": "You cannot change this block",
   "technology.mechanica.physics": "Loose Bodies",
-  "technology.mechanica.physics.about": "Build a physics core and strong glue"
+  "technology.mechanica.physics.about": "Build a physics core and strong glue",
+  "block.mechanica.steering_rod": "Steering Rod",
+  "vehicle.mechanica.warning.no_drive": "ENGINE NOT CONNECTED: use shafts",
+  "vehicle.mechanica.warning.jammed": "DRIVETRAIN JAMMED",
+  "vehicle.mechanica.advice.no_drive": "No wheel is connected to the engine: use shafts or gears. G takes it apart",
+  "vehicle.mechanica.advice.jammed": "The gears are jammed: every driven wheel must turn the same way and speed. G takes it apart",
+  "vehicle.mechanica.advice.no_steering": "No wheel is connected to the cockpit: use steering rods. G takes it apart"
 }

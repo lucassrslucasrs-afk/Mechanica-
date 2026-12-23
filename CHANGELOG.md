@@ -2,6 +2,10 @@
 
 ## Próxima versão
 - **Núcleo de física** e **cola forte**: tudo que for colado no núcleo vira um corpo só, que cai, bate e rola. Ativa com um clique ou com redstone; outro clique devolve os blocos.
+- **Carros ligados de verdade:** a força vai do motor às rodas por eixos, engrenagens, cardan, inversor ou polias, e a direção vai do painel às rodas pela **barra de direção**, bloco novo. Roda sem ligação gira solta. A relação das engrenagens troca força por velocidade.
+- Num carro, eixos, engrenagens, volante e rodas viradas aparecem se mexendo.
+- Carros antigos precisam ganhar essas ligações para voltar a andar.
+- Correia de polia continua ligada quando a estrutura é desmontada virada para outro lado.
 - O painel de comando também leva o que estiver colado no veículo.
 - Tecnologia nova: Corpos soltos.
 - **Removidos:** guindaste, escavadeira e marcador de guindaste. Num mundo da 0.10.0-beta.1, eles somem; tire o que estiver dentro antes de atualizar.

@@ -581,5 +581,11 @@
   "glue.mechanica.released": "Solto de %s vizinhos",
   "glue.mechanica.denied": "Você não pode mexer neste bloco",
   "technology.mechanica.physics": "Corpos soltos",
-  "technology.mechanica.physics.about": "Monte um núcleo de física e a cola forte"
+  "technology.mechanica.physics.about": "Monte um núcleo de física e a cola forte",
+  "block.mechanica.steering_rod": "Barra de direção",
+  "vehicle.mechanica.warning.no_drive": "MOTOR SEM RODAS: ligue com eixos",
+  "vehicle.mechanica.warning.jammed": "TRANSMISSÃO TRAVADA",
+  "vehicle.mechanica.advice.no_drive": "Nenhuma roda está ligada ao motor: use eixos ou engrenagens. G desmonta",
+  "vehicle.mechanica.advice.jammed": "As engrenagens travam: as rodas ligadas ao motor precisam girar iguais. G desmonta",
+  "vehicle.mechanica.advice.no_steering": "Nenhuma roda está ligada ao painel: use barras de direção. G desmonta"
 }

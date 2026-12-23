@@ -16,10 +16,9 @@ import org.joml.Vector3dc;
  *
  * @param mount topo da suspensao, na grade local
  * @param travelMeters curso da suspensao, alem do raio
- * @param steered vira com o volante
- * @param powered recebe potencia do motor
+ * @param steer quanto acompanha o volante: 1 inteiro, 0 nada, -1 para o lado contrario, como uma roda de tras
  */
-public record Wheel(Vector3dc mount, WheelTraction traction, double travelMeters, boolean steered, boolean powered) {
+public record Wheel(Vector3dc mount, WheelTraction traction, double travelMeters, double steer) {
     /** Quanto a mola cede sob o peso normal (m). */
     private static final double STATIC_SINK = 0.15;
     private static final double DAMPING_RATIO = 0.7;
@@ -63,9 +62,9 @@ public record Wheel(Vector3dc mount, WheelTraction traction, double travelMeters
         double damping = 2.0 * DAMPING_RATIO * Math.sqrt(stiffness * shareKg);
         double load = Math.clamp(stiffness * (length - ground.distance) - damping * v.dot(up), 0.0, MAX_LOAD * weight);
         Vector3d forward = new Vector3d(axes.forward());
-        if (steered) {
+        if (steer != 0.0) {
             // girar para a direita e girar em torno de "baixo"
-            new Quaterniond().fromAxisAngleRad(axes.down().x, axes.down().y, axes.down().z, steerRad).transform(forward);
+            new Quaterniond().fromAxisAngleRad(axes.down().x, axes.down().y, axes.down().z, steer * steerRad).transform(forward);
         }
         body.orientation().transform(forward);
         Vector3d side = forward.cross(up, new Vector3d());
@@ -73,8 +72,7 @@ public record Wheel(Vector3dc mount, WheelTraction traction, double travelMeters
         double across = v.dot(side);
         double grip = ground.friction * load;
         double drag = traction.at(along / traction.radiusMeters(), along, load, ground.friction).rollingNewtons();
-        double drive = powered ? driveNewtons : 0.0;
-        double pull = drive - brake * grip * along / Math.hypot(along, GRIP_SPEED);
+        double pull = driveNewtons - brake * grip * along / Math.hypot(along, GRIP_SPEED);
         double slide = -grip * across / Math.hypot(across, GRIP_SPEED);
         // o pneu tem uma aderencia so, dividida entre acelerar e virar
         double total = Math.hypot(pull, slide);

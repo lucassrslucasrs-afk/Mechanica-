@@ -1,0 +1,121 @@
+package com.mechanica.structures.minecraft;
+
+import com.mechanica.industrial.minecraft.ShaftParts;
+import com.mechanica.physics.aero.FlightAxes;
+import com.mechanica.physics.body.RigidBody;
+import com.mechanica.structures.assembly.AssembledStructure;
+import com.mechanica.structures.selection.GridPos;
+import com.mechanica.structures.sync.PartMotions;
+import com.mechanica.structures.vehicle.DriveLine;
+import com.mechanica.structures.vehicle.Engine;
+import com.mechanica.structures.vehicle.Vehicle;
+import com.mechanica.structures.vehicle.VehicleBlock;
+import com.mechanica.structures.vehicle.VehicleBuilder;
+import com.mechanica.structures.vehicle.Wheel;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.SortedMap;
+import net.minecraft.world.level.block.state.BlockState;
+import org.joml.Vector3d;
+import org.joml.Vector3dc;
+
+/**
+ * Pecas que se mexem num veiculo, numeradas do mesmo jeito no servidor e no cliente: primeiro as que giram ou inclinam, depois as que
+ * acompanham o volante.
+ */
+final class VehicleMotions {
+    private final SortedMap<GridPos, VehicleBlock> blocks;
+    private final List<GridPos> moving = new ArrayList<>();
+    private final List<GridPos> turning = new ArrayList<>();
+
+    VehicleMotions(AssembledStructure<BlockSnapshot> structure, SortedMap<GridPos, VehicleBlock> blocks) {
+        this.blocks = blocks;
+        structure.parts().forEach((pos, part) -> {
+            VehicleBlock b = blocks.get(pos);
+            BlockState state = part.block().state();
+            if (b == null ? ShaftParts.is(state) : b.kind().moves()) {
+                moving.add(pos);
+            }
+            if (b != null && b.kind().steers()) {
+                turning.add(pos);
+            }
+        });
+    }
+
+    boolean isEmpty() {
+        return moving.isEmpty() && turning.isEmpty();
+    }
+
+    int size() {
+        return moving.size() + turning.size();
+    }
+
+    /** Numero de cada peca que gira ou inclina. */
+    Map<GridPos, Integer> spins() {
+        return numbers(moving, 0);
+    }
+
+    /** Numero do angulo do volante de cada roda e painel. */
+    Map<GridPos, Integer> turns() {
+        return numbers(turning, moving.size());
+    }
+
+    private static Map<GridPos, Integer> numbers(List<GridPos> parts, int first) {
+        Map<GridPos, Integer> out = new HashMap<>();
+        parts.forEach(p -> out.put(p, first + out.size()));
+        return out;
+    }
+
+    PartMotions client() {
+        boolean[] spins = new boolean[size()];
+        for (int i = 0; i < moving.size(); i++) {
+            VehicleBlock b = blocks.get(moving.get(i));
+            spins[i] = b == null || b.kind() != VehicleBlock.Kind.CONTROL_SURFACE;
+        }
+        return new PartMotions(spins);
+    }
+
+    /** O que cada peca faz agora: ver {@link PartMotions}. O sentido e o do lado positivo do eixo da grade. */
+    float[] read(VehicleBuilder.Built built, Vehicle vehicle, RigidBody body) {
+        float[] out = new float[size()];
+        if (built == null) {
+            return out;
+        }
+        FlightAxes axes = vehicle.axes();
+        double speed = vehicle.grounded() ? body.orientation().transformInverse(body.velocity(), new Vector3d()).dot(axes.forward()) : 0.0;
+        double wheel = speed / VehicleBuilder.WHEEL_RADIUS * along(axes.up().cross(axes.forward(), new Vector3d()));
+        double[] flaps = built.parts().controls() == null ? null : built.parts().controls().deflections();
+        Map<GridPos, Double> shafts = new HashMap<>();
+        for (DriveLine line : built.parts().lines()) {
+            shafts.putAll(line.turns());
+        }
+        for (int i = 0; i < moving.size(); i++) {
+            GridPos pos = moving.get(i);
+            VehicleBlock.Kind kind = blocks.containsKey(pos) ? blocks.get(pos).kind() : null;
+            out[i] = (float) (kind == VehicleBlock.Kind.WHEEL ? wheel : kind == VehicleBlock.Kind.PROPELLER ? propeller(built, pos)
+                    : kind == VehicleBlock.Kind.CONTROL_SURFACE ? flaps[built.surfaces().get(pos)] : speed * shafts.getOrDefault(pos, 0.0));
+        }
+        int next = 0;
+        for (int i = 0; i < turning.size(); i++) {
+            boolean steered = blocks.get(turning.get(i)).kind() == VehicleBlock.Kind.WHEEL;
+            Wheel w = steered ? built.parts().wheels().get(next++) : null; // as rodas estao na mesma ordem nos dois lados
+            out[moving.size() + i] = (float) (vehicle.steering() * (w == null ? 1.0 : w.steer()));
+        }
+        return out;
+    }
+
+    private static double propeller(VehicleBuilder.Built built, GridPos pos) {
+        int n = built.propellers().indexOf(pos);
+        if (n < 0) {
+            return 0.0;
+        }
+        Engine e = built.parts().engines().get(n);
+        return e.omega() * along(e.mount().axis()) * (e.mount().leftHanded() ? -1.0 : 1.0);
+    }
+
+    private static double along(Vector3dc axis) {
+        return axis.x() + axis.y() + axis.z();
+    }
+}

@@ -1,5 +1,7 @@
 package com.mechanica.structures.minecraft;
 
+import com.mechanica.industrial.minecraft.PulleyBlock;
+import com.mechanica.industrial.minecraft.PulleyBlockEntity;
 import com.mechanica.structures.assembly.QuarterTurn;
 import com.mechanica.structures.assembly.StructureWorld;
 import com.mechanica.structures.selection.BlockTraits;
@@ -7,6 +9,7 @@ import com.mechanica.structures.selection.GridPos;
 import java.util.List;
 import java.util.function.ToDoubleFunction;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.level.block.Block;
@@ -117,7 +120,8 @@ public final class LevelStructureWorld implements StructureWorld<BlockSnapshot> 
             case HALF -> Rotation.CLOCKWISE_180;
             case COUNTERCLOCKWISE -> Rotation.COUNTERCLOCKWISE_90;
         };
-        return new BlockSnapshot(block.state().rotate(rotation), block.data());
+        CompoundTag data = block.state().getBlock() instanceof PulleyBlock ? PulleyBlockEntity.turned(block.data(), rotation) : block.data();
+        return new BlockSnapshot(block.state().rotate(rotation), data);
     }
 
     @Override
