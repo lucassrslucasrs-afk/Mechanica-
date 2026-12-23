@@ -6,7 +6,7 @@
 | Texturas, modelos, textos, receitas | completos: nada faltando |
 | Faces sobrepostas nos modelos (piscam no jogo) | havia 196; restaram **0** |
 | Compilação com o NeoForge real | **passou** (21.1.265, Java 21) |
-| Testes dentro do jogo (20) | **20 de 20** |
+| Testes dentro do jogo (18) | **18 de 18** |
 | Servidor dedicado novo, com o JAR: ligar, comandar, salvar e desligar, duas vezes | **passou**, sem erros do mod |
 | Cliente do jogo: montar as cenas e fotografar | feito, em computador do GitHub, sem placa de vídeo |
 | Aparência e movimento dos blocos | vistos em fotos seguidas |
@@ -19,6 +19,6 @@
 Cola aplicada por uma pessoa com o mouse, desvirar um veículo com a tecla G, permissões com um segundo jogador, metal derretido só com calor elétrico, cabo derretido no mundo e controle por redstone das peças elétricas.
 
 ## Para completar
-Execução de 23/12/2026: github.com/lucassrslucasrs-afk/Mechanica-/actions/runs/51353200297. O `build.yml` repete tudo a cada envio.
+Execução de 23/12/2026: github.com/lucassrslucasrs-afk/Mechanica-/actions/runs/51364798656. O `build.yml` repete tudo a cada envio.
 
 Falta abrir o jogo e jogar seguindo os roteiros dos módulos 55 e 56.
