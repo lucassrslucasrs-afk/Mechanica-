@@ -52,7 +52,7 @@ public final class Showcase {
     private static final int SETTLE = 60;
 
     /** Foto: de onde, para onde (graus) e quantos ticks esperar depois da anterior. */
-    private record Shot(String name, double x, double y, double z, float yaw, float pitch, int wait) {}
+    private record Shot(String name, double x, double y, double z, float yaw, float pitch, int delay) {}
 
     private static final List<Shot> SHOTS = List.of(
             new Shot("blocos_1", 3.5, GROUND + 3.2, 13.0, 180.0F, 24.0F, WARM_UP),
@@ -105,7 +105,7 @@ public final class Showcase {
             built = true;
             game.getSingleplayerServer().execute(() -> build(game));
             aim(game, SHOTS.get(0));
-            due = ticks + SHOTS.get(0).wait;
+            due = ticks + SHOTS.get(0).delay;
         } else if (built && ticks >= due) {
             save(game, SHOTS.get(next).name);
             next++;
@@ -114,7 +114,7 @@ public final class Showcase {
                 return;
             }
             aim(game, SHOTS.get(next));
-            due = ticks + SHOTS.get(next).wait;
+            due = ticks + SHOTS.get(next).delay;
         }
     }
 
