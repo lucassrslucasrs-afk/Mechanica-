@@ -562,5 +562,7 @@
   "vehicle.mechanica.fuel": "Fuel",
   "key.mechanica.dock": "Take vehicle apart",
   "technology.mechanica.vehicles": "Vehicles",
-  "technology.mechanica.vehicles.about": "Build a cockpit"
+  "technology.mechanica.vehicles.about": "Build a cockpit",
+  "vehicle.mechanica.advice.wing_too_far_forward": "The wing is too far forward: move it back, or move the weight forward. G takes it apart",
+  "vehicle.mechanica.advice.needs_fin": "It needs an upright wing at the tail (sneak-click). G takes it apart"
 }

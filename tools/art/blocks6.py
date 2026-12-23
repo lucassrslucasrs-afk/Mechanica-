@@ -45,11 +45,11 @@ blade_v.rect(0, 0, 15, 3, YELLOW[2]); blade_v.rect(0, 14, 15, 15, STEEL[1])
 blade_v = tex('blade_upright', blade_v)
 def bl(a, b, t, ax, ang, flip):
     uv = {(0, 0): (0, 0, 16, 3), (0, 1): (16, 0, 0, 3), (1, 0): (0, 0, 3, 16), (1, 1): (0, 16, 3, 0)}[(ax == 'y') * 1, flip]
-    return box(a, b, t, uv=uv, rot=(ax, ang, (8, 8, 4)))
-part('propeller_blades', {'a': blade, 'v': blade_v, 'h': brass, 'd': s_dark}, [bl((9.5, 6.5, 3.6), (31.5, 9.5, 4.4), '#a', 'x', 22.5, 0), bl((-15.5, 6.5, 3.6), (6.5, 9.5, 4.4), '#a', 'x', -22.5, 1),
-    bl((6.5, 9.5, 3.6), (9.5, 31.5, 4.4), '#v', 'y', 22.5, 0), bl((6.5, -15.5, 3.6), (9.5, 6.5, 4.4), '#v', 'y', -22.5, 1)] + wheel('z', (8, 8, 4), 2.2, 3, '#h') + [box((7, 7, 1.4), (9, 9, 2.5), '#h')])
-model('propeller', {'a': steel, 'd': s_dark, 'r': red}, [box((5.5, 5.5, 13), (10.5, 10.5, 16), '#d'), box((4.5, 4.5, 7), (11.5, 11.5, 13), '#a'), box((4.2, 6.5, 8), (11.8, 9.5, 9.6), '#r'), box((7, 7, 5), (9, 9, 7), '#d')], steel)
-PARTS_OF['propeller'] = ['propeller_blades']; DISPLAY['propeller'] = .34
+    return box(a, b, t, uv=uv, rot=(ax, ang, (8, 8, (a[2] + b[2]) / 2)))
+part('propeller_front', {'a': blade, 'h': brass}, [bl((9.5, 6.5, 2.6), (31.5, 9.5, 3.4), '#a', 'x', 22.5, 0), bl((-15.5, 6.5, 2.6), (6.5, 9.5, 3.4), '#a', 'x', -22.5, 1)] + wheel('z', (8, 8, 3), 2.2, 1.6, '#h') + [box((7, 7, .8), (9, 9, 2.2), '#h')])
+part('propeller_back', {'v': blade_v, 'h': s_brass}, [bl((6.5, 9.5, 4.6), (9.5, 31.5, 5.4), '#v', 'y', 22.5, 0), bl((6.5, -15.5, 4.6), (9.5, 6.5, 5.4), '#v', 'y', -22.5, 1)] + wheel('z', (8, 8, 5), 2.2, 1.6, '#h'))
+model('propeller', {'a': steel, 'd': s_dark, 'r': red}, [box((5.5, 5.5, 13), (10.5, 10.5, 16), '#d'), box((4.5, 4.5, 7), (11.5, 11.5, 13), '#a'), box((4.2, 6.5, 8), (11.8, 9.5, 9.6), '#r'), box((7, 7, 5.6), (9, 9, 7), '#d')], steel)
+PARTS_OF['propeller'] = ['propeller_front', 'propeller_back']; DISPLAY['propeller'] = .34
 
 tire = tex('tire', Tex(fill=DARK[1]).grain(DARK, 156, .3))
 part('wheel_tire', {'a': tire, 's': timber, 'h': s_brass, 'r': s_steel}, rim_z(8, 7, 8, 5.4, 7.8, 5, '#a') + rim_z(8, 7, 8, 4.7, 5.6, 5.6, '#r')

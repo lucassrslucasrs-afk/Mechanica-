@@ -192,7 +192,9 @@ public final class StructureManager {
         this.data = level.getDataStorage().computeIfAbsent(StructureSavedData.factory(), StructureSavedData.NAME);
         MaterialBlockMass solid = new MaterialBlockMass(level.registryAccess());
         this.world = new LevelStructureWorld(level,
-                state -> solid.applyAsDouble(state) * MechanicaConfig.serverSettings().structureWeightPercent() / 100.0);
+                // as pecas de veiculo ja tem a massa certa: a reducao e para blocos macicos
+                state -> state.getBlock() instanceof FixedMass part ? part.massKg(state)
+                        : solid.applyAsDouble(state) * MechanicaConfig.serverSettings().structureWeightPercent() / 100.0);
         this.terrain = new LevelTerrainView(level);
         this.collisions = new CollisionWorld(terrain);
         recover();
@@ -379,6 +381,11 @@ public final class StructureManager {
     /** Senta quem montou assim que a estrutura aparecer. */
     void boardWhenReady(UUID id, ServerPlayer player) {
         active.get(id).boarding = player.getUUID();
+    }
+
+    VehicleBuilder.Advice advice(UUID id) {
+        Active a = active.get(id);
+        return a.vehicle == null ? VehicleBuilder.Advice.NONE : VehicleBuilder.advice(a.vehicle, a.mass, a.drag);
     }
 
     /** m/s; vazio se a estrutura nao existe. */

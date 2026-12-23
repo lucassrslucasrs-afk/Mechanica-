@@ -3,14 +3,18 @@ package com.mechanica.structures.vehicle;
 import com.mechanica.api.network.Face;
 import com.mechanica.fluid.FluidPhase;
 import com.mechanica.fluid.FluidProperties;
+import com.mechanica.physics.aero.BodyDrag;
 import com.mechanica.physics.aero.ControlSurface;
 import com.mechanica.physics.aero.FlightAxes;
 import com.mechanica.physics.aero.FlightControls;
 import com.mechanica.physics.aero.LiftingSurface;
+import com.mechanica.physics.aero.StabilityAnalysis;
 import com.mechanica.physics.aero.WingBlock;
 import com.mechanica.physics.aero.WingBuilder;
 import com.mechanica.physics.aero.WingStrip;
+import com.mechanica.physics.body.BodyState;
 import com.mechanica.physics.body.MassProperties;
+import com.mechanica.physics.body.RigidBody;
 import com.mechanica.physics.buoyancy.Aerostat;
 import com.mechanica.physics.buoyancy.Atmosphere;
 import com.mechanica.physics.buoyancy.Compartment;
@@ -41,11 +45,14 @@ public final class VehicleBuilder {
     /** Da ponta de cima da roda ao chao: a altura do bloco, a folga e o quanto a mola cede. */
     private static final double WHEEL_REACH = 1.25;
     private static final double ROLLING_RESISTANCE = 0.02;
-    private static final int BLADES = 4;
-    private static final double CHORD = 0.04;
+    /** Cada helice sao dois pares de pas no mesmo cubo, um girando ao contrario do outro. */
+    private static final int HALVES = 2;
+    private static final int BLADES = 2;
+    private static final double CHORD = 0.08;
     /** Passo em relacao ao diametro: curto para pairar, longo para voar depressa. */
     private static final double HOVER_PITCH = 0.6;
     private static final double CRUISE_PITCH = 1.0;
+    private static final double CRUISE_SPEED = 25.0;
     private static final double INERTIA_PER_THRUST = 2.0e-4;
     private static final double MAX_RPM = 6000.0;
     /** Parte movel da superficie de controle. */
@@ -70,7 +77,7 @@ public final class VehicleBuilder {
     /**
      * Pecas prontas e de quais blocos vieram.
      *
-     * @param propellers helice de cada motor, na ordem de {@link VehicleParts#engines}
+     * @param propellers bloco de cada motor, na ordem de {@link VehicleParts#engines}; cada helice aparece duas vezes
      * @param surfaces superficie movel de cada bloco dela, pelo indice em {@link FlightControls}
      */
     public record Built(VehicleParts parts, List<GridPos> propellers, Map<GridPos, Integer> surfaces) {}
@@ -91,6 +98,27 @@ public final class VehicleBuilder {
         List<LiftingSurface> wings = WingBuilder.build(wingsOf(VehicleBlock.Kind.WING), solid).stream().map(WingStrip::surface).toList();
         VehicleParts parts = new VehicleParts(engines, wings, controls(surfaces), aerostat(gasKg), null, wheels(watts > 0.0), watts);
         return new Built(parts, List.copyOf(propellers), Map.copyOf(surfaces));
+    }
+
+    /** O que o jogador precisa mudar para um aviao voar bem. */
+    public enum Advice {
+        NONE,
+        /** O ar levanta o nariz cada vez mais: a asa esta na frente do peso. */
+        WING_TOO_FAR_FORWARD,
+        /** Nada alinha o nariz com o vento. */
+        NEEDS_FIN
+    }
+
+    /** Confere um aviao na velocidade de cruzeiro; os outros tipos nao precisam. */
+    public static Advice advice(Vehicle vehicle, MassProperties mass, BodyDrag drag) {
+        if (vehicle.kind() != VehicleKind.AIRPLANE) {
+            return Advice.NONE;
+        }
+        List<LiftingSurface> surfaces = new ArrayList<>(vehicle.parts().wings());
+        vehicle.parts().controls().surfaces().forEach(s -> surfaces.add(s.strip().surface()));
+        StabilityAnalysis s = StabilityAnalysis.of(new RigidBody(mass, BodyState.atRest(new Vector3d())), drag, surfaces, vehicle.axes().forward(),
+                vehicle.axes().up(), CRUISE_SPEED, AirState.SEA_LEVEL_DENSITY);
+        return !s.pitchStable() ? Advice.WING_TOO_FAR_FORWARD : !s.yawStable() ? Advice.NEEDS_FIN : Advice.NONE;
     }
 
     public static double installedWatts(Map<GridPos, VehicleBlock> blocks) {
@@ -133,7 +161,6 @@ public final class VehicleBuilder {
         if (installed == 0.0 || rated == 0.0) {
             return out;
         }
-        Map<Face, Boolean> lastHand = new HashMap<>();
         for (Map.Entry<GridPos, VehicleBlock> e : blocks.entrySet()) {
             VehicleBlock b = e.getValue();
             if (b.kind() != VehicleBlock.Kind.PROPELLER) {
@@ -141,14 +168,16 @@ public final class VehicleBuilder {
             }
             Face push = thrust(b);
             Vector3d axis = vector(push);
-            // vizinhas de mesmo eixo giram em sentidos opostos, para uma anular a reacao da outra
-            boolean left = lastHand.merge(push, false, (old, ignored) -> !old);
             double d = b.size().diameter();
-            double watts = b.size().maxWatts() * Math.min(1.0, installed / rated);
+            double watts = b.size().maxWatts() * Math.min(1.0, installed / rated) / HALVES;
             double pitch = Math.abs(axis.dot(axes.forward())) > 0.5 ? CRUISE_PITCH : HOVER_PITCH;
             double thrust = new Propeller(spec(d, pitch, 1.0)).staticThrust(watts, AirState.SEA_LEVEL_DENSITY);
-            out.add(new Engine(new RotorMount(new Propeller(spec(d, pitch, INERTIA_PER_THRUST * thrust * d * d)), center(e.getKey()), axis, left), watts, axes));
-            used.add(e.getKey());
+            PropellerSpec half = spec(d, pitch, INERTIA_PER_THRUST * thrust * d * d);
+            // dois pares de pas em sentidos opostos: um anula a reacao do outro, e a diferenca entre eles vira o veiculo
+            for (boolean left : new boolean[] {false, true}) {
+                out.add(new Engine(new RotorMount(new Propeller(half), center(e.getKey()), axis, left), watts, axes));
+                used.add(e.getKey());
+            }
         }
         return out;
     }

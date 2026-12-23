@@ -51,7 +51,7 @@ public final class MaterialBlockMass implements ToDoubleFunction<BlockState> {
 
     @Override
     public double applyAsDouble(BlockState state) {
-        return cache.computeIfAbsent(state, s -> s.getBlock() instanceof FixedMass fixed ? fixed.massKg(s) : BlockMass.of(density(s), volume(s)));
+        return cache.computeIfAbsent(state, s -> BlockMass.of(density(s), volume(s)));
     }
 
     private double density(BlockState state) {

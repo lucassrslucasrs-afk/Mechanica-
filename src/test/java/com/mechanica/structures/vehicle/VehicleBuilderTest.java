@@ -161,7 +161,7 @@ class VehicleBuilderTest {
         Craft c = cabin().engine(0, 2, 2).engine(0, 2, 3).frame(0, 3, 2).propeller(Face.UP, PropellerSize.LARGE, 0, 4, 2).propeller(Face.UP, PropellerSize.LARGE, 0, 5, 2);
         c.ready(new GridPos(0, 2, 1), 0);
         assertEquals(VehicleKind.HELICOPTER, c.vehicle.kind());
-        assertTrue(c.built.parts().engines().get(0).mount().leftHanded() != c.built.parts().engines().get(1).mount().leftHanded());
+        assertTrue(c.built.parts().engines().size() == 4 && c.built.parts().engines().get(0).mount().leftHanded() != c.built.parts().engines().get(1).mount().leftHanded());
         c.run(0, 0, 1, 8);
         c.run(0, 0, 0, 10);
         assertTrue(c.body.position().y() > 12, "" + c.body.position());
@@ -181,8 +181,8 @@ class VehicleBuilderTest {
         assertTrue(c.body.position().y() < 5);
     }
 
-    @Test
-    void airplaneOfBlocksFlies() {
+    /** @param wing onde a asa comeca */
+    private static Craft airplane(int wing) {
         Craft c = new Craft();
         for (int z = 0; z < 9; z++) {
             c.frame(0, 1, z);
@@ -190,21 +190,29 @@ class VehicleBuilderTest {
         c.propeller(Face.NORTH, PropellerSize.MEDIUM, 0, 1, -1).engine(0, 2, 0).plain(40, 0, 2, 1).plain(15, 0, 2, 2);
         for (int side : new int[] {-1, 1}) {
             for (int i = 1; i <= 5; i++) {
-                for (int z = 1; z <= 2; z++) {
+                for (int z = wing; z <= wing + 1; z++) {
                     c.wing(Kind.WING, false, side * i, 1, z);
                 }
                 if (i >= 4) {
-                    c.wing(Kind.CONTROL_SURFACE, false, side * i, 1, 3);
+                    c.wing(Kind.CONTROL_SURFACE, false, side * i, 1, wing + 2);
                 }
             }
             c.wing(Kind.CONTROL_SURFACE, false, side, 1, 8).wing(Kind.CONTROL_SURFACE, false, 2 * side, 1, 8);
-            c.wheel(side, 0, 1);
+            c.wheel(side, 0, wing);
         }
         c.wing(Kind.CONTROL_SURFACE, true, 0, 2, 8).wing(Kind.CONTROL_SURFACE, true, 0, 3, 8).wheel(0, 0, 7);
-        c.ready(new GridPos(0, 2, 2), 0);
+        return c.ready(new GridPos(0, 2, 2), 0);
+    }
+
+    @Test
+    void airplaneOfBlocksFlies() {
+        Craft c = airplane(2);
+        assertEquals(VehicleBuilder.Advice.NONE, VehicleBuilder.advice(c.vehicle, c.mass, c.drag));
+        Craft tail = airplane(1);
+        assertEquals(VehicleBuilder.Advice.WING_TOO_FAR_FORWARD, VehicleBuilder.advice(tail.vehicle, tail.mass, tail.drag));
         assertEquals(VehicleKind.AIRPLANE, c.vehicle.kind());
         assertEquals(10, c.built.surfaces().size());
-        assertFalse(c.built.surfaces().get(new GridPos(4, 1, 3)).equals(c.built.surfaces().get(new GridPos(-4, 1, 3))));
+        assertFalse(c.built.surfaces().get(new GridPos(4, 1, 4)).equals(c.built.surfaces().get(new GridPos(-4, 1, 4))));
         c.run(0, 0, 0, 2);
         c.run(0, 0, 1, 10);
         assertTrue(c.speed() > 15, "" + c.speed());

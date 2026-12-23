@@ -13,7 +13,9 @@ import com.mechanica.structures.selection.StructureSelection;
 import com.mechanica.structures.selection.StructureSelector;
 import com.mechanica.structures.selection.StructureView;
 import com.mechanica.structures.vehicle.Cabin;
+import com.mechanica.structures.vehicle.VehicleBuilder;
 import com.mechanica.world.access.AccessControl;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -56,6 +58,10 @@ final class VehicleAssembly {
             return Component.translatable(KEY + (r.status() == AssemblyResult.Status.PARTIAL ? "partial" : "failed"));
         }
         manager.boardWhenReady(r.structure().id(), player);
+        VehicleBuilder.Advice advice = manager.advice(r.structure().id());
+        if (advice != VehicleBuilder.Advice.NONE) {
+            return Component.translatable("vehicle.mechanica.advice." + advice.name().toLowerCase(Locale.ROOT));
+        }
         return Component.translatable("vehicle.mechanica.assembled", r.structure().parts().size(), Math.round(r.structure().massKg()));
     }
 

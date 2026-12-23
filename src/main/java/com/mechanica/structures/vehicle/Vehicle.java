@@ -37,10 +37,17 @@ public final class Vehicle {
     private static final double MAX_CYCLIC = 0.2;
     private static final double TURN_RATE = 0.6;
     private static final double TURN_GAIN = 1.5;
+    // dirigivel
+    private static final double MAX_AIRSHIP_PITCH = Math.toRadians(18);
+    private static final double PITCH_LEAD_SECONDS = 1.0;
     // voo reto do aviao
     private static final double PITCH_PER_CLIMB = 0.05;
     private static final double TRIM_PER_CLIMB = 0.03;
     private static final double MAX_TRIM = 0.5;
+    /** O comando perde forca ao chegar perto destas inclinacoes: ninguem da uma cambalhota sem querer. */
+    private static final double MAX_CLIMB_PITCH = Math.toRadians(30);
+    private static final double MAX_BANK = Math.toRadians(50);
+    private static final double ATTITUDE_LEAD_SECONDS = 0.5;
     // chao
     private static final double MAX_STEER = 0.5;
     /** Velocidade em que o volante ja vira a metade (m/s). */
@@ -141,7 +148,7 @@ public final class Vehicle {
         double dryWeight = Constants.STANDARD_GRAVITY * (parts.aerostat() == null ? body.massKg() : parts.aerostat().dryMass().massKg());
         double watts = runEngines(body, keys, now, dryWeight - lift, supplyWatts, air, altitude, warnings, seconds);
         watts += roll(body, keys, pilot != null, supplyWatts, dryWeight, terrain, seconds);
-        if (fly(body, keys, air, seconds) && !grounded) {
+        if (fly(body, keys, now, air, seconds) && !grounded) {
             warnings.add(VehicleState.Warning.STALL);
         }
         read(body, now, air, altitude, watts, warnings);
@@ -158,7 +165,7 @@ public final class Vehicle {
         }
         double thrust = switch (kind) {
             case AIRPLANE -> throttle = Math.clamp(throttle + (running ? keys.vertical() * THROTTLE_PER_SECOND * seconds : 0.0), 0.0, 1.0);
-            case AIRSHIP -> throttle = keys.forward();
+            case AIRSHIP -> throttle = keys.forward() * steadiness(now);
             default -> throttle = 0.0;
         };
         double full = 0.0; // empuxo vertical maximo
@@ -197,6 +204,11 @@ public final class Vehicle {
             watts += e.shaftWatts();
         }
         return watts;
+    }
+
+    /** Helices abaixo do envelope o fazem empinar: alivia o empuxo antes de ele virar, de 1 (nivelado) a 0. */
+    private static double steadiness(AttitudeReading now) {
+        return Math.clamp(1.0 - Math.abs(now.pitch() + PITCH_LEAD_SECONDS * now.rates().x) / MAX_AIRSHIP_PITCH, 0.0, 1.0);
     }
 
     /** Fracao do empuxo vertical para subir, descer ou manter a altitude em que o piloto soltou o comando. */
@@ -241,14 +253,15 @@ public final class Vehicle {
     // ---------- asas ----------
 
     /** @return verdadeiro se alguma asa estolou em velocidade de voo */
-    private boolean fly(RigidBody body, PilotKeys keys, AirState air, double seconds) {
+    private boolean fly(RigidBody body, PilotKeys keys, AttitudeReading now, AirState air, double seconds) {
         boolean stalled = false;
         for (LiftingSurface s : parts.wings()) {
             stalled |= s.load(body, air).stalled();
         }
         if (parts.controls() != null) {
             // nos demais tipos os lados viram, e nao inclinam
-            PilotInput input = kind == VehicleKind.AIRPLANE ? new PilotInput(-keys.forward(), keys.side(), 0) : new PilotInput(0, 0, keys.side());
+            PilotInput input = kind == VehicleKind.AIRPLANE ? new PilotInput(limited(-keys.forward(), now.pitch(), now.rates().x, MAX_CLIMB_PITCH),
+                    limited(keys.side(), now.roll(), now.rates().y, MAX_BANK), 0) : new PilotInput(0, 0, keys.side());
             PilotInput assisted = StabilityAssist.STANDARD.apply(input, body, axes);
             if (kind == VehicleKind.AIRPLANE && keys.forward() == 0 && !grounded) {
                 // piloto soltou: ajusta o profundor aos poucos ate parar de subir ou descer
@@ -262,6 +275,12 @@ public final class Vehicle {
             ImplicitLoad.apply(body, b -> airLoads(b, air), seconds);
         }
         return stalled && new Vector3d(body.velocity()).sub(air.wind()).length() > MIN_AIRSPEED;
+    }
+
+    /** Comando inteiro com o veiculo nivelado, nenhum ao chegar na inclinacao maxima daquele lado. */
+    private static double limited(double command, double angle, double rate, double max) {
+        double toward = Math.signum(command) * (angle + ATTITUDE_LEAD_SECONDS * rate);
+        return command * Math.clamp(1.0 - toward / max, 0.0, 1.0);
     }
 
     private void airLoads(RigidBody body, AirState air) {

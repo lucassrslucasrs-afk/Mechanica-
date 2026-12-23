@@ -47,7 +47,7 @@ final class TestDrive {
             new Ride("carro", -8, 2, 9.0F, 40.0F, List.of(new Leg(60, 0, 0, 0, 0), new Leg(60, 1, 0, 0, 24), new Leg(50, 1, 1, 0, 8), new Leg(120, 0, 0, 1, 0))),
             new Ride("helicoptero", 2, 2, 13.0F, 35.0F, List.of(new Leg(60, 0, 0, 0, 0), new Leg(120, 0, 0, 1, 24), new Leg(80, 1, 0, 0, 24), new Leg(80, 0, 1, 0, 0),
                     new Leg(120, 0, 0, 0, 0), new Leg(260, 0, 0, -1, 0))),
-            new Ride("aviao", 14, 2, 15.0F, 40.0F, List.of(new Leg(60, 0, 0, 0, 0), new Leg(200, 0, 0, 1, 12), new Leg(100, -1, 0, 1, 24), new Leg(100, 0, 0, 0, 24), new Leg(40, 0, 1, 0, 12),
+            new Ride("aviao", 14, 2, 15.0F, 40.0F, List.of(new Leg(60, 0, 0, 0, 0), new Leg(200, 0, 0, 1, 12), new Leg(60, -1, 0, 1, 24), new Leg(100, 0, 0, 0, 24), new Leg(40, 0, 1, 0, 12),
                     new Leg(100, 0, 0, 0, 0))),
             new Ride("dirigivel", 32, 2, 26.0F, 50.0F, List.of(new Leg(60, 0, 0, 0, 0), new Leg(160, 0, 0, 1, 12), new Leg(160, 1, 0, 0, 24), new Leg(60, 0, 0, 0, 0))));
 
@@ -108,7 +108,9 @@ final class TestDrive {
     /** Espera a desmontagem do anterior, vai ate o painel, clica nele e liga o motor. */
     private void board(Minecraft game, Ride r) {
         BlockPos cockpit = new BlockPos(r.x(), GROUND + r.height(), parkZ);
-        if (tick == BOARD) {
+        if (tick == BOARD / 2) {
+            note(game, "chegada; o anterior deixou o jogador");
+        } else if (tick == BOARD) {
             game.options.setCameraType(CameraType.THIRD_PERSON_BACK);
             game.getSingleplayerServer().execute(() -> {
                 ServerPlayer player = game.getSingleplayerServer().getPlayerList().getPlayers().get(0);
@@ -248,15 +250,15 @@ final class TestDrive {
         y.propeller(Direction.SOUTH, 1, -2, 0, 1);
         for (int side : new int[] {-1, 1}) {
             for (int i = 1; i <= 5; i++) {
-                y.foil("wing", false, 0, side * i, 1);
                 y.foil("wing", false, 1, side * i, 1);
+                y.foil("wing", false, 2, side * i, 1);
                 if (i >= 4) {
-                    y.foil("control_surface", false, 2, side * i, 1);
+                    y.foil("control_surface", false, 3, side * i, 1);
                 }
             }
             y.foil("control_surface", false, 7, side, 1);
             y.foil("control_surface", false, 7, 2 * side, 1);
-            y.wheel(0, side, 0);
+            y.wheel(1, side, 0);
         }
         y.foil("control_surface", true, 7, 0, 2);
         y.foil("control_surface", true, 7, 0, 3);
