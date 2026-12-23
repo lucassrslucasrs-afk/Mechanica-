@@ -1,6 +1,8 @@
 # Mudanças
 
 ## Ainda sem versão
+- Fluidos: cano, válvula e bomba, com pressão, altura e vazão calculadas.
+- Vapor: caldeira, cano de vapor, turbina e condensador. Tecnologia nova: Vapor.
 - Transmissões: engrenagem de eixo pequena e grande, polia, correia (ou corrente), junta cardan e inversor de rotação.
 - Os 45 blocos ganharam textura e modelo próprios, no estilo do jogo.
 - Peças que se movem de acordo com a simulação: eixos, volantes, pistões, rolos, lâminas, mó, prensa, serra, torno, broca, fresa, braços, esteiras, turbinas e engrenagens. Máquina parada não se mexe.

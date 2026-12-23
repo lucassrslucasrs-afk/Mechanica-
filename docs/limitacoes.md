@@ -4,7 +4,10 @@
 **O mod não está completo.** Ele compila com o NeoForge 21.1.265 e o servidor liga sem erros, e o cliente já abriu num teste automático que fotografa os blocos e as máquinas trabalhando. Telas, teclas e veículos ainda não foram vistos funcionando, e ninguém jogou.
 
 ## Anunciado no plano e ainda não disponível ao jogador
-- Eletricidade, vapor, tubulações e redes de calor: só o cálculo existe.
+- Eletricidade e redes de calor: só o cálculo existe.
+- Canos não acompanham a temperatura do fluido, não guardam nada e não levam gases; canos de vapor não perdem pressão nem calor.
+- A bomba puxa água ou lava do mundo sem gastar o bloco.
+- A caldeira não explode: o fogo se regula, falta de água o apaga e uma válvula solta o excesso.
 - Peças de veículo: só invisíveis, por comando, e não são salvas.
 - Montar estruturas móveis exige comando de administrador.
 - Animação de hélices, que ainda não existem como blocos. Num veículo montado, as peças das máquinas aparecem paradas.

@@ -143,6 +143,24 @@ class PipeGridTest {
         assertEquals(1000, boiler.amount);
     }
 
+    /** A agua do condensador, em vacuo, volta para a caldeira; sem bomba, nada sai dele. */
+    @Test
+    void condensateReturnsFromVacuum() {
+        Tank condenser = new Tank("water", 800, 5000, 5.0e3);
+        Tank boiler = new Tank("water", 0, 1000, 2.5e6);
+        tanks.put(at(0, 0), condenser);
+        tanks.put(at(4, 0), boiler);
+        row(1, 1, 0);
+        grid.add(at(2, 0), PipePart.pump(Face.EAST, PUMP));
+        row(3, 3, 0);
+        run(10);
+        assertEquals(800, condenser.amount);
+        grid.setControl(at(2, 0), 1.0);
+        run(60);
+        assertEquals(800, boiler.amount + condenser.amount, 2);
+        assertTrue(boiler.amount > 700, "" + boiler.amount);
+    }
+
     @Test
     void valveSlowsAndStops() {
         Tank a = tank(at(0, 0), "water", 16_000);

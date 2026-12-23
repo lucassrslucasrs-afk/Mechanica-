@@ -6,6 +6,8 @@
 | Área | O que há |
 |---|---|
 | Energia | motor a combustão, eixos, engrenagens, polias com correia ou corrente, junta cardan, inversor, embreagem, variador de 16 marchas |
+| Fluidos | cano, válvula com redstone, bomba movida a eixo; liga reservatórios e tanques de outros mods |
+| Vapor | caldeira, cano de vapor, turbina, condensador |
 | Processamento | britador, triturador, moedor, prensa, misturador, separador, compactador |
 | Metalurgia | fundição, mesa de moldagem, forno de tratamento; aço, aço temperado, liga vermelha |
 | Usinagem | serra, torno, furadeira, fresadora, montadora; 41 operações |
@@ -14,7 +16,7 @@
 | Logística | esteira, elevador, calha, classificador, desvio, carregador, expedidor, posto |
 | Armazenamento | contêiner, caixa a granel, reservatório, central de armazém |
 | Gestão | mesa de produção com gargalos e estoque |
-| Progressão | 18 tecnologias em 8 níveis |
+| Progressão | 19 tecnologias |
 | Mundo | peças em 15 tipos de baú, 8 trocas com aldeões |
 | Multijogador | permissões por dono ou equipe |
 | Consulta | `/mechanica recipe [item]` |
@@ -30,8 +32,6 @@ Prontos e testados fora do Minecraft, mas **o jogador não tem como usar**:
 
 - eletricidade: redes, geradores, baterias, transformadores, disjuntores;
 - redes de calor entre blocos;
-- tubulações, bombas e válvulas de fluido;
-- caldeiras e turbinas a vapor;
 - resistência estrutural dos blocos.
 
 ## Não existe

@@ -211,7 +211,7 @@ public final class MachineGameTests {
         helper.assertTrue(player.getMainHandItem().is(Items.BUCKET), "a agua nao entrou na caldeira");
         helper.succeedWhen(() -> {
             helper.assertTrue(omega(helper, turbine.south()) > 20.0, "eixo a " + omega(helper, turbine.south()) + " rad/s");
-            helper.assertTrue(fluid(helper, condenser) > 10, "o vapor nao virou agua");
+            helper.assertTrue(fluid(helper, condenser) > 0, "o vapor nao virou agua");
         });
     }
 

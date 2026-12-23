@@ -266,7 +266,7 @@ public final class Showcase {
         level.setBlock(at, Block.updateFromNeighbourShapes(state, level, at), Block.UPDATE_ALL);
     }
 
-    /** Lago, bomba, caldeira, turbina e condensador, com a agua voltando. */
+    /** Reservatorio, bomba, valvula, caldeira, turbina e condensador encostado em agua. */
     private static void steam(ServerLevel level, ServerPlayer player) {
         BlockPos o = new BlockPos(11, GROUND, GEARS_Z);
         BlockPos turbine = o.offset(2, 1, 0);
@@ -281,7 +281,7 @@ public final class Showcase {
             place(level, p, block("steam_pipe").defaultBlockState());
         }
         along(level, turbine.north(), "shaft", Direction.Axis.Z);
-        // agua: um lago a esquerda, bomba com motor, valvula e caldeira
+        // agua: reservatorio, bomba com motor, valvula e caldeira
         BlockPos pump = o.west(3);
         level.setBlock(pump.west().below(), Blocks.SMOOTH_STONE.defaultBlockState(), Block.UPDATE_ALL);
         place(level, pump.west(), block("storage_tank").defaultBlockState());
