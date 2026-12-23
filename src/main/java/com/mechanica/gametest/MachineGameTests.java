@@ -58,6 +58,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -388,6 +389,27 @@ public final class MachineGameTests {
             helper.assertTrue(again != null && manager.records().get(again).structure().parts().size() == 3, "a cola se perdeu");
             manager.disassemble(again);
         }).thenSucceed();
+    }
+
+    /** Uma helice presa so pelo eixo, embaixo de tudo, vai com o veiculo; o piso, nao. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 100)
+    public static void whatHangsFromAShaftGoesWithTheVehicle(GameTestHelper helper) {
+        BlockPos seat = at(3).above();
+        helper.setBlock(at(2).above(), ModBlocks.COCKPIT.get());
+        helper.setBlock(seat, ModBlocks.VEHICLE_SEAT.get());
+        helper.setBlock(at(3), ModBlocks.VEHICLE_FRAME.get());
+        helper.setBlock(at(4), ModBlocks.VEHICLE_ENGINE.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
+        helper.setBlock(at(5), ModBlocks.CARDAN.get().defaultBlockState().setValue(CardanBlock.FACING, Direction.WEST).setValue(CardanBlock.TURN, CardanBlock.Turn.DOWN));
+        helper.setBlock(at(5).below(), ModBlocks.PROPELLER.get().defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
+        helper.setBlock(at(5).below(2), Blocks.STONE);
+        helper.useBlock(at(2).above(), FakePlayerFactory.getMinecraft(helper.getLevel()));
+        StructureManager manager = StructureManager.get(helper.getLevel());
+        UUID id = loose(helper);
+        helper.assertTrue(id != null, "nao montou");
+        int parts = manager.records().get(id).structure().parts().size();
+        manager.disassemble(id);
+        helper.assertTrue(parts == 6, "foram " + parts + " blocos");
+        helper.succeed();
     }
 
     /** Redstone tambem solta, e um bloco quebrado leva a cola dele embora. */

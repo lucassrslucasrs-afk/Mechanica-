@@ -56,8 +56,15 @@ public final class DriveBlocks {
         return out;
     }
 
+    /**
+     * Pecas ligadas a motores, rodas e helices.
+     *
+     * @param joints lados em que duas delas se encostam e se encaixam
+     */
+    record Linked(Set<Bond> joints, Set<GridPos> blocks) {}
+
     /** Encaixes entre as pecas ligadas a motores, rodas e helices no mundo: elas vao com o veiculo mesmo sem cola. */
-    static Set<Bond> links(Level level, Collection<GridPos> blocks, int maxBlocks) {
+    static Linked links(Level level, Collection<GridPos> blocks, int maxBlocks) {
         Set<Bond> out = new HashSet<>();
         Set<GridPos> seen = new HashSet<>();
         for (GridPos start : blocks) {
@@ -68,7 +75,7 @@ public final class DriveBlocks {
                 out.addAll(c.joints());
             }
         }
-        return out;
+        return new Linked(out, seen);
     }
 
     private static DriveTrace.Node inWorld(Level level, GridPos p) {

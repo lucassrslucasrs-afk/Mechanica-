@@ -15,6 +15,7 @@ import com.mechanica.structures.selection.StructureView;
 import com.mechanica.structures.vehicle.Cabin;
 import com.mechanica.structures.vehicle.VehicleBuilder;
 import com.mechanica.world.access.AccessControl;
+import java.util.HashSet;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
@@ -41,8 +42,8 @@ final class VehicleAssembly {
         StructureManager manager = StructureManager.get(level);
         StructureLimits limits = StructureLimits.of(MechanicaConfig.serverSettings());
         SelectionRequest request = manager.glued(request(level, LevelStructureView.toGridPos(cockpit), limits));
-        // eixos e engrenagens encaixados num motor ou numa roda vao junto, ate o fim da linha
-        request = request.withLinks(DriveBlocks.links(level, StructureSelector.select(manager.view(), request).blocks().keySet(), limits.maxBlocks()));
+        // o que esta encaixado num motor, numa roda ou numa helice vai junto, ate o fim da linha
+        request = request.withLinks(DriveBlocks.links(level, StructureSelector.select(manager.view(), request).blocks().keySet(), limits.maxBlocks()).joints());
         StructureSelection selection = StructureSelector.select(manager.view(), request);
         for (SelectionIssue issue : selection.issues()) {
             if (issue.kind().blocking()) {
@@ -78,7 +79,16 @@ final class VehicleAssembly {
 
     /** Tudo que encosta em peca de veiculo vai junto, menos o que esta abaixo da peca mais baixa: e o piso onde ele esta parado. */
     private static SelectionRequest request(ServerLevel level, GridPos seed, StructureLimits limits) {
+        int floor = floor(level, seed, limits);
+        int reach = limits.maxExtent();
+        GridBox region = new GridBox(new GridPos(seed.x() - reach, floor, seed.z() - reach), new GridPos(seed.x() + reach, floor + 2 * reach, seed.z() + reach));
+        return new SelectionRequest(seed, SelectionMode.FRAME, Set.of(), Set.of(), region, limits, Set.of());
+    }
+
+    /** Altura da peca mais baixa. Os eixos tambem levam a pecas, que por sua vez levam a outros eixos. */
+    private static int floor(ServerLevel level, GridPos seed, StructureLimits limits) {
         StructureView all = StructureManager.get(level).view();
+        Set<GridPos> linked = new HashSet<>();
         StructureView parts = new StructureView() {
             @Override
             public boolean isLoaded(GridPos pos) {
@@ -87,14 +97,14 @@ final class VehicleAssembly {
 
             @Override
             public BlockTraits traits(GridPos pos) {
-                return level.getBlockState(LevelStructureView.toBlockPos(pos)).is(StructureTags.FRAME) ? all.traits(pos) : BlockTraits.AIR;
+                return linked.contains(pos) || level.getBlockState(LevelStructureView.toBlockPos(pos)).is(StructureTags.FRAME) ? all.traits(pos) : BlockTraits.AIR;
             }
         };
-        GridBox found = StructureSelector.select(parts, SelectionRequest.of(seed, SelectionMode.CONNECTED, limits)).bounds();
-        int floor = found == null ? seed.y() : found.min().y();
-        int reach = limits.maxExtent();
-        GridBox region = new GridBox(new GridPos(seed.x() - reach, floor, seed.z() - reach), new GridPos(seed.x() + reach, floor + 2 * reach, seed.z() + reach));
-        return new SelectionRequest(seed, SelectionMode.FRAME, Set.of(), Set.of(), region, limits, Set.of());
+        StructureSelection found;
+        do {
+            found = StructureSelector.select(parts, SelectionRequest.of(seed, SelectionMode.CONNECTED, limits));
+        } while (linked.addAll(DriveBlocks.links(level, found.blocks().keySet(), limits.maxBlocks()).blocks()));
+        return found.bounds() == null ? seed.y() : found.bounds().min().y();
     }
 
     /** @param pilot quem volta a sentar se ela estiver tombada, ou nulo */
