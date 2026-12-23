@@ -1,8 +1,8 @@
-# Relatório de testes — 0.10.0-beta.1
+# Relatório de testes — depois da 0.10.0-beta.1
 
 | Verificação | Resultado |
 |---|---|
-| Testes de cálculo e integração | **717 de 717** |
+| Testes de cálculo e integração | **711 de 711** |
 | Texturas, modelos, textos, receitas | completos: nada faltando |
 | Faces sobrepostas nos modelos (piscam no jogo) | havia 196; restaram **0** |
 | Compilação com o NeoForge real | **passou** (21.1.265, Java 21) |
@@ -11,17 +11,12 @@
 | Cliente do jogo: montar as cenas e fotografar | feito, em computador do GitHub, sem placa de vídeo |
 | Aparência e movimento dos blocos | vistos em fotos seguidas |
 | Carro, helicóptero, avião e dirigível | pilotados pelo teste automático, com as teclas; pouso do avião não visto |
-| Escavadeira no maior tamanho (cava de 7×7×8) | cavando, em fotos; a cava inteira não foi acompanhada até o fim |
-| Sair do mundo com o guindaste carregado e voltar | a carga continuou no gancho e foi entregue |
+| Núcleo de física: colar, soltar, cair de uma escada, sair do mundo, voltar e prender com um clique | visto em fotos, com um conjunto de 36 blocos |
 | Pessoa jogando | **não executado** |
 | Dois jogadores de verdade | **não executado** |
 
-## Defeitos achados na revisão e corrigidos
-- Guindaste quebrado com carga no gancho perdia o bloco e o conteúdo. Agora a carga volta ao mundo.
-- Escavadeira quebrada com a caçamba cheia perdia os itens. Agora eles caem no chão.
-
 ## Ainda não visto no jogo
-Desvirar um veículo com a tecla G, permissões com um segundo jogador, metal derretido só com calor elétrico, cabo derretido no mundo e controle por redstone das peças elétricas.
+Cola aplicada por uma pessoa com o mouse, desvirar um veículo com a tecla G, permissões com um segundo jogador, metal derretido só com calor elétrico, cabo derretido no mundo e controle por redstone das peças elétricas.
 
 ## Para completar
 Execução de 23/12/2026: github.com/lucassrslucasrs-afk/Mechanica-/actions/runs/51353200297. O `build.yml` repete tudo a cada envio.

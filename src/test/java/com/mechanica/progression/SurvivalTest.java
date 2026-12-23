@@ -34,7 +34,7 @@ class SurvivalTest {
                 Source.MINING, "raw_iron raw_copper raw_gold iron_ingot copper_ingot gold_ingot iron_nugget iron_block copper_block coal redstone diamond stone cobblestone "
                         + "cobbled_deepslate deepslate andesite diorite granite smooth_stone furnace blast_furnace bucket hopper piston lever iron_bars iron_pickaxe shears "
                         + "glass glass_pane",
-                Source.ANIMALS, "leather bone",
+                Source.ANIMALS, "leather bone slime_ball",
                 Source.NETHER, "quartz comparator soul_sand blackstone",
                 Source.FORTRESS, "blaze_rod");
         Map<String, Source> out = new HashMap<>();

@@ -12,7 +12,7 @@
               "type_specific": {
                 "type": "minecraft:player",
                 "advancements": {
-                  "mechanica:foundry": true
+                  "mechanica:processing": true
                 }
               }
             }

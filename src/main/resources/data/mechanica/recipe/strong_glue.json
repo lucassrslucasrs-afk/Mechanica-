@@ -1,17 +1,17 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "equipment",
-  "ingredients": [
-    {
+  "pattern": [
+    "SPS"
+  ],
+  "key": {
+    "S": {
       "item": "minecraft:slime_ball"
     },
-    {
-      "item": "minecraft:slime_ball"
-    },
-    {
+    "P": {
       "item": "mechanica:iron_plate"
     }
-  ],
+  },
   "result": {
     "id": "mechanica:strong_glue",
     "count": 1

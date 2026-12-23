@@ -17,7 +17,7 @@ Cole blocos num **núcleo de física**, ative-o, e tudo que está colado vira um
 Com assento, painel e peças de veículo colados, o conjunto também pode ser pilotado: veja [veículos](veiculos.md).
 
 ## Receitas
-- **Núcleo:** 4 chapas de ferro nos cantos, 2 engrenagens de ferro em cima e embaixo, 2 redstones dos lados e uma bola de slime no meio.
+- **Núcleo:** 4 chapas de ferro nos cantos, 2 chapas de cobre em cima e embaixo, 2 redstones dos lados e uma bola de slime no meio.
 - **Cola forte:** 2 bolas de slime e 1 chapa de ferro. Dura 128 usos.
 
 No código: `GlueMap` guarda a cola, sem Minecraft; `StrongGlueItem` a aplica; `CoreAssembly` solta e prende; `StructureManager` cuida do corpo.

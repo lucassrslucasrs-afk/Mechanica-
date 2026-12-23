@@ -1,5 +1,5 @@
 {
-  "parent": "mechanica:foundry",
+  "parent": "mechanica:processing",
   "display": {
     "icon": {
       "id": "mechanica:physics_core"
@@ -24,7 +24,7 @@
               "type_specific": {
                 "type": "minecraft:player",
                 "advancements": {
-                  "mechanica:foundry": true
+                  "mechanica:processing": true
                 }
               }
             }
@@ -48,7 +48,7 @@
               "type_specific": {
                 "type": "minecraft:player",
                 "advancements": {
-                  "mechanica:foundry": true
+                  "mechanica:processing": true
                 }
               }
             }

@@ -75,8 +75,6 @@ public final class Showcase {
     /** Quadros de uma sequencia, um a cada dois ticks. */
     private static final int FRAMES = 24;
     private static final int FRAME_TICKS = 2;
-    /** Nas maquinas lentas, um quadro a cada tanto. */
-    private static final int LONG_STEP = 6;
     private static final int SETTLE = 60;
 
     /** Foto: de onde, para onde (graus), quantos ticks esperar depois da anterior e quantos quadros gravar. */
@@ -97,7 +95,7 @@ public final class Showcase {
             new Shot("eletrica_c", 0.5, GROUND + 1.6, WIRES_Z + 2.6, 215.0F, 18.0F, SETTLE, FRAMES),
             new Shot("caixa", DROP_X - 3.0, GROUND + 9.4, DROP_Z + 9.0, 205.0F, 14.0F, SETTLE, 1),
             new Shot("cola", DROP_X - 3.0, GROUND + 9.4, DROP_Z + 9.0, 205.0F, 14.0F, SETTLE, 1),
-            new Shot("nucleo", DROP_X + 6.0, GROUND + 6.0, DROP_Z + 13.0, 180.0F, 14.0F, SETTLE, 60),
+            new Shot("nucleo", DROP_X + 6.0, GROUND + 6.0, DROP_Z + 11.0, 180.0F, 14.0F, 4, 70),
             new Shot("veiculos_a", 4.5, GROUND + 4.0, PARK_Z + 13.0, 180.0F, 14.0F, SETTLE, 1),
             new Shot("veiculos_b", 26.0, GROUND + 6.0, PARK_Z + 20.0, 190.0F, 8.0F, SETTLE, 1),
             new Shot("blocos_1", 4.5, GROUND + 4.5, 15.5, 180.0F, 12.0F, SETTLE, 1),
@@ -167,7 +165,7 @@ public final class Showcase {
             Shot shot = SHOTS.get(next);
             save(game, shot.name + String.format("_%02d", frame));
             if (++frame < shot.frames) {
-                due = ticks + (shot.frames > FRAMES ? LONG_STEP : FRAME_TICKS);
+                due = ticks + FRAME_TICKS;
                 return;
             }
             frame = 0;
