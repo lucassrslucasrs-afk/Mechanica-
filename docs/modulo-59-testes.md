@@ -1,13 +1,13 @@
 # Módulo 59 — Testes completos
 
-São quatro camadas. As duas primeiras rodam sem o jogo; as outras precisam do mod compilado.
+São quatro camadas. As duas primeiras rodam sem o jogo; as outras usam o mod compilado.
 
 | Camada | Comando | Situação |
 |---|---|---|
 | 1. Cálculos (638 testes) | `./gradlew test` | passam |
 | 2. Fábricas inteiras (5 testes) | `./gradlew test` | passam |
-| 3. Dentro do jogo (9 testes) | `./gradlew runGameTestServer` | **escritos, nunca executados** |
-| 4. Instalação limpa num servidor de verdade | `.github/scripts/server-smoke.sh` | **ensaiado só com um servidor de mentira** |
+| 3. Dentro do jogo (9 testes) | `./gradlew runGameTestServer` | passam |
+| 4. Instalação limpa num servidor de verdade | `.github/scripts/server-smoke.sh` | passa |
 
 Para rodar tudo basta enviar o projeto a um repositório do GitHub: `.github/workflows/build.yml` faz as quatro.
 

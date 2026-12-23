@@ -11,9 +11,13 @@
 - Roteiro do servidor ensaiado com um servidor de mentira: aprova quando tudo vai bem e reprova quando o servidor cai ou registra erro do mod.
 - Tipos dos testes de dentro do jogo contra stubs escritos à mão. Isso NÃO prova que a API real é igual.
 
+## Verificado depois, no GitHub (23/12/2026)
+- Compilação com o NeoForge 21.1.265 e Java 21: passou.
+- Testes dentro do jogo: 9 de 9.
+- Servidor novo só com o JAR do mod: ligou, respondeu e desligou duas vezes no mesmo mundo, sem erros do mod.
+
 ## NÃO verificado
-- **O mod nunca foi compilado com o NeoForge real por quem escreveu este código**, então as camadas 3 e 4 nunca rodaram.
-- O item do plano "testar instalação limpa, inicialização, execução e encerramento" está **preparado, não cumprido**.
+- O cliente do jogo e dois jogadores de verdade.
 
 ## Situação do módulo
-Pela regra do projeto, um módulo só é aprovado se compila e passa nos testes. Este fica **pendente** até as quatro camadas rodarem.
+As quatro camadas passam: **aprovado** pela regra do projeto.

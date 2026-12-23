@@ -1,6 +1,6 @@
 # Funcionalidades
 
-"No jogo" quer dizer que há blocos, itens e receitas, e que o código está ligado ao Minecraft. **Nada foi confirmado jogando ainda.**
+"No jogo" quer dizer que há blocos, itens e receitas, e que o código está ligado ao Minecraft. Testes automáticos dentro do jogo confirmam os blocos, a prensa, a esteira, o contêiner, os baús, uma troca com aldeão e a montagem de estruturas. **O resto ainda não foi confirmado jogando.**
 
 ## No jogo
 | Área | O que há |

@@ -2,7 +2,7 @@
 
 | Pedido no plano | Onde está |
 |---|---|
-| JAR funcional | **pendente**: sai de `./gradlew build` |
+| JAR funcional | gerado em Actions > última execução > Artifacts |
 | Código-fonte completo | este projeto |
 | Relatório de testes | `docs/relatorio-de-testes.md` |
 | Lista de funcionalidades | `docs/funcionalidades.md` |
@@ -17,7 +17,6 @@
 - `ReleaseTest` impede lançar com textura, modelo, texto ou nome de opção faltando.
 
 ## Para virar 1.0
-1. Compilar e corrigir o que aparecer.
-2. Passar nos testes dentro do jogo e no servidor de verdade.
-3. Jogar do zero até o motor grande.
-4. Decidir o que fazer com o que só existe como cálculo: criar os blocos ou tirar do anúncio.
+1. Abrir o cliente e conferir telas, desenho e teclas.
+2. Jogar do zero até o motor grande.
+3. Decidir o que fazer com o que só existe como cálculo: criar os blocos ou tirar do anúncio.

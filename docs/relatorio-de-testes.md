@@ -2,15 +2,16 @@
 
 | Verificação | Resultado |
 |---|---|
-| Testes de cálculo e integração | **648 de 648**, com versões mínimas do JUnit e do JOML feitas para este ambiente |
+| Testes de cálculo e integração | **648 de 648** no ambiente de desenvolvimento; a etapa de testes também passou no GitHub, com o JUnit e o JOML de verdade |
 | Texturas, modelos, textos, receitas | completos: nada faltando |
-| Classes ligadas ao Minecraft | conferidas contra versões simplificadas das classes do jogo |
-| Classes de registro (`registry`, `Mechanica`, `*Codecs`) | **não conferidas** |
-| Compilação com o NeoForge real | **não executada** |
-| Testes dentro do jogo (9) | **não executados** |
-| Servidor dedicado: ligar e desligar | **não executado** |
+| Compilação com o NeoForge real | **passou** (21.1.265, Java 21) |
+| Testes dentro do jogo (9) | **9 de 9** |
+| Servidor dedicado novo, com o JAR: ligar, comandar, salvar e desligar, duas vezes | **passou**, sem erros do mod |
+| Cliente do jogo: abrir | **não executado** |
 | Dois jogadores de verdade | **não executado** |
 | Aparência, teclas e telas em jogo | **não verificado** |
 
 ## Para completar
-Envie o projeto a um repositório do GitHub: o `build.yml` compila, roda os testes dentro do jogo e liga um servidor. Depois, jogue seguindo os roteiros dos módulos 55 e 56.
+Execução de 23/12/2026: github.com/lucassrslucasrs-afk/Mechanica-/actions/runs/51302634123. O `build.yml` repete tudo a cada envio.
+
+Falta abrir o jogo e jogar seguindo os roteiros dos módulos 55 e 56.

@@ -1,7 +1,7 @@
 # Limitações conhecidas
 
 ## Antes de tudo
-**O mod não está completo.** O código nunca foi compilado com o NeoForge real por quem o escreveu. As partes ligadas ao Minecraft só foram conferidas contra versões simplificadas das classes do jogo. Espere erros na primeira compilação.
+**O mod não está completo.** Ele compila com o NeoForge 21.1.265 e o servidor liga sem erros, mas ninguém o abriu ainda no cliente do jogo: telas, desenho, teclas e veículos não foram vistos funcionando.
 
 ## Anunciado no plano e ainda não disponível ao jogador
 - Eletricidade, vapor, tubulações e redes de calor: só o cálculo existe.

@@ -2,7 +2,7 @@
 
 Mod de engenharia medieval industrial para **Minecraft Java 1.21.1** com **NeoForge 21.1.265**. Motores a carvão movem eixos, os eixos movem máquinas, e as máquinas produzem peças, com torque, calor e desgaste de verdade. Não precisa do Create.
 
-**Versão 0.9.0-beta.1.** Ainda não foi compilada nem jogada por quem escreveu o código. Leia [limitações](docs/limitacoes.md) antes de usar.
+**Versão 0.9.0-beta.1.** Compila, passa nos testes dentro do jogo e liga num servidor de verdade. Ainda não foi jogada nem aberta no cliente. Leia [limitações](docs/limitacoes.md) antes de usar.
 
 | Documento | Conteúdo |
 |---|---|
