@@ -5,6 +5,7 @@ import com.mechanica.industrial.minecraft.MachineBlock;
 import com.mechanica.industrial.minecraft.Operable;
 import com.mechanica.registry.ModBlocks;
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -47,21 +48,26 @@ public final class Showcase {
     private static final int GROUND = -60;
     private static final int COLUMNS = 9;
     private static final int LINE_Z = 40;
+    private static final int CORE_X = 6;
+    private static final int CORE_Z = LINE_Z - 20;
     private static final int BUILD_AT = 60;
-    private static final int WARM_UP = 900;
+    private static final int WARM_UP = 260;
+    /** Quadros de uma sequencia, um a cada dois ticks. */
+    private static final int FRAMES = 24;
+    private static final int FRAME_TICKS = 2;
     private static final int SETTLE = 60;
 
-    /** Foto: de onde, para onde (graus) e quantos ticks esperar depois da anterior. */
-    private record Shot(String name, double x, double y, double z, float yaw, float pitch, int delay) {}
+    /** Foto: de onde, para onde (graus), quantos ticks esperar depois da anterior e quantos quadros gravar. */
+    private record Shot(String name, double x, double y, double z, float yaw, float pitch, int delay, int frames) {}
 
     private static final List<Shot> SHOTS = List.of(
-            new Shot("blocos_1", 3.5, GROUND + 3.2, 13.0, 180.0F, 24.0F, WARM_UP),
-            new Shot("blocos_2", 12.5, GROUND + 3.2, 13.0, 180.0F, 24.0F, SETTLE),
-            new Shot("linha_1", 3.5, GROUND + 2.2, LINE_Z + 6.5, 180.0F, 22.0F, SETTLE),
-            new Shot("linha_1b", 3.5, GROUND + 2.2, LINE_Z + 6.5, 180.0F, 22.0F, 5),
-            new Shot("linha_2", 9.5, GROUND + 2.2, LINE_Z + 6.5, 180.0F, 22.0F, SETTLE),
-            new Shot("linha_2b", 9.5, GROUND + 2.2, LINE_Z + 6.5, 180.0F, 22.0F, 5),
-            new Shot("eixos", -4.0, GROUND + 2.2, LINE_Z + 4.0, 180.0F, 30.0F, SETTLE));
+            new Shot("linha_a", 1.5, GROUND + 1.9, LINE_Z + 4.6, 180.0F, 32.0F, WARM_UP, FRAMES),
+            new Shot("linha_b", 5.5, GROUND + 1.9, LINE_Z + 4.6, 180.0F, 32.0F, SETTLE, FRAMES),
+            new Shot("linha_c", 10.0, GROUND + 1.9, LINE_Z + 4.6, 180.0F, 32.0F, SETTLE, FRAMES),
+            new Shot("grandes", 9.0, GROUND + 2.6, LINE_Z - 14.0, 180.0F, 20.0F, SETTLE, FRAMES),
+            new Shot("eixos", -4.0, GROUND + 2.2, LINE_Z + 4.0, 180.0F, 36.0F, SETTLE, FRAMES),
+            new Shot("blocos_1", 4.5, GROUND + 4.5, 15.5, 180.0F, 12.0F, SETTLE, 1),
+            new Shot("blocos_2", 12.5, GROUND + 4.5, 15.5, 180.0F, 12.0F, SETTLE, 1));
 
     /** Maquinas da linha e o que cada uma recebe. */
     private static final List<Map.Entry<String, List<String>>> LINE = List.of(
@@ -78,6 +84,7 @@ public final class Showcase {
     private int ticks;
     private int next;
     private int due = BUILD_AT;
+    private int frame;
     private boolean built;
 
     public Showcase() {
@@ -107,7 +114,14 @@ public final class Showcase {
             aim(game, SHOTS.get(0));
             due = ticks + SHOTS.get(0).delay;
         } else if (built && ticks >= due) {
-            save(game, SHOTS.get(next).name);
+            Shot shot = SHOTS.get(next);
+            save(game, shot.name + String.format("_%02d", frame));
+            if (++frame < shot.frames) {
+                due = ticks + FRAME_TICKS;
+                return;
+            }
+            frame = 0;
+            game.getSingleplayerServer().execute(() -> report(game));
             next++;
             if (next == SHOTS.size()) {
                 game.stop();
@@ -133,6 +147,20 @@ public final class Showcase {
             image.writeToFile(folder.resolve(name + ".png"));
         } catch (IOException e) {
             throw new UncheckedIOException(e);
+        }
+    }
+
+    private static void report(Minecraft game) {
+        ServerLevel level = game.getSingleplayerServer().overworld();
+        for (int x = 0; x < LINE.size(); x++) {
+            if (level.getBlockEntity(new BlockPos(x, GROUND, LINE_Z + 1)) instanceof Operable machine) {
+                LogUtils.getLogger().info("[vitrine] {}: {}", LINE.get(x).getKey(), machine.report().getString());
+            }
+        }
+        for (int x : new int[] {CORE_X, CORE_X + 5}) {
+            if (level.getBlockEntity(new BlockPos(x, GROUND, CORE_Z)) instanceof Operable machine) {
+                LogUtils.getLogger().info("[vitrine] nucleo: {}", machine.report().getString());
+            }
         }
     }
 
@@ -169,12 +197,45 @@ public final class Showcase {
             i++;
         }
         line(level, player);
+        large(level, player);
     }
 
     private static void give(ServerLevel level, ServerPlayer player, BlockPos at, String item, int count) {
         if (level.getBlockEntity(at) instanceof Operable machine) {
             machine.useItem(new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(item)), count), player);
         }
+    }
+
+    /** Motor grande, eixo e processador grande, de costas um para o outro ao longo de uma parede de modulos. */
+    private static void large(ServerLevel level, ServerPlayer player) {
+        BlockPos engine = new BlockPos(CORE_X, GROUND, CORE_Z);
+        level.setBlock(engine, facing(block("engine_core"), Direction.WEST), Block.UPDATE_ALL);
+        module(level, engine.above(), "casing_module");
+        module(level, engine.above().west(), "turbine_module");
+        module(level, engine.above().north(), "burner_module");
+        module(level, engine.above().south(), "turbine_module");
+        module(level, engine.above(2), "casing_module");
+        module(level, engine.above(2).south(), "bearing_module");
+        module(level, engine.above(2).west(), "cooling_module");
+        module(level, engine.above(2).north(), "burner_module");
+        give(level, player, engine, "minecraft:coal", 64);
+        for (int i = 1; i < 5; i++) {
+            level.setBlock(engine.east(i), ModBlocks.SHAFT.get().defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X), Block.UPDATE_ALL);
+        }
+        BlockPos processor = engine.east(5);
+        level.setBlock(processor, facing(block("processor_core"), Direction.EAST), Block.UPDATE_ALL);
+        module(level, processor.above(), "casing_module");
+        module(level, processor.above().south(), "drive_module");
+        module(level, processor.above().east(), "bearing_module");
+        module(level, processor.above(2), "casing_module");
+        module(level, processor.above(2).south(), "drive_module");
+        module(level, processor.above(2).east(), "bearing_module");
+        give(level, player, processor, "mechanica:crusher", 1);
+        give(level, player, processor, "minecraft:cobblestone", 64);
+    }
+
+    private static void module(ServerLevel level, BlockPos at, String id) {
+        level.setBlock(at, block(id).defaultBlockState(), Block.UPDATE_ALL);
     }
 
     /** Motores e maquinas dos dois lados de uma esteira, que leva a rotacao de um para o outro. */

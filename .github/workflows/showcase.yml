@@ -23,11 +23,14 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE=1 timeout 1500 xvfb-run -a -s '-screen 0 1280x720x24' ./gradlew runShowcase --stacktrace --no-configuration-cache > showcase.log 2>&1 || (tail -n 150 showcase.log; exit 1)
       - name: Avisos sobre modelos e texturas
         if: always()
-        run: grep -iE 'mechanica' showcase.log | grep -iE 'warn|error|missing|unable|exception' | head -60 || true
+        run: |
+          grep -F '[vitrine]' showcase.log || true
+          grep -iE 'mechanica' showcase.log | grep -iE 'warn|error|missing|unable|exception' | head -60 || true
       - name: Fotos no registro
         run: |
           for f in run-showcase/vitrine/*.png; do
-            convert "$f" -resize 1100x -quality 72 out.jpg
+            case "$f" in *blocos*) size=1100x;; *) size=640x;; esac
+            convert "$f" -resize $size -quality 72 out.jpg
             echo "FOTO $(basename "$f" .png)"
             base64 -w 3000 out.jpg
             echo "FIM"
