@@ -10,7 +10,7 @@ Construa com blocos, clique no **painel de comando** e pilote. A frente do veíc
 - **Hélice:** clique agachado troca o tamanho: 3, 5 ou 9 blocos. Na frente ou atrás, puxa o veículo; para cima, é rotor.
 - **Asa:** clique agachado a põe em pé, como cauda. **Superfície de controle:** igual, com a parte vermelha móvel; o lugar dela decide a função.
 - **Roda:** o eixo entra pelo lado de dentro. Clique no fim de um eixo, ou na lateral do carro, para colocá-la.
-- **Barra de direção:** leva o volante do painel até as rodas. Liga-se sozinha ao que encosta.
+- **Barra de direção:** leva os comandos do painel até as rodas e as superfícies de controle. Liga-se sozinha ao que encosta.
 - **Envelope de balão:** feche uma caixa oca com ele. **Cilindro de hidrogênio** (5 kg): use no painel; só entra o que equilibra o peso.
 
 ## Ligar as peças
@@ -27,6 +27,12 @@ Nada funciona só por estar perto. A força e a direção seguem as peças.
 | grande → pequena | metade | 216 km/h |
 
 As rodas ligadas ao mesmo motor precisam girar iguais e para o mesmo lado, senão a transmissão **trava**. Ao montar, o jogo avisa se falta ligar o motor, a direção, ou se travou. Os eixos encaixados vão com o veículo mesmo sem cola.
+
+### Asas móveis e leme
+- **Superfície de controle** só se mexe se uma barra de direção a ligar ao painel. Solta, fica parada como uma asa comum, e o jogo avisa.
+- Superfícies encostadas uma na outra, na mesma posição, são uma peça só: basta a barra tocar em uma.
+- No avião, use barras no lugar da armação do meio: uma linha do painel até a cauda e um braço para cada ponta de asa. Elas também seguram a fuselagem e pesam menos.
+- As rodas de um avião seguem a mesma regra. A da cauda, ligada, ajuda a virar na pista.
 
 ### Hélices
 - O eixo entra pelo cubo e sai do outro lado: dá para pôr uma hélice depois da outra na mesma linha.
@@ -53,7 +59,7 @@ A [cola forte](nucleo-de-fisica.md) também prende blocos ao veículo.
 ## Receitas que funcionam
 - **Carro:** rodas de trás com o motor atravessado entre elas, uma ponta para cada roda; barra de direção entre as da frente, subindo até o painel; armação e assento.
 - **Helicóptero:** motor, junta cardan para cima, um eixo e dois rotores de 9 blocos, em cima do meio do peso. Se o peso estiver longe do rotor, o jogo avisa ao montar.
-- **Avião:** motor no nariz com a hélice de 5 blocos encostada na ponta, asa de 5 blocos para cada lado, superfícies nas pontas e na cauda, uma em pé atrás, 2 rodas sob a asa e 1 na cauda. Acelere na pista por uns 6 segundos e segure para trás. Se a asa estiver na frente demais, o jogo avisa ao montar.
+- **Avião:** motor no nariz com a hélice de 5 blocos encostada na ponta, asa de 5 blocos para cada lado, superfícies nas pontas e na cauda, uma em pé atrás, todas ligadas ao painel por barras, 2 rodas sob a asa e 1 na cauda. Acelere na pista por uns 6 segundos e segure para trás. Se a asa estiver na frente demais, o jogo avisa ao montar.
 - **Dirigível:** caixa de 9 × 9 × 16, 11 cilindros, uma hélice para cima e uma de cada lado, ligadas ao mesmo motor por juntas e engrenagens.
 
-No código: `VehicleBuilder` transforma blocos em `VehicleParts`; `VehicleStores` cuida do carvão e do gás; `VehicleAssembly` monta e desmonta. `DriveTrace` segue eixos e engrenagens; `DriveBuilder` acha as rodas e hélices de cada motor e as ligadas ao volante.
+No código: `VehicleBuilder` transforma blocos em `VehicleParts`; `VehicleStores` cuida do carvão e do gás; `VehicleAssembly` monta e desmonta. `DriveTrace` segue eixos e engrenagens; `DriveBuilder` acha as rodas e hélices de cada motor e o que o painel comanda.

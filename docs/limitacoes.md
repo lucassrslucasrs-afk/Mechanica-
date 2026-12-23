@@ -10,7 +10,7 @@
 - A bomba puxa água ou lava do mundo sem gastar o bloco.
 - A caldeira não explode: o fogo se regula, falta de água o apaga e uma válvula solta o excesso.
 - Num veículo montado, as máquinas não trabalham e os baús não abrem; só as peças de veículo funcionam. É preciso desmontar para abastecer.
-- Em avião, helicóptero e dirigível, os comandos ainda chegam às asas sem barra, e a relação das engrenagens não muda o empuxo.
+- A relação das engrenagens não muda o empuxo das hélices. O rotor do helicóptero e as hélices laterais do dirigível obedecem ao painel sem barra.
 - Duas rodas do mesmo eixo podem girar em velocidades diferentes na curva, sem diferencial. Embreagem e variador de marchas não funcionam num veículo.
 - O dirigível empina ao andar, porque as hélices ficam bem abaixo do balão, e o jogo alivia a força para ele não virar.
 - As pás das hélices atravessam blocos e não machucam ninguém.

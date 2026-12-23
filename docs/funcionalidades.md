@@ -16,7 +16,7 @@
 | Eletricidade | gerador, cabo, motor, baterias, transformador, disjuntor, fusível, lâmpada |
 | Calor | aquecedor elétrico, condutor de calor |
 | Física | núcleo de física e cola forte: soltam no mundo qualquer conjunto de blocos |
-| Veículos | carro com motor, eixos, engrenagens e direção ligados peça por peça; helicóptero, avião e dirigível com as hélices ligadas ao motor por eixo |
+| Veículos | carro com motor, eixos, engrenagens e direção ligados peça por peça; helicóptero, avião e dirigível com hélices ligadas ao motor por eixo e asas móveis ligadas ao painel por barras |
 | Logística | esteira, elevador, calha, classificador, desvio, carregador, expedidor, posto |
 | Armazenamento | contêiner, caixa a granel, reservatório, central de armazém |
 | Gestão | mesa de produção com gargalos e estoque |

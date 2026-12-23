@@ -23,7 +23,9 @@ public enum VehicleState {
         /** Engrenagens que pedem rotacoes diferentes. */
         JAMMED,
         /** Ha helice que nenhum motor gira. */
-        LOOSE_PROPELLER
+        LOOSE_PROPELLER,
+        /** Ha superficie de controle que o painel nao comanda. */
+        LOOSE_SURFACE
     }
 
     public String translationKey() {

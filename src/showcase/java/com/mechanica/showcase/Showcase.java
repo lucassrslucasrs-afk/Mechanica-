@@ -99,6 +99,7 @@ public final class Showcase {
             new Shot("chassi", -4.6, GROUND + 1.9, PARK_Z - 7.0, 41.0F, 22.0F, SETTLE, 1),
             new Shot("chassi_frente", -4.4, GROUND + 1.6, PARK_Z + 3.4, 137.0F, 16.0F, SETTLE, 1),
             new Shot("eixo_rotor", 5.4, GROUND + 3.4, PARK_Z - 5.0, 52.0F, 12.0F, SETTLE, 1),
+            new Shot("barras_aviao", 20.5, GROUND + 6.5, PARK_Z - 11.0, 45.0F, 38.0F, SETTLE, 1),
             new Shot("eixo_dirigivel", 35.6, GROUND + 2.4, PARK_Z - 8.0, 38.0F, 12.0F, SETTLE, 1),
             new Shot("veiculos_a", 4.5, GROUND + 4.0, PARK_Z + 13.0, 180.0F, 14.0F, SETTLE, 1),
             new Shot("veiculos_b", 26.0, GROUND + 6.0, PARK_Z + 20.0, 190.0F, 8.0F, SETTLE, 1),

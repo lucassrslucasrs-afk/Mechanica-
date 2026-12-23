@@ -37,6 +37,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeMap;
+import java.util.stream.Stream;
 import org.joml.Vector3d;
 
 /** Le os blocos de um veiculo e monta motores, asas, rodas e envelopes. A frente e para onde o piloto olha. */
@@ -83,7 +84,7 @@ public final class VehicleBuilder {
      *
      * @param propellers bloco de cada motor, na ordem de {@link VehicleParts#engines}; cada helice aparece duas vezes
      * @param lines ligacao dos motores com as helices
-     * @param surfaces superficie movel de cada bloco dela, pelo indice em {@link FlightControls}
+     * @param surfaces superficie movel de cada bloco ligado ao painel, pelo indice em {@link FlightControls}
      */
     public record Built(VehicleParts parts, List<GridPos> propellers, List<PropellerLine> lines, Map<GridPos, Integer> surfaces) {
         /** Rotacao de cada eixo que leva forca as helices (rad/s), pelo lado positivo do eixo da grade. */
@@ -119,14 +120,19 @@ public final class VehicleBuilder {
         List<Engine> engines = engines(lines, propellers);
         double watts = installedWatts(blocks);
         Map<GridPos, Integer> surfaces = new HashMap<>();
-        List<LiftingSurface> wings = WingBuilder.build(wingsOf(VehicleBlock.Kind.WING), solid).stream().map(WingStrip::surface).toList();
+        Set<GridPos> steered = drive.steered();
+        Map<GridPos, WingBlock> movable = wingsOf(VehicleBlock.Kind.CONTROL_SURFACE);
+        Map<GridPos, WingBlock> loose = new HashMap<>(movable);
+        loose.keySet().removeAll(steered);
+        // sem barra ate o painel, a superficie fica parada, como uma asa sem curvatura
+        List<LiftingSurface> wings = Stream.of(wingsOf(VehicleBlock.Kind.WING), loose).flatMap(m -> WingBuilder.build(m, solid).stream()).map(WingStrip::surface).toList();
         List<GridPos> wheels = blocks.keySet().stream().filter(p -> blocks.get(p).kind() == VehicleBlock.Kind.WHEEL).toList();
-        VehicleParts parts = new VehicleParts(engines, wings, controls(surfaces), aerostat(gasKg), null, wheels(wheels, drive.steered()), drive.lines(wheels),
-                faults(lines), watts);
+        VehicleParts parts = new VehicleParts(engines, wings, controls(movable, loose.keySet(), surfaces), aerostat(gasKg), null, wheels(wheels, steered), drive.lines(wheels),
+                faults(lines, !loose.isEmpty()), watts);
         return new Built(parts, List.copyOf(propellers), lines, Map.copyOf(surfaces));
     }
 
-    private Set<VehicleState.Warning> faults(List<PropellerLine> lines) {
+    private Set<VehicleState.Warning> faults(List<PropellerLine> lines, boolean looseSurface) {
         Set<GridPos> loose = new HashSet<>();
         blocks.forEach((pos, b) -> {
             if (b.kind() == VehicleBlock.Kind.PROPELLER) {
@@ -137,6 +143,9 @@ public final class VehicleBuilder {
         Set<VehicleState.Warning> out = EnumSet.noneOf(VehicleState.Warning.class);
         if (!loose.isEmpty()) {
             out.add(VehicleState.Warning.LOOSE_PROPELLER);
+        }
+        if (looseSurface) {
+            out.add(VehicleState.Warning.LOOSE_SURFACE);
         }
         if (lines.stream().anyMatch(PropellerLine::jammed)) {
             out.add(VehicleState.Warning.JAMMED);
@@ -159,6 +168,8 @@ public final class VehicleBuilder {
         NO_STEERING,
         /** Ha helice que nenhum motor gira. */
         LOOSE_PROPELLER,
+        /** Ha superficie de controle que o painel nao comanda. */
+        LOOSE_SURFACE,
         /** O peso esta longe do eixo do rotor: inclinar o disco nao basta para segurar o helicoptero nivelado. */
         ROTOR_OFF_CENTER
     }
@@ -181,6 +192,9 @@ public final class VehicleBuilder {
         }
         if (faults.contains(VehicleState.Warning.LOOSE_PROPELLER)) {
             return Advice.LOOSE_PROPELLER;
+        }
+        if (faults.contains(VehicleState.Warning.LOOSE_SURFACE)) {
+            return Advice.LOOSE_SURFACE;
         }
         if (vehicle.kind() == VehicleKind.GROUND) {
             return ground(vehicle.parts());
@@ -275,12 +289,13 @@ public final class VehicleBuilder {
         return out;
     }
 
-    /** Nulo sem superficies moveis. */
-    private FlightControls controls(Map<GridPos, Integer> surfaceOf) {
-        Map<GridPos, WingBlock> found = wingsOf(VehicleBlock.Kind.CONTROL_SURFACE);
-        if (found.isEmpty()) {
+    /** Nulo se nao ha superficies moveis; vazio se nenhuma esta ligada: continua sendo um aviao, so que sem comando. */
+    private FlightControls controls(Map<GridPos, WingBlock> movable, Set<GridPos> loose, Map<GridPos, Integer> surfaceOf) {
+        if (movable.isEmpty()) {
             return null;
         }
+        Map<GridPos, WingBlock> found = new HashMap<>(movable);
+        found.keySet().removeAll(loose);
         List<ControlSurface> out = WingBuilder.build(found, solid).stream()
                 .map(s -> new ControlSurface(s, FLAP, MAX_DEFLECTION, DEFLECTION_RATE, HINGE_TORQUE)).toList();
         found.forEach((pos, wing) -> {
@@ -300,18 +315,13 @@ public final class VehicleBuilder {
 
     // ---------- rodas ----------
 
-    /**
-     * Ligadas ao painel, as da frente do centro de massa viram para onde o volante aponta, e as de tras, ao contrario. O trem de pouso
-     * de quem voa ainda dispensa a ligacao.
-     */
+    /** Ligadas ao painel, as da frente do centro de massa viram para onde o volante aponta, e as de tras, ao contrario. */
     private List<Wheel> wheels(List<GridPos> found, Set<GridPos> linked) {
-        boolean flies = blocks.values().stream().anyMatch(b -> b.kind() == VehicleBlock.Kind.PROPELLER || b.kind() == VehicleBlock.Kind.CONTROL_SURFACE
-                || b.kind() == VehicleBlock.Kind.ENVELOPE);
         List<Wheel> out = new ArrayList<>();
         for (GridPos pos : found) {
             Vector3d at = center(pos);
             boolean front = new Vector3d(at).sub(mass.center()).dot(axes.forward()) > 0.0;
-            double steer = flies ? front ? 1.0 : 0.0 : !linked.contains(pos) ? 0.0 : front ? 1.0 : -1.0;
+            double steer = !linked.contains(pos) ? 0.0 : front ? 1.0 : -1.0;
             out.add(new Wheel(at.fma(0.5, axes.up()), new WheelTraction(WHEEL_RADIUS, ROLLING_RESISTANCE), WHEEL_REACH - WHEEL_RADIUS, steer));
         }
         return out;

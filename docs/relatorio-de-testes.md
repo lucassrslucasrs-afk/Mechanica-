@@ -2,7 +2,7 @@
 
 | Verificação | Resultado |
 |---|---|
-| Testes de cálculo e integração | **723 de 723** |
+| Testes de cálculo e integração | **725 de 725** |
 | Texturas, modelos, textos, receitas | completos: nada faltando |
 | Faces sobrepostas nos modelos (piscam no jogo) | havia 196; restaram **0** |
 | Compilação com o NeoForge real | **passou** (21.1.265, Java 21) |

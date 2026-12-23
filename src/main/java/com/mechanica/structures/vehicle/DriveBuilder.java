@@ -16,7 +16,7 @@ import java.util.Set;
 import java.util.SortedMap;
 import org.joml.Vector3d;
 
-/** Descobre que rodas e helices cada motor gira, por eixos e engrenagens, e quais o volante vira, por barras de direcao. */
+/** Descobre que rodas e helices cada motor gira, por eixos e engrenagens, e o que o painel comanda, por barras de direcao. */
 final class DriveBuilder {
     /** Giro ate onde o motor faz toda a forca, e giro maximo (rad/s). */
     static final double RATED_OMEGA = 40.0;
@@ -117,7 +117,10 @@ final class DriveBuilder {
         return Math.abs(new Vector3d(d.x(), d.y(), d.z()).dot(axes.right())) > 0.5;
     }
 
-    /** Rodas ligadas a um painel por barras de direcao. A barra pode chegar por qualquer lado, menos o de fora. */
+    /**
+     * Rodas e superficies de controle ligadas a um painel por barras de direcao. Na roda, a barra pode chegar por qualquer lado, menos o
+     * de fora. Superficies encostadas e na mesma posicao sao uma peca so: basta ligar uma.
+     */
     Set<GridPos> steered() {
         Set<GridPos> out = new HashSet<>();
         Set<GridPos> seen = new HashSet<>(of(VehicleBlock.Kind.COCKPIT));
@@ -135,10 +138,27 @@ final class DriveBuilder {
                     open.add(to);
                 } else if (rod && b.kind() == VehicleBlock.Kind.WHEEL && !outside(to, f.opposite())) {
                     out.add(to);
+                } else if (rod && b.kind() == VehicleBlock.Kind.CONTROL_SURFACE) {
+                    addPanel(to, out);
                 }
             }
         }
         return out;
+    }
+
+    private void addPanel(GridPos start, Set<GridPos> out) {
+        ArrayDeque<GridPos> open = new ArrayDeque<>(List.of(start));
+        while (!open.isEmpty()) {
+            GridPos pos = open.poll();
+            if (out.add(pos)) {
+                for (Face f : Face.values()) {
+                    VehicleBlock b = blocks.get(pos.relative(f));
+                    if (b != null && b.kind() == VehicleBlock.Kind.CONTROL_SURFACE && b.upright() == blocks.get(start).upright()) {
+                        open.add(pos.relative(f));
+                    }
+                }
+            }
+        }
     }
 
     private boolean outside(GridPos wheel, Face side) {

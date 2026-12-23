@@ -590,5 +590,7 @@
   "vehicle.mechanica.advice.no_steering": "No wheel is connected to the cockpit: use steering rods. G takes it apart",
   "vehicle.mechanica.warning.loose_propeller": "LOOSE PROPELLER: connect it to the engine with shafts",
   "vehicle.mechanica.advice.loose_propeller": "A propeller is not connected to an engine: use shafts, joints or gears. G takes it apart",
-  "vehicle.mechanica.advice.rotor_off_center": "Weight is far from the rotor: move the rotor over the centre of the weight, or balance nose and tail. Take it apart with G"
+  "vehicle.mechanica.advice.rotor_off_center": "Weight is far from the rotor: move the rotor over the centre of the weight, or balance nose and tail. Take it apart with G",
+  "vehicle.mechanica.warning.loose_surface": "LOOSE CONTROL SURFACE: connect it with rods",
+  "vehicle.mechanica.advice.loose_surface": "A control surface is not connected to the cockpit: use steering rods. G takes it apart"
 }

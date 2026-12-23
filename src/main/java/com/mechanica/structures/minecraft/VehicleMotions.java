@@ -96,7 +96,7 @@ final class VehicleMotions {
             GridPos pos = moving.get(i);
             VehicleBlock.Kind kind = blocks.containsKey(pos) ? blocks.get(pos).kind() : null;
             out[i] = (float) (kind == VehicleBlock.Kind.WHEEL ? wheel : kind == VehicleBlock.Kind.PROPELLER ? propeller(built, pos)
-                    : kind == VehicleBlock.Kind.CONTROL_SURFACE ? flaps[built.surfaces().get(pos)] : shafts.getOrDefault(pos, 0.0));
+                    : kind == VehicleBlock.Kind.CONTROL_SURFACE ? flap(built, flaps, pos) : shafts.getOrDefault(pos, 0.0));
         }
         int next = 0;
         for (int i = 0; i < turning.size(); i++) {
@@ -105,6 +105,12 @@ final class VehicleMotions {
             out[moving.size() + i] = (float) (vehicle.steering() * (w == null ? 1.0 : w.steer()));
         }
         return out;
+    }
+
+    /** Parada se nenhuma barra a liga ao painel. */
+    private static double flap(VehicleBuilder.Built built, double[] flaps, GridPos pos) {
+        Integer surface = built.surfaces().get(pos);
+        return surface == null ? 0.0 : flaps[surface];
     }
 
     private static double propeller(VehicleBuilder.Built built, GridPos pos) {

@@ -317,8 +317,12 @@ final class TestDrive {
 
     private static void airplane(Yard y) {
         y.cabin();
-        for (int back = 0; back < 8; back++) {
-            y.put("vehicle_frame", back, 0, 1);
+        for (int back = 0; back < 8; back++) { // a espinha do aviao leva os comandos do painel ate a cauda
+            y.put("steering_rod", back, 0, 1);
+        }
+        for (int i = 1; i <= 3; i++) {
+            y.put("steering_rod", 3, i, 1);
+            y.put("steering_rod", 3, -i, 1);
         }
         y.engine(-1, 1);
         y.propeller(Direction.SOUTH, 1, -2, 0, 1);

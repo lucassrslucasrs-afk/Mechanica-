@@ -8,7 +8,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Barra de direcao: leva o volante do painel ate as rodas. Liga-se sozinha a outras barras, ao painel e as rodas. */
+/** Barra de direcao: leva os comandos do painel ate as rodas e as superficies de controle. Liga-se sozinha a elas e a outras barras. */
 public final class SteeringRodBlock extends ConnectedPipeBlock implements VehiclePart {
     private static final double RADIUS = 2.0;
     private static final double MASS_KG = 8.0;
@@ -21,6 +21,7 @@ public final class SteeringRodBlock extends ConnectedPipeBlock implements Vehicl
     protected boolean connects(LevelAccessor level, BlockPos pos, Direction side) {
         BlockState neighbor = level.getBlockState(pos.relative(side));
         return neighbor.getBlock() instanceof SteeringRodBlock || neighbor.getBlock() instanceof CockpitBlock
+                || neighbor.getBlock() instanceof VehiclePart part && part.vehicleBlock(neighbor).kind() == VehicleBlock.Kind.CONTROL_SURFACE
                 || neighbor.getBlock() instanceof WheelBlock && neighbor.getValue(WheelBlock.FACING) != side.getOpposite(); // menos pelo lado de fora
     }
 

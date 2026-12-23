@@ -353,11 +353,23 @@ class VehicleBuilderTest {
 
     /** @param wing onde a asa comeca */
     private static Craft airplane(int wing) {
+        return airplane(wing, true, true);
+    }
+
+    /** @param tail se a barra chega a cauda @param tips se chega as pontas das asas */
+    private static Craft airplane(int wing, boolean tail, boolean tips) {
         Craft c = new Craft();
-        for (int z = 0; z < 9; z++) {
-            c.frame(0, 1, z);
+        for (int z = 0; z < 9; z++) { // as barras fazem parte da fuselagem
+            if (z == 0 || z > wing + 2 && !tail) {
+                c.frame(0, 1, z);
+            } else {
+                c.rod(0, 1, z);
+            }
         }
-        c.propeller(Face.NORTH, PropellerSize.MEDIUM, 0, 1, -1).engineAlong(0, 1, 0).plain(40, 0, 2, 1).plain(15, 0, 2, 2);
+        for (int x = 1; x <= 3 && tips; x++) {
+            c.rod(x, 1, wing + 2).rod(-x, 1, wing + 2);
+        }
+        c.propeller(Face.NORTH, PropellerSize.MEDIUM, 0, 1, -1).engineAlong(0, 1, 0).put(VehicleBlock.of(Kind.COCKPIT), 40, 0, 2, 1).plain(15, 0, 2, 2);
         for (int side : new int[] {-1, 1}) {
             for (int i = 1; i <= 5; i++) {
                 for (int z = wing; z <= wing + 1; z++) {
@@ -378,7 +390,7 @@ class VehicleBuilderTest {
     void airplaneOfBlocksFlies() {
         Craft c = airplane(2);
         assertEquals(VehicleBuilder.Advice.NONE, VehicleBuilder.advice(c.vehicle, c.mass, c.drag));
-        Craft tail = airplane(1);
+        Craft tail = airplane(0);
         assertEquals(VehicleBuilder.Advice.WING_TOO_FAR_FORWARD, VehicleBuilder.advice(tail.vehicle, tail.mass, tail.drag));
         assertEquals(VehicleKind.AIRPLANE, c.vehicle.kind());
         assertEquals(10, c.built.surfaces().size());
@@ -396,6 +408,41 @@ class VehicleBuilderTest {
         assertTrue(Math.IEEEremainder(c.vehicle.instruments().headingDegrees() - h, 360) > 5);
         assertTrue(c.body.position().y() > 5, "" + c.body.position());
         assertFalse(c.vehicle.instruments().warnings().contains(VehicleState.Warning.STALL));
+    }
+
+    private static double heading(Craft c) {
+        return c.vehicle.instruments().headingDegrees();
+    }
+
+    /** Sem barra na cauda, o profundor e o leme ficam parados: puxar o manche nao levanta o nariz como antes. */
+    @Test
+    void surfacesOutOfReachDoNotMove() {
+        Craft c = airplane(2, false, true);
+        assertEquals(VehicleKind.AIRPLANE, c.vehicle.kind());
+        assertEquals(VehicleBuilder.Advice.LOOSE_SURFACE, advice(c));
+        assertEquals(Set.of(new GridPos(4, 1, 4), new GridPos(5, 1, 4), new GridPos(-4, 1, 4), new GridPos(-5, 1, 4)), c.built.surfaces().keySet());
+        c.run(0, 0, 1, 1);
+        assertTrue(c.vehicle.instruments().warnings().contains(VehicleState.Warning.LOOSE_SURFACE));
+
+        Craft none = airplane(2, false, false);
+        assertEquals(VehicleKind.AIRPLANE, none.vehicle.kind());
+        assertTrue(none.built.surfaces().isEmpty());
+        none.run(0, 0, 1, 10); // sem comando nenhum ainda anda, e nada quebra
+        assertTrue(none.speed() > 15, "" + none.speed());
+    }
+
+    /** A bequilha ligada vira o aviao na pista; solta, so o leme ajuda, e devagar ele nao faz nada. */
+    @Test
+    void aLinkedTailWheelSteersOnTheGround() {
+        Craft c = airplane(2);
+        assertEquals(1, c.built.parts().wheels().stream().filter(w -> w.steer() == -1.0).count());
+        assertEquals(2, c.built.parts().wheels().stream().filter(w -> w.steer() == 0.0).count());
+        c.run(0, 0, 0, 2);
+        c.run(0, 0, 1, 1.5);
+        double h = heading(c);
+        c.run(0, 1, 0, 3);
+        assertTrue(c.vehicle.grounded());
+        assertTrue(Math.IEEEremainder(heading(c) - h, 360) > 5, h + " -> " + heading(c));
     }
 
     private static Craft airship(double gas) {
