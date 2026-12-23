@@ -12,6 +12,7 @@ import com.mechanica.industrial.minecraft.AxisPartBlock;
 import com.mechanica.industrial.minecraft.CardanBlock;
 import com.mechanica.industrial.minecraft.ConnectedPipeBlock;
 import com.mechanica.industrial.minecraft.CraneBlockEntity;
+import com.mechanica.industrial.minecraft.ExcavatorBlockEntity;
 import com.mechanica.industrial.minecraft.MachineBlock;
 import com.mechanica.industrial.minecraft.Operable;
 import com.mechanica.industrial.minecraft.ReverserBlock;
@@ -399,6 +400,21 @@ public final class MachineGameTests {
             assertChest(helper, to);
             helper.assertTrue(craneBlock(helper).cargoState() == null, "a carga continua no gancho");
         }).thenSucceed();
+    }
+
+    /** Quebrada com a cacamba cheia, a escavadeira solta tudo o que cavou. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void aBrokenExcavatorDropsItsBucket(GameTestHelper helper) {
+        for (int x = 3; x <= 5; x++) {
+            helper.setBlock(at(x).below(), Blocks.DIAMOND_ORE);
+        }
+        engine(helper);
+        helper.setBlock(at(2), ModBlocks.EXCAVATOR.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.EAST));
+        helper.startSequence().thenWaitUntil(() -> helper.assertTrue(
+                helper.getLevel().getBlockEntity(helper.absolutePos(at(2))) instanceof ExcavatorBlockEntity e && e.bucketBlocks() >= 2, "cacamba ainda vazia"))
+                .thenExecute(() -> helper.getLevel().destroyBlock(helper.absolutePos(at(2)), true)).thenIdle(2)
+                .thenExecute(() -> helper.assertTrue(helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(at(2))).inflate(3.0)).stream()
+                        .mapToInt(e -> e.getItem().is(Items.DIAMOND) ? e.getItem().getCount() : 0).sum() >= 2, "o que estava na cacamba sumiu")).thenSucceed();
     }
 
     /** Quebrado com carga, ele a devolve inteira ao ponto de carga. */

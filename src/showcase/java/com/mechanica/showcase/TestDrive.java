@@ -110,7 +110,7 @@ final class TestDrive {
         BlockPos cockpit = new BlockPos(r.x(), GROUND + r.height(), parkZ);
         if (tick == BOARD / 2) {
             note(game, "chegada; o anterior deixou o jogador");
-        } else if (tick == BOARD) {
+        } else if (tick == BOARD || tick == 3 * BOARD / 2 && game.player.distanceToSqr(Vec3.atCenterOf(cockpit)) > 100.0) { // longe, o primeiro pode se perder
             game.options.setCameraType(CameraType.THIRD_PERSON_BACK);
             game.getSingleplayerServer().execute(() -> {
                 ServerPlayer player = game.getSingleplayerServer().getPlayerList().getPlayers().get(0);

@@ -257,10 +257,13 @@ public final class CraneBlockEntity extends ArmMachineBlockEntity implements Cra
     /** Guindaste quebrado com carga: ela volta ao mundo no ponto de carga, ou acima do que houver ali. */
     @Override
     public void dropContents() {
-        super.dropContents();
-        if (cargo == null || !(level instanceof ServerLevel server)) {
-            return;
+        if (cargo != null && level instanceof ServerLevel server) {
+            rescue(server);
         }
+        super.dropContents(); // por ultimo: a base esvazia tudo, inclusive o gancho
+    }
+
+    private void rescue(ServerLevel server) {
         BlockPos from = hoist().pickup() == null ? worldPosition.above() : at(hoist().pickup());
         for (int i = 0; i < RESCUE_HEIGHT; i++) {
             BlockPos pos = from.above(i);

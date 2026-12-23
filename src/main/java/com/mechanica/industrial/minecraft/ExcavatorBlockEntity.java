@@ -109,9 +109,9 @@ public final class ExcavatorBlockEntity extends ArmMachineBlockEntity implements
 
     @Override
     public void dropContents() {
-        super.dropContents();
+        // antes do resto: a base esvazia tudo, inclusive a cacamba
         bucket.forEach(s -> Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), s));
-        emptyBucket();
+        super.dropContents();
     }
 
     @Override
