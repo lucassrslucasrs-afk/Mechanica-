@@ -59,6 +59,13 @@ public final class ModItems {
         REGISTER.registerSimpleBlockItem(ModBlocks.FOUNDRY);
         REGISTER.registerSimpleBlockItem(ModBlocks.CASTING_TABLE);
         REGISTER.registerSimpleBlockItem(ModBlocks.HEAT_TREATER);
+        REGISTER.registerSimpleBlockItem(ModBlocks.FLUID_PIPE);
+        REGISTER.registerSimpleBlockItem(ModBlocks.FLUID_VALVE);
+        REGISTER.registerSimpleBlockItem(ModBlocks.FLUID_PUMP);
+        REGISTER.registerSimpleBlockItem(ModBlocks.STEAM_PIPE);
+        REGISTER.registerSimpleBlockItem(ModBlocks.BOILER);
+        REGISTER.registerSimpleBlockItem(ModBlocks.STEAM_TURBINE);
+        REGISTER.registerSimpleBlockItem(ModBlocks.CONDENSER);
         REGISTER.registerSimpleBlockItem(ModBlocks.SENSOR);
         REGISTER.registerSimpleBlockItem(ModBlocks.CLUTCH);
         REGISTER.registerSimpleBlockItem(ModBlocks.SPEED_CONTROLLER);

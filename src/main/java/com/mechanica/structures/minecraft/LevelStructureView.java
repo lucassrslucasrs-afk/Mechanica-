@@ -125,6 +125,17 @@ public final class LevelStructureView implements StructureView {
         return new GridPos(p.getX(), p.getY(), p.getZ());
     }
 
+    public static Direction toDirection(Face f) {
+        return switch (f) {
+            case DOWN -> Direction.DOWN;
+            case UP -> Direction.UP;
+            case NORTH -> Direction.NORTH;
+            case SOUTH -> Direction.SOUTH;
+            case WEST -> Direction.WEST;
+            case EAST -> Direction.EAST;
+        };
+    }
+
     public static Face toFace(Direction d) {
         return switch (d) {
             case DOWN -> Face.DOWN;

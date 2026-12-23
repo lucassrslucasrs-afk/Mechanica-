@@ -1,0 +1,25 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:storage_tank",
+      "count": 1
+    },
+    {
+      "item": "mechanica:radiator",
+      "count": 2
+    },
+    {
+      "item": "mechanica:copper_plate",
+      "count": 4
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:condenser",
+      "count": 1
+    }
+  ],
+  "energy_j": 60000.0,
+  "tolerance_mm": 0.2
+}

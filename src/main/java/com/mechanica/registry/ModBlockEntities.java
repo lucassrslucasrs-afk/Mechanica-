@@ -8,6 +8,12 @@ import com.mechanica.automation.minecraft.MonitorBlockEntity;
 import com.mechanica.automation.minecraft.SensorBlockEntity;
 import com.mechanica.automation.minecraft.SpeedControllerBlockEntity;
 import com.mechanica.core.MechanicaConstants;
+import com.mechanica.fluid.minecraft.FluidPipeBlockEntity;
+import com.mechanica.fluid.minecraft.FluidValveBlockEntity;
+import com.mechanica.fluid.minecraft.FluidPumpBlockEntity;
+import com.mechanica.industrial.minecraft.BoilerBlockEntity;
+import com.mechanica.industrial.minecraft.SteamTurbineBlockEntity;
+import com.mechanica.industrial.minecraft.CondenserBlockEntity;
 import com.mechanica.industrial.minecraft.CastingTableBlockEntity;
 import com.mechanica.industrial.minecraft.EngineCoreBlockEntity;
 import com.mechanica.industrial.minecraft.FoundryBlockEntity;
@@ -55,6 +61,18 @@ public final class ModBlockEntities {
                     ModBlocks.CARDAN.get(), ModBlocks.REVERSER.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PulleyBlockEntity>> PULLEY = REGISTER.register("pulley",
             () -> BlockEntityType.Builder.of(PulleyBlockEntity::new, ModBlocks.PULLEY.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FluidPipeBlockEntity>> FLUID_PIPE = REGISTER.register("fluid_pipe",
+            () -> BlockEntityType.Builder.of(FluidPipeBlockEntity::new, ModBlocks.FLUID_PIPE.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FluidValveBlockEntity>> FLUID_VALVE = REGISTER.register("fluid_valve",
+            () -> BlockEntityType.Builder.of(FluidValveBlockEntity::new, ModBlocks.FLUID_VALVE.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FluidPumpBlockEntity>> FLUID_PUMP = REGISTER.register("fluid_pump",
+            () -> BlockEntityType.Builder.of(FluidPumpBlockEntity::new, ModBlocks.FLUID_PUMP.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BoilerBlockEntity>> BOILER = REGISTER.register("boiler",
+            () -> BlockEntityType.Builder.of(BoilerBlockEntity::new, ModBlocks.BOILER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SteamTurbineBlockEntity>> STEAM_TURBINE = REGISTER.register("steam_turbine",
+            () -> BlockEntityType.Builder.of(SteamTurbineBlockEntity::new, ModBlocks.STEAM_TURBINE.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CondenserBlockEntity>> CONDENSER = REGISTER.register("condenser",
+            () -> BlockEntityType.Builder.of(CondenserBlockEntity::new, ModBlocks.CONDENSER.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FuelEngineBlockEntity>> FUEL_ENGINE = REGISTER.register("fuel_engine",
             () -> BlockEntityType.Builder.of(FuelEngineBlockEntity::new, ModBlocks.FUEL_ENGINE.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ProcessingBlockEntity>> PROCESSING = REGISTER.register("processing",

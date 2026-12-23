@@ -3,11 +3,14 @@ package com.mechanica.gametest;
 import com.mechanica.config.MechanicaConfig;
 import com.mechanica.core.MechanicaConstants;
 import com.mechanica.data.PersistentBlockEntity;
+import com.mechanica.fluid.minecraft.FluidPumpBlock;
 import com.mechanica.industrial.minecraft.AxisPartBlock;
 import com.mechanica.industrial.minecraft.CardanBlock;
+import com.mechanica.industrial.minecraft.ConnectedPipeBlock;
 import com.mechanica.industrial.minecraft.MachineBlock;
 import com.mechanica.industrial.minecraft.ReverserBlock;
 import com.mechanica.industrial.minecraft.ShaftNodeBlockEntity;
+import com.mechanica.industrial.minecraft.SteamTurbineBlock;
 import com.mechanica.industrial.processing.ProcessKind;
 import com.mechanica.registry.ModBlocks;
 import com.mechanica.registry.ModDataComponents;
@@ -37,9 +40,14 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.items.IItemHandler;
@@ -151,6 +159,59 @@ public final class MachineGameTests {
                 helper.assertTrue(omega(helper, large) > 1.0 && omega(helper, far) == 0.0, "sem correia a segunda polia deveria parar");
                 helper.succeed();
             });
+        });
+    }
+
+    private static BlockState pipe(Block block, Direction... sides) {
+        BlockState out = block.defaultBlockState();
+        for (Direction d : sides) {
+            out = out.setValue(ConnectedPipeBlock.SIDES.get(d), true);
+        }
+        return out;
+    }
+
+    private static int fluid(GameTestHelper helper, BlockPos pos) {
+        return helper.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, helper.absolutePos(pos), Direction.UP).getFluidInTank(0).getAmount();
+    }
+
+    /** Uma bomba movida pelo motor leva agua do reservatorio de baixo para o de cima, sem perder nada. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void pumpLiftsWater(GameTestHelper helper) {
+        BlockPos low = at(2).below();
+        BlockPos high = at(2).above(2);
+        helper.setBlock(low, ModBlocks.STORAGES.get(StorageKind.TANK).get());
+        helper.setBlock(high, ModBlocks.STORAGES.get(StorageKind.TANK).get());
+        helper.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, helper.absolutePos(low), Direction.UP)
+                .fill(new FluidStack(Fluids.WATER, 5000), IFluidHandler.FluidAction.EXECUTE);
+        helper.setBlock(at(2), ModBlocks.FLUID_PUMP.get().defaultBlockState().setValue(FluidPumpBlock.FACING, Direction.UP));
+        helper.setBlock(at(2).above(), pipe(ModBlocks.FLUID_PIPE.get(), Direction.UP, Direction.DOWN));
+        engine(helper);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(fluid(helper, high) > 2000, "subiram so " + fluid(helper, high) + " mB");
+            helper.assertTrue(Math.abs(fluid(helper, high) + fluid(helper, low) - 5000) < 100, "sumiu agua");
+        });
+    }
+
+    /** Balde de agua, carvao, cano de vapor, turbina e condensador: o eixo gira e a agua volta. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 5 * ONE_MINUTE)
+    public static void steamTurnsAShaft(GameTestHelper helper) {
+        BlockPos boiler = at(2);
+        BlockPos turbine = at(3);
+        BlockPos condenser = turbine.below();
+        helper.setBlock(boiler, ModBlocks.BOILER.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
+        helper.setBlock(turbine, ModBlocks.STEAM_TURBINE.get().defaultBlockState().setValue(SteamTurbineBlock.FACING, Direction.NORTH));
+        helper.setBlock(condenser, ModBlocks.CONDENSER.get());
+        helper.setBlock(boiler.above(), pipe(ModBlocks.STEAM_PIPE.get(), Direction.DOWN, Direction.EAST));
+        helper.setBlock(turbine.above(), pipe(ModBlocks.STEAM_PIPE.get(), Direction.DOWN, Direction.WEST));
+        helper.setBlock(turbine.south(), ModBlocks.SHAFT.get().defaultBlockState().setValue(AxisPartBlock.AXIS, Direction.Axis.Z));
+        put(helper, boiler, new ItemStack(Items.COAL, 64));
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.WATER_BUCKET));
+        helper.useBlock(boiler, player);
+        helper.assertTrue(player.getMainHandItem().is(Items.BUCKET), "a agua nao entrou na caldeira");
+        helper.succeedWhen(() -> {
+            helper.assertTrue(omega(helper, turbine.south()) > 20.0, "eixo a " + omega(helper, turbine.south()) + " rad/s");
+            helper.assertTrue(fluid(helper, condenser) > 10, "o vapor nao virou agua");
         });
     }
 

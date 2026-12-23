@@ -8,9 +8,14 @@ import com.mechanica.automation.minecraft.MonitorBlock;
 import com.mechanica.automation.minecraft.SensorBlock;
 import com.mechanica.automation.minecraft.SpeedControllerBlock;
 import com.mechanica.core.MechanicaConstants;
+import com.mechanica.fluid.minecraft.FluidPipeBlock;
+import com.mechanica.fluid.minecraft.FluidPumpBlock;
+import com.mechanica.fluid.minecraft.FluidValveBlock;
+import com.mechanica.industrial.minecraft.BoilerBlock;
 import com.mechanica.industrial.minecraft.CardanBlock;
 import com.mechanica.industrial.minecraft.CastingTableBlock;
 import com.mechanica.industrial.minecraft.CogwheelBlock;
+import com.mechanica.industrial.minecraft.CondenserBlock;
 import com.mechanica.industrial.minecraft.PulleyBlock;
 import com.mechanica.industrial.minecraft.ReverserBlock;
 import com.mechanica.industrial.machining.MachineTool;
@@ -24,6 +29,8 @@ import com.mechanica.industrial.minecraft.ProcessingBlock;
 import com.mechanica.industrial.minecraft.ProcessorCoreBlock;
 import com.mechanica.industrial.minecraft.RotorModuleBlock;
 import com.mechanica.industrial.minecraft.ShaftBlock;
+import com.mechanica.industrial.minecraft.SteamPipeBlock;
+import com.mechanica.industrial.minecraft.SteamTurbineBlock;
 import com.mechanica.industrial.modular.ModuleKind;
 import com.mechanica.industrial.processing.ProcessKind;
 import com.mechanica.mechanical.grid.Cog;
@@ -60,6 +67,17 @@ public final class ModBlocks {
     public static final DeferredBlock<PulleyBlock> PULLEY = REGISTER.registerBlock("pulley", PulleyBlock::new, transmission());
     public static final DeferredBlock<CardanBlock> CARDAN = REGISTER.registerBlock("cardan", CardanBlock::new, transmission());
     public static final DeferredBlock<ReverserBlock> REVERSER = REGISTER.registerBlock("reverser", ReverserBlock::new, transmission());
+    public static final DeferredBlock<FluidPipeBlock> FLUID_PIPE = REGISTER.registerBlock("fluid_pipe", FluidPipeBlock::new, transmission());
+    public static final DeferredBlock<FluidValveBlock> FLUID_VALVE = REGISTER.registerBlock("fluid_valve", FluidValveBlock::new, transmission());
+    public static final DeferredBlock<FluidPumpBlock> FLUID_PUMP = REGISTER.registerBlock("fluid_pump", FluidPumpBlock::new, transmission());
+    public static final DeferredBlock<SteamPipeBlock> STEAM_PIPE = REGISTER.registerBlock("steam_pipe", SteamPipeBlock::new, transmission());
+    public static final DeferredBlock<BoilerBlock> BOILER = REGISTER.registerBlock("boiler", BoilerBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops()
+                    .lightLevel(s -> s.getValue(BoilerBlock.LIT) ? FIRE_LIGHT : 0));
+    public static final DeferredBlock<SteamTurbineBlock> STEAM_TURBINE = REGISTER.registerBlock("steam_turbine", SteamTurbineBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops());
+    public static final DeferredBlock<CondenserBlock> CONDENSER = REGISTER.registerBlock("condenser", CondenserBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops());
     public static final DeferredBlock<FuelEngineBlock> FUEL_ENGINE = REGISTER.registerBlock("fuel_engine", FuelEngineBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops()
                     .lightLevel(s -> s.getValue(FuelEngineBlock.LIT) ? FIRE_LIGHT : 0));

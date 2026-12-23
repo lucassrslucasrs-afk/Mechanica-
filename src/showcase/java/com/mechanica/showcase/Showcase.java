@@ -6,6 +6,7 @@ import com.mechanica.industrial.minecraft.CardanBlock;
 import com.mechanica.industrial.minecraft.MachineBlock;
 import com.mechanica.industrial.minecraft.MachineToolBlock;
 import com.mechanica.industrial.minecraft.Operable;
+import com.mechanica.industrial.minecraft.ShaftNodeBlockEntity;
 import com.mechanica.registry.ModBlocks;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.logging.LogUtils;
@@ -58,6 +59,8 @@ public final class Showcase {
     private static final int CORE_X = 6;
     private static final int CORE_Z = LINE_Z - 20;
     private static final int GEARS_Z = LINE_Z - 10;
+    /** Tempo para a caldeira chegar a pressao. */
+    private static final int STEAM_UP = 1500;
     private static final int BUILD_AT = 60;
     private static final int WARM_UP = 260;
     /** Quadros de uma sequencia, um a cada dois ticks. */
@@ -76,6 +79,8 @@ public final class Showcase {
             new Shot("eixos", -4.0, GROUND + 2.2, LINE_Z + 4.0, 180.0F, 36.0F, SETTLE, FRAMES),
             new Shot("transmissao_a", 1.5, GROUND + 2.6, GEARS_Z + 5.5, 180.0F, 24.0F, SETTLE, FRAMES),
             new Shot("transmissao_b", 0.5, GROUND + 1.4, GEARS_Z + 2.6, 150.0F, 12.0F, SETTLE, FRAMES),
+            new Shot("vapor_a", 11.5, GROUND + 2.6, GEARS_Z + 6.5, 180.0F, 22.0F, STEAM_UP, FRAMES),
+            new Shot("vapor_b", 15.0, GROUND + 3.0, GEARS_Z + 4.5, 160.0F, 26.0F, SETTLE, 1),
             new Shot("blocos_1", 4.5, GROUND + 4.5, 15.5, 180.0F, 12.0F, SETTLE, 1),
             new Shot("blocos_2", 12.5, GROUND + 4.5, 15.5, 180.0F, 12.0F, SETTLE, 1));
 
@@ -167,6 +172,11 @@ public final class Showcase {
                 LogUtils.getLogger().info("[vitrine] {}: {}", LINE.get(x).getKey(), machine.report().getString());
             }
         }
+        if (level.getBlockEntity(new BlockPos(11, GROUND, GEARS_Z)) instanceof Operable boiler && level.getBlockEntity(new BlockPos(13, GROUND, GEARS_Z)) instanceof Operable condenser
+                && level.getBlockEntity(new BlockPos(13, GROUND + 1, GEARS_Z)) instanceof ShaftNodeBlockEntity turbine) {
+            LogUtils.getLogger().info("[vitrine] caldeira: {} / condensador: {} / turbina a {} rad/s", boiler.report().getString(), condenser.report().getString(),
+                    turbine.shaftState().omega());
+        }
         for (int x : new int[] {CORE_X, CORE_X + 5}) {
             if (level.getBlockEntity(new BlockPos(x, GROUND, CORE_Z)) instanceof Operable machine) {
                 LogUtils.getLogger().info("[vitrine] nucleo: {}", machine.report().getString());
@@ -194,7 +204,7 @@ public final class Showcase {
         level.setDayTime(5000L);
         level.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, level.getServer());
         level.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, level.getServer());
-        for (BlockPos p : BlockPos.betweenClosed(-12, GROUND - 1, -4, 24, GROUND - 1, LINE_Z + 10)) {
+        for (BlockPos p : BlockPos.betweenClosed(-12, GROUND - 1, -4, 26, GROUND - 1, LINE_Z + 10)) {
             level.setBlock(p, Blocks.SMOOTH_STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
         }
         int i = 0;
@@ -211,6 +221,7 @@ public final class Showcase {
         line(level, player);
         large(level, player);
         gears(level, player);
+        steam(level, player);
     }
 
     private static void give(ServerLevel level, ServerPlayer player, BlockPos at, String item, int count) {
@@ -251,6 +262,39 @@ public final class Showcase {
         give(level, player, processor, "minecraft:cobblestone", 64);
     }
 
+    private static void place(ServerLevel level, BlockPos at, BlockState state) {
+        level.setBlock(at, Block.updateFromNeighbourShapes(state, level, at), Block.UPDATE_ALL);
+    }
+
+    /** Lago, bomba, caldeira, turbina e condensador, com a agua voltando. */
+    private static void steam(ServerLevel level, ServerPlayer player) {
+        BlockPos o = new BlockPos(11, GROUND, GEARS_Z);
+        BlockPos turbine = o.offset(2, 1, 0);
+        place(level, o, facing(block("boiler"), Direction.SOUTH));
+        place(level, turbine, facing(block("steam_turbine"), Direction.SOUTH));
+        place(level, turbine.below(), block("condenser").defaultBlockState());
+        for (BlockPos p : List.of(turbine.below().east(), turbine.below().south().east())) {
+            level.setBlock(p.below(), Blocks.WATER.defaultBlockState(), Block.UPDATE_ALL);
+        }
+        level.setBlock(turbine.below().below(), Blocks.WATER.defaultBlockState(), Block.UPDATE_ALL);
+        for (BlockPos p : List.of(o.above(), o.above(2), o.above(2).east(), o.above(2).east(2))) {
+            place(level, p, block("steam_pipe").defaultBlockState());
+        }
+        along(level, turbine.north(), "shaft", Direction.Axis.Z);
+        // agua: um lago a esquerda, bomba com motor, valvula e caldeira
+        BlockPos pump = o.west(3);
+        level.setBlock(pump.west().below(), Blocks.SMOOTH_STONE.defaultBlockState(), Block.UPDATE_ALL);
+        place(level, pump.west(), block("storage_tank").defaultBlockState());
+        belt(level, player, pump.west(), pump.west(), "minecraft:water_bucket");
+        place(level, pump, facing(block("fluid_pump"), Direction.EAST));
+        level.setBlock(pump.north(), facing(block("fuel_engine"), Direction.NORTH), Block.UPDATE_ALL);
+        give(level, player, pump.north(), "minecraft:coal", 64);
+        along(level, o.west(2), "fluid_valve", Direction.Axis.X);
+        place(level, o.west(1), block("fluid_pipe").defaultBlockState());
+        belt(level, player, o, o, "minecraft:water_bucket");
+        give(level, player, o, "minecraft:coal", 64);
+    }
+
     private static void along(ServerLevel level, BlockPos at, String id, Direction.Axis axis) {
         level.setBlock(at, block(id).defaultBlockState().setValue(BlockStateProperties.AXIS, axis), Block.UPDATE_ALL);
     }
@@ -279,7 +323,7 @@ public final class Showcase {
     }
 
     private static void belt(ServerLevel level, ServerPlayer player, BlockPos a, BlockPos b, String item) {
-        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(item)), 16));
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(item)), item.endsWith("bucket") ? 1 : 16));
         for (BlockPos p : List.of(a, b)) {
             level.getBlockState(p).useItemOn(player.getMainHandItem(), level, player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(p), Direction.SOUTH, p, false));
         }

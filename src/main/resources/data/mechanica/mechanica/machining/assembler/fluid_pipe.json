@@ -1,0 +1,21 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:iron_plate",
+      "count": 2
+    },
+    {
+      "item": "mechanica:nozzle",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:fluid_pipe",
+      "count": 4
+    }
+  ],
+  "energy_j": 15000.0,
+  "tolerance_mm": 0.2
+}

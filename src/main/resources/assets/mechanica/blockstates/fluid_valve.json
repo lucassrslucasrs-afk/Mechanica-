@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "axis=y,open=false": {
+      "model": "mechanica:block/fluid_valve"
+    },
+    "axis=y,open=true": {
+      "model": "mechanica:block/fluid_valve_open"
+    },
+    "axis=z,open=false": {
+      "model": "mechanica:block/fluid_valve",
+      "x": 90
+    },
+    "axis=z,open=true": {
+      "model": "mechanica:block/fluid_valve_open",
+      "x": 90
+    },
+    "axis=x,open=false": {
+      "model": "mechanica:block/fluid_valve",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,open=true": {
+      "model": "mechanica:block/fluid_valve_open",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

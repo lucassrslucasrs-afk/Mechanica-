@@ -6,6 +6,7 @@ import com.mechanica.core.MechanicaConstants;
 import com.mechanica.core.system.Environment;
 import com.mechanica.core.system.InitReport;
 import com.mechanica.core.system.SystemRegistry;
+import com.mechanica.fluid.minecraft.FluidEvents;
 import com.mechanica.industrial.minecraft.IndustrialEvents;
 import com.mechanica.integration.IntegrationManager;
 import com.mechanica.registry.MechanicaRegistration;
@@ -40,6 +41,7 @@ public final class Mechanica {
         MechanicaRegistration.register(modEventBus);
         StructureEvents.register(modEventBus);
         IndustrialEvents.register(modEventBus);
+        FluidEvents.register(modEventBus);
         AutomationEvents.register(modEventBus);
         StorageEvents.register(modEventBus);
         VillageEvents.register();

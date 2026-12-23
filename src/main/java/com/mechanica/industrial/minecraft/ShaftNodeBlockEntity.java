@@ -46,6 +46,9 @@ public abstract class ShaftNodeBlockEntity extends PersistentBlockEntity impleme
     /** Acabou de entrar na rede. */
     protected void joined(ServerLevel server) {}
 
+    /** Vai sair da rede: o bloco foi retirado ou descarregado. */
+    protected void left(ServerLevel server) {}
+
     /** Verdadeiro se ha uma ponta de eixo nesta face. So no servidor. */
     public final boolean hasEnd(Face face) {
         return joinedEnds.contains(face);
@@ -117,6 +120,7 @@ public abstract class ShaftNodeBlockEntity extends PersistentBlockEntity impleme
         if (level instanceof ServerLevel server) {
             LevelShafts.get(server).remove(worldPosition);
             LevelMotion.get(server).remove(worldPosition);
+            left(server);
         }
     }
 

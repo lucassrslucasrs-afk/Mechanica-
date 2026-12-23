@@ -1,0 +1,41 @@
+{
+  "parent": "mechanica:fluids",
+  "display": {
+    "icon": {
+      "id": "mechanica:boiler"
+    },
+    "title": {
+      "translate": "technology.mechanica.steam"
+    },
+    "description": {
+      "translate": "technology.mechanica.steam.about"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "boiler": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:fluids": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:boiler"
+          }
+        ]
+      }
+    }
+  }
+}

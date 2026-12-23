@@ -49,6 +49,13 @@
     "mechanica:warehouse",
     "mechanica:dispatcher",
     "mechanica:supply_post",
-    "mechanica:production_desk"
+    "mechanica:production_desk",
+    "mechanica:fluid_pipe",
+    "mechanica:fluid_valve",
+    "mechanica:fluid_pump",
+    "mechanica:steam_pipe",
+    "mechanica:boiler",
+    "mechanica:steam_turbine",
+    "mechanica:condenser"
   ]
 }
