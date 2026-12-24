@@ -17,7 +17,6 @@
 - A roda pequena sobe só meia laje; as de 2 e 3 blocos sobem 1 bloco por vez.
 - Só carvão e carvão vegetal servem no motor de veículo; funis não o abastecem.
 - As peças giram na tela cinco vezes mais devagar que na simulação: na velocidade real pareceriam paradas ou ao contrário. As esteiras andam na velocidade certa.
-- Sons próprios.
 - A correia atravessa blocos no caminho, e a engrenagem grande só tem colisão no miolo.
 
 ## Jogando

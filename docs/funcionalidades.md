@@ -23,6 +23,7 @@
 | Progressão | 22 tecnologias |
 | Mundo | peças em 15 tipos de baú, 8 trocas com aldeões |
 | Multijogador | permissões por dono ou equipe |
+| Sons e efeitos | 30 sons próprios, fumaça, vapor, faíscas, lascas e terra levantada, que seguem o trabalho das máquinas: `sons-e-efeitos.md` |
 | Consulta | `/mechanica recipe [item]` |
 
 ## Só para teste, por comando de administrador
@@ -34,4 +35,4 @@ Prontos e testados fora do Minecraft, mas **o jogador não tem como usar**:
 - resistência estrutural dos blocos.
 
 ## Não existe
-Sons próprios; esteira inclinada; integração com JEI ou EMI.
+Esteira inclinada; integração com JEI ou EMI.
