@@ -22,7 +22,7 @@ Com a mão vazia, num corpo solto:
 - **Segurar o botão direito:** pega o ponto da mira. Olhe para cima para erguer, ande para trás para puxar, para a frente para empurrar. Soltar larga.
 - **Botão esquerdo:** dá um empurrão.
 
-A mão faz até 2000 N. Até uns 200 kg sobem; mais que isso, só arrasta ou rola; e várias toneladas nem se mexem. Várias pessoas somam força. Um carro parado ou sem carvão solta o freio enquanto alguém o segura. Não dá para erguer um corpo em cima do qual você está, nem o que está preso num mancal ou pistão.
+A mão faz até 2000 N. Até uns 200 kg sobem. Até uns 300 kg dá para arrastar no chão. Mais que isso, só tombando, com várias pessoas ou se tiver rodas. Várias pessoas somam força. Um carro parado ou sem carvão solta o freio enquanto alguém o segura. Não dá para erguer um corpo em cima do qual você está, nem o que está preso num mancal ou pistão.
 
 O clique no núcleo só vale se nada do próprio corpo estiver na frente dele.
 

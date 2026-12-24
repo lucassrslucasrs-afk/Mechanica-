@@ -664,7 +664,7 @@
   "item.mechanica.engineer_manual": "Engineer's manual",
   "key.mechanica.manual": "Open the manual",
   "hand.mechanica.light": "Holding %s kg",
-  "hand.mechanica.heavy": "%s kg: too heavy to lift; drag or roll it",
+  "hand.mechanica.heavy": "%s kg: too heavy to lift. Try dragging, tipping or rolling it",
   "material.mechanica.use.engineer_manual": "teaches the mod with 3D scenes; the key opens the lesson for what you look at",
   "manual.mechanica.power": "Engine, shaft and machine",
   "manual.mechanica.power.1": "Everything starts with a fuel engine. Its shaft comes out of the back, opposite the firebox.",

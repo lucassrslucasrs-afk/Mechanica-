@@ -664,7 +664,7 @@
   "item.mechanica.engineer_manual": "Manual do engenheiro",
   "key.mechanica.manual": "Abrir o manual",
   "hand.mechanica.light": "Segurando %s kg",
-  "hand.mechanica.heavy": "%s kg: pesado demais para erguer; dá para arrastar ou rolar",
+  "hand.mechanica.heavy": "%s kg: pesado demais para erguer. Tente arrastar, tombar ou rolar",
   "material.mechanica.use.engineer_manual": "ensina o mod com cenas em 3D; a tecla abre a lição do que está na mira",
   "manual.mechanica.power": "Motor, eixo e máquina",
   "manual.mechanica.power.1": "Tudo começa num motor a combustível. O eixo dele sai por trás, do lado oposto ao da fornalha.",

@@ -25,7 +25,7 @@ jobs:
         run: |
           chmod +x gradlew
           mkdir -p run-showcase
-          printf 'onboardAccessibility:false\npauseOnLostFocus:false\nrenderDistance:4\nsimulationDistance:5\nguiScale:2\ntutorialStep:none\nnarrator:0\nsoundCategory_master:0.9\nsoundCategory_music:0.0\nsoundCategory_ambient:0.0\nmaxFps:30\n' > run-showcase/options.txt
+          printf 'lang:pt_br\nonboardAccessibility:false\npauseOnLostFocus:false\nrenderDistance:4\nsimulationDistance:5\nguiScale:2\ntutorialStep:none\nnarrator:0\nsoundCategory_master:0.9\nsoundCategory_music:0.0\nsoundCategory_ambient:0.0\nmaxFps:30\n' > run-showcase/options.txt
           # sem placa de som: o OpenAL grava num arquivo o que tocaria
           printf '[general]\ndrivers = wave\nfrequency = 44100\nchannels = stereo\nsample-type = int16\n[wave]\nfile = %s/jogo.wav\n' "$PWD" > alsoft.conf
           export ALSOFT_CONF="$PWD/alsoft.conf" ALSOFT_DRIVERS=wave

@@ -67,10 +67,7 @@ final class Handling {
             BlockPos core = new BlockPos(X + 4 * i, GROUND, Z);
             set(level, core, ModBlocks.PHYSICS_CORE.get().defaultBlockState());
             set(level, core.above(), (i == 0 ? Blocks.OAK_PLANKS : Blocks.STONE_BRICKS).defaultBlockState());
-            if (i == 1) {
-                set(level, core.above(2), Blocks.STONE_BRICKS.defaultBlockState());
-            }
-            glue(level, player, core, core.above(1 + i));
+            glue(level, player, core, core.above());
             click(level, player, core);
         }
     }
@@ -124,9 +121,11 @@ final class Handling {
             note(game, "pedra parada");
             use(game, true);
         } else if (tick > 250 && tick <= 310) {
-            game.options.keyDown.setDown(true); // anda para tras puxando
+            game.options.keyDown.setDown(true); // anda devagar para tras, puxando
+            game.options.keyShift.setDown(true);
         } else if (tick == 311) {
             game.options.keyDown.setDown(false);
+            game.options.keyShift.setDown(false);
             note(game, "pedra arrastada");
             use(game, false);
         } else if (tick == 330) {
