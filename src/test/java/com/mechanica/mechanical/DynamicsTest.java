@@ -30,6 +30,7 @@ class DynamicsTest {
         for (int i = 0; i < shafts; i++) {
             int s = n.addNode(NodeSpec.passive().withInertia(2.0).withFriction(new Friction(1.0, 0.02)));
             n.connect(last, s, 1.0);
+            n.setSpeed(s, 30.0);
             last = s;
         }
         n.setSpeed(engine, 30.0);
