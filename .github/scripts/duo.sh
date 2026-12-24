@@ -28,5 +28,5 @@ done
 sleep 20
 grep -hF '[duo]' "$base/server.log" "$base/Ana.log" "$base/Bia.log" | sed -E 's/^.*\[duo\]/[duo]/'
 echo "--- avisos"
-for f in server Ana Bia; do grep -E '/(WARN|ERROR|FATAL)\]|Exception' "$base/$f.log" | grep -iE 'mechanica|exception|error|desync|moved' | cut -c1-260 | sort | uniq -c | sort -rn | head -15; done
-grep -q '\[duo\] fim' "$base/server.log" || { tail -n 60 "$base/server.log"; tail -n 60 "$base/Ana.log"; exit 1; }
+for f in server Ana Bia; do grep -E '/(WARN|ERROR|FATAL)\]|Exception' "$base/$f.log" | grep -iE 'mechanica|exception|error|desync|moved' | grep -vE 'VanillaPack|OpenAL|flite|SoundEngine|arrator|gradle' | cut -c1-260 | sed -E 's/^\[[0-9:]+\] //' | sort | uniq -c | sort -rn | head -15; done
+grep -q '\[duo\] fim' "$base/server.log" || { grep -v oshi "$base/server.log" | grep -v FileUtil | tail -n 40; grep -B2 -A12 "Unreported exception" "$base/Ana.log" "$base/Bia.log"; exit 1; }

@@ -116,7 +116,9 @@ final class DuoClient {
             game.setScreen(null);
         }
         act(game);
-        watch(game);
+        if (game.level != null) { // pode ter acabado de sair
+            watch(game);
+        }
     }
 
     private static String read() {
@@ -145,12 +147,12 @@ final class DuoClient {
         switch (step) {
             case "ocupado" -> {
                 if (!ana()) {
-                    sit(game, 0);
+                    sit(game, true);
                 }
             }
             case "senta" -> {
                 if (!ana()) {
-                    sit(game, 1);
+                    sit(game, false);
                 }
                 if (tick == 60) {
                     photo(game, step);
@@ -159,10 +161,10 @@ final class DuoClient {
             case "dirige", "dirige_ruim" -> {
                 game.options.setCameraType(CameraType.THIRD_PERSON_BACK);
                 if (ana()) {
-                    if (tick == 1) {
+                    if (tick == 1 && step.equals("dirige")) { // no segundo trecho o motor ja esta ligado
                         KeyMapping.click(InputConstants.getKey(GLFW.GLFW_KEY_R, 0));
                     }
-                    keys(game, step.equals("dirige") ? 1 : -1, tick > 60 && tick < 120 ? 1 : 0, false);
+                    keys(game, 1, tick > 60 && tick < 120 ? 1 : 0, false);
                 }
                 if (tick > 80 && tick % 4 == 0) {
                     photo(game, step);
@@ -235,11 +237,12 @@ final class DuoClient {
     }
 
     /** Olha para o assento e clica, como quem joga. */
-    private void sit(Minecraft game, int seat) {
+    private void sit(Minecraft game, boolean pilot) {
         StructureEntity car = nearest(game);
-        if (car == null || seat >= car.cabin().seats().size() || game.player.isPassenger()) {
+        if (car == null || car.cabin().seats().size() < 2 || game.player.isPassenger()) {
             return;
         }
+        int seat = pilot ? car.cabin().pilot() : 1 - car.cabin().pilot();
         Seat s = car.cabin().seats().get(seat);
         Vector3d to = car.replica().current().toWorld(new Vector3d(s.pos().x() + 0.5, s.pos().y() + 0.4, s.pos().z() + 0.5), new Vector3d())
                 .sub(game.player.getX(), game.player.getEyeY(), game.player.getZ());

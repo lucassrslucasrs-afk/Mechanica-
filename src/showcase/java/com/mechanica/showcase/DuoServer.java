@@ -107,6 +107,11 @@ public final class DuoServer {
         if (closed) {
             return;
         }
+        if (step > 0 && ana == null && !List.of("sai", "volta").contains(STEPS.get(step).name())) {
+            LogUtils.getLogger().error("[duo] Ana nao voltou");
+            close(event);
+            return;
+        }
         if (step < 0) {
             if (++waited > PATIENCE) {
                 LogUtils.getLogger().error("[duo] so chegaram: {}", (Object) event.getServer().getPlayerNames());
