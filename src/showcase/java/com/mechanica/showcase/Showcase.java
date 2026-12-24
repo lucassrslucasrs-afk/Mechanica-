@@ -2,6 +2,7 @@ package com.mechanica.showcase;
 
 import com.mechanica.automation.minecraft.AttachedBlock;
 import com.mechanica.api.sensor.IMeasurable;
+import com.mechanica.client.sound.Soundscape;
 import com.mechanica.core.MechanicaConstants;
 import com.mechanica.industrial.minecraft.CardanBlock;
 import com.mechanica.industrial.minecraft.MachineBlock;
@@ -81,14 +82,15 @@ public final class Showcase {
     private record Shot(String name, double x, double y, double z, float yaw, float pitch, int delay, int frames) {}
 
     private static final List<Shot> SHOTS = List.of(
-            new Shot("linha_a", 1.5, GROUND + 1.9, LINE_Z + 3.4, 180.0F, 38.0F, WARM_UP, FRAMES),
+            new Shot("linha_a", 1.5, GROUND + 1.9, LINE_Z + 3.4, 180.0F, 38.0F, WARM_UP, 70),
             new Shot("linha_b", 5.5, GROUND + 1.9, LINE_Z + 3.4, 180.0F, 38.0F, SETTLE, FRAMES),
-            new Shot("linha_c", 10.0, GROUND + 1.9, LINE_Z + 3.4, 180.0F, 38.0F, SETTLE, FRAMES),
+            new Shot("linha_c", 10.0, GROUND + 1.9, LINE_Z + 3.4, 180.0F, 38.0F, SETTLE, 70),
+            new Shot("fumaca", 5.5, GROUND + 3.4, LINE_Z - 7.0, 0.0F, 18.0F, SETTLE, 30),
             new Shot("grandes", 9.0, GROUND + 2.6, LINE_Z - 14.0, 180.0F, 20.0F, SETTLE, FRAMES),
             new Shot("eixos", -4.0, GROUND + 2.2, LINE_Z + 4.0, 180.0F, 36.0F, SETTLE, FRAMES),
             new Shot("transmissao_a", 1.5, GROUND + 2.6, GEARS_Z + 5.5, 180.0F, 24.0F, SETTLE, FRAMES),
             new Shot("transmissao_b", 0.5, GROUND + 1.4, GEARS_Z + 2.6, 150.0F, 12.0F, SETTLE, FRAMES),
-            new Shot("vapor_a", 11.5, GROUND + 2.6, GEARS_Z + 6.5, 180.0F, 22.0F, STEAM_UP, FRAMES),
+            new Shot("vapor_a", 11.5, GROUND + 2.6, GEARS_Z + 6.5, 180.0F, 22.0F, STEAM_UP, 50),
             new Shot("vapor_b", 15.0, GROUND + 3.0, GEARS_Z + 4.5, 160.0F, 26.0F, SETTLE, 1),
             new Shot("eletrica_a", 2.5, GROUND + 2.4, WIRES_Z + 4.5, 180.0F, 20.0F, SETTLE, FRAMES),
             new Shot("eletrica_b", 10.5, GROUND + 2.4, WIRES_Z + 4.5, 180.0F, 20.0F, SETTLE, 1),
@@ -192,6 +194,7 @@ public final class Showcase {
                 return;
             }
             frame = 0;
+            heard(game, shot.name);
             game.getSingleplayerServer().execute(() -> report(game));
             next++;
             if (next == SHOTS.size()) {
@@ -220,6 +223,11 @@ public final class Showcase {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+    }
+
+    /** O que esta soando e quantas particulas ha. */
+    static void heard(Minecraft game, String when) {
+        LogUtils.getLogger().info("[vitrine] sons em {}: {} / jogo: {} / particulas: {}", when, Soundscape.playing(), game.getSoundManager().getDebugString(), game.particleEngine.countParticles());
     }
 
     private static void report(Minecraft game) {

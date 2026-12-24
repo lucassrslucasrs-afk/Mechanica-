@@ -41,6 +41,11 @@ public final class PartMotions {
         }
     }
 
+    /** Rotacao (rad/s) ou, nas pecas que nao giram, o ultimo valor recebido; zero para {@code part} negativo. */
+    public double latest(int part) {
+        return part < 0 || part >= target.length ? 0.0 : target[part];
+    }
+
     /** Angulo (rad) para desenhar; zero para {@code part} negativo. */
     public double angle(int part, double partialTick) {
         return part < 0 || part >= current.length ? 0.0 : previous[part] + (current[part] - previous[part]) * partialTick;

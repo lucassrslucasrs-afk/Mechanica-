@@ -113,6 +113,7 @@ public final class StructureManager {
         StructureEntity entity;
         /** Nulo sem assento de piloto. */
         Vehicle vehicle;
+        final VehicleCues cues = new VehicleCues();
         PilotKeys keys = PilotKeys.NONE;
         int keysAge;
 
@@ -587,6 +588,7 @@ public final class StructureManager {
         }
         double supply = a.built == null ? KIT_SUPPLY : a.stores.hasFuel() ? a.built.parts().installedWatts() : 0.0;
         a.vehicle.tick(a.body, manned ? a.keys : null, supply, air, level.getSeaLevel(), terrain, TICK_SECONDS);
+        a.cues.listen(level, a.body.position(), a.vehicle, a.built != null && a.built.parts().installedWatts() > 0.0, supply > 0.0);
         if (a.vehicle.running()) {
             a.stores.burn(a.built == null ? 0.0 : (1000.0 * a.vehicle.instruments().powerKilowatts() + IDLE * supply) * TICK_SECONDS);
             collisions.wake(a.bodyId); // parado no ar ou no chao, ainda precisa responder aos comandos

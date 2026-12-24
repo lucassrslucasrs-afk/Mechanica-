@@ -1,0 +1,280 @@
+{
+  "engine_compact": {
+    "subtitle": "subtitles.mechanica.engine_compact",
+    "sounds": [
+      {
+        "name": "mechanica:engine_compact",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "engine": {
+    "subtitle": "subtitles.mechanica.engine",
+    "sounds": [
+      {
+        "name": "mechanica:engine",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "engine_heavy": {
+    "subtitle": "subtitles.mechanica.engine_heavy",
+    "sounds": [
+      {
+        "name": "mechanica:engine_heavy",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "propeller": {
+    "subtitle": "subtitles.mechanica.propeller",
+    "sounds": [
+      {
+        "name": "mechanica:propeller",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "rolling": {
+    "subtitle": "subtitles.mechanica.rolling",
+    "sounds": [
+      {
+        "name": "mechanica:rolling",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fuel_engine": {
+    "subtitle": "subtitles.mechanica.fuel_engine",
+    "sounds": [
+      {
+        "name": "mechanica:fuel_engine",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "gears": {
+    "subtitle": "subtitles.mechanica.gears",
+    "sounds": [
+      {
+        "name": "mechanica:gears",
+        "attenuation_distance": 10
+      }
+    ]
+  },
+  "turbine": {
+    "subtitle": "subtitles.mechanica.turbine",
+    "sounds": [
+      {
+        "name": "mechanica:turbine",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "electric": {
+    "subtitle": "subtitles.mechanica.electric",
+    "sounds": [
+      {
+        "name": "mechanica:electric",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "pump": {
+    "subtitle": "subtitles.mechanica.pump",
+    "sounds": [
+      {
+        "name": "mechanica:pump",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "crushing": {
+    "subtitle": "subtitles.mechanica.crushing",
+    "sounds": [
+      {
+        "name": "mechanica:crushing",
+        "attenuation_distance": 18
+      }
+    ]
+  },
+  "cutting": {
+    "subtitle": "subtitles.mechanica.cutting",
+    "sounds": [
+      {
+        "name": "mechanica:cutting",
+        "attenuation_distance": 18
+      }
+    ]
+  },
+  "mixing": {
+    "subtitle": "subtitles.mechanica.mixing",
+    "sounds": [
+      {
+        "name": "mechanica:mixing",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "belt": {
+    "subtitle": "subtitles.mechanica.belt",
+    "sounds": [
+      {
+        "name": "mechanica:belt",
+        "attenuation_distance": 10
+      }
+    ]
+  },
+  "press": {
+    "subtitle": "subtitles.mechanica.press",
+    "sounds": [
+      {
+        "name": "mechanica:press",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "arm": {
+    "subtitle": "subtitles.mechanica.arm",
+    "sounds": [
+      {
+        "name": "mechanica:arm",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "fire": {
+    "subtitle": "subtitles.mechanica.fire",
+    "sounds": [
+      {
+        "name": "mechanica:fire",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "mechanica:fire2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "steam": {
+    "subtitle": "subtitles.mechanica.steam",
+    "sounds": [
+      {
+        "name": "mechanica:steam",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "zap": {
+    "subtitle": "subtitles.mechanica.zap",
+    "sounds": [
+      {
+        "name": "mechanica:zap",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "mechanica:zap2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "breaker": {
+    "subtitle": "subtitles.mechanica.breaker",
+    "sounds": [
+      {
+        "name": "mechanica:breaker",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "engine_start": {
+    "subtitle": "subtitles.mechanica.engine_start",
+    "sounds": [
+      {
+        "name": "mechanica:engine_start",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "engine_stop": {
+    "subtitle": "subtitles.mechanica.engine_stop",
+    "sounds": [
+      {
+        "name": "mechanica:engine_stop",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "gear_shift": {
+    "subtitle": "subtitles.mechanica.gear_shift",
+    "sounds": [
+      {
+        "name": "mechanica:gear_shift",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "clutch": {
+    "subtitle": "subtitles.mechanica.clutch",
+    "sounds": [
+      {
+        "name": "mechanica:clutch",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "hold": {
+    "subtitle": "subtitles.mechanica.hold",
+    "sounds": [
+      {
+        "name": "mechanica:hold",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "halt": {
+    "subtitle": "subtitles.mechanica.halt",
+    "sounds": [
+      {
+        "name": "mechanica:halt",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "core_on": {
+    "subtitle": "subtitles.mechanica.core_on",
+    "sounds": [
+      {
+        "name": "mechanica:core_on",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "core_off": {
+    "subtitle": "subtitles.mechanica.core_off",
+    "sounds": [
+      {
+        "name": "mechanica:core_off",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "refuse": {
+    "subtitle": "subtitles.mechanica.refuse",
+    "sounds": [
+      {
+        "name": "mechanica:refuse",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "adjust": {
+    "subtitle": "subtitles.mechanica.adjust",
+    "sounds": [
+      {
+        "name": "mechanica:adjust",
+        "attenuation_distance": 16
+      }
+    ]
+  }
+}

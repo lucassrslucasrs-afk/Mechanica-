@@ -29,7 +29,7 @@ import org.joml.Vector3dc;
 
 /**
  * Pecas que se mexem num veiculo, numeradas do mesmo jeito no servidor e no cliente: primeiro as que giram ou inclinam, depois as que
- * acompanham o volante, as saidas das embreagens e caixas de marchas, e por fim as molas das rodas (m).
+ * acompanham o volante, as saidas das embreagens e caixas de marchas, as molas das rodas (m) e, por ultimo, quanto os motores trabalham.
  */
 final class VehicleMotions {
     private final SortedMap<GridPos, VehicleBlock> blocks;
@@ -65,7 +65,16 @@ final class VehicleMotions {
     }
 
     int size() {
-        return moving.size() + turning.size() + outputs.size() + springs.size();
+        return effort() + 1;
+    }
+
+    /** Numero de quanto os motores trabalham, de 0 a 1. */
+    int effort() {
+        return firstSpring() + springs.size();
+    }
+
+    private int firstSpring() {
+        return moving.size() + turning.size() + outputs.size();
     }
 
     /** Numero de cada peca que gira ou inclina. */
@@ -82,7 +91,7 @@ final class VehicleMotions {
 
     /** Numero de quanto cada roda desceu ou subiu na suspensao. */
     Map<GridPos, Integer> springs() {
-        return numbers(springs, size() - springs.size());
+        return numbers(springs, firstSpring());
     }
 
     private static Map<GridPos, Integer> numbers(Collection<GridPos> parts, int first) {
@@ -97,7 +106,7 @@ final class VehicleMotions {
             VehicleBlock b = blocks.get(moving.get(i));
             spins[i] = b == null || b.kind() != VehicleBlock.Kind.CONTROL_SURFACE;
         }
-        Arrays.fill(spins, moving.size() + turning.size(), spins.length - springs.size(), true);
+        Arrays.fill(spins, moving.size() + turning.size(), firstSpring(), true);
         return new PartMotions(spins);
     }
 
@@ -137,6 +146,7 @@ final class VehicleMotions {
         for (int i = 0; i < springs.size(); i++) {
             out[last++] = (float) vehicle.sag(i);
         }
+        out[last] = (float) vehicle.effort();
         return out;
     }
 

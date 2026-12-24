@@ -78,6 +78,8 @@ public final class Vehicle {
     /** Forca maxima de arrancada, em relacao ao peso. */
     private static final double MAX_DRIVE = 0.6;
     private static final double MOVING_SPEED = 0.3;
+    /** Motor ligado sem fazer forca, na escala de {@link #effort}. */
+    public static final double IDLE_EFFORT = 0.2;
     /** Mais devagar que isto (m/s), um carro sem forca nas rodas nao sai rolando sozinho. */
     private static final double PARKED_SPEED = 0.5;
     /** Abaixo disso (m/s) a asa nao trabalha e o aviso de estol nao faz sentido. */
@@ -96,6 +98,7 @@ public final class Vehicle {
     private final double[] axles;
     private double trim;
     private Instruments instruments;
+    private double effort;
     private final Gearbox gearbox;
 
     public Vehicle(VehicleParts parts, FlightAxes axes) {
@@ -160,6 +163,11 @@ public final class Vehicle {
         return gearbox.state();
     }
 
+    /** Quanto os motores trabalham, para o som e a fumaca: 0 = parados, {@link #IDLE_EFFORT} = ligados sem fazer forca, 1 = potencia toda. */
+    public double effort() {
+        return effort;
+    }
+
     /** Painel do ultimo passo; nulo antes do primeiro. */
     public Instruments instruments() {
         return instruments;
@@ -211,6 +219,8 @@ public final class Vehicle {
         if (fly(body, keys, now, air, seconds) && !grounded) {
             warnings.add(VehicleState.Warning.STALL);
         }
+        double share = parts.installedWatts() > 0.0 ? Math.min(1.0, Math.abs(watts) / parts.installedWatts()) : 0.0;
+        effort = supplyWatts > 0.0 ? spool * (IDLE_EFFORT + (1.0 - IDLE_EFFORT) * share) : 0.0;
         read(body, now, air, altitude, watts, warnings);
     }
 

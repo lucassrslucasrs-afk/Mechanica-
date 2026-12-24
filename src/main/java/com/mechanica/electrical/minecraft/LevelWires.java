@@ -8,13 +8,11 @@ import com.mechanica.electrical.grid.WirePart;
 import com.mechanica.physics.electrical.SourceModel;
 import com.mechanica.structures.minecraft.LevelStructureView;
 import com.mechanica.structures.selection.GridPos;
+import com.mechanica.world.effect.Effects;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 
 /** Fiacao de cada mundo do servidor. Nao e salva: cada peca se inscreve ao carregar. */
 public final class LevelWires {
@@ -37,8 +35,7 @@ public final class LevelWires {
         }
         for (GridPos p : wires.grid.advance(TICK_SECONDS)) {
             BlockPos pos = LevelStructureView.toBlockPos(p);
-            level.sendParticles(ParticleTypes.LARGE_SMOKE, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 8, 0.2, 0.2, 0.2, 0.02);
-            level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.5F, 1.2F);
+            Effects.shortCircuit(level, pos);
             level.destroyBlock(pos, true);
         }
     }

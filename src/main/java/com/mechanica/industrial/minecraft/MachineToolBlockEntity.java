@@ -63,6 +63,11 @@ public final class MachineToolBlockEntity extends BatchMachineBlockEntity {
         return selected().map(List::of).orElse(List.of());
     }
 
+    @Override
+    boolean cuts() {
+        return kind().cuts();
+    }
+
     /** Passa para a proxima peca; depois da ultima, desliga. */
     @Override
     public Component useSneaking(Player player) {

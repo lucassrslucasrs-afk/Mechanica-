@@ -32,5 +32,16 @@ public final class ClientConfig {
                     ConfigLimits.HUD_OPACITY.min(),
                     ConfigLimits.HUD_OPACITY.max());
 
+    public static final ModConfigSpec.DoubleValue MACHINE_VOLUME = BUILDER
+            .comment("Volume do barulho continuo das maquinas e dos veiculos (0 = desligado). O controle de blocos do jogo tambem vale.")
+            .defineInRange("machineVolume",
+                    ConfigLimits.MACHINE_VOLUME.def(),
+                    ConfigLimits.MACHINE_VOLUME.min(),
+                    ConfigLimits.MACHINE_VOLUME.max());
+
+    public static final ModConfigSpec.BooleanValue MACHINE_PARTICLES = BUILDER
+            .comment("Fumaca, vapor, faiscas e poeira das maquinas e dos veiculos.")
+            .define("machineParticles", true);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 }

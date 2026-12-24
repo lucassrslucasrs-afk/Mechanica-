@@ -9,7 +9,9 @@ import com.mechanica.electrical.protection.Fuse;
 import com.mechanica.industrial.minecraft.Operable;
 import com.mechanica.registry.ModBlockEntities;
 import com.mechanica.registry.ModItems;
+import com.mechanica.registry.ModSounds;
 import com.mechanica.structures.minecraft.LevelStructureView;
+import com.mechanica.world.effect.Effects;
 import java.util.Map;
 import java.util.OptionalInt;
 import net.minecraft.core.BlockPos;
@@ -17,8 +19,6 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -84,7 +84,11 @@ public final class ProtectionBlockEntity extends WirePartBlockEntity implements 
         tripped &= !closed;
         server.setBlock(worldPosition, getBlockState().setValue(InlineBlock.ENABLED, closed), Block.UPDATE_CLIENTS);
         LevelWires.get(server).setClosed(worldPosition, closed);
-        server.playSound(null, worldPosition, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.5F, closed ? 0.7F : 0.5F);
+        if (fuse() && !closed) {
+            Effects.shortCircuit(server, worldPosition);
+        } else {
+            Effects.play(server, worldPosition, ModSounds.BREAKER, 0.7F, closed ? 1.1F : 0.9F);
+        }
         setChanged();
     }
 

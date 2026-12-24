@@ -1,9 +1,11 @@
 package com.mechanica.structures.minecraft;
 
+import com.mechanica.registry.ModSounds;
 import com.mechanica.structures.vehicle.Suspension;
 import com.mechanica.structures.vehicle.VehicleBlock;
 import com.mechanica.structures.vehicle.WheelSize;
 import com.mechanica.structures.vehicle.WheelSpec;
+import com.mechanica.world.effect.Effects;
 import com.mojang.serialization.MapCodec;
 import java.util.Locale;
 import net.minecraft.core.BlockPos;
@@ -72,6 +74,7 @@ public final class WheelBlock extends HorizontalDirectionalBlock implements Vehi
         if (!level.isClientSide) {
             BlockState now = state.cycle(player.isShiftKeyDown() ? TIRE : SPRING);
             level.setBlock(pos, now, Block.UPDATE_ALL);
+            Effects.play(level, pos, ModSounds.ADJUST, 0.6F, player.isShiftKeyDown() ? 0.8F : 1.0F);
             WheelSpec spec = spec(now);
             player.displayClientMessage(Component.translatable("vehicle.mechanica.wheel", spec.size().diameter(),
                     Component.translatable("vehicle.mechanica.suspension." + spec.suspension().name().toLowerCase(Locale.ROOT))), true);

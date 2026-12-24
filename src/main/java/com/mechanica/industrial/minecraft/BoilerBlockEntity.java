@@ -23,11 +23,11 @@ import com.mechanica.thermal.steam.SteamVessel;
 import com.mechanica.thermal.steam.VesselState;
 import com.mechanica.thermal.steam.VesselStateNbt;
 import com.mechanica.thermal.steam.VesselStatus;
+import com.mechanica.world.effect.Effects;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -35,6 +35,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidUtil;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
@@ -124,7 +125,7 @@ public final class BoilerBlockEntity extends HotMachineBlockEntity implements Pi
             saveLater();
         }
         if (vessel().ventedKg() > vented) {
-            server.sendParticles(ParticleTypes.CLOUD, worldPosition.getX() + 0.5, worldPosition.getY() + 1.1, worldPosition.getZ() + 0.5, 3, 0.1, 0.1, 0.1, 0.05);
+            Effects.steam(server, new Vec3(worldPosition.getX() + 0.5, worldPosition.getY() + 1.1, worldPosition.getZ() + 0.5), 2);
         }
         MachineIssue issue = stop.orElse(vessel().status() == VesselStatus.RUPTURED ? MachineIssue.of(MachineIssue.Kind.WORN_OUT)
                 : boiler.lowWater() ? MachineIssue.of(MachineIssue.Kind.NO_WATER)

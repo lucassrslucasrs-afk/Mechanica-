@@ -1,0 +1,25 @@
+package com.mechanica.client.particle;
+
+import com.mechanica.structures.vehicle.EngineSize;
+import java.util.List;
+import net.minecraft.world.phys.Vec3;
+
+/** De onde sai a fumaca de cada motor de veiculo, conforme os modelos de {@code tools/art}. */
+final class Exhausts {
+    private static final double PIXEL = 1.0 / 16.0;
+
+    private Exhausts() {}
+
+    /** Pontos no bloco virado para o norte (blocos). */
+    static List<Vec3> of(EngineSize size) {
+        return switch (size) {
+            case COMPACT -> List.of(pixels(13.2, 13.8, 8.0));
+            case STANDARD -> List.of(pixels(1.6, 6.6, 15.4), pixels(14.4, 6.6, 15.4));
+            case HEAVY -> List.of(pixels(8.0, 16.0, 4.2), pixels(8.0, 16.0, 11.8));
+        };
+    }
+
+    private static Vec3 pixels(double x, double y, double z) {
+        return new Vec3(x * PIXEL, y * PIXEL, z * PIXEL);
+    }
+}

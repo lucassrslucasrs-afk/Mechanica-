@@ -604,6 +604,23 @@ class VehicleBuilderTest {
         assertTrue(lean[soft] < 25, "inclinacao " + java.util.Arrays.toString(lean));
     }
 
+    /** O que se ouve do motor: nada desligado ou sem carvao, um minimo parado, mais na arrancada. */
+    @Test
+    void theEngineIsHeardAsItWorks() {
+        Craft c = finished(wide(Suspension.NORMAL));
+        c.vehicle.setRunning(false);
+        c.run(0, 0, 0, 5);
+        assertEquals(0.0, c.vehicle.effort());
+        c.vehicle.setRunning(true);
+        c.run(0, 0, 0, 5);
+        assertEquals(Vehicle.IDLE_EFFORT, c.vehicle.effort(), 0.02);
+        c.run(1, 0, 0, 1);
+        assertTrue(c.vehicle.effort() > 1.5 * Vehicle.IDLE_EFFORT && c.vehicle.effort() <= 1.0, "" + c.vehicle.effort());
+        c.vehicle.setRunning(false);
+        c.run(0, 0, 0, 5);
+        assertEquals(0.0, c.vehicle.effort());
+    }
+
     /** A frente engrenada para girar ao contrario da de tras: uma segura a outra. */
     @Test
     void wheelsTurningAgainstEachOtherJam() {

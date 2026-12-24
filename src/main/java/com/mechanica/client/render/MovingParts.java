@@ -27,7 +27,7 @@ final class MovingParts {
      */
     static final double SLOW = 0.2;
     /** Cursos por volta da maquina. */
-    private static final double STROKE = SLOW * 0.35;
+    static final double STROKE = SLOW * 0.35;
     /** Pixels por metro. */
     private static final double TRUE_SPEED = 16.0;
     /** Radianos por metro de esteira. */

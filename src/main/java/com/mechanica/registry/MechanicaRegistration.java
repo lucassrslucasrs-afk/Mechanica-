@@ -22,6 +22,8 @@ public final class MechanicaRegistration {
         ModItems.REGISTER.register(modEventBus);
         ModBlockEntities.REGISTER.register(modEventBus);
         ModEntities.REGISTER.register(modEventBus);
+        ModSounds.REGISTER.register(modEventBus);
+        ModParticles.REGISTER.register(modEventBus);
         ModMenus.REGISTER.register(modEventBus);
         ModRecipeTypes.REGISTER.register(modEventBus);
         ModRecipeSerializers.REGISTER.register(modEventBus);

@@ -69,4 +69,6 @@ public final class ConfigLimits {
     public static final IntRange ANIMATION_DISTANCE_BLOCKS = new IntRange(8, 48, 128);
     /** Opacidade dos paineis de HUD. */
     public static final DoubleRange HUD_OPACITY = new DoubleRange(0.1, 0.8, 1.0);
+    /** Volume do barulho continuo das maquinas. */
+    public static final DoubleRange MACHINE_VOLUME = new DoubleRange(0.0, 1.0, 1.0);
 }

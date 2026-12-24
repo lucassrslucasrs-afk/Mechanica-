@@ -10,18 +10,19 @@ import com.mechanica.registry.ModBlockEntities;
 import com.mechanica.structures.minecraft.LevelStructureView;
 import com.mechanica.thermal.steam.SteamVessel;
 import com.mechanica.thermal.steam.TurbineStep;
+import com.mechanica.world.effect.Effects;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 /** Turbina: gasta o vapor da caldeira com mais pressao e o entrega ao condensador ou ao ar. */
 public final class SteamTurbineBlockEntity extends ShaftNodeBlockEntity implements IControllable {
@@ -33,7 +34,7 @@ public final class SteamTurbineBlockEntity extends ShaftNodeBlockEntity implemen
     private static final int SEARCH_TICKS = 20;
     /** Mudanca de potencia que vale refazer a conta da rede. */
     private static final double POWER_STEP = 0.02;
-    private static final int PUFF_TICKS = 8;
+    private static final int PUFF_TICKS = 5;
     private static final double PASCAL_PER_BAR = 1.0e5;
     private static final String ON = "on";
     private static final String TRIPPED = "tripped";
@@ -99,7 +100,7 @@ public final class SteamTurbineBlockEntity extends ShaftNodeBlockEntity implemen
             status = step.status();
             watts = step.inputWatts();
             if (!condensing && step.exhaust().massKg() > 0.0 && server.getGameTime() % PUFF_TICKS == 0) {
-                server.sendParticles(ParticleTypes.CLOUD, worldPosition.getX() + 0.5, worldPosition.getY() - 0.1, worldPosition.getZ() + 0.5, 2, 0.2, 0.05, 0.2, 0.03);
+                Effects.steam(server, Vec3.atBottomCenterOf(worldPosition).subtract(0.0, 0.1, 0.0), 2);
             }
         }
         if ((watts == 0.0) != (inputWatts == 0.0) || Math.abs(watts - inputWatts) > POWER_STEP * inputWatts) {

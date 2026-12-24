@@ -46,6 +46,11 @@ final class MountedBody {
         return speed;
     }
 
+    /** Verdadeiro se bateu em algo ou esta no fim do curso. */
+    boolean stopped() {
+        return blocked || atEnd;
+    }
+
     /** Verdadeiro se um bloco do mundo a impede de andar. */
     boolean blocked() {
         return blocked;

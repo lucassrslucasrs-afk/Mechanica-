@@ -9,6 +9,7 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 /** Motor a combustivel. */
 public final class FuelEngineBlock extends LitMachineBlock {
@@ -16,6 +17,11 @@ public final class FuelEngineBlock extends LitMachineBlock {
 
     public FuelEngineBlock(BlockBehaviour.Properties properties) {
         super(properties);
+    }
+
+    @Override
+    protected Vec3 chimney() {
+        return new Vec3(4.5 / 16.0, 1.0, 3.5 / 16.0);
     }
 
     @Override

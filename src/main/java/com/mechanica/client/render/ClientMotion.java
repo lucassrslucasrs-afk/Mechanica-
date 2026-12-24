@@ -7,6 +7,7 @@ import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.level.ChunkEvent;
@@ -35,6 +36,20 @@ public final class ClientMotion {
         NeoForge.EVENT_BUS.addListener(ClientMotion::onTick);
         NeoForge.EVENT_BUS.addListener(ClientMotion::onChunkUnload);
         NeoForge.EVENT_BUS.addListener(ClientMotion::onLevelUnload);
+    }
+
+    /** Recebe a rotacao do eixo e a da ferramenta de um bloco. */
+    public interface RateReader {
+        void read(BlockPos pos, double shaftRate, double workRate);
+    }
+
+    /** Todos os blocos que ja se mexeram ate esta distancia. */
+    public static void forEachNear(Vec3 center, double distance, RateReader reader) {
+        TURNING.forEach((pos, t) -> {
+            if (pos.closerToCenterThan(center, distance)) {
+                reader.read(pos, t.shaft().omega(), t.work().omega());
+            }
+        });
     }
 
     static Turning of(BlockPos pos) {

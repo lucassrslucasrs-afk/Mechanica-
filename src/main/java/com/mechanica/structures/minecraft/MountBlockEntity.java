@@ -5,19 +5,18 @@ import com.mechanica.industrial.minecraft.ShaftNodeBlockEntity;
 import com.mechanica.mechanical.Friction;
 import com.mechanica.mechanical.NodeSpec;
 import com.mechanica.physics.power.LoadProfile;
+import com.mechanica.registry.ModSounds;
 import com.mechanica.structures.assembly.AssemblyResult;
 import com.mechanica.structures.bearing.Mount;
 import com.mechanica.structures.selection.SelectionRequest;
 import com.mechanica.structures.selection.StructureSelection;
 import com.mechanica.structures.selection.StructureSelector;
+import com.mechanica.world.effect.Effects;
 import java.util.Set;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -34,6 +33,8 @@ public abstract class MountBlockEntity extends ShaftNodeBlockEntity {
     private static final double TORQUE_STEP = 2.0;
 
     private double torque;
+    /** Bateu em algo ou chegou ao fim do curso; comeca assim para nao soar ao carregar o mundo. */
+    private boolean halted = true;
 
     protected MountBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -98,7 +99,18 @@ public abstract class MountBlockEntity extends ShaftNodeBlockEntity {
     }
 
     static void serverTick(Level level, BlockPos pos, BlockState state, MountBlockEntity be) {
-        be.weigh(be.held());
+        MountedBody held = be.held();
+        be.weigh(held);
+        be.knock(held);
+    }
+
+    /** Um baque quando o que esta preso para de repente. */
+    private void knock(MountedBody held) {
+        boolean now = held == null || held.stopped();
+        if (now && !halted && held != null) {
+            Effects.play(level, worldPosition, ModSounds.HALT, 0.7F, 1.0F);
+        }
+        halted = now;
     }
 
     /** Leva ao eixo o peso do que esta preso; nulo = nada. */
@@ -126,14 +138,14 @@ public abstract class MountBlockEntity extends ShaftNodeBlockEntity {
         StructureSelection selection = StructureSelector.select(manager.view(), request);
         Component problem = selection.blocks().isEmpty() ? nothing() : GluedBlocks.problem(server, selection, allowed);
         if (problem != null) {
-            sound(SoundEvents.DISPENSER_FAIL);
+            Effects.play(server, worldPosition, ModSounds.REFUSE, 0.6F, 1.0F);
             return problem;
         }
         AssemblyResult<BlockSnapshot> r = manager.hold(request, newMount());
         if (r.status() != AssemblyResult.Status.ASSEMBLED) {
             return Component.translatable("command.mechanica.structure." + (r.status() == AssemblyResult.Status.PARTIAL ? "partial" : "failed"));
         }
-        sound(SoundEvents.IRON_TRAPDOOR_CLOSE);
+        Effects.play(server, worldPosition, ModSounds.HOLD, 0.7F, 1.0F);
         return report();
     }
 
@@ -154,9 +166,5 @@ public abstract class MountBlockEntity extends ShaftNodeBlockEntity {
         }
         String state = held.mount().homing() ? "homing" : held.misfit() ? "misfit" : held.blocked() ? "blocked" : "held";
         return Component.translatable(key() + state, held.blocks(), Math.round(held.mass().massKg()), speedText(Math.abs(held.speed())), reachName());
-    }
-
-    private void sound(SoundEvent sound) {
-        level.playSound(null, worldPosition, sound, SoundSource.BLOCKS, 0.6F, 0.8F);
     }
 }

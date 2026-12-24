@@ -1,6 +1,7 @@
 package com.mechanica.structures.minecraft;
 
 import com.mechanica.config.MechanicaConfig;
+import com.mechanica.registry.ModSounds;
 import com.mechanica.structures.assembly.AssemblyResult;
 import com.mechanica.structures.selection.BlockTraits;
 import com.mechanica.structures.selection.GridBox;
@@ -15,6 +16,7 @@ import com.mechanica.structures.selection.StructureView;
 import com.mechanica.structures.vehicle.Cabin;
 import com.mechanica.structures.vehicle.VehicleBuilder;
 import com.mechanica.world.access.AccessControl;
+import com.mechanica.world.effect.Effects;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Optional;
@@ -61,6 +63,7 @@ final class VehicleAssembly {
         if (r.status() != AssemblyResult.Status.ASSEMBLED) {
             return Component.translatable(KEY + (r.status() == AssemblyResult.Status.PARTIAL ? "partial" : "failed"));
         }
+        Effects.play(level, cockpit, ModSounds.HOLD, 0.7F, 1.0F);
         manager.boardWhenReady(r.structure().id(), player);
         VehicleBuilder.Advice advice = manager.advice(r.structure().id());
         if (advice != VehicleBuilder.Advice.NONE) {

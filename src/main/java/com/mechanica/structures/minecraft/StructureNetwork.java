@@ -45,7 +45,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /** Pacotes das estruturas. O cliente nunca informa estado: so pede para sentar e diz que teclas o piloto aperta. */
 public final class StructureNetwork {
-    private static final String VERSION = "4";
+    private static final String VERSION = "5";
     /** Limite de memoria ao ler o NBT recebido. */
     private static final long MAX_NBT_BYTES = 64L * 1024 * 1024;
 
@@ -333,6 +333,7 @@ public final class StructureNetwork {
             VehicleMotions motions = new VehicleMotions(s, VehicleBlocks.partsOf(s));
             entity.setVisibleBlocks(visible(s, motions), motions.client());
             entity.setBelts(belts(s, motions));
+            entity.setEngines(engines(s, motions), motions.effort());
             entity.setCabin(VehicleBlocks.cabinOf(s));
             entity.setCores(VehicleBlocks.coresOf(s));
             entity.setReplica(new StructureReplica(shape, StructureBody.massOf(s), BodyState.atRest(
@@ -342,7 +343,17 @@ public final class StructureNetwork {
         }
     }
 
-    /** Blocos com pelo menos um lado a mostra. */
+    private static List<StructureEntity.EngineSpot> engines(AssembledStructure<BlockSnapshot> s, VehicleMotions motions) {
+        List<StructureEntity.EngineSpot> out = new ArrayList<>();
+        Map<GridPos, Integer> spins = motions.spins();
+        s.parts().forEach((pos, part) -> {
+            if (part.block().state().getBlock() instanceof VehicleEngineBlock engine) {
+                out.add(new StructureEntity.EngineSpot(pos, engine.size(), part.block().state().getValue(VehicleEngineBlock.FACING), spins.getOrDefault(pos, -1)));
+            }
+        });
+        return out;
+    }
+
     /** Cada correia uma vez, a partir da polia de posicao menor. */
     private static List<StructureEntity.VisibleBelt> belts(AssembledStructure<BlockSnapshot> s, VehicleMotions motions) {
         List<StructureEntity.VisibleBelt> out = new ArrayList<>();
@@ -357,6 +368,7 @@ public final class StructureNetwork {
         return out;
     }
 
+    /** Blocos com pelo menos um lado a mostra. */
     private static List<StructureEntity.VisibleBlock> visible(AssembledStructure<BlockSnapshot> s, VehicleMotions motions) {
         Map<GridPos, Integer> spins = motions.spins();
         Map<GridPos, Integer> turns = motions.turns();

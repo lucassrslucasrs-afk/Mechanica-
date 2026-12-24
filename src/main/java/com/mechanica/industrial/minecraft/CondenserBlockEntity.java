@@ -19,12 +19,12 @@ import com.mechanica.thermal.steam.SteamVessel;
 import com.mechanica.thermal.steam.VesselState;
 import com.mechanica.thermal.steam.VesselStateNbt;
 import com.mechanica.thermal.steam.VesselStatus;
+import com.mechanica.world.effect.Effects;
 import java.util.Locale;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -34,6 +34,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidUtil;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
@@ -87,7 +88,7 @@ public final class CondenserBlockEntity extends PersistentBlockEntity implements
         double vented = vessel().ventedKg();
         condenser.tick(wetSides, ambientKelvin(), TICK_SECONDS);
         if (vessel().ventedKg() > vented) {
-            server.sendParticles(ParticleTypes.CLOUD, worldPosition.getX() + 0.5, worldPosition.getY() + 1.1, worldPosition.getZ() + 0.5, 1, 0.3, 0.1, 0.3, 0.03);
+            Effects.steam(server, Vec3.atBottomCenterOf(worldPosition.above()), 1);
         }
         saveLater();
     }

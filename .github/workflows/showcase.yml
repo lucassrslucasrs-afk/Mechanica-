@@ -20,12 +20,15 @@ jobs:
           chmod +x gradlew
           for t in 1 2 3 4 5; do ./gradlew help --no-configuration-cache > /dev/null 2>&1 && exit 0; sleep $((t * 20)); done
           ./gradlew help --no-configuration-cache
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 imagemagick
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 imagemagick ffmpeg
       - name: Abrir o jogo e fotografar
         run: |
           chmod +x gradlew
           mkdir -p run-showcase
-          printf 'onboardAccessibility:false\npauseOnLostFocus:false\nrenderDistance:4\nsimulationDistance:5\nguiScale:2\ntutorialStep:none\nnarrator:0\nsoundCategory_master:0.0\nmaxFps:30\n' > run-showcase/options.txt
+          printf 'onboardAccessibility:false\npauseOnLostFocus:false\nrenderDistance:4\nsimulationDistance:5\nguiScale:2\ntutorialStep:none\nnarrator:0\nsoundCategory_master:0.9\nsoundCategory_music:0.0\nsoundCategory_ambient:0.0\nmaxFps:30\n' > run-showcase/options.txt
+          # sem placa de som: o OpenAL grava num arquivo o que tocaria
+          printf '[general]\ndrivers = wave\nfrequency = 44100\nchannels = stereo\nsample-type = int16\n[wave]\nfile = %s/jogo.wav\n' "$PWD" > alsoft.conf
+          export ALSOFT_CONF="$PWD/alsoft.conf" ALSOFT_DRIVERS=wave
           LIBGL_ALWAYS_SOFTWARE=1 timeout 1500 xvfb-run -a -s '-screen 0 1280x720x24' ./gradlew runShowcase --stacktrace --no-configuration-cache > showcase.log 2>&1 || (tail -n 150 showcase.log; exit 1)
       - name: Avisos sobre modelos e texturas
         if: always()
@@ -41,6 +44,20 @@ jobs:
             base64 -w 3000 out.jpg
             echo "FIM"
           done
+      - name: Som no registro
+        run: |
+          grep -iE 'openal|sound engine|sound system|sounds.json|\.ogg' showcase.log | head -20 || true
+          ls -la jogo.wav || exit 0
+          zero=$(stat -c %.3W jogo.wav); echo "WAV comecou em $zero, dura $(ffprobe -v error -show_entries format=duration -of csv=p=0 jogo.wav)"
+          for s in linha_a linha_b linha_c vapor_a eletrica_a nucleo elevador carro_1 helicoptero_1 aviao_1 jipe_1 marchas_0 marchas_1 monstro_1; do
+            first=$(stat -c %.3Y run-showcase/vitrine/${s}_00.png 2>/dev/null) || continue
+            last=$(stat -c %.3Y "$(ls run-showcase/vitrine/${s}_??.png | tail -1)")
+            from=$(echo "$first - $zero" | bc); len=$(echo "$last - $first + 0.6" | bc)
+            ffmpeg -loglevel error -y -ss "$from" -t "$len" -i jogo.wav -c:a libvorbis -q:a 4 trecho.ogg
+            echo "TEMPO $s $from $len $(ffmpeg -hide_banner -i trecho.ogg -af volumedetect -f null - 2>&1 | grep -oE '(mean|max)_volume: .*' | tr '\n' ' ')"
+            echo "SOM $s"; base64 -w 3000 trecho.ogg; echo "FIM"
+          done
+          for f in run-showcase/vitrine/{linha_a,linha_c,vapor_a,jipe_1,marchas_0,marchas_1,monstro_1}_??.png; do echo "QUADRO $(basename "$f" .png) $(stat -c %.3Y "$f")"; done
       - uses: actions/upload-artifact@v4
         if: always()
         with:

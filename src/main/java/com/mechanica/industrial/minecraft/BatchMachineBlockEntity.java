@@ -1,5 +1,6 @@
 package com.mechanica.industrial.minecraft;
 
+import com.mechanica.api.machine.MachineState;
 import com.mechanica.industrial.machine.Machine;
 import com.mechanica.industrial.machine.MachineEnvironment;
 import com.mechanica.industrial.machine.MachineIssue;
@@ -13,17 +14,20 @@ import com.mechanica.industrial.processing.ProcessInputs;
 import com.mechanica.mechanical.Friction;
 import com.mechanica.mechanical.NodeSpec;
 import com.mechanica.physics.power.LoadProfile;
+import com.mechanica.world.effect.Effects;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.items.IItemHandler;
 
 /**
@@ -32,6 +36,9 @@ import net.neoforged.neoforge.items.IItemHandler;
  */
 public abstract class BatchMachineBlockEntity extends MachineBlockEntity {
     private static final double INERTIA = 10.0;
+    /** Onde a ferramenta encosta no material, a partir do meio do bloco (blocos). */
+    private static final double TOOL_AHEAD = 0.35;
+    private static final double TOOL_HEIGHT = 0.75;
     private static final Friction BEARINGS = new Friction(3.0, 0.05);
 
     /**
@@ -102,6 +109,19 @@ public abstract class BatchMachineBlockEntity extends MachineBlockEntity {
         return false;
     }
 
+    /** Verdadeiro se uma ferramenta corta o material. */
+    boolean cuts() {
+        return false;
+    }
+
+    /** De onde saltam as lascas: da boca, em cima, ou da ferramenta, na frente. */
+    private Vec3 workPoint() {
+        Direction front = getBlockState().getValue(MachineBlock.FACING);
+        double ahead = cuts() ? TOOL_AHEAD : 0.0;
+        return new Vec3(worldPosition.getX() + 0.5 + ahead * front.getStepX(), worldPosition.getY() + (cuts() ? TOOL_HEIGHT : 1.0),
+                worldPosition.getZ() + 0.5 + ahead * front.getStepZ());
+    }
+
     /** O que pode ser feito mudou. */
     final void replan() {
         plan = null;
@@ -154,6 +174,9 @@ public abstract class BatchMachineBlockEntity extends MachineBlockEntity {
         if (!Objects.equals(machine.load(), applied)) {
             applied = machine.load();
             LevelShafts.get(server).setLoad(worldPosition, applied);
+        }
+        if (step.state() == MachineState.OPERATING) {
+            Effects.work(server, worldPosition, workPoint(), items.getStackInSlot(0), cuts());
         }
         if (step.usedJoules() > 0.0) {
             saveLater();

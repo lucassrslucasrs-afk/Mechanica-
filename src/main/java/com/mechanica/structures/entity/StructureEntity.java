@@ -7,6 +7,7 @@ import com.mechanica.structures.sync.PartMotions;
 import com.mechanica.structures.sync.PoseInterpolator;
 import com.mechanica.structures.sync.StructureReplica;
 import com.mechanica.structures.vehicle.Cabin;
+import com.mechanica.structures.vehicle.EngineSize;
 import com.mechanica.structures.vehicle.Instruments;
 import java.util.List;
 import java.util.Optional;
@@ -48,6 +49,14 @@ public class StructureEntity extends Entity {
      */
     public record VisibleBelt(GridPos from, GridPos to, Direction.Axis axis, BeltKind kind, int part) {}
 
+    /**
+     * Motor de veiculo, na grade local.
+     *
+     * @param front para onde o bloco esta virado
+     * @param part numero do giro em {@link #motions}
+     */
+    public record EngineSpot(GridPos pos, EngineSize size, Direction front, int part) {}
+
     /** Assento de cada passageiro (id do jogador -> indice em {@link Cabin#seats}). */
     private static final EntityDataAccessor<CompoundTag> SEATS =
             SynchedEntityData.defineId(StructureEntity.class, EntityDataSerializers.COMPOUND_TAG);
@@ -65,6 +74,8 @@ public class StructureEntity extends Entity {
     private List<VisibleBlock> visible = List.of();
     private List<VisibleBelt> belts = List.of();
     private PartMotions motions;
+    private List<EngineSpot> engines = List.of();
+    private int effortPart = -1;
     private final PoseInterpolator interpolator = new PoseInterpolator();
     private double halfX;
     private double halfY;
@@ -124,6 +135,22 @@ public class StructureEntity extends Entity {
     /** Cliente: pecas que giram ou inclinam; nulo ate os dados chegarem. */
     public PartMotions motions() {
         return motions;
+    }
+
+    /** Cliente: motores a bordo, mesmo os escondidos por outros blocos. */
+    public List<EngineSpot> engines() {
+        return engines;
+    }
+
+    /** @param part numero do esforco dos motores em {@link #motions} */
+    public void setEngines(List<EngineSpot> found, int part) {
+        engines = List.copyOf(found);
+        effortPart = part;
+    }
+
+    /** Cliente: quanto os motores trabalham, de 0 (parados) a 1. */
+    public double effort() {
+        return motions == null ? 0.0 : motions.latest(effortPart);
     }
 
     // ---------- assentos ----------

@@ -90,4 +90,20 @@ class MovingPartsTest {
         assertTrue(hot.red() > hot.green() && hot.green() > hot.blue());
         assertEquals(HeatColor.of(5000.0), HeatColor.of(1700.0));
     }
+
+    /** O barulho sai uma vez por martelada, no instante em que ela chega embaixo. */
+    @Test
+    void eachHammerBlowIsHeardOnce() {
+        Motion ram = Motion.hammer(Axis.Y, 1.0, -4.0);
+        int blows = 0;
+        double step = 0.05;
+        for (int i = 0; i * step < 10.0 * 2.0 * Math.PI; i++) {
+            if (Motion.struck(i * step, (i + 1) * step, 1.0)) {
+                blows++;
+                assertEquals(-4.0, ram.at((i + 1) * step, 0.0), 1.0e-9);
+            }
+        }
+        assertEquals(10, blows);
+        assertFalse(Motion.struck(3.0, 3.0, 1.0));
+    }
 }

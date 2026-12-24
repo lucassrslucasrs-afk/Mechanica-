@@ -81,6 +81,12 @@ record Motion(Kind kind, Axis axis, double x, double y, double z, double ratio, 
         return p < RETURN ? (RETURN - p) / (RETURN - HOLD) : 0.0;
     }
 
+    /** Verdadeiro se a martelada bateu entre um angulo e o seguinte. */
+    static boolean struck(double before, double after, double ratio) {
+        double cycle = ratio / (2.0 * Math.PI);
+        return Math.floor(after * cycle - STRIKE) != Math.floor(before * cycle - STRIKE);
+    }
+
     private static double floorMod(double value, double period) {
         return value - period * Math.floor(value / period);
     }

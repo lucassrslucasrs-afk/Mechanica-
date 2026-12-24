@@ -1,6 +1,7 @@
 package com.mechanica.structures.minecraft;
 
 import com.mechanica.data.Owner;
+import com.mechanica.registry.ModSounds;
 import com.mechanica.structures.assembly.AssemblyResult;
 import com.mechanica.structures.entity.StructureEntity;
 import com.mechanica.structures.recovery.StructureRecord;
@@ -9,15 +10,13 @@ import com.mechanica.structures.selection.SelectionRequest;
 import com.mechanica.structures.selection.StructureSelection;
 import com.mechanica.structures.selection.StructureSelector;
 import com.mechanica.world.access.AccessControl;
+import com.mechanica.world.effect.Effects;
 import java.util.Optional;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.joml.Vector3d;
 
@@ -52,14 +51,14 @@ final class CoreAssembly {
             problem = GluedBlocks.problem(level, selection, allowed);
         }
         if (problem != null) {
-            sound(level, core, SoundEvents.DISPENSER_FAIL);
+            Effects.play(level, core, ModSounds.REFUSE, 0.6F, 1.0F);
             return problem;
         }
         AssemblyResult<BlockSnapshot> r = manager.assemble(request);
         if (r.status() != AssemblyResult.Status.ASSEMBLED) {
             return Component.translatable("command.mechanica.structure." + (r.status() == AssemblyResult.Status.PARTIAL ? "partial" : "failed"));
         }
-        sound(level, core, SoundEvents.BEACON_ACTIVATE);
+        Effects.play(level, core, ModSounds.CORE_ON, 0.8F, 1.0F);
         return Component.translatable(KEY + "active", r.structure().parts().size(), Math.round(r.structure().massKg()));
     }
 
@@ -76,7 +75,7 @@ final class CoreAssembly {
         }
         BlockPos at = player.blockPosition();
         Component answer = VehicleAssembly.disassemble(manager, entity.structureId(), null);
-        sound(player.serverLevel(), at, manager.record(entity.structureId()).filter(StructureRecord::owned).isPresent() ? SoundEvents.DISPENSER_FAIL : SoundEvents.BEACON_DEACTIVATE);
+        Effects.play(player.serverLevel(), at, manager.record(entity.structureId()).filter(StructureRecord::owned).isPresent() ? ModSounds.REFUSE : ModSounds.CORE_OFF, 0.8F, 1.0F);
         return answer;
     }
 
@@ -95,9 +94,5 @@ final class CoreAssembly {
 
     private static boolean owns(ServerPlayer player, BlockSnapshot core) {
         return core.data() == null || AccessControl.allowed(player, Owner.read(core.data()));
-    }
-
-    private static void sound(ServerLevel level, BlockPos pos, SoundEvent sound) {
-        level.playSound(null, pos, sound, SoundSource.BLOCKS, 0.6F, 1.2F);
     }
 }
