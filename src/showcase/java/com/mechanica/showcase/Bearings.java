@@ -163,7 +163,7 @@ final class Bearings {
         fill(level, lift.offset(-2, 0, -4), lift.offset(2, 5, -2), Blocks.STONE_BRICKS);
         Cow cow = EntityType.COW.create(level);
         cow.moveTo(lift.getX() + 0.5, lift.getY() + 2.0, lift.getZ() + 0.5, 0.0F, 0.0F);
-        cow.setNoAi(true);
+        cow.removeFreeWill(); // parada, mas com gravidade
         level.addFreshEntity(cow);
     }
 

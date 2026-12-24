@@ -557,7 +557,7 @@ public final class MachineGameTests {
         helper.assertTrue(count(inventory(helper, at(3).above(height), Direction.UP), Items.DIAMOND) == 5, "o conteudo se perdeu");
     }
 
-    /** Sobe com um porco em cima, vira blocos la, e com redstone desce de novo. */
+    /** Sobe com um porco em cima, vira blocos la, e com redstone desce de novo com ele. */
     @GameTest(template = ContentGameTests.ROOM, timeoutTicks = ONE_MINUTE)
     public static void thePistonLiftsAndComesBack(GameTestHelper helper) {
         Player player = pistonLift(helper);
@@ -569,7 +569,6 @@ public final class MachineGameTests {
         helper.startSequence().thenIdle(ONE_MINUTE / 4).thenExecute(() -> {
             helper.assertTrue(Math.abs(angle(helper, id)) == 2.0, "parou em " + angle(helper, id));
             helper.assertTrue(Math.abs(pig.getY() - floor - 2.0) < 0.1, "o porco subiu " + (pig.getY() - floor));
-            pig.discard();
             helper.useBlock(PISTON, player);
         }).thenWaitUntil(() -> assertLiftAt(helper, 2)).thenExecute(() -> {
             helper.assertBlockPresent(Blocks.AIR, at(3));
@@ -578,6 +577,8 @@ public final class MachineGameTests {
             helper.assertTrue(loose(helper) != null, "nao prendeu com a haste esticada");
         }).thenIdle(ONE_MINUTE / 6).thenExecute(() -> {
             helper.assertTrue(angle(helper, loose(helper)) == 0.0, "voltou ate " + angle(helper, loose(helper)));
+            helper.assertTrue(Math.abs(pig.getY() - floor) < 0.1, "o porco ficou a " + (pig.getY() - floor));
+            pig.discard();
             helper.useBlock(PISTON, player);
         }).thenWaitUntil(() -> assertLiftAt(helper, 0)).thenSucceed();
     }
