@@ -31,7 +31,7 @@ As rodas ligadas ao mesmo motor precisam girar iguais e para o mesmo lado, senã
 ### Asas móveis e leme
 - **Superfície de controle** só se mexe se uma barra de direção a ligar ao painel. Solta, fica parada como uma asa comum, e o jogo avisa.
 - Superfícies encostadas uma na outra, na mesma posição, são uma peça só: basta a barra tocar em uma.
-- No avião, use barras no lugar da armação do meio: uma linha do painel até a cauda e um braço para cada ponta de asa. Elas também seguram a fuselagem e pesam menos.
+- No avião, use barras no lugar da armação do meio: uma linha do painel até a cauda e um braço para cada ponta de asa. Elas também seguram a fuselagem, pesam menos e quase não pegam vento.
 - As rodas de um avião seguem a mesma regra. A da cauda, ligada, ajuda a virar na pista.
 
 ### Hélices

@@ -410,6 +410,16 @@ class VehicleBuilderTest {
         assertFalse(c.vehicle.instruments().warnings().contains(VehicleState.Warning.STALL));
     }
 
+    /** Uma barra fina quase nao segura o vento: trocar a armacao por barras nao deixa o aviao mais lento. */
+    @Test
+    void rodsDoNotSlowTheAirplane() {
+        Craft rods = airplane(2);
+        Craft frames = airplane(2, false, false);
+        rods.run(0, 0, 1, 12);
+        frames.run(0, 0, 1, 12);
+        assertTrue(rods.speed() > frames.speed() - 1, rods.speed() + " " + frames.speed());
+    }
+
     private static double heading(Craft c) {
         return c.vehicle.instruments().headingDegrees();
     }

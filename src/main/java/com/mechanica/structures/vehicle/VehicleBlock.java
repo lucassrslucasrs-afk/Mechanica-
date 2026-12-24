@@ -31,9 +31,9 @@ public record VehicleBlock(Kind kind, Face facing, boolean upright, PropellerSiz
             return this == WHEEL || this == COCKPIT;
         }
 
-        /** Verdadeiro se a resistencia do ar ja esta na conta da propria peca. */
+        /** Verdadeiro se nao pega vento como um bloco inteiro: a conta da peca ja inclui, ou, na barra, e quase nada. */
         public boolean hasOwnDrag() {
-            return this == PROPELLER || this == WING || this == CONTROL_SURFACE;
+            return this == PROPELLER || this == WING || this == CONTROL_SURFACE || this == STEERING_ROD;
         }
     }
 
