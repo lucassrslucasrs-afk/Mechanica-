@@ -54,6 +54,7 @@ final class MovingParts {
             Map.entry("generator", List.of(STUB, part("dynamo_rotor", SHAFT, spin(Z, 8, 8, 8, SLOW)))),
             Map.entry("electric_motor", List.of(STUB, part("motor_fan", SHAFT, spin(Z, 8, 8, 8, SLOW)))),
             Map.entry("propeller", List.of(part("propeller_front", SHAFT, spin(Z, 8, 8, 8, SLOW)), part("propeller_back", SHAFT, spin(Z, 8, 8, 8, -SLOW)))),
+            Map.entry("swivel_bearing", List.of(STUB, part("swivel_plate", OUTPUT, spin(Z, 8, 8, 8, 1.0)))),
             Map.entry("vehicle_engine", List.of(part("engine_axle", SHAFT, spin(Z, 8, 8, 8, SLOW)))),
             Map.entry("cockpit", List.of(part("steering_wheel", WORK, spin(Z, 8, 6, 3.2, 1.0)))),
             Map.entry("vehicle_wheel", List.of(part("wheel_tire", SHAFT, spin(Z, 8, 7, 8, 1.0)))),

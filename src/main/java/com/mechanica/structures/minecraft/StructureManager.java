@@ -18,6 +18,8 @@ import com.mechanica.structures.assembly.AssemblyResult;
 import com.mechanica.structures.assembly.DisassemblyResult;
 import com.mechanica.structures.assembly.QuarterTurn;
 import com.mechanica.structures.assembly.StructureAssembler;
+import com.mechanica.structures.bearing.Hinge;
+import com.mechanica.structures.bearing.Swing;
 import com.mechanica.structures.body.StructureBody;
 import com.mechanica.structures.entity.StructureEntity;
 import com.mechanica.structures.recovery.StructureRecord;
@@ -41,6 +43,7 @@ import com.mechanica.structures.vehicle.VehicleBlock;
 import com.mechanica.structures.vehicle.VehicleBuilder;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -97,6 +100,8 @@ public final class StructureManager {
         final VehicleStores stores;
         final SortedMap<GridPos, VehicleBlock> blocks;
         final VehicleMotions moving;
+        /** Nulo se esta solta. */
+        BearingHold hold;
         /** Ultimos valores enviados, um por peca de {@link #moving}. */
         float[] motions;
         /** Nulo sem piloto ou com o kit de teste, que nao tem blocos nem gasta nada. */
@@ -111,7 +116,7 @@ public final class StructureManager {
         PilotKeys keys = PilotKeys.NONE;
         int keysAge;
 
-        Active(AssembledStructure<BlockSnapshot> structure, RigidBody body, BodyShape shape, int bodyId) {
+        Active(AssembledStructure<BlockSnapshot> structure, RigidBody body, BodyShape shape, int bodyId, Swing swing) {
             this.structure = structure;
             this.body = body;
             this.shape = shape;
@@ -123,7 +128,8 @@ public final class StructureManager {
             this.motions = new float[moving.size()];
             this.mass = body.mass();
             this.cabin = VehicleBlocks.cabinOf(structure);
-            if (cabin.hasPilotSeat()) {
+            this.hold = swing == null ? null : new BearingHold(swing, body, bodyId, structure.parts().size());
+            if (hold == null && cabin.hasPilotSeat()) { // presa num mancal, ninguem a pilota
                 this.built = VehicleBuilder.build(blocks, DriveBlocks.of(structure), structure.parts().keySet(), mass, cabin.axes(), stores.gasKg());
                 this.vehicle = new Vehicle(built.parts(), cabin.axes());
                 this.spareGas = stores.gasKg() - gasInEnvelopes();
@@ -259,7 +265,7 @@ public final class StructureManager {
         MassProperties mass = StructureBody.massOf(r.structure());
         RigidBody body = new RigidBody(mass, r.state());
         BodyShape shape = LevelTerrainView.shapeOf(r.structure());
-        Active a = new Active(r.structure(), body, shape, collisions.add(body, shape));
+        Active a = new Active(r.structure(), body, shape, collisions.add(body, shape), r.swing());
         active.put(r.structure().id(), a);
         return a;
     }
@@ -276,7 +282,25 @@ public final class StructureManager {
 
     /** Seleciona e monta. Sem previa na tela, a selecao feita agora vale como a aprovada. */
     public AssemblyResult<BlockSnapshot> assemble(SelectionRequest wanted) {
-        SelectionRequest request = glued(wanted);
+        return assemble(glued(wanted), null);
+    }
+
+    /** Monta e prende num mancal. O pedido vale como esta, sem mais cola. */
+    AssemblyResult<BlockSnapshot> hold(SelectionRequest request, Hinge hinge) {
+        return assemble(request, new Swing(hinge, 0.0, 0));
+    }
+
+    /** O que o mancal deste lugar segura, ou nulo. */
+    BearingHold held(GridPos bearing) {
+        for (Active a : active.values()) {
+            if (a.hold != null && a.hold.swing().hinge().bearing().equals(bearing)) {
+                return a.hold;
+            }
+        }
+        return null;
+    }
+
+    private AssemblyResult<BlockSnapshot> assemble(SelectionRequest request, Swing swing) {
         StructureSelection selection = StructureSelector.select(world, request);
         AssemblyResult<BlockSnapshot> result = StructureAssembler.assemble(world, request, selection);
         if (result.failure() != null) {
@@ -287,7 +311,7 @@ public final class StructureManager {
             s.parts().keySet().forEach(p -> glue.unglue(new GridPos(p.x() + request.seed().x(), p.y() + request.seed().y(), p.z() + request.seed().z())));
             RigidBody start = StructureBody.create(s, request.seed());
             StructureRecord<BlockSnapshot> r = new StructureRecord<>(s, start.state(), new StructureRecord.Pending(
-                    StructureRecord.Exchange.TAKEN, request.seed(), QuarterTurn.NONE, StructureRecord.SAVES_TO_CONFIRM));
+                    StructureRecord.Exchange.TAKEN, request.seed(), QuarterTurn.NONE, StructureRecord.SAVES_TO_CONFIRM), swing);
             data.records.put(s.id(), r);
             flush();
             activate(r);
@@ -321,7 +345,7 @@ public final class StructureManager {
             case PLACED -> {
                 deactivate(id);
                 data.records.put(id, new StructureRecord<>(copy, a.body.state(), new StructureRecord.Pending(
-                        StructureRecord.Exchange.PLACED, fit.origin(), fit.turn(), StructureRecord.SAVES_TO_CONFIRM)));
+                        StructureRecord.Exchange.PLACED, fit.origin(), fit.turn(), StructureRecord.SAVES_TO_CONFIRM), swingOf(a)));
                 flush();
             }
             case PARTIAL -> {
@@ -332,7 +356,7 @@ public final class StructureManager {
                 Vector3d shift = corner.sub(rest.toWorld(new Vector3d(), new Vector3d()));
                 var state = rest.state();
                 StructureRecord<BlockSnapshot> r = new StructureRecord<>(a.structure, new BodyState(
-                        shift.add(state.position()), state.orientation(), new Vector3d(), new Vector3d()), null);
+                        shift.add(state.position()), state.orientation(), new Vector3d(), new Vector3d()), null, swingOf(a));
                 data.records.put(id, r);
                 flush();
                 activate(r);
@@ -340,6 +364,10 @@ public final class StructureManager {
             default -> { }
         }
         return new Disassembly(fit, result);
+    }
+
+    private static Swing swingOf(Active a) {
+        return a.hold == null ? null : a.hold.swing();
     }
 
     /** Muda a velocidade (m/s), para testes. */
@@ -359,7 +387,7 @@ public final class StructureManager {
     /** Poe pecas invisiveis de teste num veiculo. Nao sao salvas. */
     public Equip equip(UUID id, VehicleKind kind) {
         Active a = active.get(id);
-        if (!a.cabin.hasPilotSeat()) {
+        if (a.vehicle == null) {
             return Equip.NO_PILOT_SEAT;
         }
         if (a.mass.massKg() > TestKits.MAX_MASS_KG) {
@@ -381,7 +409,7 @@ public final class StructureManager {
     /** Poe de pe uma estrutura tombada. Falso se ela nao esta tombada. @param pilot quem volta a sentar, ou nulo */
     boolean upright(UUID id, ServerPlayer pilot) {
         Active a = active.get(id);
-        if (a.entity == null || StructureBody.align(a.body).tiltRad() <= MAX_ALIGN_ANGLE) {
+        if (a.entity == null || a.hold != null || StructureBody.align(a.body).tiltRad() <= MAX_ALIGN_ANGLE) {
             return false;
         }
         a.saveStores();
@@ -471,9 +499,17 @@ public final class StructureManager {
             return;
         }
         ServerSettings settings = MechanicaConfig.serverSettings();
+        List<UUID> returning = new ArrayList<>();
         if (throttle.ready(settings.tickBudgetMillis())) {
             long start = System.nanoTime();
-            for (Active a : active.values()) {
+            for (Map.Entry<UUID, Active> e : active.entrySet()) {
+                Active a = e.getValue();
+                if (a.hold != null) {
+                    if (!a.hold.plan(level, collisions, TICK_SECONDS)) {
+                        returning.add(e.getKey());
+                    }
+                    continue;
+                }
                 AirState air = AirState.still(a.body.position().y() - level.getSeaLevel(), 1.0);
                 if (a.vehicle == null) {
                     a.body.applyGravity(1.0);
@@ -483,8 +519,10 @@ public final class StructureManager {
                 a.drag.apply(a.body, air);
             }
             collisions.step(TICK_SECONDS);
+            active.values().stream().filter(a -> a.hold != null).forEach(a -> a.hold.finish());
             throttle.spent((System.nanoTime() - start) / 1.0e6, settings.tickBudgetMillis());
         }
+        returning.forEach(this::letGo);
         long time = level.getGameTime();
         for (Map.Entry<UUID, Active> e : active.entrySet()) {
             Active a = e.getValue();
@@ -512,6 +550,24 @@ public final class StructureManager {
             }
         }
         data.setDirty();
+    }
+
+    /** Uma estrutura presa volta a ser blocos. Se o lugar esta ocupado fica no mancal ou, sem ele, solta no mundo. */
+    private void letGo(UUID id) {
+        BearingHold hold = active.get(id).hold;
+        hold.snap();
+        if (disassemble(id).result().status() == DisassemblyResult.Status.PLACED) {
+            return;
+        }
+        Active a = active.get(id); // outro, se so parte coube
+        if (a.hold.bearing(level) != null) {
+            a.hold.refuse();
+            return;
+        }
+        a.hold = null;
+        a.body.setDriven(false);
+        data.records.get(id).release();
+        collisions.wake(a.bodyId);
     }
 
     private void drive(Active a, AirState air) {

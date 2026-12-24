@@ -19,6 +19,7 @@ public final class AutomationEvents {
         event.registerBlockEntity(MechanicaCapabilities.ACTUATOR, ModBlockEntities.CLUTCH.get(), (actuator, side) -> actuator);
         event.registerBlockEntity(MechanicaCapabilities.ACTUATOR, ModBlockEntities.SPEED_CONTROLLER.get(), (actuator, side) -> actuator);
         event.registerBlockEntity(MechanicaCapabilities.ACTUATOR, ModBlockEntities.MACHINE_CONTROLLER.get(), (actuator, side) -> actuator);
+        event.registerBlockEntity(MechanicaCapabilities.MEASURABLE, ModBlockEntities.SWIVEL_BEARING.get(), (shaft, side) -> shaft);
         event.registerBlockEntity(MechanicaCapabilities.MEASURABLE, ModBlockEntities.CLUTCH.get(), (shaft, side) -> shaft);
         event.registerBlockEntity(MechanicaCapabilities.MEASURABLE, ModBlockEntities.SPEED_CONTROLLER.get(), (shaft, side) -> shaft);
     }

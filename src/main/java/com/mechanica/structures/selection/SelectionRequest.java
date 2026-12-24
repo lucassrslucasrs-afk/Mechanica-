@@ -33,6 +33,11 @@ public record SelectionRequest(GridPos seed, SelectionMode mode, Set<GridPos> ex
         return new SelectionRequest(seed, mode, Set.of(), Set.of(), null, limits, Set.of());
     }
 
+    /** O mesmo pedido, deixando so este bloco de fora. */
+    public SelectionRequest without(GridPos left) {
+        return new SelectionRequest(seed, mode, Set.of(left), bonds, region, limits, required, links);
+    }
+
     public SelectionRequest withBonds(Set<Bond> glue) {
         return new SelectionRequest(seed, mode, excluded, glue, region, limits, required, links);
     }

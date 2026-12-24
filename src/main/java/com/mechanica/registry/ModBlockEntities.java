@@ -18,6 +18,7 @@ import com.mechanica.electrical.minecraft.TransformerBlockEntity;
 import com.mechanica.electrical.minecraft.ElectricLampBlockEntity;
 import com.mechanica.structures.minecraft.CockpitBlockEntity;
 import com.mechanica.structures.minecraft.PhysicsCoreBlockEntity;
+import com.mechanica.structures.minecraft.SwivelBearingBlockEntity;
 import com.mechanica.structures.minecraft.VehicleEngineBlockEntity;
 import com.mechanica.structures.minecraft.VehiclePartBlockEntity;
 import com.mechanica.thermal.minecraft.ElectricHeaterBlockEntity;
@@ -110,6 +111,8 @@ public final class ModBlockEntities {
             () -> BlockEntityType.Builder.of(CockpitBlockEntity::new, ModBlocks.COCKPIT.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PhysicsCoreBlockEntity>> PHYSICS_CORE = REGISTER.register("physics_core",
             () -> BlockEntityType.Builder.of(PhysicsCoreBlockEntity::new, ModBlocks.PHYSICS_CORE.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SwivelBearingBlockEntity>> SWIVEL_BEARING = REGISTER.register("swivel_bearing",
+            () -> BlockEntityType.Builder.of(SwivelBearingBlockEntity::new, ModBlocks.SWIVEL_BEARING.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VehicleEngineBlockEntity>> VEHICLE_ENGINE = REGISTER.register("vehicle_engine",
             () -> BlockEntityType.Builder.of(VehicleEngineBlockEntity::new, ModBlocks.VEHICLE_ENGINE.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VehiclePartBlockEntity>> VEHICLE_PART = REGISTER.register("vehicle_part",

@@ -29,6 +29,7 @@ import com.mechanica.structures.minecraft.BlockSnapshot;
 import com.mechanica.structures.minecraft.LevelStructureView;
 import com.mechanica.structures.minecraft.PhysicsCoreBlock;
 import com.mechanica.structures.minecraft.StructureManager;
+import com.mechanica.structures.minecraft.SwivelBearingBlock;
 import com.mechanica.structures.selection.GridPos;
 import com.mechanica.structures.selection.SelectionMode;
 import com.mechanica.structures.selection.SelectionRequest;
@@ -425,6 +426,101 @@ public final class MachineGameTests {
             helper.assertBlockPresent(Blocks.COBBLESTONE, at(5));
             helper.assertTrue(manager.records().get(loose(helper)).structure().parts().size() == 2, "a cola do bloco quebrado ficou");
             manager.disassemble(loose(helper));
+        }).thenSucceed();
+    }
+
+    private static BlockState bearing(Direction front) {
+        return ModBlocks.SWIVEL_BEARING.get().defaultBlockState().setValue(SwivelBearingBlock.FACING, front);
+    }
+
+    /** Uma vara de tres blocos em pe na frente do mancal, com um bau na ponta; retorna o jogador, ja de mao vazia. */
+    private static Player gluedArm(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        engine(helper);
+        helper.setBlock(at(2), ModBlocks.SHAFT.get().defaultBlockState().setValue(AxisPartBlock.AXIS, Direction.Axis.X));
+        helper.setBlock(at(3), bearing(Direction.EAST));
+        helper.setBlock(at(4), Blocks.OAK_PLANKS);
+        helper.setBlock(at(4).above(), Blocks.OAK_PLANKS);
+        helper.setBlock(at(4).above(2), Blocks.CHEST);
+        put(helper, at(4).above(2), new ItemStack(Items.DIAMOND, 5));
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.STRONG_GLUE.get()));
+        glue(helper, player, at(4));
+        glue(helper, player, at(4).above(2));
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        return player;
+    }
+
+    private static double angle(GameTestHelper helper, UUID id) {
+        return StructureManager.get(helper.getLevel()).records().get(id).swing().angle();
+    }
+
+    private static void assertArmIsBack(GameTestHelper helper) {
+        helper.assertTrue(loose(helper) == null, "ainda girando");
+        helper.assertBlockPresent(Blocks.OAK_PLANKS, at(4));
+        helper.assertBlockPresent(Blocks.OAK_PLANKS, at(4).above());
+        helper.assertTrue(count(inventory(helper, at(4).above(2), Direction.UP), Items.DIAMOND) == 5, "o conteudo se perdeu");
+    }
+
+    /** O motor gira a vara; outro clique a leva de volta ao lugar, com o conteudo. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = ONE_MINUTE)
+    public static void theBearingTurnsWhatIsGlued(GameTestHelper helper) {
+        Player player = gluedArm(helper);
+        helper.useBlock(at(3), player);
+        UUID id = loose(helper);
+        helper.assertTrue(id != null && StructureManager.get(helper.getLevel()).records().get(id).structure().parts().size() == 3, "nao prendeu os tres blocos");
+        helper.startSequence().thenWaitUntil(() -> helper.assertTrue(Math.abs(angle(helper, id)) > 1.5, "girou so " + angle(helper, id))).thenExecute(() -> {
+            Vec3 hub = Vec3.atCenterOf(helper.absolutePos(at(4)));
+            double x = StructureManager.get(helper.getLevel()).records().get(id).state().position().x();
+            helper.assertTrue(Math.abs(x - hub.x) < 0.01, "saiu do plano: " + (x - hub.x)); // nem cai nem escorrega
+            helper.useBlock(at(3), player);
+        }).thenWaitUntil(() -> assertArmIsBack(helper)).thenSucceed();
+    }
+
+    /** Um bloco no caminho para a vara, sem quebrar nada; quebrar o mancal devolve os blocos. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = ONE_MINUTE)
+    public static void aBlockInTheWayStopsTheBearing(GameTestHelper helper) {
+        Player player = gluedArm(helper);
+        for (int side : new int[] {-2, 2}) {
+            helper.setBlock(at(4).offset(0, 1, side), Blocks.STONE);
+        }
+        helper.useBlock(at(3), player);
+        UUID id = loose(helper);
+        helper.startSequence().thenIdle(ONE_MINUTE / 4).thenExecute(() -> {
+            double stopped = Math.abs(angle(helper, id));
+            helper.assertTrue(stopped > 0.05 && stopped < 1.2, "parou em " + stopped);
+            helper.getLevel().destroyBlock(helper.absolutePos(at(3)), false);
+        }).thenWaitUntil(() -> assertArmIsBack(helper)).thenSucceed();
+    }
+
+    /** Com o curso de um quarto de volta a porta para aberta, e pode virar blocos assim. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = ONE_MINUTE)
+    public static void aDoorStopsAfterAQuarterTurn(GameTestHelper helper) {
+        BlockPos hinge = at(3).above(2);
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        helper.setBlock(at(2), ModBlocks.FUEL_ENGINE.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.WEST));
+        put(helper, at(2), new ItemStack(Items.COAL, 16));
+        helper.setBlock(at(3), ModBlocks.CARDAN.get().defaultBlockState().setValue(CardanBlock.FACING, Direction.WEST).setValue(CardanBlock.TURN, CardanBlock.Turn.UP));
+        helper.setBlock(hinge.below(), bearing(Direction.UP));
+        helper.setBlock(hinge, Blocks.COPPER_BLOCK);
+        helper.setBlock(hinge.east(), Blocks.OAK_PLANKS);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.STRONG_GLUE.get()));
+        glue(helper, player, hinge);
+        glue(helper, player, hinge.east());
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        player.setShiftKeyDown(true);
+        helper.useBlock(hinge.below(), player);
+        player.setShiftKeyDown(false);
+        helper.useBlock(hinge.below(), player);
+        UUID id = loose(helper);
+        helper.assertTrue(id != null, "nao prendeu");
+        helper.startSequence().thenIdle(ONE_MINUTE / 2).thenExecute(() -> {
+            helper.assertTrue(Math.abs(Math.abs(angle(helper, id)) - Math.PI / 2) < 1.0e-9, "parou em " + angle(helper, id));
+            helper.useBlock(hinge.below(), player);
+        }).thenWaitUntil(() -> {
+            helper.assertTrue(loose(helper) == null, "nao virou blocos");
+            helper.assertBlockPresent(Blocks.COPPER_BLOCK, hinge);
+            helper.assertBlockPresent(Blocks.AIR, hinge.east());
+            helper.assertTrue(helper.getBlockState(hinge.north()).is(Blocks.OAK_PLANKS) || helper.getBlockState(hinge.south()).is(Blocks.OAK_PLANKS), "a porta sumiu");
         }).thenSucceed();
     }
 

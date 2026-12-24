@@ -37,6 +37,7 @@ public final class RigidBody implements IPhysicalBody {
     private final Vector3d force = new Vector3d();
     private final Vector3d torque = new Vector3d();
     private boolean limited;
+    private boolean driven;
 
     // auxiliares, para nao alocar a cada passo
     private final Vector3d arm = new Vector3d();
@@ -90,6 +91,16 @@ public final class RigidBody implements IPhysicalBody {
 
     public BodyState state() {
         return new BodyState(position, orientation, velocity, angularVelocity);
+    }
+
+    /** Verdadeiro se o corpo so segue as velocidades que lhe dao: empurra os outros e nada o empurra. */
+    public boolean driven() {
+        return driven;
+    }
+
+    /** Preso a algo que manda no movimento dele, como um mancal. */
+    public void setDriven(boolean held) {
+        driven = held;
     }
 
     /** Verdadeiro se o ultimo passo precisou cortar a velocidade nos limites de seguranca. */
@@ -149,6 +160,9 @@ public final class RigidBody implements IPhysicalBody {
     public void applyImpulse(Vector3dc newtonSeconds, Vector3dc worldPoint) {
         MathUtil.requireFinite(newtonSeconds, "newtonSeconds");
         MathUtil.requireFinite(worldPoint, "worldPoint");
+        if (driven) {
+            return;
+        }
         velocity.fma(1.0 / mass.massKg(), newtonSeconds);
         angularMomentum.add(arm.set(worldPoint).sub(position).cross(newtonSeconds));
         angularVelocityOf(orientation, angularMomentum, angularVelocity);
@@ -156,6 +170,9 @@ public final class RigidBody implements IPhysicalBody {
 
     /** Como {@link #applyImpulse}, com o braco ja relativo ao centro de massa e sem validacao (uso do solucionador). */
     public void applyImpulseAt(Vector3dc newtonSeconds, Vector3dc fromCenter) {
+        if (driven) {
+            return;
+        }
         velocity.fma(1.0 / mass.massKg(), newtonSeconds);
         angularMomentum.add(fromCenter.cross(newtonSeconds, temp));
         angularVelocityOf(orientation, angularMomentum, angularVelocity);
@@ -218,6 +235,9 @@ public final class RigidBody implements IPhysicalBody {
     /** Aplica as forcas acumuladas as velocidades, sem mover o corpo nem zera-las. */
     public void integrateVelocities(double dt) {
         limited = false;
+        if (driven) {
+            return;
+        }
         velocity.fma(dt / mass.massKg(), force);
         limited |= clamp(velocity, MAX_SPEED);
         angularMomentum.fma(dt, torque);
@@ -227,6 +247,10 @@ public final class RigidBody implements IPhysicalBody {
     /** Move o corpo com as velocidades atuais. */
     public void integratePose(double dt) {
         position.fma(dt, velocity);
+        if (driven) { // velocidade constante, mesmo fora dos eixos principais
+            AngularMath.integrateOrientationWorld(orientation, angularVelocity, dt);
+            return;
+        }
         rotate(dt, NO_TORQUE);
     }
 
@@ -250,10 +274,21 @@ public final class RigidBody implements IPhysicalBody {
      * (1/kg). {@code arm} vai do centro de massa ao ponto.
      */
     public double inverseEffectiveMass(Vector3dc direction, Vector3dc arm) {
+        if (driven) {
+            return 0.0;
+        }
         Vector3d lever = arm.cross(direction, new Vector3d());
         Vector3d spin = new Vector3d();
         angularVelocityOf(orientation, lever, spin);
         return 1.0 / mass.massKg() + lever.dot(spin);
+    }
+
+    /** Poe o corpo numa pose, com as velocidades dela. */
+    public void moveTo(BodyState state) {
+        position.set(state.position());
+        orientation.set(state.orientation());
+        velocity.set(state.velocity());
+        setAngularVelocity(state.angularVelocity());
     }
 
     private void rotate(double dt, Vector3dc torque) {

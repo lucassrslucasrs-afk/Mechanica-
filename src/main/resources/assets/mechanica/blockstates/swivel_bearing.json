@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mechanica:block/swivel_bearing"
+    },
+    "facing=east": {
+      "model": "mechanica:block/swivel_bearing",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mechanica:block/swivel_bearing",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanica:block/swivel_bearing",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "mechanica:block/swivel_bearing",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "mechanica:block/swivel_bearing",
+      "x": 90
+    }
+  }
+}

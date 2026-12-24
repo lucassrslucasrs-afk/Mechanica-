@@ -96,6 +96,11 @@ public final class Showcase {
             new Shot("caixa", DROP_X - 3.0, GROUND + 9.4, DROP_Z + 9.0, 205.0F, 14.0F, SETTLE, 1),
             new Shot("cola", DROP_X - 3.0, GROUND + 9.4, DROP_Z + 9.0, 205.0F, 14.0F, SETTLE, 1),
             new Shot("nucleo", DROP_X + 6.0, GROUND + 6.0, DROP_Z + 11.0, 180.0F, 14.0F, 4, 70),
+            new Shot("moinho", Bearings.X + 5.0, GROUND + 4.0, 17.0, 165.0F, -8.0F, SETTLE, 60),
+            new Shot("porta", Bearings.X + 19.0, GROUND + 4.0, 10.0, 160.0F, 6.0F, 4, 36),
+            new Shot("porta_volta", Bearings.X + 19.0, GROUND + 4.0, 10.0, 160.0F, 6.0F, 40, 1),
+            new Shot("ponte", Bearings.X + 38.0, GROUND + 5.0, 6.0, 128.0F, 10.0F, 4, 40),
+            new Shot("ponte_perto", Bearings.X + 26.0, GROUND + 3.5, 4.5, 208.0F, 22.0F, SETTLE, 1),
             new Shot("chassi", -4.6, GROUND + 1.9, PARK_Z - 7.0, 41.0F, 22.0F, SETTLE, 1),
             new Shot("chassi_frente", -4.4, GROUND + 1.6, PARK_Z + 3.4, 137.0F, 16.0F, SETTLE, 1),
             new Shot("eixo_rotor", 5.4, GROUND + 3.4, PARK_Z - 5.0, 52.0F, 12.0F, SETTLE, 1),
@@ -117,6 +122,8 @@ public final class Showcase {
             Map.entry("drill", List.of("mechanica:diamond_tool_bit", "minecraft:copper_ingot")),
             Map.entry("mill", List.of("mechanica:diamond_tool_bit", "mechanica:steel_gear")),
             Map.entry("assembler", List.of("mechanica:steel_plate", "mechanica:steel_rod")));
+
+    private static final Bearings BEARINGS = new Bearings(GROUND);
 
     private boolean asked;
     private int ticks;
@@ -225,6 +232,7 @@ public final class Showcase {
         }
         StructureManager.get(level).records().forEach((id, r) -> LogUtils.getLogger().info("[vitrine] solto: {} blocos, {} kg em {}, girando a {} rad/s", r.structure().parts().size(),
                 Math.round(r.structure().massKg()), r.state().position(), r.state().angularVelocity().length()));
+        BEARINGS.report(level);
         for (int x : new int[] {CORE_X, CORE_X + 5}) {
             if (level.getBlockEntity(new BlockPos(x, GROUND, CORE_Z)) instanceof Operable machine) {
                 LogUtils.getLogger().info("[vitrine] nucleo: {}", machine.report().getString());
@@ -272,6 +280,7 @@ public final class Showcase {
         steam(level, player);
         wires(level, player);
         drop(level);
+        BEARINGS.build(level, player);
         TestDrive.build(level, player, PARK_Z);
     }
 
@@ -301,6 +310,7 @@ public final class Showcase {
     private static void prepare(String shot, ServerLevel level, ServerPlayer player) {
         ItemStack glue = shot.equals("caixa") || shot.equals("cola") ? new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("mechanica:strong_glue"))) : ItemStack.EMPTY;
         player.setItemInHand(InteractionHand.MAIN_HAND, glue);
+        BEARINGS.prepare(shot, level, player);
         if (!glue.isEmpty()) {
             player.setGameMode(GameType.CREATIVE);
             BlockPos p = shot.equals("caixa") ? new BlockPos(DROP_X + 1, DROP_Y, DROP_Z - 1) : new BlockPos(DROP_X + 3, DROP_Y + 3, DROP_Z + 1);

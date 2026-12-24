@@ -137,6 +137,26 @@ public final class CollisionWorld {
         return contactCount;
     }
 
+    /** Quanto o corpo, na pose atual, entra no terreno (m); zero se nao encosta. */
+    public double terrainDepth(int id) {
+        Entry e = require(id);
+        bounds(e, 0.0);
+        double depth = 0.0;
+        for (Contact c : againstTerrain(e, 0.0)) {
+            depth = Math.max(depth, -c.separation);
+        }
+        terrainCache.clear();
+        shapeCache.clear();
+        return depth;
+    }
+
+    /** Verdadeiro se parte do corpo, na pose atual, esta em area nao carregada. */
+    public boolean unloaded(int id) {
+        Entry e = require(id);
+        bounds(e, BASE_MARGIN);
+        return touchesUnloaded(e);
+    }
+
     /** Avisar quando um bloco do mundo muda: acorda os corpos por perto. */
     public void onTerrainChanged(GridPos p) {
         for (Entry e : entries.values()) {
@@ -163,6 +183,10 @@ public final class CollisionWorld {
         }
         contactCount = 0;
         for (Entry e : entries.values()) {
+            if (e.body.driven()) {
+                e.activity = e.maxPointSpeed() > 0.0 ? Activity.ACTIVE : Activity.SLEEPING;
+                continue;
+            }
             if (e.activity == Activity.SLEEPING && (changed(e.body.force(), e.restForce, e.body.massKg())
                     || changed(e.body.torque(), e.restTorque, e.body.massKg()) || e.maxPointSpeed() > SLEEP_SPEED)) {
                 wake(e);
@@ -189,7 +213,7 @@ public final class CollisionWorld {
             shapeCache.clear();
         }
         for (Entry e : entries.values()) {
-            if (e.activity == Activity.ACTIVE) {
+            if (e.activity == Activity.ACTIVE && !e.body.driven()) {
                 rest(e, dt);
             }
             e.body.clearForces();
@@ -205,14 +229,14 @@ public final class CollisionWorld {
         List<Entry> all = List.copyOf(entries.values());
         for (Entry e : all) {
             bounds(e, margin(e, dt));
-            if (e.activity == Activity.ACTIVE && touchesUnloaded(e)) {
+            if (e.activity == Activity.ACTIVE && !e.body.driven() && touchesUnloaded(e)) {
                 e.frozenMargin = margin(e, dt);
                 freeze(e);
             }
         }
         Map<Pair, List<Contact>> found = new LinkedHashMap<>();
         for (Entry e : all) {
-            if (e.activity == Activity.ACTIVE) {
+            if (e.activity == Activity.ACTIVE && !e.body.driven()) {
                 List<Contact> contacts = againstTerrain(e, margin(e, dt));
                 if (!contacts.isEmpty()) {
                     found.put(new Pair(0, e.id), contacts);
@@ -223,7 +247,7 @@ public final class CollisionWorld {
             for (int j = i + 1; j < all.size(); j++) {
                 Entry a = all.get(i);
                 Entry b = all.get(j);
-                if ((a.activity == Activity.ACTIVE || b.activity == Activity.ACTIVE) && overlap(a, b)) {
+                if ((yields(a) || yields(b)) && (a.activity == Activity.ACTIVE || b.activity == Activity.ACTIVE) && overlap(a, b)) {
                     List<Contact> contacts = between(a, b, margin(a, dt) + margin(b, dt));
                     if (!contacts.isEmpty()) {
                         found.put(new Pair(a.id, b.id), contacts);
@@ -238,6 +262,9 @@ public final class CollisionWorld {
         found.forEach((pair, contacts) -> {
             Entry a = pair.a == 0 ? null : entries.get(pair.a);
             Entry b = entries.get(pair.b);
+            if (!(a != null && a.activity == Activity.ACTIVE && yields(a)) && !(b.activity == Activity.ACTIVE && yields(b))) {
+                return; // nenhum dos dois pode se mexer com o contato
+            }
             contactCount += contacts.size();
             boolean fixedA = a == null || a.activity != Activity.ACTIVE;
             boolean fixedB = b.activity != Activity.ACTIVE;
@@ -265,6 +292,11 @@ public final class CollisionWorld {
         previous.putAll(found);
     }
 
+    /** Falso para um corpo preso, que os contatos nao movem. */
+    private static boolean yields(Entry e) {
+        return !e.body.driven();
+    }
+
     /** Aproveita os impulsos do passo anterior nos contatos que continuam: pilhas se acomodam sem tremer. */
     private static void reuse(List<Contact> now, List<Contact> before) {
         if (before == null) {
@@ -287,7 +319,8 @@ public final class CollisionWorld {
      * absorveria toda a batida.
      */
     private static void wakeByContact(Entry sleeper, Entry other) {
-        if (sleeper.activity == Activity.SLEEPING && other.activity == Activity.ACTIVE && other.maxPointSpeed() > 2.0 * SLEEP_SPEED) {
+        if (sleeper.activity == Activity.SLEEPING && other.activity == Activity.ACTIVE
+                && (other.body.driven() || other.maxPointSpeed() > 2.0 * SLEEP_SPEED)) {
             wake(sleeper);
         }
     }

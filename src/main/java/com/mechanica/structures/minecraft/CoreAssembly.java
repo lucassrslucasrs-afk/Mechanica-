@@ -1,15 +1,11 @@
 package com.mechanica.structures.minecraft;
 
-import com.mechanica.config.MechanicaConfig;
 import com.mechanica.data.Owner;
 import com.mechanica.structures.assembly.AssemblyResult;
 import com.mechanica.structures.entity.StructureEntity;
 import com.mechanica.structures.recovery.StructureRecord;
 import com.mechanica.structures.selection.GridPos;
-import com.mechanica.structures.selection.SelectionIssue;
-import com.mechanica.structures.selection.SelectionMode;
 import com.mechanica.structures.selection.SelectionRequest;
-import com.mechanica.structures.selection.StructureLimits;
 import com.mechanica.structures.selection.StructureSelection;
 import com.mechanica.structures.selection.StructureSelector;
 import com.mechanica.world.access.AccessControl;
@@ -33,24 +29,15 @@ final class CoreAssembly {
 
     private CoreAssembly() {}
 
-    private static SelectionRequest request(ServerLevel level, BlockPos core) {
-        return StructureManager.get(level).glued(SelectionRequest.of(LevelStructureView.toGridPos(core), SelectionMode.GLUED,
-                StructureLimits.of(MechanicaConfig.serverSettings())));
-    }
-
     /** O que impede, ou nulo. */
     private static Component problem(StructureSelection selection) {
-        for (SelectionIssue issue : selection.issues()) {
-            if (issue.kind().blocking()) {
-                return Component.translatable(issue.kind().translationKey());
-            }
-        }
-        return selection.blocks().size() < 2 ? Component.translatable(KEY + "nothing") : null;
+        Component problem = GluedBlocks.problem(selection);
+        return problem == null && selection.blocks().size() < 2 ? Component.translatable(KEY + "nothing") : problem;
     }
 
     /** O que iria junto agora. */
     static Component preview(ServerLevel level, BlockPos core) {
-        StructureSelection selection = StructureSelector.select(StructureManager.get(level).view(), request(level, core));
+        StructureSelection selection = StructureSelector.select(StructureManager.get(level).view(), GluedBlocks.request(level, core));
         Component problem = problem(selection);
         return problem != null ? problem : Component.translatable(KEY + "ready", selection.blocks().size(), Math.round(selection.massKg()));
     }
@@ -58,14 +45,11 @@ final class CoreAssembly {
     /** @param allowed se quem ativa pode mexer num bloco com dono */
     static Component activate(ServerLevel level, BlockPos core, Predicate<BlockEntity> allowed) {
         StructureManager manager = StructureManager.get(level);
-        SelectionRequest request = request(level, core);
+        SelectionRequest request = GluedBlocks.request(level, core);
         StructureSelection selection = StructureSelector.select(manager.view(), request);
         Component problem = problem(selection);
-        for (GridPos p : selection.blocks().keySet()) {
-            BlockEntity block = level.getBlockEntity(LevelStructureView.toBlockPos(p));
-            if (problem == null && block != null && !allowed.test(block)) {
-                problem = Component.translatable("vehicle.mechanica.not_yours");
-            }
+        if (problem == null) {
+            problem = GluedBlocks.problem(level, selection, allowed);
         }
         if (problem != null) {
             sound(level, core, SoundEvents.DISPENSER_FAIL);

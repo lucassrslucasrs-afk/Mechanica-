@@ -3,6 +3,7 @@ package com.mechanica.structures.recovery;
 import com.mechanica.physics.body.BodyState;
 import com.mechanica.structures.assembly.AssembledStructure;
 import com.mechanica.structures.assembly.QuarterTurn;
+import com.mechanica.structures.bearing.Swing;
 import com.mechanica.structures.selection.GridPos;
 
 /**
@@ -40,14 +41,21 @@ public final class StructureRecord<B> {
     private final AssembledStructure<B> structure;
     private BodyState state;
     private Pending pending;
+    private Swing swing;
 
     public StructureRecord(AssembledStructure<B> structure, BodyState state, Pending pending) {
+        this(structure, state, pending, null);
+    }
+
+    /** @param swing giro no mancal que a segura; nulo se esta solta */
+    public StructureRecord(AssembledStructure<B> structure, BodyState state, Pending pending, Swing swing) {
         if (structure == null || state == null) {
             throw new IllegalArgumentException("structure e state obrigatorios");
         }
         this.structure = structure;
         this.state = state;
         this.pending = pending;
+        this.swing = swing;
     }
 
     /** Copia guardada enquanto a desmontagem nao e confirmada. Tirar ANTES de desmontar. */
@@ -65,6 +73,16 @@ public final class StructureRecord<B> {
 
     public void setState(BodyState s) {
         state = s;
+    }
+
+    /** Giro no mancal que a segura; nulo se esta solta. */
+    public Swing swing() {
+        return swing;
+    }
+
+    /** Soltou-se do mancal. */
+    public void release() {
+        swing = null;
     }
 
     public Pending pending() {

@@ -131,7 +131,8 @@ final class ComeBack {
         ServerLevel level = level(game);
         StringBuilder out = new StringBuilder();
         StructureManager.get(level).records().forEach((id, r) -> out.append(String.format(" / solto %s: %d blocos, %.0f kg em %.0f %.0f %.0f", id.toString().substring(0, 4),
-                r.structure().parts().size(), r.structure().massKg(), r.state().position().x, r.state().position().y, r.state().position().z)));
+                r.structure().parts().size(), r.structure().massKg(), r.state().position().x, r.state().position().y, r.state().position().z))
+                .append(r.swing() == null ? "" : " presa em " + r.swing().hinge().bearing() + String.format(" a %.2f rad", r.swing().angle())));
         int seen = 0;
         for (var e : level.getAllEntities()) {
             seen += e instanceof StructureEntity ? 1 : 0;

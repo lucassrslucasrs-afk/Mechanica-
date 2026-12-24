@@ -1,0 +1,29 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:bearing",
+      "count": 2
+    },
+    {
+      "item": "mechanica:steel_gear",
+      "count": 1
+    },
+    {
+      "item": "mechanica:steel_plate",
+      "count": 2
+    },
+    {
+      "item": "mechanica:shaft",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:swivel_bearing",
+      "count": 1
+    }
+  ],
+  "energy_j": 50000.0,
+  "tolerance_mm": 0.2
+}

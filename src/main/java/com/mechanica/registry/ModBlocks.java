@@ -60,6 +60,7 @@ import com.mechanica.structures.minecraft.PhysicsCoreBlock;
 import com.mechanica.structures.minecraft.PropellerBlock;
 import com.mechanica.structures.minecraft.SeatBlock;
 import com.mechanica.structures.minecraft.SteeringRodBlock;
+import com.mechanica.structures.minecraft.SwivelBearingBlock;
 import com.mechanica.structures.minecraft.VehicleEngineBlock;
 import com.mechanica.structures.minecraft.VehicleFrameBlock;
 import com.mechanica.structures.minecraft.WheelBlock;
@@ -121,6 +122,7 @@ public final class ModBlocks {
                     .lightLevel(s -> s.getValue(ElectricHeaterBlock.LIT) ? HEATER_LIGHT : 0));
     public static final DeferredBlock<HeatConductorBlock> HEAT_CONDUCTOR = REGISTER.registerBlock("heat_conductor", HeatConductorBlock::new,
             transmission());
+    public static final DeferredBlock<SwivelBearingBlock> SWIVEL_BEARING = REGISTER.registerBlock("swivel_bearing", SwivelBearingBlock::new, transmission());
     public static final DeferredBlock<PhysicsCoreBlock> PHYSICS_CORE = REGISTER.registerBlock("physics_core", PhysicsCoreBlock::new,
             vehicle());
     public static final DeferredBlock<CockpitBlock> COCKPIT = REGISTER.registerBlock("cockpit", CockpitBlock::new,

@@ -69,6 +69,7 @@ public final class MechanicaClient {
         event.registerBlockEntityRenderer(ModBlockEntities.VEHICLE_PART.get(), MovingPartRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.VEHICLE_ENGINE.get(), MovingPartRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.COCKPIT.get(), MovingPartRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.SWIVEL_BEARING.get(), MovingPartRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.CLUTCH.get(), MovingPartRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.SPEED_CONTROLLER.get(), MovingPartRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.LOADER.get(), MovingPartRenderer::new);

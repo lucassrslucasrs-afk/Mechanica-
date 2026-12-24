@@ -79,6 +79,7 @@
     "mechanica:vehicle_wheel",
     "mechanica:envelope",
     "mechanica:physics_core",
+    "mechanica:swivel_bearing",
     "mechanica:steering_rod"
   ]
 }

@@ -1,9 +1,12 @@
 package com.mechanica.structures.minecraft;
 
 import com.mechanica.Mechanica;
+import com.mechanica.api.network.Face;
 import com.mechanica.data.DataCorruptionException;
 import com.mechanica.physics.body.BodyStateNbt;
 import com.mechanica.structures.assembly.QuarterTurn;
+import com.mechanica.structures.bearing.Hinge;
+import com.mechanica.structures.bearing.Swing;
 import com.mechanica.structures.recovery.StructureRecord;
 import com.mechanica.structures.selection.GridPos;
 import java.util.ArrayList;
@@ -32,6 +35,11 @@ public final class StructureSavedData extends SavedData {
     private static final String ORIGIN = "origin";
     private static final String TURN = "turn";
     private static final String SAVES_LEFT = "saves_left";
+    private static final String SWING = "swing";
+    private static final String BEARING = "bearing";
+    private static final String FACING = "facing";
+    private static final String ANGLE = "angle";
+    private static final String SIDE = "side";
 
     final Map<UUID, StructureRecord<BlockSnapshot>> records = new LinkedHashMap<>();
     private final List<CompoundTag> unreadable = new ArrayList<>();
@@ -70,7 +78,25 @@ public final class StructureSavedData extends SavedData {
                     QuarterTurn.valueOf(p.getString(TURN)), p.getInt(SAVES_LEFT));
         }
         return new StructureRecord<>(StructureNbt.load(t.getCompound(BLOCKS), registries.lookupOrThrow(Registries.BLOCK)),
-                BodyStateNbt.load(t, BODY), pending);
+                BodyStateNbt.load(t, BODY), pending, t.contains(SWING, Tag.TAG_COMPOUND) ? readSwing(t.getCompound(SWING)) : null);
+    }
+
+    private static Swing readSwing(CompoundTag t) throws DataCorruptionException {
+        int[] p = t.getIntArray(BEARING);
+        if (p.length != 3) {
+            throw new DataCorruptionException("Posicao de mancal invalida");
+        }
+        return new Swing(new Hinge(new GridPos(p[0], p[1], p[2]), Face.valueOf(t.getString(FACING))), t.getDouble(ANGLE), t.getInt(SIDE));
+    }
+
+    private static CompoundTag writeSwing(Swing swing) {
+        CompoundTag t = new CompoundTag();
+        GridPos p = swing.hinge().bearing();
+        t.putIntArray(BEARING, new int[] {p.x(), p.y(), p.z()});
+        t.putString(FACING, swing.hinge().facing().name());
+        t.putDouble(ANGLE, swing.angle());
+        t.putInt(SIDE, swing.side());
+        return t;
     }
 
     @Override
@@ -88,6 +114,9 @@ public final class StructureSavedData extends SavedData {
                 q.putString(TURN, p.turn().name());
                 q.putInt(SAVES_LEFT, p.savesLeft());
                 t.put(PENDING, q);
+            }
+            if (r.swing() != null) {
+                t.put(SWING, writeSwing(r.swing()));
             }
             list.add(t);
         }

@@ -80,6 +80,7 @@ public final class ModItems {
         REGISTER.registerSimpleBlockItem(ModBlocks.ELECTRIC_HEATER);
         REGISTER.registerSimpleBlockItem(ModBlocks.HEAT_CONDUCTOR);
         REGISTER.registerSimpleBlockItem(ModBlocks.PHYSICS_CORE);
+        REGISTER.registerSimpleBlockItem(ModBlocks.SWIVEL_BEARING);
         REGISTER.registerSimpleBlockItem(ModBlocks.COCKPIT);
         REGISTER.registerSimpleBlockItem(ModBlocks.VEHICLE_SEAT);
         REGISTER.registerSimpleBlockItem(ModBlocks.VEHICLE_FRAME);

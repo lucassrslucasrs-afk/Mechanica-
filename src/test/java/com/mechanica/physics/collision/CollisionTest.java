@@ -491,4 +491,63 @@ class CollisionTest {
         assertThrows(IllegalArgumentException.class, () -> new Surface(-1, 0));
         assertThrows(IllegalArgumentException.class, () -> new Surface(1, 1.5));
     }
+
+    // ---------- corpos presos ----------
+
+    /** Vareta de 5 blocos deitada em y = 1, girando em torno do centro dela. */
+    private static Made held(double omega) {
+        Made m = block(5, 1, 1, v(0, 1.5, 0));
+        m.body.setDriven(true);
+        m.body.setAngularVelocity(v(0, omega, 0));
+        return m;
+    }
+
+    @Test
+    void drivenBodyIgnoresForcesAndPushesOthers() {
+        CollisionWorld w = new CollisionWorld(new Ground());
+        Made arm = held(1.0);
+        Made crate = block(1, 1, 1, 7000, Surface.DEFAULT, v(1.5, 0.5, -1.5), new Quaterniond());
+        w.add(arm.body, arm.shape);
+        w.add(crate.body, crate.shape);
+        run(w, 20, crate.body); // a caixa assenta por baixo da vareta, que passa por cima
+        assertEquals(1.5, crate.body.position().x(), 0.01);
+        Made tall = block(1, 2, 1, 7000, Surface.DEFAULT, v(-1.5, 1.0, 1.5), new Quaterniond());
+        w.add(tall.body, tall.shape);
+        run(w, 60, crate.body, tall.body);
+        assertTrue(tall.body.position().distance(v(-1.5, 1.0, 1.5)) > 0.5, "nao foi empurrada: " + tall.body.position());
+        assertEquals(0.0, arm.body.position().distance(v(0, 1.5, 0)), 1e-12); // pesada como for, a caixa nao a tira do lugar
+        assertEquals(1.0, arm.body.angularVelocity().y(), 1e-12);
+    }
+
+    @Test
+    void turningBodyWakesWhatRestsOnIt() {
+        CollisionWorld w = new CollisionWorld(new Ground());
+        Made arm = held(0.0);
+        Made crate = block(1, 1, 1, v(2, 2.5, 0));
+        w.add(arm.body, arm.shape);
+        int id = w.add(crate.body, crate.shape);
+        run(w, 100, crate.body);
+        assertEquals(CollisionWorld.Activity.SLEEPING, w.activity(id));
+        assertEquals(2.5, crate.body.position().y(), 0.02);
+        arm.body.setAngularVelocity(v(0, 0.5, 0));
+        run(w, 20, crate.body);
+        assertTrue(Math.abs(crate.body.position().z()) > 0.5, "ficou para tras: " + crate.body.position()); // vai de carona
+        assertEquals(2.5, crate.body.position().y(), 0.05);
+    }
+
+    @Test
+    void terrainDepthSeesOnlyWhatIsInside() {
+        Ground g = new Ground();
+        CollisionWorld w = new CollisionWorld(g);
+        Made arm = held(0.0);
+        int id = w.add(arm.body, arm.shape);
+        assertEquals(0.0, w.terrainDepth(id), 1e-9);
+        g.extra.put(new GridPos(-1, 1, 2), CellShape.FULL); // no caminho da ponta
+        assertEquals(0.0, w.terrainDepth(id), 1e-9);
+        arm.body.moveTo(new BodyState(v(0, 1.5, 0), new Quaterniond().fromAxisAngleRad(0, 1, 0, -Math.PI / 2), v(0, 0, 0), v(0, 0, 0)));
+        assertTrue(w.terrainDepth(id) > 0.3, "" + w.terrainDepth(id));
+        assertFalse(w.unloaded(id));
+        g.unloadedFromX = 0;
+        assertTrue(w.unloaded(id));
+    }
 }

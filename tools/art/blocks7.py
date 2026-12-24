@@ -24,3 +24,19 @@ g.rect(3, 6, 11, 13, STEEL[2]).rect(3, 6, 4, 13, STEEL[3]).rect(10, 6, 11, 13, S
 g.rect(3, 4, 11, 5, GREEN[3]).rect(4, 4, 7, 4, GREEN[4]).rect(5, 6, 6, 9, GREEN[3]).rect(5, 6, 5, 8, GREEN[4]).rect(8, 6, 8, 7, GREEN[3]).rect(4, 11, 10, 11, STEEL[1])
 for i in range(5): g.px(9 + i, 4 - i + 0, WOOD[4]).px(10 + i, 4 - i, WOOD[2])
 ITEMS['strong_glue'] = g
+
+# ---------- mancal giratorio: caixa da rosca sem-fim atras, pista de esferas no meio e um prato de madeira que gira na frente ----------
+plate = planks(WOOD, 161); plate.frame(1, 1, 14, 14, WOOD[1], WOOD[1]).rect(7, 1, 8, 6, RED[2]).rect(7, 1, 7, 6, RED[3])   # a faixa mostra o giro
+for x, y in ((3, 3), (12, 3), (3, 12), (12, 12)): plate.rect(x - 1, y - 1, x, y, STEEL[1]).px(x - 1, y - 1, STEEL[4])
+plate = tex('swivel_plate', plate)
+race = Tex(fill=DARK[1])
+for x in range(1, 16, 4): race.rect(x, 0, x + 1, 15, BRASS[3]).rect(x + 1, 0, x + 1, 15, BRASS[1])   # esferas vistas de lado
+race = tex('ball_race', race)
+worm = Tex(fill=COPPER[2])
+for y in range(16):
+    for x in range(16): worm.px(x, y, COPPER[[4, 3, 1, 0][(x + y // 4) % 4]])
+worm = tex('worm_thread', worm)
+machine('swivel_bearing', {'a': slate, 'r': race, 'w': worm, 'd': s_dark, 's': s_steel, 'b': s_brass},
+    [box((0, 0, 11), (16, 16, 14), '#a'), box((1.6, 1.6, 6), (14.4, 14.4, 11), '#a')] + [box((x, y, 5.4), (x + 3, y + 3, 11), '#b') for x in (.8, 12.2) for y in (.8, 12.2)]
+    + [box((4.2, 14.4, 7), (11.8, 15.8, 9.8), '#w'), box((3.4, 14.4, 6.6), (4.2, 16, 10.2), '#d'), box((11.8, 14.4, 6.6), (12.6, 16, 10.2), '#d')] + wheel('z', (8, 8, 4.6), 6.2, 2.8, '#r'), ['swivel_plate'])
+part('swivel_plate', {'a': plate, 's': s_steel, 'h': s_brass}, [box((1.2, 1.2, .1), (14.8, 14.8, 2.6), '#s', north='#a')] + wheel('z', (8, 8, 1.4), 2.4, 2.8, '#h'))

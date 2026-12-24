@@ -40,6 +40,6 @@ public final class StructureRecovery {
             return Optional.empty();
         }
         return Optional.of(new StructureRecord<>(
-                new AssembledStructure<>(record.structure().id(), mine, record.structure().bonds()), record.state(), null));
+                new AssembledStructure<>(record.structure().id(), mine, record.structure().bonds()), record.state(), null, record.swing()));
     }
 }
