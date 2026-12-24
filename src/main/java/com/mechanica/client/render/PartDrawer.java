@@ -9,6 +9,7 @@ import com.mechanica.structures.minecraft.AirfoilBlock;
 import com.mechanica.structures.minecraft.CockpitBlock;
 import com.mechanica.structures.minecraft.PropellerBlock;
 import com.mechanica.structures.minecraft.VehicleEngineBlock;
+import com.mechanica.structures.minecraft.WheelBlock;
 import com.mechanica.structures.vehicle.PropellerSize;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
@@ -37,6 +38,15 @@ public final class PartDrawer {
     private static final double STEERING_WHEEL = 4.0;
     /** Peca da mesa de moldagem, desenhada a parte. */
     static final String CAST_METAL = "cast_metal";
+    /** Pecas da suspensao: a manga que segura o eixo e uma mola por dureza, na ordem de {@code Suspension}. */
+    static final String KNUCKLE = "wheel_knuckle";
+    static final List<String> SPRINGS = List.of("wheel_spring_normal", "wheel_spring_soft", "wheel_spring_firm");
+    /** Final do nome de cada tamanho em {@link MovingParts}. */
+    private static final List<String> TIRES = List.of("", "_medium", "_large");
+    /** Onde a mola prende no suporte e o comprimento dela com o veiculo parado (blocos). */
+    private static final float SPRING_TOP = 14.0F * PIXEL;
+    private static final double SPRING_LENGTH = 5.0 * PIXEL;
+    private static final double MIN_SPRING = 0.3;
 
     private PartDrawer() {}
 
@@ -44,6 +54,8 @@ public final class PartDrawer {
     public static void registerModels(ModelEvent.RegisterAdditional event) {
         MovingParts.models().forEach(m -> event.register(location(m)));
         event.register(location(CAST_METAL));
+        event.register(location(KNUCKLE));
+        SPRINGS.forEach(m -> event.register(location(m)));
         event.register(location(ScrewPistonRenderer.HEAD));
         event.register(location(ScrewPistonRenderer.ROD));
     }
@@ -54,6 +66,9 @@ public final class PartDrawer {
 
     /** Pecas de um bloco do mundo, como estao agora. */
     static void draw(BlockState state, BlockPos pos, float partialTick, PoseStack poses, MultiBufferSource buffers, int light, int overlay) {
+        if (state.getBlock() instanceof WheelBlock) {
+            suspension(state, 0.0, poses, buffers, light, overlay);
+        }
         ClientMotion.Turning turning = ClientMotion.of(pos);
         double time = ClientMotion.time(partialTick);
         draw(state, (pos.getX() + pos.getY() + pos.getZ()) % 2 != 0, turning.shaft().angleAt(time), turning.work().angleAt(time), poses, buffers, light, overlay);
@@ -64,9 +79,10 @@ public final class PartDrawer {
      *
      * @param odd paridade da soma das coordenadas, para os dentes encaixarem
      * @param angle giro da peca (rad); zero para as maquinas, que la ficam paradas
+     * @param drop quanto a roda desceu na suspensao (m); negativo = subiu
      * @param steer quanto as rodas viraram (rad), positivo = direita; numa embreagem ou caixa de marchas, giro da saida
      */
-    public static void drawAt(BlockState state, boolean odd, double angle, double steer, PoseStack poses, MultiBufferSource buffers, int light, int overlay) {
+    public static void drawAt(BlockState state, boolean odd, double angle, double steer, double drop, PoseStack poses, MultiBufferSource buffers, int light, int overlay) {
         if (state.getBlock() instanceof CockpitBlock) {
             double wheel = steer * STEERING_WHEEL;
             draw(state, odd, wheel, wheel, poses, buffers, light, overlay);
@@ -80,6 +96,10 @@ public final class PartDrawer {
         double shaft = ShaftParts.is(state) || state.getBlock() instanceof VehicleEngineBlock ? angle / MovingParts.SLOW : angle;
         poses.pushPose();
         around(poses, new Quaternionf().rotationY((float) -steer));
+        if (state.getBlock() instanceof WheelBlock) {
+            suspension(state, drop, poses, buffers, light, overlay);
+            poses.translate(0.0, -drop, 0.0);
+        }
         draw(state, odd, shaft, shaft * ShaftParts.outputRatio(state), poses, buffers, light, overlay);
         poses.popPose();
     }
@@ -118,9 +138,25 @@ public final class PartDrawer {
         poses.popPose();
     }
 
+    /** A manga desce com a roda, e a mola estica entre ela e o suporte no alto do bloco. */
+    private static void suspension(BlockState state, double drop, PoseStack poses, MultiBufferSource buffers, int light, int overlay) {
+        poses.pushPose();
+        around(poses, rotation(state));
+        float stretch = (float) Math.max(MIN_SPRING, 1.0 + drop / SPRING_LENGTH);
+        poses.pushPose();
+        poses.translate(0.0F, SPRING_TOP, 0.0F);
+        poses.scale(1.0F, stretch, 1.0F);
+        poses.translate(0.0F, -SPRING_TOP, 0.0F);
+        model(SPRINGS.get(state.getValue(WheelBlock.SPRING)), poses, buffers, 1.0F, 1.0F, 1.0F, light, overlay);
+        poses.popPose();
+        poses.translate(0.0, -drop, 0.0);
+        model(KNUCKLE, poses, buffers, 1.0F, 1.0F, 1.0F, light, overlay);
+        poses.popPose();
+    }
+
     /** As pas sao desenhadas com o menor diametro; as outras helices as esticam no plano do disco. */
     private static void resize(PoseStack poses, BlockState state) {
-        if (state.hasProperty(PropellerBlock.SIZE)) {
+        if (state.getBlock() instanceof PropellerBlock) {
             float scale = (float) PropellerBlock.size(state).diameter() / PropellerSize.SMALL.diameter();
             poses.translate(0.5F, 0.5F, 0.0F);
             poses.scale(scale, scale, 1.0F);
@@ -132,6 +168,9 @@ public final class PartDrawer {
     private static String shape(String block, BlockState state) {
         if (state.hasProperty(AirfoilBlock.UPRIGHT) && state.getValue(AirfoilBlock.UPRIGHT)) {
             return block + "_upright";
+        }
+        if (state.getBlock() instanceof WheelBlock) {
+            return block + TIRES.get(state.getValue(WheelBlock.TIRE));
         }
         return !state.hasProperty(CardanBlock.TURN) ? block : block + (state.getValue(CardanBlock.TURN) == CardanBlock.Turn.SIDE ? "_side" : "_up");
     }

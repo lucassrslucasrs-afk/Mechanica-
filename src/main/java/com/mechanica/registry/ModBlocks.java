@@ -65,6 +65,7 @@ import com.mechanica.structures.minecraft.SwivelBearingBlock;
 import com.mechanica.structures.minecraft.VehicleEngineBlock;
 import com.mechanica.structures.minecraft.VehicleFrameBlock;
 import com.mechanica.structures.minecraft.WheelBlock;
+import com.mechanica.structures.vehicle.EngineSize;
 import com.mechanica.thermal.minecraft.ElectricHeaterBlock;
 import com.mechanica.thermal.minecraft.HeatConductorBlock;
 import java.util.EnumMap;
@@ -133,7 +134,11 @@ public final class ModBlocks {
             vehicle());
     public static final DeferredBlock<VehicleFrameBlock> VEHICLE_FRAME = REGISTER.registerBlock("vehicle_frame", VehicleFrameBlock::new,
             vehicle());
-    public static final DeferredBlock<VehicleEngineBlock> VEHICLE_ENGINE = REGISTER.registerBlock("vehicle_engine", VehicleEngineBlock::new,
+    public static final DeferredBlock<VehicleEngineBlock> VEHICLE_ENGINE = REGISTER.registerBlock("vehicle_engine", p -> new VehicleEngineBlock(EngineSize.STANDARD, p),
+            vehicle());
+    public static final DeferredBlock<VehicleEngineBlock> COMPACT_ENGINE = REGISTER.registerBlock("compact_engine", p -> new VehicleEngineBlock(EngineSize.COMPACT, p),
+            vehicle());
+    public static final DeferredBlock<VehicleEngineBlock> HEAVY_ENGINE = REGISTER.registerBlock("heavy_engine", p -> new VehicleEngineBlock(EngineSize.HEAVY, p),
             vehicle());
     public static final DeferredBlock<PropellerBlock> PROPELLER = REGISTER.registerBlock("propeller", PropellerBlock::new,
             vehicle());

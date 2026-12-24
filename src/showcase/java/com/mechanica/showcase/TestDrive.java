@@ -7,6 +7,7 @@ import com.mechanica.industrial.minecraft.Operable;
 import com.mechanica.structures.entity.StructureEntity;
 import com.mechanica.structures.minecraft.AirfoilBlock;
 import com.mechanica.structures.minecraft.PropellerBlock;
+import com.mechanica.structures.minecraft.WheelBlock;
 import com.mechanica.structures.vehicle.Cabin;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.logging.LogUtils;
@@ -59,7 +60,8 @@ final class TestDrive {
             new Ride("dirigivel", 32, 2, 26.0F, 50.0F, List.of(new Leg(60, 0, 0, 0, 0), new Leg(160, 0, 0, 1, 12), new Leg(160, 1, 0, 0, 24), new Leg(60, 0, 0, 0, 0))),
             new Ride("jipe", -20, 2, 10.0F, 145.0F, List.of(new Leg(60, 0, 0, 0, 0), new Leg(80, 1, 0, 0, 24), new Leg(70, 1, 1, 0, 36), new Leg(80, 0, 0, 1, 0))),
             new Ride("marchas", -34, 2, 12.0F, -125.0F, List.of(new Leg(60, 0, 0, 0, 0), new Leg(100, 1, 0, 0, 50), new Leg(100, 1, 0, 0, 0), new Leg(60, 0, 0, 0, 10, GLFW.GLFW_KEY_B), new Leg(40, 1, 0, 0, 4),
-                    new Leg(60, 1, 0, 0, 0, GLFW.GLFW_KEY_B), new Leg(60, 1, 0, 0, 0, GLFW.GLFW_KEY_Z), new Leg(80, 0, 0, 1, 0))));
+                    new Leg(60, 1, 0, 0, 0, GLFW.GLFW_KEY_B), new Leg(60, 1, 0, 0, 0, GLFW.GLFW_KEY_Z), new Leg(80, 0, 0, 1, 0))),
+            new Ride("monstro", -52, 3, 14.0F, -100.0F, List.of(new Leg(60, 0, 0, 0, 5), new Leg(170, 1, 0, 0, 85), new Leg(60, 1, 1, 0, 0), new Leg(60, 1, -1, 0, 0), new Leg(100, 0, 0, 1, 0), new Leg(60, -1, 0, 0, 0), new Leg(60, 0, 0, 1, 0))));
 
     private final int parkZ;
     private final BiConsumer<Minecraft, String> camera;
@@ -254,6 +256,8 @@ final class TestDrive {
         airship(new Yard(level, player, RIDES.get(3).x(), parkZ));
         jeep(new Yard(level, player, RIDES.get(4).x(), parkZ));
         geared(new Yard(level, player, RIDES.get(5).x(), parkZ));
+        monster(new Yard(level, player, RIDES.get(6).x(), parkZ));
+        Shelf.build(level);
     }
 
     /** Transmissao toda a mostra: motor, caixa de marchas, embreagem e uma correia ate o eixo de tras. */
@@ -333,6 +337,52 @@ final class TestDrive {
         y.put(Blocks.BARREL.defaultBlockState(), 4, 1, 2);
         y.put(Blocks.HAY_BLOCK.defaultBlockState(), 4, -1, 2);
         y.glue(y.at(-1, -2, 0), y.at(5, 2, 2));
+    }
+
+    /** Quatro rodas grandes de mola macia e dois motores pesados; na frente, um degrau, uma escada e lombadas. */
+    private static void monster(Yard y) {
+        y.put(state("cockpit").setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH), 0, 0, 3);
+        y.put(state("vehicle_seat").setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH), 1, 0, 3);
+        y.put("steering_rod", 0, 0, 2);
+        for (int left = -2; left <= 2; left++) {
+            y.put("steering_rod", 0, left, 1);
+            y.across(left == 0 ? "large_cogwheel" : "shaft", 5, left, 1);
+        }
+        y.across("cogwheel", 4, 0, 2);
+        for (int left : new int[] {-1, 1}) {
+            y.put(state("heavy_engine").setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST), 4, left, 2);
+            if (y.level().getBlockEntity(y.at(4, left, 2)) instanceof Operable tank) {
+                tank.useItem(new ItemStack(Items.COAL_BLOCK, 50), y.player());
+            }
+            for (int back : new int[] {0, 5}) {
+                y.put(state("vehicle_wheel").setValue(BlockStateProperties.HORIZONTAL_FACING, left < 0 ? Direction.WEST : Direction.EAST)
+                        .setValue(WheelBlock.TIRE, 2).setValue(WheelBlock.SPRING, 1), back, 3 * left, 1);
+            }
+            for (int back : new int[] {0, 1, 2, 3, 5, 6}) {
+                y.put("vehicle_frame", back, left, 2);
+            }
+            for (int back = 2; back <= 6; back++) {
+                y.put(Blocks.YELLOW_CONCRETE.defaultBlockState(), back, left, 3);
+            }
+        }
+        for (int back = 1; back <= 3; back++) {
+            y.put("vehicle_frame", back, 0, 2);
+        }
+        for (int back = 3; back <= 6; back++) {
+            y.put(Blocks.BLACK_CONCRETE.defaultBlockState(), back, 0, 3);
+        }
+        y.glue(y.at(0, -1, 2), y.at(6, 1, 3));
+        for (int left = -5; left <= 5; left++) {
+            for (int ahead = 14; ahead <= 60; ahead++) {
+                int high = ahead <= 18 ? 1 : ahead < 26 ? 0 : ahead <= 30 ? 1 : ahead <= 36 ? 2 : 0;
+                for (int up = 0; up < high; up++) {
+                    y.put(Blocks.STONE_BRICKS.defaultBlockState(), -ahead, left, up);
+                }
+                if (ahead > 42 && ahead % 6 == 0) {
+                    y.put(Blocks.SMOOTH_STONE_SLAB.defaultBlockState(), -ahead, left, 0);
+                }
+            }
+        }
     }
 
     private static void helicopter(Yard y) {

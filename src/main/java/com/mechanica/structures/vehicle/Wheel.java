@@ -12,18 +12,24 @@ import org.joml.Vector3d;
 import org.joml.Vector3dc;
 
 /**
- * Roda com suspensao: procura o chao abaixo dela e o empurra, entao sobe degraus e nao raspa o veiculo no chao.
+ * Roda com suspensao: procura o chao embaixo de todo o pneu e o empurra, entao sobe degraus aos poucos e nao raspa o veiculo no chao.
  *
  * @param mount topo da suspensao, na grade local
- * @param travelMeters curso da suspensao, alem do raio
+ * @param travelMeters do topo da suspensao ate o eixo, com a mola solta
  * @param steer quanto acompanha o volante: 1 inteiro, 0 nada, -1 para o lado contrario, como uma roda de tras
  */
-public record Wheel(Vector3dc mount, WheelTraction traction, double travelMeters, double steer) {
-    /** Quanto a mola cede sob o peso normal (m). */
-    private static final double STATIC_SINK = 0.15;
-    private static final double DAMPING_RATIO = 0.7;
-    /** Forca maxima da mola em relacao ao peso normal: limita o salto quando o chao aparece de repente. */
-    private static final double MAX_LOAD = 3.0;
+public record Wheel(Vector3dc mount, WheelTraction traction, double travelMeters, double steer, Suspension suspension) {
+    /** Do topo da suspensao ate o eixo, com o veiculo parado (m): igual em todas as rodas. */
+    public static final double AXLE_DROP = 0.6;
+    /** Pontos do pneu que procuram o chao, em raios a frente e atras do eixo. */
+    private static final double[] TREAD = {0.0, 0.35, -0.35, 0.7, -0.7, 0.92, -0.92};
+    /** Quanto a roda sobe alem do lugar dela parada antes do batente (m), e a dureza dele em relacao a mola. */
+    private static final double BUMP_TRAVEL = 0.3;
+    private static final double BUMP_STIFFNESS = 2.0;
+    /** Velocidade em que o batente para de empurrar o veiculo para cima (m/s). */
+    private static final double RISE_SPEED = 1.0;
+    /** Os gomos do pneu ainda agarram uma quina este tanto acima do eixo (m). */
+    private static final double CLAW = 0.25;
     /** Abaixo disso o freio cede aos poucos, para parar sem tremer (m/s). */
     private static final double GRIP_SPEED = 0.3;
     /** O mesmo de lado: menor, para uma forca pequena e constante nao arrastar o carro aos poucos. */
@@ -32,47 +38,57 @@ public record Wheel(Vector3dc mount, WheelTraction traction, double travelMeters
     /** Com o alto mais deitado que isto, a roda esta contra uma parede, e nao no chao. */
     private static final double UPRIGHT = 0.5;
     /** Pneu agarra mais que bloco contra bloco. */
-    private static final double TIRE_GRIP = 1.4;
+    static final double TIRE_GRIP = 1.4;
 
     public Wheel {
         mount = new Vector3d(mount);
-        if (traction == null || !(travelMeters > 0.0) || !Double.isFinite(travelMeters)) {
+        if (traction == null || suspension == null || !(travelMeters > 0.0) || !Double.isFinite(travelMeters)) {
             throw new IllegalArgumentException("Roda invalida");
         }
     }
 
+    /** @param distance do topo da suspensao ate o chao, como se ele fosse plano na altura em que o pneu encosta */
     private record Ground(double distance, double friction) {}
 
+    /** @param mount topo do bloco da roda */
+    static Wheel of(WheelSpec spec, Vector3dc mount, double steer) {
+        return new Wheel(mount, new WheelTraction(spec.size().radius(), spec.size().rolling()), AXLE_DROP + spec.suspension().sink(), steer, spec.suspension());
+    }
+
     /**
-     * @param shareKg parte da massa do veiculo que esta roda sustenta
+     * @param shareKg massa do veiculo dividida pelas rodas: da a dureza da mola
+     * @param stable o maximo que a mola pode ceder (m) sem o veiculo tombar sozinho: um alto e estreito fica mais duro
+     * @param restKg massa que esta roda sustenta com o veiculo parado: a mola ja vem apertada para ela, e ele fica nivelado
      * @param driveNewtons forca pedida ao motor, para a frente
      * @param brake de 0 a 1
      * @param steerRad volante; positivo = direita
-     * @return verdadeiro se encosta no chao
+     * @return do topo da suspensao ate o eixo (m), como a mola esta agora; NaN no ar
      */
-    boolean apply(RigidBody body, TerrainView terrain, FlightAxes axes, double shareKg, double gravity, double driveNewtons, double brake,
+    double apply(RigidBody body, TerrainView terrain, FlightAxes axes, double shareKg, double restKg, double stable, double gravity, double driveNewtons, double brake,
                   double steerRad) {
         Vector3d top = body.toWorld(mount, new Vector3d());
         Vector3d up = body.orientation().transform(axes.up(), new Vector3d());
         double length = travelMeters + traction.radiusMeters();
-        Ground ground = ground(terrain, top, new Vector3d(up).negate(), length);
+        Vector3d heading = heading(axes, steerRad);
+        body.orientation().transform(heading);
+        Ground ground = tread(terrain, top, new Vector3d(up).negate(), heading, length);
         if (ground == null) {
-            return false;
+            return Double.NaN;
         }
         Vector3d point = new Vector3d(top).fma(-ground.distance, up);
         // o chao de blocos e plano: ele empurra para cima, e nao para onde a carroceria inclinou, senao ela puxaria para o lado
         Vector3d normal = up.y > UPRIGHT ? new Vector3d(0.0, 1.0, 0.0) : up;
         Vector3d v = body.velocityAt(point, new Vector3d());
         double weight = shareKg * gravity;
-        double stiffness = weight / STATIC_SINK;
-        double damping = 2.0 * DAMPING_RATIO * Math.sqrt(stiffness * shareKg);
-        double load = Math.clamp(stiffness * (length - ground.distance) - damping * v.dot(normal), 0.0, MAX_LOAD * weight);
-        Vector3d forward = new Vector3d(axes.forward());
-        if (steer != 0.0) {
-            // girar para a direita e girar em torno de "baixo"
-            new Quaterniond().fromAxisAngleRad(axes.down().x, axes.down().y, axes.down().z, steer * steerRad).transform(forward);
-        }
-        body.orientation().transform(forward);
+        double stiffness = weight / Math.min(stable, suspension.sink());
+        double damping = 2.0 * suspension.damping() * Math.sqrt(stiffness * shareKg);
+        double load = Math.clamp(restKg * gravity + stiffness * (length - suspension.sink() - ground.distance) - damping * v.dot(normal), 0.0,
+                restKg * gravity + (suspension.maxLoad() - 1.0) * weight);
+        // no fim do curso um batente aguenta o veiculo inteiro, se for preciso: a mola sozinha afundaria
+        double squeezed = length - suspension.sink() - ground.distance - BUMP_TRAVEL;
+        double soft = Math.clamp(1.0 - v.dot(normal) / RISE_SPEED, 0.0, 1.0); // devolve devagar, sem arremessar
+        load += soft * Math.clamp(BUMP_STIFFNESS * stiffness * squeezed, 0.0, body.massKg() * gravity);
+        Vector3d forward = heading;
         forward.fma(-forward.dot(normal), normal).normalize();
         Vector3d side = forward.cross(normal, new Vector3d());
         double along = v.dot(forward);
@@ -85,7 +101,32 @@ public record Wheel(Vector3dc mount, WheelTraction traction, double travelMeters
         double total = Math.hypot(pull, slide);
         double scale = total > grip ? grip / total : 1.0;
         body.applyForce(new Vector3d(normal).mul(load).fma(scale * pull + drag, forward).fma(scale * slide, side), point);
-        return true;
+        return ground.distance - traction.radiusMeters();
+    }
+
+    /** Para onde a roda aponta, na grade local. */
+    private Vector3d heading(FlightAxes axes, double steerRad) {
+        Vector3d forward = new Vector3d(axes.forward());
+        // girar para a direita e girar em torno de "baixo"
+        return steer == 0.0 ? forward : new Quaterniond().fromAxisAngleRad(axes.down().x, axes.down().y, axes.down().z, steer * steerRad).transform(forward);
+    }
+
+    /** O ponto do pneu que mais o levanta; nulo se nenhum alcanca o chao. */
+    private Ground tread(TerrainView terrain, Vector3dc top, Vector3dc down, Vector3dc heading, double length) {
+        double radius = traction.radiusMeters();
+        double axle = travelMeters - suspension.sink() - CLAW;
+        Ground best = null;
+        for (double part : TREAD) {
+            double rise = radius * (1.0 - Math.sqrt(1.0 - part * part)); // o pneu e redondo: nas pontas o chao precisa ser mais alto
+            Ground g = ground(terrain, new Vector3d(top).fma(part * radius, heading), down, length - rise);
+            if (g == null || part != 0.0 && g.distance < axle) { // bem mais alto que o eixo: ali e parede, e nao degrau
+                continue;
+            }
+            if (best == null || g.distance + rise < best.distance) {
+                best = new Ground(g.distance + rise, g.friction);
+            }
+        }
+        return best;
     }
 
     /** Primeira superficie abaixo; nulo se nao ha nada no alcance. */

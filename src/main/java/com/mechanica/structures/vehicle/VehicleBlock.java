@@ -7,9 +7,9 @@ import com.mechanica.api.network.Face;
  *
  * @param facing para onde aponta; so a helice de lado precisa dele, o resto segue a frente do veiculo
  * @param upright asa em pe: deriva ou leme
- * @param size so para helices
+ * @param spec medidas de uma helice, roda ou motor; nulo nas outras pecas
  */
-public record VehicleBlock(Kind kind, Face facing, boolean upright, PropellerSize size) {
+public record VehicleBlock(Kind kind, Face facing, boolean upright, PartSpec spec) {
     public enum Kind {
         ENGINE,
         PROPELLER,
@@ -38,13 +38,39 @@ public record VehicleBlock(Kind kind, Face facing, boolean upright, PropellerSiz
     }
 
     public VehicleBlock {
-        if (kind == null || (kind == Kind.PROPELLER) != (size != null) || kind == Kind.PROPELLER && facing == null) {
-            throw new IllegalArgumentException("Peca invalida: " + kind + ", " + facing + ", " + size);
+        boolean measured = kind == Kind.PROPELLER ? spec instanceof PropellerSize && facing != null
+                : kind == Kind.WHEEL ? spec instanceof WheelSpec : kind == Kind.ENGINE ? spec instanceof EngineSize : spec == null;
+        if (kind == null || !measured) {
+            throw new IllegalArgumentException("Peca invalida: " + kind + ", " + facing + ", " + spec);
         }
     }
 
+    /** Rodas e motores saem na medida comum. */
     public static VehicleBlock of(Kind kind) {
-        return new VehicleBlock(kind, null, false, null);
+        return new VehicleBlock(kind, null, false, kind == Kind.WHEEL ? WheelSpec.DEFAULT : kind == Kind.ENGINE ? EngineSize.STANDARD : null);
+    }
+
+    public static VehicleBlock wheel(WheelSpec spec) {
+        return new VehicleBlock(Kind.WHEEL, null, false, spec);
+    }
+
+    public static VehicleBlock engine(EngineSize size) {
+        return new VehicleBlock(Kind.ENGINE, null, false, size);
+    }
+
+    /** So para helices. */
+    PropellerSize propeller() {
+        return (PropellerSize) spec;
+    }
+
+    /** So para rodas. */
+    public WheelSpec wheel() {
+        return (WheelSpec) spec;
+    }
+
+    /** Potencia (W); zero se nao e um motor. */
+    double watts() {
+        return spec instanceof EngineSize e ? e.watts() : 0.0;
     }
 
     public static VehicleBlock propeller(Face facing, PropellerSize size) {

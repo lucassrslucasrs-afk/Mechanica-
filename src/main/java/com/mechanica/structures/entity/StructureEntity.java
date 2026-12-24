@@ -37,8 +37,9 @@ public class StructureEntity extends Entity {
      *
      * @param part numero do giro em {@link #motions}, ou -1
      * @param turn numero do angulo do volante ou, numa embreagem ou caixa de marchas, do giro da saida; -1 = nenhum
+     * @param spring numero de quanto a roda desceu na suspensao (m), ou -1
      */
-    public record VisibleBlock(GridPos pos, BlockState state, int part, int turn) {}
+    public record VisibleBlock(GridPos pos, BlockState state, int part, int turn, int spring) {}
 
     /**
      * Correia entre duas polias, na grade local.

@@ -29,7 +29,7 @@ import org.joml.Vector3dc;
 
 /**
  * Pecas que se mexem num veiculo, numeradas do mesmo jeito no servidor e no cliente: primeiro as que giram ou inclinam, depois as que
- * acompanham o volante, e por fim as saidas das embreagens e caixas de marchas.
+ * acompanham o volante, as saidas das embreagens e caixas de marchas, e por fim as molas das rodas (m).
  */
 final class VehicleMotions {
     private final SortedMap<GridPos, VehicleBlock> blocks;
@@ -37,6 +37,7 @@ final class VehicleMotions {
     private final List<GridPos> turning = new ArrayList<>();
     /** Lado de saida das embreagens e caixas de marchas, que gira diferente da entrada. */
     private final SortedMap<GridPos, Face> outputs = new TreeMap<>();
+    private final List<GridPos> springs = new ArrayList<>();
 
     VehicleMotions(AssembledStructure<BlockSnapshot> structure, SortedMap<GridPos, VehicleBlock> blocks) {
         this.blocks = blocks;
@@ -53,6 +54,9 @@ final class VehicleMotions {
             if (b != null && b.kind().steers()) {
                 turning.add(pos);
             }
+            if (b != null && b.kind() == VehicleBlock.Kind.WHEEL) {
+                springs.add(pos);
+            }
         });
     }
 
@@ -61,7 +65,7 @@ final class VehicleMotions {
     }
 
     int size() {
-        return moving.size() + turning.size() + outputs.size();
+        return moving.size() + turning.size() + outputs.size() + springs.size();
     }
 
     /** Numero de cada peca que gira ou inclina. */
@@ -76,6 +80,11 @@ final class VehicleMotions {
         return out;
     }
 
+    /** Numero de quanto cada roda desceu ou subiu na suspensao. */
+    Map<GridPos, Integer> springs() {
+        return numbers(springs, size() - springs.size());
+    }
+
     private static Map<GridPos, Integer> numbers(Collection<GridPos> parts, int first) {
         Map<GridPos, Integer> out = new HashMap<>();
         parts.forEach(p -> out.put(p, first + out.size()));
@@ -88,7 +97,7 @@ final class VehicleMotions {
             VehicleBlock b = blocks.get(moving.get(i));
             spins[i] = b == null || b.kind() != VehicleBlock.Kind.CONTROL_SURFACE;
         }
-        Arrays.fill(spins, moving.size() + turning.size(), spins.length, true);
+        Arrays.fill(spins, moving.size() + turning.size(), spins.length - springs.size(), true);
         return new PartMotions(spins);
     }
 
@@ -100,7 +109,7 @@ final class VehicleMotions {
         }
         FlightAxes axes = vehicle.axes();
         double speed = vehicle.grounded() ? body.orientation().transformInverse(body.velocity(), new Vector3d()).dot(axes.forward()) : 0.0;
-        double wheel = speed / VehicleBuilder.WHEEL_RADIUS * along(axes.up().cross(axes.forward(), new Vector3d()));
+        double rolling = speed * along(axes.up().cross(axes.forward(), new Vector3d()));
         double[] flaps = built.parts().controls() == null ? null : built.parts().controls().deflections();
         Map<GridPos, Double> shafts = new HashMap<>();
         DriveSet.State drive = vehicle.drive();
@@ -112,7 +121,7 @@ final class VehicleMotions {
         for (int i = 0; i < moving.size(); i++) {
             GridPos pos = moving.get(i);
             VehicleBlock.Kind kind = blocks.containsKey(pos) ? blocks.get(pos).kind() : null;
-            out[i] = (float) (kind == VehicleBlock.Kind.WHEEL ? wheel : kind == VehicleBlock.Kind.PROPELLER ? propeller(built, pos)
+            out[i] = (float) (kind == VehicleBlock.Kind.WHEEL ? rolling / blocks.get(pos).wheel().size().radius() : kind == VehicleBlock.Kind.PROPELLER ? propeller(built, pos)
                     : kind == VehicleBlock.Kind.CONTROL_SURFACE ? flap(built, flaps, pos) : shafts.getOrDefault(pos, 0.0));
         }
         int next = 0;
@@ -124,6 +133,9 @@ final class VehicleMotions {
         int last = moving.size() + turning.size();
         for (Map.Entry<GridPos, Face> e : outputs.entrySet()) { // a saida acompanha o que esta encaixado nela
             out[last++] = shafts.getOrDefault(e.getKey().relative(e.getValue()), 0.0).floatValue();
+        }
+        for (int i = 0; i < springs.size(); i++) {
+            out[last++] = (float) vehicle.sag(i);
         }
         return out;
     }

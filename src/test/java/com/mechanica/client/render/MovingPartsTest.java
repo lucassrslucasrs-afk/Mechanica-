@@ -15,6 +15,8 @@ class MovingPartsTest {
     private static final Path ASSETS = Path.of("src/main/resources/assets/mechanica");
     /** Desenhada pela mesa de moldagem, fora da tabela. */
     private static final String CAST_METAL = "cast_metal";
+    /** Esticadas entre a roda e o suporte dela. */
+    private static final Set<String> SUSPENSION = Set.of("wheel_knuckle", "wheel_spring_normal", "wheel_spring_soft", "wheel_spring_firm");
     /** Desenhadas pelo pistao, que precisa saber onde a estrutura esta. */
     private static final Set<String> PISTON = Set.of("screw_head", "screw_rod");
 
@@ -23,12 +25,13 @@ class MovingPartsTest {
         Set<String> drawn = new TreeSet<>(MovingParts.models());
         drawn.add(CAST_METAL);
         drawn.addAll(PISTON);
+        drawn.addAll(SUSPENSION);
         Set<String> made = new TreeSet<>();
         try (Stream<Path> files = Files.list(ASSETS.resolve("models/block/part"))) {
             files.forEach(p -> made.add(p.getFileName().toString().replace(".json", "")));
         }
         assertEquals(made, drawn);
-        MovingParts.blocks().forEach(b -> assertTrue(Files.exists(ASSETS.resolve("blockstates/" + b.replaceFirst("^cardan_.*", "cardan").replace("_upright", "") + ".json")), b));
+        MovingParts.blocks().forEach(b -> assertTrue(Files.exists(ASSETS.resolve("blockstates/" + b.replaceFirst("^cardan_.*", "cardan").replace("_upright", "").replaceFirst("^vehicle_wheel_.*", "vehicle_wheel") + ".json")), b));
     }
 
     /** Tudo parte da pose de repouso, senao uma maquina parada apareceria no meio do movimento. */
@@ -46,7 +49,7 @@ class MovingPartsTest {
     void toolsFollowTheWork() {
         Set<String> onShaft = Set.of("stub", "shaft", "clutch_in", "speed_in", "flywheel", "piston", "cogwheel", "large_cogwheel", "pulley_wheel",
                 "reverser_in", "reverser_idler", "cardan_north", "pump_axle_x", "pump_axle_y", "dynamo_rotor",
-                "motor_fan", "engine_axle", "propeller_front", "propeller_back", "wheel_tire");
+                "motor_fan", "engine_axle", "propeller_front", "propeller_back", "wheel_tire", "wheel_tire_medium", "wheel_tire_large");
         for (String block : MovingParts.blocks()) {
             for (MovingPart p : MovingParts.of(block)) {
                 assertEquals(onShaft.contains(p.model()), p.drive() == MovingPart.Drive.SHAFT, p.model());

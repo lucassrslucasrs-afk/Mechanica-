@@ -43,12 +43,6 @@ import org.joml.Vector3d;
 
 /** Le os blocos de um veiculo e monta motores, asas, rodas e envelopes. A frente e para onde o piloto olha. */
 public final class VehicleBuilder {
-    /** Potencia de um bloco de motor (W). */
-    public static final double ENGINE_WATTS = 300_000.0;
-    public static final double WHEEL_RADIUS = 0.5;
-    /** Da ponta de cima da roda ao chao: a altura do bloco, a folga e o quanto a mola cede. */
-    private static final double WHEEL_REACH = 1.25;
-    private static final double ROLLING_RESISTANCE = 0.02;
     /** Cada helice sao dois pares de pas no mesmo cubo, um girando ao contrario do outro. */
     private static final int HALVES = 2;
     private static final int BLADES = 2;
@@ -133,7 +127,7 @@ public final class VehicleBuilder {
     }
 
     private DriveBuilder drive(Map<GridPos, DriveTrace.Node> nodes) {
-        return new DriveBuilder(blocks, nodes, axes, WHEEL_RADIUS);
+        return new DriveBuilder(blocks, nodes, axes);
     }
 
     /** @param propellers bloco de cada motor de helice */
@@ -256,7 +250,7 @@ public final class VehicleBuilder {
     }
 
     public static double installedWatts(Map<GridPos, VehicleBlock> blocks) {
-        return ENGINE_WATTS * blocks.values().stream().filter(b -> b.kind() == VehicleBlock.Kind.ENGINE).count();
+        return blocks.values().stream().mapToDouble(VehicleBlock::watts).sum();
     }
 
     private static Vector3d center(GridPos p) {
@@ -294,8 +288,8 @@ public final class VehicleBuilder {
             VehicleBlock b = blocks.get(e.getKey());
             Face push = thrust(b);
             Vector3d axis = vector(push);
-            double d = b.size().diameter();
-            double watts = b.size().maxWatts() * e.getValue() / HALVES;
+            double d = b.propeller().diameter();
+            double watts = b.propeller().maxWatts() * e.getValue() / HALVES;
             double pitch = Math.abs(axis.dot(axes.forward())) > 0.5 ? CRUISE_PITCH : HOVER_PITCH;
             double thrust = new Propeller(spec(d, pitch, 1.0)).staticThrust(watts, AirState.SEA_LEVEL_DENSITY);
             PropellerSpec half = spec(d, pitch, INERTIA_PER_THRUST * thrust * d * d);
@@ -365,7 +359,7 @@ public final class VehicleBuilder {
             Vector3d at = center(pos);
             boolean front = new Vector3d(at).sub(mass.center()).dot(axes.forward()) > 0.0;
             double steer = !linked.contains(pos) ? 0.0 : front ? 1.0 : -1.0;
-            out.add(new Wheel(at.fma(0.5, axes.up()), new WheelTraction(WHEEL_RADIUS, ROLLING_RESISTANCE), WHEEL_REACH - WHEEL_RADIUS, steer));
+            out.add(Wheel.of(blocks.get(pos).wheel(), at.fma(0.5, axes.up()), steer));
         }
         return out;
     }

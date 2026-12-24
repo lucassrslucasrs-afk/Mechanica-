@@ -57,6 +57,17 @@ public final class Vehicle {
     private static final double STEER_SPEED = 10.0;
     /** Parte da forca de lado que faria capotar. */
     private static final double ROLLOVER_SHARE = 0.5;
+    /** O mesmo para empinar ao acelerar ou frear. */
+    private static final double TIPPING_SHARE = 0.9;
+    /** Quanto disso sobra numa curva, em que ele ja inclina para o lado. */
+    private static final double TURNING_SHARE = 0.6;
+    /** Seno da inclinacao em que o volante comeca a ceder; no dobro dela sobra o minimo. */
+    private static final double LEAN = 0.15;
+    private static final double MIN_STEER_LEFT = 0.1;
+    /** Quantas vezes a mola segura o veiculo mais do que o peso o derruba. */
+    private static final double UPRIGHTNESS = 2.5;
+    /** Seno do angulo a partir do qual o veiculo sem rodas da frente no chao para de ser empurrado. */
+    private static final double REARING = 0.2;
     /** Rodas mais perto do meio que isto (m) nao seguram o veiculo de lado. */
     private static final double MIN_TRACK = 0.3;
     /** Forca maxima de arrancada, em relacao ao peso. */
@@ -76,6 +87,8 @@ public final class Vehicle {
     private double holdAltitude = Double.NaN;
     private boolean grounded;
     private double steering;
+    /** Do topo da suspensao ate o eixo de cada roda (m). */
+    private final double[] axles;
     private double trim;
     private Instruments instruments;
     private final Gearbox gearbox;
@@ -85,6 +98,7 @@ public final class Vehicle {
         this.axes = axes;
         this.kind = VehicleKind.of(parts);
         this.gearbox = new Gearbox(parts.drive());
+        this.axles = parts.wheels().stream().mapToDouble(w -> w.travelMeters() - w.suspension().sink()).toArray();
     }
 
     public VehicleKind kind() {
@@ -118,6 +132,12 @@ public final class Vehicle {
         if (!on) {
             throttle = 0.0;
         }
+    }
+
+    /** Quanto o eixo desta roda esta abaixo do lugar dele com o veiculo parado (m). */
+    public double sag(int wheel) {
+        Wheel w = parts.wheels().get(wheel);
+        return axles[wheel] - (w.travelMeters() - w.suspension().sink());
     }
 
     /** @param way 1 sobe a marcha, -1 desce */
@@ -362,20 +382,30 @@ public final class Vehicle {
         boolean opposing = pedal * speed < 0.0 && Math.abs(speed) > 1.0; // tras em movimento freia antes de dar re
         boolean braking = opposing || (car ? !manned || !running || keys.vertical() > 0 : !manned || throttle == 0.0 && keys.vertical() < 0);
         double pull = pedal;
-        gearbox.update(braking || pedal == 0.0 ? null : s -> Math.min(MAX_DRIVE * weight, total(drive(s, pull, speed, supply, weight))), seconds);
-        double[] push = braking || gearbox.shifting() ? new double[parts.wheels().size()] : drive(gearbox.state(), pedal, speed, supply, weight);
+        double cap = car && rearing(body, Math.signum(pedal)) ? 0.0 : Math.min(MAX_DRIVE, tipping(body, pedal) * (keys.side() == 0 ? 1.0 : TURNING_SHARE)) * weight;
+        gearbox.update(braking || pedal == 0.0 ? null : s -> Math.min(cap, total(drive(s, pull, speed, supply, cap))), seconds);
+        double[] push = braking || gearbox.shifting() ? new double[parts.wheels().size()] : drive(gearbox.state(), pedal, speed, supply, cap);
         double watts = 0.0;
         for (double f : push) {
             watts += Math.abs(f * speed);
         }
         double[] brakes = brakes(braking || car && !gearbox.shifting() && pushless(push) && Math.abs(speed) < PARKED_SPEED);
-        double limit = safeSteer(body, speed);
+        double firm = Math.abs(speed) < PARKED_SPEED ? 1.0 : Math.min(1.0, tipping(body, -speed) / Wheel.TIRE_GRIP);
+        for (int i = 0; i < brakes.length; i++) {
+            brakes[i] *= firm;
+        }
+        double limit = safeSteer(body, speed) * leaning(body, keys.side());
         steering = Math.clamp(MAX_STEER * keys.side() / (1.0 + Math.abs(speed) / STEER_SPEED), -limit, limit);
-        double share = body.massKg() / parts.wheels().size();
+        double even = body.massKg() / parts.wheels().size();
+        double stable = stableSink(body);
+        double[] rest = WheelLoads.of(parts.wheels(), body.mass(), axes);
         // amortecedor e pneu sao fortes demais para um passo direto em veiculos leves
         ImplicitLoad.apply(body, b -> {
             for (int i = 0; i < push.length; i++) {
-                grounded |= parts.wheels().get(i).apply(b, terrain, axes, share, Constants.STANDARD_GRAVITY, push[i], brakes[i], steering);
+                double axle = parts.wheels().get(i).apply(b, terrain, axes, even, rest[i], stable, Constants.STANDARD_GRAVITY, push[i], brakes[i], steering);
+                boolean touching = !Double.isNaN(axle);
+                grounded |= touching;
+                axles[i] = touching ? axle : parts.wheels().get(i).travelMeters();
             }
         }, seconds);
         return grounded ? watts : 0.0;
@@ -398,7 +428,7 @@ public final class Vehicle {
     }
 
     /** Forca em cada roda: so as ligadas a um motor puxam. */
-    private double[] drive(DriveSet.State state, double pedal, double speed, double supply, double weight) {
+    private double[] drive(DriveSet.State state, double pedal, double speed, double supply, double cap) {
         double[] push = new double[parts.wheels().size()];
         double installed = state.lines().stream().mapToDouble(DriveLine::watts).sum();
         double share = installed > supply ? supply / installed : 1.0;
@@ -410,10 +440,69 @@ public final class Vehicle {
                 total += Math.abs(each);
             }
         }
-        for (int i = 0; i < push.length && total > MAX_DRIVE * weight; i++) {
-            push[i] *= MAX_DRIVE * weight / total;
+        for (int i = 0; i < push.length && total > cap; i++) {
+            push[i] *= cap / total;
         }
         return push;
+    }
+
+    /**
+     * Maior forca ao longo do veiculo, em relacao ao peso, sem tirar as rodas da outra ponta do chao.
+     *
+     * @param way para onde a forca aponta: 1 = frente, e o veiculo tende a empinar sobre as rodas de tras
+     */
+    private double tipping(RigidBody body, double way) {
+        double arm = MIN_TRACK;
+        double height = MIN_TRACK;
+        double sink = 0.0;
+        double stable = stableSink(body);
+        double spread = MIN_TRACK * MIN_TRACK;
+        for (Wheel w : parts.wheels()) {
+            Vector3d at = new Vector3d(w.mount()).sub(body.mass().center());
+            sink = Math.max(sink, Math.min(stable, w.suspension().sink()));
+            arm = Math.max(arm, -Math.signum(way) * at.dot(axes.forward()));
+            spread += Math.pow(at.dot(axes.forward()), 2);
+            height = Math.max(height, w.travelMeters() + w.traction().radiusMeters() - at.dot(axes.up()));
+        }
+        return TIPPING_SHARE * arm / height * springy(height, sink, spread / parts.wheels().size());
+    }
+
+    /** Quanto do volante resta se o veiculo ja inclina para fora da curva. */
+    private double leaning(RigidBody body, int side) {
+        double lean = side * body.orientation().transform(axes.right(), new Vector3d()).y; // curva para a direita, lado direito sobe
+        return Math.clamp(1.0 - (lean - LEAN) / LEAN, MIN_STEER_LEFT, 1.0);
+    }
+
+    /** Mola mais macia (m) com que o veiculo ainda volta sozinho quando inclina: depende da altura do peso e da distancia entre as rodas. */
+    private double stableSink(RigidBody body) {
+        double height = MIN_TRACK;
+        double along = MIN_TRACK * MIN_TRACK;
+        double across = MIN_TRACK * MIN_TRACK;
+        for (Wheel w : parts.wheels()) {
+            Vector3d at = new Vector3d(w.mount()).sub(body.mass().center());
+            along += Math.pow(at.dot(axes.forward()), 2);
+            across += Math.pow(at.dot(axes.right()), 2);
+            height = Math.max(height, w.travelMeters() + w.traction().radiusMeters() - at.dot(axes.up()));
+        }
+        return Math.min(along, across) / parts.wheels().size() / (UPRIGHTNESS * height);
+    }
+
+    /** Quanto da estabilidade sobra quando a mola deixa o peso cair para fora. @param spread media dos quadrados da distancia das rodas ao centro de massa (m2) */
+    private static double springy(double height, double sink, double spread) {
+        return 1.0 / (1.0 + height * sink / spread);
+    }
+
+    /** Verdadeiro se o veiculo ja esta empinado: as rodas da frente do movimento no ar, e ele apontando para cima. */
+    private boolean rearing(RigidBody body, double way) {
+        double rise = way * body.orientation().transform(axes.forward(), new Vector3d()).y;
+        for (int i = 0; i < axles.length && rise > REARING; i++) {
+            Wheel w = parts.wheels().get(i);
+            boolean leading = way * new Vector3d(w.mount()).sub(body.mass().center()).dot(axes.forward()) > 0.0;
+            if (leading && axles[i] < w.travelMeters()) {
+                return false;
+            }
+        }
+        return rise > REARING;
     }
 
     /** Quanto o volante pode virar sem capotar: a forca de lado nao pode passar da que a bitola segura. */
@@ -423,7 +512,10 @@ public final class Vehicle {
         double front = Double.NEGATIVE_INFINITY;
         double back = Double.POSITIVE_INFINITY;
         boolean rear = false;
+        double sink = 0.0;
+        double stable = stableSink(body);
         for (Wheel w : parts.wheels()) {
+            sink = Math.max(sink, Math.min(stable, w.suspension().sink()));
             Vector3d arm = new Vector3d(w.mount()).sub(body.mass().center());
             double side = Math.abs(arm.dot(axes.right()));
             half = side > MIN_TRACK ? Math.min(half, side) : half;
@@ -433,7 +525,8 @@ public final class Vehicle {
             rear |= w.steer() < 0.0;
         }
         double base = Math.max(1.0, rear ? 0.5 * (front - back) : front - back); // com as quatro virando, a curva fecha o dobro
-        double sideways = ROLLOVER_SHARE * Constants.STANDARD_GRAVITY * Math.min(half, height) / Math.max(MIN_TRACK, height);
+        double sideways = ROLLOVER_SHARE * Constants.STANDARD_GRAVITY * Math.min(half, height) / Math.max(MIN_TRACK, height)
+                * springy(height, sink, half * half);
         return Math.atan(sideways * base / Math.max(1.0e-6, speed * speed));
     }
 

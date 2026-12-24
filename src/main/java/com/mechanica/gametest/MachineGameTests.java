@@ -31,10 +31,15 @@ import com.mechanica.structures.minecraft.PhysicsCoreBlock;
 import com.mechanica.structures.minecraft.ScrewPistonBlock;
 import com.mechanica.structures.minecraft.StructureManager;
 import com.mechanica.structures.minecraft.SwivelBearingBlock;
+import com.mechanica.structures.minecraft.WheelBlock;
 import com.mechanica.structures.selection.GridPos;
 import com.mechanica.structures.selection.SelectionMode;
 import com.mechanica.structures.selection.SelectionRequest;
 import com.mechanica.structures.selection.StructureLimits;
+import com.mechanica.structures.vehicle.EngineSize;
+import com.mechanica.structures.vehicle.Suspension;
+import com.mechanica.structures.vehicle.WheelSize;
+import com.mechanica.structures.vehicle.WheelSpec;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -414,6 +419,34 @@ public final class MachineGameTests {
         int parts = manager.records().get(id).structure().parts().size();
         manager.disassemble(id);
         helper.assertTrue(parts == 7, "foram " + parts + " blocos");
+        helper.succeed();
+    }
+
+    /** Clique troca a mola, agachado troca o tamanho; o motor pesado aceita varias pilhas de carvao, e o compacto, duas. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 100)
+    public static void wheelsAndEnginesComeInSizes(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        helper.setBlock(at(2), ModBlocks.VEHICLE_WHEEL.get());
+        helper.useBlock(at(2), player);
+        player.setShiftKeyDown(true);
+        helper.useBlock(at(2), player);
+        helper.useBlock(at(2), player);
+        player.setShiftKeyDown(false);
+        WheelSpec spec = WheelBlock.spec(helper.getBlockState(at(2)));
+        helper.assertTrue(spec.equals(new WheelSpec(WheelSize.LARGE, Suspension.SOFT)), "virou " + spec);
+        int x = 4;
+        for (EngineSize size : new EngineSize[] {EngineSize.COMPACT, EngineSize.HEAVY}) {
+            helper.setBlock(at(x), size == EngineSize.HEAVY ? ModBlocks.HEAVY_ENGINE.get() : ModBlocks.COMPACT_ENGINE.get());
+            int used = 0;
+            for (int i = 0; i < 12; i++) {
+                ItemStack coal = new ItemStack(Items.CHARCOAL, 64);
+                player.setItemInHand(InteractionHand.MAIN_HAND, coal);
+                helper.useBlock(at(x), player);
+                used += 64 - coal.getCount();
+            }
+            helper.assertTrue(used == size.tank(), size + " guardou " + used);
+            x += 2;
+        }
         helper.succeed();
     }
 

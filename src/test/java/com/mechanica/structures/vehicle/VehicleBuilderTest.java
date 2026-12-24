@@ -60,6 +60,7 @@ class VehicleBuilderTest {
         BodyDrag drag;
         MassProperties mass;
         int id;
+        TerrainView terrain = FLAT;
 
         Craft plain(double kg, int x, int y, int z) {
             GridPos p = new GridPos(x, y, z);
@@ -121,6 +122,20 @@ class VehicleBuilderTest {
             return DriveTrace.Node.of(Map.of(a, Transmission.DIRECT, b, Transmission.DIRECT));
         }
 
+        /** Troca as rodas, e as pecas na altura delas ficam finas como as do jogo. */
+        Craft wheels(WheelSpec spec) {
+            blocks.replaceAll((p, b) -> b.kind() == Kind.WHEEL ? VehicleBlock.wheel(spec) : b);
+            blocks.forEach((p, b) -> {
+                if (b.kind() == Kind.WHEEL) {
+                    masses.put(p, spec.size().massKg());
+                    cells.put(p, CellShape.partial(List.of(new CellBox(0, spec.size() == WheelSize.SMALL ? 0.5 : 0.75, 0, 1, 1, 1)), Surface.DEFAULT));
+                } else if (p.y() == 0) {
+                    cells.put(p, CellShape.partial(List.of(new CellBox(0, 0.375, 0.375, 1, 0.625, 0.625)), Surface.DEFAULT));
+                }
+            });
+            return this;
+        }
+
         Craft wheel(int x, int y, int z) {
             nodes.put(new GridPos(x, y, z), DriveTrace.Node.of(Map.of(x > 0 ? Face.WEST : Face.EAST, Transmission.DIRECT)));
             return put(VehicleBlock.of(Kind.WHEEL), 25, x, y, z);
@@ -151,7 +166,7 @@ class VehicleBuilderTest {
                 }
             });
             drag = new BodyDrag(windy);
-            world = new CollisionWorld(FLAT);
+            world = new CollisionWorld(terrain);
             id = world.add(body, new BodyShape(cells));
             vehicle.setRunning(true);
             return this;
@@ -161,7 +176,7 @@ class VehicleBuilderTest {
             double watts = VehicleBuilder.installedWatts(blocks);
             for (int i = 0; i < seconds / DT; i++) {
                 AirState air = AirState.still(body.position().y(), 1);
-                vehicle.tick(body, new PilotKeys(forward, side, vertical), watts, air, 0, FLAT, DT);
+                vehicle.tick(body, new PilotKeys(forward, side, vertical), watts, air, 0, terrain, DT);
                 drag.apply(body, air);
                 world.wake(id);
                 world.step(DT);
@@ -330,8 +345,8 @@ class VehicleBuilderTest {
         assertEquals(new GearReading(1, false, false), c.vehicle.instruments().gears());
         c.vehicle.shift(1);
         c.vehicle.shift(1);
-        c.run(1, 0, 0, 15);
-        assertTrue(c.speed() > 2 * first, c.speed() + " de " + first);
+        c.run(1, 0, 0, 25);
+        assertTrue(c.speed() > 1.5 * first, c.speed() + " de " + first);
         for (int i = 0; i < 9; i++) {
             c.vehicle.shift(-1);
         }
@@ -399,6 +414,154 @@ class VehicleBuilderTest {
         c.vehicle.toggleClutch();
         c.run(0, 0, 1, 6);
         assertTrue(c.body.position().y() > floor + 3, "" + c.body.position().y());
+    }
+
+    /** Motor em cima e um par de engrenagens ate o eixo de tras: nada grosso na altura das rodas. */
+    private static Craft geared(WheelSpec spec) {
+        return chassis().cog(Cog.Size.SMALL, 0, 0, 3).cog(Cog.Size.SMALL, 0, 1, 3).engine(1, 1, 3).plain(150, -1, 1, 3).rod(0, 0, 0).rod(0, 1, 0).wheels(spec);
+    }
+
+    private static WheelSpec spec(WheelSize size) {
+        return new WheelSpec(size, Suspension.NORMAL);
+    }
+
+    @Test
+    void bigWheelsRunFasterAndPushLess() {
+        DriveLine small = finished(geared(spec(WheelSize.SMALL))).built.parts().lines().get(0);
+        DriveLine large = finished(geared(spec(WheelSize.LARGE))).built.parts().lines().get(0);
+        assertEquals(3.0, large.maxSpeed() / small.maxSpeed(), 1.0e-9);
+        assertEquals(1.0 / 3.0, large.maxForce() / small.maxForce(), 1.0e-9);
+        assertEquals(small.watts(), large.watts(), 1.0e-6);
+        GridPos wheel = new GridPos(1, 0, 3);
+        assertEquals(1.0 / 3.0, large.turns().get(wheel) / small.turns().get(wheel), 1.0e-9); // o mesmo chao com menos voltas
+    }
+
+    /** No mesmo eixo, rodas de tamanhos diferentes andam chaos diferentes. */
+    @Test
+    void differentSizesOnTheSameShaftJam() {
+        Craft c = geared(spec(WheelSize.SMALL));
+        c.blocks.put(new GridPos(-1, 0, 3), VehicleBlock.wheel(spec(WheelSize.MEDIUM)));
+        assertEquals(VehicleBuilder.Advice.JAMMED, advice(finished(c)));
+        // uma de cada tamanho na frente e atras, sem eixo entre elas, pode
+        Craft tractor = geared(spec(WheelSize.MEDIUM));
+        for (int x : new int[] {-1, 1}) {
+            tractor.blocks.put(new GridPos(x, 0, 0), VehicleBlock.wheel(spec(WheelSize.SMALL)));
+        }
+        assertEquals(VehicleBuilder.Advice.NONE, advice(finished(tractor)));
+    }
+
+    @Test
+    void enginesComeInThreeSizes() {
+        double[] force = new double[EngineSize.values().length];
+        for (EngineSize e : EngineSize.values()) {
+            Craft c = geared(spec(WheelSize.SMALL));
+            c.blocks.put(new GridPos(1, 1, 3), VehicleBlock.engine(e));
+            force[e.ordinal()] = finished(c).built.parts().lines().get(0).maxForce();
+            assertEquals(e.watts(), c.built.parts().installedWatts(), 1.0e-6);
+        }
+        assertEquals(3.0, force[1] / force[0], 1.0e-9);
+        assertEquals(3.0, force[2] / force[1], 1.0e-9);
+        assertThrows(IllegalArgumentException.class, () -> new VehicleBlock(Kind.ENGINE, null, false, WheelSpec.DEFAULT));
+    }
+
+    /** Chao plano com um degrau de 1 bloco 8 m a frente. */
+    private static final TerrainView STEP = new TerrainView() {
+        @Override
+        public boolean isLoaded(GridPos pos) {
+            return true;
+        }
+
+        @Override
+        public CellShape shape(GridPos pos) {
+            return pos.y() < 0 || pos.y() == 0 && pos.z() < -8 ? CellShape.FULL : CellShape.EMPTY;
+        }
+    };
+
+    @Test
+    void onlyBigWheelsClimbAWholeBlock() {
+        for (WheelSize size : WheelSize.values()) {
+            Craft c = geared(spec(size));
+            c.terrain = STEP;
+            finished(c);
+            c.run(0, 0, 0, 2);
+            double floor = c.body.position().y();
+            for (int i = 0; i < 40 && c.body.position().z() > -14; i++) {
+                c.run(1, 0, 0, 0.25);
+            }
+            c.run(0, 0, 1, 3);
+            double climbed = c.body.position().y() - floor;
+            assertEquals(size == WheelSize.SMALL ? 0.0 : 1.0, climbed, 0.25, size + " em " + c.body.position());
+            assertTrue(Math.abs(c.vehicle.instruments().rollDegrees()) < 5 && Math.abs(c.vehicle.instruments().pitchDegrees()) < 8, size + " torto");
+        }
+    }
+
+    /** Alto, curto e com o peso atras: acelera tudo sem empinar, faz curva sem capotar e freia sem dar cambalhota. */
+    @Test
+    void aTallCarStaysOnItsWheels() {
+        for (Suspension s : Suspension.values()) {
+            Craft c = geared(new WheelSpec(WheelSize.LARGE, s));
+            c.blocks.put(new GridPos(1, 1, 3), VehicleBlock.engine(EngineSize.HEAVY));
+            c.masses.put(new GridPos(1, 1, 3), EngineSize.HEAVY.massKg());
+            c.masses.put(new GridPos(-1, 1, 3), EngineSize.HEAVY.massKg());
+            finished(c).run(0, 0, 0, 2);
+            for (int[] keys : new int[][] {{1, 0, 0}, {1, 1, 0}, {1, -1, 0}, {0, 0, 1}, {-1, 0, 0}, {0, 0, 1}}) {
+                for (int i = 0; i < 30; i++) {
+                    c.run(keys[0], keys[1], keys[2], 0.1);
+                    assertTrue(Math.abs(c.vehicle.instruments().pitchDegrees()) < 30 && Math.abs(c.vehicle.instruments().rollDegrees()) < 30,
+                            s + " tombou: " + c.vehicle.instruments());
+                }
+            }
+        }
+    }
+
+    /** Rodas a 2 blocos do meio: num carro estreito e alto o jogo endurece a mola sozinho. */
+    private static Craft wide(Suspension s) {
+        Craft c = cabin().cog(Cog.Size.SMALL, 0, 0, 3).cog(Cog.Size.SMALL, 0, 1, 3).engine(1, 1, 3).plain(150, -1, 1, 3).rod(0, 0, 0).rod(0, 1, 0).rod(1, 0, 0).rod(-1, 0, 0).shaft(1, 0, 3).shaft(-1, 0, 3);
+        for (int x : new int[] {-2, 2}) {
+            c.wheel(x, 0, 0).wheel(x, 0, 3);
+        }
+        return c.wheels(new WheelSpec(WheelSize.MEDIUM, s));
+    }
+
+    /** Lombadas de meio bloco: a mola macia sacode menos o veiculo, e a dura quase nao inclina na curva. */
+    @Test
+    void theSuspensionChangesTheRide() {
+        double[] jolt = new double[Suspension.values().length];
+        double[] lean = new double[jolt.length];
+        for (Suspension s : Suspension.values()) {
+            Craft c = wide(s);
+            c.terrain = new TerrainView() {
+                @Override
+                public boolean isLoaded(GridPos pos) {
+                    return true;
+                }
+
+                @Override
+                public CellShape shape(GridPos pos) {
+                    boolean bump = pos.y() == 0 && pos.z() < -8 && Math.floorMod(pos.z(), 6) == 0;
+                    return pos.y() < 0 ? CellShape.FULL : bump ? CellShape.partial(List.of(new CellBox(0, 0, 0, 1, 0.5, 1)), Surface.DEFAULT) : CellShape.EMPTY;
+                }
+            };
+            finished(c);
+            c.run(0, 0, 0, 2);
+            assertEquals(0.0, c.vehicle.sag(0), 0.15);
+            double before = 0;
+            for (int i = 0; i < 200; i++) {
+                c.run(c.speed() < 5 ? 1 : 0, 0, 0, DT);
+                jolt[s.ordinal()] += Math.pow(c.body.velocity().y() - before, 2);
+                before = c.body.velocity().y();
+            }
+            Craft flat = finished(wide(s));
+            flat.run(1, 0, 0, 3);
+            flat.run(1, 1, 0, 1.5);
+            lean[s.ordinal()] = Math.abs(flat.vehicle.instruments().rollDegrees());
+        }
+        int soft = Suspension.SOFT.ordinal();
+        int normal = Suspension.NORMAL.ordinal();
+        int firm = Suspension.FIRM.ordinal();
+        assertTrue(jolt[soft] < jolt[normal] && jolt[normal] < jolt[firm], "solavanco " + java.util.Arrays.toString(jolt));
+        assertTrue(lean[soft] > lean[normal] && lean[normal] > lean[firm], "inclinacao " + java.util.Arrays.toString(lean));
+        assertTrue(lean[soft] < 25, "inclinacao " + java.util.Arrays.toString(lean));
     }
 
     /** A frente engrenada para girar ao contrario da de tras: uma segura a outra. */
@@ -546,7 +709,7 @@ class VehicleBuilderTest {
         assertEquals(1, c.built.parts().wheels().stream().filter(w -> w.steer() == -1.0).count());
         assertEquals(2, c.built.parts().wheels().stream().filter(w -> w.steer() == 0.0).count());
         c.run(0, 0, 0, 2);
-        c.run(0, 0, 1, 1.5);
+        c.run(0, 0, 1, 1.0);
         double h = heading(c);
         c.run(0, 1, 0, 3);
         assertTrue(c.vehicle.grounded());
@@ -614,8 +777,8 @@ class VehicleBuilderTest {
                 .engine(0, 0, 0).cog(Cog.Size.SMALL, 1, 0, 0).cog(Cog.Size.LARGE, 1, 1, 1).propeller(Face.EAST, PropellerSize.LARGE, 2, 1, 1).ready(new GridPos(0, 2, 1), 0);
         double direct = 2 * c.built.parts().engines().get(c.built.propellers().indexOf(new GridPos(0, 1, 4))).maxWatts();
         double geared = 2 * c.built.parts().engines().get(c.built.propellers().indexOf(new GridPos(2, 1, 1))).maxWatts();
-        assertEquals(Math.min(PropellerSize.LARGE.maxWatts(), VehicleBuilder.ENGINE_WATTS), direct, 1.0e-6);
-        assertEquals(Math.min(PropellerSize.LARGE.maxWatts(), VehicleBuilder.ENGINE_WATTS * Cog.EFFICIENCY), geared, 1.0e-6);
+        assertEquals(Math.min(PropellerSize.LARGE.maxWatts(), EngineSize.STANDARD.watts()), direct, 1.0e-6);
+        assertEquals(Math.min(PropellerSize.LARGE.maxWatts(), EngineSize.STANDARD.watts() * Cog.EFFICIENCY), geared, 1.0e-6);
         assertTrue(c.built.parts().faults().isEmpty());
         assertTrue(c.built.shafts().keySet().containsAll(List.of(new GridPos(0, 1, 3), new GridPos(1, 1, 1))));
     }

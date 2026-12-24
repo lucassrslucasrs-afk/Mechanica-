@@ -360,12 +360,13 @@ public final class StructureNetwork {
     private static List<StructureEntity.VisibleBlock> visible(AssembledStructure<BlockSnapshot> s, VehicleMotions motions) {
         Map<GridPos, Integer> spins = motions.spins();
         Map<GridPos, Integer> turns = motions.turns();
+        Map<GridPos, Integer> springs = motions.springs();
         List<StructureEntity.VisibleBlock> out = new ArrayList<>();
         s.parts().forEach((pos, part) -> {
             for (Face face : Face.values()) {
                 AssembledStructure.Part<BlockSnapshot> next = s.parts().get(pos.relative(face));
                 if (next == null || !next.block().state().canOcclude()) {
-                    out.add(new StructureEntity.VisibleBlock(pos, part.block().state(), spins.getOrDefault(pos, -1), turns.getOrDefault(pos, -1)));
+                    out.add(new StructureEntity.VisibleBlock(pos, part.block().state(), spins.getOrDefault(pos, -1), turns.getOrDefault(pos, -1), springs.getOrDefault(pos, -1)));
                     return;
                 }
             }

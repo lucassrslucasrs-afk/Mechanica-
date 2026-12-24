@@ -73,6 +73,8 @@
     "mechanica:vehicle_seat",
     "mechanica:vehicle_frame",
     "mechanica:vehicle_engine",
+    "mechanica:compact_engine",
+    "mechanica:heavy_engine",
     "mechanica:propeller",
     "mechanica:wing",
     "mechanica:control_surface",

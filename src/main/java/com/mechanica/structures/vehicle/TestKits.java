@@ -163,7 +163,7 @@ public final class TestKits {
         for (double f : new double[] {half, -half}) {
             for (double r : new double[] {wide, -wide}) {
                 // comeca dentro do bloco de baixo, para achar o chao mesmo encostado nele
-                out.add(new Wheel(at(m, axes, f, r, -height + 0.5), new WheelTraction(0.4, 0.02), 0.9, f > 0.0 ? 1.0 : 0.0));
+                out.add(new Wheel(at(m, axes, f, r, -height + 0.5), new WheelTraction(0.4, 0.02), 0.9, f > 0.0 ? 1.0 : 0.0, Suspension.NORMAL));
             }
         }
         return out;

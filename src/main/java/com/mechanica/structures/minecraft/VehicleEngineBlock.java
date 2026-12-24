@@ -1,6 +1,7 @@
 package com.mechanica.structures.minecraft;
 
 import com.mechanica.industrial.minecraft.OperableBlock;
+import com.mechanica.structures.vehicle.EngineSize;
 import com.mechanica.structures.vehicle.VehicleBlock;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
@@ -15,21 +16,28 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 
-/** Motor de veiculo a carvao. Clicar com carvao abastece. */
+/** Motor de veiculo a carvao, um bloco por tamanho. Clicar com carvao abastece. */
 public final class VehicleEngineBlock extends OperableBlock implements VehiclePart {
-    public static final MapCodec<VehicleEngineBlock> CODEC = simpleCodec(VehicleEngineBlock::new);
     /** Frente. */
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
-    private static final double MASS_KG = 150.0;
 
-    public VehicleEngineBlock(BlockBehaviour.Properties properties) {
+    private final EngineSize size;
+    private final MapCodec<VehicleEngineBlock> codec;
+
+    public VehicleEngineBlock(EngineSize size, BlockBehaviour.Properties properties) {
         super(properties);
+        this.size = size;
+        this.codec = simpleCodec(p -> new VehicleEngineBlock(size, p));
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+    }
+
+    EngineSize size() {
+        return size;
     }
 
     @Override
     protected MapCodec<VehicleEngineBlock> codec() {
-        return CODEC;
+        return codec;
     }
 
     @Override
@@ -54,11 +62,11 @@ public final class VehicleEngineBlock extends OperableBlock implements VehiclePa
 
     @Override
     public VehicleBlock vehicleBlock(BlockState state) {
-        return VehicleBlock.of(VehicleBlock.Kind.ENGINE);
+        return VehicleBlock.engine(size);
     }
 
     @Override
     public double massKg(BlockState state) {
-        return MASS_KG;
+        return size.massKg();
     }
 }

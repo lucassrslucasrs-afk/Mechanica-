@@ -24,14 +24,17 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class VehicleEngineBlockEntity extends PersistentBlockEntity implements Operable {
     /** Energia guardada (J), o nome no NBT. */
     static final String FUEL = "fuel_joules";
-    /** 256 carvoes. */
-    static final double CAPACITY = 256.0 * FuelSpec.ofBurnTicks(FuelKind.CHARCOAL, 1600).energyJoules();
     private static final MigrationChain<CompoundTag> MIGRATIONS = MigrationChain.<CompoundTag>builder(1).build();
 
     private double fuel;
 
     public VehicleEngineBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.VEHICLE_ENGINE.get(), pos, state);
+    }
+
+    /** Energia que cabe (J); zero se nao e um motor. */
+    static double capacity(BlockState state) {
+        return state.getBlock() instanceof VehicleEngineBlock engine ? engine.size().tank() * FuelSpec.ofBurnTicks(FuelKind.CHARCOAL, 1600).energyJoules() : 0.0;
     }
 
     /** So carvao: quebrado, o motor devolve o que sobrou como carvao vegetal. */
@@ -41,7 +44,7 @@ public final class VehicleEngineBlockEntity extends PersistentBlockEntity implem
         if (spec.isEmpty() || hasUnreadableData()) {
             return false;
         }
-        int count = (int) Math.min(stack.getCount(), Math.floor((CAPACITY - fuel) / spec.get().energyJoules()));
+        int count = (int) Math.min(stack.getCount(), Math.floor((capacity(getBlockState()) - fuel) / spec.get().energyJoules()));
         if (count > 0) {
             stack.consume(count, player);
             fuel += count * spec.get().energyJoules();
@@ -62,7 +65,7 @@ public final class VehicleEngineBlockEntity extends PersistentBlockEntity implem
 
     @Override
     public Component report() {
-        return Component.translatable("vehicle.mechanica.tank", Math.round(100.0 * fuel / CAPACITY));
+        return Component.translatable("vehicle.mechanica.engine", Math.round(((VehicleEngineBlock) getBlockState().getBlock()).size().watts() / 1000.0), Math.round(100.0 * fuel / capacity(getBlockState())));
     }
 
     @Override
@@ -85,6 +88,6 @@ public final class VehicleEngineBlockEntity extends PersistentBlockEntity implem
 
     @Override
     protected void readData(CompoundTag tag, HolderLookup.Provider registries) throws DataCorruptionException {
-        fuel = Validate.inRange(tag.getDouble(FUEL), 0.0, CAPACITY, FUEL);
+        fuel = Validate.inRange(tag.getDouble(FUEL), 0.0, capacity(getBlockState()), FUEL);
     }
 }

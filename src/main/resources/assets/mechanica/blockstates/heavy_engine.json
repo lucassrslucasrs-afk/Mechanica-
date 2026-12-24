@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mechanica:block/heavy_engine"
+    },
+    "facing=east": {
+      "model": "mechanica:block/heavy_engine",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mechanica:block/heavy_engine",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanica:block/heavy_engine",
+      "y": 270
+    }
+  }
+}

@@ -4,8 +4,10 @@ import com.mechanica.structures.assembly.AssembledStructure;
 import com.mechanica.structures.selection.GridPos;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.function.ToDoubleFunction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Carvao e hidrogenio de um veiculo montado. Moram nos dados guardados dos blocos, entao salvar e desmontar os devolvem; blocos com
@@ -21,17 +23,17 @@ final class VehicleStores {
 
     VehicleStores(AssembledStructure<BlockSnapshot> structure) {
         this.structure = structure;
-        this.tanks = read(VehicleEngineBlockEntity.FUEL, VehicleEngineBlockEntity.CAPACITY);
-        this.reserves = read(CockpitBlockEntity.GAS, CockpitBlockEntity.CAPACITY);
+        this.tanks = read(VehicleEngineBlockEntity.FUEL, VehicleEngineBlockEntity::capacity);
+        this.reserves = read(CockpitBlockEntity.GAS, state -> CockpitBlockEntity.CAPACITY);
     }
 
-    private Map<GridPos, Double> read(String key, double capacity) {
+    private Map<GridPos, Double> read(String key, ToDoubleFunction<BlockState> capacity) {
         Map<GridPos, Double> out = new LinkedHashMap<>();
         structure.parts().forEach((pos, part) -> {
             CompoundTag data = part.block().data();
             if (data != null && data.contains(key, Tag.TAG_DOUBLE)) {
                 double value = data.getDouble(key);
-                if (value >= 0.0 && value <= capacity) {
+                if (value >= 0.0 && value <= capacity.applyAsDouble(part.block().state())) {
                     out.put(pos, value);
                 }
             }
@@ -49,7 +51,7 @@ final class VehicleStores {
 
     /** De 0 a 1; NaN sem tanque. */
     double fuelFraction() {
-        return tanks.isEmpty() ? Double.NaN : sum(tanks) / (tanks.size() * VehicleEngineBlockEntity.CAPACITY);
+        return tanks.isEmpty() ? Double.NaN : sum(tanks) / tanks.keySet().stream().mapToDouble(p -> VehicleEngineBlockEntity.capacity(structure.parts().get(p).block().state())).sum();
     }
 
     double gasKg() {

@@ -26,16 +26,14 @@ final class DriveBuilder {
     private final SortedMap<GridPos, VehicleBlock> blocks;
     private final Map<GridPos, DriveTrace.Node> nodes;
     private final FlightAxes axes;
-    private final double radius;
     /** Um por grupo de motores ligados entre si. */
     private final List<DriveTrace.Cluster> clusters = new ArrayList<>();
 
     /** @param nodes tudo que passa rotacao, inclusive motores, rodas e helices */
-    DriveBuilder(SortedMap<GridPos, VehicleBlock> blocks, Map<GridPos, DriveTrace.Node> nodes, FlightAxes axes, double radius) {
+    DriveBuilder(SortedMap<GridPos, VehicleBlock> blocks, Map<GridPos, DriveTrace.Node> nodes, FlightAxes axes) {
         this.blocks = blocks;
         this.nodes = nodes;
         this.axes = axes;
-        this.radius = radius;
         Set<GridPos> done = new HashSet<>();
         for (GridPos pos : of(VehicleBlock.Kind.ENGINE)) {
             if (!done.contains(pos)) {
@@ -60,16 +58,20 @@ final class DriveBuilder {
             }
             DriveTrace.Cluster c = DriveTrace.from(wheel, nodes::get, nodes.size() + 1);
             if (!c.jammed()) {
-                c.turns().forEach((pos, t) -> out.put(pos, rolling() * t.ratio()));
+                c.turns().forEach((pos, t) -> out.put(pos, side() / radius(wheel) * t.ratio()));
             }
         }
         return out;
     }
 
-    /** Rotacao de uma roda (rad/s) por m/s, pelo lado positivo do eixo dela. */
-    private double rolling() {
+    /** +1 se uma roda que anda para a frente gira no sentido positivo do eixo dela, ou -1. */
+    private double side() {
         Vector3d side = new Vector3d(axes.up()).cross(axes.forward());
-        return (side.x + side.y + side.z) / radius;
+        return side.x + side.y + side.z;
+    }
+
+    private double radius(GridPos wheel) {
+        return blocks.get(wheel).wheel().size().radius();
     }
 
     /** Os motores de cada grupo repartem a potencia entre as helices dele. */
@@ -80,8 +82,8 @@ final class DriveBuilder {
             if (driven.isEmpty()) {
                 continue;
             }
-            double installed = VehicleBuilder.ENGINE_WATTS * of(VehicleBlock.Kind.ENGINE).stream().filter(cluster.turns()::containsKey).count();
-            double wanted = driven.stream().mapToDouble(p -> blocks.get(p).size().maxWatts() / cluster.turns().get(p).efficiency()).sum(); // com as perdas do caminho
+            double installed = of(VehicleBlock.Kind.ENGINE).stream().filter(cluster.turns()::containsKey).mapToDouble(p -> blocks.get(p).watts()).sum();
+            double wanted = driven.stream().mapToDouble(p -> blocks.get(p).propeller().maxWatts() / cluster.turns().get(p).efficiency()).sum(); // com as perdas do caminho
             Map<GridPos, Double> ratios = new HashMap<>();
             cluster.turns().forEach((pos, t) -> ratios.put(pos, t.ratio()));
             out.add(new PropellerLine(driven, Math.min(1.0, installed / wanted), cluster.jammed(), ratios));
@@ -92,7 +94,7 @@ final class DriveBuilder {
     /** Nulo se nenhuma roda esta ligada. */
     private DriveLine line(DriveTrace.Cluster cluster, List<GridPos> wheels) {
         List<Integer> driven = new ArrayList<>();
-        double ratio = Double.NaN; // da roda, em relacao ao primeiro bloco
+        double tread = Double.NaN; // m que o pneu anda por radiano do primeiro bloco
         double efficiency = 0.0;
         boolean jammed = cluster.jammed();
         for (int i = 0; i < wheels.size(); i++) {
@@ -100,9 +102,10 @@ final class DriveBuilder {
             if (t == null || !rolls(wheels.get(i))) {
                 continue;
             }
-            // no mesmo chao todas rodam iguais: engrenadas de outro jeito, uma segura a outra
-            jammed |= !driven.isEmpty() && Math.abs(t.ratio() - ratio) > TOLERANCE * Math.abs(ratio);
-            ratio = driven.isEmpty() ? t.ratio() : ratio;
+            // no mesmo chao todos os pneus andam o mesmo tanto: engrenados de outro jeito, ou de outro tamanho, um segura o outro
+            double each = t.ratio() * radius(wheels.get(i));
+            jammed |= !driven.isEmpty() && Math.abs(each - tread) > TOLERANCE * Math.abs(tread);
+            tread = driven.isEmpty() ? each : tread;
             efficiency += t.efficiency();
             driven.add(i);
         }
@@ -115,16 +118,16 @@ final class DriveBuilder {
         for (Map.Entry<GridPos, DriveTrace.Turn> e : cluster.turns().entrySet()) {
             VehicleBlock b = blocks.get(e.getKey());
             if (b != null && b.kind() == VehicleBlock.Kind.ENGINE) {
-                double reduction = Math.abs(e.getValue().ratio() / ratio); // voltas do motor por volta da roda
-                watts += VehicleBuilder.ENGINE_WATTS;
-                force += VehicleBuilder.ENGINE_WATTS / RATED_OMEGA * reduction / radius;
-                top = Math.min(top, MAX_OMEGA / reduction * radius);
+                double turns = Math.abs(e.getValue().ratio() / tread); // radianos do motor por metro
+                watts += b.watts();
+                force += b.watts() / RATED_OMEGA * turns;
+                top = Math.min(top, MAX_OMEGA / turns);
             }
         }
         efficiency /= driven.size();
         Map<GridPos, Double> turns = new HashMap<>();
         if (!jammed) {
-            double first = rolling() / ratio; // rad/s do primeiro bloco por m/s
+            double first = side() / tread; // rad/s do primeiro bloco por m/s
             cluster.turns().forEach((pos, t) -> turns.put(pos, first * t.ratio()));
         }
         return new DriveLine(watts * efficiency, force * efficiency, top, driven, jammed, turns);

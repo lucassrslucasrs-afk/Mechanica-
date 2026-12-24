@@ -54,8 +54,45 @@ PARTS_OF['propeller'] = ['propeller_front', 'propeller_back']; DISPLAY['propelle
 tire = tex('tire', Tex(fill=DARK[1]).grain(DARK, 156, .3))
 part('wheel_tire', {'a': tire, 's': timber, 'h': s_brass, 'r': s_steel}, rim_z(8, 7, 8, 5.4, 7.8, 5, '#a') + rim_z(8, 7, 8, 4.7, 5.6, 5.6, '#r')
     + [box((7.2, 2.2, 7), (8.8, 11.8, 9), '#s'), box((3.2, 6.2, 7.05), (12.8, 7.8, 8.95), '#s'), box((7.2, 2.2, 7.1), (8.8, 11.8, 8.9), '#s', rot=('z', 45, (8, 7, 8))), box((3.2, 6.2, 7.15), (12.8, 7.8, 8.85), '#s', rot=('z', 45, (8, 7, 8)))] + wheel('z', (8, 7, 8), 1.8, 6.4, '#h'))
-model('vehicle_wheel', {'d': s_dark, 's': s_steel}, [box((7, 6, 10), (9, 8, 13), '#d'), box((6, 6, 13), (10, 10, 16), '#s'), box((6.4, 8, 12.4), (9.6, 15, 14), '#s'), box((5, 14, 11), (11, 16, 16), '#d')], s_dark)
-PARTS_OF['vehicle_wheel'] = ['wheel_tire']
+model('vehicle_wheel', {'d': s_dark, 's': s_steel}, [box((6, 6, 13), (10, 10, 16), '#s'), box((5, 14, 11), (11, 16, 16), '#d')], s_dark)
+PARTS_OF['vehicle_wheel'] = ['wheel_tire', 'wheel_knuckle', 'wheel_spring_normal']
+part('wheel_knuckle', {'d': s_dark, 's': s_steel}, [box((7, 6, 10), (9, 8, 13), '#d'), box((5.4, 5, 11.4), (10.6, 9, 13), '#s')])
+def split_rim(cx, cy, cz, r0, r1, h, t):
+    """Aro grande: cada um dos oito lados em duas partes, para a textura caber."""
+    w = round(r1 * .4142, 3); out = []
+    for i, ang in enumerate((0, 45)):
+        k = h / 2 - .01 * i
+        for s0, s1 in ((-w, 0), (0, w)):
+            for a, b in (((cx + s0, cy + r0), (cx + s1, cy + r1)), ((cx + s0, cy - r1), (cx + s1, cy - r0)), ((cx + r0, cy + s0), (cx + r1, cy + s1)), ((cx - r1, cy + s0), (cx - r0, cy + s1))):
+                du, dv = min(16, b[0] - a[0]), min(16, b[1] - a[1]); hh = min(16, h)
+                f = {'north': (du, dv), 'south': (du, dv), 'up': (du, hh), 'down': (du, hh), 'east': (hh, dv), 'west': (hh, dv)}
+                out.append(box((round(a[0], 3), round(a[1], 3), cz - k), (round(b[0], 3), round(b[1], 3), cz + k), t, rot=('z', ang, (cx, cy, cz)),
+                    **{n: {'texture': t, 'uv': [0, 0, round(u, 2), round(v, 2)]} for n, (u, v) in f.items()}))
+    return out
+def lugs(cx, cy, cz, r, h, size, t):
+    """Gomos do pneu, um em cada quina e no meio de cada lado."""
+    out = []
+    for ang in (0, 22.5, 45, -22.5):
+        for a, b in (((cx - size, cy + r - .6), (cx + size, cy + r + .7)), ((cx - size, cy - r - .7), (cx + size, cy - r + .6)), ((cx + r - .6, cy - size), (cx + r + .7, cy + size)), ((cx - r - .7, cy - size), (cx - r + .6, cy + size))):
+            out.append(box((round(a[0], 3), round(a[1], 3), cz - h / 2 - .3), (round(b[0], 3), round(b[1], 3), cz + h / 2 + .3), t, rot=('z', ang, (cx, cy, cz)), uv=(0, 0, 4, 4)))
+    return out
+tread = Tex(fill=DARK[1]).grain(DARK, 163, .3)
+for y in (3, 7, 11, 15): tread.rect(0, y, 15, y, DARK[0])
+tread = tex('tire_tread', tread)
+disc = panel(RED, 164, rivets=False); disc.rivet(BRASS, (3, 3), (12, 3), (3, 12), (12, 12)); disc = tex('wheel_disc', disc)
+hazard = panel(YELLOW, 165, rivets=False); hazard.rivet(DARK, (3, 3), (12, 3), (3, 12), (12, 12)); hazard = tex('wheel_disc_large', hazard)
+# trator: aro vermelho e gomos; o pneu cresce para fora, longe da suspensao
+part('wheel_tire_medium', {'a': tread, 'd': disc, 'h': s_brass, 'r': s_steel}, split_rim(8, 7, 6.5, 10.4, 15.2, 7, '#a') + lugs(8, 7, 6.5, 15.2, 7, 1.1, '#a') + split_rim(8, 7, 6.5, 9.2, 10.6, 5.6, '#r')
+    + [box((x0, y0, 5.4), (x1, y1, 7.6), '#d', rot=('z', q, (8, 7, 6.5)) if q else None, uv=(0, 0, 16, 5)) for q in (0, 45) for x0, y0, x1, y1 in ((-1.4, 5.2, 8, 8.8), (8, 5.2, 17.4, 8.8), (6.2, -2.4, 9.8, 7), (6.2, 7, 9.8, 16.4))] + wheel('z', (8, 7, 7), 3, 6.4, '#h'))
+# mina: aro amarelo cheio, pneu largo de gomos grossos
+part('wheel_tire_large', {'a': tread, 'd': hazard, 'h': s_steel, 'r': s_dark}, split_rim(8, 7, 5.5, 14.4, 22.2, 9, '#a') + lugs(8, 7, 5.5, 22.2, 9, 1.8, '#a') + split_rim(8, 7, 5.5, 7.4, 14.6, 5, '#d') + split_rim(8, 7, 5.5, 13.4, 14.7, 7, '#r')
+    + wheel('z', (8, 7, 5.8), 7.6, 6.2, '#r') + wheel('z', (8, 7, 6), 4, 8.4, '#h') + wheel('z', (8, 7, 6), 1.8, 9.6, '#d'))
+for n, c in (('normal', BRASS), ('soft', GREEN), ('firm', RED)):
+    coil = Tex(fill=DARK[0])
+    for y in range(16):
+        for x in range(16):
+            if (y + x // 6) % 3: coil.px(x, y, c[3 if (y + x // 6) % 3 == 1 else 1])
+    part('wheel_spring_' + n, {'a': tex('spring_' + n, coil)}, [box((6.4, 9, 11.2), (9.6, 14, 14.4), '#a')])
 
 hide = tex('seat_leather', (lambda t: t.rect(0, 5, 15, 5, RED[0]).rect(0, 10, 15, 10, RED[0]).rect(5, 0, 5, 15, RED[0]).rect(10, 0, 10, 15, RED[0]))(Tex(fill=RED[2]).grain(RED, 157, .25)))
 model('vehicle_seat', {'a': hide, 't': timber, 'b': s_brass}, [box((1, 0, 1), (15, 2, 15), '#t'), box((3, 2, 3), (13, 4, 13), '#b'), box((1.6, 4, 1), (14.4, 7.6, 13), '#a'), box((1.6, 4, 13), (14.4, 16, 15.6), '#a'), box((1, 14.8, 12.8), (15, 16.2, 15.8), '#t'),
@@ -76,6 +113,13 @@ cyl = lambda a, b: box(a, b, '#f')
 model('vehicle_engine', {'f': fin, 'c': orange, 'b': s_brass, 'd': dark, 'k': s_copper, 's': steel}, [box((2, 0, 2), (14, 2, 14), '#d'), box((4, 2, 3), (12, 9, 14), '#c'), cyl((2.4, 7.5, 3.4), (7.4, 14.4, 7.8)), cyl((8.6, 7.5, 3.4), (13.6, 14.4, 7.8)), cyl((2.4, 7.5, 9), (7.4, 14.4, 13.4)), cyl((8.6, 7.5, 9), (13.6, 14.4, 13.4)),
     *[box((x, 14.4, z), (x + 3, 15.8, z + 3), '#b') for x in (3.4, 9.6) for z in (4.1, 9.7)], box((.6, 4, 4), (2.6, 6.4, 15.6), '#k'), box((13.4, 4, 4), (15.4, 6.4, 15.6), '#k'), box((2.4, 4.4, 5), (4, 6, 6.6), '#k'), box((12, 4.4, 5), (13.6, 6, 6.6), '#k'), box((2.4, 4.4, 10.4), (4, 6, 12), '#k'), box((12, 4.4, 10.4), (13.6, 6, 12), '#k')]
     + [box((5, 5, 1.4), (11, 11, 3.2), '#s'), box((5, 5, 13.8), (11, 11, 15), '#s')], dark); PARTS_OF['vehicle_engine'] = ['engine_axle']
+# compacto: um cilindro so, inclinado, num bloco azul com volante de partida
+model('compact_engine', {'f': fin, 'c': tex('compact_block', panel(BLUE, 166)), 'b': s_brass, 'd': dark, 'k': s_copper, 's': steel}, [box((3, 0, 3), (13, 2, 13), '#d'), box((4, 2, 4), (12, 10.6, 12), '#c'), box((5.4, 10.6, 5.4), (10.6, 14.4, 10.6), '#f'), box((6.4, 14.4, 6.4), (9.6, 15.8, 9.6), '#b'),
+    box((12, 7, 6.6), (14.2, 9.4, 9.4), '#k'), box((12.6, 9.4, 7), (13.8, 13.6, 9), '#k'), box((2.2, 3, 5.4), (4, 7.4, 10.6), '#s'), box((5, 5, 1.4), (11, 11, 4), '#s'), box((5, 5, 12), (11, 11, 14.6), '#s')], dark); PARTS_OF['compact_engine'] = ['engine_axle']
+# pesado: seis cilindros em V, bloco verde escuro, coletor de cobre e duas chamines
+bank = lambda x0, x1: [box((x0, 9, z), (x1, 14, z + 3.2), '#f') for z in (2.4, 6.4, 10.4)] + [box((x0 + .8, 14, z + .6), (x1 - .8, 15.2, z + 2.6), '#b') for z in (2.4, 6.4, 10.4)]
+model('heavy_engine', {'f': fin, 'c': tex('heavy_block', panel(GREEN, 167)), 'b': s_brass, 'd': dark, 'k': s_copper, 's': steel}, [box((0, 0, 1), (16, 2.4, 15), '#d'), box((1.4, 2.4, 1.6), (14.6, 9, 14.4), '#c')] + bank(1, 5.6) + bank(10.4, 15)
+    + [box((6.4, 9, 2), (9.6, 12.4, 14), '#k'), box((6.8, 12.4, 3), (9.2, 16, 5.4), '#s'), box((6.8, 12.4, 10.6), (9.2, 16, 13), '#s'), box((0, 3.6, 3), (1.4, 7.4, 13), '#s'), box((14.6, 3.6, 3), (16, 7.4, 13), '#s'), box((4.6, 4.6, .8), (11.4, 11.4, 1.6), '#s'), box((4.6, 4.6, 14.4), (11.4, 11.4, 15.2), '#s')], dark); PARTS_OF['heavy_engine'] = ['engine_axle']
 part('engine_axle', {'a': shaft_x, 'e': steel, 'b': s_brass}, [box((6, 6, 0), (10, 10, 3), '#a', north='#e', south='#e'), box((6, 6, 13), (10, 10, 16), '#a', north='#e', south='#e')] + wheel('z', (8, 8, 1.1), 2.6, .5, '#b') + wheel('z', (8, 8, 15.3), 2.6, .5, '#b'))
 
 g = Tex()
