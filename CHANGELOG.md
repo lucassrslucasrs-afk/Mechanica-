@@ -1,6 +1,6 @@
 # Mudanças
 
-## Próxima versão
+## 0.11.0-beta.1
 - **Núcleo de física** e **cola forte**: tudo que for colado no núcleo vira um corpo só, que cai, bate e rola. Ativa com um clique ou com redstone; outro clique devolve os blocos.
 - **Mancal giratório:** gira o que estiver colado na frente dele, movido por um eixo: portas, moinhos, pontes levadiças. Gira sem parar, um quarto ou meia volta; segura firme com o eixo parado. Redstone inverte o sentido.
 - **Pistão de rosca:** empurra e puxa o que estiver colado, até 8 blocos: elevadores, portões de correr. Redstone inverte o sentido.
