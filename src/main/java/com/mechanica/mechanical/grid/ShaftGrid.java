@@ -3,6 +3,7 @@ package com.mechanica.mechanical.grid;
 import com.mechanica.api.network.Face;
 import com.mechanica.mechanical.ClusterStatus;
 import com.mechanica.mechanical.Gearing;
+import com.mechanica.mechanical.IdleBrake;
 import com.mechanica.mechanical.MechanicalNetwork;
 import com.mechanica.mechanical.NodeSpec;
 import com.mechanica.mechanical.NodeState;
@@ -30,6 +31,7 @@ public final class ShaftGrid {
 
     public ShaftGrid(int maxNodes) {
         network = new MechanicalNetwork(maxNodes);
+        network.setIdleBrake(IdleBrake.STANDARD);
     }
 
     /**

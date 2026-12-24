@@ -81,12 +81,19 @@ public final class MechanicalNetwork implements INetwork {
     private long topologyVersion;
     private long clusterSolves;
     private long dynamicSteps;
+    /** Nulo = so o atrito para os eixos. */
+    private IdleBrake idleBrake;
 
     public MechanicalNetwork(int maxNodes) {
         if (maxNodes < 1) {
             throw new IllegalArgumentException("maxNodes deve ser >= 1");
         }
         this.maxNodes = maxNodes;
+    }
+
+    /** Agrupamentos sem nenhuma fonte com potencia passam a frear sozinhos. */
+    public void setIdleBrake(IdleBrake brake) {
+        idleBrake = brake;
     }
 
     // ---- INetwork ----
@@ -278,6 +285,9 @@ public final class MechanicalNetwork implements INetwork {
         int stepped = 0;
         for (ClusterModel m : new ArrayList<>(active)) {
             m.advance(dtSeconds);
+            if (idleBrake != null) {
+                m.brake(idleBrake, dtSeconds);
+            }
             stepped++;
             if (m.settled) {
                 active.remove(m);
@@ -334,13 +344,16 @@ public final class MechanicalNetwork implements INetwork {
         Node[] members = new Node[size];
         NodeSpec[] specs = new NodeSpec[size];
         double[] omega = new double[size];
+        double idle = 0.0;
         for (int i = 0; i < size; i++) {
             Node node = nodes.get(shape.ids[i]);
             members[i] = node;
             specs[i] = node.spec;
             omega[i] = node.omega();
+            idle = node.model == null ? idle : Math.max(idle, node.model.idleSeconds);
         }
         ClusterModel m = new ClusterModel(shape, specs);
+        m.idleSeconds = m.powered() ? 0.0 : idle;
         if (shape.conflict) {
             m.jam();
         } else if (settleToSteady || m.jEff <= 0.0) {

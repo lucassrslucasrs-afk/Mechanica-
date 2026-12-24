@@ -32,6 +32,8 @@ final class ClusterModel {
 
     double omegaRef;
     boolean settled;
+    /** Ha quanto tempo nenhuma fonte empurra (s). */
+    double idleSeconds;
 
     /** Nos com fonte. */
     private final int[] sources;
@@ -229,6 +231,26 @@ final class ClusterModel {
         }
         int g = shape.piece[i];
         return new NodeState(w, t, t * w, shownStatus, g > 0 && shape.head[g] == i ? loss[g] : 0.0);
+    }
+
+    /** Verdadeiro se alguma fonte recebe potencia agora. */
+    boolean powered() {
+        return anyPowered;
+    }
+
+    /** Freio de quem ficou sem fonte, depois do passo: some uma parte da rotacao e mais um tanto fixo, e o eixo para de vez. */
+    void brake(IdleBrake brake, double dt) {
+        if (anyPowered || omegaRef == 0.0) {
+            idleSeconds = 0.0;
+            return;
+        }
+        settled = false; // sem atrito tambem precisa parar
+        idleSeconds += dt;
+        if (idleSeconds > brake.graceSeconds()) {
+            omegaRef = brake.slow(omegaRef, dt);
+            settled = omegaRef == 0.0;
+            refresh();
+        }
     }
 
     /** Comeca nesta velocidade de referencia. */

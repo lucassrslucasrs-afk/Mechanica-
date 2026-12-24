@@ -19,6 +19,58 @@ class DynamicsTest {
         for (int i = 0; i < steps; i++) n.advance(dt);
     }
 
+    // ---------- desligar ----------
+
+    /** Motor de 20 kg·m² com {@code shafts} eixos, a 30 rad/s, desligado: quantos segundos ate parar. */
+    private static double secondsToStop(int shafts, IdleBrake brake) {
+        MechanicalNetwork n = net();
+        n.setIdleBrake(brake);
+        int engine = n.addNode(NodeSpec.source(MOTOR, 0.0, 1).withInertia(20.0).withFriction(new Friction(5.0, 0.1)));
+        int last = engine;
+        for (int i = 0; i < shafts; i++) {
+            int s = n.addNode(NodeSpec.passive().withInertia(2.0).withFriction(new Friction(1.0, 0.02)));
+            n.connect(last, s, 1.0);
+            last = s;
+        }
+        n.setSpeed(engine, 30.0);
+        int ticks = 0;
+        do {
+            n.advance(0.05);
+            ticks++;
+        } while (n.state(last).omega() != 0.0 && ticks < 100_000);
+        return ticks * 0.05;
+    }
+
+    @Test
+    void anEngineSwitchedOffStopsInSecondsWhateverIsAttached() {
+        assertTrue(secondsToStop(5, null) > 60.0, "so com o atrito levava " + secondsToStop(5, null) + " s");
+        for (int shafts : new int[] {0, 5, 200}) {
+            double t = secondsToStop(shafts, IdleBrake.STANDARD);
+            assertTrue(t > 1.0 && t < 3.0, shafts + " eixos: " + t + " s");
+        }
+    }
+
+    /** O freio nao pesa em quem trabalha, espera as falhas curtas, e um motor ligado segura a linha mesmo com outro desligado. */
+    @Test
+    void theBrakeLeavesRunningLinesAlone() {
+        double[] speed = new double[2];
+        for (int i = 0; i < 2; i++) {
+            MechanicalNetwork n = net();
+            n.setIdleBrake(i == 0 ? null : IdleBrake.STANDARD);
+            int on = n.addNode(NodeSpec.source(MOTOR, PIN, 1).withInertia(0.5));
+            int off = n.addNode(NodeSpec.source(MOTOR, 0.0, 1).withInertia(0.5).withFriction(new Friction(0.5, 0.01)));
+            n.connect(on, off, 1.0);
+            run(n, 2000, 0.05);
+            n.setInputPower(on, 0.0);
+            run(n, 3, 0.05);
+            n.setInputPower(on, PIN);
+            n.advance(0.05);
+            speed[i] = n.state(on).omega();
+        }
+        assertEquals(speed[0], speed[1], 1e-9);
+        assertTrue(speed[1] > 10.0, "a " + speed[1]);
+    }
+
     // ---------- partida, regime, parada ----------
 
     @Test

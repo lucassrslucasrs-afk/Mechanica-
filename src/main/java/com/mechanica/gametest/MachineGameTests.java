@@ -261,6 +261,66 @@ public final class MachineGameTests {
         });
     }
 
+    private static void turnOff(GameTestHelper helper, BlockPos pos) {
+        ((Operable) helper.getLevel().getBlockEntity(helper.absolutePos(pos))).useSneaking(helper.makeMockPlayer(GameType.SURVIVAL));
+    }
+
+    /** Desligado o motor, tudo para em poucos segundos; o que for ligado depois nao gira; religado, volta. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = ONE_MINUTE)
+    public static void everythingStopsWithTheEngine(GameTestHelper helper) {
+        engine(helper);
+        BlockState shaft = ModBlocks.SHAFT.get().defaultBlockState().setValue(AxisPartBlock.AXIS, Direction.Axis.X);
+        helper.setBlock(at(2), shaft);
+        helper.setBlock(at(3), shaft);
+        helper.setBlock(at(4), ModBlocks.PROCESSING.get(ProcessKind.PRESS).get().defaultBlockState().setValue(MachineBlock.FACING, Direction.EAST));
+        helper.runAfterDelay(300, () -> {
+            helper.assertTrue(omega(helper, at(4)) > 20.0, "nao chegou a rotacao: " + omega(helper, at(4)));
+            turnOff(helper, at(1));
+        });
+        helper.runAfterDelay(380, () -> {
+            helper.assertTrue(omega(helper, at(1)) == 0.0 && omega(helper, at(4)) == 0.0, "4 s depois ainda gira a " + omega(helper, at(4)) + " rad/s");
+            helper.setBlock(at(4), shaft);
+        });
+        helper.runAfterDelay(400, () -> {
+            helper.assertTrue(omega(helper, at(4)) == 0.0, "o eixo novo gira sozinho");
+            turnOff(helper, at(1)); // liga de novo
+        });
+        helper.runAfterDelay(700, () -> {
+            helper.assertTrue(omega(helper, at(4)) > 20.0, "nao voltou a girar");
+            helper.setBlock(at(1), Blocks.AIR); // tirado do lugar, tambem para
+        });
+        helper.runAfterDelay(780, () -> {
+            helper.assertTrue(omega(helper, at(4)) == 0.0, "sem motor, ainda gira a " + omega(helper, at(4)));
+            helper.succeed();
+        });
+    }
+
+    /** Motor eletrico e gerador no mesmo eixo, um alimentando o outro: sem o motor a carvao, o circulo morre. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void thereIsNoPerpetualMotion(GameTestHelper helper) {
+        BlockState cog = ModBlocks.COGWHEEL.get().defaultBlockState().setValue(AxisPartBlock.AXIS, Direction.Axis.X);
+        BlockPos engine = at(2).south(2);
+        helper.setBlock(engine, ModBlocks.FUEL_ENGINE.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.WEST));
+        put(helper, engine, new ItemStack(Items.COAL, 16));
+        for (int i = 0; i <= 2; i++) {
+            helper.setBlock(at(3).south(i), cog);
+        }
+        helper.setBlock(at(2), rotary(ModBlocks.ELECTRIC_MOTOR.get(), Direction.WEST));
+        helper.setBlock(at(4), rotary(ModBlocks.GENERATOR.get(), Direction.EAST));
+        helper.setBlock(at(2).above(), pipe(ModBlocks.ELECTRIC_CABLE.get(), Direction.DOWN, Direction.EAST));
+        helper.setBlock(at(3).above(), pipe(ModBlocks.ELECTRIC_CABLE.get(), Direction.WEST, Direction.EAST));
+        helper.setBlock(at(4).above(), pipe(ModBlocks.ELECTRIC_CABLE.get(), Direction.DOWN, Direction.WEST));
+        helper.runAfterDelay(500, () -> {
+            helper.assertTrue(Math.abs(omega(helper, at(3))) > 15.0 && read(helper, at(2).above(), Quantity.VOLTAGE) > 50.0,
+                    "nao partiu: " + omega(helper, at(3)) + " rad/s, " + read(helper, at(2).above(), Quantity.VOLTAGE) + " V");
+            turnOff(helper, engine);
+        });
+        helper.runAfterDelay(800, () -> {
+            helper.assertTrue(omega(helper, at(3)) == 0.0, "15 s depois ainda gira a " + omega(helper, at(3)) + " rad/s");
+            helper.succeed();
+        });
+    }
+
     /** A bateria carrega, segura a lampada sem o gerador, e o disjuntor a apaga. */
     @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 3 * ONE_MINUTE)
     public static void batteryKeepsTheLampOn(GameTestHelper helper) {
