@@ -6,12 +6,45 @@ Construa com blocos, clique no **painel de comando** e pilote. A frente do veíc
 - **Painel de comando:** clique com a mão vazia para montar e sentar. Precisa de um assento a até 2 blocos. Guarda hidrogênio.
 - **Assento:** olha para onde você olha ao colocá-lo. Assentos a mais levam passageiros.
 - **Armação de veículo:** bloco leve (25 kg) para o corpo. Tábuas e metais também servem, mas pesam mais.
-- **Motor de veículo:** 300 kW. Clique com carvão para abastecer; cabem 256 carvões. O eixo sai pelas duas pontas.
+- **Motores:** compacto, comum e pesado; ver [Motores](#motores). Clique com carvão para abastecer. O eixo sai pelas duas pontas.
 - **Hélice:** clique agachado troca o tamanho: 3, 5 ou 9 blocos. Na frente ou atrás, puxa o veículo; para cima, é rotor.
 - **Asa:** clique agachado a põe em pé, como cauda. **Superfície de controle:** igual, com a parte vermelha móvel; o lugar dela decide a função.
-- **Roda:** o eixo entra pelo lado de dentro. Clique no fim de um eixo, ou na lateral do carro, para colocá-la.
+- **Roda:** o eixo entra pelo lado de dentro. Clique no fim de um eixo, ou na lateral do carro, para colocá-la. Vem em três tamanhos; ver [Rodas e suspensão](#rodas-e-suspensão).
 - **Barra de direção:** leva os comandos do painel até as rodas e as superfícies de controle. Liga-se sozinha ao que encosta.
 - **Envelope de balão:** feche uma caixa oca com ele. **Cilindro de hidrogênio** (5 kg): use no painel; só entra o que equilibra o peso.
+
+## Motores
+| Motor | Potência | Peso | Carvões |
+|---|---|---|---|
+| Compacto (azul) | 100 kW | 60 kg | 128 |
+| Comum (laranja) | 300 kW | 150 kg | 256 |
+| Pesado (verde, seis cilindros) | 900 kW | 380 kg | 640 |
+
+Todos giram na mesma faixa: o maior tem mais força, não mais rotação. Motores ligados entre si somam a força.
+
+## Rodas e suspensão
+Clique na roda com a mão vazia:
+
+- **Agachado:** troca o tamanho.
+- **Em pé:** troca a suspensão. A cor da mola mostra qual é.
+
+| Roda | Sobe | Velocidade com o mesmo giro | Força |
+|---|---|---|---|
+| 1 bloco, aro de madeira | meio bloco | 1× | 1× |
+| 2 blocos, aro vermelho | 1 bloco | 2× | metade |
+| 3 blocos, aro amarelo | 1 bloco, com folga | 3× | um terço |
+
+| Suspensão | Mola | Como anda |
+|---|---|---|
+| Normal | dourada | meio-termo |
+| Macia | verde | sacode menos nos buracos, inclina mais nas curvas |
+| Dura | vermelha | quase não inclina, sente cada degrau |
+
+- A roda de 3 blocos encosta no chão com o eixo 1 bloco acima dele. A de 2 afunda ou flutua meio bloco até montar; depois o carro se ajeita.
+- Deixe espaço em volta das rodas grandes, e o corpo do carro acima delas, para passar por cima dos degraus.
+- Rodas grandes empurram menos: use motor maior, marchas ou engrenagens.
+- **Rodas ligadas ao mesmo eixo precisam ser do mesmo tamanho**, ou a transmissão trava. Pequenas na frente e grandes atrás, como num trator, funciona se só um dos pares tiver motor.
+- Num carro alto e estreito a mola fica mais dura sozinha, para ele não tombar. O jogo também segura a arrancada, o freio, o volante e o balanço quando ele empinaria ou capotaria. Rodas mais afastadas e peso mais baixo liberam mais.
 
 ## Ligar as peças
 Nada funciona só por estar perto. A força e a direção seguem as peças.

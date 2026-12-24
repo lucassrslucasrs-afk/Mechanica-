@@ -523,6 +523,46 @@ class VehicleBuilderTest {
         return c.wheels(new WheelSpec(WheelSize.MEDIUM, s));
     }
 
+    /** Acelerando tudo por um degrau, uma escada de dois e lombadas, com rodas grandes e peso atras. */
+    @Test
+    void aMonsterTruckCrossesStairs() {
+        for (Suspension s : Suspension.values()) {
+            WheelSpec large = new WheelSpec(WheelSize.LARGE, s);
+            Craft c = new Craft();
+            c.put(VehicleBlock.of(Kind.COCKPIT), 40, 0, 2, 0).plain(15, 0, 2, 1).rod(0, 1, 0).cog(Cog.Size.SMALL, 0, 1, 4).cog(Cog.Size.LARGE, 0, 0, 5);
+            for (int x : new int[] {-1, 1}) {
+                c.ends(Face.EAST, Face.WEST, x, 1, 4).put(VehicleBlock.engine(EngineSize.HEAVY), 380, x, 1, 4).shaft(x, 0, 5).shaft(2 * x, 0, 5).rod(x, 0, 0).rod(2 * x, 0, 0);
+                c.wheel(3 * x, 0, 0).wheel(3 * x, 0, 5);
+                for (int z = 0; z < 7; z++) {
+                    c.plain(z < 2 ? 25 : 200, x, 2, z);
+                }
+            }
+            c.rod(0, 0, 0).wheels(large);
+            c.terrain = new TerrainView() {
+                @Override
+                public boolean isLoaded(GridPos pos) {
+                    return true;
+                }
+
+                @Override
+                public CellShape shape(GridPos pos) {
+                    int ahead = -pos.z();
+                    int high = ahead < 14 ? 0 : ahead <= 18 ? 1 : ahead < 26 ? 0 : ahead <= 30 ? 1 : ahead <= 36 ? 2 : 0;
+                    boolean bump = pos.y() == 0 && ahead > 42 && ahead < 70 && ahead % 6 == 0;
+                    return pos.y() < high ? CellShape.FULL : bump ? CellShape.partial(List.of(new CellBox(0, 0, 0, 1, 0.5, 1)), Surface.DEFAULT) : CellShape.EMPTY;
+                }
+            };
+            c.ready(new GridPos(0, 2, 1), 0).run(0, 0, 0, 2);
+            double steepest = 0;
+            for (int i = 0; i < 400 && c.body.position().z() > -75; i++) {
+                c.run(1, 0, 0, DT);
+                steepest = Math.max(steepest, Math.abs(c.vehicle.instruments().pitchDegrees()));
+                assertTrue(steepest < 40 && Math.abs(c.vehicle.instruments().rollDegrees()) < 20, s + " tombou em " + c.body.position());
+            }
+            assertTrue(c.body.position().z() <= -75, s + " parou em " + c.body.position());
+        }
+    }
+
     /** Lombadas de meio bloco: a mola macia sacode menos o veiculo, e a dura quase nao inclina na curva. */
     @Test
     void theSuspensionChangesTheRide() {

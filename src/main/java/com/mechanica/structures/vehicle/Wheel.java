@@ -26,8 +26,8 @@ public record Wheel(Vector3dc mount, WheelTraction traction, double travelMeters
     /** Quanto a roda sobe alem do lugar dela parada antes do batente (m), e a dureza dele em relacao a mola. */
     private static final double BUMP_TRAVEL = 0.3;
     private static final double BUMP_STIFFNESS = 2.0;
-    /** Velocidade em que o batente para de empurrar o veiculo para cima (m/s). */
-    private static final double RISE_SPEED = 1.0;
+    /** Velocidade em que a suspensao para de empurrar o veiculo para cima (m/s). */
+    private static final double RISE_SPEED = 2.0;
     /** Os gomos do pneu ainda agarram uma quina este tanto acima do eixo (m). */
     private static final double CLAW = 0.25;
     /** Abaixo disso o freio cede aos poucos, para parar sem tremer (m/s). */
@@ -86,8 +86,10 @@ public record Wheel(Vector3dc mount, WheelTraction traction, double travelMeters
                 restKg * gravity + (suspension.maxLoad() - 1.0) * weight);
         // no fim do curso um batente aguenta o veiculo inteiro, se for preciso: a mola sozinha afundaria
         double squeezed = length - suspension.sink() - ground.distance - BUMP_TRAVEL;
-        double soft = Math.clamp(1.0 - v.dot(normal) / RISE_SPEED, 0.0, 1.0); // devolve devagar, sem arremessar
-        load += soft * Math.clamp(BUMP_STIFFNESS * stiffness * squeezed, 0.0, body.massKg() * gravity);
+        load += Math.clamp(BUMP_STIFFNESS * stiffness * squeezed, 0.0, body.massKg() * gravity);
+        // o que passa do peso ergue o veiculo so ate certa velocidade: um degrau o levanta sem arremessar
+        double extra = Math.max(0.0, load - restKg * gravity);
+        load -= extra * Math.clamp(v.dot(normal) / RISE_SPEED, 0.0, 1.0);
         Vector3d forward = heading;
         forward.fma(-forward.dot(normal), normal).normalize();
         Vector3d side = forward.cross(normal, new Vector3d());

@@ -11,6 +11,10 @@
 - A junta cardan se vira sozinha para motores, rodas e hélices.
 - Num veículo, eixos, engrenagens, volante e rodas viradas aparecem se mexendo.
 - Carros antigos precisam ganhar essas ligações para voltar a andar.
+- **Rodas de 1, 2 e 3 blocos:** as maiores sobem um bloco inteiro.
+- **Suspensão normal, macia ou dura,** com a mola aparecendo e trabalhando. O pneu sobe degraus aos poucos, e o carro fica nivelado mesmo com o peso de um lado.
+- **Motor compacto e motor pesado,** além do comum.
+- Carros altos não empinam ao arrancar nem capotam ao virar.
 - **Marchas:** um variador entre o motor e as rodas vira uma caixa de 5 marchas, automática ou nas teclas `V` e `Z`.
 - **Embreagem em veículos:** a tecla `B` separa o motor das rodas ou da hélice.
 - A correia aparece girando nos veículos, e o que está só na outra ponta dela vai junto ao montar.

@@ -5,7 +5,7 @@
 ## No jogo
 | Área | O que há |
 |---|---|
-| Energia | motor a combustão, eixos, engrenagens, polias com correia ou corrente, junta cardan, inversor, embreagem, variador de 16 marchas |
+| Energia | motor a combustão, eixos, engrenagens, polias com correia ou corrente, junta cardan, inversor, embreagem, variador de 16 marchas; motores de veículo de 100, 300 e 900 kW; rodas de 1 a 3 blocos com suspensão |
 | Fluidos | cano, válvula com redstone, bomba movida a eixo; liga reservatórios e tanques de outros mods |
 | Vapor | caldeira, cano de vapor, turbina, condensador |
 | Processamento | britador, triturador, moedor, prensa, misturador, separador, compactador |

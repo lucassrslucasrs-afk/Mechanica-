@@ -63,6 +63,11 @@ public final class Vehicle {
     private static final double TURNING_SHARE = 0.6;
     /** Seno da inclinacao em que o volante comeca a ceder; no dobro dela sobra o minimo. */
     private static final double LEAN = 0.15;
+    /** Estabilizador: seno da inclinacao em que comeca, quanto depois chega a forca toda, freio do giro (1/s) e cosseno em que desiste. */
+    private static final double STEADY_FROM = 0.15;
+    private static final double STEADY_RANGE = 0.25;
+    private static final double STEADY_RATE = 8.0;
+    private static final double STEADY_LIMIT = 0.5;
     private static final double MIN_STEER_LEFT = 0.1;
     /** Quantas vezes a mola segura o veiculo mais do que o peso o derruba. */
     private static final double UPRIGHTNESS = 2.5;
@@ -408,7 +413,24 @@ public final class Vehicle {
                 axles[i] = touching ? axle : parts.wheels().get(i).travelMeters();
             }
         }, seconds);
+        if (car) {
+            steady(body, seconds);
+        }
         return grounded ? watts : 0.0;
+    }
+
+    /** Estabilizador dos carros: freia o giro que esta tombando o veiculo, para um salto num degrau nao virar cambalhota. Tombado, nao faz nada. */
+    private void steady(RigidBody body, double seconds) {
+        Vector3d up = body.orientation().transform(axes.up(), new Vector3d());
+        Vector3d spin = new Vector3d(body.angularVelocity());
+        double tilt = Math.hypot(up.x, up.z);
+        boolean worse = spin.cross(up, new Vector3d()).y < 0.0;
+        if (!worse || up.y < STEADY_LIMIT) {
+            return;
+        }
+        double strength = Math.clamp((tilt - STEADY_FROM) / STEADY_RANGE, 0.0, 1.0);
+        double left = Math.exp(-STEADY_RATE * strength * seconds);
+        body.setAngularVelocity(new Vector3d(spin.x * left, spin.y, spin.z * left));
     }
 
     private static double total(double[] push) {
