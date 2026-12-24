@@ -10,6 +10,7 @@ Mod de engenharia medieval industrial para **Minecraft Java 1.21.1** com **NeoFo
 | [Funcionalidades](docs/funcionalidades.md) | o que existe no jogo e o que é só cálculo |
 | [Manual no jogo](docs/manual.md) | o livro com lições em 3D |
 | [Primeiros passos](docs/primeiros-passos.md) | do primeiro motor ao aço |
+| [Entregas e jazidas](docs/entregas.md) | pedidos de carga, caixotes e minério pesado |
 | [Sons e efeitos](docs/sons-e-efeitos.md) | o que faz barulho, fumaça e faísca, e como ajustar |
 | [Limitações](docs/limitacoes.md) | o que falta e o que se sabe que é imperfeito |
 | [Relatório de testes](docs/relatorio-de-testes.md) | o que foi e o que não foi testado |

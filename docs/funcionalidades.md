@@ -23,7 +23,8 @@
 | Progressão | 22 tecnologias |
 | Mundo | peças em 15 tipos de baú, 8 trocas com aldeões |
 | Multijogador | permissões por dono ou equipe |
-| Aprender | manual com 15 lições em 3D, no livro ou na tecla `H`: `manual.md` |
+| Aprender | manual com 16 lições em 3D, no livro ou na tecla `H`: `manual.md` |
+| Entregas | quadro de contratos, pedidos de aldeões, caixotes de 300 a 2600 kg e jazidas de carvão, cobre e ferro: `entregas.md` |
 | Sons e efeitos | 30 sons próprios, fumaça, vapor, faíscas, lascas e terra levantada, que seguem o trabalho das máquinas: `sons-e-efeitos.md` |
 | Consulta | `/mechanica recipe [item]` |
 

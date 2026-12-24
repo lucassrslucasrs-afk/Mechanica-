@@ -60,6 +60,21 @@ lodes() {
   done
 }
 
+# O quadro de contratos acha vilas de verdade, a mais de 300 blocos.
+board() {
+  echo "forceload add 0 0" >&3
+  sleep 5
+  echo "setblock 0 250 0 mechanica:contract_board" >&3
+  sleep 1
+  seen=$(wc -l < "$log")
+  begin=$(date +%s%N)
+  echo "mechanica board 0 250 0" >&3
+  found=$(answer 'known village|no contract board|Incorrect|not loaded') || fail "o quadro nao respondeu"
+  echo "$found (em $(( ($(date +%s%N) - begin) / 1000000 )) ms, com ate 1 s de espera do proprio teste)"
+  echo "$found" | grep -qE 'Board: [12] known' || fail "o quadro nao achou vila"
+  echo "setblock 0 250 0 minecraft:air" >&3
+}
+
 for round in 1 2; do
   log="server-$round.log"
   rm -f console
@@ -75,7 +90,7 @@ for round in 1 2; do
     waited=$((waited + 1))
   done
   echo "mechanica recipe mechanica:shaft" >&3
-  [ "$round" = 2 ] || lodes
+  [ "$round" = 2 ] || { lodes; board; }
   echo "save-all flush" >&3
   sleep 5
   echo "stop" >&3

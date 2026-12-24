@@ -16,6 +16,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.BellBlock;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
@@ -37,6 +38,7 @@ public final class DeliveryEvents {
         NeoForge.EVENT_BUS.addListener(DeliveryEvents::onVillager);
         NeoForge.EVENT_BUS.addListener(DeliveryEvents::onBell);
         NeoForge.EVENT_BUS.addListener(DeliveryEvents::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> BoardCommand.register(event.getDispatcher()));
     }
 
     private static boolean isCrate(ItemStack stack) {

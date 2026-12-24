@@ -22,7 +22,8 @@
 ## Jogando
 - Mancal e pistão ficam presos no mundo: não movem peças de um veículo nem um ao outro. A haste do pistão é só desenho.
 - Em pé, o que está no mancal só volta a ser blocos na posição em que foi montado.
-- Não dá para empurrar um corpo solto com a mão.
+- Jazidas só nascem em terreno ainda não visitado, e não crescem de volta.
+- Entregas não pagam nada: só fazem os próximos pedidos crescerem.
 - Sinal de redstone solta o corpo, mas não o prende de volta.
 - Sem JEI nem EMI; use `/mechanica recipe`.
 - No modo Pacífico não há varas de blaze, então não há motor grande.

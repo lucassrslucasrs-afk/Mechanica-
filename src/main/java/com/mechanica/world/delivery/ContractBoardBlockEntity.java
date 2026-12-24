@@ -13,6 +13,8 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -33,6 +35,8 @@ public final class ContractBoardBlockEntity extends PersistentBlockEntity {
     private static final int KNOWN = 4;
     /** Pedidos de vila por dia. */
     private static final int VILLAGE_OFFERS = 2;
+    /** Lados em que procura por dia, quando a vila achada fica perto demais ou ja e conhecida. */
+    private static final int TRIES = 5;
     /** Procura em volta de um ponto a esta distancia (blocos), e quanto a mais por nivel do jogador. */
     private static final int NEAR = 500;
     private static final int FARTHER = 150;
@@ -73,6 +77,14 @@ public final class ContractBoardBlockEntity extends PersistentBlockEntity {
         return out;
     }
 
+    /** Vilas e jazida que o quadro conhece hoje. */
+    Component report(ServerLevel level) {
+        look(level, 0);
+        MutableComponent text = Component.translatable("command.mechanica.board", villages.size());
+        villages.forEach(v -> text.append(" ").append(ContractText.place(v.getX(), v.getZ(), worldPosition.getX(), worldPosition.getZ())).append(";"));
+        return lode == null ? text : text.append(" ").append(Component.translatable("delivery.mechanica.lode_at", ContractText.place(lode.getX(), lode.getZ(), worldPosition.getX(), worldPosition.getZ())));
+    }
+
     /** Uma vez por dia: outra vila e outra jazida. */
     private void look(ServerLevel level, int playerLevel) {
         long today = level.getGameTime() / TICKS_PER_DAY;
@@ -81,12 +93,17 @@ public final class ContractBoardBlockEntity extends PersistentBlockEntity {
         }
         day = today;
         int ahead = Math.min(FARTHEST, NEAR + FARTHER * playerLevel);
-        for (int i = villages.isEmpty() ? VILLAGE_OFFERS : 1; i > 0; i--) {
+        int wanted = villages.isEmpty() ? VILLAGE_OFFERS : 1;
+        for (int i = 0; i < TRIES && wanted > 0; i++) {
             double angle = 2.0 * Math.PI * level.random.nextDouble();
             BlockPos from = worldPosition.offset((int) (ahead * Math.cos(angle)), 0, (int) (ahead * Math.sin(angle)));
             BlockPos found = level.findNearestMapStructure(StructureTags.VILLAGE, from, SEARCH, false);
-            if (found != null && found.distSqr(worldPosition.atY(found.getY())) >= (double) Contract.MIN_HAUL * Contract.MIN_HAUL && !villages.contains(found)) {
+            if (found == null) {
+                break; // nenhuma num raio enorme: outro lado nao ajuda, e cada busca dessas custa caro
+            }
+            if (found.distSqr(worldPosition.atY(found.getY())) >= (double) Contract.MIN_HAUL * Contract.MIN_HAUL && !villages.contains(found)) {
                 villages.add(found);
+                wanted--;
             }
         }
         while (villages.size() > KNOWN) {
