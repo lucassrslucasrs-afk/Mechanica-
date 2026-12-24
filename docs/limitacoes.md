@@ -21,7 +21,7 @@
 - A correia atravessa blocos no caminho, e a engrenagem grande só tem colisão no miolo. Num veículo montado, a correia não aparece.
 
 ## Jogando
-- O mancal giratório fica preso no mundo: não gira peças de um veículo. Ainda não há pistão que empurre blocos colados.
+- Mancal e pistão ficam presos no mundo: não movem peças de um veículo nem um ao outro. A haste do pistão é só desenho.
 - Em pé, o que está no mancal só volta a ser blocos na posição em que foi montado.
 - Não dá para empurrar um corpo solto com a mão.
 - Sinal de redstone solta o corpo, mas não o prende de volta.
