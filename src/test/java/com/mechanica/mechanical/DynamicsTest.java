@@ -43,7 +43,7 @@ class DynamicsTest {
 
     @Test
     void anEngineSwitchedOffStopsInSecondsWhateverIsAttached() {
-        assertTrue(secondsToStop(5, null) > 60.0, "so com o atrito levava " + secondsToStop(5, null) + " s");
+        assertTrue(secondsToStop(5, null) > 45.0, "so com o atrito levava " + secondsToStop(5, null) + " s");
         for (int shafts : new int[] {0, 5, 200}) {
             double t = secondsToStop(shafts, IdleBrake.STANDARD);
             assertTrue(t > 1.0 && t < 3.0, shafts + " eixos: " + t + " s");

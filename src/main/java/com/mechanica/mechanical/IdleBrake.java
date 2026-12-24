@@ -1,7 +1,7 @@
 package com.mechanica.mechanical;
 
 /**
- * Freio automatico de eixos sem nenhuma fonte ligada. So com o atrito dos rolamentos, um motor desligado levaria mais de um minuto e
+ * Freio automatico de eixos sem nenhuma fonte ligada. So com o atrito dos rolamentos, um motor desligado levaria de 50 s a um minuto e
  * meio para parar, levando junto tudo o que estivesse ligado nele. Freia por rotacao, e nao por forca: uma linha grande para no mesmo
  * tempo que uma pequena.
  *
