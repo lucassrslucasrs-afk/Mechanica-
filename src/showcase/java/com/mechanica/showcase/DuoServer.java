@@ -18,7 +18,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -83,6 +85,8 @@ public final class DuoServer {
     private int step = -1;
     private int tick;
     private boolean closed;
+    private long stepsBefore;
+    private volatile boolean watching;
 
     public DuoServer() {
         if (System.getProperty(ROLE) != null) {
@@ -129,6 +133,14 @@ public final class DuoServer {
         }
         Step s = STEPS.get(step);
         tick++;
+        if (tick == 80 && s.crowd() > 0) {
+            stepsBefore = StructureManager.get(level).steps();
+            watching = true;
+            Thread main = Thread.currentThread();
+            Thread watcher = new Thread(() -> profile(s.name(), main), "perfil");
+            watcher.setDaemon(true);
+            watcher.start();
+        }
         if (tick == 1) {
             begin(s.name(), level, ana, bia);
         }
@@ -148,6 +160,10 @@ public final class DuoServer {
             bia.connection.teleport(RAFT_X + 0.5, GROUND + 4.0, CAR_Z - 2.0, 0.0F, 10.0F);
         }
         if (tick >= s.ticks()) {
+            if (watching) {
+                LogUtils.getLogger().info("[duo]   a fisica andou {} de {} ticks", StructureManager.get(level).steps() - stepsBefore, tick - 80);
+                watching = false;
+            }
             end(s.name(), level, ana, bia);
             if (++step >= STEPS.size()) {
                 close(event);
@@ -156,6 +172,41 @@ public final class DuoServer {
             tick = 0;
             say(STEPS.get(step).name());
         }
+    }
+
+    /** Onde o servidor gasta o tempo dos veiculos. */
+    private void profile(String name, Thread server) {
+        Map<String, Integer> inner = new HashMap<>();
+        Map<String, Integer> outer = new HashMap<>();
+        int n = 0;
+        while (watching) {
+            StackTraceElement[] stack = server.getStackTrace();
+            for (int i = 0; i < stack.length; i++) {
+                if (stack[i].getClassName().endsWith("StructureManager") && stack[i].getMethodName().equals("tick")) {
+                    n++;
+                    outer.merge("linha " + stack[i].getLineNumber() + (i > 0 ? " " + name(stack[i - 1]) : ""), 1, Integer::sum);
+                    for (StackTraceElement e : stack) {
+                        if (e.getClassName().startsWith("com.mechanica.")) {
+                            inner.merge(name(e), 1, Integer::sum);
+                            break;
+                        }
+                    }
+                    break;
+                }
+            }
+            try {
+                Thread.sleep(2);
+            } catch (InterruptedException e) {
+                return;
+            }
+        }
+        for (Map<String, Integer> m : List.of(outer, inner)) {
+            LogUtils.getLogger().info("[duo] servidor, {}, {} amostras: {}", name, n, m.entrySet().stream().sorted((a, b) -> b.getValue() - a.getValue()).limit(12).map(Object::toString).toList());
+        }
+    }
+
+    private static String name(StackTraceElement e) {
+        return e.getClassName().replaceAll(".*\\.", "") + "." + e.getMethodName() + ":" + e.getLineNumber();
     }
 
     private void close(ServerTickEvent.Post event) {

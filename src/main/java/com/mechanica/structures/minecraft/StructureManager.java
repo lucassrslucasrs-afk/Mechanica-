@@ -655,7 +655,8 @@ public final class StructureManager {
         }
     }
 
-    long steps() {
+    /** Muda uma vez por tick em que a fisica andou. */
+    public long steps() {
         return steps;
     }
 
