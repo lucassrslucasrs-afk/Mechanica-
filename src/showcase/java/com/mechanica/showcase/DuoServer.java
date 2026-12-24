@@ -1,11 +1,15 @@
 package com.mechanica.showcase;
 
+import com.mechanica.config.MachineAccess;
+import com.mechanica.config.MechanicaConfig;
+import com.mechanica.config.ServerConfig;
 import com.mechanica.registry.ModBlocks;
 import com.mechanica.registry.ModItems;
 import com.mechanica.structures.entity.StructureEntity;
 import com.mechanica.structures.minecraft.StructureManager;
 import com.mechanica.structures.vehicle.PilotActions;
 import com.mechanica.structures.vehicle.PilotKeys;
+import com.mechanica.world.access.AccessControl;
 import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
@@ -69,10 +73,10 @@ public final class DuoServer {
     }
 
     private static final List<Step> STEPS = List.of(new Step("monta", 160), new Step("ocupado", 60), new Step("senta", 80), new Step("dirige", 180), new Step("para", 80),
-            new Step("rede_ruim", 60), new Step("dirige_ruim", 180), new Step("para_ruim", 80), new Step("rede_boa", 60), new Step("sai", 200), new Step("volta", 500),
+            new Step("rede_ruim", 60), new Step("dirige_ruim", 180), new Step("para_ruim", 80), new Step("rede_boa", 60), new Step("sai", 200), new Step("volta", 500), new Step("so_a_dona", 60), new Step("aberto", 80),
             new Step("pedra", 100), new Step("pedra_uma", 80), new Step("pedra_duas", 120), new Step("sobe", 100), new Step("em_cima", 160), new Step("em_cima_para", 60),
             new Step("vazio", 100), new Step("muitos_10", 160, 10), new Step("muitos_25", 160, 25), new Step("muitos_50", 160, 50), new Step("muitos_100", 200, 100),
-            new Step("muitos_parados", 200, -1), new Step("fim", 60));
+            new Step("muitos_parados", 200, -1), new Step("receitas", 160), new Step("fim", 60));
 
     private final List<FakePlayer> crowd = new ArrayList<>();
     private int waited;
@@ -137,11 +141,11 @@ public final class DuoServer {
         if (tick == 90 && s.name().equals("monta")) {
             click(level, ana, new BlockPos(0, GROUND + 2, CAR_Z));
         } else if (tick == 30 && s.name().equals("pedra")) {
-            click(level, bia, new BlockPos(STONE_X, GROUND, CAR_Z));
+            click(level, bia, new BlockPos(STONE_X, GROUND + 2, CAR_Z));
         } else if (tick == 30 && s.name().equals("sobe")) {
             click(level, ana, new BlockPos(RAFT_X, GROUND + 2, CAR_Z));
         } else if (tick == 70 && s.name().equals("sobe")) {
-            bia.connection.teleport(RAFT_X + 0.5, GROUND + 4.0, CAR_Z - 1.0, 0.0F, 10.0F);
+            bia.connection.teleport(RAFT_X + 0.5, GROUND + 4.0, CAR_Z - 2.0, 0.0F, 10.0F);
         }
         if (tick >= s.ticks()) {
             end(s.name(), level, ana, bia);
@@ -173,15 +177,21 @@ public final class DuoServer {
                 Garage.Yard car = new Garage.Yard(level, ana, 0, CAR_Z);
                 Garage.car(car);
                 car.put(ModBlocks.VEHICLE_SEAT.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH), 2, 0, 2);
+                AccessControl.claim(level, car.at(0, 0, 2), ana); // o painel de comando e dela
                 ana.connection.teleport(0.5, GROUND, CAR_Z + 3.5, 180.0F, 0.0F);
                 bia.connection.teleport(3.5, GROUND, CAR_Z - 0.5, 90.0F, 0.0F);
             }
+            case "so_a_dona", "aberto" -> {
+                ServerConfig.MACHINE_ACCESS.set(step.equals("aberto") ? MachineAccess.OPEN : MachineAccess.OWNER);
+                ServerConfig.SPEC.save();
+                LogUtils.getLogger().info("[duo] permissao agora: {}", MechanicaConfig.serverSettings().machineAccess());
+            }
             case "pedra" -> {
-                BlockPos core = new BlockPos(STONE_X, GROUND, CAR_Z);
+                BlockPos core = new BlockPos(STONE_X, GROUND + 2, CAR_Z);
+                level.setBlock(core.below(2), Blocks.STONE_BRICKS.defaultBlockState(), Block.UPDATE_ALL);
+                level.setBlock(core.below(), Blocks.OAK_PLANKS.defaultBlockState(), Block.UPDATE_ALL);
                 level.setBlock(core, ModBlocks.PHYSICS_CORE.get().defaultBlockState(), Block.UPDATE_ALL);
-                level.setBlock(core.above(), Blocks.STONE_BRICKS.defaultBlockState(), Block.UPDATE_ALL);
-                level.setBlock(core.above(2), Blocks.OAK_PLANKS.defaultBlockState(), Block.UPDATE_ALL);
-                glue(level, bia, core, core.above(2));
+                glue(level, bia, core.below(2), core);
                 walk(ana, STONE_X + 0.5, CAR_Z + 2.8, 180.0F);
                 walk(bia, STONE_X + 0.5, CAR_Z - 1.8, 0.0F);
             }

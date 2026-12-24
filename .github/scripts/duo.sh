@@ -9,6 +9,10 @@ printf 'online-mode=false\nlevel-type=minecraft\\:flat\ngenerate-structures=fals
 for p in Ana Bia; do
   printf 'lang:pt_br\nonboardAccessibility:false\nskipMultiplayerWarning:true\njoinedFirstServer:true\npauseOnLostFocus:false\nrenderDistance:7\nsimulationDistance:7\nguiScale:2\ntutorialStep:none\nnarrator:0\nsoundCategory_master:0.0\nmaxFps:%s\nenableVsync:false\n' "${FPS:-60}" > "$base/$p/options.txt"
 done
+if [ "${MODS:-}" = 1 ]; then # os mais comuns, para ver se convivem
+  .github/scripts/other-mods.sh "$base/server/mods" create jei jade lithium ferrite-core modernfix open-parties-and-claims
+  for p in Ana Bia; do mkdir -p "$base/$p/mods"; cp "$base/server/mods/"*.jar "$base/$p/mods/"; .github/scripts/other-mods.sh "$base/$p/mods" sodium; done
+fi
 gradle="./gradlew --no-daemon --no-configuration-cache -Dorg.gradle.jvmargs=-Xmx600m --stacktrace"
 $gradle prepareDuoServerRun prepareDuoARun prepareDuoBRun classes showcaseClasses > "$base/prepara.log" 2>&1 || { tail -n 60 "$base/prepara.log"; exit 1; }
 timeout 1500 $gradle runDuoServer > "$base/server.log" 2>&1 &

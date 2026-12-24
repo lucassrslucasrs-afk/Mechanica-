@@ -59,6 +59,9 @@ final class VehicleAssembly {
                 return Component.translatable("vehicle.mechanica.not_yours");
             }
         }
+        if (!LandPermit.take(player, selection.blocks().keySet().stream().map(LevelStructureView::toBlockPos).toList())) {
+            return Component.translatable("vehicle.mechanica.protected");
+        }
         AssemblyResult<BlockSnapshot> r = manager.assemble(request);
         if (r.status() != AssemblyResult.Status.ASSEMBLED) {
             return Component.translatable(KEY + (r.status() == AssemblyResult.Status.PARTIAL ? "partial" : "failed"));
@@ -111,8 +114,11 @@ final class VehicleAssembly {
         return found.bounds() == null ? seed.y() : found.bounds().min().y();
     }
 
-    /** @param pilot quem volta a sentar se ela estiver tombada, ou nulo */
-    static Component disassemble(StructureManager manager, UUID id, ServerPlayer pilot) {
+    /**
+     * @param actor quem pediu
+     * @param pilot quem volta a sentar se ela estiver tombada, ou nulo
+     */
+    static Component disassemble(StructureManager manager, UUID id, ServerPlayer actor, ServerPlayer pilot) {
         Optional<Double> speed = manager.speed(id);
         if (speed.isEmpty()) {
             return Component.translatable(KEY + "none");
@@ -122,6 +128,9 @@ final class VehicleAssembly {
         }
         if (manager.upright(id, pilot)) {
             return Component.translatable("vehicle.mechanica.righted");
+        }
+        if (!LandPermit.place(actor, manager.landing(id))) {
+            return Component.translatable("vehicle.mechanica.protected");
         }
         StructureManager.Disassembly d = manager.disassemble(id);
         return describe(d);

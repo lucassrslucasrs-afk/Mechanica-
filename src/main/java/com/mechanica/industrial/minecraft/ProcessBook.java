@@ -9,6 +9,7 @@ import com.mechanica.materials.MaterialDefinition;
 import com.mechanica.materials.PhysicalProperties;
 import com.mechanica.registry.MechanicaRegistries;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
@@ -18,9 +19,9 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceLocation;
 
-/** Processos do mundo atual, ja com a energia calculada, separados por maquina. Usar so na thread do servidor. */
+/** Processos do mundo atual, ja com a energia calculada, separados por maquina. */
 final class ProcessBook {
-    private static final Map<RegistryAccess, ProcessBook> BOOKS = new WeakHashMap<>();
+    private static final Map<RegistryAccess, ProcessBook> BOOKS = Collections.synchronizedMap(new WeakHashMap<>());
 
     private final Map<ProcessKind, List<BatchMachineBlockEntity.Recipe>> byKind = new EnumMap<>(ProcessKind.class);
     private final Map<String, MachineWork.Job> jobs = new HashMap<>();

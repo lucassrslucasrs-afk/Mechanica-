@@ -22,6 +22,11 @@ public final class Rider {
      */
     public record Result(Vector3d center, boolean changed, boolean onGround) {}
 
+    /** Ponto em que pisa, na grade da estrutura; so vale com {@link #support}. */
+    public Vector3d foothold() {
+        return new Vector3d(foothold);
+    }
+
     /** Estrutura em que a entidade esta de pe, ou nulo. */
     public StructureReplica support() {
         return support;

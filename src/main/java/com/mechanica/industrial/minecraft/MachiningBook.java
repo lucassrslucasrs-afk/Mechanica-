@@ -8,6 +8,7 @@ import com.mechanica.industrial.processing.ProcessDefinition;
 import com.mechanica.materials.PhysicalProperties;
 import com.mechanica.registry.MechanicaRegistries;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
@@ -18,12 +19,12 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
-/** Operacoes de fabricacao e ferramentas do mundo atual. Usar so na thread do servidor. */
+/** Operacoes de fabricacao e ferramentas do mundo atual. */
 final class MachiningBook {
     /** @param material nulo na montadora */
     record Entry(MachiningDefinition definition, PhysicalProperties material) {}
 
-    private static final Map<RegistryAccess, MachiningBook> BOOKS = new WeakHashMap<>();
+    private static final Map<RegistryAccess, MachiningBook> BOOKS = Collections.synchronizedMap(new WeakHashMap<>());
 
     private final Map<MachineTool, List<BatchMachineBlockEntity.Recipe>> byMachine = new EnumMap<>(MachineTool.class);
     private final Map<String, Entry> entries = new HashMap<>();

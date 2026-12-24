@@ -39,8 +39,9 @@ public class StructureEntity extends Entity {
      * @param part numero do giro em {@link #motions}, ou -1
      * @param turn numero do angulo do volante ou, numa embreagem ou caixa de marchas, do giro da saida; -1 = nenhum
      * @param spring numero de quanto a roda desceu na suspensao (m), ou -1
+     * @param covered lados tapados pelos vizinhos: um bit por {@code Direction}
      */
-    public record VisibleBlock(GridPos pos, BlockState state, int part, int turn, int spring) {}
+    public record VisibleBlock(GridPos pos, BlockState state, int part, int turn, int spring, int covered) {}
 
     /**
      * Correia entre duas polias, na grade local.
@@ -280,6 +281,13 @@ public class StructureEntity extends Entity {
         }
     }
 
+    /** Cliente, antes de qualquer entidade andar: quem esta em cima precisa da pose deste tick, e nao da anterior. */
+    void advance() {
+        if (replica != null && interpolator.ready()) {
+            replica.advance(interpolator.tick());
+        }
+    }
+
     private void follow() {
         Vector3d half = replica.halfExtents();
         halfX = half.x;
@@ -293,7 +301,6 @@ public class StructureEntity extends Entity {
     public void tick() {
         StructureTracker.touch(this);
         if (level().isClientSide && replica != null && interpolator.ready()) {
-            replica.advance(interpolator.tick());
             follow();
         }
         if (level().isClientSide && motions != null) {

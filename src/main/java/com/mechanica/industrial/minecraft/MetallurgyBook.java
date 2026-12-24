@@ -9,6 +9,7 @@ import com.mechanica.materials.MaterialDefinition;
 import com.mechanica.registry.MechanicaRegistries;
 import com.mechanica.registry.ModBlocks;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -23,7 +24,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
-/** Metalurgia do mundo atual, com itens e massas ja resolvidos. Usar so na thread do servidor. */
+/** Metalurgia do mundo atual, com itens e massas ja resolvidos. */
 final class MetallurgyBook {
     record Charge(String material, double kilograms) {}
 
@@ -34,7 +35,7 @@ final class MetallurgyBook {
     /** @param name chave de traducao */
     private record Metal(MeltProperties melt, double density, String name) {}
 
-    private static final Map<RegistryAccess, MetallurgyBook> BOOKS = new WeakHashMap<>();
+    private static final Map<RegistryAccess, MetallurgyBook> BOOKS = Collections.synchronizedMap(new WeakHashMap<>());
 
     private final Map<String, Metal> metals = new HashMap<>();
     private final Map<Item, Charge> charges = new HashMap<>();
@@ -80,6 +81,13 @@ final class MetallurgyBook {
                 uses.add(t.product().getItem());
             }
         });
+    }
+
+    /** Tudo o que sai de um molde ou do forno de tratamento. */
+    void each(java.util.function.Consumer<MachineRecipes.Shown> casting, java.util.function.Consumer<MachineRecipes.Shown> treatment) {
+        castings.forEach((mold, byMaterial) -> byMaterial.forEach((material, c) -> casting.accept(new MachineRecipes.Shown(List.of(List.of(new ItemStack(mold, 1))),
+                List.of(c.product()), List.of(1.0), RecipeCommand.molten(Component.translatable(metal(material).name()))))));
+        treatments.forEach((input, t) -> treatment.accept(new MachineRecipes.Shown(List.of(List.of(new ItemStack(input, 1))), List.of(t.product()), List.of(1.0), null)));
     }
 
     static MetallurgyBook of(RegistryAccess access) {

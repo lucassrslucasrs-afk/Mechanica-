@@ -4,6 +4,7 @@ import com.mechanica.api.network.Face;
 import com.mechanica.physics.body.RigidBody;
 import com.mechanica.registry.Ids;
 import com.mechanica.structures.entity.StructureEntity;
+import com.mechanica.structures.entity.StructureTracker;
 import com.mechanica.structures.minecraft.GlueNetwork;
 import com.mechanica.structures.minecraft.StructureNetwork;
 import com.mechanica.structures.vehicle.Cabin;
@@ -52,6 +53,7 @@ public final class VehicleInput {
     public static void register(IEventBus modEventBus) {
         modEventBus.addListener(VehicleInput::onRegisterKeys);
         modEventBus.addListener(VehicleInput::onRegisterLayers);
+        NeoForge.EVENT_BUS.addListener(VehicleInput::beforeTick);
         NeoForge.EVENT_BUS.addListener(VehicleInput::onTick);
         NeoForge.EVENT_BUS.addListener(VehicleInput::onUse);
     }
@@ -66,6 +68,13 @@ public final class VehicleInput {
 
     private static void onRegisterLayers(RegisterGuiLayersEvent event) {
         event.registerAboveAll(Ids.id("vehicle_panel"), VehicleHud::render);
+    }
+
+    private static void beforeTick(ClientTickEvent.Pre event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level != null && !mc.isPaused()) {
+            StructureTracker.advance(mc.level);
+        }
     }
 
     private static void onTick(ClientTickEvent.Post event) {

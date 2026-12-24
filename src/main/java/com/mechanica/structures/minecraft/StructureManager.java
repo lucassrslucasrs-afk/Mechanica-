@@ -326,6 +326,14 @@ public final class StructureManager {
         return request.withBonds(glue.within(GridBox.around(request.seed(), request.limits().maxExtent())));
     }
 
+    /** Onde os blocos ficariam se a estrutura fosse desmontada agora. */
+    List<BlockPos> landing(UUID id) {
+        Active a = active.get(id);
+        StructureBody.Alignment fit = StructureBody.align(a.body);
+        return a.structure.parts().keySet().stream().map(fit.turn()::rotate)
+                .map(p -> new BlockPos(p.x() + fit.origin().x(), p.y() + fit.origin().y(), p.z() + fit.origin().z())).toList();
+    }
+
     /** Devolve ao mundo no encaixe mais proximo. */
     public Disassembly disassemble(UUID id) {
         Active a = active.get(id);

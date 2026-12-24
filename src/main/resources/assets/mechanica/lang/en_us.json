@@ -567,6 +567,7 @@
   "material.mechanica.use.hydrogen_cylinder": "Fills the gas reserve of the cockpit",
   "vehicle.mechanica.no_seat": "There must be a seat within 2 blocks of the cockpit",
   "vehicle.mechanica.not_yours": "This structure contains someone else's block",
+  "vehicle.mechanica.protected": "Protected land: you cannot change blocks here",
   "vehicle.mechanica.assembled": "Vehicle assembled: %s blocks, %s kg. R starts it; G takes it apart",
   "vehicle.mechanica.moving": "Stop before taking it apart",
   "vehicle.mechanica.gas": "hydrogen: %s of %s kg",
@@ -805,5 +806,6 @@
   "manual.mechanica.trouble.3": "A redstone signal stops some parts, and sneak-clicking switches the machine off. Check both.",
   "manual.mechanica.trouble.4": "Machines wear out. Click with an iron ingot to repair. In a vehicle, the panel warns about loose parts, jammed gears and lack of power.",
   "command.mechanica.board": "Board: %s known village(s).",
-  "command.mechanica.board.none": "There is no contract board there"
+  "command.mechanica.board.none": "There is no contract board there",
+  "jei.mechanica.chance": "Chance: %s%%"
 }

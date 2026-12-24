@@ -24,7 +24,7 @@ public final class PhysicsCoreBlockEntity extends PersistentBlockEntity implemen
 
     /** O redstone age em nome de quem colocou o nucleo. */
     void activateBySignal(ServerLevel server) {
-        CoreAssembly.activate(server, worldPosition, block -> AccessControl.allowed(server, owner(), block));
+        CoreAssembly.activate(server, worldPosition, block -> AccessControl.allowed(server, owner(), block), null);
     }
 
     @Override
@@ -35,7 +35,7 @@ public final class PhysicsCoreBlockEntity extends PersistentBlockEntity implemen
     /** Ativa. Depois disso este bloco ja nao esta no mundo. */
     @Override
     public Component useEmptyHand(Player player) {
-        return level instanceof ServerLevel server ? CoreAssembly.activate(server, worldPosition, block -> AccessControl.allowed(player, block)) : report();
+        return level instanceof ServerLevel server ? CoreAssembly.activate(server, worldPosition, block -> AccessControl.allowed(player, block), player instanceof ServerPlayer person ? person : null) : report();
     }
 
     @Override

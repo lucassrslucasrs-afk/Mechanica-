@@ -12,20 +12,35 @@ import org.joml.Vector3d;
  * ({@link #DELAY_TICKS}), para quase sempre ter uma pose antes e outra depois; se a rede atrasa, extrapola pouco e para.
  */
 public final class PoseInterpolator {
-    /** Atraso em relacao a pose mais nova (ticks). */
+    /** Atraso em relacao a pose mais nova (ticks), numa rede boa. */
     public static final double DELAY_TICKS = 2.0;
+    /** Numa rede que varia, espera mais, ate isto (ticks). */
+    static final double MAX_DELAY = 6.0;
     /** Limite de extrapolacao (ticks). */
     static final double MAX_EXTRAPOLATION = 3.0;
     private static final double SECONDS_PER_TICK = 0.05;
     /** Diferenca de relogio corrigida de uma vez (ticks). */
     private static final double RESYNC = 20.0;
-    private static final double MAX_DRIFT_CORRECTION = 0.1;
+    /** Poses que formam a media da diferenca de relogio. */
+    private static final int AVERAGED = 60;
+    /** Quanto o ritmo do que se ve pode mudar para alcancar ou esperar o servidor. */
+    private static final double MAX_DRIFT_CORRECTION = 0.03;
+    /** Folga alem da pose mais atrasada (ticks), e o quanto dela se esquece por tick. */
+    private static final double MARGIN = 1.0;
+    private static final double FORGET = 0.995;
     /** Deslocamento entre duas poses tratado como teleporte (m). */
     private static final double TELEPORT = 32.0;
     private static final int MAX_POSES = 64;
 
     private final TreeMap<Long, BodyState> poses = new TreeMap<>();
     private double clock = Double.NaN;
+    /** Ticks do cliente desde o comeco, e quanto o relogio do servidor esta a frente deles, em media. */
+    private long ticks;
+    private double ahead;
+    private int samples;
+    private long newest = Long.MIN_VALUE;
+    /** Quanto as poses atrasam alem da media (ticks). */
+    private double late;
 
     /** Recebe uma pose; fora de ordem ou repetida nao atrapalha. */
     public void add(long serverTick, BodyState pose) {
@@ -44,7 +59,13 @@ public final class PoseInterpolator {
 
     /** Avanca um tick do cliente e retorna a pose a mostrar; exige {@link #ready}. */
     public BodyState tick() {
-        double target = poses.lastKey() - DELAY_TICKS;
+        ticks++;
+        late *= FORGET;
+        if (poses.lastKey() > newest) {
+            newest = poses.lastKey();
+            measure(newest - ticks);
+        }
+        double target = ticks + ahead - Math.clamp(late + MARGIN, DELAY_TICKS, MAX_DELAY);
         if (Double.isNaN(clock) || Math.abs(target - clock - 1.0) > RESYNC) {
             clock = target;
         } else {
@@ -57,6 +78,19 @@ public final class PoseInterpolator {
             poses.headMap(used.getKey(), false).clear();
         }
         return shown;
+    }
+
+    /** So quando chega algo novo: parado, o servidor quase nao fala, e o silencio nao e atraso. */
+    private void measure(double offset) {
+        if (samples == 0 || Math.abs(offset - ahead) > RESYNC) {
+            samples = 1;
+            ahead = offset;
+            late = 0.0;
+            return;
+        }
+        samples = Math.min(AVERAGED, samples + 1);
+        ahead += (offset - ahead) / samples;
+        late = Math.max(late, ahead - offset);
     }
 
     BodyState at(double tick) {

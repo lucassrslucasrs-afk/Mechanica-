@@ -19,6 +19,7 @@ import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.event.CalculateDetachedCameraDistanceEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
@@ -28,6 +29,8 @@ import org.lwjgl.glfw.GLFW;
 
 /** Um dos dois jogos: faz a parte dele em cada etapa com teclas e mouse, fotografa e mede os trancos do que aparece na tela. */
 final class DuoClient {
+    /** Olhar para a pedra de baixo (graus). */
+    private static final float LOW = 32.0F;
     private static final String SERVER = "localhost:25565";
 
     /** Maior mudanca de um tick para o outro e a media, de algo que deveria ficar no lugar. */
@@ -112,7 +115,7 @@ final class DuoClient {
             }
             return;
         }
-        if (game.screen != null && !step.equals("espera")) {
+        if (game.screen != null && !step.equals("espera") && !step.equals("receitas")) {
             game.setScreen(null);
         }
         act(game);
@@ -148,6 +151,21 @@ final class DuoClient {
             case "ocupado" -> {
                 if (!ana()) {
                     sit(game, true);
+                }
+            }
+            case "so_a_dona", "aberto" -> {
+                if (!ana()) {
+                    sit(game, true);
+                    if (tick == 40) {
+                        photo(game, step);
+                    }
+                }
+            }
+            case "receitas" -> {
+                if (ModList.get().isLoaded("jei") && tick % 40 == 5 && tick < 120) {
+                    DuoRecipes.show(tick / 40);
+                } else if (tick % 40 == 35 && tick < 120) {
+                    photo(game, step);
                 }
             }
             case "senta" -> {
@@ -199,13 +217,13 @@ final class DuoClient {
             case "pedra_uma", "pedra_duas" -> {
                 boolean holds = ana() || step.equals("pedra_duas");
                 if (holds && (tick == 2 || tick == 1)) {
-                    game.player.setXRot(20.0F);
+                    game.player.setXRot(LOW);
                 } else if (holds && tick == 5) {
                     KeyMapping.click(game.options.keyUse.getKey());
                     game.options.keyUse.setDown(true);
                 } else if (holds && tick > 25 && tick < 70) {
                     game.options.keyUse.setDown(true);
-                    game.player.setXRot(Math.max(-10.0F, 20.0F - 0.75F * (tick - 25)));
+                    game.player.setXRot(Math.max(-10.0F, LOW - (tick - 25)));
                 } else if (holds) {
                     game.options.keyUse.setDown(true);
                 }
@@ -276,6 +294,9 @@ final class DuoClient {
         }
         for (Player p : game.level.players()) {
             if (p.distanceToSqr(car) < 64.0) {
+                if (step.startsWith("em_cima") && tick % 25 == 0) {
+                    LogUtils.getLogger().info("[duo] {} viu {} no tick {}: {} em {}", name, step, tick, p.getScoreboardName(), car.replica().current().toLocal(new Vector3d(p.getX(), p.getY(), p.getZ()), new Vector3d()));
+                }
                 shakes.computeIfAbsent((p == game.player ? "eu" : p.getScoreboardName()) + " em relacao ao veiculo", k -> new Shake())
                         .add(car.replica().current().toLocal(new Vector3d(p.getX(), p.getY(), p.getZ()), new Vector3d()));
             }

@@ -1,5 +1,6 @@
 package com.mechanica.structures.entity;
 
+import com.mechanica.physics.body.BodyState;
 import com.mechanica.structures.sync.Rider;
 import com.mechanica.structures.sync.StructureReplica;
 import java.util.ArrayList;
@@ -23,6 +24,11 @@ import org.joml.Vector3d;
 public final class StructureTracker {
     private static final Map<Level, Set<StructureEntity>> BY_LEVEL = Collections.synchronizedMap(new WeakHashMap<>());
     private static final Map<Entity, Rider> RIDERS = Collections.synchronizedMap(new WeakHashMap<>());
+
+    /** Queda por tick de quem esta de pe no chao, no jogo (m). */
+    private static final double RESTING = 0.0784;
+    /** Mais devagar que isto (m/s ou rad/s), esta parada. */
+    private static final double MOVING = 0.02;
 
     private StructureTracker() {}
 
@@ -58,6 +64,36 @@ public final class StructureTracker {
         return null;
     }
 
+    /** Cliente, no comeco de cada tick. */
+    public static void advance(Level level) {
+        Set<StructureEntity> set = BY_LEVEL.get(level);
+        if (set != null) {
+            set.removeIf(Entity::isRemoved);
+            set.forEach(StructureEntity::advance);
+        }
+    }
+
+    /** Onde uma entidade pisa. @param local ponto sob os pes, na grade da estrutura */
+    public record Standing(StructureEntity structure, Vector3d local) {}
+
+    /** Nulo se nao esta de pe numa estrutura que se move. */
+    public static Standing standing(Entity entity) {
+        Rider rider = RIDERS.get(entity);
+        if (rider == null || rider.support() == null || entity.isPassenger()) {
+            return null;
+        }
+        BodyState state = rider.support().state();
+        if (state.velocity().length() < MOVING && state.angularVelocity().length() < MOVING) {
+            return null;
+        }
+        for (StructureEntity e : BY_LEVEL.getOrDefault(entity.level(), Set.of())) {
+            if (e.replica() == rider.support()) {
+                return new Standing(e, rider.foothold());
+            }
+        }
+        return null;
+    }
+
     /** Chamar depois do tick da entidade, no lado que manda no movimento dela. */
     public static void collide(Entity entity) {
         if (entity instanceof StructureEntity || entity.noPhysics || entity.isPassenger() || entity.isSpectator()) {
@@ -81,7 +117,8 @@ public final class StructureTracker {
         if (r.onGround()) {
             entity.setOnGround(true);
             entity.resetFallDistance();
-            entity.setDeltaMovement(v.x, Math.max(0.0, v.y), v.z);
+            // nao zera a queda: o jogo soma a gravidade depois de andar, e quem parasse de cair so pisaria em um tick sim, outro nao
+            entity.setDeltaMovement(v.x, Math.max(-RESTING, v.y), v.z);
         } else {
             // parede ou teto: corta so a parte do movimento que foi barrada
             entity.setDeltaMovement(barred(v.x, c.x - after.x), barred(v.y, c.y - after.y), barred(v.z, c.z - after.z));

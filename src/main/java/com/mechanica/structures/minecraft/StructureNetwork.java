@@ -1,7 +1,6 @@
 package com.mechanica.structures.minecraft;
 
 import com.mechanica.Mechanica;
-import com.mechanica.api.network.Face;
 import com.mechanica.data.DataCorruptionException;
 import com.mechanica.industrial.minecraft.AxisPartBlock;
 import com.mechanica.industrial.minecraft.PulleyBlock;
@@ -30,6 +29,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.WeakHashMap;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
@@ -40,6 +41,8 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
@@ -258,7 +261,7 @@ public final class StructureNetwork {
     private static void receiveDock(DockPayload p, IPayloadContext context) {
         if (context.player() instanceof ServerPlayer player && PacketGuard.allowRequest(player) && player.getVehicle() instanceof StructureEntity entity
                 && entity.pilot() == player) {
-            player.displayClientMessage(VehicleAssembly.disassemble(StructureManager.get(player.serverLevel()), entity.structureId(), player), true);
+            player.displayClientMessage(VehicleAssembly.disassemble(StructureManager.get(player.serverLevel()), entity.structureId(), player, player), true);
         }
     }
 
@@ -410,12 +413,18 @@ public final class StructureNetwork {
         Map<GridPos, Integer> springs = motions.springs();
         List<StructureEntity.VisibleBlock> out = new ArrayList<>();
         s.parts().forEach((pos, part) -> {
-            for (Face face : Face.values()) {
-                AssembledStructure.Part<BlockSnapshot> next = s.parts().get(pos.relative(face));
-                if (next == null || !next.block().state().canOcclude()) {
-                    out.add(new StructureEntity.VisibleBlock(pos, part.block().state(), spins.getOrDefault(pos, -1), turns.getOrDefault(pos, -1), springs.getOrDefault(pos, -1)));
-                    return;
+            boolean open = false;
+            int covered = 0;
+            for (Direction side : Direction.values()) {
+                AssembledStructure.Part<BlockSnapshot> next = s.parts().get(new GridPos(pos.x() + side.getStepX(), pos.y() + side.getStepY(), pos.z() + side.getStepZ()));
+                BlockState state = next == null ? null : next.block().state();
+                open |= state == null || !state.canOcclude();
+                if (state != null && (state.isSolidRender(EmptyBlockGetter.INSTANCE, BlockPos.ZERO) || part.block().state().skipRendering(state, side))) {
+                    covered |= 1 << side.ordinal();
                 }
+            }
+            if (open) {
+                out.add(new StructureEntity.VisibleBlock(pos, part.block().state(), spins.getOrDefault(pos, -1), turns.getOrDefault(pos, -1), springs.getOrDefault(pos, -1), covered));
             }
         });
         return out;

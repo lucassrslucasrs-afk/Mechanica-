@@ -104,6 +104,12 @@ public final class PartDrawer {
         poses.popPose();
     }
 
+    /** Verdadeiro se o bloco tem alguma peca desenhada por aqui. */
+    public static boolean moves(BlockState state) {
+        ResourceLocation id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        return state.getBlock() instanceof WheelBlock || id.getNamespace().equals(MechanicaConstants.MOD_ID) && !MovingParts.of(shape(id.getPath(), state)).isEmpty();
+    }
+
     /** Giro de um eixo como aparece na tela: ver {@link MovingParts#SLOW}. */
     public static double shown(double angle) {
         return angle * MovingParts.SLOW;

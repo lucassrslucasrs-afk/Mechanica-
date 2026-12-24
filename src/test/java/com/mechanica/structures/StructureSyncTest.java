@@ -60,6 +60,53 @@ class StructureSyncTest {
         assertTrue(last.position().distance(orbit(399).position()) < 5 * 0.05 * 7); // poucos ticks de atraso
     }
 
+    /** Rede ruim: cada pose atrasa de 0 a 4 ticks e as vezes chegam varias juntas. O passo quase nao muda, depois de se ajustar. */
+    @Test
+    void aBadNetworkOnlyAddsDelay() {
+        for (int seed = 0; seed < 20; seed++) {
+            Random r = new Random(seed);
+            PoseInterpolator p = new PoseInterpolator();
+            Map<Integer, List<Long>> arrivals = new HashMap<>();
+            for (long s = 0; s < 1200; s++) {
+                arrivals.computeIfAbsent((int) s + 3 + r.nextInt(5), k -> new java.util.ArrayList<>()).add(s);
+            }
+            Vector3d last = null;
+            for (int c = 3; c < 1200; c++) {
+                for (long s : arrivals.getOrDefault(c, List.of())) {
+                    p.add(s, new BodyState(v(s, 0, 0), new Quaterniond(), v(20, 0, 0), v(0, 0, 0)));
+                }
+                if (!p.ready()) {
+                    continue;
+                }
+                Vector3d now = new Vector3d(p.tick().position());
+                if (last != null && c > 200) {
+                    assertEquals(1.0, now.x - last.x, 0.08, "semente " + seed + ", tick " + c);
+                    assertTrue(c - now.x < 15, "atraso de " + (c - now.x) + " ticks");
+                }
+                last = now;
+            }
+        }
+    }
+
+    /** Depois de muito tempo parado, sair andando nao da tranco: o silencio nao conta como atraso. */
+    @Test
+    void restIsNotLag() {
+        PoseInterpolator p = new PoseInterpolator();
+        Vector3d last = null;
+        for (int c = 0; c < 700; c++) {
+            double x = Math.max(0, c - 500);
+            if (c >= 500 || c % 60 == 0) {
+                p.add(c, new BodyState(v(x, 0, 0), new Quaterniond(), v(c >= 500 ? 20 : 0, 0, 0), v(0, 0, 0)));
+            }
+            Vector3d now = new Vector3d(p.tick().position());
+            if (c > 510) {
+                assertEquals(1.0, now.x - last.x, 0.05, "tick " + c);
+                assertTrue(x - now.x < 4, "atraso de " + (x - now.x));
+            }
+            last = now;
+        }
+    }
+
     @Test
     void aSilentServerStopsTheMotionAndRestIsExact() {
         PoseInterpolator p = new PoseInterpolator();

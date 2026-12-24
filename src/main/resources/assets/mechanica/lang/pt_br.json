@@ -567,6 +567,7 @@
   "material.mechanica.use.hydrogen_cylinder": "Enche a reserva de gás do painel de comando",
   "vehicle.mechanica.no_seat": "Falta um assento a até 2 blocos do painel",
   "vehicle.mechanica.not_yours": "Há um bloco de outra pessoa nesta estrutura",
+  "vehicle.mechanica.protected": "Terreno protegido: aqui você não pode mexer nos blocos",
   "vehicle.mechanica.assembled": "Veículo montado: %s blocos, %s kg. Ligue com R; desmonte com G",
   "vehicle.mechanica.moving": "Pare antes de desmontar",
   "vehicle.mechanica.gas": "hidrogênio: %s de %s kg",
@@ -805,5 +806,6 @@
   "manual.mechanica.trouble.3": "Um sinal de redstone para algumas peças, e agachar e clicar desliga a máquina. Confira os dois.",
   "manual.mechanica.trouble.4": "Máquinas se gastam. Clique com um lingote de ferro para consertar. Num veículo, o painel avisa peça solta, engrenagem travada e falta de força.",
   "command.mechanica.board": "Quadro: %s vila(s) conhecida(s).",
-  "command.mechanica.board.none": "Não há quadro de contratos aí"
+  "command.mechanica.board.none": "Não há quadro de contratos aí",
+  "jei.mechanica.chance": "Chance: %s%%"
 }

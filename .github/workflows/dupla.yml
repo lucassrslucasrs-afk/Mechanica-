@@ -8,6 +8,8 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[dupla]')
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      MODS: ${{ contains(github.event.head_commit.message, '[mods]') && '1' || '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -23,6 +25,13 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 imagemagick iproute2
       - name: Jogar
         run: bash .github/scripts/duo.sh
+      - name: O JAR com outros mods, num servidor limpo
+        if: always() && env.MODS == '1'
+        run: |
+          ./gradlew assemble --no-configuration-cache > /dev/null
+          version=$(grep '^neo_version=' gradle.properties | cut -d= -f2)
+          .github/scripts/other-mods.sh "$RUNNER_TEMP/server/mods" create jei jade lithium ferrite-core modernfix open-parties-and-claims
+          .github/scripts/server-smoke.sh build/libs/mechanica-*.jar "$version" "$RUNNER_TEMP/server"
       - name: Fotos no registro
         if: always()
         run: |

@@ -1,5 +1,6 @@
 package com.mechanica.structures.minecraft;
 
+import com.mechanica.structures.entity.CarriedEntities;
 import com.mechanica.structures.entity.StructureEntity;
 import com.mechanica.structures.entity.StructureTracker;
 import net.minecraft.server.level.ServerLevel;
@@ -22,6 +23,7 @@ public final class StructureEvents {
     public static void register(IEventBus modEventBus) {
         modEventBus.addListener(StructureNetwork::register);
         modEventBus.addListener(GlueNetwork::register);
+        modEventBus.addListener(RiderNetwork::register);
         NeoForge.EVENT_BUS.addListener(StructureEvents::onCommands);
         NeoForge.EVENT_BUS.addListener(StructureEvents::onLevelTick);
         NeoForge.EVENT_BUS.addListener(StructureEvents::onLevelSave);
@@ -69,8 +71,11 @@ public final class StructureEvents {
 
     /** Criaturas e itens: o servidor manda no movimento. */
     private static void onEntityTick(EntityTickEvent.Post event) {
-        if (!event.getEntity().level().isClientSide && !(event.getEntity() instanceof Player)) {
+        if (event.getEntity().level().isClientSide) {
+            CarriedEntities.hold(event.getEntity());
+        } else if (!(event.getEntity() instanceof Player)) {
             StructureTracker.collide(event.getEntity());
+            RiderNetwork.tellClients(event.getEntity());
         }
     }
 
@@ -78,6 +83,7 @@ public final class StructureEvents {
     private static void onPlayerTick(PlayerTickEvent.Post event) {
         if (event.getEntity().level().isClientSide && event.getEntity().isLocalPlayer()) {
             StructureTracker.collide(event.getEntity());
+            RiderNetwork.tellServer(event.getEntity());
         }
         if (event.getEntity() instanceof ServerPlayer player) {
             GlueNetwork.update(player);

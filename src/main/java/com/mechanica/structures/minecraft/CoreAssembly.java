@@ -39,14 +39,20 @@ final class CoreAssembly {
         return problem != null ? problem : Component.translatable(KEY + "ready", selection.blocks().size(), Math.round(selection.massKg()));
     }
 
-    /** @param allowed se quem ativa pode mexer num bloco com dono */
-    static Component activate(ServerLevel level, BlockPos core, Predicate<BlockEntity> allowed) {
+    /**
+     * @param allowed se quem ativa pode mexer num bloco com dono
+     * @param player quem ativou, ou nulo se foi um sinal de redstone
+     */
+    static Component activate(ServerLevel level, BlockPos core, Predicate<BlockEntity> allowed, ServerPlayer player) {
         StructureManager manager = StructureManager.get(level);
         SelectionRequest request = GluedBlocks.request(level, core);
         StructureSelection selection = StructureSelector.select(manager.view(), request);
         Component problem = problem(selection);
         if (problem == null) {
             problem = GluedBlocks.problem(level, selection, allowed);
+        }
+        if (problem == null && player != null && !LandPermit.take(player, selection.blocks().keySet().stream().map(LevelStructureView::toBlockPos).toList())) {
+            problem = Component.translatable("vehicle.mechanica.protected");
         }
         if (problem != null) {
             Effects.play(level, core, ModSounds.REFUSE, 0.6F, 1.0F);
@@ -72,7 +78,7 @@ final class CoreAssembly {
             return Component.translatable("vehicle.mechanica.not_yours");
         }
         BlockPos at = player.blockPosition();
-        Component answer = VehicleAssembly.disassemble(manager, entity.structureId(), null);
+        Component answer = VehicleAssembly.disassemble(manager, entity.structureId(), player, null);
         Effects.play(player.serverLevel(), at, manager.record(entity.structureId()).filter(StructureRecord::owned).isPresent() ? ModSounds.REFUSE : ModSounds.CORE_OFF, 0.8F, 1.0F);
         return answer;
     }

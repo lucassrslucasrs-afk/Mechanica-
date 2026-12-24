@@ -6,8 +6,9 @@ import com.mechanica.physics.body.BodyState;
 import com.mechanica.structures.entity.StructureEntity;
 import com.mechanica.structures.sync.StructureReplica;
 import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.Map;
+import java.util.WeakHashMap;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -20,11 +21,10 @@ import org.joml.Vector3dc;
 
 /** Desenha os blocos visiveis de uma estrutura com os modelos do proprio jogo, na pose suavizada. */
 public final class StructureEntityRenderer extends EntityRenderer<StructureEntity> {
-    private final BlockRenderDispatcher blocks;
+    private final Map<StructureEntity, StructureMesh> meshes = new WeakHashMap<>();
 
     public StructureEntityRenderer(EntityRendererProvider.Context context) {
         super(context);
-        this.blocks = context.getBlockRenderDispatcher();
         this.shadowRadius = 0.0F;
     }
 
@@ -40,10 +40,15 @@ public final class StructureEntityRenderer extends EntityRenderer<StructureEntit
         Vector3dc center = replica.mass().center();
         poses.pushPose();
         poses.mulPose(new Quaternionf((float) q.x, (float) q.y, (float) q.z, (float) q.w));
-        for (StructureEntity.VisibleBlock b : entity.visibleBlocks()) {
+        StructureMesh mesh = meshes.get(entity);
+        if (mesh == null || !mesh.fits(entity.visibleBlocks())) {
+            mesh = new StructureMesh(entity.visibleBlocks());
+            meshes.put(entity, mesh);
+        }
+        mesh.draw(center, poses, buffers, light);
+        for (StructureEntity.VisibleBlock b : mesh.moving()) {
             poses.pushPose();
             poses.translate(b.pos().x() - center.x(), b.pos().y() - center.y(), b.pos().z() - center.z());
-            blocks.renderSingleBlock(b.state(), poses, buffers, light, OverlayTexture.NO_OVERLAY);
             PartDrawer.drawAt(b.state(), (b.pos().x() + b.pos().y() + b.pos().z()) % 2 != 0, entity.motions().angle(b.part(), partialTick),
                     entity.motions().angle(b.turn(), partialTick), entity.motions().angle(b.spring(), partialTick), poses, buffers, light, OverlayTexture.NO_OVERLAY);
             poses.popPose();
