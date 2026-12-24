@@ -18,13 +18,46 @@ if [ ! -f run.sh ]; then
   java -jar installer.jar --installServer > installer.log
 fi
 echo "eula=true" > eula.txt
-echo "online-mode=false" > server.properties
+printf 'online-mode=false\nlevel-seed=mechanica\n' > server.properties
 
 fail() {
   echo "FALHOU: $1"
   tail -n 80 "$log" || true
   kill "$server" 2>/dev/null || true
   exit 1
+}
+
+# Espera uma linha nova no registro e a mostra.
+answer() {
+  for _ in $(seq 120); do
+    if line=$(tail -n "+$((seen + 1))" "$log" | grep -E "$1" | head -1) && [ -n "$line" ]; then echo "$line"; return 0; fi
+    sleep 1
+  done
+  return 1
+}
+
+# Num mundo normal: cada jazida existe, longe da outra, e nasce com minerio.
+lodes() {
+  for kind in coal copper iron; do
+    seen=$(wc -l < "$log")
+    echo "locate structure mechanica:${kind}_lode" >&3
+    found=$(answer 'nearest|Could not find|Incorrect') || fail "sem resposta sobre a jazida de $kind"
+    place=$(echo "$found" | grep -oE '\[-?[0-9]+, [^,]*, -?[0-9]+\]' | tail -1) || fail "nenhuma jazida de $kind: $found"
+    x=$(echo "$place" | grep -oE '\-?[0-9]+' | head -1); z=$(echo "$place" | grep -oE '\-?[0-9]+' | tail -1)
+    echo "forceload add $((x - 16)) $((z - 16)) $((x + 32)) $((z + 32))" >&3
+    sleep 8
+    seen=$(wc -l < "$log")
+    total=0
+    for low in 40 70 100 130 160 190; do
+      for dx in 0 16; do for dz in 0 16; do
+        echo "fill $((x + dx - 8)) $low $((z + dz - 8)) $((x + dx + 7)) $((low + 29)) $((z + dz + 7)) minecraft:air replace mechanica:${kind}_lode" >&3
+      done; done
+    done
+    sleep 3
+    total=$(tail -n "+$((seen + 1))" "$log" | grep -oE 'filled [0-9]+ block' | grep -oE '[0-9]+' | paste -sd+ | bc)
+    [ "${total:-0}" -ge 20 ] || fail "a jazida de $kind em $x $z so tem ${total:-0} blocos de minerio"
+    echo "jazida de $kind em x $x, z $z: $total blocos de minerio"
+  done
 }
 
 for round in 1 2; do
@@ -42,6 +75,7 @@ for round in 1 2; do
     waited=$((waited + 1))
   done
   echo "mechanica recipe mechanica:shaft" >&3
+  [ "$round" = 2 ] || lodes
   echo "save-all flush" >&3
   sleep 5
   echo "stop" >&3

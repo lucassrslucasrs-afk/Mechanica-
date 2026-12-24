@@ -1,6 +1,6 @@
 """Gera texturas e modelos em src/main/resources. Uso: python3 tools/art/build.py"""
 import glob, json, os, re
-from blocks7 import *
+from blocks8 import *
 import particles
 ALONE = {'drive_belt', 'drive_chain'}  # usadas direto pelo desenho da correia
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(HERE + '/../../src/main/resources/assets/mechanica')

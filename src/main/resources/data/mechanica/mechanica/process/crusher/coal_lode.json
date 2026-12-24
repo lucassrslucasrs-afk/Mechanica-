@@ -1,0 +1,19 @@
+{
+  "machine": "crusher",
+  "inputs": [
+    {
+      "item": "mechanica:coal_lode",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "minecraft:coal",
+      "count": 36
+    }
+  ],
+  "material": "mechanica:stone",
+  "volume": 1,
+  "feed_mm": 1000,
+  "product_mm": 300
+}

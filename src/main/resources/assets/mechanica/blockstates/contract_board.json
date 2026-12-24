@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mechanica:block/contract_board"
+    },
+    "facing=east": {
+      "model": "mechanica:block/contract_board",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mechanica:block/contract_board",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanica:block/contract_board",
+      "y": 270
+    }
+  }
+}

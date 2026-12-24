@@ -3,6 +3,9 @@ package com.mechanica.registry;
 import com.mechanica.core.MechanicaConstants;
 import com.mechanica.progression.manual.ManualItem;
 import com.mechanica.structures.minecraft.StrongGlueItem;
+import com.mechanica.world.delivery.FreightCrateItem;
+import com.mechanica.world.delivery.HeavyLoad;
+import com.mechanica.world.delivery.WaybillItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -53,6 +56,7 @@ public final class ModItems {
     public static final DeferredItem<Item> HYDROGEN_CYLINDER = REGISTER.registerSimpleItem("hydrogen_cylinder");
     public static final DeferredItem<StrongGlueItem> STRONG_GLUE = REGISTER.registerItem("strong_glue", StrongGlueItem::new, new Item.Properties().durability(128));
     public static final DeferredItem<ManualItem> ENGINEER_MANUAL = REGISTER.registerItem("engineer_manual", ManualItem::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<WaybillItem> WAYBILL = REGISTER.registerItem("waybill", WaybillItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> MACHINE_FRAME = REGISTER.registerSimpleItem("machine_frame");
 
     // ferramentas de corte: a durabilidade e quanto material cortam (ver MachiningMath.toolDamage)
@@ -106,6 +110,11 @@ public final class ModItems {
         REGISTER.registerSimpleBlockItem(ModBlocks.LOADER);
         REGISTER.registerSimpleBlockItem(ModBlocks.DISPATCHER);
         REGISTER.registerSimpleBlockItem(ModBlocks.SUPPLY_POST);
+        REGISTER.registerSimpleBlockItem(ModBlocks.CONTRACT_BOARD);
+        REGISTER.register("freight_crate", () -> new FreightCrateItem(ModBlocks.FREIGHT_CRATE.get(), new Item.Properties()));
+        REGISTER.register("coal_lode", () -> new HeavyLoad.HeavyItem(ModBlocks.COAL_LODE.get(), new Item.Properties()));
+        REGISTER.register("copper_lode", () -> new HeavyLoad.HeavyItem(ModBlocks.COPPER_LODE.get(), new Item.Properties()));
+        REGISTER.register("iron_lode", () -> new HeavyLoad.HeavyItem(ModBlocks.IRON_LODE.get(), new Item.Properties()));
         REGISTER.registerSimpleBlockItem(ModBlocks.WAREHOUSE);
         REGISTER.registerSimpleBlockItem(ModBlocks.PRODUCTION_DESK);
         ModBlocks.STORAGES.values().forEach(REGISTER::registerSimpleBlockItem);

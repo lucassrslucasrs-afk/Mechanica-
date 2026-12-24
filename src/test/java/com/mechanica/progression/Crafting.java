@@ -59,6 +59,9 @@ public final class Crafting {
         try (Stream<Path> files = Files.walk(folder)) {
             for (Path p : files.filter(f -> f.toString().endsWith(".json")).toList()) {
                 String name = folder.relativize(p).toString().replace('\\', '/');
+                if (name.contains("_lode.json")) {
+                    continue; // jazida e exploracao, como uma mina: nao e a maquina que cria o minerio
+                }
                 out.put(name.substring(0, name.length() - ".json".length()), Json.object(Json.parse(Files.readString(p))));
             }
         }

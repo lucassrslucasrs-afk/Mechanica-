@@ -44,7 +44,7 @@ public final class Economy {
     static final double HEAT_COAL = 0.9;
 
     /** Preco dos itens do jogo: quanto trabalho da consegui-los, em lingotes de ferro. Escolha de gameplay. */
-    private static final Map<String, Double> VANILLA = Map.ofEntries(Map.entry("slime_ball", 0.5), Map.entry("book", 0.6), Map.entry("raw_iron", 0.875), Map.entry("iron_ingot", 1.0), Map.entry("iron_nugget", 1.0 / 9),
+    private static final Map<String, Double> VANILLA = Map.ofEntries(Map.entry("slime_ball", 0.5), Map.entry("book", 0.6), Map.entry("paper", 0.1), Map.entry("raw_iron", 0.875), Map.entry("iron_ingot", 1.0), Map.entry("iron_nugget", 1.0 / 9),
             Map.entry("raw_copper", 0.375), Map.entry("copper_ingot", 0.5), Map.entry("coal", 0.5), Map.entry("redstone", 0.4), Map.entry("quartz", 0.6),
             Map.entry("diamond", 12.0), Map.entry("leather", 0.8), Map.entry("brick", 0.2), Map.entry("bricks", 0.8), Map.entry("glass", 0.15),
             Map.entry("glass_pane", 0.06), Map.entry("piston", 1.9), Map.entry("blast_furnace", 6.5), Map.entry("furnace", 0.4), Map.entry("smooth_stone", 0.2),

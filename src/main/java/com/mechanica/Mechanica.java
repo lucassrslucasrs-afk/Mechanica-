@@ -11,10 +11,11 @@ import com.mechanica.fluid.minecraft.FluidEvents;
 import com.mechanica.industrial.minecraft.IndustrialEvents;
 import com.mechanica.integration.IntegrationManager;
 import com.mechanica.registry.MechanicaRegistration;
-import com.mechanica.structures.minecraft.StructureEvents;
 import com.mechanica.storage.minecraft.StorageEvents;
+import com.mechanica.structures.minecraft.StructureEvents;
 import com.mechanica.thermal.minecraft.HeatEvents;
 import com.mechanica.world.access.AccessControl;
+import com.mechanica.world.delivery.DeliveryEvents;
 import com.mechanica.world.village.VillageEvents;
 import com.mojang.logging.LogUtils;
 import net.neoforged.bus.api.IEventBus;
@@ -49,6 +50,7 @@ public final class Mechanica {
         AutomationEvents.register(modEventBus);
         StorageEvents.register(modEventBus);
         VillageEvents.register();
+        DeliveryEvents.register(modEventBus);
         AccessControl.register();
         modEventBus.addListener(this::commonSetup);
         LOGGER.info("[{}] Construtor comum executado ({} sistema(s) registrado(s))",

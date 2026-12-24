@@ -17,7 +17,8 @@
       "mechanica:shaft",
       "mechanica:fuel_engine",
       "mechanica:press",
-      "mechanica:engineer_manual"
+      "mechanica:engineer_manual",
+      "mechanica:contract_board"
     ]
   }
 }

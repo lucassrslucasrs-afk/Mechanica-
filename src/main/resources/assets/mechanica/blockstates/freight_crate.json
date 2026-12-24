@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "load=0": {
+      "model": "mechanica:block/freight_crate_0"
+    },
+    "load=1": {
+      "model": "mechanica:block/freight_crate_1"
+    },
+    "load=2": {
+      "model": "mechanica:block/freight_crate_2"
+    },
+    "load=3": {
+      "model": "mechanica:block/freight_crate_3"
+    }
+  }
+}

@@ -105,14 +105,15 @@ class ReleaseTest {
     @Test
     void everyBlockHasModelDropNameAndTool() throws IOException {
         Map<String, Object> names = language("pt_br");
-        String pickaxe = Files.readString(Path.of("src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json"));
+        Path tools = Path.of("src/main/resources/data/minecraft/tags/block/mineable");
+        String mineable = Files.readString(tools.resolve("pickaxe.json")) + Files.readString(tools.resolve("axe.json"));
         Set<String> blocks = names(ASSETS.resolve("blockstates"));
         assertTrue(blocks.size() > 40);
         for (String b : blocks) {
             assertTrue(Files.exists(ASSETS.resolve("models/item/" + b + ".json")), b + " sem modelo na mao");
             assertTrue(Files.exists(DATA.resolve("loot_table/blocks/" + b + ".json")), b + " nao cai ao quebrar");
             assertTrue(names.containsKey("block.mechanica." + b), b + " sem nome");
-            assertTrue(pickaxe.contains("\"mechanica:" + b + "\""), b + " sem ferramenta");
+            assertTrue(mineable.contains("\"mechanica:" + b + "\""), b + " sem ferramenta");
         }
     }
 

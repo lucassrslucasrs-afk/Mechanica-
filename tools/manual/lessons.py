@@ -145,7 +145,17 @@ airplane = dict(id='airplane', icon='wing', items=['wing', 'control_surface', 'e
     dict(turn={**{p: FAST for p in nose}, **{p: FAST for p in gear}}, text=('Espaço aumenta o motor e Ctrl diminui. Corra em linha reta e puxe com S para subir. Se aparecer "estol", abaixe o nariz com W.', 'Space raises the throttle and Ctrl lowers it. Run straight and pull with S to climb. If "stall" appears, lower the nose with W.')),
 ])
 
-# ---------- 15 quando nao funciona ----------
+# ---------- 15 entregas ----------
+truck = {**seat, **drive, **back, **front, **rods}; BOARD = (4, 0, 0); load = {at(2, 0, 2): 'freight_crate[load=0]', at(3, -1, 2): 'freight_crate[load=0]'}
+deliveries = dict(id='deliveries', icon='contract_board', items=['contract_board', 'freight_crate', 'waybill', 'coal_lode', 'copper_lode', 'iron_lode'], title=('Entregas e jazidas', 'Deliveries and lodes'), steps=[
+    dict(add={**truck, BOARD: 'contract_board[facing=south]'}, mark=[BOARD], text=('O quadro de contratos mostra pedidos de vilas e de minério. Aldeões também pedem: agache e clique num deles com a mão vazia, duas vezes para aceitar.', 'The contract board shows orders from villages and for ore. Villagers ask too: sneak and click one with an empty hand, twice to accept.')),
+    dict(add={(4, 0, -2): 'freight_crate[load=0]', (4, 0, -3): 'freight_crate[load=0]'}, mark=[(4, 0, -2), (4, 0, -3)], text=('Com os itens na mochila, use a guia: ela arruma um caixote pesado. Só vale a pelo menos 300 blocos do destino. Com ele nas mãos você anda devagar e não monta em nada.', 'With the items in your inventory, use the waybill: it packs a heavy crate. It must be at least 300 blocks from the destination. Holding one you walk slowly and cannot ride.')),
+    dict(yaw=215, remove=[(4, 0, -2), (4, 0, -3)], add=load, mark=list(load), text=('Ponha os caixotes no veículo, encostados na armação, antes de montar. O peso conta: distribua bem e use o motor certo.', 'Put the crates on the vehicle, touching the frame, before you assemble it. Weight matters: spread it out and use the right engine.')),
+    dict(turn=rolling, text=('Na vila, desmonte o veículo, pegue o caixote e clique num aldeão ou no sino. A cada poucas entregas você sobe de nível, e os pedidos ficam maiores.', 'At the village, take the vehicle apart, pick up the crate and click a villager or the bell. Every few deliveries you level up and the orders grow.')),
+    dict(remove=list(load), add={(4, 0, -4): 'iron_lode', (5, 0, -4): 'iron_lode', (4, 1, -4): 'iron_lode', (5, 0, -3): 'copper_lode', (4, 0, -3): 'coal_lode'}, mark=[(4, 1, -4)], text=('Jazidas são rochedos raros, longe uns dos outros. Cada bloco pesa 500 kg e rende muito minério no britador. O quadro diz onde fica a mais próxima.', 'Lodes are rare boulders, far apart. Each block weighs 500 kg and gives plenty of ore in the crusher. The board tells where the nearest one is.')),
+])
+
+# ---------- 16 quando nao funciona ----------
 trouble = dict(id='trouble', icon='minecraft:iron_ingot', items=['machine_controller', 'sensor', 'logic_module', 'controller', 'monitor', 'production_desk'], title=('Quando não funciona', 'When it does not work'), steps=[
     dict(add={E: 'fuel_engine[facing=west,lit=true]', S1: 'shaft[axis=x]', P: 'press[facing=east]'}, mark=[S2], turn=turning((E, S1), FAST), text=('Falta um pedaço: as pontas precisam se encostar. Clique na máquina com a mão vazia, e ela diz por que parou.', 'A piece is missing: the ends must touch. Click the machine with an empty hand and it tells you why it stopped.')),
     dict(add={S2: 'shaft[axis=x]', P: 'press[facing=west]'}, mark=[P], turn=turning((E, S1, S2), FAST), text=('Aqui a prensa está de frente para o eixo. A entrada fica atrás: quebre e coloque virada para o outro lado.', 'Here the press faces the shaft. Its input is at the back: break it and place it facing the other way.')),
@@ -153,4 +163,4 @@ trouble = dict(id='trouble', icon='minecraft:iron_ingot', items=['machine_contro
     dict(remove=[(3, 0, 1)], turn=turning((E, S1, S2, P), FAST), mark=[P], text=('Máquinas se gastam. Clique com um lingote de ferro para consertar. Num veículo, o painel avisa peça solta, engrenagem travada e falta de força.', 'Machines wear out. Click with an iron ingot to repair. In a vehicle, the panel warns about loose parts, jammed gears and lack of power.')),
 ])
 
-LESSONS = [power, gears, line, metal, machining, electricity, steam, core, bearing, piston, car, wheels, helicopter, airplane, trouble]
+LESSONS = [power, gears, line, metal, machining, electricity, steam, core, bearing, piston, car, wheels, helicopter, airplane, deliveries, trouble]

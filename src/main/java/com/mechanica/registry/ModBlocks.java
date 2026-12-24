@@ -20,14 +20,12 @@ import com.mechanica.electrical.storage.BatteryTier;
 import com.mechanica.fluid.minecraft.FluidPipeBlock;
 import com.mechanica.fluid.minecraft.FluidPumpBlock;
 import com.mechanica.fluid.minecraft.FluidValveBlock;
+import com.mechanica.industrial.machining.MachineTool;
 import com.mechanica.industrial.minecraft.BoilerBlock;
 import com.mechanica.industrial.minecraft.CardanBlock;
 import com.mechanica.industrial.minecraft.CastingTableBlock;
 import com.mechanica.industrial.minecraft.CogwheelBlock;
 import com.mechanica.industrial.minecraft.CondenserBlock;
-import com.mechanica.industrial.minecraft.PulleyBlock;
-import com.mechanica.industrial.minecraft.ReverserBlock;
-import com.mechanica.industrial.machining.MachineTool;
 import com.mechanica.industrial.minecraft.EngineCoreBlock;
 import com.mechanica.industrial.minecraft.FoundryBlock;
 import com.mechanica.industrial.minecraft.FuelEngineBlock;
@@ -36,6 +34,8 @@ import com.mechanica.industrial.minecraft.MachineToolBlock;
 import com.mechanica.industrial.minecraft.ModuleBlock;
 import com.mechanica.industrial.minecraft.ProcessingBlock;
 import com.mechanica.industrial.minecraft.ProcessorCoreBlock;
+import com.mechanica.industrial.minecraft.PulleyBlock;
+import com.mechanica.industrial.minecraft.ReverserBlock;
 import com.mechanica.industrial.minecraft.RotorModuleBlock;
 import com.mechanica.industrial.minecraft.ShaftBlock;
 import com.mechanica.industrial.minecraft.SteamPipeBlock;
@@ -68,6 +68,9 @@ import com.mechanica.structures.minecraft.WheelBlock;
 import com.mechanica.structures.vehicle.EngineSize;
 import com.mechanica.thermal.minecraft.ElectricHeaterBlock;
 import com.mechanica.thermal.minecraft.HeatConductorBlock;
+import com.mechanica.world.delivery.ContractBoardBlock;
+import com.mechanica.world.delivery.FreightCrateBlock;
+import com.mechanica.world.delivery.LodeBlock;
 import java.util.EnumMap;
 import java.util.Map;
 import net.minecraft.world.level.block.SoundType;
@@ -192,6 +195,14 @@ public final class ModBlocks {
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0F, 6.0F).sound(SoundType.METAL).noOcclusion());
     public static final DeferredBlock<WarehouseBlock> WAREHOUSE = REGISTER.registerBlock("warehouse", WarehouseBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0F, 6.0F).sound(SoundType.METAL).noOcclusion());
+    public static final DeferredBlock<ContractBoardBlock> CONTRACT_BOARD = REGISTER.registerBlock("contract_board", ContractBoardBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0F, 3.0F).sound(SoundType.WOOD).noOcclusion());
+    public static final DeferredBlock<FreightCrateBlock> FREIGHT_CRATE = REGISTER.registerBlock("freight_crate", FreightCrateBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.0F, 6.0F).sound(SoundType.WOOD));
+    /** Pedacos de jazida; ver {@code data/mechanica/worldgen}. */
+    public static final DeferredBlock<LodeBlock> COAL_LODE = REGISTER.registerBlock("coal_lode", LodeBlock::new, lode(MapColor.COLOR_BLACK));
+    public static final DeferredBlock<LodeBlock> COPPER_LODE = REGISTER.registerBlock("copper_lode", LodeBlock::new, lode(MapColor.COLOR_ORANGE));
+    public static final DeferredBlock<LodeBlock> IRON_LODE = REGISTER.registerBlock("iron_lode", LodeBlock::new, lode(MapColor.RAW_IRON));
     /** Um bloco por tipo de armazenamento. */
     public static final Map<StorageKind, DeferredBlock<StorageBlock>> STORAGES = new EnumMap<>(StorageKind.class);
     /** Um bloco por tipo de transportador. */
@@ -203,6 +214,10 @@ public final class ModBlocks {
     public static final Map<MachineTool, DeferredBlock<MachineToolBlock>> MACHINE_TOOLS = new EnumMap<>(MachineTool.class);
 
     public static final Map<ModuleKind, DeferredBlock<ModuleBlock>> MODULES = new EnumMap<>(ModuleKind.class);
+
+    private static BlockBehaviour.Properties lode(MapColor color) {
+        return BlockBehaviour.Properties.of().mapColor(color).strength(5.0F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops();
+    }
 
     private static BlockBehaviour.Properties vehicle() {
         return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1.5F, 3.0F).sound(SoundType.METAL).noOcclusion();

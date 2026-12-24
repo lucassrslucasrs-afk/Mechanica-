@@ -7,6 +7,7 @@
     "mechanica:ingot_mold",
     "mechanica:plate_mold",
     "mechanica:steel_tool_bit",
-    "mechanica:strong_glue"
+    "mechanica:strong_glue",
+    "mechanica:waybill"
   ]
 }

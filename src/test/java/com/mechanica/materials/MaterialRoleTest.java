@@ -45,6 +45,7 @@ class MaterialRoleTest {
         out.computeIfAbsent("mechanica:drive_belt", k -> new TreeSet<>()).add("ligar polias"); // usada direto no mundo
         out.computeIfAbsent("mechanica:strong_glue", k -> new TreeSet<>()).add("colar blocos"); // usado direto no mundo
         out.computeIfAbsent("mechanica:engineer_manual", k -> new TreeSet<>()).add("ensinar"); // aberto na mao
+        out.computeIfAbsent("mechanica:waybill", k -> new TreeSet<>()).add("encaixotar"); // usada na mao
         out.computeIfAbsent("mechanica:hydrogen_cylinder", k -> new TreeSet<>()).add("encher envelopes"); // usado direto no painel
         return out;
     }

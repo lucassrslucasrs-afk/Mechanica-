@@ -30,7 +30,7 @@ class SurvivalTest {
 
     private static Map<String, Source> sources() {
         Map<Source, String> lists = Map.of(
-                Source.SURFACE, "#planks #logs #wool #leaves wheat_seeds chest gravel sand dirt sandstone snow_block sugar_cane clay_ball brick bricks",
+                Source.SURFACE, "#planks #logs #wool #leaves wheat_seeds chest gravel sand dirt sandstone snow_block sugar_cane paper clay_ball brick bricks",
                 Source.MINING, "raw_iron raw_copper raw_gold iron_ingot copper_ingot gold_ingot iron_nugget iron_block copper_block coal redstone diamond stone cobblestone "
                         + "cobbled_deepslate deepslate andesite diorite granite smooth_stone furnace blast_furnace bucket hopper piston lever iron_bars iron_pickaxe shears "
                         + "glass glass_pane",

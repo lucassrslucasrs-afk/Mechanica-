@@ -16,7 +16,7 @@ final class Tour {
     private static final int FRAMES = 40;
     private static final int FRAME_TICKS = 2;
     /** Licao e passo gravados em sequencia. */
-    private static final Set<String> FILMED = Set.of("gears_4", "bearing_3", "piston_3", "car_4", "core_4", "helicopter_4", "line_3");
+    private static final Set<String> FILMED = Set.of("gears_4", "bearing_3", "piston_3", "car_4", "core_4", "helicopter_4", "line_3", "deliveries_4");
 
     private final BiConsumer<Minecraft, String> camera;
     private int lesson;

@@ -1,6 +1,8 @@
 package com.mechanica.registry;
 
 import com.mechanica.core.MechanicaConstants;
+import com.mechanica.world.delivery.PackedCrate;
+import com.mechanica.world.delivery.Waybill;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.component.CustomData;
@@ -17,4 +19,12 @@ public final class ModDataComponents {
     /** Conteudo de um bloco de armazenamento retirado do mundo. So existe se ele nao estava vazio. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<CustomData>> STORED = REGISTER.register("stored",
             () -> DataComponentType.<CustomData>builder().persistent(CustomData.CODEC).networkSynchronized(CustomData.STREAM_CODEC).build());
+
+    /** Pedido escrito numa guia de transporte. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Waybill>> WAYBILL = REGISTER.register("waybill",
+            () -> DataComponentType.<Waybill>builder().persistent(Waybill.CODEC).networkSynchronized(Waybill.STREAM_CODEC).build());
+
+    /** De que pedido e um caixote de carga. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<PackedCrate>> CRATE = REGISTER.register("crate",
+            () -> DataComponentType.<PackedCrate>builder().persistent(PackedCrate.CODEC).networkSynchronized(PackedCrate.STREAM_CODEC).build());
 }

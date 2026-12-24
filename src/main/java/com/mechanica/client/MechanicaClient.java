@@ -4,14 +4,12 @@ import com.mechanica.Mechanica;
 import com.mechanica.automation.minecraft.MonitorNetwork;
 import com.mechanica.client.automation.MonitorScreen;
 import com.mechanica.client.automation.ProductionScreen;
-import com.mechanica.client.structure.GlueOverlay;
-import com.mechanica.client.structure.HandInput;
-import com.mechanica.client.structure.StructureEntityRenderer;
+import com.mechanica.client.delivery.ContractScreen;
 import com.mechanica.client.manual.ManualAccess;
 import com.mechanica.client.materials.MaterialTooltips;
-import com.mechanica.client.render.CastingTableRenderer;
 import com.mechanica.client.particle.Particles;
 import com.mechanica.client.particle.VehicleTrail;
+import com.mechanica.client.render.CastingTableRenderer;
 import com.mechanica.client.render.ClientMotion;
 import com.mechanica.client.render.MovingPartRenderer;
 import com.mechanica.client.render.PartDrawer;
@@ -21,11 +19,15 @@ import com.mechanica.client.render.StrokeSounds;
 import com.mechanica.client.sound.Soundscape;
 import com.mechanica.client.storage.BinRenderer;
 import com.mechanica.client.storage.TransportRenderer;
+import com.mechanica.client.structure.GlueOverlay;
+import com.mechanica.client.structure.HandInput;
+import com.mechanica.client.structure.StructureEntityRenderer;
 import com.mechanica.client.structure.VehicleInput;
 import com.mechanica.core.MechanicaConstants;
 import com.mechanica.registry.ModBlockEntities;
 import com.mechanica.registry.ModEntities;
 import com.mechanica.storage.minecraft.ProductionNetwork;
+import com.mechanica.world.delivery.DeliveryNetwork;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -59,6 +61,7 @@ public final class MechanicaClient {
         NeoForge.EVENT_BUS.addListener(MaterialTooltips::onTooltip);
         MonitorNetwork.setScreen(MonitorScreen::receive);
         ProductionNetwork.setScreen(ProductionScreen::receive);
+        DeliveryNetwork.setScreen(ContractScreen::receive);
     }
 
     private void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {

@@ -153,6 +153,7 @@ public final class Showcase {
     /** Antes dela: o manual e a mao. */
     private Tour tour;
     private Handling handling;
+    private Freight freight;
 
     public Showcase() {
         NeoForge.EVENT_BUS.addListener(this::onTick);
@@ -184,6 +185,13 @@ public final class Showcase {
         if (handling != null) {
             if (!handling.run(game)) {
                 handling = null;
+                freight = new Freight(Showcase::save);
+            }
+            return;
+        }
+        if (freight != null) {
+            if (!freight.run(game)) {
+                freight = null;
                 drive = new TestDrive(PARK_Z, Showcase::save);
             }
             return;
