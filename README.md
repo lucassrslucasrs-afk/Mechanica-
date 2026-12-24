@@ -8,6 +8,7 @@ Mod de engenharia medieval industrial para **Minecraft Java 1.21.1** com **NeoFo
 |---|---|
 | [Instalação](docs/instalacao.md) | como gerar o JAR, instalar e configurar |
 | [Funcionalidades](docs/funcionalidades.md) | o que existe no jogo e o que é só cálculo |
+| [Manual no jogo](docs/manual.md) | o livro com lições em 3D |
 | [Primeiros passos](docs/primeiros-passos.md) | do primeiro motor ao aço |
 | [Sons e efeitos](docs/sons-e-efeitos.md) | o que faz barulho, fumaça e faísca, e como ajustar |
 | [Limitações](docs/limitacoes.md) | o que falta e o que se sabe que é imperfeito |

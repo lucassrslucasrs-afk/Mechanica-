@@ -1,5 +1,7 @@
 # Primeiros passos
 
+No jogo, abra o **manual do engenheiro**: ele mostra tudo isto em 3D ([como abrir](manual.md)).
+
 1. **Eixo e motor.** Faça eixos e um motor a combustão na bancada. O eixo do motor sai por **trás** dele.
 2. **Prensa.** Ligue-a ao motor com eixos em linha reta; a entrada dela também fica atrás. Ponha carvão no motor e lingotes na prensa.
 3. **Moedor.** Dá 25 % a mais de ferro e cobre.

@@ -16,6 +16,16 @@ Cole blocos num **núcleo de física**, ative-o, e tudo que está colado vira um
 
 Com assento, painel e peças de veículo colados, o conjunto também pode ser pilotado: veja [veículos](veiculos.md).
 
+## Com a mão
+Com a mão vazia, num corpo solto:
+
+- **Segurar o botão direito:** pega o ponto da mira. Olhe para cima para erguer, ande para trás para puxar, para a frente para empurrar. Soltar larga.
+- **Botão esquerdo:** dá um empurrão.
+
+A mão faz até 2000 N. Até uns 200 kg sobem; mais que isso, só arrasta ou rola; e várias toneladas nem se mexem. Várias pessoas somam força. Um carro parado ou sem carvão solta o freio enquanto alguém o segura. Não dá para erguer um corpo em cima do qual você está, nem o que está preso num mancal ou pistão.
+
+O clique no núcleo só vale se nada do próprio corpo estiver na frente dele.
+
 ## Receitas
 - **Núcleo:** 4 chapas de ferro nos cantos, 2 chapas de cobre em cima e embaixo, 2 redstones dos lados e uma bola de slime no meio.
 - **Cola forte:** 2 bolas de slime e 1 chapa de ferro. Dura 128 usos.

@@ -17,7 +17,7 @@ power = dict(id='power', icon='fuel_engine', items=['fuel_engine', 'shaft', 'pre
 
 # ---------- 2 engrenagens ----------
 C1, C2, BIG, PA, PB = (1, 0, 0), (1, 0, 1), (1, 1, 2), (2, 1, 2), (2, 1, 5)
-gears = dict(id='gears', icon='cogwheel', items=['cogwheel', 'large_cogwheel', 'cardan', 'reverser', 'pulley', 'drive_belt', 'clutch', 'speed_controller'], title=('Engrenagens e correias', 'Gears and belts'), steps=[
+gears = dict(id='gears', yaw=-40, icon='cogwheel', items=['cogwheel', 'large_cogwheel', 'cardan', 'reverser', 'pulley', 'drive_belt', 'clutch', 'speed_controller'], title=('Engrenagens e correias', 'Gears and belts'), steps=[
     dict(add={(0, 0, 0): 'fuel_engine[facing=west,lit=true]', C1: 'cogwheel[axis=x]', C2: 'cogwheel[axis=x]'}, mark=[C1, C2], turn={**turning(((0, 0, 0), C1), FAST), C2: -FAST},
          text=('Duas engrenagens lado a lado giram ao contrário uma da outra, na mesma velocidade.', 'Two gears side by side turn opposite ways at the same speed.')),
     dict(add={BIG: 'large_cogwheel[axis=x]'}, mark=[BIG], turn={**turning(((0, 0, 0), C1), FAST), C2: -FAST, BIG: FAST / 2},
@@ -108,7 +108,7 @@ rods = {at(0, 0, 0): 'steering_rod', at(0, 0, 1): 'steering_rod'}
 rolling = {**{p: FAST for p in (at(3, 0, 1), at(3, 1, 1))}, **{p: -FAST for p in (at(3, 0, 0), *back, *front)}}
 car = dict(id='car', icon='cockpit', items=['cockpit', 'vehicle_seat', 'vehicle_frame', 'vehicle_engine', 'steering_rod'], title=('Um carro', 'A car'), steps=[
     dict(add=seat, mark=[at(0, 0, 2), at(1, 0, 2)], text=('Painel de comando na frente, assento atrás dele e uma armação para segurar tudo. Blocos comuns também servem, se forem colados.', 'Cockpit in front, seat behind it and a frame to hold everything. Ordinary blocks also work if you glue them.')),
-    dict(add={**drive, **back}, mark=list(drive), text=('O motor não toca as rodas sozinho: ligue-os com eixos ou engrenagens, encostando ponta com ponta. Ponha carvão no motor.', 'The engine does not drive the wheels by itself: link them with shafts or gears, end to end. Put coal in the engine.')),
+    dict(yaw=215, add={**drive, **back}, mark=list(drive), text=('O motor não toca as rodas sozinho: ligue-os com eixos ou engrenagens, encostando ponta com ponta. Ponha carvão no motor.', 'The engine does not drive the wheels by itself: link them with shafts or gears, end to end. Put coal in the engine.')),
     dict(add={**front, **rods}, mark=list(rods), text=('Para virar, a barra de direção precisa ligar o painel às rodas da frente. Roda sem barra não vira.', 'To steer, steering rods must link the cockpit to the front wheels. A wheel without a rod does not turn.')),
     dict(turn=rolling, text=('Clique no painel para montar e sentar. R liga o motor, W e S aceleram e dão ré, A e D viram, espaço freia. G desmonta o carro onde ele está.', 'Click the cockpit to assemble and sit. R starts the engine, W and S drive and reverse, A and D steer, space brakes. G takes the car apart where it stands.')),
     dict(turn=rolling, text=('Acabou o carvão? Desça e empurre com a mão vazia: segure o botão direito no carro e ande.', 'Out of coal? Get out and push with an empty hand: hold right click on the car and walk.')),
@@ -126,7 +126,7 @@ wheels = dict(id='wheels', icon='vehicle_wheel', items=['vehicle_wheel', 'compac
 # ---------- 13 helicoptero ----------
 hull = {at(0, 0, 2): 'cockpit[facing=north]', at(1, 0, 2): 'vehicle_seat[facing=south]', **{at(b, 0, 1): 'vehicle_frame' for b in range(4)}, **{at(b, l, u): 'vehicle_frame' for b in (0, 3) for l in (-1, 1) for u in (0, 1)}}
 mast = {at(3, 0, 2): 'vehicle_engine[facing=north]', at(2, 0, 2): 'cardan[facing=north,turn=up]', at(2, 0, 3): 'shaft[axis=y]'}; rotor = {at(2, 0, 4): 'propeller[facing=up,size=2]', at(2, 0, 5): 'propeller[facing=up,size=2]'}
-helicopter = dict(id='helicopter', icon='propeller', items=['propeller'], title=('Um helicóptero', 'A helicopter'), steps=[
+helicopter = dict(id='helicopter', yaw=-50, icon='propeller', items=['propeller'], title=('Um helicóptero', 'A helicopter'), steps=[
     dict(add=hull, text=('Mesma cabine do carro, com pés no lugar das rodas. O peso precisa ficar bem embaixo do rotor.', 'The same cabin as the car, with skids instead of wheels. The weight must sit right under the rotor.')),
     dict(add=mast, mark=list(mast), text=('O motor gira a hélice por um eixo: aqui, uma junta cardan vira a força para cima.', 'The engine turns the propeller through a shaft: here a cardan joint bends the power upward.')),
     dict(add=rotor, mark=list(rotor), text=('Agachado, clique na hélice para mudar o tamanho. Viradas para cima, elas levantam; para a frente, empurram.', 'Sneak-click the propeller to change its size. Facing up they lift; facing forward they push.')),
@@ -141,7 +141,7 @@ flaps = {**{at(3, s * i, 1): 'steering_rod' for s in (-1, 1) for i in (1, 2, 3)}
 airplane = dict(id='airplane', icon='wing', items=['wing', 'control_surface', 'envelope', 'hydrogen_cylinder'], title=('Um avião', 'An airplane'), steps=[
     dict(add={**spine, **wings, **gear}, mark=[at(1, -5, 1), at(1, 5, 1)], text=('Asas seguram o avião quando ele corre. O peso fica um pouco à frente delas, senão ele empina.', 'Wings hold the plane up once it is fast. Keep the weight slightly ahead of them or it will pitch up.')),
     dict(add=nose, mark=list(nose), text=('Motor e hélice no nariz, encostados um no outro. A hélice só gira se um eixo, junta ou engrenagem a ligar ao motor.', 'Engine and propeller at the nose, touching each other. The propeller only turns if a shaft, joint or gear links it to the engine.')),
-    dict(add=flaps, mark=[p for p, s in flaps.items() if s.startswith('control')], text=('Superfícies de controle nas pontas das asas e na cauda, ligadas ao painel por barras de direção. A que fica em pé é o leme.', 'Control surfaces go on the wing tips and the tail, linked to the cockpit by steering rods. The upright one is the rudder.')),
+    dict(yaw=215, add=flaps, mark=[p for p, s in flaps.items() if s.startswith('control')], text=('Superfícies de controle nas pontas das asas e na cauda, ligadas ao painel por barras de direção. A que fica em pé é o leme.', 'Control surfaces go on the wing tips and the tail, linked to the cockpit by steering rods. The upright one is the rudder.')),
     dict(turn={**{p: FAST for p in nose}, **{p: FAST for p in gear}}, text=('Espaço aumenta o motor e Ctrl diminui. Corra em linha reta e puxe com S para subir. Se aparecer "estol", abaixe o nariz com W.', 'Space raises the throttle and Ctrl lowers it. Run straight and pull with S to climb. If "stall" appears, lower the nose with W.')),
 ])
 

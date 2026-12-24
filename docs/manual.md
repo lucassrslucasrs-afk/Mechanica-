@@ -1,0 +1,15 @@
+# Manual do engenheiro
+
+Livro com 15 lições. Cada passo mostra uma cena em 3D com os blocos do mod se mexendo, e um texto curto.
+
+## Como abrir
+- **Livro:** todo jogador ganha um ao entrar no mundo pela primeira vez. Receita: um livro em cima de um lingote de ferro.
+- **Tecla `H`, sem o livro:** abre a lição do bloco na mira ou do item na mão. No inventário, com o mouse em cima de um item do mod, abre a lição dele.
+
+Setas do teclado ou os botões passam as páginas. Arrastar a cena com o mouse a gira.
+
+## Lições
+Motor, eixo e máquina · Engrenagens e correias · Linha de produção · Aço e moldes · Fazer peças · Eletricidade · Vapor · Corpos soltos · Mancal · Pistão · Um carro · Rodas, molas e marchas · Um helicóptero · Um avião · Quando não funciona
+
+## Para quem mexe no código
+As lições estão em `tools/manual/lessons.py`; `python3 tools/manual/build.py` gera `assets/mechanica/manual` e os textos nos dois idiomas. Testes dentro do jogo conferem que os canos e cabos desenhados são como o jogo os ligaria, que os motores das cenas giram o que o manual mostra girando, e que o carro, o helicóptero e o avião montam sem aviso.

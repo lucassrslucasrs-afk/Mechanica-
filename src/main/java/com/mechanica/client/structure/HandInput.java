@@ -30,7 +30,7 @@ public final class HandInput {
 
     private static void onTick(ClientTickEvent.Post event) {
         Minecraft game = Minecraft.getInstance();
-        if (holding && (game.player == null || !game.options.keyUse.isDown() || game.screen != null || !game.player.getMainHandItem().isEmpty())) {
+        if (holding && (game.player == null || !game.options.keyUse.isDown() || game.screen != null)) {
             holding = false;
             if (game.player != null) {
                 PacketDistributor.sendToServer(new StructureNetwork.HandPayload(0, StructureNetwork.HandAction.RELEASE));
@@ -41,13 +41,15 @@ public final class HandInput {
     private static void onUse(InputEvent.InteractionKeyMappingTriggered event) {
         Minecraft game = Minecraft.getInstance();
         LocalPlayer player = game.player;
-        if (event.getHand() != InteractionHand.MAIN_HAND || event.isPickBlock() || player == null || player.isPassenger() || player.isSpectator()
-                || !player.getMainHandItem().isEmpty()) {
+        if (player == null) {
             return;
         }
         if (holding && event.isUseItem()) { // o jogo repete o clique enquanto o botao esta apertado
             event.setSwingHand(false);
             event.setCanceled(true);
+            return;
+        }
+        if (event.getHand() != InteractionHand.MAIN_HAND || event.isPickBlock() || player.isPassenger() || player.isSpectator() || !player.getMainHandItem().isEmpty()) {
             return;
         }
         StructureEntity aimed = aimed(game, player);

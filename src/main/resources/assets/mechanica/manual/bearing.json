@@ -6,6 +6,7 @@
  ],
  "steps": [
   {
+   "yaw": 35,
    "add": {
     "-1 0 0": "mechanica:fuel_engine[facing=west,lit=true]",
     "0 0 0": "mechanica:cardan[facing=west,turn=up]",
@@ -30,6 +31,7 @@
    ]
   },
   {
+   "yaw": 35,
    "add": {
     "0 2 0": "minecraft:spruce_planks",
     "0 3 0": "minecraft:cut_copper",
@@ -61,6 +63,7 @@
    ]
   },
   {
+   "yaw": 35,
    "turn": {
     "-1 0 0": [
      20.0,

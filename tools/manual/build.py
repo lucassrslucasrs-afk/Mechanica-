@@ -44,7 +44,7 @@ def lesson(order, l):
     cells, shown, steps = {}, {}, []
     for st in l['steps']:
         for p in st.get('remove', ()): cells.pop(p)
-        cells.update(st.get('add', {})); now = joined(cells); step = {}
+        cells.update(st.get('add', {})); now = joined(cells); step = {'yaw': st.get('yaw', l.get('yaw', 35))}
         changed = {p: s for p, s in now.items() if shown.get(p) != s}; gone = [p for p in shown if p not in now]
         if changed: step['add'] = {key(p): full(s) for p, s in sorted(changed.items())}
         if gone: step['remove'] = [key(p) for p in sorted(gone)]

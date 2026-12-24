@@ -20,6 +20,9 @@
 - A correia aparece girando nos veículos, e o que está só na outra ponta dela vai junto ao montar.
 - Correia de polia continua ligada quando a estrutura é desmontada virada para outro lado.
 - O painel de comando também leva o que estiver colado no veículo.
+- **Manual do engenheiro:** 15 lições com cenas em 3D que se mexem. Vem de presente ao entrar no mundo; a tecla `H` abre a lição do bloco na mira ou do item sob o mouse.
+- **Corpos soltos na mão:** segure para erguer, puxar e virar; bata para empurrar. O peso conta, e dá para empurrar um carro sem carvão.
+- O clique no núcleo de um corpo solto não atravessa mais os blocos na frente dele.
 - **30 sons próprios:** motores, hélices, rodas, máquinas, engrenagens, vapor, eletricidade. Mudam com o ritmo de cada peça, e o que está parado fica em silêncio.
 - **Fumaça, vapor, faíscas, lascas e terra levantada,** conforme o trabalho de verdade.
 - Configurações novas: volume das máquinas, e ligar ou desligar fumaça e faíscas.

@@ -1,5 +1,6 @@
 package com.mechanica.client.manual;
 
+import com.mechanica.api.network.Axis;
 import com.mechanica.client.render.BeltDrawer;
 import com.mechanica.client.render.PartDrawer;
 import com.mechanica.client.render.ScrewPistonRenderer;
@@ -36,7 +37,7 @@ final class SceneView {
     private static final int FLOOR = -1;
     /** Na frente do fundo da tela. */
     private static final float DEPTH = 400.0F;
-    private static final float FILL = 0.9F;
+    private static final float FILL = 1.05F;
     /** Um bloco novo cai no lugar em tanto tempo (s), um depois do outro. */
     private static final double DROP = 0.35;
     private static final double STAGGER = 0.03;
@@ -44,6 +45,8 @@ final class SceneView {
     /** Balanco da cena enquanto ninguem mexe (graus e rad/s). */
     private static final double SWAY = 10.0;
     private static final double SWAY_RATE = 0.35;
+    /** Rapidez da camera ao mudar de lado (1/s). */
+    private static final double TURN_RATE = 3.0;
     private static final double MIN_PITCH = 5.0;
     private static final double MAX_PITCH = 80.0;
     private static final double DEGREES_PER_PIXEL = 0.8;
@@ -61,18 +64,22 @@ final class SceneView {
     private List<BlockPos> arriving = List.of();
     private double clock;
     private double started;
-    private double yaw = 35.0;
+    private double yaw;
     private double pitch = 28.0;
     private boolean touched;
 
     SceneView(Lesson lesson, int step) {
         this.lesson = lesson;
+        this.yaw = lesson.steps().get(step).yaw();
         BlockPos.MutableBlockPos low = new BlockPos.MutableBlockPos(Integer.MAX_VALUE, FLOOR, Integer.MAX_VALUE);
         BlockPos.MutableBlockPos high = new BlockPos.MutableBlockPos(Integer.MIN_VALUE, 0, Integer.MIN_VALUE);
         lesson.steps().forEach(s -> s.add().keySet().forEach(p -> {
             low.set(Math.min(low.getX(), p.getX()), FLOOR, Math.min(low.getZ(), p.getZ()));
             high.set(Math.max(high.getX(), p.getX()), Math.max(high.getY(), p.getY()), Math.max(high.getZ(), p.getZ()));
         }));
+        // o que sobe tambem precisa caber
+        high.move(0, (int) Math.ceil(lesson.steps().stream().map(Lesson.Step::motion).filter(m -> m != null && m.kind() == GroupMotion.Kind.SLIDE && m.axis() == Axis.Y)
+                .mapToDouble(GroupMotion::reach).max().orElse(0.0)), 0);
         this.min = low.offset(-1, 0, -1);
         this.max = high.offset(1, 0, 1);
         show(step);
@@ -108,6 +115,9 @@ final class SceneView {
     /** @param seconds tempo desde o quadro anterior */
     void render(GuiGraphics g, int x, int y, int wide, int high, double seconds) {
         clock += seconds;
+        if (!touched) { // vai ate o lado de onde este passo se ve melhor
+            yaw += (lesson.steps().get(step).yaw() - yaw) * Math.min(1.0, TURN_RATE * seconds);
+        }
         double sway = touched ? 0.0 : SWAY * Math.sin(SWAY_RATE * clock);
         double across = Math.hypot(max.getX() - min.getX() + 1.0, max.getZ() - min.getZ() + 1.0);
         double tall = max.getY() - min.getY() + 0.5;

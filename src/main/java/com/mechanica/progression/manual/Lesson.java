@@ -34,10 +34,11 @@ public record Lesson(ResourceLocation id, int order, Item icon, Set<Item> items,
     public record Belt(BlockPos from, BlockPos to) {}
 
     /**
+     * @param yaw de que lado a cena e vista (graus)
      * @param mark blocos em destaque
      * @param motion movimento de {@code moved}, ou nulo
      */
-    public record Step(Map<BlockPos, BlockState> add, Set<BlockPos> remove, Map<BlockPos, Turn> turn, List<BlockPos> mark, List<Belt> belts, GroupMotion motion, Set<BlockPos> moved) {}
+    public record Step(double yaw, Map<BlockPos, BlockState> add, Set<BlockPos> remove, Map<BlockPos, Turn> turn, List<BlockPos> mark, List<Belt> belts, GroupMotion motion, Set<BlockPos> moved) {}
 
     /** Blocos da cena num passo. */
     public Map<BlockPos, BlockState> scene(int step) {
@@ -89,7 +90,7 @@ public record Lesson(ResourceLocation id, int order, Item icon, Set<Item> items,
             belts.add(new Belt(pos(e.getAsJsonArray().get(0).getAsString()), pos(e.getAsJsonArray().get(1).getAsString())));
         }
         JsonObject motion = json.has("motion") ? GsonHelper.getAsJsonObject(json, "motion") : null;
-        return new Step(add, Set.copyOf(positions(json, "remove")), turn, positions(json, "mark"), belts, motion == null ? null : motion(motion),
+        return new Step(GsonHelper.getAsDouble(json, "yaw"), add, Set.copyOf(positions(json, "remove")), turn, positions(json, "mark"), belts, motion == null ? null : motion(motion),
                 motion == null ? Set.of() : Set.copyOf(positions(motion, "blocks")));
     }
 

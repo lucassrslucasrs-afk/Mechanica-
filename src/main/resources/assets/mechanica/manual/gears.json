@@ -13,6 +13,7 @@
  ],
  "steps": [
   {
+   "yaw": -40,
    "add": {
     "0 0 0": "mechanica:fuel_engine[facing=west,lit=true]",
     "1 0 0": "mechanica:cogwheel[axis=x]",
@@ -38,6 +39,7 @@
    ]
   },
   {
+   "yaw": -40,
    "add": {
     "1 1 2": "mechanica:large_cogwheel[axis=x]"
    },
@@ -64,6 +66,7 @@
    ]
   },
   {
+   "yaw": -40,
    "add": {
     "2 1 2": "mechanica:pulley[axis=x]",
     "2 1 5": "mechanica:pulley[axis=x]",
@@ -111,6 +114,7 @@
    ]
   },
   {
+   "yaw": -40,
    "add": {
     "2 0 0": "mechanica:cardan[facing=west,turn=up]",
     "2 1 0": "mechanica:shaft[axis=y]",

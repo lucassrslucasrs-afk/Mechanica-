@@ -131,7 +131,12 @@ public final class VehicleInput {
             if (entity instanceof StructureEntity structure && structure.replica() != null) {
                 RigidBody body = structure.replica().current();
                 Ray.Hit seat = Ray.pick(structure.cabin().seats().stream().map(Seat::pos).toList(), body, from, dir, reach);
-                Ray.Hit core = Ray.pick(structure.cores(), body, from, dir, seat == null ? reach : seat.distance());
+                // o nucleo so responde se nada do proprio corpo esta na frente dele
+                Ray.Hit first = Ray.pick(structure.visibleBlocks().stream().map(StructureEntity.VisibleBlock::pos).toList(), body, from, dir, reach);
+                Ray.Hit core = first == null ? null : Ray.pick(structure.cores(), body, from, dir, first.distance());
+                if (core != null) {
+                    seat = null;
+                }
                 if (seat != null || core != null) {
                     PacketDistributor.sendToServer(core != null ? new GlueNetwork.CorePayload(structure.getId()) : new StructureNetwork.SitPayload(structure.getId(), seat.index()));
                     event.setSwingHand(core != null);

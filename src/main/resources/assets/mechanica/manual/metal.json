@@ -12,6 +12,7 @@
  ],
  "steps": [
   {
+   "yaw": 35,
    "add": {
     "0 0 0": "mechanica:foundry[facing=south,lit=true]"
    },
@@ -20,6 +21,7 @@
    ]
   },
   {
+   "yaw": 35,
    "add": {
     "0 0 1": "mechanica:casting_table[facing=south]"
    },
@@ -28,11 +30,13 @@
    ]
   },
   {
+   "yaw": 35,
    "mark": [
     "0 0 0"
    ]
   },
   {
+   "yaw": 35,
    "add": {
     "3 0 0": "mechanica:heat_treater[facing=south,lit=true]",
     "4 0 0": "minecraft:water"

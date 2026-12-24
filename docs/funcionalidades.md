@@ -15,7 +15,7 @@
 | Automação | sensor, acionador, módulo lógico, controlador programado em livro, painel com gráficos |
 | Eletricidade | gerador, cabo, motor, baterias, transformador, disjuntor, fusível, lâmpada |
 | Calor | aquecedor elétrico, condutor de calor |
-| Física | núcleo de física e cola forte: soltam no mundo qualquer conjunto de blocos; mancal giratório e pistão de rosca: giram ou empurram o que estiver colado, movidos por eixo |
+| Física | núcleo de física e cola forte: soltam no mundo qualquer conjunto de blocos; pegar, erguer e empurrar corpos com a mão; mancal giratório e pistão de rosca: giram ou empurram o que estiver colado, movidos por eixo |
 | Veículos | carro com motor, eixos, engrenagens e direção ligados peça por peça; helicóptero, avião e dirigível com hélices ligadas ao motor por eixo e asas móveis ligadas ao painel por barras |
 | Logística | esteira, elevador, calha, classificador, desvio, carregador, expedidor, posto |
 | Armazenamento | contêiner, caixa a granel, reservatório, central de armazém |
@@ -23,6 +23,7 @@
 | Progressão | 22 tecnologias |
 | Mundo | peças em 15 tipos de baú, 8 trocas com aldeões |
 | Multijogador | permissões por dono ou equipe |
+| Aprender | manual com 15 lições em 3D, no livro ou na tecla `H`: `manual.md` |
 | Sons e efeitos | 30 sons próprios, fumaça, vapor, faíscas, lascas e terra levantada, que seguem o trabalho das máquinas: `sons-e-efeitos.md` |
 | Consulta | `/mechanica recipe [item]` |
 

@@ -13,6 +13,7 @@
  ],
  "steps": [
   {
+   "yaw": 35,
    "add": {
     "0 0 0": "mechanica:boiler[facing=south,lit=true]"
    },
@@ -21,6 +22,7 @@
    ]
   },
   {
+   "yaw": 35,
    "add": {
     "0 1 0": "mechanica:steam_pipe[down=true,east=false,north=false,south=false,up=true,west=false]",
     "0 2 0": "mechanica:steam_pipe[down=true,east=true,north=false,south=false,up=false,west=false]",
@@ -44,6 +46,7 @@
    ]
   },
   {
+   "yaw": 35,
    "add": {
     "2 -1 0": "minecraft:water",
     "2 0 0": "mechanica:condenser",
@@ -64,6 +67,7 @@
    ]
   },
   {
+   "yaw": 35,
    "add": {
     "-4 0 0": "mechanica:storage_tank[facing=south,fill=8]",
     "-3 0 -1": "mechanica:fuel_engine[facing=north,lit=true]",

@@ -665,6 +665,7 @@
   "key.mechanica.manual": "Open the manual",
   "hand.mechanica.light": "Holding %s kg",
   "hand.mechanica.heavy": "%s kg: too heavy to lift; drag or roll it",
+  "material.mechanica.use.engineer_manual": "teaches the mod with 3D scenes; the key opens the lesson for what you look at",
   "manual.mechanica.power": "Engine, shaft and machine",
   "manual.mechanica.power.1": "Everything starts with a fuel engine. Its shaft comes out of the back, opposite the firebox.",
   "manual.mechanica.power.2": "Shafts carry rotation in a straight line. Nothing turns unless their ends touch.",
@@ -736,6 +737,5 @@
   "manual.mechanica.trouble.1": "A piece is missing: the ends must touch. Click the machine with an empty hand and it tells you why it stopped.",
   "manual.mechanica.trouble.2": "Here the press faces the shaft. Its input is at the back: break it and place it facing the other way.",
   "manual.mechanica.trouble.3": "A redstone signal stops some parts, and sneak-clicking switches the machine off. Check both.",
-  "manual.mechanica.trouble.4": "Machines wear out. Click with an iron ingot to repair. In a vehicle, the panel warns about loose parts, jammed gears and lack of power.",
-  "material.mechanica.use.engineer_manual": "teaches the mod with 3D scenes; the key opens the lesson for what you look at"
+  "manual.mechanica.trouble.4": "Machines wear out. Click with an iron ingot to repair. In a vehicle, the panel warns about loose parts, jammed gears and lack of power."
 }

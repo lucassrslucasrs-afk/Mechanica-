@@ -42,8 +42,9 @@ public final class Hands {
         return new Vector3d(v.x, v.y, v.z);
     }
 
+    /** So para comecar a mao precisa estar vazia: um item apanhado do chao nao faz largar. */
     private static boolean free(ServerPlayer player) {
-        return player.isAlive() && !player.isRemoved() && !player.isSpectator() && !player.isPassenger() && player.getMainHandItem().isEmpty();
+        return player.isAlive() && !player.isRemoved() && !player.isSpectator() && !player.isPassenger();
     }
 
     private List<GridPos> blocks(UUID id) {
@@ -58,7 +59,7 @@ public final class Hands {
     /** Mao vazia no corpo que esta na mira. @param grab segura; falso = da um empurrao */
     public void touch(ServerPlayer player, UUID id, boolean grab) {
         RigidBody body = manager.loose(id);
-        if (body == null || !free(player) || standsOn(player, id, body)) {
+        if (body == null || !free(player) || !player.getMainHandItem().isEmpty() || standsOn(player, id, body)) {
             return;
         }
         Vector3d eye = eye(player);

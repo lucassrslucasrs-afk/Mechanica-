@@ -7,6 +7,7 @@
  ],
  "steps": [
   {
+   "yaw": 35,
    "add": {
     "0 0 0": "minecraft:oak_planks",
     "0 0 1": "minecraft:copper_block",
@@ -33,12 +34,14 @@
    ]
   },
   {
+   "yaw": 35,
    "mark": [
     "0 0 0",
     "2 2 2"
    ]
   },
   {
+   "yaw": 35,
    "add": {
     "1 2 1": "mechanica:physics_core[active=true]"
    },
@@ -76,6 +79,7 @@
    }
   },
   {
+   "yaw": 35,
    "motion": {
     "kind": "slide",
     "axis": "x",
@@ -110,6 +114,7 @@
    }
   },
   {
+   "yaw": 35,
    "add": {
     "1 2 1": "mechanica:physics_core[active=false]"
    },

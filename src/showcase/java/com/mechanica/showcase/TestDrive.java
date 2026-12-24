@@ -265,6 +265,7 @@ final class TestDrive {
     static void stalled(ServerLevel level, ServerPlayer player, int x, int z) {
         Yard y = new Yard(level, player, x, z);
         car(y);
+        level.removeBlockEntity(y.at(3, 1, 1)); // sem derrubar o carvao no chao
         y.put(Blocks.AIR.defaultBlockState(), 3, 1, 1);
         y.put(state("vehicle_engine").setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST), 3, 1, 1);
     }

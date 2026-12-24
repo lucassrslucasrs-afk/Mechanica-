@@ -8,6 +8,7 @@
  ],
  "steps": [
   {
+   "yaw": 35,
    "add": {
     "0 1 0": "mechanica:vehicle_wheel[facing=south,spring=0,tire=0]",
     "3 1 0": "mechanica:vehicle_wheel[facing=south,spring=0,tire=1]",
@@ -34,6 +35,7 @@
    ]
   },
   {
+   "yaw": 35,
    "add": {
     "0 1 0": "mechanica:vehicle_wheel[facing=south,spring=1,tire=0]",
     "3 1 0": "mechanica:vehicle_wheel[facing=south,spring=1,tire=1]",
@@ -55,6 +57,7 @@
    }
   },
   {
+   "yaw": 35,
    "add": {
     "1 0 4": "mechanica:compact_engine[facing=south]",
     "3 0 4": "mechanica:vehicle_engine[facing=south]",

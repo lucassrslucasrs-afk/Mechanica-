@@ -17,6 +17,7 @@
  ],
  "steps": [
   {
+   "yaw": 35,
    "add": {
     "0 0 -1": "mechanica:fuel_engine[facing=north,lit=true]",
     "0 0 0": "mechanica:generator[facing=south]"
@@ -36,6 +37,7 @@
    ]
   },
   {
+   "yaw": 35,
    "add": {
     "0 1 0": "mechanica:electric_cable[down=true,east=true,north=false,south=false,up=false,west=false]",
     "1 1 0": "mechanica:electric_cable[down=false,east=true,north=false,south=false,up=false,west=true]",
@@ -58,6 +60,7 @@
    ]
   },
   {
+   "yaw": 35,
    "add": {
     "3 0 -1": "mechanica:shaft[axis=z]",
     "3 0 0": "mechanica:electric_motor[facing=south]",
@@ -89,6 +92,7 @@
    ]
   },
   {
+   "yaw": 35,
    "add": {
     "4 0 0": "mechanica:basic_battery[charge=3,facing=south]",
     "4 1 0": "mechanica:electric_cable[down=true,east=false,north=false,south=false,up=true,west=true]"
