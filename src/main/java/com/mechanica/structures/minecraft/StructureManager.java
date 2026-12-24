@@ -622,7 +622,7 @@ public final class StructureManager {
         }
         a.vehicle.setPushed(hands.hold(a.structure.id()));
         double supply = a.built == null ? KIT_SUPPLY : a.stores.hasFuel() ? a.built.parts().installedWatts() : 0.0;
-        a.vehicle.tick(a.body, manned ? a.keys : null, supply, air, level.getSeaLevel(), terrain, TICK_SECONDS);
+        a.vehicle.tick(a.body, manned ? a.keys : null, supply, air, level.getSeaLevel(), collisions.terrain(), TICK_SECONDS);
         a.cues.listen(level, a.body.position(), a.vehicle, a.built != null && a.built.parts().installedWatts() > 0.0, supply > 0.0);
         if (a.vehicle.running()) {
             a.stores.burn(a.built == null ? 0.0 : (1000.0 * a.vehicle.instruments().powerKilowatts() + IDLE * supply) * TICK_SECONDS);

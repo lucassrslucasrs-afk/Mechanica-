@@ -80,6 +80,25 @@ public final class CollisionWorld {
     private final Map<Integer, Entry> entries = new LinkedHashMap<>();
     private final Map<GridPos, Collider[]> terrainCache = new HashMap<>();
     private final Map<GridPos, CellShape> shapeCache = new HashMap<>();
+    /** Mudancas no mundo chegam por {@link #onTerrainChanged}; as que nao avisam valem depois deste numero de passos. */
+    private static final int CACHE_STEPS = 10;
+    private int cachedFor;
+    private final TerrainView cached = new TerrainView() {
+        @Override
+        public boolean isLoaded(GridPos pos) {
+            return shapeCache.containsKey(pos) || terrain.isLoaded(pos);
+        }
+
+        @Override
+        public CellShape shape(GridPos pos) {
+            return terrainShape(pos);
+        }
+
+        @Override
+        public boolean isOpen(GridPos min, GridPos max) {
+            return terrain.isOpen(min, max);
+        }
+    };
     private final TerrainWindow window = new TerrainWindow(this::terrainAt);
     private final Map<Pair, List<Contact>> previous = new HashMap<>();
     private final BoxCollision boxes = new BoxCollision();
@@ -145,9 +164,19 @@ public final class CollisionWorld {
         for (Contact c : againstTerrain(e, 0.0)) {
             depth = Math.max(depth, -c.separation);
         }
+        forgetTerrain();
+        return depth;
+    }
+
+    private void forgetTerrain() {
+        cachedFor = 0;
         terrainCache.clear();
         shapeCache.clear();
-        return depth;
+    }
+
+    /** O mesmo terreno, com as formas ja lidas neste e nos ultimos passos. */
+    public TerrainView terrain() {
+        return cached;
     }
 
     /** Verdadeiro se parte do corpo, na pose atual, esta em area nao carregada. */
@@ -159,6 +188,14 @@ public final class CollisionWorld {
 
     /** Avisar quando um bloco do mundo muda: acorda os corpos por perto. */
     public void onTerrainChanged(GridPos p) {
+        shapeCache.remove(p);
+        for (int x = -1; x <= 1; x++) { // a forma usada nos choques depende dos vizinhos
+            for (int y = -1; y <= 1; y++) {
+                for (int z = -1; z <= 1; z++) {
+                    terrainCache.remove(new GridPos(p.x() + x, p.y() + y, p.z() + z));
+                }
+            }
+        }
         for (Entry e : entries.values()) {
             bounds(e, 1.0);
             if (p.x() + 1 >= e.min.x && p.x() <= e.max.x && p.y() + 1 >= e.min.y && p.y() <= e.max.y
@@ -209,8 +246,9 @@ public final class CollisionWorld {
             for (int i = 0; i < detections; i++) {
                 advance(dt / detections);
             }
-            terrainCache.clear();
-            shapeCache.clear();
+            if (++cachedFor >= CACHE_STEPS) {
+                forgetTerrain();
+            }
         }
         for (Entry e : entries.values()) {
             if (e.activity == Activity.ACTIVE && !e.body.driven()) {
@@ -397,7 +435,10 @@ public final class CollisionWorld {
     private CellShape terrainShape(GridPos p) {
         CellShape s = shapeCache.get(p);
         if (s == null) {
-            s = terrain.isLoaded(p) ? terrain.shape(p) : CellShape.FULL;
+            if (!terrain.isLoaded(p)) {
+                return CellShape.FULL; // sem guardar: pode carregar a qualquer momento
+            }
+            s = terrain.shape(p);
             shapeCache.put(p, s);
         }
         return s;

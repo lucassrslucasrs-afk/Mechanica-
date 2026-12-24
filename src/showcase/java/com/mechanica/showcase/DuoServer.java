@@ -354,7 +354,7 @@ public final class DuoServer {
                     }
                 }
             } else if (tick % 10 == 0 && pilot.getVehicle() instanceof StructureEntity s) {
-                int way = (tick - SETTLE) % 120 < 60 ? 1 : -1;
+                int way = (tick - SETTLE) % 60 < 30 ? 1 : -1;
                 StructureManager.get(level).control(s.structureId(), rest ? PilotKeys.NONE : new PilotKeys(way, 0, 0), new PilotActions(rest && tick == SETTLE, 0, false));
             }
         }

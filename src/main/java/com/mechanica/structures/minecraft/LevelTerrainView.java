@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.EmptyBlockGetter;
@@ -30,6 +31,9 @@ public final class LevelTerrainView implements TerrainView {
 
     private static final int SECTION_BITS = 4;
 
+    /** Formas que so dependem do estado do bloco, lidas uma vez por jogo. */
+    private static final Map<BlockState, CellShape> SHAPES = new ConcurrentHashMap<>();
+
     private final Level level;
 
     public LevelTerrainView(Level level) {
@@ -44,7 +48,8 @@ public final class LevelTerrainView implements TerrainView {
     @Override
     public CellShape shape(GridPos p) {
         BlockPos pos = LevelStructureView.toBlockPos(p);
-        return shape(level.getBlockState(pos), level, pos);
+        BlockState state = level.getBlockState(pos);
+        return state.hasDynamicShape() || state.hasOffsetFunction() ? shape(state, level, pos) : SHAPES.computeIfAbsent(state, s -> shape(s, EmptyBlockGetter.INSTANCE, BlockPos.ZERO));
     }
 
     /** Olha so se cada secao de 16 blocos e toda de ar. */
