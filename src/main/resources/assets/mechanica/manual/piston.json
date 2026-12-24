@@ -1,0 +1,102 @@
+{
+ "order": 9,
+ "icon": "mechanica:screw_piston",
+ "items": [
+  "mechanica:screw_piston"
+ ],
+ "steps": [
+  {
+   "add": {
+    "-1 0 0": "mechanica:fuel_engine[facing=west,lit=true]",
+    "0 0 0": "mechanica:cardan[facing=west,turn=up]",
+    "0 1 0": "mechanica:screw_piston[extension=0,facing=up]"
+   },
+   "turn": {
+    "-1 0 0": [
+     20.0,
+     20.0
+    ],
+    "0 0 0": [
+     20.0,
+     20.0
+    ],
+    "0 1 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "0 1 0"
+   ]
+  },
+  {
+   "add": {
+    "-1 2 -1": "minecraft:cut_copper",
+    "-1 2 0": "minecraft:oak_planks",
+    "-1 2 1": "minecraft:oak_planks",
+    "0 2 -1": "minecraft:cut_copper",
+    "0 2 0": "minecraft:oak_planks",
+    "0 2 1": "minecraft:oak_planks",
+    "1 2 -1": "minecraft:cut_copper",
+    "1 2 0": "minecraft:oak_planks",
+    "1 2 1": "minecraft:oak_planks"
+   },
+   "turn": {
+    "-1 0 0": [
+     20.0,
+     20.0
+    ],
+    "0 0 0": [
+     20.0,
+     20.0
+    ],
+    "0 1 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "-1 2 -1",
+    "1 2 1"
+   ]
+  },
+  {
+   "turn": {
+    "-1 0 0": [
+     20.0,
+     20.0
+    ],
+    "0 0 0": [
+     20.0,
+     20.0
+    ],
+    "0 1 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "motion": {
+    "kind": "slide",
+    "axis": "y",
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "reach": 3.0,
+    "seconds": 6,
+    "blocks": [
+     "-1 2 -1",
+     "-1 2 0",
+     "-1 2 1",
+     "0 2 -1",
+     "0 2 0",
+     "0 2 1",
+     "1 2 -1",
+     "1 2 0",
+     "1 2 1"
+    ]
+   }
+  }
+ ]
+}

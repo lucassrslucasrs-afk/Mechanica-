@@ -19,6 +19,7 @@ import com.mechanica.physics.collision.CollisionWorld;
 import com.mechanica.physics.collision.Surface;
 import com.mechanica.physics.collision.TerrainView;
 import com.mechanica.physics.propulsion.AirState;
+import com.mechanica.structures.hand.HandGrip;
 import com.mechanica.structures.selection.GridPos;
 import com.mechanica.structures.vehicle.VehicleBlock.Kind;
 import java.util.HashMap;
@@ -619,6 +620,23 @@ class VehicleBuilderTest {
         c.vehicle.setRunning(false);
         c.run(0, 0, 0, 5);
         assertEquals(0.0, c.vehicle.effort());
+    }
+
+    /** Sem carvao, da para empurrar o carro com a mao: ele solta o freio, rola e, largado, para. */
+    @Test
+    void aStalledCarCanBePushedByHand() {
+        Craft c = finished(wide(Suspension.NORMAL));
+        c.vehicle.setRunning(false);
+        c.run(0, 0, 0, 2);
+        c.vehicle.setPushed(true);
+        for (int i = 0; i < 100; i++) {
+            c.body.applyForce(new Vector3d(0, 0, -HandGrip.STRENGTH), new Vector3d(c.body.position()));
+            c.run(0, 0, 0, DT);
+        }
+        assertTrue(c.speed() > 1.0, "a " + c.speed() + " m/s com " + c.body.massKg() + " kg");
+        c.vehicle.setPushed(false);
+        c.run(0, 0, 0, 6);
+        assertEquals(0.0, c.speed(), 0.05);
     }
 
     /** A frente engrenada para girar ao contrario da de tras: uma segura a outra. */

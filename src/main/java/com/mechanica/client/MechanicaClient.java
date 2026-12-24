@@ -5,7 +5,9 @@ import com.mechanica.automation.minecraft.MonitorNetwork;
 import com.mechanica.client.automation.MonitorScreen;
 import com.mechanica.client.automation.ProductionScreen;
 import com.mechanica.client.structure.GlueOverlay;
+import com.mechanica.client.structure.HandInput;
 import com.mechanica.client.structure.StructureEntityRenderer;
+import com.mechanica.client.manual.ManualAccess;
 import com.mechanica.client.materials.MaterialTooltips;
 import com.mechanica.client.render.CastingTableRenderer;
 import com.mechanica.client.particle.Particles;
@@ -51,6 +53,8 @@ public final class MechanicaClient {
         Soundscape.register();
         VehicleTrail.register();
         VehicleInput.register(modEventBus);
+        HandInput.register();
+        ManualAccess.register(modEventBus);
         NeoForge.EVENT_BUS.addListener(GlueOverlay::onRender);
         NeoForge.EVENT_BUS.addListener(MaterialTooltips::onTooltip);
         MonitorNetwork.setScreen(MonitorScreen::receive);

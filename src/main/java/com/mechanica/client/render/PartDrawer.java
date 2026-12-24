@@ -104,6 +104,24 @@ public final class PartDrawer {
         poses.popPose();
     }
 
+    /** Giro de um eixo como aparece na tela: ver {@link MovingParts#SLOW}. */
+    public static double shown(double angle) {
+        return angle * MovingParts.SLOW;
+    }
+
+    /**
+     * Blocos do manual, que nao estao em mundo nenhum.
+     *
+     * @param shaft giro do eixo (rad)
+     * @param work caminho da ferramenta ou da esteira; juntas e inversores o calculam sozinhos
+     */
+    public static void drawModel(BlockState state, boolean odd, double shaft, double work, PoseStack poses, MultiBufferSource buffers, int light, int overlay) {
+        if (state.getBlock() instanceof WheelBlock) {
+            suspension(state, 0.0, poses, buffers, light, overlay);
+        }
+        draw(state, odd, shaft, ShaftParts.is(state) ? shaft * ShaftParts.outputRatio(state) : work, poses, buffers, light, overlay);
+    }
+
     private static void draw(BlockState state, boolean odd, double shaft, double work, PoseStack poses, MultiBufferSource buffers, int light, int overlay) {
         ResourceLocation id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
         List<MovingPart> parts = id.getNamespace().equals(MechanicaConstants.MOD_ID) ? MovingParts.of(shape(id.getPath(), state)) : List.of();

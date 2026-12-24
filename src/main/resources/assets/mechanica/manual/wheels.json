@@ -1,0 +1,96 @@
+{
+ "order": 11,
+ "icon": "mechanica:vehicle_wheel",
+ "items": [
+  "mechanica:vehicle_wheel",
+  "mechanica:compact_engine",
+  "mechanica:heavy_engine"
+ ],
+ "steps": [
+  {
+   "add": {
+    "0 1 0": "mechanica:vehicle_wheel[facing=south,spring=0,tire=0]",
+    "3 1 0": "mechanica:vehicle_wheel[facing=south,spring=0,tire=1]",
+    "7 1 0": "mechanica:vehicle_wheel[facing=south,spring=0,tire=2]"
+   },
+   "turn": {
+    "0 1 0": [
+     4.0,
+     0.0
+    ],
+    "3 1 0": [
+     2.0,
+     0.0
+    ],
+    "7 1 0": [
+     1.333,
+     0.0
+    ]
+   },
+   "mark": [
+    "0 1 0",
+    "3 1 0",
+    "7 1 0"
+   ]
+  },
+  {
+   "add": {
+    "0 1 0": "mechanica:vehicle_wheel[facing=south,spring=1,tire=0]",
+    "3 1 0": "mechanica:vehicle_wheel[facing=south,spring=1,tire=1]",
+    "7 1 0": "mechanica:vehicle_wheel[facing=south,spring=2,tire=2]"
+   },
+   "turn": {
+    "0 1 0": [
+     4.0,
+     0.0
+    ],
+    "3 1 0": [
+     2.0,
+     0.0
+    ],
+    "7 1 0": [
+     1.333,
+     0.0
+    ]
+   }
+  },
+  {
+   "add": {
+    "1 0 4": "mechanica:compact_engine[facing=south]",
+    "3 0 4": "mechanica:vehicle_engine[facing=south]",
+    "5 0 4": "mechanica:heavy_engine[facing=south]"
+   },
+   "turn": {
+    "0 1 0": [
+     4.0,
+     0.0
+    ],
+    "1 0 4": [
+     20.0,
+     0
+    ],
+    "3 0 4": [
+     20.0,
+     0
+    ],
+    "3 1 0": [
+     2.0,
+     0.0
+    ],
+    "5 0 4": [
+     20.0,
+     0
+    ],
+    "7 1 0": [
+     1.333,
+     0.0
+    ]
+   },
+   "mark": [
+    "1 0 4",
+    "3 0 4",
+    "5 0 4"
+   ]
+  }
+ ]
+}

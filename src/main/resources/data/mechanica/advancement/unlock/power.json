@@ -16,7 +16,8 @@
     "recipes": [
       "mechanica:shaft",
       "mechanica:fuel_engine",
-      "mechanica:press"
+      "mechanica:press",
+      "mechanica:engineer_manual"
     ]
   }
 }

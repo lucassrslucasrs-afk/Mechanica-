@@ -163,6 +163,7 @@ public final class StructureManager {
     private final CollisionWorld collisions;
     private final StepThrottle throttle = new StepThrottle();
     private final Map<UUID, Active> active = new LinkedHashMap<>();
+    private final Hands hands = new Hands(this);
 
     private StructureManager(ServerLevel level) {
         this.level = level;
@@ -375,6 +376,26 @@ public final class StructureManager {
         return a.held == null ? null : a.held.mount();
     }
 
+    public Hands hands() {
+        return hands;
+    }
+
+    /** Verdadeiro se o jogador esta neste mundo. */
+    boolean sees(ServerPlayer player) {
+        return player.level() == level;
+    }
+
+    /** O corpo de uma estrutura solta; nulo se ela nao existe ou esta presa num mancal ou pistao. */
+    RigidBody loose(UUID id) {
+        Active a = active.get(id);
+        return a == null || a.held != null ? null : a.body;
+    }
+
+    /** A estrutura foi tocada: volta a ser calculada, se estava parada. */
+    void wake(UUID id) {
+        collisions.wake(active.get(id).bodyId);
+    }
+
     /** Muda a velocidade (m/s), para testes. */
     public void push(UUID id, double x, double y, double z) {
         Active a = active.get(id);
@@ -527,6 +548,7 @@ public final class StructureManager {
                 }
                 a.drag.apply(a.body, air);
             }
+            hands.pull();
             collisions.step(TICK_SECONDS);
             active.values().stream().filter(a -> a.held != null).forEach(a -> a.held.finish());
             throttle.spent((System.nanoTime() - start) / 1.0e6, settings.tickBudgetMillis());
@@ -586,6 +608,7 @@ public final class StructureManager {
         if (!manned || ++a.keysAge > KEYS_TIMEOUT) {
             a.keys = PilotKeys.NONE;
         }
+        a.vehicle.setPushed(hands.hold(a.structure.id()));
         double supply = a.built == null ? KIT_SUPPLY : a.stores.hasFuel() ? a.built.parts().installedWatts() : 0.0;
         a.vehicle.tick(a.body, manned ? a.keys : null, supply, air, level.getSeaLevel(), terrain, TICK_SECONDS);
         a.cues.listen(level, a.body.position(), a.vehicle, a.built != null && a.built.parts().installedWatts() > 0.0, supply > 0.0);

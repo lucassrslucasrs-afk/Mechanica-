@@ -100,6 +100,11 @@ public class StructureEntity extends Entity {
         return getEntityData().get(ANCHOR).filter(pos::equals).isPresent();
     }
 
+    /** Verdadeiro se um mancal ou pistao a segura. */
+    public boolean held() {
+        return getEntityData().get(ANCHOR).isPresent();
+    }
+
     /** @param pos mancal ou pistao que a segura, ou nulo */
     public void setAnchor(BlockPos pos) {
         getEntityData().set(ANCHOR, Optional.ofNullable(pos));

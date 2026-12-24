@@ -150,6 +150,9 @@ public final class Showcase {
     private ComeBack comeBack;
     /** Penultima parte: pilotar os veiculos. */
     private TestDrive drive;
+    /** Antes dela: o manual e a mao. */
+    private Tour tour;
+    private Handling handling;
 
     public Showcase() {
         NeoForge.EVENT_BUS.addListener(this::onTick);
@@ -169,6 +172,20 @@ public final class Showcase {
             return;
         }
         if (game.player == null || game.level == null || game.getSingleplayerServer() == null) {
+            return;
+        }
+        if (tour != null) {
+            if (!tour.run(game)) {
+                tour = null;
+                handling = new Handling(Showcase::save);
+            }
+            return;
+        }
+        if (handling != null) {
+            if (!handling.run(game)) {
+                handling = null;
+                drive = new TestDrive(PARK_Z, Showcase::save);
+            }
             return;
         }
         game.options.hideGui = true;
@@ -200,7 +217,7 @@ public final class Showcase {
             game.getSingleplayerServer().execute(() -> report(game));
             next++;
             if (next == SHOTS.size()) {
-                drive = new TestDrive(PARK_Z, Showcase::save);
+                tour = new Tour(Showcase::save);
                 return;
             }
             aim(game, SHOTS.get(next));

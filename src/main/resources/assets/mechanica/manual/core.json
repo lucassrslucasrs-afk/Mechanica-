@@ -1,0 +1,121 @@
+{
+ "order": 7,
+ "icon": "mechanica:physics_core",
+ "items": [
+  "mechanica:physics_core",
+  "mechanica:strong_glue"
+ ],
+ "steps": [
+  {
+   "add": {
+    "0 0 0": "minecraft:oak_planks",
+    "0 0 1": "minecraft:copper_block",
+    "0 0 2": "minecraft:oak_planks",
+    "0 1 0": "minecraft:oak_planks",
+    "0 1 1": "minecraft:oak_planks",
+    "0 1 2": "minecraft:oak_planks",
+    "1 0 0": "minecraft:oak_planks",
+    "1 0 1": "minecraft:copper_block",
+    "1 0 2": "minecraft:oak_planks",
+    "1 1 0": "minecraft:oak_planks",
+    "1 1 1": "minecraft:oak_planks",
+    "1 1 2": "minecraft:oak_planks",
+    "1 2 1": "mechanica:physics_core[active=false]",
+    "2 0 0": "minecraft:oak_planks",
+    "2 0 1": "minecraft:copper_block",
+    "2 0 2": "minecraft:oak_planks",
+    "2 1 0": "minecraft:oak_planks",
+    "2 1 1": "minecraft:oak_planks",
+    "2 1 2": "minecraft:oak_planks"
+   },
+   "mark": [
+    "1 2 1"
+   ]
+  },
+  {
+   "mark": [
+    "0 0 0",
+    "2 2 2"
+   ]
+  },
+  {
+   "add": {
+    "1 2 1": "mechanica:physics_core[active=true]"
+   },
+   "motion": {
+    "kind": "swing",
+    "axis": "z",
+    "at": [
+     0,
+     0,
+     1.5
+    ],
+    "reach": -0.35,
+    "seconds": 3,
+    "blocks": [
+     "0 0 0",
+     "0 0 1",
+     "0 0 2",
+     "0 1 0",
+     "0 1 1",
+     "0 1 2",
+     "1 0 0",
+     "1 0 1",
+     "1 0 2",
+     "1 1 0",
+     "1 1 1",
+     "1 1 2",
+     "2 0 0",
+     "2 0 1",
+     "2 0 2",
+     "2 1 0",
+     "2 1 1",
+     "2 1 2",
+     "1 2 1"
+    ]
+   }
+  },
+  {
+   "motion": {
+    "kind": "slide",
+    "axis": "x",
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "reach": 2.0,
+    "seconds": 4,
+    "blocks": [
+     "0 0 0",
+     "0 0 1",
+     "0 0 2",
+     "0 1 0",
+     "0 1 1",
+     "0 1 2",
+     "1 0 0",
+     "1 0 1",
+     "1 0 2",
+     "1 1 0",
+     "1 1 1",
+     "1 1 2",
+     "2 0 0",
+     "2 0 1",
+     "2 0 2",
+     "2 1 0",
+     "2 1 1",
+     "2 1 2",
+     "1 2 1"
+    ]
+   }
+  },
+  {
+   "add": {
+    "1 2 1": "mechanica:physics_core[active=false]"
+   },
+   "mark": [
+    "1 2 1"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,106 @@
+{
+ "order": 14,
+ "icon": "minecraft:iron_ingot",
+ "items": [
+  "mechanica:machine_controller",
+  "mechanica:sensor",
+  "mechanica:logic_module",
+  "mechanica:controller",
+  "mechanica:monitor",
+  "mechanica:production_desk"
+ ],
+ "steps": [
+  {
+   "add": {
+    "0 0 0": "mechanica:fuel_engine[facing=west,lit=true]",
+    "1 0 0": "mechanica:shaft[axis=x]",
+    "3 0 0": "mechanica:press[facing=east]"
+   },
+   "turn": {
+    "0 0 0": [
+     20.0,
+     20.0
+    ],
+    "1 0 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "2 0 0"
+   ]
+  },
+  {
+   "add": {
+    "2 0 0": "mechanica:shaft[axis=x]",
+    "3 0 0": "mechanica:press[facing=west]"
+   },
+   "turn": {
+    "0 0 0": [
+     20.0,
+     20.0
+    ],
+    "1 0 0": [
+     20.0,
+     20.0
+    ],
+    "2 0 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "3 0 0"
+   ]
+  },
+  {
+   "add": {
+    "3 0 0": "mechanica:press[facing=east]",
+    "3 0 1": "minecraft:redstone_block"
+   },
+   "turn": {
+    "0 0 0": [
+     20.0,
+     20.0
+    ],
+    "1 0 0": [
+     20.0,
+     20.0
+    ],
+    "2 0 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "3 0 1"
+   ]
+  },
+  {
+   "remove": [
+    "3 0 1"
+   ],
+   "turn": {
+    "0 0 0": [
+     20.0,
+     20.0
+    ],
+    "1 0 0": [
+     20.0,
+     20.0
+    ],
+    "2 0 0": [
+     20.0,
+     20.0
+    ],
+    "3 0 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "3 0 0"
+   ]
+  }
+ ]
+}

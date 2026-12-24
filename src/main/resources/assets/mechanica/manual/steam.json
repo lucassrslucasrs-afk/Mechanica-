@@ -1,0 +1,97 @@
+{
+ "order": 6,
+ "icon": "mechanica:steam_turbine",
+ "items": [
+  "mechanica:boiler",
+  "mechanica:steam_pipe",
+  "mechanica:steam_turbine",
+  "mechanica:condenser",
+  "mechanica:fluid_pump",
+  "mechanica:fluid_pipe",
+  "mechanica:fluid_valve",
+  "mechanica:storage_tank"
+ ],
+ "steps": [
+  {
+   "add": {
+    "0 0 0": "mechanica:boiler[facing=south,lit=true]"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "add": {
+    "0 1 0": "mechanica:steam_pipe[down=true,east=false,north=false,south=false,up=true,west=false]",
+    "0 2 0": "mechanica:steam_pipe[down=true,east=true,north=false,south=false,up=false,west=false]",
+    "1 2 0": "mechanica:steam_pipe[down=false,east=true,north=false,south=false,up=false,west=true]",
+    "2 1 -1": "mechanica:shaft[axis=z]",
+    "2 1 0": "mechanica:steam_turbine[facing=south]",
+    "2 2 0": "mechanica:steam_pipe[down=true,east=false,north=false,south=false,up=false,west=true]"
+   },
+   "turn": {
+    "2 1 -1": [
+     20.0,
+     20.0
+    ],
+    "2 1 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "2 1 0"
+   ]
+  },
+  {
+   "add": {
+    "2 -1 0": "minecraft:water",
+    "2 0 0": "mechanica:condenser",
+    "3 -1 0": "minecraft:water"
+   },
+   "turn": {
+    "2 1 -1": [
+     20.0,
+     20.0
+    ],
+    "2 1 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "2 0 0"
+   ]
+  },
+  {
+   "add": {
+    "-4 0 0": "mechanica:storage_tank[facing=south,fill=8]",
+    "-3 0 -1": "mechanica:fuel_engine[facing=north,lit=true]",
+    "-3 0 0": "mechanica:fluid_pump[facing=east]",
+    "-2 0 0": "mechanica:fluid_valve[axis=x,open=true]",
+    "-1 0 0": "mechanica:fluid_pipe[down=false,east=true,north=false,south=false,up=false,west=true]"
+   },
+   "turn": {
+    "-3 0 -1": [
+     20.0,
+     20.0
+    ],
+    "-3 0 0": [
+     20.0,
+     20.0
+    ],
+    "2 1 -1": [
+     20.0,
+     20.0
+    ],
+    "2 1 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "-3 0 0"
+   ]
+  }
+ ]
+}

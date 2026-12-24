@@ -1,0 +1,121 @@
+{
+ "order": 13,
+ "icon": "mechanica:wing",
+ "items": [
+  "mechanica:wing",
+  "mechanica:control_surface",
+  "mechanica:envelope",
+  "mechanica:hydrogen_cylinder"
+ ],
+ "steps": [
+  {
+   "add": {
+    "-5 1 -2": "mechanica:wing[facing=south,upright=false]",
+    "-5 1 -1": "mechanica:wing[facing=south,upright=false]",
+    "-4 1 -2": "mechanica:wing[facing=south,upright=false]",
+    "-4 1 -1": "mechanica:wing[facing=south,upright=false]",
+    "-3 1 -2": "mechanica:wing[facing=south,upright=false]",
+    "-3 1 -1": "mechanica:wing[facing=south,upright=false]",
+    "-2 1 -2": "mechanica:wing[facing=south,upright=false]",
+    "-2 1 -1": "mechanica:wing[facing=south,upright=false]",
+    "-1 0 -1": "mechanica:vehicle_wheel[facing=west,spring=0,tire=0]",
+    "-1 1 -2": "mechanica:wing[facing=south,upright=false]",
+    "-1 1 -1": "mechanica:wing[facing=south,upright=false]",
+    "0 0 -6": "mechanica:vehicle_wheel[facing=east,spring=0,tire=0]",
+    "0 1 -7": "mechanica:steering_rod[down=false,east=false,north=false,south=true,up=false,west=false]",
+    "0 1 -6": "mechanica:steering_rod[down=true,east=false,north=true,south=true,up=false,west=false]",
+    "0 1 -5": "mechanica:steering_rod[down=false,east=false,north=true,south=true,up=false,west=false]",
+    "0 1 -4": "mechanica:steering_rod[down=false,east=false,north=true,south=true,up=false,west=false]",
+    "0 1 -3": "mechanica:steering_rod[down=false,east=false,north=true,south=true,up=false,west=false]",
+    "0 1 -2": "mechanica:steering_rod[down=false,east=false,north=true,south=true,up=false,west=false]",
+    "0 1 -1": "mechanica:steering_rod[down=false,east=false,north=true,south=true,up=false,west=false]",
+    "0 1 0": "mechanica:steering_rod[down=false,east=false,north=true,south=false,up=true,west=false]",
+    "0 2 -1": "mechanica:vehicle_seat[facing=south]",
+    "0 2 0": "mechanica:cockpit[facing=north]",
+    "1 0 -1": "mechanica:vehicle_wheel[facing=east,spring=0,tire=0]",
+    "1 1 -2": "mechanica:wing[facing=south,upright=false]",
+    "1 1 -1": "mechanica:wing[facing=south,upright=false]",
+    "2 1 -2": "mechanica:wing[facing=south,upright=false]",
+    "2 1 -1": "mechanica:wing[facing=south,upright=false]",
+    "3 1 -2": "mechanica:wing[facing=south,upright=false]",
+    "3 1 -1": "mechanica:wing[facing=south,upright=false]",
+    "4 1 -2": "mechanica:wing[facing=south,upright=false]",
+    "4 1 -1": "mechanica:wing[facing=south,upright=false]",
+    "5 1 -2": "mechanica:wing[facing=south,upright=false]",
+    "5 1 -1": "mechanica:wing[facing=south,upright=false]"
+   },
+   "mark": [
+    "-5 1 -1",
+    "5 1 -1"
+   ]
+  },
+  {
+   "add": {
+    "0 1 1": "mechanica:vehicle_engine[facing=north]",
+    "0 1 2": "mechanica:propeller[facing=south,size=1]"
+   },
+   "mark": [
+    "0 1 1",
+    "0 1 2"
+   ]
+  },
+  {
+   "add": {
+    "-5 1 -3": "mechanica:control_surface[facing=south,upright=false]",
+    "-4 1 -3": "mechanica:control_surface[facing=south,upright=false]",
+    "-3 1 -3": "mechanica:steering_rod[down=false,east=true,north=false,south=false,up=false,west=true]",
+    "-2 1 -7": "mechanica:control_surface[facing=south,upright=false]",
+    "-2 1 -3": "mechanica:steering_rod[down=false,east=true,north=false,south=false,up=false,west=true]",
+    "-1 1 -7": "mechanica:control_surface[facing=south,upright=false]",
+    "-1 1 -3": "mechanica:steering_rod[down=false,east=true,north=false,south=false,up=false,west=true]",
+    "0 1 -7": "mechanica:steering_rod[down=false,east=true,north=false,south=true,up=true,west=true]",
+    "0 1 -3": "mechanica:steering_rod[down=false,east=true,north=true,south=true,up=false,west=true]",
+    "0 2 -7": "mechanica:control_surface[facing=south,upright=true]",
+    "0 3 -7": "mechanica:control_surface[facing=south,upright=true]",
+    "1 1 -7": "mechanica:control_surface[facing=south,upright=false]",
+    "1 1 -3": "mechanica:steering_rod[down=false,east=true,north=false,south=false,up=false,west=true]",
+    "2 1 -7": "mechanica:control_surface[facing=south,upright=false]",
+    "2 1 -3": "mechanica:steering_rod[down=false,east=true,north=false,south=false,up=false,west=true]",
+    "3 1 -3": "mechanica:steering_rod[down=false,east=true,north=false,south=false,up=false,west=true]",
+    "4 1 -3": "mechanica:control_surface[facing=south,upright=false]",
+    "5 1 -3": "mechanica:control_surface[facing=south,upright=false]"
+   },
+   "mark": [
+    "-4 1 -3",
+    "-5 1 -3",
+    "4 1 -3",
+    "5 1 -3",
+    "-1 1 -7",
+    "-2 1 -7",
+    "1 1 -7",
+    "2 1 -7",
+    "0 2 -7",
+    "0 3 -7"
+   ]
+  },
+  {
+   "turn": {
+    "-1 0 -1": [
+     4.0,
+     0.0
+    ],
+    "0 0 -6": [
+     4.0,
+     0.0
+    ],
+    "0 1 1": [
+     20.0,
+     0
+    ],
+    "0 1 2": [
+     20.0,
+     0
+    ],
+    "1 0 -1": [
+     4.0,
+     0.0
+    ]
+   }
+  }
+ ]
+}

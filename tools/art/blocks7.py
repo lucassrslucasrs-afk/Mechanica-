@@ -25,6 +25,14 @@ g.rect(3, 4, 11, 5, GREEN[3]).rect(4, 4, 7, 4, GREEN[4]).rect(5, 6, 6, 9, GREEN[
 for i in range(5): g.px(9 + i, 4 - i + 0, WOOD[4]).px(10 + i, 4 - i, WOOD[2])
 ITEMS['strong_glue'] = g
 
+g = Tex()
+# livro de capa azul com lombada, cantos de latao e uma engrenagem na frente
+g.rect(3, 1, 13, 14, BLUE[2]).rect(3, 1, 4, 14, BLUE[1]).rect(5, 1, 12, 1, BLUE[3]).rect(13, 2, 13, 13, BLUE[0]).rect(4, 13, 12, 14, CREAM[3]).rect(4, 14, 12, 14, CREAM[1]).rect(3, 15, 12, 15, BLUE[0]).rect(3, 1, 3, 14, BLUE[0])
+for x, y in ((12, 1), (13, 1), (13, 2), (12, 12), (13, 12), (13, 11)): g.px(x, y, BRASS[3])
+g.rect(7, 4, 10, 9, BRASS[2]).rect(6, 5, 11, 8, BRASS[2]).rect(7, 4, 9, 4, BRASS[4]).rect(6, 5, 6, 7, BRASS[4]).rect(8, 6, 9, 7, BLUE[1])
+for x, y in ((8, 3), (9, 3), (8, 10), (9, 10), (5, 6), (5, 7), (12, 6), (12, 7)): g.px(x, y, BRASS[1])
+ITEMS['engineer_manual'] = g
+
 # ---------- mancal giratorio: caixa da rosca sem-fim atras, pista de esferas no meio e um prato de madeira que gira na frente ----------
 plate = planks(WOOD, 161); plate.frame(1, 1, 14, 14, WOOD[1], WOOD[1]).rect(7, 1, 8, 6, RED[2]).rect(7, 1, 7, 6, RED[3])   # a faixa mostra o giro
 for x, y in ((3, 3), (12, 3), (3, 12), (12, 12)): plate.rect(x - 1, y - 1, x, y, STEEL[1]).px(x - 1, y - 1, STEEL[4])

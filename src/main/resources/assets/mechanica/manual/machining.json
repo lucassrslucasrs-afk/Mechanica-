@@ -1,0 +1,161 @@
+{
+ "order": 4,
+ "icon": "mechanica:lathe",
+ "items": [
+  "mechanica:saw",
+  "mechanica:lathe",
+  "mechanica:drill",
+  "mechanica:mill",
+  "mechanica:assembler",
+  "mechanica:steel_tool_bit",
+  "mechanica:hardened_tool_bit",
+  "mechanica:diamond_tool_bit",
+  "mechanica:machine_frame"
+ ],
+ "steps": [
+  {
+   "add": {
+    "0 0 0": "mechanica:fuel_engine[facing=north,lit=true]",
+    "0 0 1": "mechanica:conveyor[facing=west]",
+    "0 0 2": "mechanica:saw[facing=south]",
+    "1 0 1": "mechanica:conveyor[facing=west]",
+    "1 0 2": "mechanica:lathe[facing=south]",
+    "2 0 1": "mechanica:conveyor[facing=west]",
+    "2 0 2": "mechanica:drill[facing=south]",
+    "3 0 1": "mechanica:conveyor[facing=west]",
+    "3 0 2": "mechanica:mill[facing=south]",
+    "4 0 1": "mechanica:conveyor[facing=west]"
+   },
+   "turn": {
+    "0 0 0": [
+     20.0,
+     0
+    ],
+    "0 0 1": [
+     0,
+     1.2
+    ],
+    "1 0 1": [
+     0,
+     1.2
+    ],
+    "2 0 1": [
+     0,
+     1.2
+    ],
+    "3 0 1": [
+     0,
+     1.2
+    ],
+    "4 0 1": [
+     0,
+     1.2
+    ]
+   },
+   "mark": [
+    "0 0 2",
+    "1 0 2",
+    "2 0 2",
+    "3 0 2"
+   ]
+  },
+  {
+   "turn": {
+    "0 0 0": [
+     20.0,
+     0
+    ],
+    "0 0 1": [
+     0,
+     1.2
+    ],
+    "0 0 2": [
+     20.0,
+     20.0
+    ],
+    "1 0 1": [
+     0,
+     1.2
+    ],
+    "1 0 2": [
+     20.0,
+     20.0
+    ],
+    "2 0 1": [
+     0,
+     1.2
+    ],
+    "2 0 2": [
+     20.0,
+     20.0
+    ],
+    "3 0 1": [
+     0,
+     1.2
+    ],
+    "3 0 2": [
+     20.0,
+     20.0
+    ],
+    "4 0 1": [
+     0,
+     1.2
+    ]
+   }
+  },
+  {
+   "add": {
+    "4 0 2": "mechanica:assembler[facing=south]"
+   },
+   "turn": {
+    "0 0 0": [
+     20.0,
+     0
+    ],
+    "0 0 1": [
+     0,
+     1.2
+    ],
+    "0 0 2": [
+     20.0,
+     20.0
+    ],
+    "1 0 1": [
+     0,
+     1.2
+    ],
+    "1 0 2": [
+     20.0,
+     20.0
+    ],
+    "2 0 1": [
+     0,
+     1.2
+    ],
+    "2 0 2": [
+     20.0,
+     20.0
+    ],
+    "3 0 1": [
+     0,
+     1.2
+    ],
+    "3 0 2": [
+     20.0,
+     20.0
+    ],
+    "4 0 1": [
+     0,
+     1.2
+    ],
+    "4 0 2": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "4 0 2"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,218 @@
+package com.mechanica.gametest;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.mechanica.core.MechanicaConstants;
+import com.mechanica.industrial.minecraft.Operable;
+import com.mechanica.industrial.minecraft.ShaftNodeBlockEntity;
+import com.mechanica.progression.manual.Lesson;
+import com.mechanica.registry.Ids;
+import com.mechanica.registry.ModBlocks;
+import com.mechanica.registry.ModItems;
+import com.mechanica.structures.hand.HandGrip;
+import com.mechanica.structures.minecraft.StructureManager;
+import com.mechanica.structures.vehicle.VehicleBuilder;
+import com.mojang.authlib.GameProfile;
+import java.io.IOException;
+import java.io.Reader;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.stream.Stream;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.joml.Vector3dc;
+
+/** O que o manual mostra funciona de verdade; e a mao empurra os corpos soltos. */
+@GameTestHolder(MechanicaConstants.MOD_ID)
+@PrefixGameTestTemplate(false)
+public final class ManualGameTests {
+    /** As cenas nao cabem na sala: ficam no ar, cada teste numa altura. */
+    private static final int ABOVE = 30;
+    private static final int FLOOR_HEIGHT = 20;
+    private static final int SPIN_UP = 300;
+    private static final double SAME = 0.02;
+
+    private ManualGameTests() {}
+
+    private static Path folder() {
+        return ModList.get().getModFileById(MechanicaConstants.MOD_ID).getFile().findResource("assets", MechanicaConstants.MOD_ID, "manual");
+    }
+
+    private static Lesson read(Path file) {
+        try (Reader in = Files.newBufferedReader(file)) {
+            JsonObject json = JsonParser.parseReader(in).getAsJsonObject();
+            return Lesson.read(Ids.id(file.getFileName().toString().replace(".json", "")), json);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    private static Lesson lesson(String name) {
+        return read(folder().resolve(name + ".json"));
+    }
+
+    /** Poe a cena do ultimo passo, sem avisar os vizinhos. */
+    private static Map<BlockPos, BlockState> place(ServerLevel level, BlockPos origin, Lesson lesson, int step) {
+        Map<BlockPos, BlockState> scene = lesson.scene(step);
+        scene.forEach((p, s) -> level.setBlock(origin.offset(p), s, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE));
+        return scene;
+    }
+
+    private static void clear(ServerLevel level, BlockPos origin, Map<BlockPos, BlockState> scene) {
+        scene.keySet().forEach(p -> level.setBlock(origin.offset(p), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE));
+    }
+
+    /** Todas as licoes carregam, e cada cano, cabo e barra desenhado e como o jogo o ligaria. */
+    @GameTest(template = ContentGameTests.ROOM)
+    public static void scenesLookLikeTheGame(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = helper.absolutePos(new BlockPos(4, ABOVE, 4));
+        List<Path> files = new ArrayList<>();
+        try (Stream<Path> all = Files.list(folder())) {
+            all.forEach(files::add);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        helper.assertTrue(files.size() >= 15, "so " + files.size() + " licoes");
+        for (Path file : files) {
+            Lesson lesson = read(file);
+            for (int step = 0; step < lesson.steps().size(); step++) {
+                Map<BlockPos, BlockState> scene = place(level, origin, lesson, step);
+                int shown = step;
+                scene.forEach((p, s) -> {
+                    BlockState joined = Block.updateFromNeighbourShapes(s, level, origin.offset(p));
+                    helper.assertTrue(joined == s, lesson.id() + " passo " + (shown + 1) + ", " + p + ": " + s + " deveria ser " + joined);
+                });
+                clear(level, origin, scene);
+            }
+        }
+        helper.succeed();
+    }
+
+    /** Os motores das cenas, com carvao, giram tudo que o manual mostra girando, na mesma proporcao e no mesmo sentido. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * SPIN_UP)
+    public static void machinesInTheManualTurn(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        FakePlayer player = FakePlayerFactory.getMinecraft(level);
+        List<String> names = List.of("power", "gears", "line", "machining", "bearing", "piston", "trouble");
+        List<Runnable> checks = new ArrayList<>();
+        for (int i = 0; i < names.size(); i++) {
+            Lesson lesson = lesson(names.get(i));
+            int last = lesson.steps().size() - 1;
+            BlockPos origin = helper.absolutePos(new BlockPos(4, ABOVE + FLOOR_HEIGHT * (i + 1), 4));
+            Map<BlockPos, BlockState> scene = place(level, origin, lesson, last);
+            BlockPos engine = scene.entrySet().stream().filter(e -> e.getValue().is(ModBlocks.FUEL_ENGINE.get())).findFirst().orElseThrow().getKey();
+            ((Operable) level.getBlockEntity(origin.offset(engine))).useItem(new ItemStack(Items.COAL, 16), player);
+            for (Lesson.Belt b : lesson.steps().get(last).belts()) {
+                player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.DRIVE_BELT.get(), 16));
+                for (BlockPos p : List.of(origin.offset(b.from()), origin.offset(b.to()))) {
+                    level.getBlockState(p).useItemOn(player.getMainHandItem(), level, player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(p), Direction.UP, p, false));
+                }
+                player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            }
+            checks.add(() -> {
+                double reference = omega(level, origin.offset(engine)) / lesson.steps().get(last).turn().get(engine).shaft();
+                helper.assertTrue(Math.abs(reference) > 0.1, lesson.id() + ": o motor nao gira");
+                lesson.steps().get(last).turn().forEach((p, turn) -> {
+                    if (turn.shaft() != 0.0) {
+                        double ratio = omega(level, origin.offset(p)) / turn.shaft() / reference;
+                        helper.assertTrue(Math.abs(ratio - 1.0) < SAME, lesson.id() + " em " + p + ": " + ratio + " do que o manual mostra");
+                    }
+                });
+                clear(level, origin, scene);
+            });
+        }
+        helper.runAfterDelay(SPIN_UP, () -> {
+            checks.forEach(Runnable::run);
+            helper.succeed();
+        });
+    }
+
+    private static double omega(ServerLevel level, BlockPos pos) {
+        return level.getBlockEntity(pos) instanceof ShaftNodeBlockEntity part ? part.shaftState().omega() : Double.NaN;
+    }
+
+    /** Carro, helicoptero e aviao copiados do manual montam inteiros e sem nenhum aviso. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 100)
+    public static void vehiclesInTheManualAssemble(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        StructureManager manager = StructureManager.get(level);
+        List<String> names = List.of("car", "helicopter", "airplane");
+        for (int i = 0; i < names.size(); i++) {
+            Lesson lesson = lesson(names.get(i));
+            BlockPos origin = helper.absolutePos(new BlockPos(4, ABOVE + FLOOR_HEIGHT * (i + 9), 4));
+            Map<BlockPos, BlockState> scene = place(level, origin, lesson, lesson.steps().size() - 1);
+            BlockPos cockpit = origin.offset(scene.entrySet().stream().filter(e -> e.getValue().is(ModBlocks.COCKPIT.get())).findFirst().orElseThrow().getKey());
+            level.getBlockState(cockpit).useWithoutItem(level, FakePlayerFactory.getMinecraft(level), new BlockHitResult(Vec3.atCenterOf(cockpit), Direction.UP, cockpit, false));
+            UUID id = manager.nearest(cockpit.getX() + 0.5, cockpit.getY() + 0.5, cockpit.getZ() + 0.5, 6.0).orElse(null);
+            helper.assertTrue(id != null, lesson.id() + " nao montou");
+            int parts = manager.records().get(id).structure().parts().size();
+            VehicleBuilder.Advice advice = manager.advice(id);
+            manager.disassemble(id);
+            helper.assertTrue(parts == scene.size() && advice == VehicleBuilder.Advice.NONE, lesson.id() + ": " + parts + " de " + scene.size() + " blocos, aviso " + advice);
+            clear(level, origin, scene);
+        }
+        helper.succeed();
+    }
+
+    /** Uma pessoa pega uma caixa solta e anda para tras: a caixa vai atras, e largada fica. Com algo na mao, nada acontece. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 300)
+    public static void aHandDragsALooseCrate(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        StructureManager manager = StructureManager.get(level);
+        BlockPos crate = new BlockPos(2, 2, 4);
+        helper.setBlock(crate, ModBlocks.PHYSICS_CORE.get());
+        helper.setBlock(crate.above(), Blocks.OAK_PLANKS);
+        FakePlayer player = FakePlayerFactory.get(level, new GameProfile(UUID.nameUUIDFromBytes("mechanica:mao".getBytes()), "mao"));
+        ItemStack glue = new ItemStack(ModItems.STRONG_GLUE.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, glue);
+        for (BlockPos p : List.of(helper.absolutePos(crate), helper.absolutePos(crate.above()))) {
+            glue.onItemUseFirst(new net.minecraft.world.item.context.UseOnContext(level, player, InteractionHand.MAIN_HAND, glue, new BlockHitResult(Vec3.atCenterOf(p), Direction.UP, p, false)));
+        }
+        BlockPos core = helper.absolutePos(crate);
+        helper.assertTrue(((Operable) level.getBlockEntity(core)).useEmptyHand(player) != null, "o nucleo nao respondeu");
+        UUID id = manager.nearest(core.getX() + 0.5, core.getY() + 0.5, core.getZ() + 0.5, 3.0).orElse(null);
+        helper.assertTrue(id != null, "nao soltou");
+        double mass = manager.records().get(id).structure().massKg();
+        double[] from = new double[1];
+        helper.startSequence().thenIdle(40).thenExecute(() -> {
+            Vector3dc p = manager.records().get(id).state().position();
+            from[0] = p.x();
+            player.moveTo(p.x() + 2.2, p.y() - 1.0, p.z(), 90.0F, 20.0F); // olha para o oeste
+            manager.hands().touch(player, id, true); // ainda com a cola na mao
+            helper.assertTrue(manager.records().get(id).state().velocity().length() < 0.05, "mexeu com a mao ocupada");
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            manager.hands().touch(player, id, true);
+        }).thenExecuteFor(60, () -> player.moveTo(player.getX() + 0.05, player.getY(), player.getZ(), 90.0F, 20.0F)).thenExecute(() -> {
+            double moved = manager.records().get(id).state().position().x() - from[0];
+            helper.assertTrue(moved > 1.5, "a caixa de " + mass + " kg andou " + moved + " m; da para erguer " + HandGrip.LIFT_KG);
+            manager.hands().release(player);
+            from[0] += moved;
+        }).thenIdle(40).thenExecute(() -> {
+            double x = manager.records().get(id).state().position().x();
+            helper.assertTrue(Math.abs(x - from[0]) < 1.0, "largada, ainda andou " + (x - from[0]));
+            manager.disassemble(id);
+        }).thenSucceed();
+    }
+}

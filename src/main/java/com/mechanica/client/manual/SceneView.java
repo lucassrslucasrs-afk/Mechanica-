@@ -1,0 +1,214 @@
+package com.mechanica.client.manual;
+
+import com.mechanica.client.render.BeltDrawer;
+import com.mechanica.client.render.PartDrawer;
+import com.mechanica.client.render.ScrewPistonRenderer;
+import com.mechanica.mechanical.grid.BeltKind;
+import com.mechanica.progression.manual.GroupMotion;
+import com.mechanica.progression.manual.Lesson;
+import com.mechanica.structures.minecraft.ScrewPistonBlock;
+import com.mojang.blaze3d.platform.Lighting;
+import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.SlabType;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+/** Desenha um passo de uma licao numa area da tela, com as pecas se mexendo. O arrastar do mouse gira a cena. */
+final class SceneView {
+    private static final int LIGHT = LightTexture.FULL_BRIGHT;
+    private static final int NO_OVERLAY = OverlayTexture.NO_OVERLAY;
+    /** Altura do piso da cena. */
+    private static final int FLOOR = -1;
+    /** Na frente do fundo da tela. */
+    private static final float DEPTH = 400.0F;
+    private static final float FILL = 0.9F;
+    /** Um bloco novo cai no lugar em tanto tempo (s), um depois do outro. */
+    private static final double DROP = 0.35;
+    private static final double STAGGER = 0.03;
+    private static final double DROP_HEIGHT = 0.8;
+    /** Balanco da cena enquanto ninguem mexe (graus e rad/s). */
+    private static final double SWAY = 10.0;
+    private static final double SWAY_RATE = 0.35;
+    private static final double MIN_PITCH = 5.0;
+    private static final double MAX_PITCH = 80.0;
+    private static final double DEGREES_PER_PIXEL = 0.8;
+    private static final BlockState[] TILES = {Blocks.SMOOTH_STONE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP),
+            Blocks.POLISHED_ANDESITE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP)};
+    /** Agua so se desenha dentro de um mundo. */
+    private static final BlockState WATER = Blocks.BLUE_STAINED_GLASS.defaultBlockState();
+
+    private final Lesson lesson;
+    private final BlockPos min;
+    private final BlockPos max;
+    private int step;
+    private Map<BlockPos, BlockState> blocks = Map.of();
+    /** Blocos que acabaram de entrar, na ordem em que caem. */
+    private List<BlockPos> arriving = List.of();
+    private double clock;
+    private double started;
+    private double yaw = 35.0;
+    private double pitch = 28.0;
+    private boolean touched;
+
+    SceneView(Lesson lesson, int step) {
+        this.lesson = lesson;
+        BlockPos.MutableBlockPos low = new BlockPos.MutableBlockPos(Integer.MAX_VALUE, FLOOR, Integer.MAX_VALUE);
+        BlockPos.MutableBlockPos high = new BlockPos.MutableBlockPos(Integer.MIN_VALUE, 0, Integer.MIN_VALUE);
+        lesson.steps().forEach(s -> s.add().keySet().forEach(p -> {
+            low.set(Math.min(low.getX(), p.getX()), FLOOR, Math.min(low.getZ(), p.getZ()));
+            high.set(Math.max(high.getX(), p.getX()), Math.max(high.getY(), p.getY()), Math.max(high.getZ(), p.getZ()));
+        }));
+        this.min = low.offset(-1, 0, -1);
+        this.max = high.offset(1, 0, 1);
+        show(step);
+    }
+
+    Lesson lesson() {
+        return lesson;
+    }
+
+    int step() {
+        return step;
+    }
+
+    void show(int next) {
+        Map<BlockPos, BlockState> before = next == 0 ? Map.of() : lesson.scene(next - 1);
+        step = next;
+        blocks = lesson.scene(next);
+        arriving = new ArrayList<>();
+        lesson.steps().get(next).add().forEach((p, s) -> {
+            if (!before.containsKey(p) || before.get(p).getBlock() != s.getBlock()) {
+                arriving.add(p);
+            }
+        });
+        started = clock;
+    }
+
+    void drag(double dx, double dy) {
+        touched = true;
+        yaw += DEGREES_PER_PIXEL * dx;
+        pitch = Math.clamp(pitch + DEGREES_PER_PIXEL * dy, MIN_PITCH, MAX_PITCH);
+    }
+
+    /** @param seconds tempo desde o quadro anterior */
+    void render(GuiGraphics g, int x, int y, int wide, int high, double seconds) {
+        clock += seconds;
+        double sway = touched ? 0.0 : SWAY * Math.sin(SWAY_RATE * clock);
+        double across = Math.hypot(max.getX() - min.getX() + 1.0, max.getZ() - min.getZ() + 1.0);
+        double tall = max.getY() - min.getY() + 0.5;
+        double tilt = Math.toRadians(pitch);
+        float scale = (float) (FILL * Math.min(wide / across, high / (tall * Math.cos(tilt) + across * Math.sin(tilt))));
+        PoseStack poses = g.pose();
+        g.flush();
+        g.enableScissor(x, y, x + wide, y + high);
+        poses.pushPose();
+        poses.translate(x + 0.5F * wide, y + 0.5F * high, DEPTH);
+        poses.scale(scale, -scale, scale);
+        poses.mulPose(new Quaternionf().rotationXYZ((float) tilt, (float) Math.toRadians(yaw + sway), 0.0F));
+        poses.translate(-0.5 * (min.getX() + max.getX() + 1), -0.5 * (min.getY() + 0.5 + max.getY() + 1), -0.5 * (min.getZ() + max.getZ() + 1));
+        Lighting.setupFor3DItems();
+        MultiBufferSource.BufferSource buffers = g.bufferSource();
+        floor(poses, buffers);
+        blocks.forEach((p, s) -> block(poses, buffers, p, s));
+        lesson.steps().get(step).belts().forEach(b -> belt(poses, buffers, b));
+        marks(poses, buffers);
+        buffers.endBatch();
+        poses.popPose();
+        g.disableScissor();
+    }
+
+    private void floor(PoseStack poses, MultiBufferSource buffers) {
+        for (BlockPos p : BlockPos.betweenClosed(min.getX(), FLOOR, min.getZ(), max.getX(), FLOOR, max.getZ())) {
+            if (!blocks.containsKey(p)) {
+                poses.pushPose();
+                poses.translate(p.getX(), p.getY(), p.getZ());
+                Minecraft.getInstance().getBlockRenderer().renderSingleBlock(TILES[Math.floorMod(p.getX() + p.getZ(), 2)], poses, buffers, LIGHT, NO_OVERLAY);
+                poses.popPose();
+            }
+        }
+    }
+
+    private Lesson.Turn turn(BlockPos p) {
+        return lesson.steps().get(step).turn().getOrDefault(p, new Lesson.Turn(0.0, 0.0));
+    }
+
+    /** Quanto o grupo andou agora. */
+    private double travel() {
+        GroupMotion m = lesson.steps().get(step).motion();
+        return m == null ? 0.0 : m.at(clock - started);
+    }
+
+    private void block(PoseStack poses, MultiBufferSource buffers, BlockPos p, BlockState state) {
+        int turnToFall = arriving.indexOf(p);
+        double here = turnToFall < 0 ? 1.0 : Math.clamp((clock - started - STAGGER * turnToFall) / DROP, 0.0, 1.0);
+        if (here == 0.0) {
+            return;
+        }
+        double left = Math.pow(1.0 - here, 3.0);
+        poses.pushPose();
+        if (lesson.steps().get(step).moved().contains(p)) {
+            carry(poses, lesson.steps().get(step).motion());
+        }
+        poses.translate(p.getX(), p.getY() + DROP_HEIGHT * left, p.getZ());
+        if (left > 0.0) {
+            float size = (float) (1.0 - left);
+            poses.translate(0.5F, 0.5F, 0.5F);
+            poses.scale(size, size, size);
+            poses.translate(-0.5F, -0.5F, -0.5F);
+        }
+        Minecraft.getInstance().getBlockRenderer().renderSingleBlock(state.is(Blocks.WATER) ? WATER : state, poses, buffers, LIGHT, NO_OVERLAY);
+        PartDrawer.drawModel(state, Math.floorMod(p.getX() + p.getY() + p.getZ(), 2) != 0, turn(p).shaft() * clock, turn(p).work() * clock, poses, buffers, LIGHT, NO_OVERLAY);
+        if (state.getBlock() instanceof ScrewPistonBlock) {
+            ScrewPistonRenderer.drawRod(state, travel(), poses, buffers, LIGHT, NO_OVERLAY);
+        }
+        poses.popPose();
+    }
+
+    private void carry(PoseStack poses, GroupMotion m) {
+        Vector3f axis = switch (m.axis()) {
+            case X -> new Vector3f(1.0F, 0.0F, 0.0F);
+            case Y -> new Vector3f(0.0F, 1.0F, 0.0F);
+            case Z -> new Vector3f(0.0F, 0.0F, 1.0F);
+        };
+        float now = (float) travel();
+        if (m.kind() == GroupMotion.Kind.SLIDE) {
+            poses.translate(axis.x * now, axis.y * now, axis.z * now);
+            return;
+        }
+        poses.translate(m.x(), m.y(), m.z());
+        poses.mulPose(new Quaternionf().rotationAxis(now, axis));
+        poses.translate(-m.x(), -m.y(), -m.z());
+    }
+
+    private void belt(PoseStack poses, MultiBufferSource buffers, Lesson.Belt belt) {
+        poses.pushPose();
+        poses.translate(belt.from().getX(), belt.from().getY(), belt.from().getZ());
+        BeltDrawer.draw(BeltKind.BELT, blocks.get(belt.from()).getValue(RotatedPillarBlock.AXIS), belt.to().subtract(belt.from()), PartDrawer.shown(turn(belt.from()).shaft() * clock), poses, buffers, LIGHT, LIGHT, NO_OVERLAY);
+        poses.popPose();
+    }
+
+    /** Contorno de latao que pulsa em volta dos blocos em destaque. */
+    private void marks(PoseStack poses, MultiBufferSource buffers) {
+        float glow = (float) (0.65 + 0.35 * Math.sin(5.0 * clock));
+        double out = 0.03;
+        for (BlockPos p : lesson.steps().get(step).mark()) {
+            LevelRenderer.renderLineBox(poses, buffers.getBuffer(RenderType.lines()), p.getX() - out, p.getY() - out, p.getZ() - out, p.getX() + 1 + out, p.getY() + 1 + out, p.getZ() + 1 + out,
+                    1.0F, 0.8F, 0.3F, glow);
+        }
+    }
+}

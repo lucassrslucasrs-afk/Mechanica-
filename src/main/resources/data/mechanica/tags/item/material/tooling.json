@@ -1,11 +1,12 @@
 {
   "values": [
+    "mechanica:diamond_tool_bit",
+    "mechanica:engineer_manual",
+    "mechanica:gear_mold",
+    "mechanica:hardened_tool_bit",
     "mechanica:ingot_mold",
     "mechanica:plate_mold",
-    "mechanica:gear_mold",
     "mechanica:steel_tool_bit",
-    "mechanica:hardened_tool_bit",
-    "mechanica:diamond_tool_bit",
     "mechanica:strong_glue"
   ]
 }

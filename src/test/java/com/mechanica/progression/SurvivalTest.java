@@ -75,7 +75,7 @@ class SurvivalTest {
     private static Map<String, Set<String>> evidence() throws IOException {
         Map<String, Set<String>> out = new TreeMap<>();
         Crafting.read(Crafting.DATA.resolve("advancement")).forEach((name, o) -> {
-            if (!name.startsWith("unlock/")) {
+            if (!name.startsWith("unlock/") && !name.startsWith("gift/")) {
                 Set<String> items = new TreeSet<>();
                 Json.object(o.get("criteria")).values().forEach(c -> Json.list(Json.object(Json.object(c).get("conditions")).get("items"))
                         .forEach(i -> items.add(Json.object(i).get("items").toString())));

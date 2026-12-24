@@ -41,6 +41,7 @@ class ProgressionTest {
 
     private static Map<String, Technology> tree() throws IOException {
         Map<String, Map<String, Object>> files = Crafting.read(Crafting.DATA.resolve("advancement"));
+        files.keySet().removeIf(k -> k.startsWith("gift/")); // presente, e nao tecnologia
         Map<String, Technology> out = new TreeMap<>();
         for (Map.Entry<String, Map<String, Object>> e : files.entrySet()) {
             if (e.getKey().startsWith("unlock/")) {

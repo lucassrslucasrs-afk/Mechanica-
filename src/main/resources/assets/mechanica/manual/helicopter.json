@@ -1,0 +1,105 @@
+{
+ "order": 12,
+ "icon": "mechanica:propeller",
+ "items": [
+  "mechanica:propeller"
+ ],
+ "steps": [
+  {
+   "add": {
+    "-1 0 -3": "mechanica:vehicle_frame",
+    "-1 0 0": "mechanica:vehicle_frame",
+    "-1 1 -3": "mechanica:vehicle_frame",
+    "-1 1 0": "mechanica:vehicle_frame",
+    "0 1 -3": "mechanica:vehicle_frame",
+    "0 1 -2": "mechanica:vehicle_frame",
+    "0 1 -1": "mechanica:vehicle_frame",
+    "0 1 0": "mechanica:vehicle_frame",
+    "0 2 -1": "mechanica:vehicle_seat[facing=south]",
+    "0 2 0": "mechanica:cockpit[facing=north]",
+    "1 0 -3": "mechanica:vehicle_frame",
+    "1 0 0": "mechanica:vehicle_frame",
+    "1 1 -3": "mechanica:vehicle_frame",
+    "1 1 0": "mechanica:vehicle_frame"
+   }
+  },
+  {
+   "add": {
+    "0 2 -3": "mechanica:vehicle_engine[facing=north]",
+    "0 2 -2": "mechanica:cardan[facing=north,turn=up]",
+    "0 3 -2": "mechanica:shaft[axis=y]"
+   },
+   "mark": [
+    "0 2 -3",
+    "0 2 -2",
+    "0 3 -2"
+   ]
+  },
+  {
+   "add": {
+    "0 4 -2": "mechanica:propeller[facing=up,size=2]",
+    "0 5 -2": "mechanica:propeller[facing=up,size=2]"
+   },
+   "mark": [
+    "0 4 -2",
+    "0 5 -2"
+   ]
+  },
+  {
+   "turn": {
+    "0 2 -3": [
+     20.0,
+     20.0
+    ],
+    "0 2 -2": [
+     20.0,
+     20.0
+    ],
+    "0 3 -2": [
+     20.0,
+     20.0
+    ],
+    "0 4 -2": [
+     20.0,
+     20.0
+    ],
+    "0 5 -2": [
+     20.0,
+     20.0
+    ]
+   },
+   "motion": {
+    "kind": "slide",
+    "axis": "y",
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "reach": 2.0,
+    "seconds": 6,
+    "blocks": [
+     "0 2 0",
+     "0 2 -1",
+     "0 1 0",
+     "0 1 -1",
+     "0 1 -2",
+     "0 1 -3",
+     "-1 0 0",
+     "-1 1 0",
+     "1 0 0",
+     "1 1 0",
+     "-1 0 -3",
+     "-1 1 -3",
+     "1 0 -3",
+     "1 1 -3",
+     "0 2 -3",
+     "0 2 -2",
+     "0 3 -2",
+     "0 4 -2",
+     "0 5 -2"
+    ]
+   }
+  }
+ ]
+}

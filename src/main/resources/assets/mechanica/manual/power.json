@@ -1,0 +1,60 @@
+{
+ "order": 0,
+ "icon": "mechanica:fuel_engine",
+ "items": [
+  "mechanica:fuel_engine",
+  "mechanica:shaft",
+  "mechanica:press"
+ ],
+ "steps": [
+  {
+   "add": {
+    "0 0 0": "mechanica:fuel_engine[facing=west,lit=false]"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "add": {
+    "1 0 0": "mechanica:shaft[axis=x]",
+    "2 0 0": "mechanica:shaft[axis=x]"
+   },
+   "mark": [
+    "1 0 0",
+    "2 0 0"
+   ]
+  },
+  {
+   "add": {
+    "3 0 0": "mechanica:press[facing=east]"
+   },
+   "mark": [
+    "3 0 0"
+   ]
+  },
+  {
+   "add": {
+    "0 0 0": "mechanica:fuel_engine[facing=west,lit=true]"
+   },
+   "turn": {
+    "0 0 0": [
+     20.0,
+     20.0
+    ],
+    "1 0 0": [
+     20.0,
+     20.0
+    ],
+    "2 0 0": [
+     20.0,
+     20.0
+    ],
+    "3 0 0": [
+     20.0,
+     20.0
+    ]
+   }
+  }
+ ]
+}

@@ -261,6 +261,14 @@ final class TestDrive {
         Shelf.build(level);
     }
 
+    /** O carro simples, sem carvao, virado para o sul. */
+    static void stalled(ServerLevel level, ServerPlayer player, int x, int z) {
+        Yard y = new Yard(level, player, x, z);
+        car(y);
+        y.put(Blocks.AIR.defaultBlockState(), 3, 1, 1);
+        y.put(state("vehicle_engine").setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST), 3, 1, 1);
+    }
+
     /** Transmissao toda a mostra: motor, caixa de marchas, embreagem e uma correia ate o eixo de tras. */
     private static void geared(Yard y) {
         y.cabin();

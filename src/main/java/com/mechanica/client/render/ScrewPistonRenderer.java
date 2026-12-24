@@ -63,8 +63,13 @@ public final class ScrewPistonRenderer implements BlockEntityRenderer<ScrewPisto
         parts.render(piston, partialTick, poses, buffers, light, overlay);
         double out = extension(piston, partialTick);
         int outside = LevelRenderer.getLightColor(piston.getLevel(), piston.getBlockPos().relative(piston.getBlockState().getValue(MountBlock.FACING)));
+        drawRod(piston.getBlockState(), out, poses, buffers, outside, overlay);
+    }
+
+    /** Cabeca e haste. @param out quanto estao para fora (blocos) */
+    public static void drawRod(BlockState state, double out, PoseStack poses, MultiBufferSource buffers, int outside, int overlay) {
         poses.pushPose();
-        PartDrawer.orient(poses, piston.getBlockState());
+        PartDrawer.orient(poses, state);
         poses.pushPose();
         poses.translate(0.0, 0.0, -out);
         PartDrawer.model(HEAD, poses, buffers, 1.0F, 1.0F, 1.0F, outside, overlay);

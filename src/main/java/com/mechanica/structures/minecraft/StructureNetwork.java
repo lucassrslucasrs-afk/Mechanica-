@@ -45,7 +45,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /** Pacotes das estruturas. O cliente nunca informa estado: so pede para sentar e diz que teclas o piloto aperta. */
 public final class StructureNetwork {
-    private static final String VERSION = "5";
+    private static final String VERSION = "6";
     /** Limite de memoria ao ler o NBT recebido. */
     private static final long MAX_NBT_BYTES = 64L * 1024 * 1024;
 
@@ -189,6 +189,25 @@ public final class StructureNetwork {
         }
     }
 
+    /** O que a mao faz com um corpo solto. */
+    public enum HandAction { GRAB, RELEASE, SHOVE }
+
+    /** Mao vazia num corpo solto. O servidor refaz a mira: daqui so vem qual corpo. */
+    public record HandPayload(int entityId, HandAction action) implements CustomPacketPayload {
+        public static final Type<HandPayload> TYPE = new Type<>(Ids.id("structure_hand"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, HandPayload> CODEC = StreamCodec.of(
+                (buf, p) -> {
+                    buf.writeVarInt(p.entityId);
+                    buf.writeEnum(p.action);
+                },
+                buf -> new HandPayload(buf.readVarInt(), buf.readEnum(HandAction.class)));
+
+        @Override
+        public Type<HandPayload> type() {
+            return TYPE;
+        }
+    }
+
     /** O piloto quer desmontar o veiculo onde ele esta. */
     public record DockPayload() implements CustomPacketPayload {
         public static final Type<DockPayload> TYPE = new Type<>(Ids.id("structure_dock"));
@@ -211,6 +230,7 @@ public final class StructureNetwork {
                 .playToClient(PosePayload.TYPE, PosePayload.CODEC, StructureNetwork::receivePose)
                 .playToClient(PanelPayload.TYPE, PanelPayload.CODEC, StructureNetwork::receivePanel)
                 .playToClient(MotionsPayload.TYPE, MotionsPayload.CODEC, StructureNetwork::receiveMotions)
+                .playToServer(HandPayload.TYPE, HandPayload.CODEC, StructureNetwork::receiveHand)
                 .playToServer(DockPayload.TYPE, DockPayload.CODEC, StructureNetwork::receiveDock)
                 .playToServer(SitPayload.TYPE, SitPayload.CODEC, StructureNetwork::receiveSit)
                 .playToServer(KeysPayload.TYPE, KeysPayload.CODEC, StructureNetwork::receiveKeys);
@@ -238,6 +258,18 @@ public final class StructureNetwork {
         if (context.player() instanceof ServerPlayer player && PacketGuard.allowRequest(player) && player.getVehicle() instanceof StructureEntity entity
                 && entity.pilot() == player) {
             player.displayClientMessage(VehicleAssembly.disassemble(StructureManager.get(player.serverLevel()), entity.structureId(), player), true);
+        }
+    }
+
+    private static void receiveHand(HandPayload p, IPayloadContext context) {
+        if (!(context.player() instanceof ServerPlayer player)) {
+            return;
+        }
+        Hands hands = StructureManager.get(player.serverLevel()).hands();
+        if (p.action == HandAction.RELEASE) {
+            hands.release(player);
+        } else if (PacketGuard.allowRequest(player) && entity(p.entityId, context) instanceof StructureEntity entity) {
+            hands.touch(player, entity.structureId(), p.action == HandAction.GRAB); // confere alcance e mao
         }
     }
 

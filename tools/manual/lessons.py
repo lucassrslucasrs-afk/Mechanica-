@@ -1,0 +1,156 @@
+"""As licoes: blocos de cada passo, o que se mexe e o texto em portugues e ingles. Posicoes (x, y, z) como no jogo: +z = sul."""
+FAST = 20.0  # eixo; a tela mostra cinco vezes mais devagar, como no jogo
+
+def row(a, b, state):
+    """Todos os blocos entre dois cantos."""
+    return {(x, y, z): state for x in range(min(a[0], b[0]), max(a[0], b[0]) + 1) for y in range(min(a[1], b[1]), max(a[1], b[1]) + 1) for z in range(min(a[2], b[2]), max(a[2], b[2]) + 1)}
+def turning(cells, rate, *also): return {p: (rate, rate) for p in (*cells, *also)}
+
+# ---------- 1 energia ----------
+E, S1, S2, P = (0, 0, 0), (1, 0, 0), (2, 0, 0), (3, 0, 0)
+power = dict(id='power', icon='fuel_engine', items=['fuel_engine', 'shaft', 'press'], title=('Motor, eixo e máquina', 'Engine, shaft and machine'), steps=[
+    dict(add={E: 'fuel_engine[facing=west,lit=false]'}, mark=[E], text=('Tudo começa num motor a combustível. O eixo dele sai por trás, do lado oposto ao da fornalha.', 'Everything starts with a fuel engine. Its shaft comes out of the back, opposite the firebox.')),
+    dict(add={S1: 'shaft[axis=x]', S2: 'shaft[axis=x]'}, mark=[S1, S2], text=('Eixos levam a rotação em linha reta. Sem encostar ponta com ponta, nada gira.', 'Shafts carry rotation in a straight line. Nothing turns unless their ends touch.')),
+    dict(add={P: 'press[facing=east]'}, mark=[P], text=('A máquina também recebe o eixo por trás. Ponha a prensa de costas para o motor.', 'The machine also takes the shaft from behind. Place the press with its back to the engine.')),
+    dict(add={E: 'fuel_engine[facing=west,lit=true]'}, turn=turning((E, S1, S2, P), FAST), text=('Clique no motor com carvão e na prensa com um lingote. Com a mão vazia, você pega o que ficou pronto e lê o estado da máquina.', 'Click the engine with coal and the press with an ingot. With an empty hand you collect the result and read the machine\'s status.')),
+])
+
+# ---------- 2 engrenagens ----------
+C1, C2, BIG, PA, PB = (1, 0, 0), (1, 0, 1), (1, 1, 2), (2, 1, 2), (2, 1, 5)
+gears = dict(id='gears', icon='cogwheel', items=['cogwheel', 'large_cogwheel', 'cardan', 'reverser', 'pulley', 'drive_belt', 'clutch', 'speed_controller'], title=('Engrenagens e correias', 'Gears and belts'), steps=[
+    dict(add={(0, 0, 0): 'fuel_engine[facing=west,lit=true]', C1: 'cogwheel[axis=x]', C2: 'cogwheel[axis=x]'}, mark=[C1, C2], turn={**turning(((0, 0, 0), C1), FAST), C2: -FAST},
+         text=('Duas engrenagens lado a lado giram ao contrário uma da outra, na mesma velocidade.', 'Two gears side by side turn opposite ways at the same speed.')),
+    dict(add={BIG: 'large_cogwheel[axis=x]'}, mark=[BIG], turn={**turning(((0, 0, 0), C1), FAST), C2: -FAST, BIG: FAST / 2},
+         text=('A grande encaixa na pequena em diagonal. Ela gira na metade da velocidade, com o dobro da força. Ao contrário, ganha velocidade e perde força.', 'The large gear meshes with a small one diagonally. It turns at half the speed with twice the torque. The other way round you gain speed and lose torque.')),
+    dict(add={PA: 'pulley[axis=x]', PB: 'pulley[axis=x]', (3, 1, 5): 'shaft[axis=x]'}, mark=[PA, PB], belts=[(PA, PB)], turn={**turning(((0, 0, 0), C1), FAST), C2: -FAST, **{p: FAST / 2 for p in (BIG, PA, PB, (3, 1, 5))}},
+         text=('Para levar a rotação longe, clique em duas polias com uma correia ou corrente. O sentido e a velocidade continuam iguais.', 'To carry rotation further, click two pulleys with a belt or chain. Direction and speed stay the same.')),
+    dict(add={(2, 0, 0): 'cardan[facing=west,turn=up]', (2, 1, 0): 'shaft[axis=y]', (2, 2, 0): 'shaft[axis=y]'}, mark=[(2, 0, 0)], belts=[(PA, PB)],
+         turn={**turning(((0, 0, 0), C1, (2, 0, 0), (2, 1, 0), (2, 2, 0)), FAST), C2: -FAST, **{p: FAST / 2 for p in (BIG, PA, PB, (3, 1, 5))}},
+         text=('A junta cardan vira a rotação para o lado, para cima ou para baixo. O inversor troca o sentido, a embreagem desliga com redstone e o variador muda a velocidade.', 'The cardan joint bends rotation sideways, up or down. The reverser flips direction, the clutch disconnects with redstone and the speed controller changes speed.')),
+])
+
+# ---------- 3 linha de producao ----------
+belt = row((0, 0, 1), (3, 0, 1), 'conveyor[facing=west]'); L1 = (0, 0, 0); tools = {(0, 0, 2): 'crusher[facing=south]', (1, 0, 2): 'grinder[facing=south]', (2, 0, 2): 'press[facing=south]', (3, 0, 2): 'mixer[facing=south]'}
+line = dict(id='line', icon='conveyor', items=['conveyor', 'item_elevator', 'item_chute', 'sorter', 'splitter', 'crusher', 'shredder', 'grinder', 'mixer', 'separator', 'compactor', 'item_loader', 'dispatcher', 'container', 'storage_bin'], title=('Linha de produção', 'Production line'), steps=[
+    dict(add={L1: 'fuel_engine[facing=north,lit=true]', **belt}, mark=list(belt), turn={L1: FAST, **{p: (0, 1.2) for p in belt}}, text=('A esteira leva itens e também passa a rotação para os quatro lados. Um motor só move a fila inteira.', 'Conveyors move items and also pass rotation to all four sides. One engine drives the whole row.')),
+    dict(add=tools, mark=list(tools), turn={L1: FAST, **{p: (0, 1.2) for p in belt}}, text=('Encoste as máquinas de costas para a esteira. Cada uma pede força: se o motor for fraco para todas, elas ficam lentas.', 'Put machines with their backs against the belt. Each one needs power: if the engine is too weak for all of them, they slow down.')),
+    dict(turn={L1: FAST, **{p: (0, 1.2) for p in belt}, **turning(tools, FAST)}, text=('O britador e o moedor transformam minério em mais metal do que a fornalha. Ponha os itens com um clique, ou com o carregador tirando de um baú.', 'The crusher and grinder get more metal from ore than a furnace does. Insert items by clicking, or let a loader take them from a chest.')),
+])
+
+# ---------- 4 metal ----------
+F, T, H, W = (0, 0, 0), (0, 0, 1), (3, 0, 0), (4, 0, 0)
+metal = dict(id='metal', icon='foundry', items=['foundry', 'casting_table', 'heat_treater', 'ingot_mold', 'plate_mold', 'gear_mold', 'steel_ingot'], title=('Aço e moldes', 'Steel and molds'), steps=[
+    dict(add={F: 'foundry[facing=south,lit=true]'}, mark=[F], text=('A fundição derrete metal com carvão. Ela esquenta aos poucos: leia a temperatura com a mão vazia.', 'The foundry melts metal with coal. It heats up slowly: read its temperature with an empty hand.')),
+    dict(add={T: 'casting_table[facing=south]'}, mark=[T], text=('A mesa de moldagem fica encostada na frente da fundição. Ponha um molde nela: lingote, chapa ou engrenagem. O molde não se gasta.', 'The casting table goes right in front of the foundry. Put a mold on it: ingot, plate or gear. Molds do not wear out.')),
+    dict(mark=[F], text=('Ferro com um pouco de pó de carvão, só 2% do peso, vira aço acima de 1538 °C. Sem o carvão, sai ferro mesmo.', 'Iron with a little coal dust, just 2% by weight, becomes steel above 1538 °C. Without the coal you just get iron.')),
+    dict(add={H: 'heat_treater[facing=south,lit=true]', W: 'minecraft:water'}, mark=[H, W], text=('O forno de tratamento endurece o aço. Para temperar, precisa de água encostada nele.', 'The heat treater hardens steel. To quench it, water must touch the furnace.')),
+])
+
+# ---------- 5 usinagem ----------
+belt5 = row((0, 0, 1), (4, 0, 1), 'conveyor[facing=west]'); shop = {(i, 0, 2): f'{n}[facing=south]' for i, n in enumerate(('saw', 'lathe', 'drill', 'mill'))}; ASM = (4, 0, 2)
+machining = dict(id='machining', icon='lathe', items=['saw', 'lathe', 'drill', 'mill', 'assembler', 'steel_tool_bit', 'hardened_tool_bit', 'diamond_tool_bit', 'machine_frame'], title=('Fazer peças', 'Making parts'), steps=[
+    dict(add={L1: 'fuel_engine[facing=north,lit=true]', **belt5, **shop}, mark=list(shop), turn={L1: FAST, **{p: (0, 1.2) for p in belt5}}, text=('Serra, torno, furadeira e fresadora cortam metal. Clique nelas com uma ponta de corte: sem ponta, não trabalham, e ela se gasta.', 'Saw, lathe, drill and mill cut metal. Click them with a tool bit: they do not work without one, and it wears out.')),
+    dict(turn={L1: FAST, **{p: (0, 1.2) for p in belt5}, **turning(shop, FAST)}, text=('Agachado e com a mão vazia, clique para escolher a peça. Clicar com a peça pronta também escolhe. Ponta gasta trabalha mais devagar.', 'Sneak and click with an empty hand to choose the part. Clicking with a finished part also selects it. A worn bit works more slowly.')),
+    dict(add={ASM: 'assembler[facing=south]'}, mark=[ASM], turn={L1: FAST, **{p: (0, 1.2) for p in belt5}, **turning(shop, FAST), ASM: (FAST, FAST)}, text=('A montadora junta as peças: rolamentos, válvulas, motores. O comando /mechanica recipe diz onde cada item é feito.', 'The assembler joins parts: bearings, valves, engines. The /mechanica recipe command tells where each item is made.')),
+])
+
+# ---------- 6 eletricidade ----------
+G, GE = (0, 0, 0), (0, 0, -1); wire = {(0, 1, 0): 'electric_cable', (1, 1, 0): 'electric_cable'}; far = {(3, 1, 0): 'electric_cable', (4, 1, 0): 'electric_cable'}
+electricity = dict(id='electricity', icon='electric_lamp', items=['generator', 'electric_cable', 'electric_motor', 'electric_lamp', 'circuit_breaker', 'fuse_box', 'transformer', 'basic_battery', 'advanced_battery', 'industrial_battery', 'electric_heater', 'heat_conductor'], title=('Eletricidade', 'Electricity'), steps=[
+    dict(add={G: 'generator[facing=south]', GE: 'fuel_engine[facing=north,lit=true]'}, mark=[G], turn=turning((G, GE), FAST), text=('O gerador recebe um eixo por trás e faz eletricidade.', 'The generator takes a shaft from behind and makes electricity.')),
+    dict(add={**wire, (2, 1, 0): 'circuit_breaker[enabled=true,facing=east]', **far}, mark=[(2, 1, 0)], turn=turning((G, GE), FAST), text=('Cabos se ligam sozinhos. O disjuntor desarma quando passa corrente demais; o fusível queima e pede um fio de cobre novo. Sem eles, quem queima é o cabo.', 'Cables join by themselves. The breaker trips when too much current flows; the fuse blows and needs a new copper wire. Without them, the cable burns.')),
+    dict(add={(4, 2, 0): 'electric_lamp[level=15]', (3, 0, 0): 'electric_motor[facing=south]', (3, 0, -1): 'shaft[axis=z]'}, mark=[(4, 2, 0), (3, 0, 0)], turn=turning((G, GE, (3, 0, 0), (3, 0, -1)), FAST), text=('Lâmpada, motor elétrico e aquecedor usam a energia. O eixo do motor elétrico também sai por trás.', 'Lamps, electric motors and heaters use the energy. The electric motor\'s shaft also comes out of the back.')),
+    dict(add={(4, 0, 0): 'basic_battery[charge=3,facing=south]'}, mark=[(4, 0, 0)], turn=turning((G, GE, (3, 0, 0), (3, 0, -1)), FAST), text=('A bateria guarda o que sobra. Para longe, um transformador sobe a tensão e perde menos no caminho.', 'The battery stores the surplus. For long distances, a transformer raises the voltage and loses less on the way.')),
+])
+
+# ---------- 7 vapor ----------
+B, TU, CO = (0, 0, 0), (2, 1, 0), (2, 0, 0); pipes = {p: 'steam_pipe' for p in ((0, 1, 0), (0, 2, 0), (1, 2, 0), (2, 2, 0))}
+steam = dict(id='steam', icon='steam_turbine', items=['boiler', 'steam_pipe', 'steam_turbine', 'condenser', 'fluid_pump', 'fluid_pipe', 'fluid_valve', 'storage_tank'], title=('Vapor', 'Steam'), steps=[
+    dict(add={B: 'boiler[facing=south,lit=true]'}, mark=[B], text=('Encha a caldeira com baldes de água enquanto está fria e ponha carvão. Sem água ela para sozinha; com pressão demais, solta vapor.', 'Fill the boiler with water buckets while it is cold, then add coal. Without water it stops by itself; with too much pressure it vents steam.')),
+    dict(add={**pipes, TU: 'steam_turbine[facing=south]', (2, 1, -1): 'shaft[axis=z]'}, mark=[TU], turn=turning((TU, (2, 1, -1)), FAST), text=('O vapor sai por cima da caldeira e entra por cima da turbina. Ela dá bem mais força que um motor comum.', 'Steam leaves the top of the boiler and enters the top of the turbine, which gives far more power than a plain engine.')),
+    dict(add={CO: 'condenser', (2, -1, 0): 'minecraft:water', (3, -1, 0): 'minecraft:water'}, mark=[CO], turn=turning((TU, (2, 1, -1)), FAST), text=('Com um condensador embaixo, encostado em água, a turbina rende mais e devolve a água. Sem ele, o vapor se perde no ar.', 'With a condenser below, touching water, the turbine yields more and gives the water back. Without it, the steam is lost.')),
+    dict(add={(-4, 0, 0): 'storage_tank[facing=south,fill=8]', (-3, 0, 0): 'fluid_pump[facing=east]', (-3, 0, -1): 'fuel_engine[facing=north,lit=true]', (-2, 0, 0): 'fluid_valve[axis=x,open=true]', (-1, 0, 0): 'fluid_pipe'}, mark=[(-3, 0, 0)],
+         turn=turning((TU, (2, 1, -1), (-3, 0, 0), (-3, 0, -1)), FAST), text=('Uma bomba movida a eixo leva água do reservatório à caldeira, mesmo com pressão. A válvula fecha com redstone.', 'A shaft-driven pump takes water from the tank to the boiler, even under pressure. The valve closes with redstone.')),
+])
+
+# ---------- 8 corpos soltos ----------
+crate = {**row((0, 0, 0), (2, 1, 2), 'minecraft:oak_planks'), **row((0, 0, 1), (2, 0, 1), 'minecraft:copper_block')}; K = (1, 2, 1)
+core = dict(id='core', icon='physics_core', items=['physics_core', 'strong_glue'], title=('Corpos soltos', 'Loose bodies'), steps=[
+    dict(add={**crate, K: 'physics_core[active=false]'}, mark=[K], text=('O núcleo de física solta no mundo o que estiver colado nele. Ponha-o encostado na sua construção.', 'The physics core turns whatever is glued to it into a loose body. Place it against your build.')),
+    dict(mark=[(0, 0, 0), (2, 2, 2)], text=('Com a cola forte, clique em dois cantos: tudo que se encosta dentro da caixa fica colado. Linhas verdes mostram a cola.', 'With strong glue, click two corners: everything touching inside the box is glued. Green lines show the glue.')),
+    dict(add={K: 'physics_core[active=true]'}, motion=dict(kind='swing', axis='z', at=[0, 0, 1.5], reach=-0.35, seconds=3, blocks='all'), text=('Clique no núcleo com a mão vazia, ou use redstone. Agora é um corpo só: cai, tomba e rola com o peso dos blocos.', 'Click the core with an empty hand, or use redstone. Now it is a single body: it falls, tips and rolls with the weight of its blocks.')),
+    dict(motion=dict(kind='slide', axis='x', at=[0, 0, 0], reach=2.0, seconds=4, blocks='all'), text=('Com a mão vazia, segure o botão direito no corpo para puxar, erguer ou virar, e use o esquerdo para empurrar. Até uns 200 kg sobem; mais que isso, só arrasta ou rola.', 'With an empty hand, hold right click on the body to pull, lift or turn it, and left click to shove it. Up to about 200 kg can be lifted; heavier things only drag or roll.')),
+    dict(add={K: 'physics_core[active=false]'}, mark=[K], text=('Clique no núcleo de novo para virar blocos outra vez. Se ele tombou, o primeiro clique o põe de pé.', 'Click the core again to turn it back into blocks. If it tipped over, the first click stands it up.')),
+])
+
+# ---------- 9 mancal ----------
+door = {**row((0, 2, 0), (2, 4, 0), 'minecraft:spruce_planks'), **row((0, 3, 0), (2, 3, 0), 'minecraft:cut_copper')}; under = {(-1, 0, 0): 'fuel_engine[facing=west,lit=true]', (0, 0, 0): 'cardan[facing=west,turn=up]', (0, 1, 0): 'swivel_bearing[facing=up]'}
+bearing = dict(id='bearing', icon='swivel_bearing', items=['swivel_bearing'], title=('Mancal: coisas que giram', 'Bearing: things that turn'), steps=[
+    dict(add=under, mark=[(0, 1, 0)], turn=turning(under, FAST), text=('O mancal giratório recebe um eixo por trás. O que estiver na frente dele gira junto.', 'The swivel bearing takes a shaft from behind. Whatever is in front of it turns.')),
+    dict(add=door, mark=[(0, 2, 0), (2, 4, 0)], turn=turning(under, FAST), text=('Monte uma porta, uma ponte ou as pás de um moinho na frente dele e cole as peças entre si com a cola forte.', 'Build a door, a bridge or windmill sails in front of it and glue the pieces together with strong glue.')),
+    dict(turn=turning(under, FAST), motion=dict(kind='swing', axis='y', at=[0.5, 0, 0.5], reach=1.571, seconds=4, blocks=list(door)), text=('Clique no mancal com a mão vazia para prender e soltar. Agachado, você escolhe: gira sem parar, um quarto ou meia volta. Redstone inverte o sentido.', 'Click the bearing with an empty hand to attach and release. Sneak-click to choose: endless, quarter turn or half turn. Redstone reverses it.')),
+])
+
+# ---------- 10 pistao ----------
+deck = {**row((-1, 2, -1), (1, 2, 1), 'minecraft:oak_planks'), **row((-1, 2, -1), (1, 2, -1), 'minecraft:cut_copper')}; under10 = {**under, (0, 1, 0): 'screw_piston[extension=0,facing=up]'}
+piston = dict(id='piston', icon='screw_piston', items=['screw_piston'], title=('Pistão: elevador e portão', 'Piston: lifts and gates'), steps=[
+    dict(add=under10, mark=[(0, 1, 0)], turn=turning(under10, FAST), text=('O pistão de rosca transforma rotação em avanço, até 8 blocos. O eixo entra por trás.', 'The screw piston turns rotation into travel, up to 8 blocks. The shaft enters from behind.')),
+    dict(add=deck, mark=[(-1, 2, -1), (1, 2, 1)], turn=turning(under10, FAST), text=('Ponha uma plataforma ou um portão na frente e cole tudo.', 'Put a platform or a gate in front and glue it together.')),
+    dict(turn=turning(under10, FAST), motion=dict(kind='slide', axis='y', at=[0, 0, 0], reach=3.0, seconds=6, blocks=list(deck)), text=('Clique nele com a mão vazia para prender. Redstone inverte: sobe e desce. Quanto mais pesado, mais força o motor precisa ter.', 'Click it with an empty hand to attach. Redstone reverses it: up and down. The heavier the load, the stronger the engine must be.')),
+])
+
+# ---------- 11 carro (o mesmo da vitrine) ----------
+def at(back, left, up): return (left, up, -back)
+seat = {at(0, 0, 2): 'cockpit[facing=north]', at(1, 0, 2): 'vehicle_seat[facing=south]', at(1, 0, 1): 'vehicle_frame', at(2, 0, 1): 'vehicle_frame', at(3, -1, 1): 'vehicle_frame', **{at(b, l, 1): 'vehicle_frame' for b in (0, 2) for l in (-1, 1)}}
+drive = {at(3, 0, 0): 'cogwheel[axis=x]', at(3, 0, 1): 'cogwheel[axis=x]', at(3, 1, 1): 'vehicle_engine[facing=east]'}
+back = {at(3, l, 0): f"vehicle_wheel[facing={'west' if l < 0 else 'east'},spring=0,tire=0]" for l in (-1, 1)}; front = {at(0, l, 0): f"vehicle_wheel[facing={'west' if l < 0 else 'east'},spring=0,tire=0]" for l in (-1, 1)}
+rods = {at(0, 0, 0): 'steering_rod', at(0, 0, 1): 'steering_rod'}
+rolling = {**{p: FAST for p in (at(3, 0, 1), at(3, 1, 1))}, **{p: -FAST for p in (at(3, 0, 0), *back, *front)}}
+car = dict(id='car', icon='cockpit', items=['cockpit', 'vehicle_seat', 'vehicle_frame', 'vehicle_engine', 'steering_rod'], title=('Um carro', 'A car'), steps=[
+    dict(add=seat, mark=[at(0, 0, 2), at(1, 0, 2)], text=('Painel de comando na frente, assento atrás dele e uma armação para segurar tudo. Blocos comuns também servem, se forem colados.', 'Cockpit in front, seat behind it and a frame to hold everything. Ordinary blocks also work if you glue them.')),
+    dict(add={**drive, **back}, mark=list(drive), text=('O motor não toca as rodas sozinho: ligue-os com eixos ou engrenagens, encostando ponta com ponta. Ponha carvão no motor.', 'The engine does not drive the wheels by itself: link them with shafts or gears, end to end. Put coal in the engine.')),
+    dict(add={**front, **rods}, mark=list(rods), text=('Para virar, a barra de direção precisa ligar o painel às rodas da frente. Roda sem barra não vira.', 'To steer, steering rods must link the cockpit to the front wheels. A wheel without a rod does not turn.')),
+    dict(turn=rolling, text=('Clique no painel para montar e sentar. R liga o motor, W e S aceleram e dão ré, A e D viram, espaço freia. G desmonta o carro onde ele está.', 'Click the cockpit to assemble and sit. R starts the engine, W and S drive and reverse, A and D steer, space brakes. G takes the car apart where it stands.')),
+    dict(turn=rolling, text=('Acabou o carvão? Desça e empurre com a mão vazia: segure o botão direito no carro e ande.', 'Out of coal? Get out and push with an empty hand: hold right click on the car and walk.')),
+])
+
+# ---------- 12 rodas ----------
+def wheel(size, spring): return f'vehicle_wheel[facing=south,spring={spring},tire={size}]'
+sizes = {(0, 1, 0): wheel(0, 0), (3, 1, 0): wheel(1, 0), (7, 1, 0): wheel(2, 0)}; motors = {(1, 0, 4): 'compact_engine[facing=south]', (3, 0, 4): 'vehicle_engine[facing=south]', (5, 0, 4): 'heavy_engine[facing=south]'}
+wheels = dict(id='wheels', icon='vehicle_wheel', items=['vehicle_wheel', 'compact_engine', 'heavy_engine'], title=('Rodas, molas e marchas', 'Wheels, springs and gears'), steps=[
+    dict(add=sizes, mark=list(sizes), turn={p: FAST / (i + 1) for i, p in enumerate(sizes)}, text=('Agachado, clique na roda com a mão vazia para mudar o tamanho: 1, 2 ou 3 blocos. As maiores correm mais, sobem um bloco e empurram menos.', 'Sneak and click a wheel with an empty hand to change its size: 1, 2 or 3 blocks. Bigger wheels are faster and climb a full block, but push less.')),
+    dict(add={(0, 1, 0): wheel(0, 1), (3, 1, 0): wheel(1, 1), (7, 1, 0): wheel(2, 2)}, turn={p: FAST / (i + 1) for i, p in enumerate(sizes)}, text=('Em pé, o clique troca a mola: dourada é normal, verde é macia, vermelha é dura. Rodas no mesmo eixo precisam ter o mesmo tamanho.', 'Standing, a click changes the spring: gold is normal, green is soft, red is firm. Wheels on the same shaft must be the same size.')),
+    dict(add=motors, mark=list(motors), turn={**{p: FAST / (i + 1) for i, p in enumerate(sizes)}, **{p: FAST for p in motors}}, text=('Três motores: 100, 300 e 900 kW. Um variador entre o motor e as rodas vira caixa de marchas (V e Z), e uma embreagem solta o motor com B.', 'Three engines: 100, 300 and 900 kW. A speed controller between engine and wheels becomes a gearbox (V and Z), and a clutch frees the engine with B.')),
+])
+
+# ---------- 13 helicoptero ----------
+hull = {at(0, 0, 2): 'cockpit[facing=north]', at(1, 0, 2): 'vehicle_seat[facing=south]', **{at(b, 0, 1): 'vehicle_frame' for b in range(4)}, **{at(b, l, u): 'vehicle_frame' for b in (0, 3) for l in (-1, 1) for u in (0, 1)}}
+mast = {at(3, 0, 2): 'vehicle_engine[facing=north]', at(2, 0, 2): 'cardan[facing=north,turn=up]', at(2, 0, 3): 'shaft[axis=y]'}; rotor = {at(2, 0, 4): 'propeller[facing=up,size=2]', at(2, 0, 5): 'propeller[facing=up,size=2]'}
+helicopter = dict(id='helicopter', icon='propeller', items=['propeller'], title=('Um helicóptero', 'A helicopter'), steps=[
+    dict(add=hull, text=('Mesma cabine do carro, com pés no lugar das rodas. O peso precisa ficar bem embaixo do rotor.', 'The same cabin as the car, with skids instead of wheels. The weight must sit right under the rotor.')),
+    dict(add=mast, mark=list(mast), text=('O motor gira a hélice por um eixo: aqui, uma junta cardan vira a força para cima.', 'The engine turns the propeller through a shaft: here a cardan joint bends the power upward.')),
+    dict(add=rotor, mark=list(rotor), text=('Agachado, clique na hélice para mudar o tamanho. Viradas para cima, elas levantam; para a frente, empurram.', 'Sneak-click the propeller to change its size. Facing up they lift; facing forward they push.')),
+    dict(turn=turning((*mast, *rotor), FAST), motion=dict(kind='slide', axis='y', at=[0, 0, 0], reach=2.0, seconds=6, blocks='all'), text=('R liga. Espaço sobe e Ctrl desce; solto, ele mantém a altura. W, S, A e D inclinam e viram. Pouse antes de levantar do assento.', 'R starts it. Space climbs and Ctrl descends; hands off, it holds its height. W, S, A and D tilt and turn. Land before leaving the seat.')),
+])
+
+# ---------- 14 aviao ----------
+spine = {**{at(b, 0, 1): 'steering_rod' for b in range(8)}, at(0, 0, 2): 'cockpit[facing=north]', at(1, 0, 2): 'vehicle_seat[facing=south]'}
+wings = {at(b, s * i, 1): 'wing[facing=south,upright=false]' for b in (1, 2) for s in (-1, 1) for i in range(1, 6)}; gear = {at(1, -1, 0): 'vehicle_wheel[facing=west,spring=0,tire=0]', at(1, 1, 0): 'vehicle_wheel[facing=east,spring=0,tire=0]', at(6, 0, 0): 'vehicle_wheel[facing=east,spring=0,tire=0]'}
+nose = {at(-1, 0, 1): 'vehicle_engine[facing=north]', at(-2, 0, 1): 'propeller[facing=south,size=1]'}
+flaps = {**{at(3, s * i, 1): 'steering_rod' for s in (-1, 1) for i in (1, 2, 3)}, **{at(3, s * i, 1): 'control_surface[facing=south,upright=false]' for s in (-1, 1) for i in (4, 5)}, **{at(7, s * i, 1): 'control_surface[facing=south,upright=false]' for s in (-1, 1) for i in (1, 2)}, **{at(7, 0, u): 'control_surface[facing=south,upright=true]' for u in (2, 3)}}
+airplane = dict(id='airplane', icon='wing', items=['wing', 'control_surface', 'envelope', 'hydrogen_cylinder'], title=('Um avião', 'An airplane'), steps=[
+    dict(add={**spine, **wings, **gear}, mark=[at(1, -5, 1), at(1, 5, 1)], text=('Asas seguram o avião quando ele corre. O peso fica um pouco à frente delas, senão ele empina.', 'Wings hold the plane up once it is fast. Keep the weight slightly ahead of them or it will pitch up.')),
+    dict(add=nose, mark=list(nose), text=('Motor e hélice no nariz, encostados um no outro. A hélice só gira se um eixo, junta ou engrenagem a ligar ao motor.', 'Engine and propeller at the nose, touching each other. The propeller only turns if a shaft, joint or gear links it to the engine.')),
+    dict(add=flaps, mark=[p for p, s in flaps.items() if s.startswith('control')], text=('Superfícies de controle nas pontas das asas e na cauda, ligadas ao painel por barras de direção. A que fica em pé é o leme.', 'Control surfaces go on the wing tips and the tail, linked to the cockpit by steering rods. The upright one is the rudder.')),
+    dict(turn={**{p: FAST for p in nose}, **{p: FAST for p in gear}}, text=('Espaço aumenta o motor e Ctrl diminui. Corra em linha reta e puxe com S para subir. Se aparecer "estol", abaixe o nariz com W.', 'Space raises the throttle and Ctrl lowers it. Run straight and pull with S to climb. If "stall" appears, lower the nose with W.')),
+])
+
+# ---------- 15 quando nao funciona ----------
+trouble = dict(id='trouble', icon='minecraft:iron_ingot', items=['machine_controller', 'sensor', 'logic_module', 'controller', 'monitor', 'production_desk'], title=('Quando não funciona', 'When it does not work'), steps=[
+    dict(add={E: 'fuel_engine[facing=west,lit=true]', S1: 'shaft[axis=x]', P: 'press[facing=east]'}, mark=[S2], turn=turning((E, S1), FAST), text=('Falta um pedaço: as pontas precisam se encostar. Clique na máquina com a mão vazia, e ela diz por que parou.', 'A piece is missing: the ends must touch. Click the machine with an empty hand and it tells you why it stopped.')),
+    dict(add={S2: 'shaft[axis=x]', P: 'press[facing=west]'}, mark=[P], turn=turning((E, S1, S2), FAST), text=('Aqui a prensa está de frente para o eixo. A entrada fica atrás: quebre e coloque virada para o outro lado.', 'Here the press faces the shaft. Its input is at the back: break it and place it facing the other way.')),
+    dict(add={P: 'press[facing=east]', (3, 0, 1): 'minecraft:redstone_block'}, mark=[(3, 0, 1)], turn=turning((E, S1, S2), FAST), text=('Um sinal de redstone para algumas peças, e agachar e clicar desliga a máquina. Confira os dois.', 'A redstone signal stops some parts, and sneak-clicking switches the machine off. Check both.')),
+    dict(remove=[(3, 0, 1)], turn=turning((E, S1, S2, P), FAST), mark=[P], text=('Máquinas se gastam. Clique com um lingote de ferro para consertar. Num veículo, o painel avisa peça solta, engrenagem travada e falta de força.', 'Machines wear out. Click with an iron ingot to repair. In a vehicle, the panel warns about loose parts, jammed gears and lack of power.')),
+])
+
+LESSONS = [power, gears, line, metal, machining, electricity, steam, core, bearing, piston, car, wheels, helicopter, airplane, trouble]

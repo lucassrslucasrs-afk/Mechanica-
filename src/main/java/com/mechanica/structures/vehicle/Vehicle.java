@@ -99,6 +99,7 @@ public final class Vehicle {
     private double trim;
     private Instruments instruments;
     private double effort;
+    private boolean pushed;
     private final Gearbox gearbox;
 
     public Vehicle(VehicleParts parts, FlightAxes axes) {
@@ -140,6 +141,11 @@ public final class Vehicle {
         if (!on) {
             throttle = 0.0;
         }
+    }
+
+    /** Alguem o empurra com a mao: um carro parado ou desligado solta o freio. */
+    public void setPushed(boolean now) {
+        pushed = now;
     }
 
     /** Quanto o eixo desta roda esta abaixo do lugar dele com o veiculo parado (m). */
@@ -396,7 +402,7 @@ public final class Vehicle {
             }
         }
         boolean opposing = pedal * speed < 0.0 && Math.abs(speed) > 1.0; // tras em movimento freia antes de dar re
-        boolean braking = opposing || (car ? !manned || !running || keys.vertical() > 0 : !manned || throttle == 0.0 && keys.vertical() < 0);
+        boolean braking = opposing || (car ? !pushed && (!manned || !running) || keys.vertical() > 0 : !manned || throttle == 0.0 && keys.vertical() < 0);
         double pull = pedal;
         double cap = car && rearing(body, Math.signum(pedal)) ? 0.0 : Math.min(MAX_DRIVE, tipping(body, pedal) * (keys.side() == 0 ? 1.0 : TURNING_SHARE)) * weight;
         gearbox.update(braking || pedal == 0.0 ? null : s -> Math.min(cap, total(drive(s, pull, speed, supply, cap))), seconds);
@@ -405,7 +411,7 @@ public final class Vehicle {
         for (double f : push) {
             watts += Math.abs(f * speed);
         }
-        double[] brakes = brakes(braking || car && !gearbox.shifting() && pushless(push) && Math.abs(speed) < PARKED_SPEED);
+        double[] brakes = brakes(braking || car && !pushed && !gearbox.shifting() && pushless(push) && Math.abs(speed) < PARKED_SPEED);
         double firm = Math.abs(speed) < PARKED_SPEED ? 1.0 : Math.min(1.0, tipping(body, -speed) / Wheel.TIRE_GRIP);
         for (int i = 0; i < brakes.length; i++) {
             brakes[i] *= firm;

@@ -1,0 +1,119 @@
+{
+ "order": 5,
+ "icon": "mechanica:electric_lamp",
+ "items": [
+  "mechanica:generator",
+  "mechanica:electric_cable",
+  "mechanica:electric_motor",
+  "mechanica:electric_lamp",
+  "mechanica:circuit_breaker",
+  "mechanica:fuse_box",
+  "mechanica:transformer",
+  "mechanica:basic_battery",
+  "mechanica:advanced_battery",
+  "mechanica:industrial_battery",
+  "mechanica:electric_heater",
+  "mechanica:heat_conductor"
+ ],
+ "steps": [
+  {
+   "add": {
+    "0 0 -1": "mechanica:fuel_engine[facing=north,lit=true]",
+    "0 0 0": "mechanica:generator[facing=south]"
+   },
+   "turn": {
+    "0 0 -1": [
+     20.0,
+     20.0
+    ],
+    "0 0 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "add": {
+    "0 1 0": "mechanica:electric_cable[down=true,east=true,north=false,south=false,up=false,west=false]",
+    "1 1 0": "mechanica:electric_cable[down=false,east=true,north=false,south=false,up=false,west=true]",
+    "2 1 0": "mechanica:circuit_breaker[enabled=true,facing=east]",
+    "3 1 0": "mechanica:electric_cable[down=false,east=true,north=false,south=false,up=false,west=true]",
+    "4 1 0": "mechanica:electric_cable[down=false,east=false,north=false,south=false,up=false,west=true]"
+   },
+   "turn": {
+    "0 0 -1": [
+     20.0,
+     20.0
+    ],
+    "0 0 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "2 1 0"
+   ]
+  },
+  {
+   "add": {
+    "3 0 -1": "mechanica:shaft[axis=z]",
+    "3 0 0": "mechanica:electric_motor[facing=south]",
+    "3 1 0": "mechanica:electric_cable[down=true,east=true,north=false,south=false,up=false,west=true]",
+    "4 1 0": "mechanica:electric_cable[down=false,east=false,north=false,south=false,up=true,west=true]",
+    "4 2 0": "mechanica:electric_lamp[level=15]"
+   },
+   "turn": {
+    "0 0 -1": [
+     20.0,
+     20.0
+    ],
+    "0 0 0": [
+     20.0,
+     20.0
+    ],
+    "3 0 -1": [
+     20.0,
+     20.0
+    ],
+    "3 0 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "4 2 0",
+    "3 0 0"
+   ]
+  },
+  {
+   "add": {
+    "4 0 0": "mechanica:basic_battery[charge=3,facing=south]",
+    "4 1 0": "mechanica:electric_cable[down=true,east=false,north=false,south=false,up=true,west=true]"
+   },
+   "turn": {
+    "0 0 -1": [
+     20.0,
+     20.0
+    ],
+    "0 0 0": [
+     20.0,
+     20.0
+    ],
+    "3 0 -1": [
+     20.0,
+     20.0
+    ],
+    "3 0 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "4 0 0"
+   ]
+  }
+ ]
+}

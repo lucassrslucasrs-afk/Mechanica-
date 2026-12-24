@@ -1,6 +1,7 @@
 package com.mechanica.registry;
 
 import com.mechanica.core.MechanicaConstants;
+import com.mechanica.progression.manual.ManualItem;
 import com.mechanica.structures.minecraft.StrongGlueItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -51,6 +52,7 @@ public final class ModItems {
     public static final DeferredItem<Item> RADIATOR = REGISTER.registerSimpleItem("radiator");
     public static final DeferredItem<Item> HYDROGEN_CYLINDER = REGISTER.registerSimpleItem("hydrogen_cylinder");
     public static final DeferredItem<StrongGlueItem> STRONG_GLUE = REGISTER.registerItem("strong_glue", StrongGlueItem::new, new Item.Properties().durability(128));
+    public static final DeferredItem<ManualItem> ENGINEER_MANUAL = REGISTER.registerItem("engineer_manual", ManualItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> MACHINE_FRAME = REGISTER.registerSimpleItem("machine_frame");
 
     // ferramentas de corte: a durabilidade e quanto material cortam (ver MachiningMath.toolDamage)
