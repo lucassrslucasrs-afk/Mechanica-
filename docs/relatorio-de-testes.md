@@ -12,7 +12,7 @@
 | Aparência e movimento dos blocos | vistos em fotos seguidas |
 | Carro de armação, com duas engrenagens, e carro de blocos comuns colados, com engrenagem reduzida e dois motores | dirigidos pelo teste automático: aceleram, viram e freiam; o reduzido parou nos 53 km/h, para um limite calculado de 54 |
 | Carro com caixa de marchas, embreagem e correia | dirigido pelo teste automático: o automático foi da 1ª à 4ª, a embreagem solta deixou o carro rolar sem força, e a tecla de reduzir passou para o manual |
-| Carro de rodas grandes e motor grande | dirigido pelo teste automático: passou por um degrau de 1 bloco, por uma escada de 2 e por lombadas de meia laje sem virar. Nos testes de cálculo, o mesmo percurso passa com as três suspensões, inclinando no máximo 24° |
+| Carro de rodas grandes e motor grande | dirigido pelo teste automático: com mola macia, subiu e desceu um degrau de 1 bloco e uma escada de 2 sem virar; fez a curva antes das lombadas, que não foram vistas no jogo. Nos testes de cálculo, o percurso inteiro, com lombadas, passa com as três suspensões, inclinando menos de 25° |
 | Helicóptero, avião e dirigível | com as hélices ligadas ao motor por eixo, juntas e engrenagens, e as superfícies do avião ligadas ao painel por barras; pilotados pelo teste automático, com as teclas; pouso do avião não visto |
 | Núcleo de física: colar, soltar, cair de uma escada, sair do mundo, voltar e prender com um clique | visto em fotos, com um conjunto de 36 blocos |
 | Mancal giratório: moinho de 45 blocos, porta com um quarto de volta e ponte levadiça com contrapeso | vistos em fotos seguidas; moinho e ponte continuaram presos depois de sair do mundo e voltar |
