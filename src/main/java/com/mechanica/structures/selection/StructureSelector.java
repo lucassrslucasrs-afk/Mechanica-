@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeMap;
+import java.util.TreeSet;
 
 /**
  * Busca os blocos de uma estrutura a partir de um bloco inicial.
@@ -70,6 +71,14 @@ public final class StructureSelector {
         GridBox bounds = new GridBox(seed, seed);
         ArrayDeque<GridPos> open = new ArrayDeque<>(List.of(seed));
         selected.put(seed, first);
+        for (GridPos apart : new TreeSet<>(request.along())) {
+            BlockTraits traits = request.allows(apart) && !selected.containsKey(apart) ? read(apart) : null;
+            if (traits != null && canMove(traits) && bounds.including(apart).extent() <= request.limits().maxExtent()) {
+                bounds = bounds.including(apart);
+                selected.put(apart, traits);
+                open.add(apart);
+            }
+        }
         while (!open.isEmpty()) {
             GridPos pos = open.poll();
             BlockTraits traits = selected.get(pos);

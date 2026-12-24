@@ -11,6 +11,9 @@
 - A junta cardan se vira sozinha para motores, rodas e hélices.
 - Num veículo, eixos, engrenagens, volante e rodas viradas aparecem se mexendo.
 - Carros antigos precisam ganhar essas ligações para voltar a andar.
+- **Marchas:** um variador entre o motor e as rodas vira uma caixa de 5 marchas, automática ou nas teclas `V` e `Z`.
+- **Embreagem em veículos:** a tecla `B` separa o motor das rodas ou da hélice.
+- A correia aparece girando nos veículos, e o que está só na outra ponta dela vai junto ao montar.
 - Correia de polia continua ligada quando a estrutura é desmontada virada para outro lado.
 - O painel de comando também leva o que estiver colado no veículo.
 - Tecnologia nova: Corpos soltos.

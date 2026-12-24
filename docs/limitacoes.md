@@ -11,14 +11,14 @@
 - A caldeira não explode: o fogo se regula, falta de água o apaga e uma válvula solta o excesso.
 - Num veículo montado, as máquinas não trabalham e os baús não abrem; só as peças de veículo funcionam. É preciso desmontar para abastecer.
 - A relação das engrenagens não muda o empuxo das hélices. O rotor do helicóptero e as hélices laterais do dirigível obedecem ao painel sem barra.
-- Duas rodas do mesmo eixo podem girar em velocidades diferentes na curva, sem diferencial. Embreagem e variador de marchas não funcionam num veículo.
+- Duas rodas do mesmo eixo podem girar em velocidades diferentes na curva, sem diferencial. As marchas não mudam o empuxo das hélices, e o motor não segura o carro ao tirar o pé.
 - O dirigível empina ao andar, porque as hélices ficam bem abaixo do balão, e o jogo alivia a força para ele não virar.
 - As pás das hélices atravessam blocos e não machucam ninguém.
 - Rodas sobem meia laje, não um bloco inteiro.
 - Só carvão e carvão vegetal servem no motor de veículo; funis não o abastecem.
 - As peças giram na tela cinco vezes mais devagar que na simulação: na velocidade real pareceriam paradas ou ao contrário. As esteiras andam na velocidade certa.
 - Sons próprios.
-- A correia atravessa blocos no caminho, e a engrenagem grande só tem colisão no miolo. Num veículo montado, a correia não aparece.
+- A correia atravessa blocos no caminho, e a engrenagem grande só tem colisão no miolo.
 
 ## Jogando
 - Mancal e pistão ficam presos no mundo: não movem peças de um veículo nem um ao outro. A haste do pistão é só desenho.

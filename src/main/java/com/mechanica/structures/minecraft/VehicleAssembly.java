@@ -43,7 +43,8 @@ final class VehicleAssembly {
         StructureLimits limits = StructureLimits.of(MechanicaConfig.serverSettings());
         SelectionRequest request = manager.glued(request(level, LevelStructureView.toGridPos(cockpit), limits));
         // o que esta encaixado num motor, numa roda ou numa helice vai junto, ate o fim da linha
-        request = request.withLinks(DriveBlocks.links(level, StructureSelector.select(manager.view(), request).blocks().keySet(), limits.maxBlocks()).joints());
+        DriveBlocks.Linked shafts = DriveBlocks.links(level, StructureSelector.select(manager.view(), request).blocks().keySet(), limits.maxBlocks());
+        request = request.withLinks(shafts.joints()).withAlong(shafts.blocks());
         StructureSelection selection = StructureSelector.select(manager.view(), request);
         for (SelectionIssue issue : selection.issues()) {
             if (issue.kind().blocking()) {
@@ -102,7 +103,7 @@ final class VehicleAssembly {
         };
         StructureSelection found;
         do {
-            found = StructureSelector.select(parts, SelectionRequest.of(seed, SelectionMode.CONNECTED, limits));
+            found = StructureSelector.select(parts, SelectionRequest.of(seed, SelectionMode.CONNECTED, limits).withAlong(linked));
         } while (linked.addAll(DriveBlocks.links(level, found.blocks().keySet(), limits.maxBlocks()).blocks()));
         return found.bounds() == null ? seed.y() : found.bounds().min().y();
     }

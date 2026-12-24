@@ -90,6 +90,17 @@ class StructureSelectorTest {
         assertTrue(s.blocks().keySet().stream().allMatch(p -> p.y() >= 0));
     }
 
+    /** Uma polia na outra ponta da correia, com o que esta preso nela. */
+    @Test
+    void blocksApartGoAlongWithinTheRegion() {
+        World w = car().put(8, 1, 1, WOOD).put(9, 1, 1, FRAME).put(2, 5, 1, WOOD);
+        SelectionRequest plain = request(at(0, 0, 0), SelectionMode.FRAME, Set.of(), Set.of(), box(-5, 0, -5, 12, 3, 12));
+        StructureSelection s = StructureSelector.select(w, plain.withLinks(Set.of(new Bond(at(8, 1, 1), Face.EAST))).withAlong(Set.of(at(8, 1, 1), at(2, 5, 1), at(7, 0, 7))));
+        assertEquals(32, s.blocks().size()); // fora da regiao ou no ar, nao
+        assertEquals(box(0, 0, 0, 9, 1, 2), s.bounds());
+        assertEquals(30, StructureSelector.select(w, plain).blocks().size());
+    }
+
     @Test
     void anAdjacentHouseIsNotCaptured() {
         World w = car().fill(box(5, 0, 0, 12, 6, 12), WOOD); // casa macica encostada
