@@ -21,7 +21,8 @@
 - A correia atravessa blocos no caminho, e a engrenagem grande só tem colisão no miolo. Num veículo montado, a correia não aparece.
 
 ## Jogando
-- Um corpo solto não gira sobre um eixo nem anda num trilho: ainda não há mancal nem pistão, como no Create. Ele só cai, bate e rola, ou voa com peças de veículo.
+- O mancal giratório fica preso no mundo: não gira peças de um veículo. Ainda não há pistão que empurre blocos colados.
+- Em pé, o que está no mancal só volta a ser blocos na posição em que foi montado.
 - Não dá para empurrar um corpo solto com a mão.
 - Sinal de redstone solta o corpo, mas não o prende de volta.
 - Sem JEI nem EMI; use `/mechanica recipe`.

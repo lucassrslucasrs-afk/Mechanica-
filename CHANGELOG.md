@@ -2,6 +2,7 @@
 
 ## Próxima versão
 - **Núcleo de física** e **cola forte**: tudo que for colado no núcleo vira um corpo só, que cai, bate e rola. Ativa com um clique ou com redstone; outro clique devolve os blocos.
+- **Mancal giratório:** gira o que estiver colado na frente dele, movido por um eixo: portas, moinhos, pontes levadiças. Gira sem parar, um quarto ou meia volta; segura firme com o eixo parado.
 - **Carros ligados de verdade:** a força vai do motor às rodas por eixos, engrenagens, cardan, inversor ou polias, e a direção vai do painel às rodas pela **barra de direção**, bloco novo. Roda sem ligação gira solta. A relação das engrenagens troca força por velocidade.
 - **Hélices ligadas ao motor:** em avião, helicóptero e dirigível, a hélice só gira se um eixo, junta ou engrenagem a ligar a um motor. Pouse antes de atualizar: aeronaves antigas ficam sem força até ganhar os eixos.
 - **Asas móveis e leme ligados ao painel:** a superfície de controle só se mexe se uma barra de direção a ligar ao painel. As rodas de aeronaves seguem a mesma regra.
