@@ -448,7 +448,7 @@ public final class StructureManager {
         return true;
     }
 
-    VehicleBuilder.Advice advice(UUID id) {
+    public VehicleBuilder.Advice advice(UUID id) {
         Active a = active.get(id);
         return a.vehicle == null ? VehicleBuilder.Advice.NONE : VehicleBuilder.advice(a.vehicle, a.mass, a.drag);
     }
