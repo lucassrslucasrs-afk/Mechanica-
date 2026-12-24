@@ -28,6 +28,7 @@ import com.mechanica.structures.assembly.DisassemblyResult;
 import com.mechanica.structures.minecraft.BlockSnapshot;
 import com.mechanica.structures.minecraft.LevelStructureView;
 import com.mechanica.structures.minecraft.PhysicsCoreBlock;
+import com.mechanica.structures.minecraft.ScrewPistonBlock;
 import com.mechanica.structures.minecraft.StructureManager;
 import com.mechanica.structures.minecraft.SwivelBearingBlock;
 import com.mechanica.structures.selection.GridPos;
@@ -43,6 +44,8 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -451,7 +454,7 @@ public final class MachineGameTests {
     }
 
     private static double angle(GameTestHelper helper, UUID id) {
-        return StructureManager.get(helper.getLevel()).records().get(id).swing().angle();
+        return StructureManager.get(helper.getLevel()).records().get(id).mount().value();
     }
 
     private static void assertArmIsBack(GameTestHelper helper) {
@@ -522,6 +525,74 @@ public final class MachineGameTests {
             helper.assertBlockPresent(Blocks.AIR, hinge.east());
             helper.assertTrue(helper.getBlockState(hinge.north()).is(Blocks.OAK_PLANKS) || helper.getBlockState(hinge.south()).is(Blocks.OAK_PLANKS), "a porta sumiu");
         }).thenSucceed();
+    }
+
+    private static final BlockPos PISTON = at(3).below();
+
+    /** Pistao para cima com alcance de dois blocos, segurando um bau com diamantes e uma tabua colados. */
+    private static Player pistonLift(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        helper.setBlock(PISTON.offset(-1, -1, 0), ModBlocks.FUEL_ENGINE.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.WEST));
+        put(helper, PISTON.offset(-1, -1, 0), new ItemStack(Items.COAL, 16));
+        helper.setBlock(PISTON.below(), ModBlocks.CARDAN.get().defaultBlockState().setValue(CardanBlock.FACING, Direction.WEST).setValue(CardanBlock.TURN, CardanBlock.Turn.UP));
+        helper.setBlock(PISTON, ModBlocks.SCREW_PISTON.get().defaultBlockState().setValue(ScrewPistonBlock.FACING, Direction.UP));
+        helper.setBlock(at(3), Blocks.CHEST);
+        helper.setBlock(at(4), Blocks.OAK_PLANKS);
+        put(helper, at(3), new ItemStack(Items.DIAMOND, 5));
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.STRONG_GLUE.get()));
+        glue(helper, player, at(3));
+        glue(helper, player, at(4));
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        player.setShiftKeyDown(true);
+        for (int i = 0; i < 6; i++) { // 4 -> 8 -> 1 -> 2
+            helper.useBlock(PISTON, player);
+        }
+        player.setShiftKeyDown(false);
+        return player;
+    }
+
+    private static void assertLiftAt(GameTestHelper helper, int height) {
+        helper.assertTrue(loose(helper) == null, "ainda presa");
+        helper.assertBlockPresent(Blocks.OAK_PLANKS, at(4).above(height));
+        helper.assertTrue(count(inventory(helper, at(3).above(height), Direction.UP), Items.DIAMOND) == 5, "o conteudo se perdeu");
+    }
+
+    /** Sobe com um porco em cima, vira blocos la, e com redstone desce de novo. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = ONE_MINUTE)
+    public static void thePistonLiftsAndComesBack(GameTestHelper helper) {
+        Player player = pistonLift(helper);
+        helper.useBlock(PISTON, player);
+        UUID id = loose(helper);
+        helper.assertTrue(id != null, "nao prendeu");
+        Mob pig = helper.spawnWithNoFreeWill(EntityType.PIG, at(4).above());
+        double floor = pig.getY();
+        helper.startSequence().thenIdle(ONE_MINUTE / 4).thenExecute(() -> {
+            helper.assertTrue(Math.abs(angle(helper, id)) == 2.0, "parou em " + angle(helper, id));
+            helper.assertTrue(Math.abs(pig.getY() - floor - 2.0) < 0.1, "o porco subiu " + (pig.getY() - floor));
+            pig.discard();
+            helper.useBlock(PISTON, player);
+        }).thenWaitUntil(() -> assertLiftAt(helper, 2)).thenExecute(() -> {
+            helper.assertBlockPresent(Blocks.AIR, at(3));
+            helper.setBlock(PISTON.north(), Blocks.REDSTONE_BLOCK);
+            helper.useBlock(PISTON, player);
+            helper.assertTrue(loose(helper) != null, "nao prendeu com a haste esticada");
+        }).thenIdle(ONE_MINUTE / 6).thenExecute(() -> {
+            helper.assertTrue(angle(helper, loose(helper)) == 0.0, "voltou ate " + angle(helper, loose(helper)));
+            helper.useBlock(PISTON, player);
+        }).thenWaitUntil(() -> assertLiftAt(helper, 0)).thenSucceed();
+    }
+
+    /** Um teto no caminho para o pistao; quebrado, ele deixa os blocos onde estao. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = ONE_MINUTE)
+    public static void aCeilingStopsThePiston(GameTestHelper helper) {
+        Player player = pistonLift(helper);
+        helper.setBlock(at(4).above(2), Blocks.STONE);
+        helper.useBlock(PISTON, player);
+        UUID id = loose(helper);
+        helper.startSequence().thenIdle(ONE_MINUTE / 4).thenExecute(() -> {
+            helper.assertTrue(Math.abs(Math.abs(angle(helper, id)) - 1.0) < 0.11, "parou em " + angle(helper, id));
+            helper.getLevel().destroyBlock(helper.absolutePos(PISTON), false);
+        }).thenWaitUntil(() -> assertLiftAt(helper, 1)).thenExecute(() -> helper.assertBlockPresent(Blocks.STONE, at(4).above(2))).thenSucceed();
     }
 
     /** Um veiculo pesa o que os blocos dele dizem, e carvao e gas voltam com eles ao desmontar. */

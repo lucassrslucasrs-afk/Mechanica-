@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -42,6 +43,19 @@ public final class StructureTracker {
             }
         }
         return out;
+    }
+
+    /** A estrutura que o mancal ou pistao deste lugar segura, ou nulo. */
+    public static StructureEntity heldBy(Level level, BlockPos anchor) {
+        Set<StructureEntity> set = BY_LEVEL.get(level);
+        if (set != null) {
+            for (StructureEntity e : set) {
+                if (!e.isRemoved() && e.replica() != null && e.heldBy(anchor)) {
+                    return e;
+                }
+            }
+        }
+        return null;
     }
 
     /** Chamar depois do tick da entidade, no lado que manda no movimento dela. */

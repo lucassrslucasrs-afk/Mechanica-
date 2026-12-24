@@ -3,14 +3,17 @@ package com.mechanica.showcase;
 import com.mechanica.industrial.minecraft.CardanBlock;
 import com.mechanica.registry.ModBlocks;
 import com.mechanica.registry.ModItems;
+import com.mechanica.structures.minecraft.MountBlock;
+import com.mechanica.structures.minecraft.MountBlockEntity;
 import com.mechanica.structures.minecraft.SwivelBearingBlock;
-import com.mechanica.structures.minecraft.SwivelBearingBlockEntity;
 import com.mojang.logging.LogUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
@@ -22,7 +25,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** Moinho, porta e ponte levadica, cada um num mancal movido por um motor. */
+/** Moinho, porta e ponte levadica em mancais; elevador e portao em pistoes. Cada um com o seu motor. */
 final class Bearings {
     /** Canto da cena. */
     static final int X = 60;
@@ -32,11 +35,15 @@ final class Bearings {
     private final BlockPos mill;
     private final BlockPos door;
     private final BlockPos bridge;
+    private final BlockPos lift;
+    private final BlockPos gate;
 
     Bearings(int ground) {
         mill = new BlockPos(X, ground + MILL_HEIGHT, 0);
         door = new BlockPos(X + 14, ground + 1, 0);
         bridge = new BlockPos(X + 28, ground + 1, 0);
+        lift = new BlockPos(X + 2, ground, 40);
+        gate = new BlockPos(X + 14, ground + 1, 40);
     }
 
     private static void set(ServerLevel level, BlockPos p, Block block) {
@@ -87,6 +94,8 @@ final class Bearings {
         windmill(level, player);
         door(level, player);
         bridge(level, player);
+        lift(level, player);
+        gate(level, player);
     }
 
     private void windmill(ServerLevel level, ServerPlayer player) {
@@ -139,14 +148,53 @@ final class Bearings {
         glue(level, player, bridge.offset(1, 0, -6), bridge.offset(3, 0, 1));
     }
 
+    private static void piston(ServerLevel level, BlockPos p, Direction front) {
+        level.setBlock(p, ModBlocks.SCREW_PISTON.get().defaultBlockState().setValue(MountBlock.FACING, front), Block.UPDATE_ALL);
+    }
+
+    /** Pistao no chao, com o eixo por baixo da terra, uma plataforma e uma vaca em cima; ao lado, um andar para chegar. */
+    private void lift(ServerLevel level, ServerPlayer player) {
+        engine(level, player, lift.offset(-1, -1, 0), Direction.WEST);
+        level.setBlock(lift.below(), ModBlocks.CARDAN.get().defaultBlockState().setValue(CardanBlock.FACING, Direction.WEST).setValue(CardanBlock.TURN, CardanBlock.Turn.UP), Block.UPDATE_ALL);
+        piston(level, lift, Direction.UP);
+        fill(level, lift.offset(-1, 1, -1), lift.offset(1, 1, 1), Blocks.OAK_PLANKS);
+        fill(level, lift.offset(-1, 1, -1), lift.offset(1, 1, -1), Blocks.CUT_COPPER);
+        glue(level, player, lift.offset(-1, 1, -1), lift.offset(1, 1, 1));
+        fill(level, lift.offset(-2, 0, -4), lift.offset(2, 5, -2), Blocks.STONE_BRICKS);
+        Cow cow = EntityType.COW.create(level);
+        cow.moveTo(lift.getX() + 0.5, lift.getY() + 2.0, lift.getZ() + 0.5, 0.0F, 0.0F);
+        cow.setNoAi(true);
+        level.addFreshEntity(cow);
+    }
+
+    /** Portao de correr: o pistao o puxa para dentro da parede. */
+    private void gate(ServerLevel level, ServerPlayer player) {
+        engine(level, player, gate.west(2), Direction.WEST);
+        shaft(level, gate.west(), Direction.Axis.X);
+        piston(level, gate, Direction.EAST);
+        fill(level, gate.offset(-2, -1, 0), gate.offset(8, -1, 0), Blocks.STONE_BRICKS);
+        fill(level, gate.offset(5, 0, 1), gate.offset(5, 3, 1), Blocks.STONE_BRICKS);
+        fill(level, gate.offset(9, -1, 0), gate.offset(9, 3, 1), Blocks.STONE_BRICKS);
+        fill(level, gate.offset(1, 0, 0), gate.offset(4, 2, 0), Blocks.SPRUCE_PLANKS);
+        fill(level, gate.offset(1, 1, 0), gate.offset(4, 1, 0), Blocks.IRON_BLOCK);
+        glue(level, player, gate.offset(1, 0, 0), gate.offset(4, 2, 0));
+    }
+
     /** O clique que comeca cada foto. */
     void prepare(String shot, ServerLevel level, ServerPlayer player) {
         BlockPos p = switch (shot) {
             case "moinho" -> mill.north();
             case "porta", "porta_volta" -> door;
             case "ponte" -> bridge;
+            case "elevador" -> lift;
+            case "portao" -> gate;
             default -> null;
         };
+        if (shot.equals("elevador_desce")) {
+            set(level, lift.south(), Blocks.REDSTONE_BLOCK); // inverte o sentido
+        } else if (shot.equals("portao_volta")) {
+            set(level, gate.above(), Blocks.REDSTONE_BLOCK);
+        }
         if (p == null) {
             return;
         }
@@ -161,8 +209,8 @@ final class Bearings {
     }
 
     void report(ServerLevel level) {
-        for (BlockPos p : new BlockPos[] {mill.north(), door, bridge}) {
-            if (level.getBlockEntity(p) instanceof SwivelBearingBlockEntity b) {
+        for (BlockPos p : new BlockPos[] {mill.north(), door, bridge, lift, gate}) {
+            if (level.getBlockEntity(p) instanceof MountBlockEntity b) {
                 LogUtils.getLogger().info("[vitrine] mancal: {} / eixo {} rad/s, {}", b.report().getString(), b.shaftRate(), b.shaftState().status());
             }
         }

@@ -43,6 +43,8 @@ public final class PartDrawer {
     public static void registerModels(ModelEvent.RegisterAdditional event) {
         MovingParts.models().forEach(m -> event.register(location(m)));
         event.register(location(CAST_METAL));
+        event.register(location(ScrewPistonRenderer.HEAD));
+        event.register(location(ScrewPistonRenderer.ROD));
     }
 
     private static ModelResourceLocation location(String model) {
@@ -156,6 +158,11 @@ public final class PartDrawer {
     private static double sign(Motion m, Quaternionf turned) {
         Vector3f world = turned.transform(axis(m));
         return world.x + world.y + world.z < 0.0F ? -1.0 : 1.0;
+    }
+
+    /** Vira os proximos desenhos como o modelo parado do bloco. */
+    static void orient(PoseStack poses, BlockState state) {
+        around(poses, rotation(state));
     }
 
     private static void around(PoseStack poses, Quaternionf q) {

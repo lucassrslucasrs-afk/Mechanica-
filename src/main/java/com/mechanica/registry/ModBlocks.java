@@ -58,6 +58,7 @@ import com.mechanica.structures.minecraft.ControlSurfaceBlock;
 import com.mechanica.structures.minecraft.EnvelopeBlock;
 import com.mechanica.structures.minecraft.PhysicsCoreBlock;
 import com.mechanica.structures.minecraft.PropellerBlock;
+import com.mechanica.structures.minecraft.ScrewPistonBlock;
 import com.mechanica.structures.minecraft.SeatBlock;
 import com.mechanica.structures.minecraft.SteeringRodBlock;
 import com.mechanica.structures.minecraft.SwivelBearingBlock;
@@ -123,6 +124,7 @@ public final class ModBlocks {
     public static final DeferredBlock<HeatConductorBlock> HEAT_CONDUCTOR = REGISTER.registerBlock("heat_conductor", HeatConductorBlock::new,
             transmission());
     public static final DeferredBlock<SwivelBearingBlock> SWIVEL_BEARING = REGISTER.registerBlock("swivel_bearing", SwivelBearingBlock::new, transmission());
+    public static final DeferredBlock<ScrewPistonBlock> SCREW_PISTON = REGISTER.registerBlock("screw_piston", ScrewPistonBlock::new, transmission());
     public static final DeferredBlock<PhysicsCoreBlock> PHYSICS_CORE = REGISTER.registerBlock("physics_core", PhysicsCoreBlock::new,
             vehicle());
     public static final DeferredBlock<CockpitBlock> COCKPIT = REGISTER.registerBlock("cockpit", CockpitBlock::new,

@@ -6,6 +6,8 @@ import com.mechanica.data.DataCorruptionException;
 import com.mechanica.physics.body.BodyStateNbt;
 import com.mechanica.structures.assembly.QuarterTurn;
 import com.mechanica.structures.bearing.Hinge;
+import com.mechanica.structures.bearing.Mount;
+import com.mechanica.structures.bearing.Slide;
 import com.mechanica.structures.bearing.Swing;
 import com.mechanica.structures.recovery.StructureRecord;
 import com.mechanica.structures.selection.GridPos;
@@ -35,10 +37,13 @@ public final class StructureSavedData extends SavedData {
     private static final String ORIGIN = "origin";
     private static final String TURN = "turn";
     private static final String SAVES_LEFT = "saves_left";
-    private static final String SWING = "swing";
-    private static final String BEARING = "bearing";
+    // os nomes sao os do primeiro mancal: mundos com ele continuam abrindo
+    private static final String MOUNT = "swing";
+    private static final String ANCHOR = "bearing";
     private static final String FACING = "facing";
-    private static final String ANGLE = "angle";
+    private static final String VALUE = "angle";
+    /** Verdadeiro = pistao; ausente = mancal. */
+    private static final String SLIDES = "slides";
     private static final String SIDE = "side";
 
     final Map<UUID, StructureRecord<BlockSnapshot>> records = new LinkedHashMap<>();
@@ -78,24 +83,27 @@ public final class StructureSavedData extends SavedData {
                     QuarterTurn.valueOf(p.getString(TURN)), p.getInt(SAVES_LEFT));
         }
         return new StructureRecord<>(StructureNbt.load(t.getCompound(BLOCKS), registries.lookupOrThrow(Registries.BLOCK)),
-                BodyStateNbt.load(t, BODY), pending, t.contains(SWING, Tag.TAG_COMPOUND) ? readSwing(t.getCompound(SWING)) : null);
+                BodyStateNbt.load(t, BODY), pending, t.contains(MOUNT, Tag.TAG_COMPOUND) ? readMount(t.getCompound(MOUNT)) : null);
     }
 
-    private static Swing readSwing(CompoundTag t) throws DataCorruptionException {
-        int[] p = t.getIntArray(BEARING);
+    private static Mount readMount(CompoundTag t) throws DataCorruptionException {
+        int[] p = t.getIntArray(ANCHOR);
         if (p.length != 3) {
-            throw new DataCorruptionException("Posicao de mancal invalida");
+            throw new DataCorruptionException("Posicao de mancal ou pistao invalida");
         }
-        return new Swing(new Hinge(new GridPos(p[0], p[1], p[2]), Face.valueOf(t.getString(FACING))), t.getDouble(ANGLE), t.getInt(SIDE));
+        GridPos anchor = new GridPos(p[0], p[1], p[2]);
+        Face facing = Face.valueOf(t.getString(FACING));
+        return t.getBoolean(SLIDES) ? new Slide(anchor, facing, t.getDouble(VALUE), t.getInt(SIDE)) : new Swing(new Hinge(anchor, facing), t.getDouble(VALUE), t.getInt(SIDE));
     }
 
-    private static CompoundTag writeSwing(Swing swing) {
+    private static CompoundTag writeMount(Mount mount) {
         CompoundTag t = new CompoundTag();
-        GridPos p = swing.hinge().bearing();
-        t.putIntArray(BEARING, new int[] {p.x(), p.y(), p.z()});
-        t.putString(FACING, swing.hinge().facing().name());
-        t.putDouble(ANGLE, swing.angle());
-        t.putInt(SIDE, swing.side());
+        GridPos p = mount.anchor();
+        t.putIntArray(ANCHOR, new int[] {p.x(), p.y(), p.z()});
+        t.putString(FACING, mount.facing().name());
+        t.putBoolean(SLIDES, mount instanceof Slide);
+        t.putDouble(VALUE, mount.value());
+        t.putInt(SIDE, mount.side());
         return t;
     }
 
@@ -115,8 +123,8 @@ public final class StructureSavedData extends SavedData {
                 q.putInt(SAVES_LEFT, p.savesLeft());
                 t.put(PENDING, q);
             }
-            if (r.swing() != null) {
-                t.put(SWING, writeSwing(r.swing()));
+            if (r.mount() != null) {
+                t.put(MOUNT, writeMount(r.mount()));
             }
             list.add(t);
         }

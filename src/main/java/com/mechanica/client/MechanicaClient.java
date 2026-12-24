@@ -12,6 +12,7 @@ import com.mechanica.client.render.ClientMotion;
 import com.mechanica.client.render.MovingPartRenderer;
 import com.mechanica.client.render.PartDrawer;
 import com.mechanica.client.render.PulleyRenderer;
+import com.mechanica.client.render.ScrewPistonRenderer;
 import com.mechanica.client.storage.BinRenderer;
 import com.mechanica.client.storage.TransportRenderer;
 import com.mechanica.client.structure.VehicleInput;
@@ -70,6 +71,7 @@ public final class MechanicaClient {
         event.registerBlockEntityRenderer(ModBlockEntities.VEHICLE_ENGINE.get(), MovingPartRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.COCKPIT.get(), MovingPartRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.SWIVEL_BEARING.get(), MovingPartRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.SCREW_PISTON.get(), ScrewPistonRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.CLUTCH.get(), MovingPartRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.SPEED_CONTROLLER.get(), MovingPartRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.LOADER.get(), MovingPartRenderer::new);

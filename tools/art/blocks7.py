@@ -40,3 +40,21 @@ machine('swivel_bearing', {'a': slate, 'r': race, 'w': worm, 'd': s_dark, 's': s
     [box((0, 0, 11), (16, 16, 14), '#a'), box((1.6, 1.6, 6), (14.4, 14.4, 11), '#a')] + [box((x, y, 5.4), (x + 3, y + 3, 11), '#b') for x in (.8, 12.2) for y in (.8, 12.2)]
     + [box((4.2, 14.4, 7), (11.8, 15.8, 9.8), '#w'), box((3.4, 14.4, 6.6), (4.2, 16, 10.2), '#d'), box((11.8, 14.4, 6.6), (12.6, 16, 10.2), '#d')] + wheel('z', (8, 8, 4.6), 6.2, 2.8, '#r'), ['swivel_plate'])
 part('swivel_plate', {'a': plate, 's': s_steel, 'h': s_brass}, [box((1.2, 1.2, .1), (14.8, 14.8, 2.6), '#s', north='#a')] + wheel('z', (8, 8, 1.4), 2.4, 2.8, '#h'))
+
+# ---------- pistao de rosca: tubo de cobre com cintas de aco, gola de latao e uma haste rosqueada que empurra a cabeca ----------
+tube = Tex(fill=TEAL[2]).grain(TEAL, 171, .25)
+for x in (2, 13): tube.rect(0, x, 15, x, TEAL[4]).rect(0, x + 1, 15, x + 1, TEAL[0])
+tube = tex('piston_tube', tube)
+head = panel(STEEL, 172, rivets=False); head.rect(3, 3, 12, 12, WOOD[2]).frame(3, 3, 12, 12, WOOD[1], WOOD[1]).rect(4, 7, 11, 7, WOOD[1]).rect(4, 4, 11, 4, WOOD[3]).rect(4, 8, 11, 8, WOOD[3])
+for x, y in ((1, 1), (13, 1), (1, 13), (13, 13)): head.rect(x, y, x + 1, y + 1, BRASS[2]).px(x, y, BRASS[4])
+head = tex('piston_head', head)
+screw = Tex(fill=STEEL[2])
+for y in range(16):
+    for x in range(16): screw.px(x, y, STEEL[[4, 3, 1, 0][(y + x // 2) % 4]])
+screw = tex('screw_thread', screw)
+machine('screw_piston', {'a': tube, 's': s_steel, 'b': brass, 'k': slate, 'd': s_dark},
+    [box((2.4, 2.4, 5), (13.6, 13.6, 13), '#a'), box((0, 0, 13), (16, 16, 15), '#k'), box((3.4, 3.4, 3), (12.6, 12.6, 5), '#b', north='#d')]
+    + [box((1.4, 1.4, z), (14.6, 14.6, z + 1.6), '#s') for z in (5, 10)] + [box((x, y, 4), (x + 2, y + 2, 13), '#b') for x in (.4, 13.6) for y in (.4, 13.6)], [])
+PARTS_OF['screw_piston'] = ['stub', 'screw_head']
+part('screw_head', {'a': head, 's': s_steel}, [box((1, 1, 0), (15, 15, 2.4), '#s', north='#a'), box((5, 5, 2.4), (11, 11, 3), '#s')])
+part('screw_rod', {'a': screw, 'e': s_dark}, [box((5.6, 5.6, 0), (10.4, 10.4, 16), '#a', north='#e', south='#e')])

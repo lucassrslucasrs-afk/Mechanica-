@@ -3,7 +3,7 @@ package com.mechanica.structures.recovery;
 import com.mechanica.physics.body.BodyState;
 import com.mechanica.structures.assembly.AssembledStructure;
 import com.mechanica.structures.assembly.QuarterTurn;
-import com.mechanica.structures.bearing.Swing;
+import com.mechanica.structures.bearing.Mount;
 import com.mechanica.structures.selection.GridPos;
 
 /**
@@ -41,21 +41,21 @@ public final class StructureRecord<B> {
     private final AssembledStructure<B> structure;
     private BodyState state;
     private Pending pending;
-    private Swing swing;
+    private Mount mount;
 
     public StructureRecord(AssembledStructure<B> structure, BodyState state, Pending pending) {
         this(structure, state, pending, null);
     }
 
-    /** @param swing giro no mancal que a segura; nulo se esta solta */
-    public StructureRecord(AssembledStructure<B> structure, BodyState state, Pending pending, Swing swing) {
+    /** @param mount movimento no mancal ou pistao que a segura; nulo se esta solta */
+    public StructureRecord(AssembledStructure<B> structure, BodyState state, Pending pending, Mount mount) {
         if (structure == null || state == null) {
             throw new IllegalArgumentException("structure e state obrigatorios");
         }
         this.structure = structure;
         this.state = state;
         this.pending = pending;
-        this.swing = swing;
+        this.mount = mount;
     }
 
     /** Copia guardada enquanto a desmontagem nao e confirmada. Tirar ANTES de desmontar. */
@@ -75,14 +75,14 @@ public final class StructureRecord<B> {
         state = s;
     }
 
-    /** Giro no mancal que a segura; nulo se esta solta. */
-    public Swing swing() {
-        return swing;
+    /** Movimento no mancal ou pistao que a segura; nulo se esta solta. */
+    public Mount mount() {
+        return mount;
     }
 
-    /** Soltou-se do mancal. */
+    /** Soltou-se de quem a segurava. */
     public void release() {
-        swing = null;
+        mount = null;
     }
 
     public Pending pending() {

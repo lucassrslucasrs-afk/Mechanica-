@@ -80,6 +80,7 @@
     "mechanica:envelope",
     "mechanica:physics_core",
     "mechanica:swivel_bearing",
+    "mechanica:screw_piston",
     "mechanica:steering_rod"
   ]
 }

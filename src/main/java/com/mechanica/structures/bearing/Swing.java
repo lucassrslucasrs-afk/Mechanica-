@@ -1,78 +1,71 @@
 package com.mechanica.structures.bearing;
 
-/**
- * Quanto uma estrutura presa ja girou. Com curso limitado ela so se move entre a posicao de montagem e o fim do curso, para o
- * lado em que foi primeiro: assim uma porta que fecha para no batente em vez de passar para o outro lado.
- */
-public final class Swing {
-    /** Velocidade para voltar a encaixar (rad/s). */
-    static final double HOMING_SPEED = 1.5;
+import com.mechanica.api.network.Face;
+import com.mechanica.physics.body.BodyState;
+import com.mechanica.physics.body.MassProperties;
+import com.mechanica.structures.selection.GridPos;
+import org.joml.Vector3dc;
+
+/** Giro de uma estrutura num mancal (rad). */
+public final class Swing extends Mount {
+    private static final double HOMING_SPEED = 1.5;
     private static final double TURN = 2.0 * Math.PI;
+    /** O canto de um bloco que gira encostado numa parede ja entra 0,21. */
+    private static final double MAX_DEPTH = 0.3;
 
     private final Hinge hinge;
-    private double angle;
-    private int side;
-    private boolean homing;
 
-    /** @param side lado do curso limitado: +1, -1, ou 0 se ainda nao saiu do lugar */
     public Swing(Hinge hinge, double angle, int side) {
-        if (hinge == null || !Double.isFinite(angle) || side < -1 || side > 1) {
-            throw new IllegalArgumentException("Giro invalido: " + angle + ", " + side);
+        super(angle, side);
+        if (hinge == null) {
+            throw new IllegalArgumentException("hinge obrigatorio");
         }
         this.hinge = hinge;
-        this.angle = angle;
-        this.side = side;
     }
 
-    public Hinge hinge() {
-        return hinge;
+    @Override
+    public GridPos anchor() {
+        return hinge.bearing();
     }
 
-    public double angle() {
-        return angle;
+    @Override
+    public Face facing() {
+        return hinge.facing();
     }
 
-    public int side() {
-        return side;
+    @Override
+    public BodyState pose(Vector3dc center, double angle, double omega) {
+        return hinge.pose(center, angle, omega);
     }
 
-    /** Voltando para onde pode ser desmontada. */
-    public boolean homing() {
-        return homing;
+    @Override
+    public double rest(double angle) {
+        return hinge.rest(angle);
     }
 
-    public void setHoming(boolean now) {
-        homing = now;
+    @Override
+    public double speed(double shaftOmega) {
+        return WormGear.output(shaftOmega);
     }
 
-    /** Verdadeiro se ja esta onde pode ser desmontada. */
-    public boolean atRest() {
-        return angle == hinge.rest(angle);
+    @Override
+    public double shaftTorque(MassProperties mass, double omega, boolean slipping) {
+        return WormGear.shaftTorque(mass.massKg(), slipping ? 0.0 : hinge.weightTorque(mass, value()), omega);
     }
 
-    /** Angulo daqui a {@code dt} segundos se nada atrapalhar. @param omega rad/s que o mancal pede */
-    public double next(double omega, Travel travel, double dt) {
-        if (homing) {
-            double left = hinge.rest(angle) - angle;
-            double step = HOMING_SPEED * dt;
-            return Math.abs(left) <= step ? hinge.rest(angle) : angle + Math.copySign(step, left);
-        }
-        double wanted = angle + omega * dt;
-        if (travel == Travel.FREE) {
-            return wanted;
-        }
-        boolean positive = side == 0 ? wanted > 0.0 : side > 0;
-        double low = positive ? 0.0 : -travel.limit();
-        double high = positive ? travel.limit() : 0.0;
-        // fora do curso (ele mudou com a estrutura presa): so pode voltar, sem saltar
-        return Math.clamp(wanted, Math.min(low, angle), Math.max(high, angle));
+    @Override
+    public double maxDepth() {
+        return MAX_DEPTH;
     }
 
+    @Override
+    protected double homingSpeed() {
+        return HOMING_SPEED;
+    }
+
+    @Override
     public void moveTo(double next) {
-        if (side == 0 && next != 0.0) {
-            side = next > 0.0 ? 1 : -1;
-        }
         // uma volta inteira nao muda nada, e o angulo nao perde precisao com o tempo
-        angle = Math.abs(next) > TURN ? Math.IEEEremainder(next, TURN) : next;
+        super.moveTo(Math.abs(next) > TURN ? Math.IEEEremainder(next, TURN) : next);
     }
 }

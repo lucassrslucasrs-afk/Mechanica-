@@ -15,11 +15,14 @@ class MovingPartsTest {
     private static final Path ASSETS = Path.of("src/main/resources/assets/mechanica");
     /** Desenhada pela mesa de moldagem, fora da tabela. */
     private static final String CAST_METAL = "cast_metal";
+    /** Desenhadas pelo pistao, que precisa saber onde a estrutura esta. */
+    private static final Set<String> PISTON = Set.of("screw_head", "screw_rod");
 
     @Test
     void everyPartHasAModelAndEveryModelIsUsed() throws IOException {
         Set<String> drawn = new TreeSet<>(MovingParts.models());
         drawn.add(CAST_METAL);
+        drawn.addAll(PISTON);
         Set<String> made = new TreeSet<>();
         try (Stream<Path> files = Files.list(ASSETS.resolve("models/block/part"))) {
             files.forEach(p -> made.add(p.getFileName().toString().replace(".json", "")));

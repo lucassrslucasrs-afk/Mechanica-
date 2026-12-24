@@ -8,7 +8,9 @@ import com.mechanica.structures.sync.StructureReplica;
 import com.mechanica.structures.vehicle.Cabin;
 import com.mechanica.structures.vehicle.Instruments;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -39,6 +41,9 @@ public class StructureEntity extends Entity {
     /** Assento de cada passageiro (id do jogador -> indice em {@link Cabin#seats}). */
     private static final EntityDataAccessor<CompoundTag> SEATS =
             SynchedEntityData.defineId(StructureEntity.class, EntityDataSerializers.COMPOUND_TAG);
+    /** Mancal ou pistao que a segura. */
+    private static final EntityDataAccessor<Optional<BlockPos>> ANCHOR =
+            SynchedEntityData.defineId(StructureEntity.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
     /** Distancia maxima (m) para sentar. */
     private static final double SIT_REACH = 6.0;
 
@@ -66,6 +71,16 @@ public class StructureEntity extends Entity {
 
     public void setStructureId(UUID id) {
         structureId = id;
+    }
+
+    /** Verdadeiro se o mancal ou pistao deste lugar a segura. */
+    boolean heldBy(BlockPos pos) {
+        return getEntityData().get(ANCHOR).filter(pos::equals).isPresent();
+    }
+
+    /** @param pos mancal ou pistao que a segura, ou nulo */
+    public void setAnchor(BlockPos pos) {
+        getEntityData().set(ANCHOR, Optional.ofNullable(pos));
     }
 
     /** Forma e pose; nulo no cliente ate os dados chegarem. */
@@ -265,6 +280,7 @@ public class StructureEntity extends Entity {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(SEATS, new CompoundTag());
+        builder.define(ANCHOR, Optional.empty());
     }
 
     @Override
