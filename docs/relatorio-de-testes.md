@@ -2,11 +2,11 @@
 
 | Verificação | Resultado |
 |---|---|
-| Testes de cálculo e integração | **779 de 779** |
+| Testes de cálculo e integração | **782 de 782** |
 | Texturas, modelos, textos, receitas | completos: nada faltando |
 | Faces sobrepostas nos modelos (piscam no jogo) | havia 196; restaram **0** |
 | Compilação com o NeoForge real | **passou** (21.1.265, Java 21) |
-| Testes dentro do jogo (36) | **36 de 36** |
+| Testes dentro do jogo (39) | **39 de 39** |
 | Servidor dedicado novo, com o JAR: ligar, comandar, salvar e desligar, duas vezes | **passou**, sem erros do mod |
 | Cliente do jogo: montar as cenas e fotografar | feito, em computador do GitHub, sem placa de vídeo |
 | Aparência e movimento dos blocos | vistos em fotos seguidas |
@@ -28,12 +28,15 @@
 | Pistão: teto no caminho, virar blocos com a haste esticada, prender de novo, baú cheio, pistão quebrado | **passou** nos testes dentro do jogo |
 | Mancal: bloco no caminho, volta ao lugar com baú cheio, mancal quebrado | **passou** nos testes dentro do jogo |
 | Pessoa jogando | **não executado** |
-| Dois jogadores de verdade | **não executado** |
+| Dois jogos de verdade num servidor dedicado, com teclas simuladas | carona, desconexão do piloto em movimento e volta, pessoa em pé num carro andando, dois erguendo uma viga de 280 kg, permissão só da dona. O movimento do carro variou no máximo 1,5 cm por tick, também com 40 ms de atraso, mais ou menos 15, em cada sentido |
+| 10, 25, 50 e 100 carros andando, com pilotos simulados | ver `jogar-junto.md` |
+| Com Create, JEI, Jade, Sodium, Lithium, ModernFix, FerriteCore e Open Parties and Claims juntos | os mesmos testes passaram; o JAR também ligou num servidor limpo com eles, menos o Sodium |
+| Duas pessoas jogando | **não executado** |
 
 ## Ainda não visto no jogo
-Cola aplicada por uma pessoa com o mouse, alguém em cima de algo que gira no mancal, uma pessoa no elevador, porta do mancal fechando com redstone, uma entrega do começo ao fim feita por uma pessoa, entrega no sino, carga em avião ou dirigível, desvirar um veículo com a tecla G, permissões com um segundo jogador, metal derretido só com calor elétrico, cabo derretido no mundo, alívio da caldeira e do condensador, motor de veículo sem carvão, legendas dos sons, a tecla H e a dica do manual no inventário, o livro aberto na mão, duas pessoas segurando o mesmo corpo e controle por redstone das peças elétricas.
+Cola aplicada por uma pessoa com o mouse, alguém em cima de algo que gira no mancal, uma pessoa no elevador, porta do mancal fechando com redstone, uma entrega do começo ao fim feita por uma pessoa, entrega no sino, carga em avião ou dirigível, desvirar um veículo com a tecla G, permissões com um segundo jogador, metal derretido só com calor elétrico, cabo derretido no mundo, alívio da caldeira e do condensador, motor de veículo sem carvão, legendas dos sons, a tecla H e a dica do manual no inventário, o livro aberto na mão, sombras do Iris, um terreno protegido de verdade por outro mod e controle por redstone das peças elétricas.
 
 ## Para completar
-Execução de 24/12/2026: github.com/lucassrslucasrs-afk/Mechanica-/actions/runs/51587257233. O `build.yml` repete tudo a cada envio.
+Execução de 24/12/2026: github.com/lucassrslucasrs-afk/Mechanica-/actions/runs/51616356607. O `build.yml` repete tudo a cada envio.
 
 Falta abrir o jogo e jogar seguindo os roteiros dos módulos 55 e 56.

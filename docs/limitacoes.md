@@ -25,7 +25,7 @@
 - Jazidas só nascem em terreno ainda não visitado, e não crescem de volta.
 - Entregas não pagam nada: só fazem os próximos pedidos crescerem.
 - Sinal de redstone solta o corpo, mas não o prende de volta.
-- Sem JEI nem EMI; use `/mechanica recipe`.
+- O JEI não mostra o que vai ao cadinho nem as ligas; use `/mechanica recipe`. O EMI não foi testado.
 - No modo Pacífico não há varas de blaze, então não há motor grande.
 - A montadora tem 55 opções trocadas uma a uma; clicar com a peça pronta escolhe direto.
 - Areia no moedor pequeno é lenta.
@@ -33,12 +33,14 @@
 
 ## Multijogador
 - Funis e carregadores de outra pessoa ignoram as permissões.
-- Qualquer um pode pilotar um veículo montado.
-- Quem anda sobre uma estrutura rápida pode sentir solavancos e parecer tremer para os outros.
+- Por padrão, qualquer um pode pilotar um veículo montado: ver `machineAccess` em `jogar-junto.md`.
+- Mancais, pistões e núcleos ligados por redstone não perguntam aos mods de terreno protegido.
+- Só dois jogadores foram testados ao mesmo tempo.
 
 ## Dados e desempenho
 - Remover o mod apaga os blocos dele, e também os blocos do jogo que estiverem em estruturas montadas.
 - Queda do servidor entre salvar dois chunks vizinhos pode perder ou repetir um item em trânsito, como com funis.
-- Veículos com milhares de blocos à vista podem baixar os quadros por segundo.
+- Cem veículos à vista ainda pesam no desenho, e mais de uns 50 andando ao mesmo tempo podem entrar em câmera lenta.
+- As sombras do Iris não foram testadas.
 
 As limitações de cada sistema estão nos relatórios `docs/modulo-NN-relatorio.md`.

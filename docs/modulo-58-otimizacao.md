@@ -35,7 +35,7 @@ O código antigo e o novo da rede mecânica foram comparados em milhares de rede
 ## Se o servidor ficar lento
 | Opção | Efeito |
 |---|---|
-| `tickBudgetMillis` | teto da física dos veículos; ao passar dele, eles ficam em câmera lenta |
+| `tickBudgetMillis` (padrão 20) | teto da física dos veículos; ao passar dele, eles ficam em câmera lenta |
 | `maxBlocks` (estruturas) | veículos menores |
 | `warehouseBlocks` | armazéns menores |
 | `maxNetworkNodes` | limite de eixos por mundo |

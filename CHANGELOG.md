@@ -28,6 +28,12 @@
 - **Entregas:** quadro de contratos e aldeões pedem carga para vilas distantes. Os itens viram caixotes de 300 a 2600 kg, que contam no peso do veículo. Os pedidos crescem conforme você entrega.
 - **Jazidas:** rochedos raros de carvão, cobre e ferro, em blocos de 500 kg que rendem muito no britador. Nascem só em terreno novo.
 - Carga pesada na mão deixa a pessoa lenta e impede montar.
+- **Jogar junto:** quem fica em pé num veículo anda com ele, sem cair nem tremer para os outros. O movimento continua liso com a rede ruim.
+- **Duas pessoas** erguem juntas o dobro do peso.
+- As permissões por dono ou equipe valem também para pilotar, segurar e desmontar.
+- Montar e desmontar respeitam mods de terreno protegido.
+- **JEI:** receitas de todas as máquinas.
+- Muitos veículos à vista pesam cerca de metade no desenho, e o servidor move mais deles ao mesmo tempo. `tickBudgetMillis` passou de 10 para 20.
 - Configurações novas: volume das máquinas, e ligar ou desligar fumaça e faíscas.
 - Tecnologia nova: Corpos soltos.
 - **Removidos:** guindaste, escavadeira e marcador de guindaste. Num mundo da 0.10.0-beta.1, eles somem; tire o que estiver dentro antes de atualizar.
