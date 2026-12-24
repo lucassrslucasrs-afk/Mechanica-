@@ -1,6 +1,7 @@
 package com.mechanica.client.structure;
 
 import com.mechanica.client.render.PartDrawer;
+import com.mechanica.client.render.QuadList;
 import com.mechanica.structures.entity.StructureEntity.VisibleBlock;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -31,7 +32,7 @@ final class StructureMesh {
     private static final long SEED = 42L;
 
     /** Faces de um bloco num tipo de desenho. @param tint cor do bloco, para as faces que a usam */
-    private record Piece(int x, int y, int z, int tint, List<BakedQuad> quads) {}
+    private record Piece(int x, int y, int z, int tint, QuadList quads) {}
 
     private final Object models;
     private final List<VisibleBlock> source;
@@ -72,7 +73,7 @@ final class StructureMesh {
             quads.addAll(model.getQuads(b.state(), null, random, ModelData.EMPTY, layer));
             if (!quads.isEmpty()) {
                 pieces.computeIfAbsent(RenderTypeHelper.getEntityRenderType(layer, false), t -> new ArrayList<>())
-                        .add(new Piece(b.pos().x(), b.pos().y(), b.pos().z(), tint, List.copyOf(quads)));
+                        .add(new Piece(b.pos().x(), b.pos().y(), b.pos().z(), tint, new QuadList(quads)));
             }
         }
     }
@@ -87,8 +88,8 @@ final class StructureMesh {
         return moving;
     }
 
-    /** @param center canto da grade em relacao a origem do desenho, com o sinal trocado */
-    void draw(Vector3dc center, PoseStack poses, MultiBufferSource buffers, int light) {
+    /** @param center canto da grade em relacao a origem do desenho, com o sinal trocado; {@code finest}: ver {@link QuadList} */
+    void draw(Vector3dc center, PoseStack poses, MultiBufferSource buffers, int light, float finest) {
         pieces.forEach((type, list) -> {
             VertexConsumer out = buffers.getBuffer(type);
             for (Piece p : list) {
@@ -98,10 +99,7 @@ final class StructureMesh {
                 float red = FastColor.ARGB32.red(p.tint) / 255.0F;
                 float green = FastColor.ARGB32.green(p.tint) / 255.0F;
                 float blue = FastColor.ARGB32.blue(p.tint) / 255.0F;
-                for (BakedQuad quad : p.quads) {
-                    boolean tinted = quad.isTinted();
-                    out.putBulkData(pose, quad, tinted ? red : 1.0F, tinted ? green : 1.0F, tinted ? blue : 1.0F, 1.0F, light, OverlayTexture.NO_OVERLAY, true);
-                }
+                p.quads.draw(pose, out, red, green, blue, light, OverlayTexture.NO_OVERLAY, finest);
                 poses.popPose();
             }
         });

@@ -309,7 +309,7 @@ public final class StructureNetwork {
         } catch (IOException e) {
             throw new IllegalStateException("Falha ao preparar os dados da estrutura", e);
         }
-        PacketDistributor.sendToPlayer(player, new PosePayload(entity.getId(), entity.level().getGameTime(), record.state().toArray()));
+        PacketDistributor.sendToPlayer(player, new PosePayload(entity.getId(), StructureManager.get(player.serverLevel()).steps(), record.state().toArray()));
         for (DataParts.Part part : DataParts.split(bytes.toByteArray())) {
             PacketDistributor.sendToPlayer(player, new DataPayload(entity.getId(), part));
         }

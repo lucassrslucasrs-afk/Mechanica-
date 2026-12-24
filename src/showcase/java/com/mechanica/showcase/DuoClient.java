@@ -317,18 +317,22 @@ final class DuoClient {
         Map<String, Integer> ours = new HashMap<>();
         Map<String, Integer> tops = new HashMap<>();
         int n = 0;
+        int vehicles = 0;
         while (step.equals("muitos_100")) {
             StackTraceElement[] stack = game.getStackTrace();
             boolean entities = false;
+            boolean vehicle = false;
             String first = null;
             for (StackTraceElement e : stack) {
                 if (first == null && e.getClassName().startsWith("com.mechanica.") && !e.getClassName().contains("showcase")) {
                     first = e.getClassName().replaceAll(".*\\.", "") + "." + e.getMethodName() + ":" + e.getLineNumber();
                 }
                 entities |= e.getMethodName().equals("renderLevel");
+                vehicle |= e.getClassName().endsWith("StructureEntityRenderer") && e.getMethodName().equals("render");
             }
             if (entities && stack.length > 0) {
                 n++;
+                vehicles += vehicle ? 1 : 0;
                 tops.merge(stack[0].getClassName().replaceAll(".*\\.", "") + "." + stack[0].getMethodName(), 1, Integer::sum);
                 ours.merge(first == null ? "jogo" : first, 1, Integer::sum);
             }
@@ -338,6 +342,7 @@ final class DuoClient {
                 return;
             }
         }
+        LogUtils.getLogger().info("[duo] {} preparar os veiculos: {}% do tempo de desenho", name, Math.round(100.0 * vehicles / Math.max(1, n)));
         for (Map<String, Integer> m : List.of(ours, tops)) {
             LogUtils.getLogger().info("[duo] {} perfil de {} amostras: {}", name, n, m.entrySet().stream().sorted((a, b) -> b.getValue() - a.getValue()).limit(14).map(Object::toString).toList());
         }

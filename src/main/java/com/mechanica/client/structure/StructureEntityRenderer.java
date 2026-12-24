@@ -2,6 +2,7 @@ package com.mechanica.client.structure;
 
 import com.mechanica.client.render.BeltDrawer;
 import com.mechanica.client.render.PartDrawer;
+import com.mechanica.client.render.QuadList;
 import com.mechanica.physics.body.BodyState;
 import com.mechanica.structures.entity.StructureEntity;
 import com.mechanica.structures.sync.StructureReplica;
@@ -45,12 +46,13 @@ public final class StructureEntityRenderer extends EntityRenderer<StructureEntit
             mesh = new StructureMesh(entity.visibleBlocks());
             meshes.put(entity, mesh);
         }
-        mesh.draw(center, poses, buffers, light);
+        float finest = QuadList.finest(Math.max(0.0, Math.sqrt(entityRenderDispatcher.distanceToSqr(entity)) - replica.halfExtents().length()));
+        mesh.draw(center, poses, buffers, light, finest);
         for (StructureEntity.VisibleBlock b : mesh.moving()) {
             poses.pushPose();
             poses.translate(b.pos().x() - center.x(), b.pos().y() - center.y(), b.pos().z() - center.z());
             PartDrawer.drawAt(b.state(), (b.pos().x() + b.pos().y() + b.pos().z()) % 2 != 0, entity.motions().angle(b.part(), partialTick),
-                    entity.motions().angle(b.turn(), partialTick), entity.motions().angle(b.spring(), partialTick), poses, buffers, light, OverlayTexture.NO_OVERLAY);
+                    entity.motions().angle(b.turn(), partialTick), entity.motions().angle(b.spring(), partialTick), poses, buffers, light, OverlayTexture.NO_OVERLAY, finest);
             poses.popPose();
         }
         for (StructureEntity.VisibleBelt b : entity.belts()) {

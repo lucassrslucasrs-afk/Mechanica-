@@ -252,6 +252,10 @@ public final class DuoServer {
         LogUtils.getLogger().info("[duo] {}: Ana {} / Bia {} / tick: media {} ms, pior de cada 20 {} ms, corpos {}", step, where(ana), where(bia),
                 String.format("%.2f", Arrays.stream(ms).average().orElse(0.0)), String.format("%.2f", ms.length == 0 ? 0.0 : ms[(int) (0.95 * (ms.length - 1))]),
                 StructureManager.get(level).records().size());
+        if (!crowd.isEmpty()) {
+            LogUtils.getLogger().info("[duo]   {} pilotos sentados de {}; velocidade media {} m/s", crowd.stream().filter(p -> p.getVehicle() instanceof StructureEntity s && s.pilot() == p).count(), crowd.size(),
+                    String.format("%.1f", crowd.stream().filter(p -> p.getVehicle() instanceof StructureEntity).mapToDouble(p -> ((StructureEntity) p.getVehicle()).replica().state().velocity().length()).average().orElse(0.0)));
+        }
         for (Entity e : level.getAllEntities()) {
             if (e instanceof StructureEntity s && s.replica() != null && s.distanceToSqr(ana == null ? bia : ana) < 900.0 && crowd.isEmpty()) {
                 LogUtils.getLogger().info("[duo]   corpo de {} kg em {}, a {} m/s", Math.round(s.replica().mass().massKg()), String.format("%.2f %.2f %.2f", s.getX(), s.getY(), s.getZ()),

@@ -164,9 +164,12 @@ public final class StructureManager {
     private final StepThrottle throttle = new StepThrottle();
     private final Map<UUID, Active> active = new LinkedHashMap<>();
     private final Hands hands = new Hands(this);
+    /** Ticks de fisica ja calculados. As poses levam este numero: numa pausa por excesso de trabalho, quem ve so percebe um atraso. */
+    private long steps;
 
     private StructureManager(ServerLevel level) {
         this.level = level;
+        this.steps = level.getGameTime();
         this.file = DimensionType.getStorageFolder(level.dimension(), level.getServer().getWorldPath(LevelResource.ROOT))
                 .resolve("data").resolve(StructureSavedData.NAME + ".dat");
         checkFile();
@@ -558,6 +561,7 @@ public final class StructureManager {
             }
             hands.pull();
             collisions.step(TICK_SECONDS);
+            steps++;
             active.values().stream().filter(a -> a.held != null).forEach(a -> a.held.finish());
             throttle.spent((System.nanoTime() - start) / 1.0e6, settings.tickBudgetMillis());
         }
@@ -573,8 +577,8 @@ public final class StructureManager {
             represent(e.getKey(), a);
             if (a.entity != null) {
                 a.entity.moveTo(state);
-                if (a.sender.shouldSend(time, state)) {
-                    StructureNetwork.sendPose(a.entity, time, state);
+                if (a.sender.shouldSend(steps, state)) {
+                    StructureNetwork.sendPose(a.entity, steps, state);
                 }
                 if (time % PANEL_INTERVAL == 0 && a.vehicle != null && a.vehicle.instruments() != null) {
                     StructureNetwork.sendPanel(a.entity, a.vehicle.instruments().withFuel(a.stores.fuelFraction()));
@@ -649,6 +653,10 @@ public final class StructureManager {
             }
             a.boarding = null;
         }
+    }
+
+    long steps() {
+        return steps;
     }
 
     Optional<StructureRecord<BlockSnapshot>> record(UUID id) {
