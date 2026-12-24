@@ -14,7 +14,7 @@
 - Duas rodas do mesmo eixo podem girar em velocidades diferentes na curva, sem diferencial. As marchas não mudam o empuxo das hélices, e o motor não segura o carro ao tirar o pé.
 - O dirigível empina ao andar, porque as hélices ficam bem abaixo do balão, e o jogo alivia a força para ele não virar.
 - As pás das hélices atravessam blocos e não machucam ninguém.
-- Rodas sobem meia laje, não um bloco inteiro.
+- A roda pequena sobe só meia laje; as de 2 e 3 blocos sobem 1 bloco por vez.
 - Só carvão e carvão vegetal servem no motor de veículo; funis não o abastecem.
 - As peças giram na tela cinco vezes mais devagar que na simulação: na velocidade real pareceriam paradas ou ao contrário. As esteiras andam na velocidade certa.
 - Sons próprios.
