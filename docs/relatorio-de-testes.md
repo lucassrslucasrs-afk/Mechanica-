@@ -25,6 +25,6 @@
 Cola aplicada por uma pessoa com o mouse, alguém em cima de algo que gira no mancal, uma pessoa no elevador, porta do mancal fechando com redstone, desvirar um veículo com a tecla G, permissões com um segundo jogador, metal derretido só com calor elétrico, cabo derretido no mundo e controle por redstone das peças elétricas.
 
 ## Para completar
-Execução de 23/12/2026: github.com/lucassrslucasrs-afk/Mechanica-/actions/runs/51478466317. O `build.yml` repete tudo a cada envio.
+Execução de 23/12/2026: github.com/lucassrslucasrs-afk/Mechanica-/actions/runs/51483951247. O `build.yml` repete tudo a cada envio.
 
 Falta abrir o jogo e jogar seguindo os roteiros dos módulos 55 e 56.
