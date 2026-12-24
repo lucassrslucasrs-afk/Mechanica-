@@ -58,7 +58,7 @@ final class TestDrive {
                     new Leg(100, 0, 0, 0, 0))),
             new Ride("dirigivel", 32, 2, 26.0F, 50.0F, List.of(new Leg(60, 0, 0, 0, 0), new Leg(160, 0, 0, 1, 12), new Leg(160, 1, 0, 0, 24), new Leg(60, 0, 0, 0, 0))),
             new Ride("jipe", -20, 2, 10.0F, 145.0F, List.of(new Leg(60, 0, 0, 0, 0), new Leg(80, 1, 0, 0, 24), new Leg(70, 1, 1, 0, 36), new Leg(80, 0, 0, 1, 0))),
-            new Ride("marchas", -34, 2, 8.0F, -125.0F, List.of(new Leg(60, 0, 0, 0, 0), new Leg(100, 1, 0, 0, 50), new Leg(100, 1, 0, 0, 0), new Leg(60, 0, 0, 0, 10, GLFW.GLFW_KEY_B), new Leg(40, 1, 0, 0, 0),
+            new Ride("marchas", -34, 2, 12.0F, -125.0F, List.of(new Leg(60, 0, 0, 0, 0), new Leg(100, 1, 0, 0, 50), new Leg(100, 1, 0, 0, 0), new Leg(60, 0, 0, 0, 10, GLFW.GLFW_KEY_B), new Leg(40, 1, 0, 0, 4),
                     new Leg(60, 1, 0, 0, 0, GLFW.GLFW_KEY_B), new Leg(60, 1, 0, 0, 0, GLFW.GLFW_KEY_Z), new Leg(80, 0, 0, 1, 0))));
 
     private final int parkZ;
@@ -102,6 +102,7 @@ final class TestDrive {
         Leg l = r.legs().get(leg);
         hold(game, l);
         look(game, r);
+        game.options.hideGui = !r.name().equals("marchas"); // nesta, para ver a marcha no painel
         if (tick == 1 && l.tap() != 0) {
             KeyMapping.click(InputConstants.getKey(l.tap(), 0));
         }
