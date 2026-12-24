@@ -115,7 +115,7 @@ public final class VehicleInput {
     private static void onUse(InputEvent.InteractionKeyMappingTriggered event) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
-        if (!event.isUseItem() || event.getHand() != InteractionHand.MAIN_HAND || player == null || player.isPassenger()
+        if (HandInput.holding() || !event.isUseItem() || event.getHand() != InteractionHand.MAIN_HAND || player == null || player.isPassenger()
                 || player.isShiftKeyDown()) {
             return;
         }

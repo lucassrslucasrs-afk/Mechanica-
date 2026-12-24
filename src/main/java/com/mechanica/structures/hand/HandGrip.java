@@ -26,9 +26,11 @@ public final class HandGrip {
     private static final double WRIST_TORQUE = 600.0;
     /** Mais longe que isto (m) do lugar da mao, escapa. */
     private static final double SLIP = 2.5;
+    /** Quanto a mao alcanca alem do ponto quando a pessoa anda para cima dele (m). */
+    private static final double ELBOW = 0.8;
 
     private final Vector3dc point;
-    private final double reach;
+    private double reach;
 
     /**
      * @param world ponto agarrado
@@ -50,6 +52,7 @@ public final class HandGrip {
      */
     public boolean pull(RigidBody body, Vector3dc eye, Vector3dc look) {
         Vector3d at = body.toWorld(point, new Vector3d());
+        reach = Math.min(reach, eye.distance(at) + ELBOW); // quem chega perto dobra o braco, em vez de largar
         Vector3d away = new Vector3d(look).mul(reach).add(eye).sub(at);
         if (!(away.length() <= SLIP)) {
             return false;

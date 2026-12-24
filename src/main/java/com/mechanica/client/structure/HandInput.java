@@ -28,6 +28,11 @@ public final class HandInput {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, HandInput::onUse); // assentos e nucleos primeiro
     }
 
+    /** Verdadeiro enquanto o botao segura um corpo. */
+    static boolean holding() {
+        return holding;
+    }
+
     private static void onTick(ClientTickEvent.Post event) {
         Minecraft game = Minecraft.getInstance();
         if (holding && (game.player == null || !game.options.keyUse.isDown() || game.screen != null)) {

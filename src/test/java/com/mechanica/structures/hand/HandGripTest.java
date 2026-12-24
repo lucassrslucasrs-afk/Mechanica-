@@ -127,6 +127,22 @@ class HandGripTest {
         assertFalse(s.run(grip, EYE, new Vector3d(0.0, 1.0, 0.0), 1));
     }
 
+    /** Andar para cima do que se segura dobra o braco: continua empurrando, sem largar. */
+    @Test
+    void walkingIntoItKeepsPushing() {
+        Scene s = new Scene(1, 260);
+        Vector3d point = new Vector3d(0.0, 0.9, 0.5);
+        Vector3d eye = new Vector3d(0.0, 1.62, 3.4);
+        Vector3d look = toward(eye, point);
+        HandGrip grip = new HandGrip(s.body, point, eye.distance(point));
+        double start = s.body.position().z();
+        for (int i = 0; i < 120; i++) {
+            eye.z = Math.max(eye.z - 0.2, s.body.position().z() + 0.9); // anda depressa ate encostar
+            assertTrue(s.run(grip, eye, look, 1), "escapou em " + s.body.position());
+        }
+        assertTrue(s.body.position().z() < start - 1.0, "andou ate " + s.body.position());
+    }
+
     /** O empurrao joga o leve sem virar canhao, e o pesado quase nao sente. */
     @Test
     void aShoveDependsOnTheWeight() {
