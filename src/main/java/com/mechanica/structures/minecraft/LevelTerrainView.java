@@ -49,7 +49,7 @@ public final class LevelTerrainView implements TerrainView {
     public CellShape shape(GridPos p) {
         BlockPos pos = LevelStructureView.toBlockPos(p);
         BlockState state = level.getBlockState(pos);
-        return state.hasDynamicShape() ? shape(state, level, pos) : SHAPES.computeIfAbsent(state, s -> shape(s, EmptyBlockGetter.INSTANCE, BlockPos.ZERO));
+        return state.getBlock().hasDynamicShape() ? shape(state, level, pos) : SHAPES.computeIfAbsent(state, s -> shape(s, EmptyBlockGetter.INSTANCE, BlockPos.ZERO));
     }
 
     /** Olha so se cada secao de 16 blocos e toda de ar. */
