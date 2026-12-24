@@ -7,6 +7,7 @@ import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import net.minecraft.client.CameraType;
@@ -39,10 +40,12 @@ final class DuoClient {
         private double sum;
         private double most;
         private int n;
+        private int when;
 
-        void add(Vector3d now) {
+        void add(Vector3d now, int tick) {
             if (last != null) {
                 double d = now.distance(last);
+                when = d > most ? tick : when;
                 sum += d;
                 most = Math.max(most, d);
                 n++;
@@ -52,14 +55,14 @@ final class DuoClient {
 
         @Override
         public String toString() {
-            return n == 0 ? "-" : String.format("media %.1f cm, maior %.1f cm", 100.0 * sum / n, 100.0 * most);
+            return n == 0 ? "-" : String.format("media %.1f cm, maior %.1f cm no tick %d", 100.0 * sum / n, 100.0 * most, when);
         }
     }
 
     private final String name;
     private final Map<String, Shake> shakes = new TreeMap<>();
     private final Map<String, Vector3d> before = new HashMap<>();
-    private String step = "espera";
+    private volatile String step = "espera";
     private int tick;
     private int shot;
     private long cutout;
@@ -101,6 +104,12 @@ final class DuoClient {
             frames = 0;
             drawing = 0L;
             since = System.nanoTime();
+            if (step.equals("muitos_100")) {
+                Thread main = Thread.currentThread();
+                Thread watcher = new Thread(() -> profile(main), "perfil");
+                watcher.setDaemon(true);
+                watcher.start();
+            }
             keys(game, 0, 0, false);
             game.options.keyUse.setDown(false);
         }
@@ -290,7 +299,7 @@ final class DuoClient {
         Vector3d at = new Vector3d(car.replica().current().position());
         Vector3d was = before.put("carro", at);
         if (was != null) {
-            shakes.computeIfAbsent("mudanca de passo do veiculo", k -> new Shake()).add(new Vector3d(at).sub(was));
+            shakes.computeIfAbsent("mudanca de passo do veiculo", k -> new Shake()).add(new Vector3d(at).sub(was), tick);
         }
         for (Player p : game.level.players()) {
             if (p.distanceToSqr(car) < 64.0) {
@@ -298,8 +307,39 @@ final class DuoClient {
                     LogUtils.getLogger().info("[duo] {} viu {} no tick {}: {} em {}", name, step, tick, p.getScoreboardName(), car.replica().current().toLocal(new Vector3d(p.getX(), p.getY(), p.getZ()), new Vector3d()));
                 }
                 shakes.computeIfAbsent((p == game.player ? "eu" : p.getScoreboardName()) + " em relacao ao veiculo", k -> new Shake())
-                        .add(car.replica().current().toLocal(new Vector3d(p.getX(), p.getY(), p.getZ()), new Vector3d()));
+                        .add(car.replica().current().toLocal(new Vector3d(p.getX(), p.getY(), p.getZ()), new Vector3d()), tick);
             }
+        }
+    }
+
+    /** Onde o tempo de desenho vai: olha a pilha da thread do jogo muitas vezes por segundo. */
+    private void profile(Thread game) {
+        Map<String, Integer> ours = new HashMap<>();
+        Map<String, Integer> tops = new HashMap<>();
+        int n = 0;
+        while (step.equals("muitos_100")) {
+            StackTraceElement[] stack = game.getStackTrace();
+            boolean entities = false;
+            String first = null;
+            for (StackTraceElement e : stack) {
+                if (first == null && e.getClassName().startsWith("com.mechanica.") && !e.getClassName().contains("showcase")) {
+                    first = e.getClassName().replaceAll(".*\\.", "") + "." + e.getMethodName() + ":" + e.getLineNumber();
+                }
+                entities |= e.getMethodName().equals("renderLevel");
+            }
+            if (entities && stack.length > 0) {
+                n++;
+                tops.merge(stack[0].getClassName().replaceAll(".*\\.", "") + "." + stack[0].getMethodName(), 1, Integer::sum);
+                ours.merge(first == null ? "jogo" : first, 1, Integer::sum);
+            }
+            try {
+                Thread.sleep(5);
+            } catch (InterruptedException e) {
+                return;
+            }
+        }
+        for (Map<String, Integer> m : List.of(ours, tops)) {
+            LogUtils.getLogger().info("[duo] {} perfil de {} amostras: {}", name, n, m.entrySet().stream().sorted((a, b) -> b.getValue() - a.getValue()).limit(14).map(Object::toString).toList());
         }
     }
 

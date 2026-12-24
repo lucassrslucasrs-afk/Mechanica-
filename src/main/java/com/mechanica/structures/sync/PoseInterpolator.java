@@ -28,6 +28,8 @@ public final class PoseInterpolator {
     /** Folga alem da pose mais atrasada (ticks), e o quanto dela se esquece por tick. */
     private static final double MARGIN = 1.0;
     private static final double FORGET = 0.995;
+    /** Parte do salto que sobra a cada tick, depois de um congelamento. */
+    private static final double CATCH_UP = 0.8;
     /** Deslocamento entre duas poses tratado como teleporte (m). */
     private static final double TELEPORT = 32.0;
     private static final int MAX_POSES = 64;
@@ -41,6 +43,9 @@ public final class PoseInterpolator {
     private long newest = Long.MIN_VALUE;
     /** Quanto as poses atrasam alem da media (ticks). */
     private double late;
+    private boolean frozen;
+    private Vector3d last = new Vector3d();
+    private final Vector3d behind = new Vector3d();
 
     /** Recebe uma pose; fora de ordem ou repetida nao atrapalha. */
     public void add(long serverTick, BodyState pose) {
@@ -72,12 +77,28 @@ public final class PoseInterpolator {
             // anda no proprio ritmo e se aproxima aos poucos: o jitter da rede nao vira tranco
             clock += 1.0 + Math.clamp(0.1 * (target - clock - 1.0), -MAX_DRIFT_CORRECTION, MAX_DRIFT_CORRECTION);
         }
-        BodyState shown = at(clock);
+        BodyState shown = settle(at(clock));
         Map.Entry<Long, BodyState> used = poses.floorEntry((long) Math.floor(clock));
         if (used != null) {
             poses.headMap(used.getKey(), false).clear();
         }
         return shown;
+    }
+
+    /** A rede parou, a imagem congelou e voltou: em vez de saltar para o lugar certo, vai ate ele aos poucos. */
+    private BodyState settle(BodyState raw) {
+        boolean stuck = clock - poses.lastKey() > MAX_EXTRAPOLATION;
+        if (frozen && !stuck) {
+            Vector3d jump = new Vector3d(last).sub(raw.position());
+            if (jump.length() < TELEPORT) {
+                behind.set(jump);
+            }
+        }
+        frozen = stuck;
+        behind.mul(stuck ? 1.0 : CATCH_UP);
+        Vector3d at = behind.length() < 1.0e-4 ? new Vector3d(raw.position()) : new Vector3d(raw.position()).add(behind);
+        last = at;
+        return new BodyState(at, raw.orientation(), raw.velocity(), raw.angularVelocity());
     }
 
     /** So quando chega algo novo: parado, o servidor quase nao fala, e o silencio nao e atraso. */

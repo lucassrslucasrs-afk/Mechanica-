@@ -111,7 +111,7 @@ public final class DuoServer {
         if (closed) {
             return;
         }
-        if (step > 0 && ana == null && !List.of("sai", "volta").contains(STEPS.get(step).name())) {
+        if (step > 0 && ana == null && !List.of("sai", "volta", "fim").contains(STEPS.get(step).name())) {
             LogUtils.getLogger().error("[duo] Ana nao voltou");
             close(event);
             return;
