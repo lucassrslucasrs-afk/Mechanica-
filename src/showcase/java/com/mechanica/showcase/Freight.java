@@ -46,6 +46,16 @@ final class Freight {
         player.connection.teleport(X + 2.0, GROUND, Z + 4.5, 180.0F, 14.0F);
     }
 
+    /** Vai ate o rochedo, onde quer que ele tenha caido. */
+    private static void visit(ServerLevel level, ServerPlayer player) {
+        for (BlockPos p : BlockPos.betweenClosed(X - 60, GROUND, Z - 50, X + 10, GROUND + 6, Z + 30)) {
+            if (level.getBlockState(p).is(ModBlocks.IRON_LODE.get())) {
+                player.connection.teleport(p.getX() + 1.0, GROUND + 3.0, p.getZ() + 9.0, 180.0F, 22.0F);
+                return;
+            }
+        }
+    }
+
     private static Contract village(int level, int seed, int x, int z) {
         return ContractMaker.village("vitrine", seed, level, null, "minecraft:overworld", x, z);
     }
@@ -70,7 +80,7 @@ final class Freight {
             case 80 -> camera.accept(game, "contratos_01");
             case 82 -> {
                 game.setScreen(null);
-                game.getSingleplayerServer().execute(() -> game.getSingleplayerServer().getPlayerList().getPlayers().get(0).connection.teleport(X - 18.0, GROUND + 3.0, Z + 10.0, 170.0F, 12.0F));
+                game.getSingleplayerServer().execute(() -> visit(game.getSingleplayerServer().overworld(), game.getSingleplayerServer().getPlayerList().getPlayers().get(0)));
             }
             case 150 -> camera.accept(game, "jazida_00");
             default -> { }

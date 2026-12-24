@@ -24,6 +24,13 @@ public final class ContractText {
                 : Component.translatable(KEY + "crates", c.crates(), c.perCrate(), name, Math.round(c.massKg()));
     }
 
+    /** O que levar, sem o peso; com entregas feitas, "1/4". */
+    public static Component goods(Contract c, int delivered) {
+        String count = delivered == 0 ? String.valueOf(c.crates()) : delivered + "/" + c.crates();
+        Component name = item(c).getDescription();
+        return c.kind() == Contract.Kind.LODE ? Component.translatable(KEY + "row.lodes", count, name) : Component.translatable(KEY + "row.crates", count, c.perCrate(), name);
+    }
+
     /** Para que lado e a que distancia, a partir de um ponto. */
     public static Component where(Contract c, double fromX, double fromZ) {
         return place(c.x(), c.z(), fromX, fromZ);

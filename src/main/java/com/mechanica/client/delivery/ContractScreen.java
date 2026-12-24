@@ -23,7 +23,7 @@ public final class ContractScreen extends PanelScreen {
     private static final int ROW = 27;
     private static final int ICON = 20;
     private static final int BUTTON_WIDTH = 58;
-    private static final int BUTTON_HEIGHT = 16;
+    private static final int BUTTON_HEIGHT = 13;
     private static final int LIST_TOP = RULE + 6;
 
     private final BlockPos pos;
@@ -56,7 +56,7 @@ public final class ContractScreen extends PanelScreen {
 
     private Button button(String text, Contract contract, int y, boolean accept) {
         return addRenderableWidget(Button.builder(Component.translatable("delivery.mechanica.button." + text), b -> PacketDistributor.sendToServer(new DeliveryNetwork.Choice(pos, contract.id(), accept)))
-                .bounds(left() + WIDTH - PAD - BUTTON_WIDTH, y + 3, BUTTON_WIDTH, BUTTON_HEIGHT).build());
+                .bounds(left() + WIDTH - PAD - BUTTON_WIDTH, y + 1, BUTTON_WIDTH, BUTTON_HEIGHT).build());
     }
 
     @Override
@@ -97,8 +97,9 @@ public final class ContractScreen extends PanelScreen {
         int wide = WIDTH - 2 * PAD - ICON - BUTTON_WIDTH - 4;
         g.fill(x, y, x + WIDTH - 2 * PAD, y + ROW - 2, GRID);
         g.renderItem(new ItemStack(ContractText.item(c)), x + 2, y + 4);
-        text(g, delivered == 0 ? ContractText.cargo(c) : Component.translatable("delivery.mechanica.progress", delivered, ContractText.cargo(c)), x + ICON, y + 3, wide, TEXT);
+        text(g, ContractText.goods(c, delivered), x + ICON, y + 3, wide, TEXT);
         text(g, place(c), x + ICON, y + 14, wide, DIM);
+        right(g, Component.translatable("delivery.mechanica.mass", Math.round(c.massKg())).getString(), x + WIDTH - 2 * PAD - 4, y + 16, TEXT);
     }
 
     /** Para onde levar ou, nas jazidas, onde buscar. */

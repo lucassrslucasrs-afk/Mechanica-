@@ -62,7 +62,7 @@ final class TestDrive {
             new Ride("marchas", -34, 2, 12.0F, -125.0F, List.of(new Leg(60, 0, 0, 0, 30), new Leg(100, 1, 0, 0, 50), new Leg(100, 1, 0, 0, 0), new Leg(60, 0, 0, 0, 10, GLFW.GLFW_KEY_B), new Leg(40, 1, 0, 0, 4),
                     new Leg(60, 1, 0, 0, 0, GLFW.GLFW_KEY_B), new Leg(60, 1, 0, 0, 0, GLFW.GLFW_KEY_Z), new Leg(80, 0, 0, 1, 0))),
             new Ride("monstro", -52, 3, 14.0F, -100.0F, List.of(new Leg(60, 0, 0, 0, 5), new Leg(170, 1, 0, 0, 85), new Leg(60, 1, 1, 0, 0), new Leg(60, 1, -1, 0, 0), new Leg(100, 0, 0, 1, 0), new Leg(60, -1, 0, 0, 0), new Leg(60, 0, 0, 1, 0))),
-            new Ride("carga", 46, 2, 9.0F, 140.0F, List.of(new Leg(60, 0, 0, 0, 10), new Leg(140, 1, 0, 0, 50), new Leg(100, 0, 0, 1, 0))));
+            new Ride("carga", 46, 2, 9.0F, 140.0F, List.of(new Leg(60, 0, 0, 0, 10), new Leg(30, 1, 0, 0, 15), new Leg(110, 1, 0, 0, 40), new Leg(100, 0, 0, 1, 0))));
 
     private final int parkZ;
     private final BiConsumer<Minecraft, String> camera;
