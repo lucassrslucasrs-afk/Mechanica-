@@ -57,7 +57,7 @@ public abstract class LitMachineBlock extends MachineBlock {
         Vec3 out = top.equals(pos) ? Effects.turned(chimney(), state.getValue(FACING)) : new Vec3(0.5, 1.0, 0.5);
         level.addParticle(ModParticles.SMOKE.get(), top.getX() + out.x, top.getY() + out.y, top.getZ() + out.z, 0.0, 0.03, 0.0);
         if (random.nextInt(CRACKLE) == 0) {
-            level.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, ModSounds.FIRE.get(), SoundSource.BLOCKS, 0.7F, 0.85F + 0.3F * random.nextFloat(), false);
+            level.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, ModSounds.FIRE.get(), SoundSource.BLOCKS, 0.45F, 0.85F + 0.3F * random.nextFloat(), false);
         }
     }
 }

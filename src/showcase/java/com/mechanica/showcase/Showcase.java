@@ -92,9 +92,11 @@ public final class Showcase {
             new Shot("transmissao_b", 0.5, GROUND + 1.4, GEARS_Z + 2.6, 150.0F, 12.0F, SETTLE, FRAMES),
             new Shot("vapor_a", 11.5, GROUND + 2.6, GEARS_Z + 6.5, 180.0F, 22.0F, STEAM_UP, 50),
             new Shot("vapor_b", 15.0, GROUND + 3.0, GEARS_Z + 4.5, 160.0F, 26.0F, SETTLE, 1),
+            new Shot("vapor_solto", 16.0, GROUND + 2.2, GEARS_Z + 4.0, 145.0F, 14.0F, 30, 50),
             new Shot("eletrica_a", 2.5, GROUND + 2.4, WIRES_Z + 4.5, 180.0F, 20.0F, SETTLE, FRAMES),
             new Shot("eletrica_b", 10.5, GROUND + 2.4, WIRES_Z + 4.5, 180.0F, 20.0F, SETTLE, 1),
             new Shot("eletrica_c", 0.5, GROUND + 1.6, WIRES_Z + 2.6, 215.0F, 18.0F, SETTLE, FRAMES),
+            new Shot("curto", 7.5, GROUND + 2.0, WIRES_Z + 3.4, 180.0F, 20.0F, 2, 60),
             new Shot("caixa", DROP_X - 3.0, GROUND + 9.4, DROP_Z + 9.0, 205.0F, 14.0F, SETTLE, 1),
             new Shot("cola", DROP_X - 3.0, GROUND + 9.4, DROP_Z + 9.0, 205.0F, 14.0F, SETTLE, 1),
             new Shot("nucleo", DROP_X + 6.0, GROUND + 6.0, DROP_Z + 11.0, 180.0F, 14.0F, 4, 70),
@@ -330,6 +332,12 @@ public final class Showcase {
         ItemStack glue = shot.equals("caixa") || shot.equals("cola") ? new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("mechanica:strong_glue"))) : ItemStack.EMPTY;
         player.setItemInHand(InteractionHand.MAIN_HAND, glue);
         BEARINGS.prepare(shot, level, player);
+        if (shot.equals("vapor_solto")) { // sem condensador, a turbina solta o vapor no ar
+            level.setBlock(new BlockPos(13, GROUND, GEARS_Z), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        } else if (shot.equals("curto")) { // mais aquecedores do que o fusivel aguenta
+            BlockPos cable = new BlockPos(7, GROUND + 1, WIRES_Z);
+            List.of(cable.below(), cable.north()).forEach(p -> place(level, p, block("electric_heater").defaultBlockState()));
+        }
         if (!glue.isEmpty()) {
             player.setGameMode(GameType.CREATIVE);
             BlockPos p = shot.equals("caixa") ? new BlockPos(DROP_X + 1, DROP_Y, DROP_Z - 1) : new BlockPos(DROP_X + 3, DROP_Y + 3, DROP_Z + 1);

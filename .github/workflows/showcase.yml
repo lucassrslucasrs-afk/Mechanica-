@@ -49,7 +49,7 @@ jobs:
           grep -iE 'openal|sound engine|sound system|sounds.json|\.ogg' showcase.log | head -20 || true
           ls -la jogo.wav || exit 0
           zero=$(stat -c %.3W jogo.wav); echo "WAV comecou em $zero, dura $(ffprobe -v error -show_entries format=duration -of csv=p=0 jogo.wav)"
-          for s in linha_a linha_b linha_c vapor_a eletrica_a nucleo elevador carro_1 helicoptero_1 aviao_1 jipe_1 marchas_0 marchas_1 monstro_1; do
+          for s in linha_a linha_b linha_c vapor_a vapor_solto curto eletrica_a nucleo elevador carro_1 helicoptero_1 aviao_1 jipe_1 marchas_0 marchas_1 monstro_1; do
             first=$(stat -c %.3Y run-showcase/vitrine/${s}_00.png 2>/dev/null) || continue
             last=$(stat -c %.3Y "$(ls run-showcase/vitrine/${s}_??.png | tail -1)")
             from=$(echo "$first - $zero" | bc); len=$(echo "$last - $first + 0.6" | bc)
@@ -57,7 +57,7 @@ jobs:
             echo "TEMPO $s $from $len $(ffmpeg -hide_banner -i trecho.ogg -af volumedetect -f null - 2>&1 | grep -oE '(mean|max)_volume: .*' | tr '\n' ' ')"
             echo "SOM $s"; base64 -w 3000 trecho.ogg; echo "FIM"
           done
-          for f in run-showcase/vitrine/{linha_a,linha_c,vapor_a,jipe_1,marchas_0,marchas_1,monstro_1}_??.png; do echo "QUADRO $(basename "$f" .png) $(stat -c %.3Y "$f")"; done
+          for f in run-showcase/vitrine/{linha_a,linha_c,vapor_solto,curto,jipe_1,marchas_0,marchas_1,monstro_1}_??.png; do echo "QUADRO $(basename "$f" .png) $(stat -c %.3Y "$f")"; done
       - uses: actions/upload-artifact@v4
         if: always()
         with:

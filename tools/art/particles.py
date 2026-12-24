@@ -1,5 +1,5 @@
 """Particulas: fagulha, fumaca e vapor. Fundo transparente, sem meio-tom borrado, como as do jogo."""
-import json, os, random
+import json, os, random, shutil
 from kit import *
 
 def spark():
@@ -37,3 +37,4 @@ def save(root):
         os.makedirs(root + '/textures/particle', exist_ok=True); os.makedirs(root + '/particles', exist_ok=True)
         for i, t in enumerate(frames): t.im.save(f'{root}/textures/particle/{name}_{i}.png')
         with open(f'{root}/particles/{name}.json', 'w') as f: json.dump({'textures': [f'mechanica:{name}_{i}' for i in range(len(frames))]}, f, indent=2); f.write('\n')
+    shutil.copy(root + '/particles/smoke.json', root + '/particles/exhaust.json')  # a mesma fumaca, maior

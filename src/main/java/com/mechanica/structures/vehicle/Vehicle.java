@@ -219,8 +219,9 @@ public final class Vehicle {
         if (fly(body, keys, now, air, seconds) && !grounded) {
             warnings.add(VehicleState.Warning.STALL);
         }
+        // raiz: um decimo da potencia ja se ouve bem
         double share = parts.installedWatts() > 0.0 ? Math.min(1.0, Math.abs(watts) / parts.installedWatts()) : 0.0;
-        effort = supplyWatts > 0.0 ? spool * (IDLE_EFFORT + (1.0 - IDLE_EFFORT) * share) : 0.0;
+        effort = supplyWatts > 0.0 ? spool * (IDLE_EFFORT + (1.0 - IDLE_EFFORT) * Math.sqrt(share)) : 0.0;
         read(body, now, air, altitude, watts, warnings);
     }
 

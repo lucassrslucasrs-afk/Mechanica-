@@ -24,7 +24,9 @@ import org.joml.Vector3d;
 public final class VehicleTrail {
     private static final double RANGE = 64.0;
     /** Nuvens por tick de um motor com toda a forca. */
-    private static final double SMOKE_RATE = 0.9;
+    private static final double SMOKE_RATE = 2.0;
+    /** Parte da velocidade do veiculo que a fumaca leva ao sair. */
+    private static final double DRAG_ALONG = 0.5;
     /** Mais devagar que isto (m/s) a roda nao levanta nada. */
     private static final double DUST_SPEED = 3.0;
     /** Velocidade (m/s) que levanta o maximo. */
@@ -55,13 +57,14 @@ public final class VehicleTrail {
 
     private static void smoke(ClientLevel level, StructureEntity vehicle) {
         double effort = vehicle.effort();
+        Vector3d moved = new Vector3d(vehicle.replica().current().position()).sub(vehicle.replica().previous().position()).mul(DRAG_ALONG);
         RandomSource random = level.random;
         for (StructureEntity.EngineSpot e : vehicle.engines()) {
-            if (random.nextDouble() < effort * SMOKE_RATE) {
-                List<Vec3> exhausts = Exhausts.of(e.size());
+            List<Vec3> exhausts = Exhausts.of(e.size());
+            for (double left = effort * SMOKE_RATE; left > random.nextDouble(); left--) {
                 Vec3 p = Effects.turned(exhausts.get(random.nextInt(exhausts.size())), e.front());
                 Vector3d at = world(vehicle.replica().current(), e.pos(), p);
-                level.addParticle(ModParticles.SMOKE.get(), at.x, at.y, at.z, 0.0, 0.02 + 0.04 * effort, 0.0);
+                level.addParticle(ModParticles.EXHAUST.get(), at.x, at.y, at.z, moved.x, moved.y + 0.02 + 0.04 * effort, moved.z);
             }
         }
     }

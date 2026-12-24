@@ -17,6 +17,8 @@ public final class ModParticles {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SPARK = particle("spark");
     /** Fumaca de carvao. */
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SMOKE = particle("smoke");
+    /** A mesma fumaca, maior: a do escapamento de um veiculo. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> EXHAUST = particle("exhaust");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> STEAM = particle("steam");
 
     private static DeferredHolder<ParticleType<?>, SimpleParticleType> particle(String name) {

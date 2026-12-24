@@ -9,25 +9,27 @@ import java.util.Locale;
  * resto, rad/s.
  */
 public enum Noise {
-    ENGINE_COMPACT(1.0, 0.75, 1.7, 0.75, 40, 3),
-    ENGINE(1.0, 0.7, 1.7, 0.85, 48, 3),
+    ENGINE_COMPACT(1.0, 0.75, 1.7, 0.9, 40, 3),
+    ENGINE(1.0, 0.7, 1.7, 1.0, 48, 3),
     ENGINE_HEAVY(1.0, 0.7, 1.7, 1.0, 64, 3),
     PROPELLER(150.0, 0.55, 1.5, 0.9, 64, 4),
     ROLLING(25.0, 0.6, 1.5, 0.6, 24, 2),
-    FUEL_ENGINE(27.0, 0.6, 1.2, 0.55, 20, 3),
-    GEARS(27.0, 0.6, 1.3, 0.4, 10, 3),
-    TURBINE(25.0, 0.5, 1.15, 0.6, 24, 2),
-    ELECTRIC(27.0, 0.6, 1.1, 0.4, 14, 3),
-    PUMP(25.0, 0.6, 1.2, 0.5, 14, 2),
-    CRUSHING(27.0, 0.75, 1.15, 0.6, 18, 3),
-    CUTTING(27.0, 0.75, 1.2, 0.5, 18, 3),
-    MIXING(27.0, 0.75, 1.15, 0.5, 16, 2),
-    BELT(2.0, 0.75, 1.4, 0.35, 10, 3);
+    FUEL_ENGINE(27.0, 0.6, 1.2, 0.32, 20, 3),
+    GEARS(27.0, 0.6, 1.3, 0.28, 10, 3),
+    TURBINE(25.0, 0.5, 1.15, 0.42, 24, 2),
+    ELECTRIC(27.0, 0.6, 1.1, 0.32, 14, 3),
+    PUMP(25.0, 0.6, 1.2, 0.4, 14, 2),
+    CRUSHING(27.0, 0.75, 1.15, 0.36, 18, 3),
+    CUTTING(27.0, 0.75, 1.2, 0.28, 18, 3),
+    MIXING(27.0, 0.75, 1.15, 0.32, 16, 2),
+    BELT(2.0, 0.75, 1.4, 0.22, 10, 3);
 
     /** Volume no ritmo mais lento, em relacao ao do ritmo normal. */
-    private static final double SLOW_VOLUME = 0.4;
+    private static final double SLOW_VOLUME = 0.55;
     /** Ate esta parte do ritmo normal o som ainda esta nascendo, para nao comecar num estalo. */
     private static final double FADE_IN = 0.05;
+    /** Abaixo desta parte do ritmo normal ninguem ouviria. */
+    private static final double INAUDIBLE = 0.01;
 
     private final double rated;
     private final double low;
@@ -77,6 +79,6 @@ public enum Noise {
     /** De 0 a 1. */
     double volume(double rate) {
         double p = pace(rate);
-        return loudness * (SLOW_VOLUME + (1.0 - SLOW_VOLUME) * p) * Math.min(1.0, p / FADE_IN);
+        return p < INAUDIBLE ? 0.0 : loudness * (SLOW_VOLUME + (1.0 - SLOW_VOLUME) * p) * Math.min(1.0, p / FADE_IN);
     }
 }

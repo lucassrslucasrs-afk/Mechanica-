@@ -23,9 +23,9 @@ public final class StrokeSounds {
     record Stroke(Supplier<SoundEvent> sound, double ratio, float volume) {}
 
     private static final Map<String, Stroke> BY_BLOCK = Map.of(
-            "press", new Stroke(ModSounds.PRESS, MovingParts.STROKE, 0.7F),
-            "compactor", new Stroke(ModSounds.PRESS, MovingParts.STROKE, 0.5F),
-            "assembler", new Stroke(ModSounds.ARM, 2.0 * MovingParts.STROKE, 0.5F),
+            "press", new Stroke(ModSounds.PRESS, MovingParts.STROKE, 0.5F),
+            "compactor", new Stroke(ModSounds.PRESS, MovingParts.STROKE, 0.35F),
+            "assembler", new Stroke(ModSounds.ARM, 2.0 * MovingParts.STROKE, 0.35F),
             "item_loader", new Stroke(ModSounds.ARM, MovingParts.SLOW, 0.4F),
             "dispatcher", new Stroke(ModSounds.ARM, MovingParts.SLOW, 0.4F));
 

@@ -19,6 +19,7 @@ public final class Particles {
     public static void register(RegisterParticleProvidersEvent event) {
         register(event, ModParticles.SPARK.get(), SparkParticle::new);
         register(event, ModParticles.SMOKE.get(), (l, x, y, z, vx, vy, vz, s) -> new PuffParticle(l, x, y, z, vx, vy, vz, s, PuffParticle.SMOKE));
+        register(event, ModParticles.EXHAUST.get(), (l, x, y, z, vx, vy, vz, s) -> new PuffParticle(l, x, y, z, vx, vy, vz, s, PuffParticle.EXHAUST));
         register(event, ModParticles.STEAM.get(), (l, x, y, z, vx, vy, vz, s) -> new PuffParticle(l, x, y, z, vx, vy, vz, s, PuffParticle.STEAM));
     }
 

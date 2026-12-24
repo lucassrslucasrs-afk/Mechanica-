@@ -16,6 +16,7 @@ final class PuffParticle extends TextureSheetParticle {
     record Look(float size, float growth, float rise, int life, float alpha) {}
 
     static final Look SMOKE = new Look(0.10F, 3.2F, 0.004F, 34, 0.85F);
+    static final Look EXHAUST = new Look(0.20F, 3.4F, 0.004F, 30, 0.85F);
     static final Look STEAM = new Look(0.13F, 3.6F, 0.007F, 22, 0.75F);
     /** Parte final da vida em que ela vai sumindo. */
     private static final float FADING = 0.6F;
