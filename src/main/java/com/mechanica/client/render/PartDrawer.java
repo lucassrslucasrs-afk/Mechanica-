@@ -56,6 +56,8 @@ public final class PartDrawer {
     private static final double SPRING_LENGTH = 5.0 * PIXEL;
     private static final double MIN_SPRING = 0.3;
 
+    /** Em telas nao ha camera: desenha todas as faces. */
+    private static final double EVERY_FACE = -1.0;
     private static final long SEED = 42L;
     private static final List<Direction> SIDES_AND_NONE = Collections.unmodifiableList(Arrays.asList(Direction.DOWN, Direction.UP, Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST, null));
     /** Faces de cada peca, enquanto os modelos sao os mesmos. So na thread de desenho. */
@@ -80,12 +82,13 @@ public final class PartDrawer {
 
     /** Pecas de um bloco do mundo, como estao agora. */
     static void draw(BlockState state, BlockPos pos, float partialTick, PoseStack poses, MultiBufferSource buffers, int light, int overlay) {
+        double distance = poses.last().pose().getTranslation(new Vector3f()).length(); // no mundo, a camera e a origem
         if (state.getBlock() instanceof WheelBlock) {
-            suspension(state, 0.0, poses, buffers, light, overlay, 0.0F);
+            suspension(state, 0.0, poses, buffers, light, overlay, distance);
         }
         ClientMotion.Turning turning = ClientMotion.of(pos);
         double time = ClientMotion.time(partialTick);
-        draw(state, (pos.getX() + pos.getY() + pos.getZ()) % 2 != 0, turning.shaft().angleAt(time), turning.work().angleAt(time), poses, buffers, light, overlay, 0.0F);
+        draw(state, (pos.getX() + pos.getY() + pos.getZ()) % 2 != 0, turning.shaft().angleAt(time), turning.work().angleAt(time), poses, buffers, light, overlay, distance);
     }
 
     /**
@@ -94,17 +97,17 @@ public final class PartDrawer {
      * @param odd paridade da soma das coordenadas, para os dentes encaixarem
      * @param angle giro da peca (rad); zero para as maquinas, que la ficam paradas
      * @param drop quanto a roda desceu na suspensao (m); negativo = subiu
-     * @param finest faces mais finas que isto (blocos) ficam de fora: ver {@link QuadList}
+     * @param distance ate quem olha (blocos): de longe, faces finas ficam de fora
      * @param steer quanto as rodas viraram (rad), positivo = direita; numa embreagem ou caixa de marchas, giro da saida
      */
-    public static void drawAt(BlockState state, boolean odd, double angle, double steer, double drop, PoseStack poses, MultiBufferSource buffers, int light, int overlay, float finest) {
+    public static void drawAt(BlockState state, boolean odd, double angle, double steer, double drop, PoseStack poses, MultiBufferSource buffers, int light, int overlay, double distance) {
         if (state.getBlock() instanceof CockpitBlock) {
             double wheel = steer * STEERING_WHEEL;
-            draw(state, odd, wheel, wheel, poses, buffers, light, overlay, finest);
+            draw(state, odd, wheel, wheel, poses, buffers, light, overlay, distance);
             return;
         }
         if (state.getBlock() instanceof ShaftActuatorBlock) { // aqui o segundo angulo e o da ponta de saida
-            draw(state, odd, angle / MovingParts.SLOW, steer / MovingParts.SLOW, poses, buffers, light, overlay, finest);
+            draw(state, odd, angle / MovingParts.SLOW, steer / MovingParts.SLOW, poses, buffers, light, overlay, distance);
             return;
         }
         // os eixos andam junto com a roda, que gira na velocidade certa, e nao mais devagar como nas maquinas
@@ -112,10 +115,10 @@ public final class PartDrawer {
         poses.pushPose();
         around(poses, new Quaternionf().rotationY((float) -steer));
         if (state.getBlock() instanceof WheelBlock) {
-            suspension(state, drop, poses, buffers, light, overlay, finest);
+            suspension(state, drop, poses, buffers, light, overlay, distance);
             poses.translate(0.0, -drop, 0.0);
         }
-        draw(state, odd, shaft, shaft * ShaftParts.outputRatio(state), poses, buffers, light, overlay, finest);
+        draw(state, odd, shaft, shaft * ShaftParts.outputRatio(state), poses, buffers, light, overlay, distance);
         poses.popPose();
     }
 
@@ -138,12 +141,12 @@ public final class PartDrawer {
      */
     public static void drawModel(BlockState state, boolean odd, double shaft, double work, PoseStack poses, MultiBufferSource buffers, int light, int overlay) {
         if (state.getBlock() instanceof WheelBlock) {
-            suspension(state, 0.0, poses, buffers, light, overlay, 0.0F);
+            suspension(state, 0.0, poses, buffers, light, overlay, EVERY_FACE);
         }
-        draw(state, odd, shaft, ShaftParts.is(state) ? shaft * ShaftParts.outputRatio(state) : work, poses, buffers, light, overlay, 0.0F);
+        draw(state, odd, shaft, ShaftParts.is(state) ? shaft * ShaftParts.outputRatio(state) : work, poses, buffers, light, overlay, EVERY_FACE);
     }
 
-    private static void draw(BlockState state, boolean odd, double shaft, double work, PoseStack poses, MultiBufferSource buffers, int light, int overlay, float finest) {
+    private static void draw(BlockState state, boolean odd, double shaft, double work, PoseStack poses, MultiBufferSource buffers, int light, int overlay, double distance) {
         ResourceLocation id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
         List<MovingPart> parts = id.getNamespace().equals(MechanicaConstants.MOD_ID) ? MovingParts.of(shape(id.getPath(), state)) : List.of();
         if (parts.isEmpty()) {
@@ -168,7 +171,7 @@ public final class PartDrawer {
                     if (part.teeth() != null) {
                         around(poses, new Quaternionf().rotationY((float) part.toothOffset(odd)));
                     }
-                    model(part.model(), poses, buffers, 1.0F, 1.0F, 1.0F, light, overlay, finest);
+                    model(part.model(), poses, buffers, 1.0F, 1.0F, 1.0F, light, overlay, distance);
                     poses.popPose();
                 }
                 poses.popPose();
@@ -178,7 +181,7 @@ public final class PartDrawer {
     }
 
     /** A manga desce com a roda, e a mola estica entre ela e o suporte no alto do bloco. */
-    private static void suspension(BlockState state, double drop, PoseStack poses, MultiBufferSource buffers, int light, int overlay, float finest) {
+    private static void suspension(BlockState state, double drop, PoseStack poses, MultiBufferSource buffers, int light, int overlay, double distance) {
         poses.pushPose();
         around(poses, rotation(state));
         float stretch = (float) Math.max(MIN_SPRING, 1.0 + drop / SPRING_LENGTH);
@@ -186,10 +189,10 @@ public final class PartDrawer {
         poses.translate(0.0F, SPRING_TOP, 0.0F);
         poses.scale(1.0F, stretch, 1.0F);
         poses.translate(0.0F, -SPRING_TOP, 0.0F);
-        model(SPRINGS.get(state.getValue(WheelBlock.SPRING)), poses, buffers, 1.0F, 1.0F, 1.0F, light, overlay, finest);
+        model(SPRINGS.get(state.getValue(WheelBlock.SPRING)), poses, buffers, 1.0F, 1.0F, 1.0F, light, overlay, distance);
         poses.popPose();
         poses.translate(0.0, -drop, 0.0);
-        model(KNUCKLE, poses, buffers, 1.0F, 1.0F, 1.0F, light, overlay, finest);
+        model(KNUCKLE, poses, buffers, 1.0F, 1.0F, 1.0F, light, overlay, distance);
         poses.popPose();
     }
 
@@ -280,16 +283,17 @@ public final class PartDrawer {
     }
 
     static void model(String name, PoseStack poses, MultiBufferSource buffers, float red, float green, float blue, int light, int overlay) {
-        model(name, poses, buffers, red, green, blue, light, overlay, 0.0F);
+        model(name, poses, buffers, red, green, blue, light, overlay, EVERY_FACE);
     }
 
-    private static void model(String name, PoseStack poses, MultiBufferSource buffers, float red, float green, float blue, int light, int overlay, float finest) {
+    private static void model(String name, PoseStack poses, MultiBufferSource buffers, float red, float green, float blue, int light, int overlay, double distance) {
         ModelManager models = Minecraft.getInstance().getModelManager();
         if (loaded != models.getMissingModel()) { // outro pacote de texturas
             loaded = models.getMissingModel();
             PARTS.clear();
         }
-        PARTS.computeIfAbsent(name, n -> quads(models.getModel(location(n)))).draw(poses.last(), buffers.getBuffer(Sheets.cutoutBlockSheet()), red, green, blue, light, overlay, finest);
+        PARTS.computeIfAbsent(name, n -> quads(models.getModel(location(n)))).draw(poses.last(), buffers.getBuffer(Sheets.cutoutBlockSheet()), red, green, blue, light, overlay,
+                distance == EVERY_FACE ? null : QuadList.eye(poses.last(), distance));
     }
 
     private static QuadList quads(BakedModel model) {

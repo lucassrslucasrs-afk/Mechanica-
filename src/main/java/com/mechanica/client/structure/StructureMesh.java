@@ -88,8 +88,9 @@ final class StructureMesh {
         return moving;
     }
 
-    /** @param center canto da grade em relacao a origem do desenho, com o sinal trocado; {@code finest}: ver {@link QuadList} */
-    void draw(Vector3dc center, PoseStack poses, MultiBufferSource buffers, int light, float finest) {
+    /** @param center canto da grade em relacao a origem do desenho, com o sinal trocado; {@code distance}: ate a estrutura (blocos) */
+    void draw(Vector3dc center, PoseStack poses, MultiBufferSource buffers, int light, double distance) {
+        QuadList.Eye eye = QuadList.eye(poses.last(), distance);
         pieces.forEach((type, list) -> {
             VertexConsumer out = buffers.getBuffer(type);
             for (Piece p : list) {
@@ -99,7 +100,7 @@ final class StructureMesh {
                 float red = FastColor.ARGB32.red(p.tint) / 255.0F;
                 float green = FastColor.ARGB32.green(p.tint) / 255.0F;
                 float blue = FastColor.ARGB32.blue(p.tint) / 255.0F;
-                p.quads.draw(pose, out, red, green, blue, light, OverlayTexture.NO_OVERLAY, finest);
+                p.quads.draw(pose, out, red, green, blue, light, OverlayTexture.NO_OVERLAY, eye.from((float) (p.x - center.x()), (float) (p.y - center.y()), (float) (p.z - center.z())));
                 poses.popPose();
             }
         });

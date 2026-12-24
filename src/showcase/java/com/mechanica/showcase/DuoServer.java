@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -39,7 +40,6 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.joml.Vector3d;
@@ -78,7 +78,7 @@ public final class DuoServer {
             new Step("vazio", 100), new Step("muitos_10", 160, 10), new Step("muitos_25", 160, 25), new Step("muitos_50", 160, 50), new Step("muitos_100", 200, 100),
             new Step("muitos_parados", 200, -1), new Step("receitas", 160), new Step("fim", 60));
 
-    private final List<FakePlayer> crowd = new ArrayList<>();
+    private final List<ServerPlayer> crowd = new ArrayList<>();
     private int waited;
     private int step = -1;
     private int tick;
@@ -257,7 +257,7 @@ public final class DuoServer {
                     String.format("%.1f", crowd.stream().filter(p -> p.getVehicle() instanceof StructureEntity).mapToDouble(p -> ((StructureEntity) p.getVehicle()).replica().state().velocity().length()).average().orElse(0.0)));
         }
         for (Entity e : level.getAllEntities()) {
-            if (e instanceof StructureEntity s && s.replica() != null && s.distanceToSqr(ana == null ? bia : ana) < 900.0 && crowd.isEmpty()) {
+            if (e instanceof StructureEntity s && crowd.isEmpty() && s.replica() != null && s.distanceToSqr(ana == null ? bia : ana) < 900.0) {
                 LogUtils.getLogger().info("[duo]   corpo de {} kg em {}, a {} m/s", Math.round(s.replica().mass().massKg()), String.format("%.2f %.2f %.2f", s.getX(), s.getY(), s.getZ()),
                         String.format("%.2f", s.replica().state().velocity().length()));
             }
@@ -273,7 +273,9 @@ public final class DuoServer {
         while (crowd.size() < count) {
             int i = crowd.size();
             String name = "piloto" + i;
-            FakePlayer pilot = FakePlayerFactory.get(level, new GameProfile(UUID.nameUUIDFromBytes(name.getBytes()), name));
+            // o jogador simulado do NeoForge nao monta em nada; este usa so a conexao muda dele
+            ServerPlayer pilot = new ServerPlayer(level.getServer(), level, new GameProfile(UUID.nameUUIDFromBytes(name.getBytes()), name), ClientInformation.createDefault());
+            pilot.connection = FakePlayerFactory.getMinecraft(level).connection;
             int x = CROWD_X + 6 * (i % COLUMNS);
             int z = CROWD_Z + 18 * (i / COLUMNS);
             pilot.moveTo(x + 0.5, GROUND + 2.0, z);
@@ -289,7 +291,7 @@ public final class DuoServer {
         if (tick < SETTLE) {
             return;
         }
-        for (FakePlayer pilot : crowd) {
+        for (ServerPlayer pilot : crowd) {
             if (pilot.getVehicle() == null) {
                 for (Entity e : level.getAllEntities()) {
                     if (e instanceof StructureEntity s && s.pilot() == null && s.cabin().hasPilotSeat() && s.replica() != null) {
