@@ -2,17 +2,19 @@
 
 | Verificação | Resultado |
 |---|---|
-| Testes de cálculo e integração | **762 de 762** |
+| Testes de cálculo e integração | **769 de 769** |
 | Texturas, modelos, textos, receitas | completos: nada faltando |
 | Faces sobrepostas nos modelos (piscam no jogo) | havia 196; restaram **0** |
 | Compilação com o NeoForge real | **passou** (21.1.265, Java 21) |
-| Testes dentro do jogo (26) | **26 de 26** |
+| Testes dentro do jogo (31) | **31 de 31** |
 | Servidor dedicado novo, com o JAR: ligar, comandar, salvar e desligar, duas vezes | **passou**, sem erros do mod |
 | Cliente do jogo: montar as cenas e fotografar | feito, em computador do GitHub, sem placa de vídeo |
 | Aparência e movimento dos blocos | vistos em fotos seguidas |
 | Carro de armação, com duas engrenagens, e carro de blocos comuns colados, com engrenagem reduzida e dois motores | dirigidos pelo teste automático: aceleram, viram e freiam; o reduzido parou nos 53 km/h, para um limite calculado de 54 |
 | Carro com caixa de marchas, embreagem e correia | dirigido pelo teste automático: o automático foi da 1ª à 4ª, a embreagem solta deixou o carro rolar sem força, e a tecla de reduzir passou para o manual |
 | Carro de rodas grandes e motor grande | dirigido pelo teste automático: com mola macia, subiu e desceu um degrau de 1 bloco e uma escada de 2 sem virar; fez a curva antes das lombadas, que não foram vistas no jogo. Nos testes de cálculo, o percurso inteiro, com lombadas, passa com as três suspensões, inclinando menos de 25° |
+| Manual | os 57 passos das 15 lições fotografados, em português. No jogo de verdade: canos e cabos como o jogo os liga, motores girando o que a cena mostra, e carro, helicóptero e avião montados sem aviso |
+| Mão nos corpos soltos | pelo teste automático, com o mouse: ergueu uma caixa de 130 kg, arrastou uma pedra de 210 kg por quase 4 m e empurrou um carro sem carvão por 19 m |
 | Sons | o jogo tocou os sons contínuos das máquinas, da eletricidade e dos veículos, e o áudio foi gravado num arquivo. Os níveis foram medidos: a fábrica não estoura mais. **Ninguém ouviu ainda** para dizer se são agradáveis |
 | Fumaça, faíscas, lascas, vapor da turbina, fusível queimando por excesso de carga | vistos em fotos seguidas |
 | Helicóptero, avião e dirigível | com as hélices ligadas ao motor por eixo, juntas e engrenagens, e as superfícies do avião ligadas ao painel por barras; pilotados pelo teste automático, com as teclas; pouso do avião não visto |
@@ -25,7 +27,7 @@
 | Dois jogadores de verdade | **não executado** |
 
 ## Ainda não visto no jogo
-Cola aplicada por uma pessoa com o mouse, alguém em cima de algo que gira no mancal, uma pessoa no elevador, porta do mancal fechando com redstone, desvirar um veículo com a tecla G, permissões com um segundo jogador, metal derretido só com calor elétrico, cabo derretido no mundo, alívio da caldeira e do condensador, motor de veículo sem carvão, legendas dos sons e controle por redstone das peças elétricas.
+Cola aplicada por uma pessoa com o mouse, alguém em cima de algo que gira no mancal, uma pessoa no elevador, porta do mancal fechando com redstone, desvirar um veículo com a tecla G, permissões com um segundo jogador, metal derretido só com calor elétrico, cabo derretido no mundo, alívio da caldeira e do condensador, motor de veículo sem carvão, legendas dos sons, a tecla H e a dica do manual no inventário, o livro aberto na mão, duas pessoas segurando o mesmo corpo e controle por redstone das peças elétricas.
 
 ## Para completar
 Execução de 24/12/2026: github.com/lucassrslucasrs-afk/Mechanica-/actions/runs/51558436245. O `build.yml` repete tudo a cada envio.

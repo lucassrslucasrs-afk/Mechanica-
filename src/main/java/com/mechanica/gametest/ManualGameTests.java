@@ -23,10 +23,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Stream;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
@@ -34,6 +36,9 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.fml.ModList;
@@ -147,6 +152,21 @@ public final class ManualGameTests {
             checks.forEach(Runnable::run);
             helper.succeed();
         });
+    }
+
+    /** Quem entra no mundo ganha o livro, uma vez. */
+    @GameTest(template = ContentGameTests.ROOM)
+    public static void newPlayersGetTheManual(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ResourceLocation id = Ids.id("gift/manual");
+        AdvancementHolder gift = level.getServer().getAdvancements().get(id);
+        helper.assertTrue(gift != null, "presente nao carregou");
+        FakePlayer player = FakePlayerFactory.getMinecraft(level);
+        LootParams params = new LootParams.Builder(level).withParameter(LootContextParams.THIS_ENTITY, player).withParameter(LootContextParams.ORIGIN, player.position())
+                .create(LootContextParamSets.ADVANCEMENT_REWARD);
+        List<ItemStack> items = gift.value().rewards().loot().stream().flatMap(t -> level.getServer().reloadableRegistries().getLootTable(t).getRandomItems(params).stream()).toList();
+        helper.assertTrue(items.size() == 1 && items.get(0).is(ModItems.ENGINEER_MANUAL.get()), "o presente foi " + items);
+        helper.succeed();
     }
 
     private static double omega(ServerLevel level, BlockPos pos) {
