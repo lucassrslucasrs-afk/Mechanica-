@@ -60,7 +60,7 @@ class HandGripTest {
             for (int i = 0; i < ticks; i++) {
                 body.applyGravity(1.0);
                 if (grip != null) {
-                    if (!grip.pull(body, eye, look)) {
+                    if (!grip.pull(body, eye, look, 1)) {
                         return false;
                     }
                     world.wake(id);
@@ -106,6 +106,24 @@ class HandGripTest {
         }
         assertTrue(s.body.position().z() > 1.0, "andou ate " + s.body.position());
         assertTrue(s.body.position().y() < 0.75, "subiu a " + s.body.position().y());
+    }
+
+    /** Uma pedra de 350 kg que uma pessoa so arrasta sobe com duas, uma de cada lado, sem balancar. */
+    @Test
+    void twoPeopleLiftTwiceAsMuch() {
+        Scene s = new Scene(1, 350);
+        Vector3d other = new Vector3d(0.0, 1.62, -2.5);
+        HandGrip a = new HandGrip(s.body, new Vector3d(0.0, 0.5, 0.5), EYE.distance(new Vector3d(0.0, 0.5, 0.5)));
+        HandGrip b = new HandGrip(s.body, new Vector3d(0.0, 0.5, -0.5), other.distance(new Vector3d(0.0, 0.5, -0.5)));
+        for (int i = 0; i < 140; i++) {
+            Vector3d to = new Vector3d(0.0, 0.5 + 1.2 * Math.min(1.0, i / 60.0), 0.0);
+            s.body.applyGravity(1.0);
+            assertTrue(a.pull(s.body, EYE, toward(EYE, to), 2) && b.pull(s.body, other, toward(other, to), 2), "escapou em " + i);
+            s.world.wake(s.id);
+            s.world.step(DT);
+        }
+        assertTrue(s.body.position().y() > 1.2, "ficou em " + s.body.position());
+        assertTrue(s.body.velocity().length() < 0.2, "balanca a " + s.body.velocity().length());
     }
 
     @Test

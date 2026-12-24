@@ -664,6 +664,7 @@
   "item.mechanica.engineer_manual": "Manual do engenheiro",
   "key.mechanica.manual": "Abrir o manual",
   "hand.mechanica.light": "Segurando %s kg",
+  "hand.mechanica.together": "%s kg: juntos vocês conseguem erguer",
   "hand.mechanica.heavy": "%s kg: pesado demais para erguer. Tente arrastar, tombar ou rolar",
   "material.mechanica.use.engineer_manual": "ensina o mod com cenas em 3D; a tecla abre a lição do que está na mira",
   "block.mechanica.contract_board": "Quadro de contratos",

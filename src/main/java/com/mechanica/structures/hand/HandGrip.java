@@ -48,9 +48,10 @@ public final class HandGrip {
      * Aplica a forca da mao para o proximo passo.
      *
      * @param look para onde a pessoa olha; direcao unitaria
+     * @param hands quantas pessoas seguram este corpo, contando esta: o trabalho e dividido
      * @return falso se escapou
      */
-    public boolean pull(RigidBody body, Vector3dc eye, Vector3dc look) {
+    public boolean pull(RigidBody body, Vector3dc eye, Vector3dc look, int hands) {
         Vector3d at = body.toWorld(point, new Vector3d());
         reach = Math.min(reach, eye.distance(at) + ELBOW); // quem chega perto dobra o braco, em vez de largar
         Vector3d away = new Vector3d(look).mul(reach).add(eye).sub(at);
@@ -66,16 +67,16 @@ public final class HandGrip {
         double size = push.length();
         if (size > 0.0) {
             push.div(size);
-            push.mul(size / body.inverseEffectiveMass(push, arm));
+            push.mul(size / body.inverseEffectiveMass(push, arm) / hands);
         }
-        if (body.massKg() <= LIFT_KG) { // o que nao da para erguer fica por conta do chao, e a forca toda vai para arrastar
-            push.y += body.massKg() * Constants.STANDARD_GRAVITY;
+        if (body.massKg() <= hands * LIFT_KG) { // o que nao da para erguer fica por conta do chao, e a forca toda vai para arrastar
+            push.y += body.massKg() * Constants.STANDARD_GRAVITY / hands;
         }
         if (push.length() > STRENGTH) {
             push.normalize(STRENGTH);
         }
         body.applyForce(push, at);
-        Vector3d twist = new Vector3d(body.angularMomentum()).mul(-WRIST_RATE);
+        Vector3d twist = new Vector3d(body.angularMomentum()).mul(-WRIST_RATE / hands);
         if (twist.length() > WRIST_TORQUE) {
             twist.normalize(WRIST_TORQUE);
         }

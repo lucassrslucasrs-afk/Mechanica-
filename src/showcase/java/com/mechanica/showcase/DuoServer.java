@@ -1,0 +1,290 @@
+package com.mechanica.showcase;
+
+import com.mechanica.registry.ModBlocks;
+import com.mechanica.registry.ModItems;
+import com.mechanica.structures.entity.StructureEntity;
+import com.mechanica.structures.minecraft.StructureManager;
+import com.mechanica.structures.vehicle.PilotActions;
+import com.mechanica.structures.vehicle.PilotKeys;
+import com.mojang.authlib.GameProfile;
+import com.mojang.logging.LogUtils;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import org.joml.Vector3d;
+
+/**
+ * Servidor dedicado de verdade com dois jogos ligados nele, Ana e Bia. Dita as etapas, escrevendo o nome da atual num arquivo que os dois
+ * jogos leem, e anota o que o servidor ve.
+ */
+@Mod(value = "mechanica_showcase", dist = Dist.DEDICATED_SERVER)
+public final class DuoServer {
+    static final String ROLE = "mechanica.duo";
+    static final Path STEP = Path.of(System.getProperty("mechanica.duo.step", "step"));
+    static final String ANA = "Ana";
+    static final String BIA = "Bia";
+    private static final int GROUND = -60;
+    private static final int CAR_Z = 0;
+    private static final int RAFT_X = 20;
+    private static final int STONE_X = -20;
+    private static final int COLUMNS = 20;
+    private static final int CROWD_X = -58;
+    private static final int CROWD_Z = 40;
+    private static final int SETTLE = 40;
+    /** Espera pelos dois jogos (ticks). */
+    private static final int PATIENCE = 12_000;
+
+    /** @param crowd carros com piloto simulado nesta etapa, ou 0 */
+    private record Step(String name, int ticks, int crowd) {
+        Step(String name, int ticks) {
+            this(name, ticks, 0);
+        }
+    }
+
+    private static final List<Step> STEPS = List.of(new Step("monta", 160), new Step("ocupado", 60), new Step("senta", 80), new Step("dirige", 180), new Step("para", 80),
+            new Step("rede_ruim", 60), new Step("dirige_ruim", 180), new Step("para_ruim", 80), new Step("rede_boa", 60), new Step("sai", 200), new Step("volta", 500),
+            new Step("pedra", 100), new Step("pedra_uma", 80), new Step("pedra_duas", 120), new Step("sobe", 100), new Step("em_cima", 160), new Step("em_cima_para", 60),
+            new Step("vazio", 100), new Step("muitos_10", 160, 10), new Step("muitos_25", 160, 25), new Step("muitos_50", 160, 50), new Step("muitos_100", 200, 100),
+            new Step("muitos_parados", 200, -1), new Step("fim", 60));
+
+    private final List<FakePlayer> crowd = new ArrayList<>();
+    private int waited;
+    private int step = -1;
+    private int tick;
+    private boolean closed;
+
+    public DuoServer() {
+        if (System.getProperty(ROLE) != null) {
+            say("espera");
+            NeoForge.EVENT_BUS.addListener(this::onTick);
+        }
+    }
+
+    private static void say(String name) {
+        try {
+            Files.createDirectories(STEP.toAbsolutePath().getParent());
+            Files.writeString(STEP, name);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    private static ServerPlayer person(ServerLevel level, String name) {
+        return level.getServer().getPlayerList().getPlayerByName(name);
+    }
+
+    private void onTick(ServerTickEvent.Post event) {
+        ServerLevel level = event.getServer().overworld();
+        ServerPlayer ana = person(level, ANA);
+        ServerPlayer bia = person(level, BIA);
+        if (closed) {
+            return;
+        }
+        if (step < 0) {
+            if (++waited > PATIENCE) {
+                LogUtils.getLogger().error("[duo] so chegaram: {}", (Object) event.getServer().getPlayerNames());
+                close(event);
+            } else if (ana != null && bia != null && ana.tickCount > 100 && bia.tickCount > 100) {
+                step = 0;
+                tick = 0;
+                say(STEPS.get(0).name());
+            }
+            return;
+        }
+        Step s = STEPS.get(step);
+        tick++;
+        if (tick == 1) {
+            begin(s.name(), level, ana, bia);
+        }
+        if (s.crowd() > 0 && tick == 2) {
+            gather(level, s.crowd());
+        }
+        if (!crowd.isEmpty()) {
+            drive(level, s.crowd() < 0);
+        }
+        if (tick == 90 && s.name().equals("monta")) {
+            click(level, ana, new BlockPos(0, GROUND + 2, CAR_Z));
+        } else if (tick == 30 && s.name().equals("pedra")) {
+            click(level, bia, new BlockPos(STONE_X, GROUND, CAR_Z));
+        } else if (tick == 30 && s.name().equals("sobe")) {
+            click(level, ana, new BlockPos(RAFT_X, GROUND + 2, CAR_Z));
+        } else if (tick == 70 && s.name().equals("sobe")) {
+            bia.connection.teleport(RAFT_X + 0.5, GROUND + 4.0, CAR_Z - 1.0, 0.0F, 10.0F);
+        }
+        if (tick >= s.ticks()) {
+            end(s.name(), level, ana, bia);
+            if (++step >= STEPS.size()) {
+                close(event);
+                return;
+            }
+            tick = 0;
+            say(STEPS.get(step).name());
+        }
+    }
+
+    private void close(ServerTickEvent.Post event) {
+        closed = true;
+        say("fim");
+        event.getServer().halt(false);
+    }
+
+    private static void begin(String step, ServerLevel level, ServerPlayer ana, ServerPlayer bia) {
+        switch (step) {
+            case "monta" -> {
+                level.setDayTime(5000L);
+                level.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, level.getServer());
+                for (ServerPlayer p : List.of(ana, bia)) {
+                    p.setGameMode(GameType.CREATIVE);
+                    p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                }
+                // um banco de carona atras do piloto
+                Garage.Yard car = new Garage.Yard(level, ana, 0, CAR_Z);
+                Garage.car(car);
+                car.put(ModBlocks.VEHICLE_SEAT.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH), 2, 0, 2);
+                ana.connection.teleport(0.5, GROUND, CAR_Z + 3.5, 180.0F, 0.0F);
+                bia.connection.teleport(3.5, GROUND, CAR_Z - 0.5, 90.0F, 0.0F);
+            }
+            case "pedra" -> {
+                BlockPos core = new BlockPos(STONE_X, GROUND, CAR_Z);
+                level.setBlock(core, ModBlocks.PHYSICS_CORE.get().defaultBlockState(), Block.UPDATE_ALL);
+                level.setBlock(core.above(), Blocks.STONE_BRICKS.defaultBlockState(), Block.UPDATE_ALL);
+                level.setBlock(core.above(2), Blocks.OAK_PLANKS.defaultBlockState(), Block.UPDATE_ALL);
+                glue(level, bia, core, core.above(2));
+                walk(ana, STONE_X + 0.5, CAR_Z + 2.8, 180.0F);
+                walk(bia, STONE_X + 0.5, CAR_Z - 1.8, 0.0F);
+            }
+            case "sobe" -> {
+                Garage.Yard raft = new Garage.Yard(level, ana, RAFT_X, CAR_Z);
+                Garage.car(raft);
+                for (int back = 2; back <= 4; back++) {
+                    for (int left = -1; left <= 1; left++) {
+                        raft.put(Blocks.OAK_PLANKS.defaultBlockState(), back, left, 2);
+                    }
+                }
+                raft.glue(raft.at(2, -1, 1), raft.at(4, 1, 2));
+                walk(ana, RAFT_X + 0.5, CAR_Z + 3.5, 180.0F);
+                bia.connection.teleport(RAFT_X + 6.5, GROUND, CAR_Z + 0.5, 90.0F, 10.0F);
+            }
+            case "vazio" -> {
+                for (ServerPlayer p : List.of(ana, bia)) {
+                    p.stopRiding();
+                    p.setGameMode(GameType.SPECTATOR);
+                    p.connection.teleport(p == ana ? -6.0 : 8.0, GROUND + 14.0, CROWD_Z - 14.0, 0.0F, 22.0F);
+                }
+            }
+            default -> { }
+        }
+    }
+
+    /** No criativo, mas com os pes no chao. */
+    private static void walk(ServerPlayer player, double x, double z, float yaw) {
+        player.stopRiding();
+        player.getAbilities().flying = false;
+        player.onUpdateAbilities();
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        player.connection.teleport(x, GROUND, z, yaw, 14.0F);
+    }
+
+    private static void glue(ServerLevel level, ServerPlayer player, BlockPos a, BlockPos b) {
+        ItemStack glue = new ItemStack(ModItems.STRONG_GLUE.get());
+        for (BlockPos p : List.of(a, b)) {
+            glue.onItemUseFirst(new UseOnContext(level, player, InteractionHand.MAIN_HAND, glue, new BlockHitResult(Vec3.atCenterOf(p), Direction.UP, p, false)));
+        }
+    }
+
+    private static void click(ServerLevel level, ServerPlayer player, BlockPos p) {
+        BlockState state = level.getBlockState(p);
+        state.useWithoutItem(level, player, new BlockHitResult(Vec3.atCenterOf(p), Direction.NORTH, p, false));
+    }
+
+    private static String where(ServerPlayer p) {
+        if (p == null) {
+            return "fora do jogo";
+        }
+        return String.format("%.2f %.2f %.2f%s", p.getX(), p.getY(), p.getZ(), p.getVehicle() instanceof StructureEntity s ? (s.pilot() == p ? " pilotando" : " de carona no banco " + s.seatOf(p)) : "");
+    }
+
+    private void end(String step, ServerLevel level, ServerPlayer ana, ServerPlayer bia) {
+        long[] times = level.getServer().getTickTimesNanos();
+        double[] ms = Arrays.stream(times).filter(t -> t > 0).mapToDouble(t -> t / 1.0e6).sorted().toArray();
+        LogUtils.getLogger().info("[duo] {}: Ana {} / Bia {} / tick: media {} ms, pior de cada 20 {} ms, corpos {}", step, where(ana), where(bia),
+                String.format("%.2f", Arrays.stream(ms).average().orElse(0.0)), String.format("%.2f", ms.length == 0 ? 0.0 : ms[(int) (0.95 * (ms.length - 1))]),
+                StructureManager.get(level).records().size());
+        for (Entity e : level.getAllEntities()) {
+            if (e instanceof StructureEntity s && s.replica() != null && s.distanceToSqr(ana == null ? bia : ana) < 900.0 && crowd.isEmpty()) {
+                LogUtils.getLogger().info("[duo]   corpo de {} kg em {}, a {} m/s", Math.round(s.replica().mass().massKg()), String.format("%.2f %.2f %.2f", s.getX(), s.getY(), s.getZ()),
+                        String.format("%.2f", s.replica().state().velocity().length()));
+            }
+        }
+    }
+
+    // ---------- multidao ----------
+
+    /** Completa ate este numero de carros, cada um montado e pilotado por um jogador simulado. */
+    private void gather(ServerLevel level, int count) {
+        long start = System.nanoTime();
+        int before = crowd.size();
+        while (crowd.size() < count) {
+            int i = crowd.size();
+            String name = "piloto" + i;
+            FakePlayer pilot = FakePlayerFactory.get(level, new GameProfile(UUID.nameUUIDFromBytes(name.getBytes()), name));
+            int x = CROWD_X + 6 * (i % COLUMNS);
+            int z = CROWD_Z + 18 * (i / COLUMNS);
+            pilot.moveTo(x + 0.5, GROUND + 2.0, z);
+            Garage.car(new Garage.Yard(level, pilot, x, z));
+            click(level, pilot, new BlockPos(x, GROUND + 2, z));
+            crowd.add(pilot);
+        }
+        LogUtils.getLogger().info("[duo] {} carros montados em {} ms", count - before, (System.nanoTime() - start) / 1_000_000);
+    }
+
+    /** Vao para a frente e para tras. */
+    private void drive(ServerLevel level, boolean rest) {
+        if (tick < SETTLE) {
+            return;
+        }
+        for (FakePlayer pilot : crowd) {
+            if (pilot.getVehicle() == null) {
+                for (Entity e : level.getAllEntities()) {
+                    if (e instanceof StructureEntity s && s.pilot() == null && s.cabin().hasPilotSeat() && s.replica() != null) {
+                        Vector3d seat = s.cabin().seatPoint(s.cabin().pilot(), s.replica().current());
+                        if (seat.distance(pilot.getX(), pilot.getY(), pilot.getZ()) < 4.0 && s.sit(pilot, s.cabin().pilot())) {
+                            StructureManager.get(level).control(s.structureId(), PilotKeys.NONE, new PilotActions(true, 0, false));
+                            break;
+                        }
+                    }
+                }
+            } else if (tick % 10 == 0 && pilot.getVehicle() instanceof StructureEntity s) {
+                int way = (tick - SETTLE) % 120 < 60 ? 1 : -1;
+                StructureManager.get(level).control(s.structureId(), rest ? PilotKeys.NONE : new PilotKeys(way, 0, 0), new PilotActions(rest && tick == SETTLE, 0, false));
+            }
+        }
+    }
+}

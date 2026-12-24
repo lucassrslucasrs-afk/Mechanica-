@@ -1,6 +1,5 @@
 package com.mechanica.structures.minecraft;
 
-import com.mechanica.data.Owner;
 import com.mechanica.registry.ModSounds;
 import com.mechanica.structures.assembly.AssemblyResult;
 import com.mechanica.structures.entity.StructureEntity;
@@ -9,7 +8,6 @@ import com.mechanica.structures.selection.GridPos;
 import com.mechanica.structures.selection.SelectionRequest;
 import com.mechanica.structures.selection.StructureSelection;
 import com.mechanica.structures.selection.StructureSelector;
-import com.mechanica.world.access.AccessControl;
 import com.mechanica.world.effect.Effects;
 import java.util.Optional;
 import java.util.function.Predicate;
@@ -70,7 +68,7 @@ final class CoreAssembly {
         if (core == null) {
             return null;
         }
-        if (!owns(player, record.get().structure().parts().get(core).block())) {
+        if (!StructureAccess.allowed(player, record.get(), core)) {
             return Component.translatable("vehicle.mechanica.not_yours");
         }
         BlockPos at = player.blockPosition();
@@ -90,9 +88,5 @@ final class CoreAssembly {
             }
         }
         return null;
-    }
-
-    private static boolean owns(ServerPlayer player, BlockSnapshot core) {
-        return core.data() == null || AccessControl.allowed(player, Owner.read(core.data()));
     }
 }

@@ -1,0 +1,42 @@
+# Servidor dedicado e dois jogos de verdade ao mesmo tempo. Roda a mao, ou num envio com [dupla] na mensagem.
+name: dupla
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  dupla:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[dupla]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - name: Baixar as bibliotecas (tenta de novo se o servidor estiver cheio)
+        run: |
+          chmod +x gradlew
+          for t in 1 2 3 4 5; do ./gradlew help --no-configuration-cache > /dev/null 2>&1 && exit 0; sleep $((t * 20)); done
+          ./gradlew help --no-configuration-cache
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 imagemagick iproute2
+      - name: Jogar
+        run: bash .github/scripts/duo.sh
+      - name: Fotos no registro
+        if: always()
+        run: |
+          for f in run-duo/*/vitrine/*.png; do
+            convert "$f" -resize 640x -quality 72 out.jpg
+            echo "FOTO $(basename "$f" .png)"
+            base64 -w 3000 out.jpg
+            echo "FIM"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dupla
+          path: |
+            run-duo/*.log
+            run-duo/*/vitrine/
+          if-no-files-found: ignore

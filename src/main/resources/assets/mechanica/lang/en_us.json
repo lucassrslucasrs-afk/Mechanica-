@@ -664,6 +664,7 @@
   "item.mechanica.engineer_manual": "Engineer's manual",
   "key.mechanica.manual": "Open the manual",
   "hand.mechanica.light": "Holding %s kg",
+  "hand.mechanica.together": "%s kg: together you can lift it",
   "hand.mechanica.heavy": "%s kg: too heavy to lift. Try dragging, tipping or rolling it",
   "material.mechanica.use.engineer_manual": "teaches the mod with 3D scenes; the key opens the lesson for what you look at",
   "block.mechanica.contract_board": "Contract board",

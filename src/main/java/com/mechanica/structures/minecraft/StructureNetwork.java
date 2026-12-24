@@ -35,6 +35,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
@@ -278,7 +279,9 @@ public final class StructureNetwork {
             return;
         }
         StructureEntity entity = entity(p.entityId, context);
-        if (entity != null) {
+        if (entity != null && p.seat == entity.cabin().pilot() && !StructureAccess.mayPilot(player, StructureManager.get(player.serverLevel()).record(entity.structureId()).orElse(null))) {
+            player.displayClientMessage(Component.translatable("vehicle.mechanica.not_yours"), true);
+        } else if (entity != null) {
             entity.sit(player, p.seat); // confere alcance e se esta livre
         }
     }

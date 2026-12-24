@@ -71,6 +71,26 @@ neoForge {
             gameDirectory = project.file('run-showcase')
         }
 
+        // Dois jogadores: um servidor dedicado e dois jogos, cada um na sua pasta. Ver .github/scripts/duo.sh
+        duoServer {
+            server()
+            programArgument '--nogui'
+            gameDirectory = project.file('run-duo/server')
+            systemProperty 'mechanica.duo', 'servidor'
+            systemProperty 'mechanica.duo.step', project.file('run-duo/step').absolutePath
+            jvmArgument '-Xmx2G'
+        }
+        [duoA: 'Ana', duoB: 'Bia'].each { run, person ->
+            create(run) {
+                client()
+                gameDirectory = project.file("run-duo/${person}")
+                systemProperty 'mechanica.duo', person
+                systemProperty 'mechanica.duo.step', project.file('run-duo/step').absolutePath
+                programArguments.addAll '--username', person, '--quickPlayMultiplayer', 'localhost:25565'
+                jvmArgument '-Xmx2G'
+            }
+        }
+
         server {
             server()
             programArgument '--nogui'
@@ -124,7 +144,7 @@ neoForge {
 
     addModdingDependenciesTo(sourceSets.showcase)
     runs.configureEach {
-        loadedMods = it.name == 'showcase' ? [mods."${mod_id}", mods.mechanica_showcase] : [mods."${mod_id}"]
+        loadedMods = it.name == 'showcase' || it.name.startsWith('duo') ? [mods."${mod_id}", mods.mechanica_showcase] : [mods."${mod_id}"]
     }
 }
 

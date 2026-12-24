@@ -1,7 +1,7 @@
 package com.mechanica.showcase;
 
-import com.mechanica.automation.minecraft.AttachedBlock;
 import com.mechanica.api.sensor.IMeasurable;
+import com.mechanica.automation.minecraft.AttachedBlock;
 import com.mechanica.client.sound.Soundscape;
 import com.mechanica.core.MechanicaConstants;
 import com.mechanica.industrial.minecraft.CardanBlock;
@@ -10,8 +10,8 @@ import com.mechanica.industrial.minecraft.MachineToolBlock;
 import com.mechanica.industrial.minecraft.Operable;
 import com.mechanica.industrial.minecraft.ShaftNodeBlockEntity;
 import com.mechanica.registry.ModBlocks;
-import com.mojang.blaze3d.platform.NativeImage;
 import com.mechanica.structures.minecraft.StructureManager;
+import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -156,6 +156,11 @@ public final class Showcase {
     private Freight freight;
 
     public Showcase() {
+        String role = System.getProperty(DuoServer.ROLE);
+        if (role != null) {
+            new DuoClient(role);
+            return;
+        }
         NeoForge.EVENT_BUS.addListener(this::onTick);
     }
 
@@ -242,7 +247,7 @@ public final class Showcase {
         });
     }
 
-    private static void save(Minecraft game, String name) {
+    static void save(Minecraft game, String name) {
         Path folder = game.gameDirectory.toPath().resolve("vitrine");
         try (NativeImage image = Screenshot.takeScreenshot(game.getMainRenderTarget())) {
             Files.createDirectories(folder);
@@ -459,13 +464,13 @@ public final class Showcase {
         BlockPos pump = o.west(3);
         level.setBlock(pump.west().below(), Blocks.SMOOTH_STONE.defaultBlockState(), Block.UPDATE_ALL);
         place(level, pump.west(), block("storage_tank").defaultBlockState());
-        belt(level, player, pump.west(), pump.west(), "minecraft:water_bucket");
+        Garage.belt(level, player, pump.west(), pump.west(), "minecraft:water_bucket");
         place(level, pump, facing(block("fluid_pump"), Direction.EAST));
         level.setBlock(pump.north(), facing(block("fuel_engine"), Direction.NORTH), Block.UPDATE_ALL);
         give(level, player, pump.north(), "minecraft:coal", 64);
         along(level, o.west(2), "fluid_valve", Direction.Axis.X);
         place(level, o.west(1), block("fluid_pipe").defaultBlockState());
-        belt(level, player, o, o, "minecraft:water_bucket");
+        Garage.belt(level, player, o, o, "minecraft:water_bucket");
         give(level, player, o, "minecraft:coal", 64);
     }
 
@@ -492,17 +497,10 @@ public final class Showcase {
         along(level, o.offset(-1, 3, 0), "shaft", Direction.Axis.X);
         level.setBlock(o.offset(0, 3, 0), block("cardan").defaultBlockState().setValue(CardanBlock.FACING, Direction.SOUTH).setValue(CardanBlock.TURN, CardanBlock.Turn.SIDE), Block.UPDATE_ALL);
         along(level, o.offset(0, 3, 1), "shaft", Direction.Axis.Z);
-        belt(level, player, o.offset(2, 1, 1), o.offset(5, 2, 1), "mechanica:drive_belt");
-        belt(level, player, o.offset(0, 0, 1), o.offset(-2, 1, 1), "minecraft:chain");
+        Garage.belt(level, player, o.offset(2, 1, 1), o.offset(5, 2, 1), "mechanica:drive_belt");
+        Garage.belt(level, player, o.offset(0, 0, 1), o.offset(-2, 1, 1), "minecraft:chain");
     }
 
-    static void belt(ServerLevel level, ServerPlayer player, BlockPos a, BlockPos b, String item) {
-        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(item)), item.endsWith("bucket") ? 1 : 16));
-        for (BlockPos p : List.of(a, b)) {
-            level.getBlockState(p).useItemOn(player.getMainHandItem(), level, player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(p), Direction.SOUTH, p, false));
-        }
-        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-    }
 
     private static void module(ServerLevel level, BlockPos at, String id) {
         level.setBlock(at, block(id).defaultBlockState(), Block.UPDATE_ALL);

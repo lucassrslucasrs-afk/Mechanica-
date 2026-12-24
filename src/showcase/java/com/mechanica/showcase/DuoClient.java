@@ -1,0 +1,287 @@
+package com.mechanica.showcase;
+
+import com.mechanica.structures.entity.StructureEntity;
+import com.mechanica.structures.vehicle.Seat;
+import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.logging.LogUtils;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.TreeMap;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.ConnectScreen;
+import net.minecraft.client.gui.screens.GenericMessageScreen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.multiplayer.resolver.ServerAddress;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Player;
+import net.neoforged.neoforge.client.event.CalculateDetachedCameraDistanceEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import org.joml.Vector3d;
+import org.lwjgl.glfw.GLFW;
+
+/** Um dos dois jogos: faz a parte dele em cada etapa com teclas e mouse, fotografa e mede os trancos do que aparece na tela. */
+final class DuoClient {
+    private static final String SERVER = "localhost:25565";
+
+    /** Maior mudanca de um tick para o outro e a media, de algo que deveria ficar no lugar. */
+    private static final class Shake {
+        private Vector3d last;
+        private double sum;
+        private double most;
+        private int n;
+
+        void add(Vector3d now) {
+            if (last != null) {
+                double d = now.distance(last);
+                sum += d;
+                most = Math.max(most, d);
+                n++;
+            }
+            last = now;
+        }
+
+        @Override
+        public String toString() {
+            return n == 0 ? "-" : String.format("media %.1f cm, maior %.1f cm", 100.0 * sum / n, 100.0 * most);
+        }
+    }
+
+    private final String name;
+    private final Map<String, Shake> shakes = new TreeMap<>();
+    private final Map<String, Vector3d> before = new HashMap<>();
+    private String step = "espera";
+    private int tick;
+    private int shot;
+    private long cutout;
+    private long drawing;
+    private int frames;
+    private long since;
+
+    DuoClient(String name) {
+        this.name = name;
+        NeoForge.EVENT_BUS.addListener(this::onTick);
+        NeoForge.EVENT_BUS.addListener(this::onStage);
+        NeoForge.EVENT_BUS.addListener((CalculateDetachedCameraDistanceEvent e) -> e.setDistance(7.0F));
+    }
+
+    private boolean ana() {
+        return name.equals(DuoServer.ANA);
+    }
+
+    /** Tempo gasto desenhando entidades. */
+    private void onStage(RenderLevelStageEvent event) {
+        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS) {
+            cutout = System.nanoTime();
+        } else if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
+            drawing += System.nanoTime() - cutout;
+            frames++;
+        }
+    }
+
+    private void onTick(ClientTickEvent.Post event) {
+        Minecraft game = Minecraft.getInstance();
+        String now = read();
+        if (!now.equals(step)) {
+            finish();
+            step = now;
+            tick = 0;
+            shot = 0;
+            shakes.clear();
+            before.clear();
+            frames = 0;
+            drawing = 0L;
+            since = System.nanoTime();
+            keys(game, 0, 0, false);
+            game.options.keyUse.setDown(false);
+        }
+        tick++;
+        if (step.equals("fim")) {
+            game.stop();
+            return;
+        }
+        if (game.player == null || game.level == null) {
+            if (step.equals("volta") && ana() && tick == 40) {
+                ConnectScreen.startConnecting(new TitleScreen(), game, ServerAddress.parseString(SERVER), new ServerData("duo", SERVER, ServerData.Type.OTHER), false, null);
+            }
+            return;
+        }
+        if (game.screen != null && !step.equals("espera")) {
+            game.setScreen(null);
+        }
+        act(game);
+        watch(game);
+    }
+
+    private static String read() {
+        try {
+            String s = Files.readString(DuoServer.STEP);
+            return s.isEmpty() ? "espera" : s;
+        } catch (IOException e) {
+            return "espera";
+        }
+    }
+
+    private static void keys(Minecraft game, int forward, int side, boolean brake) {
+        game.options.keyUp.setDown(forward > 0);
+        game.options.keyDown.setDown(forward < 0);
+        game.options.keyRight.setDown(side > 0);
+        game.options.keyLeft.setDown(side < 0);
+        game.options.keyJump.setDown(brake);
+    }
+
+    private void photo(Minecraft game, String what) {
+        Showcase.save(game, what + "_" + name + String.format("_%02d", shot++));
+    }
+
+    private void act(Minecraft game) {
+        boolean riding = game.player.getVehicle() instanceof StructureEntity;
+        switch (step) {
+            case "ocupado" -> {
+                if (!ana()) {
+                    sit(game, 0);
+                }
+            }
+            case "senta" -> {
+                if (!ana()) {
+                    sit(game, 1);
+                }
+                if (tick == 60) {
+                    photo(game, step);
+                }
+            }
+            case "dirige", "dirige_ruim" -> {
+                game.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                if (ana()) {
+                    if (tick == 1) {
+                        KeyMapping.click(InputConstants.getKey(GLFW.GLFW_KEY_R, 0));
+                    }
+                    keys(game, step.equals("dirige") ? 1 : -1, tick > 60 && tick < 120 ? 1 : 0, false);
+                }
+                if (tick > 80 && tick % 4 == 0) {
+                    photo(game, step);
+                }
+            }
+            case "para", "para_ruim", "em_cima_para" -> {
+                if (ana()) {
+                    keys(game, 0, 0, true);
+                }
+            }
+            case "sai" -> {
+                if (ana()) {
+                    keys(game, 1, 0, false);
+                    if (tick == 60) {
+                        game.level.disconnect();
+                        game.disconnect(new GenericMessageScreen(Component.literal("Saindo")));
+                        game.setScreen(new TitleScreen());
+                    }
+                }
+            }
+            case "volta" -> {
+                if (tick == 400) {
+                    photo(game, step);
+                }
+                if (!ana() && tick == 420 && riding) {
+                    game.options.keyShift.setDown(true);
+                } else if (!ana() && tick == 430) {
+                    game.options.keyShift.setDown(false);
+                }
+            }
+            case "pedra" -> game.options.setCameraType(CameraType.FIRST_PERSON);
+            case "pedra_uma", "pedra_duas" -> {
+                boolean holds = ana() || step.equals("pedra_duas");
+                if (holds && (tick == 2 || tick == 1)) {
+                    game.player.setXRot(20.0F);
+                } else if (holds && tick == 5) {
+                    KeyMapping.click(game.options.keyUse.getKey());
+                    game.options.keyUse.setDown(true);
+                } else if (holds && tick > 25 && tick < 70) {
+                    game.options.keyUse.setDown(true);
+                    game.player.setXRot(Math.max(-10.0F, 20.0F - 0.75F * (tick - 25)));
+                } else if (holds) {
+                    game.options.keyUse.setDown(true);
+                }
+                if (step.equals("pedra_duas") && tick % 4 == 0) {
+                    photo(game, step);
+                }
+            }
+            case "em_cima" -> {
+                game.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                if (ana()) {
+                    if (tick == 1) {
+                        KeyMapping.click(InputConstants.getKey(GLFW.GLFW_KEY_R, 0));
+                    }
+                    keys(game, 1, 0, false);
+                }
+                if (tick > 60 && tick % 4 == 0) {
+                    photo(game, step);
+                }
+            }
+            default -> {
+                if (step.startsWith("muitos") || step.equals("vazio")) {
+                    game.options.setCameraType(CameraType.FIRST_PERSON);
+                    if (tick == 120) {
+                        photo(game, step);
+                    }
+                }
+            }
+        }
+    }
+
+    /** Olha para o assento e clica, como quem joga. */
+    private void sit(Minecraft game, int seat) {
+        StructureEntity car = nearest(game);
+        if (car == null || seat >= car.cabin().seats().size() || game.player.isPassenger()) {
+            return;
+        }
+        Seat s = car.cabin().seats().get(seat);
+        Vector3d to = car.replica().current().toWorld(new Vector3d(s.pos().x() + 0.5, s.pos().y() + 0.4, s.pos().z() + 0.5), new Vector3d())
+                .sub(game.player.getX(), game.player.getEyeY(), game.player.getZ());
+        game.player.setYRot((float) Math.toDegrees(Math.atan2(-to.x, to.z)));
+        game.player.setXRot((float) -Math.toDegrees(Math.atan2(to.y, Math.hypot(to.x, to.z))));
+        if (tick == 20) {
+            KeyMapping.click(game.options.keyUse.getKey());
+        }
+    }
+
+    private static StructureEntity nearest(Minecraft game) {
+        StructureEntity best = null;
+        for (var e : game.level.entitiesForRendering()) {
+            if (e instanceof StructureEntity s && s.replica() != null && (best == null || s.distanceToSqr(game.player) < best.distanceToSqr(game.player))) {
+                best = s;
+            }
+        }
+        return best;
+    }
+
+    /** O veiculo deveria andar liso; quem esta nele deveria ficar parado em relacao a ele. */
+    private void watch(Minecraft game) {
+        StructureEntity car = nearest(game);
+        if (car == null || tick < 10) {
+            return;
+        }
+        Vector3d at = new Vector3d(car.replica().current().position());
+        Vector3d was = before.put("carro", at);
+        if (was != null) {
+            shakes.computeIfAbsent("mudanca de passo do veiculo", k -> new Shake()).add(new Vector3d(at).sub(was));
+        }
+        for (Player p : game.level.players()) {
+            if (p.distanceToSqr(car) < 64.0) {
+                shakes.computeIfAbsent((p == game.player ? "eu" : p.getScoreboardName()) + " em relacao ao veiculo", k -> new Shake())
+                        .add(car.replica().current().toLocal(new Vector3d(p.getX(), p.getY(), p.getZ()), new Vector3d()));
+            }
+        }
+    }
+
+    private void finish() {
+        double seconds = (System.nanoTime() - since) / 1.0e9;
+        LogUtils.getLogger().info("[duo] {} viu {}: {} / {} quadros por segundo, {} ms por quadro em entidades", name, step, shakes, String.format("%.0f", frames / seconds),
+                String.format("%.2f", frames == 0 ? 0.0 : drawing / 1.0e6 / frames));
+    }
+}

@@ -6,3 +6,4 @@ run-data/
 *.iml
 run-showcase/
 __pycache__/
+run-duo/

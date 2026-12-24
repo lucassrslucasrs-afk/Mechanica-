@@ -132,7 +132,7 @@ final class Handling {
             KeyMapping.click(game.options.keyAttack.getKey());
         } else if (tick == 350) {
             note(game, "pedra empurrada");
-            server(game, (level, player) -> TestDrive.stalled(level, player, X + 14, Z));
+            server(game, (level, player) -> Garage.stalled(level, player, X + 14, Z));
         } else if (tick == 380) {
             server(game, (level, player) -> click(level, player, new BlockPos(X + 14, GROUND + 2, Z)));
         } else if (tick == 400) {

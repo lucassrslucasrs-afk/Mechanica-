@@ -463,7 +463,7 @@ public final class StructureManager {
     }
 
     /** Comandos do piloto; quem chama ja conferiu que e ele. */
-    void control(UUID id, PilotKeys keys, PilotActions actions) {
+    public void control(UUID id, PilotKeys keys, PilotActions actions) {
         Active a = active.get(id);
         if (a == null || a.vehicle == null) {
             return;

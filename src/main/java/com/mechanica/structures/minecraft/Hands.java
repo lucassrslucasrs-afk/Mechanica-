@@ -70,17 +70,31 @@ public final class Hands {
         }
         Vector3d point = new Vector3d(look).mul(hit.distance()).add(eye);
         manager.wake(id);
+        if (!StructureAccess.allowed(player, manager.record(id).orElse(null))) {
+            player.displayClientMessage(Component.translatable("vehicle.mechanica.not_yours"), true);
+            return;
+        }
         if (!grab) {
             HandGrip.shove(body, point, look);
             Effects.play(player.level(), new Vec3(point.x, point.y, point.z), ModSounds.HALT, 0.35F, 1.6F);
             return;
         }
         held.put(player, new Held(id, new HandGrip(body, point, hit.distance())));
-        player.displayClientMessage(Component.translatable(KEY + (body.massKg() <= HandGrip.LIFT_KG ? "light" : "heavy"), Math.round(body.massKg())), true);
+        int hands = hands(id);
+        String text = body.massKg() <= HandGrip.LIFT_KG ? "light" : body.massKg() <= hands * HandGrip.LIFT_KG ? "together" : "heavy";
+        held.forEach((who, what) -> {
+            if (what.body().equals(id)) { // quem ja segurava precisa saber que agora da
+                who.displayClientMessage(Component.translatable(KEY + text, Math.round(body.massKg())), true);
+            }
+        });
     }
 
     public void release(ServerPlayer player) {
         held.remove(player);
+    }
+
+    private int hands(UUID id) {
+        return (int) held.values().stream().filter(h -> h.body().equals(id)).count();
     }
 
     /** Verdadeiro se alguem segura este corpo. */
@@ -90,6 +104,8 @@ public final class Hands {
 
     /** Antes do passo da fisica. */
     void pull() {
+        Map<UUID, Integer> hands = new HashMap<>();
+        held.values().forEach(h -> hands.merge(h.body(), 1, Integer::sum));
         held.entrySet().removeIf(e -> {
             ServerPlayer player = e.getKey();
             RigidBody body = manager.loose(e.getValue().body());
@@ -97,7 +113,7 @@ public final class Hands {
                 return true;
             }
             manager.wake(e.getValue().body());
-            return !e.getValue().grip().pull(body, eye(player), look(player));
+            return !e.getValue().grip().pull(body, eye(player), look(player), hands.get(e.getValue().body()));
         });
     }
 }
