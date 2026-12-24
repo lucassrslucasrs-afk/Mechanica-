@@ -28,6 +28,7 @@
 - **Entregas:** quadro de contratos e aldeões pedem carga para vilas distantes. Os itens viram caixotes de 300 a 2600 kg, que contam no peso do veículo. Os pedidos crescem conforme você entrega.
 - **Jazidas:** rochedos raros de carvão, cobre e ferro, em blocos de 500 kg que rendem muito no britador. Nascem só em terreno novo.
 - Carga pesada na mão deixa a pessoa lenta e impede montar.
+- **Corrigido:** motor desligado, sem carvão ou retirado parava só pelo atrito, e os eixos e máquinas ligados nele giravam por até um minuto e meio. Agora tudo para em cerca de 2 segundos.
 - **Jogar junto:** quem fica em pé num veículo anda com ele, sem cair nem tremer para os outros. O movimento continua liso com a rede ruim.
 - **Duas pessoas** erguem juntas o dobro do peso.
 - As permissões por dono ou equipe valem também para pilotar, segurar e desmontar.

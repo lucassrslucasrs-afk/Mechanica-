@@ -21,3 +21,6 @@ Como no Módulo 14. OVERLOAD é decidido pelo torque da fonte **em regime** (nã
 
 ## Aproximações
 Curva de motor linear; eficiência de cada ligação constante; atrito de Coulomb ideal (sem efeito Stribeck); eixos rígidos (sem elasticidade de torção); árvore BFS para as perdas (circuitos fechados consistentes ficam fora da árvore e não geram perdas próprias).
+
+## Depois: freio de eixos sem fonte
+No jogo, um agrupamento sem nenhuma fonte com potência freia sozinho (`IdleBrake`): espera 0,25 s e para em cerca de 2 s, com qualquer quantidade de peças. Só o atrito levava de 50 s a um minuto e meio. Enquanto uma fonte empurra, nada muda.

@@ -2,11 +2,11 @@
 
 | Verificação | Resultado |
 |---|---|
-| Testes de cálculo e integração | **782 de 782** |
+| Testes de cálculo e integração | **784 de 784** |
 | Texturas, modelos, textos, receitas | completos: nada faltando |
 | Faces sobrepostas nos modelos (piscam no jogo) | havia 196; restaram **0** |
 | Compilação com o NeoForge real | **passou** (21.1.265, Java 21) |
-| Testes dentro do jogo (39) | **39 de 39** |
+| Testes dentro do jogo (41) | **41 de 41** |
 | Servidor dedicado novo, com o JAR: ligar, comandar, salvar e desligar, duas vezes | **passou**, sem erros do mod |
 | Cliente do jogo: montar as cenas e fotografar | feito, em computador do GitHub, sem placa de vídeo |
 | Aparência e movimento dos blocos | vistos em fotos seguidas |
@@ -18,6 +18,7 @@
 | Quadro num mundo normal | achou duas vilas, a 488 e 923 blocos, e a jazida mais próxima; a primeira busca parou o servidor por 1 a 2 segundos |
 | Jazidas num mundo normal | as três nasceram, com 79, 77 e 64 blocos de minério |
 | Carro com três caixotes de 300 kg | dirigido pelo teste automático: após 1,5 s, 12 km/h; o mesmo carro vazio, 24 km/h |
+| Desligar o motor | nos testes dentro do jogo: a linha para em até 4 s, um eixo colocado depois não gira, religar funciona, e retirar o motor também para tudo. Motor elétrico e gerador alimentando um ao outro param sozinhos |
 | Mão nos corpos soltos | pelo teste automático, com o mouse: ergueu uma caixa de 130 kg, arrastou uma pedra de 210 kg por quase 4 m e empurrou um carro sem carvão por 19 m |
 | Sons | o jogo tocou os sons contínuos das máquinas, da eletricidade e dos veículos, e o áudio foi gravado num arquivo. Os níveis foram medidos: a fábrica não estoura mais. **Ninguém ouviu ainda** para dizer se são agradáveis |
 | Fumaça, faíscas, lascas, vapor da turbina, fusível queimando por excesso de carga | vistos em fotos seguidas |
@@ -37,6 +38,6 @@
 Cola aplicada por uma pessoa com o mouse, alguém em cima de algo que gira no mancal, uma pessoa no elevador, porta do mancal fechando com redstone, uma entrega do começo ao fim feita por uma pessoa, entrega no sino, carga em avião ou dirigível, desvirar um veículo com a tecla G, permissões com um segundo jogador, metal derretido só com calor elétrico, cabo derretido no mundo, alívio da caldeira e do condensador, motor de veículo sem carvão, legendas dos sons, a tecla H e a dica do manual no inventário, o livro aberto na mão, sombras do Iris, um terreno protegido de verdade por outro mod e controle por redstone das peças elétricas.
 
 ## Para completar
-Execução de 24/12/2026: github.com/lucassrslucasrs-afk/Mechanica-/actions/runs/51616356607. O `build.yml` repete tudo a cada envio.
+Execução de 24/12/2026: github.com/lucassrslucasrs-afk/Mechanica-/actions/runs/51619971844. O `build.yml` repete tudo a cada envio.
 
 Falta abrir o jogo e jogar seguindo os roteiros dos módulos 55 e 56.
