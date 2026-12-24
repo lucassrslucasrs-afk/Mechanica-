@@ -34,6 +34,7 @@ import com.mechanica.structures.sync.PoseSender;
 import com.mechanica.structures.sync.StepThrottle;
 import com.mechanica.structures.sync.StructureReplica;
 import com.mechanica.structures.vehicle.Cabin;
+import com.mechanica.structures.vehicle.PilotActions;
 import com.mechanica.structures.vehicle.PilotKeys;
 import com.mechanica.structures.vehicle.TestKits;
 import com.mechanica.structures.vehicle.Vehicle;
@@ -440,16 +441,20 @@ public final class StructureManager {
     }
 
     /** Comandos do piloto; quem chama ja conferiu que e ele. */
-    void control(UUID id, PilotKeys keys, boolean toggleEngine) {
+    void control(UUID id, PilotKeys keys, PilotActions actions) {
         Active a = active.get(id);
         if (a == null || a.vehicle == null) {
             return;
         }
         a.keys = keys;
         a.keysAge = 0;
-        if (toggleEngine) {
+        if (actions.engine()) {
             a.vehicle.setRunning(!a.vehicle.running());
         }
+        if (actions.clutch()) {
+            a.vehicle.toggleClutch();
+        }
+        a.vehicle.shift(actions.shift());
     }
 
     /** Estrutura mais proxima do ponto, ate {@code range} metros do centro dela. */

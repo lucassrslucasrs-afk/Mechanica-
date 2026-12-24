@@ -15,19 +15,21 @@ import java.util.Set;
  * @param throttle -1 a 1
  * @param powerKilowatts potencia em uso
  * @param fuel de 0 a 1; NaN se o veiculo nao tem tanque
+ * @param gears marcha e embreagem
  */
 public record Instruments(VehicleKind kind, VehicleState state, Set<VehicleState.Warning> warnings, double airspeed, double altitude,
                           double climb, double headingDegrees, double pitchDegrees, double rollDegrees, double throttle,
-                          double powerKilowatts, double fuel) {
+                          double powerKilowatts, double fuel, GearReading gears) {
     /** Quantidade de numeros de {@link #values}. */
     public static final int VALUES = 9;
+    private static final int GEAR_SHIFT = 24;
 
     public Instruments {
         warnings = Set.copyOf(warnings);
     }
 
     public Instruments withFuel(double fraction) {
-        return new Instruments(kind, state, warnings, airspeed, altitude, climb, headingDegrees, pitchDegrees, rollDegrees, throttle, powerKilowatts, fraction);
+        return new Instruments(kind, state, warnings, airspeed, altitude, climb, headingDegrees, pitchDegrees, rollDegrees, throttle, powerKilowatts, fraction, gears);
     }
 
     // ---------- rede ----------
@@ -37,9 +39,9 @@ public record Instruments(VehicleKind kind, VehicleState state, Set<VehicleState
                 (float) rollDegrees, (float) throttle, (float) powerKilowatts, (float) fuel};
     }
 
-    /** Tipo, estado e avisos num inteiro. */
+    /** Tipo, estado, avisos e marcha num inteiro. */
     public int flags() {
-        int bits = kind.ordinal() | state.ordinal() << 4;
+        int bits = kind.ordinal() | state.ordinal() << 4 | gears.bits() << GEAR_SHIFT;
         for (VehicleState.Warning w : warnings) {
             bits |= 1 << 8 + w.ordinal();
         }
@@ -59,6 +61,7 @@ public record Instruments(VehicleKind kind, VehicleState state, Set<VehicleState
                 warnings.add(w);
             }
         }
-        return new Instruments(VehicleKind.values()[kind], VehicleState.values()[state], warnings, v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8]);
+        return new Instruments(VehicleKind.values()[kind], VehicleState.values()[state], warnings, v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8],
+                GearReading.of(flags >> GEAR_SHIFT));
     }
 }

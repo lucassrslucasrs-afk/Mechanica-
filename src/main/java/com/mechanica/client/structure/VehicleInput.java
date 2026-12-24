@@ -7,6 +7,7 @@ import com.mechanica.structures.entity.StructureEntity;
 import com.mechanica.structures.minecraft.GlueNetwork;
 import com.mechanica.structures.minecraft.StructureNetwork;
 import com.mechanica.structures.vehicle.Cabin;
+import com.mechanica.structures.vehicle.PilotActions;
 import com.mechanica.structures.vehicle.PilotKeys;
 import com.mechanica.structures.vehicle.Ray;
 import com.mechanica.structures.vehicle.Seat;
@@ -39,6 +40,10 @@ public final class VehicleInput {
 
     private static final KeyMapping DOCK = new KeyMapping("key.mechanica.dock", GLFW.GLFW_KEY_G, "key.categories.mechanica");
 
+    static final KeyMapping GEAR_DOWN = new KeyMapping("key.mechanica.gear_down", GLFW.GLFW_KEY_Z, "key.categories.mechanica");
+    static final KeyMapping GEAR_UP = new KeyMapping("key.mechanica.gear_up", GLFW.GLFW_KEY_V, "key.categories.mechanica");
+    static final KeyMapping CLUTCH = new KeyMapping("key.mechanica.clutch", GLFW.GLFW_KEY_B, "key.categories.mechanica");
+
     private static PilotKeys sent = PilotKeys.NONE;
     private static int sinceSent;
 
@@ -54,6 +59,9 @@ public final class VehicleInput {
     private static void onRegisterKeys(RegisterKeyMappingsEvent event) {
         event.register(ENGINE);
         event.register(DOCK);
+        event.register(GEAR_DOWN);
+        event.register(GEAR_UP);
+        event.register(CLUTCH);
     }
 
     private static void onRegisterLayers(RegisterGuiLayersEvent event) {
@@ -62,14 +70,8 @@ public final class VehicleInput {
 
     private static void onTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
-        boolean toggle = false;
-        while (ENGINE.consumeClick()) {
-            toggle = !toggle;
-        }
-        boolean dock = false;
-        while (DOCK.consumeClick()) {
-            dock = true;
-        }
+        PilotActions actions = new PilotActions(clicks(ENGINE) % 2 != 0, clicks(GEAR_UP) - clicks(GEAR_DOWN), clicks(CLUTCH) % 2 != 0);
+        boolean dock = clicks(DOCK) > 0;
         LocalPlayer player = mc.player;
         if (player == null || mc.isPaused() || !(player.getVehicle() instanceof StructureEntity entity) || entity.replica() == null) {
             sent = PilotKeys.NONE;
@@ -85,11 +87,20 @@ public final class VehicleInput {
             PacketDistributor.sendToServer(new StructureNetwork.DockPayload());
         }
         PilotKeys now = read(mc.options);
-        if (toggle || !now.equals(sent) || ++sinceSent >= REFRESH) {
-            PacketDistributor.sendToServer(new StructureNetwork.KeysPayload(now, toggle));
+        if (!actions.equals(PilotActions.NONE) || !now.equals(sent) || ++sinceSent >= REFRESH) {
+            PacketDistributor.sendToServer(new StructureNetwork.KeysPayload(now, actions));
             sent = now;
             sinceSent = 0;
         }
+    }
+
+    /** Quantas vezes a tecla foi apertada desde a ultima olhada. */
+    private static int clicks(KeyMapping key) {
+        int n = 0;
+        while (key.consumeClick()) {
+            n++;
+        }
+        return n;
     }
 
     private static PilotKeys read(Options o) {

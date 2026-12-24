@@ -109,6 +109,7 @@ public final class Showcase {
             new Shot("portao_volta", Bearings.X + 19.0, GROUND + 4.0, 50.0, 180.0F, 10.0F, 4, 50),
             new Shot("chassi", -4.6, GROUND + 1.9, PARK_Z - 7.0, 41.0F, 22.0F, SETTLE, 1),
             new Shot("chassi_frente", -4.4, GROUND + 1.6, PARK_Z + 3.4, 137.0F, 16.0F, SETTLE, 1),
+            new Shot("correia", -27.0, GROUND + 3.4, PARK_Z - 8.5, 55.0F, 24.0F, SETTLE, 1),
             new Shot("eixo_rotor", 5.4, GROUND + 3.4, PARK_Z - 5.0, 52.0F, 12.0F, SETTLE, 1),
             new Shot("barras_aviao", 20.5, GROUND + 6.5, PARK_Z - 11.0, 45.0F, 38.0F, SETTLE, 1),
             new Shot("eixo_dirigivel", 35.6, GROUND + 2.4, PARK_Z - 8.0, 38.0F, 12.0F, SETTLE, 1),
@@ -450,7 +451,7 @@ public final class Showcase {
         belt(level, player, o.offset(0, 0, 1), o.offset(-2, 1, 1), "minecraft:chain");
     }
 
-    private static void belt(ServerLevel level, ServerPlayer player, BlockPos a, BlockPos b, String item) {
+    static void belt(ServerLevel level, ServerPlayer player, BlockPos a, BlockPos b, String item) {
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(item)), item.endsWith("bucket") ? 1 : 16));
         for (BlockPos p : List.of(a, b)) {
             level.getBlockState(p).useItemOn(player.getMainHandItem(), level, player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(p), Direction.SOUTH, p, false));

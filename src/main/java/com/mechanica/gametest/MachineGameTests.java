@@ -417,6 +417,39 @@ public final class MachineGameTests {
         helper.succeed();
     }
 
+    /** Embreagem, mesmo solta no mundo, e correia levam junto o que vem depois delas. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 100)
+    public static void clutchAndBeltGoWithTheVehicle(GameTestHelper helper) {
+        BlockPos far = at(7).above(2);
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        helper.setBlock(at(2).above(), ModBlocks.COCKPIT.get());
+        helper.setBlock(at(3).above(), ModBlocks.VEHICLE_SEAT.get());
+        helper.setBlock(at(3), ModBlocks.VEHICLE_FRAME.get());
+        helper.setBlock(at(4), ModBlocks.SPEED_CONTROLLER.get().defaultBlockState().setValue(BlockStateProperties.FACING, Direction.EAST));
+        helper.setBlock(at(5), ModBlocks.VEHICLE_ENGINE.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
+        helper.setBlock(at(6), ModBlocks.CLUTCH.get().defaultBlockState().setValue(BlockStateProperties.FACING, Direction.EAST));
+        helper.setBlock(at(7), ModBlocks.PULLEY.get().defaultBlockState().setValue(AxisPartBlock.AXIS, Direction.Axis.X));
+        helper.setBlock(far, ModBlocks.PULLEY.get().defaultBlockState().setValue(AxisPartBlock.AXIS, Direction.Axis.X));
+        helper.setBlock(far.east(), ModBlocks.PROPELLER.get().defaultBlockState().setValue(BlockStateProperties.FACING, Direction.EAST));
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.DRIVE_BELT.get(), 8));
+        helper.useBlock(at(7), player);
+        helper.useBlock(far, player);
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        player.setShiftKeyDown(true);
+        helper.useBlock(at(6), player);
+        player.setShiftKeyDown(false);
+        helper.runAfterDelay(20, () -> {
+            helper.useBlock(at(2).above(), FakePlayerFactory.getMinecraft(helper.getLevel()));
+            StructureManager manager = StructureManager.get(helper.getLevel());
+            UUID id = loose(helper);
+            helper.assertTrue(id != null, "nao montou");
+            int parts = manager.records().get(id).structure().parts().size();
+            manager.disassemble(id);
+            helper.assertTrue(parts == 9, "foram " + parts + " blocos");
+            helper.succeed();
+        });
+    }
+
     /** Redstone tambem solta, e um bloco quebrado leva a cola dele embora. */
     @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 100)
     public static void redstoneStartsTheCore(GameTestHelper helper) {

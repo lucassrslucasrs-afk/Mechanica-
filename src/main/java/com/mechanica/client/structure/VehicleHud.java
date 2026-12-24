@@ -3,6 +3,7 @@ package com.mechanica.client.structure;
 import com.mechanica.client.ClientConfig;
 import com.mechanica.registry.ModInstruments;
 import com.mechanica.structures.entity.StructureEntity;
+import com.mechanica.structures.vehicle.GearReading;
 import com.mechanica.structures.vehicle.Instruments;
 import com.mechanica.structures.vehicle.VehicleKind;
 import com.mechanica.structures.vehicle.VehicleState;
@@ -66,6 +67,14 @@ final class VehicleHud {
         out.add(reading(ModInstruments.POWER.get().translationKey(), "%.0f kW", i.powerKilowatts()));
         if (!Double.isNaN(i.fuel())) {
             out.add(reading("vehicle.mechanica.fuel", "%.0f%%", 100.0 * i.fuel()));
+        }
+        GearReading g = i.gears();
+        if (g.gear() > 0) {
+            out.add(new Line(Component.translatable(g.automatic() ? "vehicle.mechanica.gear.automatic" : "vehicle.mechanica.gear", g.gear(),
+                    VehicleInput.GEAR_DOWN.getTranslatedKeyMessage(), VehicleInput.GEAR_UP.getTranslatedKeyMessage()), NORMAL));
+        }
+        if (g.released()) {
+            out.add(new Line(Component.translatable("vehicle.mechanica.clutch.released", VehicleInput.CLUTCH.getTranslatedKeyMessage()), ALERT));
         }
         for (VehicleState.Warning w : VehicleState.Warning.values()) {
             if (i.warnings().contains(w)) {

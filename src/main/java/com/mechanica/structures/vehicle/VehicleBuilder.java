@@ -29,6 +29,7 @@ import com.mechanica.physics.propulsion.RotorMount;
 import com.mechanica.physics.propulsion.WheelTraction;
 import com.mechanica.structures.selection.GridPos;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -66,14 +67,14 @@ public final class VehicleBuilder {
     private static final FluidProperties HYDROGEN = new FluidProperties(FluidPhase.GAS, 0, 0.002016, 8.8e-6, 14_300, 80, 3000);
 
     private final SortedMap<GridPos, VehicleBlock> blocks;
-    private final Map<GridPos, DriveTrace.Node> nodes;
+    private final Drivetrain drivetrain;
     private final Set<GridPos> solid;
     private final MassProperties mass;
     private final FlightAxes axes;
 
-    private VehicleBuilder(SortedMap<GridPos, VehicleBlock> blocks, Map<GridPos, DriveTrace.Node> nodes, Set<GridPos> solid, MassProperties mass, FlightAxes axes) {
+    private VehicleBuilder(SortedMap<GridPos, VehicleBlock> blocks, Drivetrain drivetrain, Set<GridPos> solid, MassProperties mass, FlightAxes axes) {
         this.blocks = blocks;
-        this.nodes = nodes;
+        this.drivetrain = drivetrain;
         this.solid = solid;
         this.mass = mass;
         this.axes = axes;
@@ -104,17 +105,16 @@ public final class VehicleBuilder {
     }
 
     /**
-     * @param nodes tudo que passa rotacao, inclusive motores, rodas e helices
      * @param solid todos os blocos da estrutura
      * @param gasKg hidrogenio disponivel; so entra nos envelopes o que equilibra o peso
      */
-    public static Built build(SortedMap<GridPos, VehicleBlock> blocks, Map<GridPos, DriveTrace.Node> nodes, Set<GridPos> solid, MassProperties mass,
+    public static Built build(SortedMap<GridPos, VehicleBlock> blocks, Drivetrain drivetrain, Set<GridPos> solid, MassProperties mass,
                               FlightAxes axes, double gasKg) {
-        return new VehicleBuilder(new TreeMap<>(blocks), nodes, solid, mass, axes).build(gasKg);
+        return new VehicleBuilder(new TreeMap<>(blocks), drivetrain, solid, mass, axes).build(gasKg);
     }
 
     private Built build(double gasKg) {
-        DriveBuilder drive = new DriveBuilder(blocks, nodes, axes, WHEEL_RADIUS);
+        DriveBuilder drive = drive(drivetrain.direct());
         List<PropellerLine> lines = drive.propellers();
         List<GridPos> propellers = new ArrayList<>();
         List<Engine> engines = engines(lines, propellers);
@@ -127,9 +127,52 @@ public final class VehicleBuilder {
         // sem barra ate o painel, a superficie fica parada, como uma asa sem curvatura
         List<LiftingSurface> wings = Stream.of(wingsOf(VehicleBlock.Kind.WING), loose).flatMap(m -> WingBuilder.build(m, solid).stream()).map(WingStrip::surface).toList();
         List<GridPos> wheels = blocks.keySet().stream().filter(p -> blocks.get(p).kind() == VehicleBlock.Kind.WHEEL).toList();
-        VehicleParts parts = new VehicleParts(engines, wings, controls(movable, loose.keySet(), surfaces), aerostat(gasKg), null, wheels(wheels, steered), drive.lines(wheels),
+        VehicleParts parts = new VehicleParts(engines, wings, controls(movable, loose.keySet(), surfaces), aerostat(gasKg), null, wheels(wheels, steered), driveSet(drive, wheels, propellers),
                 faults(lines, !loose.isEmpty()), watts);
         return new Built(parts, List.copyOf(propellers), lines, Map.copyOf(surfaces));
+    }
+
+    private DriveBuilder drive(Map<GridPos, DriveTrace.Node> nodes) {
+        return new DriveBuilder(blocks, nodes, axes, WHEEL_RADIUS);
+    }
+
+    /** @param propellers bloco de cada motor de helice */
+    private DriveSet driveSet(DriveBuilder direct, List<GridPos> wheels, List<GridPos> propellers) {
+        DriveSet.State plain = state(direct, wheels);
+        List<DriveSet.State> gears = new ArrayList<>();
+        if (!drivetrain.gearboxes().isEmpty()) {
+            Drivetrain.RATIOS.forEach(ratio -> gears.add(state(drive(drivetrain.with(ratio, true)), wheels)));
+            // com a caixa virada ao contrario a relacao se inverte: a primeira e sempre a mais forte
+            gears.sort(Comparator.comparingDouble((DriveSet.State s) -> strength(s)).reversed());
+        }
+        if (gears.isEmpty() || strength(gears.get(0)) == strength(gears.get(gears.size() - 1))) { // a caixa nao esta no caminho das rodas
+            gears.clear();
+            gears.add(plain);
+        }
+        DriveBuilder open = drivetrain.clutches().isEmpty() ? direct : drive(drivetrain.with(1.0, false));
+        Set<GridPos> reached = new HashSet<>();
+        open.propellers().stream().filter(l -> !l.jammed()).forEach(l -> reached.addAll(l.propellers()));
+        Set<Integer> cut = new HashSet<>();
+        for (int i = 0; i < propellers.size(); i++) {
+            if (!reached.contains(propellers.get(i))) {
+                cut.add(i);
+            }
+        }
+        DriveSet.State released = state(open, wheels);
+        boolean loosens = !cut.isEmpty() || driven(released) < driven(plain);
+        return new DriveSet(gears, loosens ? released : null, cut);
+    }
+
+    private static DriveSet.State state(DriveBuilder drive, List<GridPos> wheels) {
+        return new DriveSet.State(drive.lines(wheels), drive.coasting(wheels));
+    }
+
+    private static double strength(DriveSet.State s) {
+        return s.lines().stream().mapToDouble(DriveLine::maxForce).sum();
+    }
+
+    private static int driven(DriveSet.State s) {
+        return s.lines().stream().mapToInt(l -> l.wheels().size()).sum();
     }
 
     private Set<VehicleState.Warning> faults(List<PropellerLine> lines, boolean looseSurface) {

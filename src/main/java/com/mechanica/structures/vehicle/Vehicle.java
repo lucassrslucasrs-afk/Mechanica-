@@ -78,11 +78,13 @@ public final class Vehicle {
     private double steering;
     private double trim;
     private Instruments instruments;
+    private final Gearbox gearbox;
 
     public Vehicle(VehicleParts parts, FlightAxes axes) {
         this.parts = parts;
         this.axes = axes;
         this.kind = VehicleKind.of(parts);
+        this.gearbox = new Gearbox(parts.drive());
     }
 
     public VehicleKind kind() {
@@ -116,6 +118,21 @@ public final class Vehicle {
         if (!on) {
             throttle = 0.0;
         }
+    }
+
+    /** @param way 1 sobe a marcha, -1 desce */
+    public void shift(int way) {
+        gearbox.shift(way);
+    }
+
+    /** Solta ou prende as embreagens. */
+    public void toggleClutch() {
+        gearbox.toggleClutch();
+    }
+
+    /** O que liga motores e rodas agora. */
+    public DriveSet.State drive() {
+        return gearbox.state();
     }
 
     /** Painel do ultimo passo; nulo antes do primeiro. */
@@ -206,7 +223,7 @@ public final class Vehicle {
         double[] demand = ThrustAllocator.allocate(engines, body.mass().center(), axes.down(), air.density(), thrust, collective, yaw);
         double wanted = 0.0;
         for (int i = 0; i < demand.length; i++) {
-            demand[i] *= spool;
+            demand[i] *= gearbox.cuts(i) ? 0.0 : spool;
             wanted += Math.pow(Math.abs(demand[i]), 1.5) * engines.get(i).maxWatts();
         }
         double share = !running ? 0.0 : wanted > supply ? supply / wanted : 1.0;
@@ -337,18 +354,21 @@ public final class Vehicle {
         double pedal = car && manned && running ? keys.forward() * spool : 0.0;
         if (car) {
             throttle = pedal;
-            if (running && parts.lines().stream().noneMatch(l -> !l.jammed())) {
-                warnings.add(parts.lines().isEmpty() ? VehicleState.Warning.NO_DRIVE : VehicleState.Warning.JAMMED);
+            List<DriveLine> lines = gearbox.state().lines();
+            if (running && lines.stream().noneMatch(l -> !l.jammed()) && !(lines.isEmpty() && gearbox.released())) {
+                warnings.add(lines.isEmpty() ? VehicleState.Warning.NO_DRIVE : VehicleState.Warning.JAMMED);
             }
         }
         boolean opposing = pedal * speed < 0.0 && Math.abs(speed) > 1.0; // tras em movimento freia antes de dar re
         boolean braking = opposing || (car ? !manned || !running || keys.vertical() > 0 : !manned || throttle == 0.0 && keys.vertical() < 0);
-        double[] push = braking ? new double[parts.wheels().size()] : drive(pedal, speed, supply, weight);
+        double pull = pedal;
+        gearbox.update(braking || pedal == 0.0 ? null : s -> Math.min(MAX_DRIVE * weight, total(drive(s, pull, speed, supply, weight))), seconds);
+        double[] push = braking || gearbox.shifting() ? new double[parts.wheels().size()] : drive(gearbox.state(), pedal, speed, supply, weight);
         double watts = 0.0;
         for (double f : push) {
             watts += Math.abs(f * speed);
         }
-        double[] brakes = brakes(braking || car && pushless(push) && Math.abs(speed) < PARKED_SPEED);
+        double[] brakes = brakes(braking || car && !gearbox.shifting() && pushless(push) && Math.abs(speed) < PARKED_SPEED);
         double limit = safeSteer(body, speed);
         steering = Math.clamp(MAX_STEER * keys.side() / (1.0 + Math.abs(speed) / STEER_SPEED), -limit, limit);
         double share = body.massKg() / parts.wheels().size();
@@ -361,6 +381,10 @@ public final class Vehicle {
         return grounded ? watts : 0.0;
     }
 
+    private static double total(double[] push) {
+        return Arrays.stream(push).map(Math::abs).sum();
+    }
+
     private static boolean pushless(double[] push) {
         return Arrays.stream(push).allMatch(f -> f == 0.0);
     }
@@ -369,17 +393,17 @@ public final class Vehicle {
     private double[] brakes(boolean all) {
         double[] out = new double[parts.wheels().size()];
         Arrays.fill(out, all ? 1.0 : 0.0);
-        parts.lines().stream().filter(DriveLine::jammed).flatMap(l -> l.wheels().stream()).forEach(i -> out[i] = 1.0);
+        gearbox.state().lines().stream().filter(DriveLine::jammed).flatMap(l -> l.wheels().stream()).forEach(i -> out[i] = 1.0);
         return out;
     }
 
     /** Forca em cada roda: so as ligadas a um motor puxam. */
-    private double[] drive(double pedal, double speed, double supply, double weight) {
+    private double[] drive(DriveSet.State state, double pedal, double speed, double supply, double weight) {
         double[] push = new double[parts.wheels().size()];
-        double installed = parts.lines().stream().mapToDouble(DriveLine::watts).sum();
+        double installed = state.lines().stream().mapToDouble(DriveLine::watts).sum();
         double share = installed > supply ? supply / installed : 1.0;
         double total = 0.0;
-        for (DriveLine line : parts.lines()) {
+        for (DriveLine line : state.lines()) {
             double each = line.force(pedal, speed, share) / line.wheels().size(); // o diferencial divide por igual
             for (int wheel : line.wheels()) {
                 push[wheel] += each;
@@ -422,6 +446,6 @@ public final class Vehicle {
         VehicleState state = !running ? VehicleState.OFF : spool < 1.0 ? VehicleState.STARTING
                 : body.velocity().length() < MOVING_SPEED ? VehicleState.READY : VehicleState.OPERATING;
         instruments = new Instruments(kind, state, warnings, speed, altitude, body.velocity().y(), heading < 0.0 ? heading + 360.0 : heading,
-                Math.toDegrees(now.pitch()), Math.toDegrees(now.roll()), throttle, watts / 1000.0, Double.NaN);
+                Math.toDegrees(now.pitch()), Math.toDegrees(now.roll()), throttle, watts / 1000.0, Double.NaN, gearbox.reading());
     }
 }

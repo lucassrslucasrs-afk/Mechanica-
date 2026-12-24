@@ -49,6 +49,8 @@ class VehicleBuilderTest {
     private static final class Craft {
         final TreeMap<GridPos, VehicleBlock> blocks = new TreeMap<>();
         final Map<GridPos, DriveTrace.Node> nodes = new HashMap<>();
+        final Map<GridPos, Face> clutches = new HashMap<>();
+        final Map<GridPos, Face> gearboxes = new HashMap<>();
         final Map<GridPos, Double> masses = new HashMap<>();
         final Map<GridPos, CellShape> cells = new HashMap<>();
         VehicleBuilder.Built built;
@@ -138,7 +140,7 @@ class VehicleBuilderTest {
             masses.forEach((p, kg) -> sum.addBlock(kg, p.x() + 0.5, p.y() + 0.5, p.z() + 0.5));
             mass = sum.build();
             var axes = new Cabin(List.of(new Seat(seat, Face.NORTH)), 0).axes();
-            built = VehicleBuilder.build(blocks, nodes, cells.keySet(), mass, axes, gas);
+            built = VehicleBuilder.build(blocks, new Drivetrain(nodes, clutches, gearboxes), cells.keySet(), mass, axes, gas);
             vehicle = new Vehicle(built.parts(), axes);
             int low = cells.keySet().stream().mapToInt(GridPos::y).min().orElseThrow();
             body = new RigidBody(mass, new BodyState(new Vector3d(mass.center()).sub(0, low, 0), new Quaterniond(), new Vector3d(), new Vector3d()));
@@ -301,6 +303,102 @@ class VehicleBuilderTest {
         assertTrue(fast.speed() > 20 && fast.speed() <= one.maxSpeed() + 0.1, "" + fast.speed());
         fast.run(-1, 0, 0, 25);
         assertTrue(fast.speed() < -5, "re: " + fast.speed());
+    }
+
+    /** Motor, uma peca comandada e um par de engrenagens ate as rodas de tras. */
+    private static Craft commanded(boolean gearbox, double load) {
+        Craft c = chassis().cog(Cog.Size.SMALL, 0, 0, 3).cog(Cog.Size.SMALL, 0, 1, 3).shaft(1, 1, 3).engine(2, 1, 3).rod(0, 0, 0).rod(0, 1, 0);
+        (gearbox ? c.gearboxes : c.clutches).put(new GridPos(1, 1, 3), Face.WEST);
+        return finished(c.plain(load, 0, 1, 1).plain(200, -2, 1, 3)); // e um contrapeso para o motor
+    }
+
+    @Test
+    void lowGearsPullAndHighGearsRun() {
+        Craft c = commanded(true, 25);
+        List<DriveSet.State> gears = c.built.parts().drive().gears();
+        assertEquals(Drivetrain.RATIOS.size(), gears.size());
+        for (int i = 1; i < gears.size(); i++) {
+            DriveLine low = gears.get(i - 1).lines().get(0);
+            DriveLine high = gears.get(i).lines().get(0);
+            assertTrue(low.maxForce() > high.maxForce() && low.maxSpeed() < high.maxSpeed());
+        }
+        c.vehicle.shift(1);
+        c.vehicle.shift(-1); // manual, na primeira
+        c.run(1, 0, 0, 15);
+        double first = c.speed();
+        assertTrue(first > 8 && first <= gears.get(0).lines().get(0).maxSpeed() + 0.1, "" + first);
+        assertEquals(new GearReading(1, false, false), c.vehicle.instruments().gears());
+        c.vehicle.shift(1);
+        c.vehicle.shift(1);
+        c.run(1, 0, 0, 15);
+        assertTrue(c.speed() > 2 * first, c.speed() + " de " + first);
+        for (int i = 0; i < 9; i++) {
+            c.vehicle.shift(-1);
+        }
+        assertTrue(new Gearbox(c.built.parts().drive()).reading().automatic());
+        c.run(0, 0, 0, 0.1);
+        assertTrue(c.vehicle.instruments().gears().automatic());
+    }
+
+    /** Um caminhao pesado arranca bem melhor com marchas do que com o motor ligado direto, e chega a mesma velocidade. */
+    @Test
+    void theAutomaticFindsTheGear() {
+        Craft auto = commanded(true, 25_000);
+        Craft direct = commanded(false, 25_000);
+        Set<Integer> used = new HashSet<>();
+        double early = 0;
+        for (int i = 0; i < 240; i++) {
+            auto.run(1, 0, 0, 0.5);
+            direct.run(1, 0, 0, 0.5);
+            used.add(auto.vehicle.instruments().gears().gear());
+            early = i == 12 ? auto.speed() / direct.speed() : early;
+        }
+        assertTrue(early > 1.2, "" + early);
+        assertTrue(used.size() >= 3, "" + used);
+        assertTrue(auto.speed() > 0.95 * direct.speed(), auto.speed() + " contra " + direct.speed());
+        assertTrue(auto.vehicle.instruments().warnings().isEmpty(), "" + auto.vehicle.instruments().warnings());
+    }
+
+    @Test
+    void theClutchLetsTheCarRoll() {
+        Craft c = commanded(false, 25);
+        assertEquals(1, c.built.parts().drive().gears().size());
+        c.run(1, 0, 0, 6);
+        double fast = c.speed();
+        c.vehicle.toggleClutch();
+        c.run(1, 0, 0, 3); // acelerando a toa
+        assertTrue(c.speed() < fast && c.speed() > 0.5 * fast, c.speed() + " de " + fast);
+        assertEquals(new GearReading(0, false, true), c.vehicle.instruments().gears());
+        assertFalse(c.vehicle.instruments().warnings().contains(VehicleState.Warning.NO_DRIVE));
+        Map<GridPos, Double> turning = c.vehicle.drive().coasting();
+        assertTrue(turning.containsKey(new GridPos(0, 1, 3)) && !turning.containsKey(new GridPos(2, 1, 3)), "" + turning); // so o lado das rodas
+        c.vehicle.toggleClutch();
+        c.run(1, 0, 0, 4);
+        assertTrue(c.speed() > fast);
+        // sem embreagem no caminho, a tecla nao faz nada
+        Craft none = finished(chassis().engine(0, 0, 3).rod(0, 0, 0).rod(0, 1, 0));
+        none.vehicle.toggleClutch();
+        none.vehicle.shift(1);
+        none.run(1, 0, 0, 2);
+        assertEquals(GearReading.NONE, none.vehicle.instruments().gears());
+        assertTrue(none.speed() > 3);
+    }
+
+    /** Embreagem entre o motor e o rotor: solta, o helicoptero nao sai do chao. */
+    @Test
+    void theClutchStopsARotor() {
+        Craft c = cabin().engineAlong(0, 2, 3).joint(Face.SOUTH, Face.UP, 0, 2, 2).plain(20, 0, 3, 2).ends(Face.UP, Face.DOWN, 0, 3, 2)
+                .propeller(Face.UP, PropellerSize.LARGE, 0, 4, 2).propeller(Face.UP, PropellerSize.LARGE, 0, 5, 2);
+        c.clutches.put(new GridPos(0, 3, 2), Face.UP);
+        c.ready(new GridPos(0, 2, 1), 0);
+        assertEquals(c.built.propellers().size(), c.built.parts().drive().cut().size());
+        c.vehicle.toggleClutch();
+        double floor = c.body.position().y();
+        c.run(0, 0, 1, 5);
+        assertEquals(floor, c.body.position().y(), 0.3);
+        c.vehicle.toggleClutch();
+        c.run(0, 0, 1, 6);
+        assertTrue(c.body.position().y() > floor + 3, "" + c.body.position().y());
     }
 
     /** A frente engrenada para girar ao contrario da de tras: uma segura a outra. */

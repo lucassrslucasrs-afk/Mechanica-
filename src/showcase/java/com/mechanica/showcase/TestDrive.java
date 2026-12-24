@@ -38,8 +38,12 @@ import org.lwjgl.glfw.GLFW;
 
 /** Monta os veiculos com blocos e pilota um de cada vez, como um jogador: cliques no painel e teclas. A frente e o sul. */
 final class TestDrive {
-    /** Teclas seguradas por {@code ticks}; {@code photos} quadros gravados no fim. */
-    private record Leg(int ticks, int forward, int side, int vertical, int photos) {}
+    /** Teclas seguradas por {@code ticks}; {@code photos} quadros gravados no fim; {@code tap} apertada no comeco, ou 0. */
+    private record Leg(int ticks, int forward, int side, int vertical, int photos, int tap) {
+        Leg(int ticks, int forward, int side, int vertical, int photos) {
+            this(ticks, forward, side, vertical, photos, 0);
+        }
+    }
 
     private record Ride(String name, int x, int height, float distance, float yaw, List<Leg> legs) {}
 
@@ -53,7 +57,9 @@ final class TestDrive {
             new Ride("aviao", 14, 2, 15.0F, 40.0F, List.of(new Leg(60, 0, 0, 0, 0), new Leg(200, 0, 0, 1, 12), new Leg(60, -1, 0, 1, 24), new Leg(100, 0, 0, 0, 24), new Leg(40, 0, 1, 0, 12),
                     new Leg(100, 0, 0, 0, 0))),
             new Ride("dirigivel", 32, 2, 26.0F, 50.0F, List.of(new Leg(60, 0, 0, 0, 0), new Leg(160, 0, 0, 1, 12), new Leg(160, 1, 0, 0, 24), new Leg(60, 0, 0, 0, 0))),
-            new Ride("jipe", -20, 2, 10.0F, 145.0F, List.of(new Leg(60, 0, 0, 0, 0), new Leg(80, 1, 0, 0, 24), new Leg(70, 1, 1, 0, 36), new Leg(80, 0, 0, 1, 0))));
+            new Ride("jipe", -20, 2, 10.0F, 145.0F, List.of(new Leg(60, 0, 0, 0, 0), new Leg(80, 1, 0, 0, 24), new Leg(70, 1, 1, 0, 36), new Leg(80, 0, 0, 1, 0))),
+            new Ride("marchas", -34, 2, 8.0F, -125.0F, List.of(new Leg(60, 0, 0, 0, 0), new Leg(100, 1, 0, 0, 50), new Leg(100, 1, 0, 0, 0), new Leg(60, 0, 0, 0, 10, GLFW.GLFW_KEY_B), new Leg(40, 1, 0, 0, 0),
+                    new Leg(60, 1, 0, 0, 0, GLFW.GLFW_KEY_B), new Leg(60, 1, 0, 0, 0, GLFW.GLFW_KEY_Z), new Leg(80, 0, 0, 1, 0))));
 
     private final int parkZ;
     private final BiConsumer<Minecraft, String> camera;
@@ -96,6 +102,9 @@ final class TestDrive {
         Leg l = r.legs().get(leg);
         hold(game, l);
         look(game, r);
+        if (tick == 1 && l.tap() != 0) {
+            KeyMapping.click(InputConstants.getKey(l.tap(), 0));
+        }
         int first = l.ticks() - l.photos() * FRAME_TICKS;
         if (tick > first && (tick - first) % FRAME_TICKS == 0 && l.photos() > 0) {
             camera.accept(game, r.name() + String.format("_%d_%02d", leg, frame++));
@@ -243,6 +252,34 @@ final class TestDrive {
         airplane(new Yard(level, player, RIDES.get(2).x(), parkZ));
         airship(new Yard(level, player, RIDES.get(3).x(), parkZ));
         jeep(new Yard(level, player, RIDES.get(4).x(), parkZ));
+        geared(new Yard(level, player, RIDES.get(5).x(), parkZ));
+    }
+
+    /** Transmissao toda a mostra: motor, caixa de marchas, embreagem e uma correia ate o eixo de tras. */
+    private static void geared(Yard y) {
+        y.cabin();
+        y.put("steering_rod", 0, 0, 1);
+        for (int left = -1; left <= 1; left++) {
+            y.put("steering_rod", 0, left, 0);
+        }
+        for (int back = 1; back <= 6; back++) {
+            if (back != 3) {
+                y.put("vehicle_frame", back, 0, 1);
+            }
+        }
+        y.engine(Direction.EAST, 3, -1, 1);
+        y.put(state("speed_controller").setValue(BlockStateProperties.FACING, Direction.EAST), 3, 0, 1);
+        y.put(state("clutch").setValue(BlockStateProperties.FACING, Direction.EAST), 3, 1, 1);
+        y.across("pulley", 3, 2, 1);
+        y.across("pulley", 6, 2, 0);
+        for (int left = -2; left <= 1; left++) {
+            y.across("shaft", 6, left, 0);
+        }
+        for (int side : new int[] {-1, 1}) {
+            y.wheel(0, 2 * side, 0);
+            y.wheel(6, 3 * side, 0);
+        }
+        Showcase.belt(y.level(), y.player(), y.at(3, 2, 1), y.at(6, 2, 0), "mechanica:drive_belt");
     }
 
     /** Tracao atras por duas engrenagens; direcao na frente por barras. */

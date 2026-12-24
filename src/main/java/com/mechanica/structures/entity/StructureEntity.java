@@ -1,5 +1,6 @@
 package com.mechanica.structures.entity;
 
+import com.mechanica.mechanical.grid.BeltKind;
 import com.mechanica.physics.body.BodyState;
 import com.mechanica.structures.selection.GridPos;
 import com.mechanica.structures.sync.PartMotions;
@@ -11,6 +12,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -34,9 +36,16 @@ public class StructureEntity extends Entity {
      * Bloco visivel, na grade local.
      *
      * @param part numero do giro em {@link #motions}, ou -1
-     * @param turn numero do angulo do volante, ou -1
+     * @param turn numero do angulo do volante ou, numa embreagem ou caixa de marchas, do giro da saida; -1 = nenhum
      */
     public record VisibleBlock(GridPos pos, BlockState state, int part, int turn) {}
+
+    /**
+     * Correia entre duas polias, na grade local.
+     *
+     * @param part numero do giro da primeira em {@link #motions}, ou -1
+     */
+    public record VisibleBelt(GridPos from, GridPos to, Direction.Axis axis, BeltKind kind, int part) {}
 
     /** Assento de cada passageiro (id do jogador -> indice em {@link Cabin#seats}). */
     private static final EntityDataAccessor<CompoundTag> SEATS =
@@ -53,6 +62,7 @@ public class StructureEntity extends Entity {
     private Instruments instruments;
     private StructureReplica replica;
     private List<VisibleBlock> visible = List.of();
+    private List<VisibleBelt> belts = List.of();
     private PartMotions motions;
     private final PoseInterpolator interpolator = new PoseInterpolator();
     private double halfX;
@@ -100,6 +110,14 @@ public class StructureEntity extends Entity {
     public void setVisibleBlocks(List<VisibleBlock> blocks, PartMotions moving) {
         visible = List.copyOf(blocks);
         motions = moving;
+    }
+
+    public List<VisibleBelt> belts() {
+        return belts;
+    }
+
+    public void setBelts(List<VisibleBelt> found) {
+        belts = List.copyOf(found);
     }
 
     /** Cliente: pecas que giram ou inclinam; nulo ate os dados chegarem. */

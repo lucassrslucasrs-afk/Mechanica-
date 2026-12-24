@@ -1,12 +1,15 @@
 package com.mechanica.structures.minecraft;
 
 import com.mechanica.api.network.Face;
+import com.mechanica.automation.minecraft.ClutchBlock;
+import com.mechanica.automation.minecraft.ShaftActuatorBlock;
 import com.mechanica.industrial.minecraft.ShaftParts;
 import com.mechanica.mechanical.grid.DriveTrace;
 import com.mechanica.mechanical.grid.Transmission;
 import com.mechanica.structures.assembly.AssembledStructure;
 import com.mechanica.structures.selection.Bond;
 import com.mechanica.structures.selection.GridPos;
+import com.mechanica.structures.vehicle.Drivetrain;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -37,7 +40,16 @@ public final class DriveBlocks {
             Face front = LevelStructureView.toFace(state.getValue(PropellerBlock.FACING));
             return DriveTrace.Node.of(Map.of(front, Transmission.DIRECT, front.opposite(), Transmission.DIRECT));
         }
+        if (state.getBlock() instanceof ShaftActuatorBlock) { // num veiculo quem manda e o piloto: no mundo ela pode estar solta
+            Face out = output(state);
+            return DriveTrace.Node.of(Map.of(out, Transmission.DIRECT, out.opposite(), Transmission.DIRECT));
+        }
         return ShaftParts.node(state, data, pos);
+    }
+
+    /** Lado de saida de uma embreagem ou caixa de marchas. */
+    static Face output(BlockState state) {
+        return LevelStructureView.toFace(state.getValue(ShaftActuatorBlock.FACING));
     }
 
     /** Se uma peca de veiculo tem ponta de eixo deste lado, para uma junta se virar para ela. */
@@ -46,15 +58,21 @@ public final class DriveBlocks {
         return n != null && n.ends().containsKey(LevelStructureView.toFace(side));
     }
 
-    static Map<GridPos, DriveTrace.Node> of(AssembledStructure<BlockSnapshot> structure) {
+    static Drivetrain of(AssembledStructure<BlockSnapshot> structure) {
         Map<GridPos, DriveTrace.Node> out = new HashMap<>();
+        Map<GridPos, Face> clutches = new HashMap<>();
+        Map<GridPos, Face> gearboxes = new HashMap<>();
         structure.parts().forEach((pos, part) -> {
-            DriveTrace.Node n = node(part.block().state(), part.block().data(), pos);
+            BlockState state = part.block().state();
+            if (state.getBlock() instanceof ShaftActuatorBlock) {
+                (state.getBlock() instanceof ClutchBlock ? clutches : gearboxes).put(pos, output(state));
+            }
+            DriveTrace.Node n = node(state, part.block().data(), pos);
             if (n != null) {
                 out.put(pos, n);
             }
         });
-        return out;
+        return new Drivetrain(out, clutches, gearboxes);
     }
 
     /**

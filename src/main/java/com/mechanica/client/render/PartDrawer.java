@@ -1,5 +1,6 @@
 package com.mechanica.client.render;
 
+import com.mechanica.automation.minecraft.ShaftActuatorBlock;
 import com.mechanica.core.MechanicaConstants;
 import com.mechanica.industrial.minecraft.CardanBlock;
 import com.mechanica.industrial.minecraft.ShaftParts;
@@ -63,12 +64,16 @@ public final class PartDrawer {
      *
      * @param odd paridade da soma das coordenadas, para os dentes encaixarem
      * @param angle giro da peca (rad); zero para as maquinas, que la ficam paradas
-     * @param steer quanto as rodas viraram (rad); positivo = direita
+     * @param steer quanto as rodas viraram (rad), positivo = direita; numa embreagem ou caixa de marchas, giro da saida
      */
     public static void drawAt(BlockState state, boolean odd, double angle, double steer, PoseStack poses, MultiBufferSource buffers, int light, int overlay) {
         if (state.getBlock() instanceof CockpitBlock) {
             double wheel = steer * STEERING_WHEEL;
             draw(state, odd, wheel, wheel, poses, buffers, light, overlay);
+            return;
+        }
+        if (state.getBlock() instanceof ShaftActuatorBlock) { // aqui o segundo angulo e o da ponta de saida
+            draw(state, odd, angle / MovingParts.SLOW, steer / MovingParts.SLOW, poses, buffers, light, overlay);
             return;
         }
         // os eixos andam junto com a roda, que gira na velocidade certa, e nao mais devagar como nas maquinas

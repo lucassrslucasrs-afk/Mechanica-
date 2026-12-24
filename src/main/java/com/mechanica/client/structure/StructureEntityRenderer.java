@@ -1,5 +1,6 @@
 package com.mechanica.client.structure;
 
+import com.mechanica.client.render.BeltDrawer;
 import com.mechanica.client.render.PartDrawer;
 import com.mechanica.physics.body.BodyState;
 import com.mechanica.structures.entity.StructureEntity;
@@ -11,6 +12,7 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.core.Vec3i;
 import net.minecraft.resources.ResourceLocation;
 import org.joml.Quaterniond;
 import org.joml.Quaternionf;
@@ -44,6 +46,13 @@ public final class StructureEntityRenderer extends EntityRenderer<StructureEntit
             blocks.renderSingleBlock(b.state(), poses, buffers, light, OverlayTexture.NO_OVERLAY);
             PartDrawer.drawAt(b.state(), (b.pos().x() + b.pos().y() + b.pos().z()) % 2 != 0, entity.motions().angle(b.part(), partialTick),
                     entity.motions().angle(b.turn(), partialTick), poses, buffers, light, OverlayTexture.NO_OVERLAY);
+            poses.popPose();
+        }
+        for (StructureEntity.VisibleBelt b : entity.belts()) {
+            poses.pushPose();
+            poses.translate(b.from().x() - center.x(), b.from().y() - center.y(), b.from().z() - center.z());
+            Vec3i to = new Vec3i(b.to().x() - b.from().x(), b.to().y() - b.from().y(), b.to().z() - b.from().z());
+            BeltDrawer.draw(b.kind(), b.axis(), to, entity.motions().angle(b.part(), partialTick), poses, buffers, light, light, OverlayTexture.NO_OVERLAY);
             poses.popPose();
         }
         poses.popPose();

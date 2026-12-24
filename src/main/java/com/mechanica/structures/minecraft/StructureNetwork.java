@@ -3,6 +3,9 @@ package com.mechanica.structures.minecraft;
 import com.mechanica.Mechanica;
 import com.mechanica.api.network.Face;
 import com.mechanica.data.DataCorruptionException;
+import com.mechanica.industrial.minecraft.AxisPartBlock;
+import com.mechanica.industrial.minecraft.PulleyBlock;
+import com.mechanica.industrial.minecraft.ShaftParts;
 import com.mechanica.network.PacketGuard;
 import com.mechanica.physics.body.BodyState;
 import com.mechanica.physics.collision.BodyShape;
@@ -16,6 +19,7 @@ import com.mechanica.structures.sync.DataParts;
 import com.mechanica.structures.sync.PartMotions;
 import com.mechanica.structures.sync.StructureReplica;
 import com.mechanica.structures.vehicle.Instruments;
+import com.mechanica.structures.vehicle.PilotActions;
 import com.mechanica.structures.vehicle.PilotKeys;
 import io.netty.handler.codec.DecoderException;
 import java.io.ByteArrayInputStream;
@@ -27,6 +31,7 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.WeakHashMap;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -107,16 +112,19 @@ public final class StructureNetwork {
     }
 
     /** Teclas do piloto. @param toggleEngine liga ou desliga o motor */
-    public record KeysPayload(PilotKeys keys, boolean toggleEngine) implements CustomPacketPayload {
+    public record KeysPayload(PilotKeys keys, PilotActions actions) implements CustomPacketPayload {
         public static final Type<KeysPayload> TYPE = new Type<>(Ids.id("structure_keys"));
         public static final StreamCodec<RegistryFriendlyByteBuf, KeysPayload> CODEC = StreamCodec.of(
                 (buf, p) -> {
                     buf.writeByte(p.keys.forward());
                     buf.writeByte(p.keys.side());
                     buf.writeByte(p.keys.vertical());
-                    buf.writeBoolean(p.toggleEngine);
+                    buf.writeBoolean(p.actions.engine());
+                    buf.writeByte(p.actions.shift());
+                    buf.writeBoolean(p.actions.clutch());
                 },
-                buf -> new KeysPayload(new PilotKeys(buf.readByte(), buf.readByte(), buf.readByte()), buf.readBoolean()));
+                buf -> new KeysPayload(new PilotKeys(buf.readByte(), buf.readByte(), buf.readByte()),
+                        new PilotActions(buf.readBoolean(), buf.readByte(), buf.readBoolean())));
 
         @Override
         public Type<KeysPayload> type() {
@@ -246,15 +254,17 @@ public final class StructureNetwork {
     private static void receiveKeys(KeysPayload p, IPayloadContext context) {
         if (context.player() instanceof ServerPlayer player && PacketGuard.allowKeys(player) && player.getVehicle() instanceof StructureEntity entity
                 && entity.pilot() == player) {
-            StructureManager.get(player.serverLevel()).control(entity.structureId(), p.keys, p.toggleEngine);
+            StructureManager.get(player.serverLevel()).control(entity.structureId(), p.keys, p.actions);
         }
     }
 
     /** Envia blocos (sem inventarios) e a pose atual a quem comecou a ver a estrutura. */
     static void sendAll(ServerPlayer player, StructureEntity entity, StructureRecord<BlockSnapshot> record) {
         TreeMap<GridPos, AssembledStructure.Part<BlockSnapshot>> visual = new TreeMap<>();
-        record.structure().parts().forEach((pos, part) ->
-                visual.put(pos, new AssembledStructure.Part<>(part.traits(), new BlockSnapshot(part.block().state(), null))));
+        record.structure().parts().forEach((pos, part) -> { // so a polia manda dados: para onde vai a correia
+            CompoundTag data = part.block().state().getBlock() instanceof PulleyBlock ? part.block().data() : null;
+            visual.put(pos, new AssembledStructure.Part<>(part.traits(), new BlockSnapshot(part.block().state(), data)));
+        });
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         try {
             NbtIo.writeCompressed(StructureNbt.save(new AssembledStructure<>(record.structure().id(), visual, record.structure().bonds())), bytes);
@@ -322,6 +332,7 @@ public final class StructureNetwork {
             entity.setStructureId(s.id());
             VehicleMotions motions = new VehicleMotions(s, VehicleBlocks.partsOf(s));
             entity.setVisibleBlocks(visible(s, motions), motions.client());
+            entity.setBelts(belts(s, motions));
             entity.setCabin(VehicleBlocks.cabinOf(s));
             entity.setCores(VehicleBlocks.coresOf(s));
             entity.setReplica(new StructureReplica(shape, StructureBody.massOf(s), BodyState.atRest(
@@ -332,6 +343,20 @@ public final class StructureNetwork {
     }
 
     /** Blocos com pelo menos um lado a mostra. */
+    /** Cada correia uma vez, a partir da polia de posicao menor. */
+    private static List<StructureEntity.VisibleBelt> belts(AssembledStructure<BlockSnapshot> s, VehicleMotions motions) {
+        List<StructureEntity.VisibleBelt> out = new ArrayList<>();
+        Map<GridPos, Integer> spins = motions.spins();
+        s.parts().forEach((pos, part) -> {
+            GridPos to = ShaftParts.belted(part.block().state(), part.block().data(), pos);
+            AssembledStructure.Part<BlockSnapshot> other = to == null ? null : s.parts().get(to);
+            if (other != null && pos.compareTo(to) < 0 && pos.equals(ShaftParts.belted(other.block().state(), other.block().data(), to))) {
+                out.add(new StructureEntity.VisibleBelt(pos, to, part.block().state().getValue(AxisPartBlock.AXIS), ShaftParts.beltKind(part.block().data()), spins.getOrDefault(pos, -1)));
+            }
+        });
+        return out;
+    }
+
     private static List<StructureEntity.VisibleBlock> visible(AssembledStructure<BlockSnapshot> s, VehicleMotions motions) {
         Map<GridPos, Integer> spins = motions.spins();
         Map<GridPos, Integer> turns = motions.turns();

@@ -51,6 +51,27 @@ final class DriveBuilder {
         return clusters.stream().map(c -> line(c, wheels)).filter(Objects::nonNull).toList();
     }
 
+    /** Rotacao por m/s do que gira so com as rodas: do lado delas de uma embreagem solta. */
+    Map<GridPos, Double> coasting(List<GridPos> wheels) {
+        Map<GridPos, Double> out = new HashMap<>();
+        for (GridPos wheel : wheels) {
+            if (out.containsKey(wheel) || !rolls(wheel) || clusters.stream().anyMatch(c -> c.turns().containsKey(wheel))) {
+                continue;
+            }
+            DriveTrace.Cluster c = DriveTrace.from(wheel, nodes::get, nodes.size() + 1);
+            if (!c.jammed()) {
+                c.turns().forEach((pos, t) -> out.put(pos, rolling() * t.ratio()));
+            }
+        }
+        return out;
+    }
+
+    /** Rotacao de uma roda (rad/s) por m/s, pelo lado positivo do eixo dela. */
+    private double rolling() {
+        Vector3d side = new Vector3d(axes.up()).cross(axes.forward());
+        return (side.x + side.y + side.z) / radius;
+    }
+
     /** Os motores de cada grupo repartem a potencia entre as helices dele. */
     List<PropellerLine> propellers() {
         List<PropellerLine> out = new ArrayList<>();
@@ -103,8 +124,7 @@ final class DriveBuilder {
         efficiency /= driven.size();
         Map<GridPos, Double> turns = new HashMap<>();
         if (!jammed) {
-            Vector3d side = new Vector3d(axes.up()).cross(axes.forward());
-            double first = (side.x + side.y + side.z) / (radius * ratio); // rad/s do primeiro bloco por m/s
+            double first = rolling() / ratio; // rad/s do primeiro bloco por m/s
             cluster.turns().forEach((pos, t) -> turns.put(pos, first * t.ratio()));
         }
         return new DriveLine(watts * efficiency, force * efficiency, top, driven, jammed, turns);
