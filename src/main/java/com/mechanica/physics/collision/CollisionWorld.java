@@ -84,14 +84,20 @@ public final class CollisionWorld {
     private static final int CACHE_STEPS = 10;
     private int cachedFor;
     private final TerrainView cached = new TerrainView() {
+        private GridPos asked;
+        private CellShape found;
+
+        /** Quem pergunta isto em seguida quer a forma: a procura e uma so. */
         @Override
         public boolean isLoaded(GridPos pos) {
-            return shapeCache.containsKey(pos) || terrain.isLoaded(pos);
+            asked = pos;
+            found = shapeCache.get(pos);
+            return found != null || terrain.isLoaded(pos);
         }
 
         @Override
         public CellShape shape(GridPos pos) {
-            return terrainShape(pos);
+            return pos == asked && found != null ? found : terrainShape(pos);
         }
 
         @Override

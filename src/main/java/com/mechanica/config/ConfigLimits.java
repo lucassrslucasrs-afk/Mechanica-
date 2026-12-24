@@ -38,7 +38,7 @@ public final class ConfigLimits {
 
     // --- Servidor: limites de processamento (gameplay) ---
     /** Orcamento de tempo por tick para simulacao, em ms. Um tick do jogo dura 50 ms. */
-    public static final IntRange TICK_BUDGET_MILLIS = new IntRange(1, 10, 40);
+    public static final IntRange TICK_BUDGET_MILLIS = new IntRange(1, 20, 40);
     /** Maximo de nos por rede (mecanica/eletrica/termica/fluidos). */
     public static final IntRange MAX_NETWORK_NODES = new IntRange(16, 4096, 65536);
 
