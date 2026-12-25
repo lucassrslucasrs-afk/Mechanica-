@@ -19,6 +19,8 @@ Construa com blocos, clique no **painel de comando** e pilote. A frente do veíc
 | Compacto (azul) | 100 kW | 60 kg | 128 | 18% | 0,8 s | 384 min | 15 min |
 | Montado por peças | 120 kW | 90 kg | 160 | 22% | 0,8 s | 489 min | 19 min |
 | Comum (laranja) | 300 kW | 150 kg | 256 | 15% | 1,1 s | 171 min | 8,1 min |
+| Em V, por peças | 400 kW | 260 kg | 384 | 24% | 1,3 s | 384 min | 15 min |
+| Industrial, por peças | 1200 kW | 700 kg | 896 | 26% | 2,8 s | 324 min | 12 min |
 | Pesado (verde, seis cilindros) | 900 kW | 380 kg | 640 | 13% | 2,2 s | 103 min | 5,8 min |
 
 **Partida:** `R` gira o motor de arranque até o motor pegar; `R` de novo desliga ou desiste. Sem carvão ele não pega, e o painel diz por quê. Se o carvão acaba andando, o motor morre e precisa de outra partida depois de abastecido.
@@ -34,7 +36,22 @@ Construa com blocos, clique no **painel de comando** e pilote. A frente do veíc
 
 Clique com a mão vazia num motor incompleto e ele diz qual peça falta. Agachado, você tira a última. Um motor incompleto vai no veículo só como peso.
 
-O **motor a combustível** das máquinas não move veículos: use um dos quatro acima.
+### Motores maiores
+| | Em V | Industrial |
+|---|---|---|
+| Aço no bloco | 14 lingotes | 17 lingotes |
+| Peças, na ordem | virabrequim reforçado, 2 + 2 pistões, bomba de água, alimentador, magneto | 2 virabrequins reforçados, 4 + 4 pistões reforçados, 2 bombas de água, 2 alimentadores, turbocompressor, 2 magnetos |
+| Parado no chão | 130 kW | 400 kW |
+| Radiadores para a força máxima | 2 comuns | 2 industriais |
+| Revisão | 2 pistões | 4 pistões reforçados |
+
+Junte na mão a quantidade toda da etapa antes de clicar.
+
+**Calor:** encoste os radiadores no motor, ou um no outro. Se um grupo toca dois motores, ele se divide. Acima de 110 °C o motor solta vapor e perde força, até 35% da total. Andando leve, ele quase não esquenta. O de dois cilindros não precisa de radiador, e os motores prontos não esquentam.
+
+**Desgaste:** sempre no máximo, os pistões acabam em cerca de quatro horas; quente demais, em minutos. Gasto, o motor perde até 30% da força e usa até 40% mais carvão. Com ele desligado e fora do veículo montado, clique com os pistões da revisão.
+
+O **motor a combustível** das máquinas não move veículos: use um dos seis acima.
 
 Todos giram na mesma faixa: o maior tem mais força, não mais rotação. Motores ligados entre si somam a força.
 

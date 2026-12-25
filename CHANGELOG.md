@@ -1,6 +1,11 @@
 # Mudanças
 
 ## Em desenvolvimento
+- **Motores maiores, também montados por peças:** em V, com 4 cilindros e 400 kW; e industrial, com 8 cilindros e 1200 kW. Pedem virabrequim e pistões reforçados, bomba de água e turbocompressor. Parados no chão dão até 130 e 400 kW.
+- **Refrigeração:** os motores montados por peças esquentam. Radiador de motor e radiador industrial, encostados no motor ou um no outro, levam o calor. Acima de 110 °C o motor solta vapor e perde força. Os motores prontos não esquentam.
+- **Desgaste:** os pistões se gastam com o trabalho, e muito mais com o motor quente. Pistões novos o deixam como novo. O desgaste vai com o bloco quebrado.
+- **Painel:** temperatura do motor e avisos de motor quente e de pistões gastos.
+- **Lição nova no manual:** motores maiores.
 - **Motor montado por peças:** um bloco fundido de aço que recebe virabrequim, dois pistões, alimentador de carvão e magneto, um clique por peça. Dá para ver as peças trabalhando dentro dele. Quebrado, guarda o que já tem.
 - Pronto, ele dá **120 kW num veículo** e aproveita 22% do carvão, o melhor dos motores de carvão de veículo. **Também funciona parado no chão**, até 40 kW, girando eixos pelos dois lados.
 - **Aço mais rápido:** a mesa de moldagem esfria a peça umas três vezes mais depressa. Antes, um lingote levava cerca de um minuto e meio sem água.
