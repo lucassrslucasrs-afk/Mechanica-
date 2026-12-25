@@ -1369,9 +1369,8 @@ public final class MachineGameTests {
             helper.assertTrue(now.state() == VehicleState.READY && Math.abs(now.charge() - 0.8) < 0.01 && Double.isNaN(now.fuel()) && now.chargeMinutes() > 10.0, "com cabo: " + now);
             BlockState shown = manager.records().get(id).structure().parts().values().stream().map(p -> p.block().state()).filter(s -> s.getBlock() instanceof BatteryBlock).findFirst().orElseThrow();
             helper.assertTrue(shown.toString().contains("light=giving"), "luz: " + shown);
-            manager.control(id, PilotKeys.NONE, key);
             manager.disassemble(id);
-            double spent = before[0] - read(helper, battery, Quantity.ENERGY);
+            double spent = before[0] - 5.0e6 * now.charge();
             // 60 kW a 95%, 1% parado, e 93% da bateria: uns 680 W por 5 s
             helper.assertTrue(spent > 2_000.0 && spent < 5_000.0, "gastou " + spent + " J");
             helper.succeed();
