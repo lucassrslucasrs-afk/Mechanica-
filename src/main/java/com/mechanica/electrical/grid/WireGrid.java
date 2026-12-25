@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.ObjIntConsumer;
 
 /**
  * Toda a fiacao de um mundo. Pecas vizinhas com contatos encostados se ligam sozinhas. Cabos em fila viram um cabo so, com o
@@ -52,6 +53,8 @@ public final class WireGrid {
         TransformerLink link;
         /** So em cabos: por onde a corrente de cada lado passa, ou nulo. */
         Exit[] exits;
+        /** O que os jogadores ja sabem: ver {@link CableFlow}. */
+        int flow = CableFlow.NONE;
 
         Entry(GridPos pos, WirePart part) {
             this.pos = pos;
@@ -69,12 +72,6 @@ public final class WireGrid {
 
     /** Trecho da rede em que a corrente vai de {@code from} para {@code to} quando sai pelo lado. */
     private record Exit(int from, int to) {}
-
-    /** Recebe a corrente que sai por cada lado de um cabo, na ordem de {@link Face}; negativa se entra. A lista e reusada. */
-    @FunctionalInterface
-    public interface FlowReader {
-        void read(GridPos pos, double[] leaving);
-    }
 
     /** Fila de cabos entre dois nos. */
     private static final class Stretch {
@@ -109,6 +106,7 @@ public final class WireGrid {
             e.source = old.source;
             e.load = old.load;
             e.closed = old.closed;
+            e.flow = old.flow;
         }
         entries.put(pos, e);
         dirty = true;
@@ -233,17 +231,31 @@ public final class WireGrid {
                 : e.part.device() != null && e.part.device().isTripped());
     }
 
-    /** Passa por todos os cabos, dizendo para onde a corrente vai em cada um. */
-    public void readFlows(FlowReader reader) {
+    /** Avisa os cabos em que a corrente mudou de sentido ou de faixa desde a ultima vez. @param changed recebe um {@link CableFlow} */
+    public void changedFlows(ObjIntConsumer<GridPos> changed) {
         double[] leaving = new double[Face.values().length];
         for (Entry e : entries.values()) {
-            if (e.part.kind() != WirePart.Kind.CABLE) {
-                continue;
+            if (e.part.kind() == WirePart.Kind.CABLE) {
+                leaving(e, leaving);
+                int now = CableFlow.encode(leaving, e.flow);
+                if (now != e.flow) {
+                    e.flow = now;
+                    changed.accept(e.pos, now);
+                }
             }
-            for (int side = 0; side < leaving.length; side++) {
-                leaving[side] = dirty || e.exits == null || e.exits[side] == null ? 0.0 : signed(e.exits[side]);
-            }
-            reader.read(e.pos, leaving);
+        }
+    }
+
+    /** Corrente que sai por cada lado de um cabo, na ordem de {@link Face}; negativa se entra. */
+    double[] leaving(GridPos pos) {
+        double[] out = new double[Face.values().length];
+        leaving(entries.get(pos), out);
+        return out;
+    }
+
+    private void leaving(Entry e, double[] out) {
+        for (int side = 0; side < out.length; side++) {
+            out[side] = dirty || e.exits == null || e.exits[side] == null ? 0.0 : signed(e.exits[side]);
         }
     }
 

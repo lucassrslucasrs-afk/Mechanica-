@@ -104,13 +104,7 @@ class WireGridTest {
     }
 
     private double[] leaving(GridPos pos) {
-        double[][] found = new double[1][];
-        grid.readFlows((p, sides) -> {
-            if (p.equals(pos)) {
-                found[0] = sides.clone();
-            }
-        });
-        return found[0];
+        return grid.leaving(pos);
     }
 
     /** Em cada cabo, o que entra sai; e sai para o lado da carga, tambem com dois caminhos. */
@@ -134,9 +128,15 @@ class WireGridTest {
         for (GridPos p : List.of(at(1, 0), at(2, 0), at(3, 0), at(1, 1), at(2, 1), at(3, 1))) {
             assertEquals(0.0, java.util.Arrays.stream(leaving(p)).sum(), 1.0e-6, p.toString());
         }
+        List<GridPos> told = new java.util.ArrayList<>();
+        grid.changedFlows((p, flow) -> told.add(p));
+        assertEquals(6, told.size());
+        grid.changedFlows((p, flow) -> told.add(p));
+        assertEquals(6, told.size(), "nada mudou: ninguem e avisado de novo");
         grid.remove(at(4, 0));
         grid.advance(TICK);
         assertEquals(0.0, leaving(at(3, 0))[Face.EAST.ordinal()]);
+        grid.changedFlows((p, flow) -> assertEquals(CableFlow.NONE, flow));
     }
 
     @Test

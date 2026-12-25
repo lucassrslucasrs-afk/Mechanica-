@@ -41,9 +41,9 @@ public final class LevelWires {
             level.destroyBlock(pos, true);
         }
         if (level.getGameTime() % SHOW_TICKS == 0) {
-            wires.grid.readFlows((p, leaving) -> {
+            wires.grid.changedFlows((p, flow) -> {
                 if (level.getBlockEntity(LevelStructureView.toBlockPos(p)) instanceof ElectricCableBlockEntity cable) {
-                    cable.showFlow(level, leaving);
+                    cable.showFlow(level, flow);
                 }
             });
         }

@@ -79,12 +79,9 @@ public final class ElectricCableBlockEntity extends WirePartBlockEntity {
         return unplugged[side.ordinal()];
     }
 
-    void showFlow(ServerLevel server, double[] leaving) {
-        int now = CableFlow.encode(leaving, flow);
-        if (now != flow) {
-            flow = now;
-            server.getChunkSource().blockChanged(worldPosition);
-        }
+    void showFlow(ServerLevel server, int now) {
+        flow = now;
+        server.getChunkSource().blockChanged(worldPosition);
     }
 
     @Override

@@ -19,6 +19,7 @@
 | Jazidas num mundo normal | as três nasceram, com 79, 77 e 64 blocos de minério |
 | Carro com três caixotes de 300 kg | dirigido pelo teste automático: após 1,5 s, 12 km/h; o mesmo carro vazio, 24 km/h |
 | Bateria guarda a carga | nos testes dentro do jogo, com jogador simulado: carregou por um cabo, foi quebrada, voltou ao lugar e passou por um veículo montado com a mesma energia; a nunca usada volta igual a uma nova |
+| Cabos | nos testes dentro do jogo: plugue nos aparelhos, liso entre cabos, nada num lado sem contato, e a corrente mostrada vai do gerador à lâmpada e some quando ela sai. Em fotos seguidas: pulsos, cabo ligando e soltando, e todas as formas |
 | Terminais da bateria | nos testes dentro do jogo: encostada no gerador, ou com cabo num lado sem terminais, não carrega; com cabo nos terminais, carrega. Colocada em 72 ângulos, apontou sempre para onde um pistão apontaria |
 | Luzes da bateria | carregando, com a barra pulsando, e a barra de carga na mochila: vistas em fotos. Também entregando (laranja) e gasta (vermelha), com os terminais nas seis direções |
 | Desligar o motor | nos testes dentro do jogo: a linha para em até 4 s, um eixo colocado depois não gira, religar funciona, e retirar o motor também para tudo. Motor elétrico e gerador alimentando um ao outro param sozinhos |

@@ -32,7 +32,7 @@ collar = tex('cable_collar', Tex(fill=BRASS[2]).grain(BRASS, 125, .2).frame(5, 5
 model('electric_cable_plug', {'a': collar, 'b': boot}, [box((5, 5, -3), (11, 11, 1.2), '#a', skip=('north',)), box((5.4, 5.4, 1.2), (10.6, 10.6, 3), '#b', skip=('north',))], boot)
 white = tex('cable_pulse', Tex(fill=(255, 255, 255)))
 # pecas que se mexem, feitas para o norte: pulso no meio do bloco, garra na borda e braco solto
-part('cable_pulse', {'a': white}, [box((7, 5.6, 6.7), (9, 10.4, 9.3), '#a', skip=('east', 'west')), box((5.6, 7, 6.7), (10.4, 9, 9.3), '#a', skip=('up', 'down'))])
+part('cable_pulse', {'a': white}, [box((7, 5.6, 6.7), (9, 10.4, 9.3), {'texture': '#a', 'tintindex': 0}, skip=('east', 'west')), box((5.6, 7, 6.7), (10.4, 9, 9.3), {'texture': '#a', 'tintindex': 0}, skip=('up', 'down'))])
 part('cable_ring', {'a': collar}, [box((4.9, 4.9, 8), (11.1, 11.1, 9.4), '#a')])
 part('cable_stub', dict(CABLE), [run(0, 8, ('south',))])
 fins = Tex(fill=COPPER[2])
