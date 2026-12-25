@@ -215,7 +215,7 @@ public final class MachineGameTests {
         BlockPos first = at(2);
         BlockPos second = at(4).offset(0, 1, 2);
         BlockPos third = second.east();
-        BlockPos last = third.offset(1, 1, -2);
+        BlockPos last = third.offset(2, 1, -2);
         engine(helper);
         helper.setBlock(first, joint(Direction.EAST));
         helper.setBlock(second, joint(Direction.WEST));
