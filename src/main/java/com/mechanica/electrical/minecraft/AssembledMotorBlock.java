@@ -3,15 +3,19 @@ package com.mechanica.electrical.minecraft;
 import com.mechanica.electrical.motor.MotorDesign;
 import com.mechanica.registry.ModBlockEntities;
 import com.mechanica.registry.ModItems;
+import com.mechanica.structures.minecraft.VehiclePart;
+import com.mechanica.structures.vehicle.EngineSize;
+import com.mechanica.structures.vehicle.VehicleBlock;
 import com.mechanica.world.access.AccessControl;
-import com.mechanica.structures.minecraft.FixedMass;
 import com.mojang.serialization.MapCodec;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Supplier;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
@@ -35,7 +39,7 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
 /** Motor eletrico montado peca por peca numa carcaca aberta. O rotor escolhido decide o rendimento e o arranque. */
-public final class AssembledMotorBlock extends RotaryMachineBlock implements FixedMass {
+public final class AssembledMotorBlock extends RotaryMachineBlock implements VehiclePart {
     /** O rotor instalado. */
     public enum Fitted implements StringRepresentable {
         NONE(null, null),
@@ -144,6 +148,26 @@ public final class AssembledMotorBlock extends RotaryMachineBlock implements Fix
             share += MASS_SHARE[i];
         }
         return massKg * share;
+    }
+
+    /** Num veiculo, com vento e alta tensao, ele da o dobro. */
+    @Override
+    public VehicleBlock vehicleBlock(BlockState state) {
+        MotorDesign design = design(state);
+        return design == null ? null : VehicleBlock.engine(EngineSize.of(design));
+    }
+
+    /** Dados de qualquer bloco: num motor destes, a chave fica desligada, para ele nao voltar ligado de um veiculo. */
+    public static CompoundTag stopped(CompoundTag data, BlockState state) {
+        if (state.getBlock() instanceof AssembledMotorBlock) {
+            data.putBoolean(AssembledMotorBlockEntity.ON, false);
+        }
+        return data;
+    }
+
+    /** Lado do eixo. */
+    public static Direction shaftSide(BlockState state) {
+        return state.getValue(FACING).getOpposite();
     }
 
     // ---------- cliques ----------

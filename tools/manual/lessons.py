@@ -162,6 +162,16 @@ car = dict(id='car', icon='cockpit', items=['cockpit', 'vehicle_seat', 'vehicle_
     dict(turn=rolling, text=('Acabou o carvão? O motor morre. Clique nele com carvão, até sentado, e aperte R de novo. Ou desça e empurre com a mão vazia, segurando o botão direito.', 'Out of coal? The engine dies. Click it with coal, even from the seat, and press R again. Or get out and push with an empty hand, holding right click.')),
 ])
 
+# ---------- carro eletrico ----------
+EM = {at(3, 0, 0): 'cogwheel[axis=x]', at(3, 0, 1): 'cogwheel[axis=x]', at(3, 1, 1): 'industrial_motor_housing[facing=east,parts=4,rotor=magnet]'}
+PACK = {at(4, 0, 1): 'industrial_battery[terminals=east,charge=4,light=giving]', at(4, 2, 1): 'industrial_battery[terminals=west,charge=4,light=giving]', at(4, -1, 1): 'vehicle_frame', at(3, 2, 1): 'vehicle_frame'}
+ecar = dict(id='ecar', yaw=215, icon='industrial_battery', items=[], title=('Um carro elétrico', 'An electric car'), steps=[
+    dict(add={**seat, **EM, **back, **front, **rods}, mark=[at(3, 1, 1)], text=('Use um motor elétrico montado por peças. O eixo dele sai só por trás: vire essa ponta para as engrenagens ou eixos das rodas.', 'Use an electric motor built from parts. Its shaft only comes out of the back: point that end at the gears or shafts of the wheels.')),
+    dict(add=PACK, mark=[p for p in PACK if 'battery' in PACK[p]], text=('Ponha baterias carregadas, presas na armação. Cada industrial dá até 25 kW: duas movem bem um carro. As pequenas servem para carrinhos leves.', 'Add charged batteries, held by the frame. Each industrial one gives up to 25 kW: two move a car well. The small ones suit light carts.')),
+    dict(add={at(4, 1, 1): 'electric_cable'}, mark=[at(4, 1, 1)], text=('Ligue os terminais das baterias ao motor com um cabo. Sem cabo, a energia não passa. Um disjuntor no caminho serve de chave geral.', 'Wire the battery terminals to the motor with a cable. Without it no energy flows. A circuit breaker on the way works as a master switch.')),
+    dict(turn=rolling, text=('R liga na hora, sem partida. O painel mostra a carga e quanto ela dura. Frear devolve parte da energia. Para carregar, desmonte com G e ligue um gerador ao cabo.', 'R switches it on at once, no starter. The panel shows the charge and how long it lasts. Braking returns part of the energy. To charge, take it apart with G and wire a generator to the cable.')),
+])
+
 # ---------- 12 rodas ----------
 def wheel(size, spring): return f'vehicle_wheel[facing=south,spring={spring},tire={size}]'
 sizes = {(0, 1, 0): wheel(0, 0), (3, 1, 0): wheel(1, 0), (7, 1, 0): wheel(2, 0)}; motors = {(1, 0, 4): 'compact_engine[facing=south]', (3, 0, 4): 'vehicle_engine[facing=south]', (5, 0, 4): 'heavy_engine[facing=south]'}
@@ -211,4 +221,4 @@ trouble = dict(id='trouble', icon='minecraft:iron_ingot', items=['machine_contro
     dict(remove=[(3, 0, 1)], turn=turning((E, S1, S2, P), FAST), mark=[P], text=('Máquinas se gastam. Clique com um lingote de ferro para consertar. Num veículo, o painel avisa peça solta, engrenagem travada e falta de força.', 'Machines wear out. Click with an iron ingot to repair. In a vehicle, the panel warns about loose parts, jammed gears and lack of power.')),
 ])
 
-LESSONS = [power, free, gears, cardan, line, metal, machining, engine, engines, electricity, emotors, steam, core, bearing, piston, car, wheels, helicopter, airplane, deliveries, trouble]
+LESSONS = [power, free, gears, cardan, line, metal, machining, engine, engines, electricity, emotors, steam, core, bearing, piston, car, ecar, wheels, helicopter, airplane, deliveries, trouble]

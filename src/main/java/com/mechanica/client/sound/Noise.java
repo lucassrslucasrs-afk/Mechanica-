@@ -12,6 +12,7 @@ public enum Noise {
     ENGINE_COMPACT(1.0, 0.75, 1.7, 0.9, 40, 3),
     ENGINE(1.0, 0.7, 1.7, 1.0, 48, 3),
     ENGINE_HEAVY(1.0, 0.7, 1.7, 1.0, 64, 3),
+    ENGINE_ELECTRIC(1.0, 0.6, 1.8, 0.8, 32, 3),
     PROPELLER(150.0, 0.55, 1.5, 0.9, 64, 4),
     ROLLING(25.0, 0.6, 1.5, 0.6, 24, 2),
     FUEL_ENGINE(27.0, 0.6, 1.2, 0.32, 20, 3),

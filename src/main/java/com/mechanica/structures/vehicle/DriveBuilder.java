@@ -120,7 +120,7 @@ final class DriveBuilder {
             if (b != null && b.kind() == VehicleBlock.Kind.ENGINE) {
                 double turns = Math.abs(e.getValue().ratio() / tread); // radianos do motor por metro
                 watts += b.watts();
-                force += b.watts() / RATED_OMEGA * turns;
+                force += b.watts() * b.grip() / RATED_OMEGA * turns;
                 top = Math.min(top, MAX_OMEGA / turns);
             }
         }

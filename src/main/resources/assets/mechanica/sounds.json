@@ -26,6 +26,15 @@
       }
     ]
   },
+  "engine_electric": {
+    "subtitle": "subtitles.mechanica.engine_electric",
+    "sounds": [
+      {
+        "name": "mechanica:engine_electric",
+        "attenuation_distance": 32
+      }
+    ]
+  },
   "propeller": {
     "subtitle": "subtitles.mechanica.propeller",
     "sounds": [

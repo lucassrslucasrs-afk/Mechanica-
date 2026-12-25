@@ -3,6 +3,7 @@ package com.mechanica.structures.minecraft;
 import com.mechanica.api.network.Face;
 import com.mechanica.automation.minecraft.ClutchBlock;
 import com.mechanica.automation.minecraft.ShaftActuatorBlock;
+import com.mechanica.electrical.minecraft.AssembledMotorBlock;
 import com.mechanica.industrial.minecraft.ShaftParts;
 import com.mechanica.mechanical.grid.DriveTrace;
 import com.mechanica.mechanical.grid.Transmission;
@@ -35,6 +36,9 @@ public final class DriveBlocks {
             }
             Face front = LevelStructureView.toFace(state.getValue(VehicleEngineBlock.FACING));
             return DriveTrace.Node.of(Map.of(front, Transmission.DIRECT, front.opposite(), Transmission.DIRECT));
+        }
+        if (state.getBlock() instanceof AssembledMotorBlock motor) {
+            return motor.vehicleBlock(state) == null ? null : DriveTrace.Node.of(Map.of(LevelStructureView.toFace(AssembledMotorBlock.shaftSide(state)), Transmission.DIRECT));
         }
         if (state.getBlock() instanceof WheelBlock) {
             return DriveTrace.Node.of(Map.of(LevelStructureView.toFace(state.getValue(WheelBlock.FACING)).opposite(), Transmission.DIRECT));

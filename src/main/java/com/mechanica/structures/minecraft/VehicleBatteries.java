@@ -1,0 +1,139 @@
+package com.mechanica.structures.minecraft;
+
+import com.mechanica.electrical.minecraft.MountedBattery;
+import com.mechanica.electrical.motor.MotorGovernor;
+import com.mechanica.structures.assembly.AssembledStructure;
+import com.mechanica.structures.selection.GridPos;
+import com.mechanica.structures.vehicle.EngineSize;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.block.state.BlockState;
+
+/** A parte eletrica de um veiculo montado: motores, baterias e o que passa de um para o outro. */
+final class VehicleBatteries {
+    /** Num veiculo o controlador trabalha em alta tensao: um cabo passa quatro vezes mais. */
+    private static final double TRACTION_VOLTS = 480.0;
+    /** Parte da energia da freada que volta para o motor; o resto vira calor nos freios. */
+    private static final double RECOVERY = 0.5;
+
+    private final AssembledStructure<BlockSnapshot> structure;
+    private final Map<GridPos, EngineSize> motors;
+    private final Map<GridPos, MountedBattery> batteries = new LinkedHashMap<>();
+    private final List<VehicleWiring.Circuit> circuits;
+    /** Gasto medio dos ultimos segundos (W). */
+    private double rate;
+
+    /** @param motors so os eletricos */
+    VehicleBatteries(AssembledStructure<BlockSnapshot> structure, Map<GridPos, EngineSize> motors) {
+        this.structure = structure;
+        this.motors = motors;
+        structure.parts().forEach((pos, p) -> {
+            MountedBattery b = MountedBattery.of(p.block().state(), p.block().data());
+            if (b != null) {
+                batteries.put(pos, b);
+            }
+        });
+        this.circuits = motors.isEmpty() || batteries.isEmpty() ? List.of() : VehicleWiring.trace(structure, batteries::containsKey, motors::containsKey);
+    }
+
+    boolean hasMotors() {
+        return !motors.isEmpty();
+    }
+
+    /** Potencia no eixo que um circuito consegue dar agora (W). */
+    private double available(VehicleWiring.Circuit c, double seconds) {
+        double shaft = 0.0;
+        double wanted = 0.0; // o que os motores puxariam para isso
+        for (Map.Entry<GridPos, Integer> e : c.motors().entrySet()) {
+            EngineSize motor = motors.get(e.getKey());
+            double most = Math.min(motor.watts(), MotorGovernor.AMPERES_PER_CABLE * e.getValue() * TRACTION_VOLTS * motor.efficiency());
+            shaft += most;
+            wanted += most / motor.efficiency() + motor.fuelWatts(0.0);
+        }
+        double given = c.batteries().stream().mapToDouble(p -> batteries.get(p).mostOut(seconds)).sum();
+        return shaft * Math.min(1.0, given / wanted);
+    }
+
+    double availableWatts(double seconds) {
+        return circuits.stream().mapToDouble(c -> available(c, seconds)).sum();
+    }
+
+    /**
+     * Um tick com os motores ligados.
+     *
+     * @param shaftWatts o que eles fizeram
+     * @param brakingWatts energia que os freios estao tirando do veiculo
+     */
+    void run(double shaftWatts, double brakingWatts, double ambientKelvin, double seconds) {
+        double total = availableWatts(seconds);
+        Map<GridPos, Double> asked = new HashMap<>();
+        double drawn = 0.0;
+        for (VehicleWiring.Circuit c : circuits) {
+            double installed = c.motors().keySet().stream().mapToDouble(p -> motors.get(p).watts()).sum();
+            double load = total > 0.0 ? shaftWatts * available(c, seconds) / total / installed : 0.0;
+            double back = Math.min(installed, brakingWatts / circuits.size()) * RECOVERY;
+            double watts = 0.0;
+            for (GridPos p : c.motors().keySet()) {
+                EngineSize motor = motors.get(p);
+                watts += motor.fuelWatts(load) - back * motor.watts() / installed * motor.efficiency();
+            }
+            boolean gives = watts > 0.0;
+            double room = c.batteries().stream().mapToDouble(p -> most(batteries.get(p), gives, seconds)).sum();
+            for (GridPos p : c.batteries()) {
+                asked.merge(p, room > 0.0 ? watts * most(batteries.get(p), gives, seconds) / room : 0.0, Double::sum);
+            }
+            drawn += watts;
+        }
+        batteries.forEach((pos, b) -> b.step(asked.getOrDefault(pos, 0.0), ambientKelvin, seconds));
+        rate = rate == 0.0 ? drawn : rate + (drawn - rate) * Math.min(1.0, VehicleStores.SMOOTHING * seconds);
+    }
+
+    private static double most(MountedBattery b, boolean out, double seconds) {
+        return out ? b.mostOut(seconds) : b.mostIn();
+    }
+
+    /** Motores desligados. */
+    void rest(double ambientKelvin, double seconds) {
+        rate = 0.0;
+        batteries.values().forEach(b -> b.step(0.0, ambientKelvin, seconds));
+    }
+
+    /** Carga das baterias ligadas aos motores, de 0 a 1; NaN se nenhuma esta. */
+    double charge() {
+        double stored = 0.0;
+        double room = 0.0;
+        for (VehicleWiring.Circuit c : circuits) {
+            for (GridPos p : c.batteries()) {
+                stored += batteries.get(p).storedJoules();
+                room += batteries.get(p).capacityJoules();
+            }
+        }
+        return room > 0.0 ? stored / room : hasMotors() ? 0.0 : Double.NaN;
+    }
+
+    /** Quanto a carga dura neste ritmo (min); NaN parado ou recuperando. */
+    double minutes() {
+        double stored = circuits.stream().flatMap(c -> c.batteries().stream()).mapToDouble(p -> batteries.get(p).storedJoules()).sum();
+        return rate > 0.0 && stored > 0.0 ? stored / rate / VehicleStores.MINUTE : Double.NaN;
+    }
+
+    /** Escreve nos blocos. @return as que mudaram de aparencia */
+    List<GridPos> save() {
+        List<GridPos> changed = new ArrayList<>();
+        batteries.forEach((pos, b) -> {
+            BlockSnapshot old = structure.parts().get(pos).block();
+            CompoundTag data = old.data().copy();
+            b.save(data);
+            BlockState shown = b.show(old.state());
+            if (shown != old.state()) {
+                changed.add(pos);
+            }
+            structure.update(pos, new BlockSnapshot(shown, data));
+        });
+        return changed;
+    }
+}

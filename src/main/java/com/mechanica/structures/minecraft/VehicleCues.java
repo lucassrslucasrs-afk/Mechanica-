@@ -24,8 +24,9 @@ final class VehicleCues {
     /**
      * @param engines ha motor a bordo
      * @param fuelled ha com que girar
+     * @param electric so os motores eletricos vao trabalhar: ligam com um estalo
      */
-    void listen(ServerLevel level, Vector3dc center, Vehicle vehicle, boolean engines, boolean fuelled) {
+    void listen(ServerLevel level, Vector3dc center, Vehicle vehicle, boolean engines, boolean fuelled, boolean electric) {
         boolean now = engines && fuelled && vehicle.running();
         boolean no = vehicle.instruments().warnings().contains(VehicleState.Warning.NO_FUEL);
         GearReading next = vehicle.instruments().gears();
@@ -36,7 +37,7 @@ final class VehicleCues {
             cranked = 0;
         }
         if (now != turning) {
-            cue = now ? ModSounds.ENGINE_START : ModSounds.ENGINE_STOP;
+            cue = electric ? ModSounds.BREAKER : now ? ModSounds.ENGINE_START : ModSounds.ENGINE_STOP;
         } else if (no && !failed) {
             cue = ModSounds.REFUSE; // nao pegou: sem carvao
         } else if (next.released() != gears.released()) {

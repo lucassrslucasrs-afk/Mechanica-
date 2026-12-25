@@ -73,6 +73,11 @@ public record VehicleBlock(Kind kind, Face facing, boolean upright, PartSpec spe
         return spec instanceof EngineSize e ? e.watts() : 0.0;
     }
 
+    /** Forca do motor na arrancada, em relacao a um comum. */
+    double grip() {
+        return spec instanceof EngineSize e ? e.grip() : 0.0;
+    }
+
     public static VehicleBlock propeller(Face facing, PropellerSize size) {
         return new VehicleBlock(Kind.PROPELLER, facing, false, size);
     }

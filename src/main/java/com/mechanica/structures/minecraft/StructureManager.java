@@ -121,6 +121,8 @@ public final class StructureManager {
         final VehicleCues cues = new VehicleCues();
         PilotKeys keys = PilotKeys.NONE;
         int keysAge;
+        /** Velocidade no passo anterior (m/s). */
+        double lastSpeed;
 
         Active(AssembledStructure<BlockSnapshot> structure, RigidBody body, BodyShape shape, int bodyId, Mount mount) {
             this.structure = structure;
@@ -147,8 +149,8 @@ public final class StructureManager {
         }
 
         /** Guarda combustivel e gas nos blocos deles. */
-        void saveStores() {
-            stores.save(built == null ? -1.0 : spareGas + gasInEnvelopes());
+        List<GridPos> saveStores() {
+            return stores.save(built == null ? -1.0 : spareGas + gasInEnvelopes());
         }
 
         BodyState state() {
@@ -491,13 +493,19 @@ public final class StructureManager {
     /** O que o painel do piloto mostra agora. */
     public Instruments panel(UUID id) {
         Active a = active.get(id);
-        return a.vehicle.instruments().withEngine(a.stores.fuelFraction(), a.stores.fuelMinutes(), a.stores.hottestCelsius(), a.stores.warnings());
+        return a.vehicle.instruments().withEngine(a.stores.fuelFraction(), a.stores.fuelMinutes(), a.stores.hottestCelsius(), a.stores.electric().charge(), a.stores.electric().minutes(), a.stores.warnings());
     }
 
     /** Falso so se ha motor e nenhum tem com que girar. */
     boolean fuelled(UUID id) {
         Active a = active.get(id);
-        return a == null || a.built == null || a.built.parts().installedWatts() == 0.0 || a.stores.hasFuel();
+        return a == null || a.built == null || a.built.parts().installedWatts() == 0.0 || a.stores.availableWatts(TICK_SECONDS) > 0.0;
+    }
+
+    /** Verdadeiro se todos os motores sao eletricos. */
+    boolean electricOnly(UUID id) {
+        Active a = active.get(id);
+        return a != null && a.stores.electric().hasMotors() && Double.isNaN(a.stores.fuelFraction());
     }
 
     /** Comandos do piloto; quem chama ja conferiu que e ele. */
@@ -509,7 +517,7 @@ public final class StructureManager {
         a.keys = keys;
         a.keysAge = 0;
         if (actions.engine()) {
-            a.vehicle.turnKey();
+            a.vehicle.turnKey(a.built == null ? a.vehicle.parts().installedWatts() : a.stores.crankWatts());
         }
         if (actions.clutch()) {
             a.vehicle.toggleClutch();
@@ -599,7 +607,10 @@ public final class StructureManager {
             BodyState state = a.state();
             data.records.get(e.getKey()).setState(state);
             if (time % STORES_INTERVAL == 0) {
-                a.saveStores();
+                List<GridPos> changed = a.saveStores();
+                if (a.entity != null && !changed.isEmpty()) {
+                    StructureNetwork.sendBlocks(a.entity, a.structure, changed);
+                }
             }
             represent(e.getKey(), a);
             if (a.entity != null) {
@@ -648,12 +659,12 @@ public final class StructureManager {
             a.keys = PilotKeys.NONE;
         }
         a.vehicle.setPushed(hands.hold(a.structure.id()));
-        double supply = a.built == null ? KIT_SUPPLY : a.stores.hasFuel() ? a.stores.availableWatts() : 0.0;
+        double supply = a.built == null ? KIT_SUPPLY : a.stores.availableWatts(TICK_SECONDS);
         a.vehicle.tick(a.body, manned ? a.keys : null, supply, air, level.getSeaLevel(), collisions.terrain(), TICK_SECONDS);
-        a.cues.listen(level, a.body.position(), a.vehicle, a.built != null && a.built.parts().installedWatts() > 0.0, supply > 0.0);
+        a.cues.listen(level, a.body.position(), a.vehicle, a.built != null && a.built.parts().installedWatts() > 0.0, supply > 0.0, a.stores.crankWatts() == 0.0 && a.stores.electric().hasMotors());
         if (a.vehicle.running()) {
             if (a.built != null) {
-                a.stores.burn(1000.0 * a.vehicle.instruments().powerKilowatts(), TICK_SECONDS);
+                a.stores.work(1000.0 * a.vehicle.instruments().powerKilowatts(), braking(a), TICK_SECONDS);
                 if (level.getGameTime() % STEAM_TICKS == 0) {
                     a.stores.hotEngines().forEach(p -> steam(a, p));
                 }
@@ -662,6 +673,13 @@ public final class StructureManager {
         } else {
             a.stores.rest(TICK_SECONDS);
         }
+        a.lastSpeed = a.body.velocity().length();
+    }
+
+    /** Energia que os freios tiraram do veiculo desde o passo anterior (W). */
+    private static double braking(Active a) {
+        double speed = a.body.velocity().length();
+        return a.vehicle.braking() && a.vehicle.grounded() ? Math.max(0.0, 0.5 * a.body.massKg() * (a.lastSpeed * a.lastSpeed - speed * speed) / TICK_SECONDS) : 0.0;
     }
 
     /** Vapor em cima de um motor quente demais. */

@@ -4,6 +4,7 @@ import com.mechanica.api.network.Face;
 import com.mechanica.structures.assembly.AssembledStructure;
 import com.mechanica.structures.selection.GridPos;
 import com.mechanica.structures.vehicle.Cabin;
+import com.mechanica.structures.vehicle.EngineSize;
 import com.mechanica.structures.vehicle.Seat;
 import com.mechanica.structures.vehicle.VehicleBlock;
 import java.util.ArrayList;
@@ -21,6 +22,12 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 /** Acha as pecas de veiculo entre os blocos de uma estrutura, pelas tags. */
 final class VehicleBlocks {
     private VehicleBlocks() {}
+
+    /** O motor deste bloco; nulo se nao ha um, ou se ainda faltam pecas. */
+    static EngineSize engine(BlockState state) {
+        VehicleBlock b = state.getBlock() instanceof VehiclePart p ? p.vehicleBlock(state) : null;
+        return b != null && b.spec() instanceof EngineSize size ? size : null;
+    }
 
     static SortedMap<GridPos, VehicleBlock> partsOf(AssembledStructure<BlockSnapshot> structure) {
         SortedMap<GridPos, VehicleBlock> out = new TreeMap<>();

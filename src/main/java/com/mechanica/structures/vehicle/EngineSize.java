@@ -1,5 +1,7 @@
 package com.mechanica.structures.vehicle;
 
+import com.mechanica.electrical.motor.MotorDesign;
+
 /**
  * Tamanhos de motor de veiculo, do mais fraco ao mais forte. Todos giram na mesma faixa; o que muda e a forca e o quanto gastam. Dos
  * prontos, o maior aproveita menos do carvao; dos montados por pecas, aproveita mais, mas esquenta.
@@ -13,7 +15,12 @@ public enum EngineSize implements PartSpec {
     V_BLOCK(400_000.0, 260.0, 384, 0.24, 0.04, 1_700.0),
     HEAVY(900_000.0, 380.0, 640, 0.13, 0.06, 0.0),
     /** Montado por pecas, oito cilindros: pede dois radiadores industriais. */
-    INDUSTRIAL(1_200_000.0, 700.0, 896, 0.26, 0.04, 3_500.0);
+    INDUSTRIAL(1_200_000.0, 700.0, 896, 0.26, 0.04, 3_500.0),
+    /** Eletricos montados por pecas: sem tanque, com o rotor de cobre ou de imas. */
+    ELECTRIC_COPPER(new MotorDesign(MotorDesign.Casing.COMPACT, MotorDesign.Rotor.COPPER), 90.0),
+    ELECTRIC_MAGNET(new MotorDesign(MotorDesign.Casing.COMPACT, MotorDesign.Rotor.MAGNET), 90.0),
+    LARGE_ELECTRIC_COPPER(new MotorDesign(MotorDesign.Casing.INDUSTRIAL, MotorDesign.Rotor.COPPER), 360.0),
+    LARGE_ELECTRIC_MAGNET(new MotorDesign(MotorDesign.Casing.INDUSTRIAL, MotorDesign.Rotor.MAGNET), 360.0);
 
     /** Parte do combustivel que vira calor no proprio motor; o resto sai pelo escape. */
     private static final double HEAT_SHARE = 0.25;
@@ -24,18 +31,49 @@ public enum EngineSize implements PartSpec {
     private final double efficiency;
     private final double idle;
     private final double airCooling;
+    /** Nulo nos motores a carvao. */
+    private final MotorDesign motor;
 
     EngineSize(double watts, double massKg, int tank, double efficiency, double idle, double airCooling) {
+        this(watts, massKg, tank, efficiency, idle, airCooling, null);
+    }
+
+    /** Num veiculo o motor eletrico da o dobro que parado, e gasta 1% so para ficar ligado. */
+    EngineSize(MotorDesign motor, double massKg) {
+        this(2.0 * motor.casing().watts(), massKg, 0, motor.rotor().efficiency(), 0.01, 0.0, motor);
+    }
+
+    EngineSize(double watts, double massKg, int tank, double efficiency, double idle, double airCooling, MotorDesign motor) {
         this.watts = watts;
         this.massKg = massKg;
         this.tank = tank;
         this.efficiency = efficiency;
         this.idle = idle;
         this.airCooling = airCooling;
+        this.motor = motor;
     }
 
     public double watts() {
         return watts;
+    }
+
+    public static EngineSize of(MotorDesign motor) {
+        for (EngineSize s : values()) {
+            if (motor.equals(s.motor)) {
+                return s;
+            }
+        }
+        throw new IllegalArgumentException("Motor sem tamanho de veiculo: " + motor);
+    }
+
+    /** Gasta das baterias, e nao de um tanque. */
+    public boolean electric() {
+        return motor != null;
+    }
+
+    /** Forca na arrancada, em relacao a um motor comum da mesma potencia. */
+    double grip() {
+        return motor == null ? 1.0 : motor.rotor().grip();
     }
 
     public double massKg() {
@@ -47,7 +85,7 @@ public enum EngineSize implements PartSpec {
         return efficiency;
     }
 
-    /** Combustivel gasto por segundo (W). @param load parte da potencia em uso, de 0 a 1; em zero, so se mantem girando */
+    /** Combustivel, ou eletricidade, gasto por segundo (W). @param load parte da potencia em uso, de 0 a 1; em zero, so se mantem girando */
     public double fuelWatts(double load) {
         return watts * (idle + load) / efficiency;
     }

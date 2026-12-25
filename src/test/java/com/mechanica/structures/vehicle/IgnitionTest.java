@@ -75,6 +75,21 @@ class IgnitionTest {
     }
 
     @Test
+    void electricMotorsNeedNoStarter() {
+        Ignition i = new Ignition();
+        i.turnKey(0);
+        assertTrue(i.running() && !i.cranking());
+        i.tick(false, DT); // sem carga, desliga e avisa
+        assertTrue(!i.running() && i.failed());
+        for (EngineSize s : EngineSize.values()) {
+            assertEquals(s.electric(), s.tank() == 0);
+        }
+        // os de imas gastam menos e arrancam mais que os de cobre
+        assertTrue(EngineSize.ELECTRIC_MAGNET.fuelWatts(1) < EngineSize.ELECTRIC_COPPER.fuelWatts(1));
+        assertEquals(2.0, EngineSize.ELECTRIC_MAGNET.grip() / EngineSize.ELECTRIC_COPPER.grip(), 1e-9);
+    }
+
+    @Test
     void biggerEnginesWasteMore() {
         // andando no maximo, o tanque de um motor pesado dura menos que o de um comum
         double load = 1.0;

@@ -1,8 +1,12 @@
 package com.mechanica.showcase;
 
 import com.mechanica.core.MechanicaConstants;
+import com.mechanica.electrical.minecraft.AssembledMotorBlock;
+import com.mechanica.electrical.minecraft.BatteryBlock;
+import com.mechanica.electrical.minecraft.PackedBattery;
 import com.mechanica.industrial.minecraft.CardanBlock;
 import com.mechanica.industrial.minecraft.Operable;
+import com.mechanica.registry.ModDataComponents;
 import com.mechanica.structures.minecraft.AirfoilBlock;
 import com.mechanica.structures.minecraft.AssembledEngineBlock;
 import com.mechanica.structures.minecraft.PropellerBlock;
@@ -138,6 +142,26 @@ final class Garage {
         if (y.level().getBlockEntity(y.at(3, 1, 1)) instanceof Operable tank) {
             tank.useItem(new ItemStack(Items.COAL, 64), y.player());
         }
+    }
+
+    /** O mesmo carro, eletrico: motor industrial de imas e duas baterias industriais ligadas por um cabo. */
+    static void electric(Yard y) {
+        car(y);
+        y.put(Blocks.AIR.defaultBlockState(), 3, 1, 1);
+        y.put(state("industrial_motor_housing").setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST).setValue(AssembledMotorBlock.PARTS, 4)
+                .setValue(AssembledMotorBlock.ROTOR, AssembledMotorBlock.Fitted.MAGNET), 3, 1, 1);
+        battery(y, Direction.EAST, 4, 0, 1);
+        battery(y, Direction.WEST, 4, 2, 1);
+        y.put("vehicle_frame", 4, -1, 1);
+        y.put("vehicle_frame", 3, 2, 1);
+        y.put(state("electric_cable"), 4, 1, 1);
+    }
+
+    private static void battery(Yard y, Direction terminals, int back, int left, int up) {
+        y.put(state("industrial_battery").setValue(BatteryBlock.TERMINALS, terminals), back, left, up);
+        ItemStack charged = new ItemStack(state("industrial_battery").getBlock());
+        charged.set(ModDataComponents.BATTERY.get(), new PackedBattery(1.2e7, 1.0, 0.0));
+        y.level().getBlockEntity(y.at(back, left, up)).applyComponentsFromItemStack(charged);
     }
 
     /** Transmissao toda a mostra: motor, caixa de marchas, embreagem e uma correia ate o eixo de tras. */

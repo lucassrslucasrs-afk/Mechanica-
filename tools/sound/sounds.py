@@ -32,6 +32,8 @@ def gears():
     return scatter(2, tick, every(2, 14, 5, .1), (1, .6, .8, .5)) + .16 * noise(2, 71, 160, 900, -.6)
 def turbine(): return .55 * noise(2, 81, 1200, 7000, -.3) * wave(2, 9, .12) + .4 * tone(2, 392, (1, .35, .5, .15)) + .35 * tone(2, 98, (1, .5))
 def electric(): return tone(2, 60, (.25, 1, .12, .6, .06, .35, .03, .2)) + .1 * noise(2, 91, 1500, 5000) * wave(2, 12, .5)
+# motor de carro eletrico: um assobio de duas notas sobre um zumbido baixo
+def engine_electric(): return .5 * tone(2, 330, (1, .3, .45, .1, .2)) + .3 * tone(2, 495, (1, .2, .3)) + .45 * tone(2, 82, (1, .5, .2)) + .07 * noise(2, 95, 2000, 7000)
 def pump():
     push = [noise(.42, 100 + i, 140, 900, -.5) * np.sin(np.pi * clock(.42) / .42) ** 2 for i in range(3)]
     return scatter(2, push, every(2, 2, 6), (1, .85)) + .4 * scatter(2, [ring(.12, [(300 + 60 * i, 1, .025)], i) for i in range(5)], every(2, 9, 7, .35), (.7, .4, .55)) + .12 * tone(2, 70, (1, .4))
@@ -46,7 +48,7 @@ def belt():
     slat = [burst(.05, 140 + i, 260, 1700, .009, slope=-.4) for i in range(4)]
     return .8 * scatter(2, slat, every(2, 7, 8, .05), (1, .7)) + .28 * noise(2, 145, 90, 620, -.6)
 
-LOOPS = {'engine_compact': .16, 'engine': .17, 'engine_heavy': .19, 'propeller': .17, 'rolling': .14, 'fuel_engine': .13, 'gears': .07, 'turbine': .12, 'electric': .09, 'pump': .12,
+LOOPS = {'engine_compact': .16, 'engine': .17, 'engine_heavy': .19, 'engine_electric': .1, 'propeller': .17, 'rolling': .14, 'fuel_engine': .13, 'gears': .07, 'turbine': .12, 'electric': .09, 'pump': .12,
          'crushing': .14, 'cutting': .12, 'mixing': .12, 'belt': .09}
 
 # ---------- uma vez so ----------

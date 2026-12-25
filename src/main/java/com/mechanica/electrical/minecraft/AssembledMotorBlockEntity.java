@@ -31,7 +31,7 @@ public final class AssembledMotorBlockEntity extends RotaryMachineBlockEntity im
     private static final double STEP = 0.01;
     /** Ticks entre contagens dos cabos. */
     private static final int COUNT_TICKS = 10;
-    private static final String ON = "on";
+    static final String ON = "on";
 
     private final MotorGovernor governor = new MotorGovernor();
     private boolean on;

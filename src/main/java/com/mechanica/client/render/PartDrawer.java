@@ -118,7 +118,7 @@ public final class PartDrawer {
             return;
         }
         // os eixos andam junto com a roda, que gira na velocidade certa, e nao mais devagar como nas maquinas
-        double shaft = ShaftParts.is(state) || state.getBlock() instanceof VehicleEngineBlock ? angle / MovingParts.SLOW : angle;
+        double shaft = ShaftParts.is(state) || state.getBlock() instanceof VehicleEngineBlock || state.getBlock() instanceof AssembledMotorBlock ? angle / MovingParts.SLOW : angle;
         poses.pushPose();
         around(poses, new Quaternionf().rotationY((float) -steer));
         if (state.getBlock() instanceof WheelBlock) {

@@ -2,6 +2,7 @@ package com.mechanica.electrical.minecraft;
 
 import com.mechanica.industrial.minecraft.ConnectedPipeBlock;
 import com.mechanica.registry.ModSounds;
+import com.mechanica.structures.minecraft.FixedMass;
 import com.mechanica.world.access.AccessControl;
 import com.mechanica.world.effect.Effects;
 import java.util.EnumMap;
@@ -33,7 +34,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Cabo isolado. Entre cabos ele continua liso; num aparelho, termina num plugue. Clicar mede tensao e corrente. */
-public final class ElectricCableBlock extends Block implements EntityBlock, WireEnd {
+public final class ElectricCableBlock extends Block implements EntityBlock, WireEnd, FixedMass {
     /** O que ha num lado do cabo. Os nomes "false" e "true" sao os de mundos antigos, em que so havia ligado ou nao. */
     public enum Link implements StringRepresentable {
         NONE("false"), CABLE("true"), PLUG("plug");
@@ -74,6 +75,11 @@ public final class ElectricCableBlock extends Block implements EntityBlock, Wire
         }
         registerDefaultState(bare);
         shapes = getShapeForEachState(state -> ConnectedPipeBlock.shape(side -> linked(state, side), RADIUS));
+    }
+
+    @Override
+    public double massKg(BlockState state) {
+        return 4.0;
     }
 
     public static boolean linked(BlockState state, Direction side) {

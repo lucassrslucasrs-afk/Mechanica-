@@ -27,12 +27,14 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 final class VehicleStores {
     /** Quanto o ritmo mostrado segue o de agora, por segundo. */
-    private static final double SMOOTHING = 0.5;
-    private static final double MINUTE = 60.0;
+    static final double SMOOTHING = 0.5;
+    static final double MINUTE = 60.0;
 
     private final AssembledStructure<BlockSnapshot> structure;
     private final Map<GridPos, Double> tanks;
     private final Map<GridPos, Double> reserves;
+    private final VehicleBatteries electric;
+    /** So os a carvao. */
     private final Map<GridPos, EngineSize> engines = new LinkedHashMap<>();
     private final Map<GridPos, EngineHealth> health = new LinkedHashMap<>();
     /** W/K que os radiadores a bordo levam de cada motor. */
@@ -43,15 +45,20 @@ final class VehicleStores {
     VehicleStores(AssembledStructure<BlockSnapshot> structure) {
         this.structure = structure;
         Map<GridPos, Double> radiators = new HashMap<>();
+        Map<GridPos, EngineSize> motors = new LinkedHashMap<>();
         structure.parts().forEach((pos, p) -> {
-            if (p.block().state().getBlock() instanceof VehicleEngineBlock engine && engine.complete(p.block().state())) {
-                engines.put(pos, engine.size());
-                health.put(pos, health(engine.size(), p.block().data()));
+            EngineSize size = VehicleBlocks.engine(p.block().state());
+            if (size != null && size.electric()) {
+                motors.put(pos, size);
+            } else if (size != null) {
+                engines.put(pos, size);
+                health.put(pos, health(size, p.block().data()));
             }
             if (RadiatorBlock.cooling(p.block().state()) > 0.0) {
                 radiators.put(pos, RadiatorBlock.cooling(p.block().state()));
             }
         });
+        this.electric = new VehicleBatteries(structure, motors);
         this.cooling = EngineCooling.share(engines, radiators);
         this.tanks = read(VehicleEngineBlockEntity.FUEL, VehicleEngineBlockEntity::capacity);
         this.reserves = read(CockpitBlockEntity.GAS, state -> CockpitBlockEntity.CAPACITY);
@@ -67,9 +74,24 @@ final class VehicleStores {
         return MechanicaConfig.serverSettings().ambientTemperatureKelvin();
     }
 
-    /** Potencia que os motores conseguem dar agora: quentes ou gastos, dao menos (W). */
-    double availableWatts() {
-        return engines.entrySet().stream().mapToDouble(e -> e.getValue().watts() * health.get(e.getKey()).power()).sum();
+    VehicleBatteries electric() {
+        return electric;
+    }
+
+    /** Potencia dos motores que precisam de partida (W): sem carvao, num hibrido, nem tenta. */
+    double crankWatts() {
+        boolean coal = !engines.isEmpty() && (hasFuel() || !electric.hasMotors());
+        return coal ? engines.values().stream().mapToDouble(EngineSize::watts).sum() : 0.0;
+    }
+
+    /** Potencia que os motores conseguem dar agora (W). */
+    double availableWatts(double seconds) {
+        return coalWatts() + electric.availableWatts(seconds);
+    }
+
+    /** Quentes ou gastos, dao menos (W). */
+    private double coalWatts() {
+        return !hasFuel() ? 0.0 : engines.entrySet().stream().mapToDouble(e -> e.getValue().watts() * health.get(e.getKey()).power()).sum();
     }
 
     /** Temperatura do motor mais quente (°C); NaN se nenhum esquenta. */
@@ -133,10 +155,29 @@ final class VehicleStores {
     void rest(double seconds) {
         rate = 0.0;
         health.forEach((pos, h) -> h.step(-1.0, cooling.get(pos), ambient(), seconds));
+        electric.rest(ambient(), seconds);
     }
 
-    /** Queima o que o trabalho pede, um tanque depois do outro. Todos os motores repartem o esforco por igual. */
-    void burn(double shaftWatts, double seconds) {
+    /**
+     * Gasta o que o trabalho pediu. Num hibrido, carvao e bateria repartem conforme o que cada um consegue dar.
+     *
+     * @param brakingWatts energia que os freios estao tirando do veiculo
+     */
+    void work(double shaftWatts, double brakingWatts, double seconds) {
+        double coal = coalWatts();
+        double both = availableWatts(seconds);
+        double share = both > 0.0 ? coal / both : 0.0;
+        if (coal > 0.0) {
+            burn(shaftWatts * share, seconds);
+        } else {
+            rate = 0.0;
+            health.forEach((pos, h) -> h.step(-1.0, cooling.get(pos), ambient(), seconds));
+        }
+        electric.run(shaftWatts * (1.0 - share), brakingWatts, ambient(), seconds);
+    }
+
+    /** Queima um tanque depois do outro. Todos os motores a carvao repartem o esforco por igual. */
+    private void burn(double shaftWatts, double seconds) {
         double installed = engines.values().stream().mapToDouble(EngineSize::watts).sum();
         double load = installed > 0.0 ? Math.min(1.0, shaftWatts / installed) : 0.0;
         double wanted = health.values().stream().mapToDouble(h -> h.fuelWatts(load)).sum();
@@ -174,8 +215,13 @@ final class VehicleStores {
         return tanks.getOrDefault(pos, 0.0) / VehicleEngineBlockEntity.capacity(structure.parts().get(pos).block().state());
     }
 
-    /** Escreve nos blocos. @param gasKg tudo que ha a bordo, nos envelopes e na reserva; negativo = nao mexer */
-    void save(double gasKg) {
+    /**
+     * Escreve nos blocos.
+     *
+     * @param gasKg tudo que ha a bordo, nos envelopes e na reserva; negativo = nao mexer
+     * @return blocos que mudaram de aparencia
+     */
+    List<GridPos> save(double gasKg) {
         write(VehicleEngineBlockEntity.FUEL, tanks);
         Map<GridPos, Double> kelvin = new HashMap<>();
         Map<GridPos, Double> wear = new HashMap<>();
@@ -195,6 +241,7 @@ final class VehicleStores {
             }
             write(CockpitBlockEntity.GAS, reserves);
         }
+        return electric.save();
     }
 
     private void write(String key, Map<GridPos, Double> stores) {

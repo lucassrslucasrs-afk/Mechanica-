@@ -5,6 +5,7 @@ import com.mechanica.electrical.storage.BatteryTier;
 import com.mechanica.industrial.minecraft.OperableBlock;
 import com.mechanica.registry.ModBlockEntities;
 import com.mechanica.registry.ModDataComponents;
+import com.mechanica.structures.minecraft.FixedMass;
 import com.mojang.serialization.MapCodec;
 import java.util.Locale;
 import net.minecraft.core.BlockPos;
@@ -32,7 +33,7 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
  * Bateria, um bloco por nivel. Os terminais apontam para um dos seis lados, como a cabeca de um pistao, e so aceitam cabo. Os lados
  * mostram a carga, a luz diz o que ela faz, e um comparador a mede.
  */
-public final class BatteryBlock extends OperableBlock implements WireEnd {
+public final class BatteryBlock extends OperableBlock implements WireEnd, FixedMass {
     /** Nome proprio, e nao "facing": as baterias de mundos antigos ficam com os terminais para cima, como eram. */
     public static final DirectionProperty TERMINALS = DirectionProperty.create("terminals", Direction.values());
     static final int MAX_CHARGE = 4;
@@ -81,6 +82,15 @@ public final class BatteryBlock extends OperableBlock implements WireEnd {
 
     BatteryTier tier() {
         return tier;
+    }
+
+    @Override
+    public double massKg(BlockState state) {
+        return switch (tier) {
+            case BASIC -> 40.0;
+            case ADVANCED -> 110.0;
+            case INDUSTRIAL -> 280.0;
+        };
     }
 
     @Override

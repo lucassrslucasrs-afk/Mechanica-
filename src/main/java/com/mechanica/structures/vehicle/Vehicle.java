@@ -91,6 +91,7 @@ public final class Vehicle {
     private final FlightAxes axes;
     private final VehicleKind kind;
     private final Ignition ignition = new Ignition();
+    private boolean slowing;
     private double spool;
     private double throttle;
     private double holdAltitude = Double.NaN;
@@ -145,7 +146,17 @@ public final class Vehicle {
 
     /** O piloto virou a chave: da a partida, desiste dela ou desliga. */
     public void turnKey() {
-        ignition.turnKey(parts.installedWatts());
+        turnKey(parts.installedWatts());
+    }
+
+    /** @param crankWatts potencia dos motores que precisam de partida; os eletricos ligam na hora */
+    public void turnKey(double crankWatts) {
+        ignition.turnKey(crankWatts);
+    }
+
+    /** Verdadeiro se as rodas estao freando no ultimo passo, com o veiculo ligado. */
+    public boolean braking() {
+        return slowing;
     }
 
     /** Liga ou desliga na hora, sem partida. */
@@ -423,6 +434,7 @@ public final class Vehicle {
         }
         boolean opposing = pedal * speed < 0.0 && Math.abs(speed) > 1.0; // tras em movimento freia antes de dar re
         boolean braking = opposing || (car ? !pushed && (!manned || !running()) || keys.vertical() > 0 : !manned || throttle == 0.0 && keys.vertical() < 0);
+        slowing = braking && running();
         double pull = pedal;
         double cap = car && rearing(body, Math.signum(pedal)) ? 0.0 : Math.min(MAX_DRIVE, tipping(body, pedal) * (keys.side() == 0 ? 1.0 : TURNING_SHARE)) * weight;
         gearbox.update(braking || pedal == 0.0 ? null : s -> Math.min(cap, total(drive(s, pull, speed, supply, cap))), seconds);
@@ -598,7 +610,7 @@ public final class Vehicle {
         VehicleState state = cranking() ? VehicleState.STARTING : !running() ? VehicleState.OFF : spool < 1.0 ? VehicleState.STARTING
                 : body.velocity().length() < MOVING_SPEED ? VehicleState.READY : VehicleState.OPERATING;
         instruments = new Instruments(kind, state, warnings, speed, altitude, body.velocity().y(), heading < 0.0 ? heading + 360.0 : heading,
-                Math.toDegrees(now.pitch()), Math.toDegrees(now.roll()), throttle, watts / 1000.0, Double.NaN, Double.NaN, Double.NaN, revs(body), gearbox.reading());
+                Math.toDegrees(now.pitch()), Math.toDegrees(now.roll()), throttle, watts / 1000.0, Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN, revs(body), gearbox.reading());
     }
 
     /** Giro do motor de um carro: preso as rodas, segue a velocidade; solto ou parado, o acelerador. */

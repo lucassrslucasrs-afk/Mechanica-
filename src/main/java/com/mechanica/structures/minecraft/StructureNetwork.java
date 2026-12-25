@@ -16,6 +16,7 @@ import com.mechanica.structures.selection.GridPos;
 import com.mechanica.structures.sync.DataParts;
 import com.mechanica.structures.sync.PartMotions;
 import com.mechanica.structures.sync.StructureReplica;
+import com.mechanica.structures.vehicle.EngineSize;
 import com.mechanica.structures.vehicle.Instruments;
 import com.mechanica.structures.vehicle.PilotActions;
 import com.mechanica.structures.vehicle.PilotKeys;
@@ -24,6 +25,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -42,7 +44,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -51,7 +55,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 /** Pacotes das estruturas. O cliente nunca informa estado: so pede para sentar e diz que teclas o piloto aperta. */
 public final class StructureNetwork {
     private static final double FUEL_REACH = 8.0;
-    private static final String VERSION = "8";
+    private static final String VERSION = "9";
     /** Limite de memoria ao ler o NBT recebido. */
     private static final long MAX_NBT_BYTES = 64L * 1024 * 1024;
 
@@ -213,6 +217,26 @@ public final class StructureNetwork {
         }
     }
 
+    /** Blocos que mudaram de aparencia com o veiculo montado, como as luzes das baterias. @param changed posicao e numero do estado novo */
+    public record BlocksPayload(int entityId, Map<GridPos, Integer> changed) implements CustomPacketPayload {
+        public static final Type<BlocksPayload> TYPE = new Type<>(Ids.id("structure_blocks"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, BlocksPayload> CODEC = StreamCodec.of(
+                (buf, p) -> {
+                    buf.writeVarInt(p.entityId);
+                    buf.writeMap(p.changed, (b, pos) -> {
+                        b.writeInt(pos.x());
+                        b.writeInt(pos.y());
+                        b.writeInt(pos.z());
+                    }, (b, state) -> b.writeVarInt(state));
+                },
+                buf -> new BlocksPayload(buf.readVarInt(), buf.readMap(b -> new GridPos(b.readInt(), b.readInt(), b.readInt()), b -> b.readVarInt())));
+
+        @Override
+        public Type<BlocksPayload> type() {
+            return TYPE;
+        }
+    }
+
     /** O que a mao faz com um corpo solto. */
     public enum HandAction { GRAB, RELEASE, SHOVE }
 
@@ -254,6 +278,7 @@ public final class StructureNetwork {
                 .playToClient(PosePayload.TYPE, PosePayload.CODEC, StructureNetwork::receivePose)
                 .playToClient(PanelPayload.TYPE, PanelPayload.CODEC, StructureNetwork::receivePanel)
                 .playToClient(MotionsPayload.TYPE, MotionsPayload.CODEC, StructureNetwork::receiveMotions)
+                .playToClient(BlocksPayload.TYPE, BlocksPayload.CODEC, StructureNetwork::receiveBlocks)
                 .playToServer(HandPayload.TYPE, HandPayload.CODEC, StructureNetwork::receiveHand)
                 .playToServer(DockPayload.TYPE, DockPayload.CODEC, StructureNetwork::receiveDock)
                 .playToServer(SitPayload.TYPE, SitPayload.CODEC, StructureNetwork::receiveSit)
@@ -277,6 +302,12 @@ public final class StructureNetwork {
 
     static void sendMotions(StructureEntity entity, float[] values) {
         PacketDistributor.sendToPlayersTrackingEntity(entity, new MotionsPayload(entity.getId(), values));
+    }
+
+    static void sendBlocks(StructureEntity entity, AssembledStructure<BlockSnapshot> structure, List<GridPos> changed) {
+        Map<GridPos, Integer> states = new HashMap<>();
+        changed.forEach(p -> states.put(p, Block.getId(structure.parts().get(p).block().state())));
+        PacketDistributor.sendToPlayersTrackingEntity(entity, new BlocksPayload(entity.getId(), states));
     }
 
     private static void receiveDock(DockPayload p, IPayloadContext context) {
@@ -389,6 +420,16 @@ public final class StructureNetwork {
         }
     }
 
+    private static void receiveBlocks(BlocksPayload p, IPayloadContext context) {
+        StructureEntity entity = entity(p.entityId, context);
+        if (entity != null) {
+            entity.setVisibleBlocks(entity.visibleBlocks().stream().map(b -> {
+                Integer id = p.changed.get(b.pos());
+                return id == null ? b : new StructureEntity.VisibleBlock(b.pos(), Block.stateById(id), b.part(), b.turn(), b.spring(), b.covered());
+            }).toList(), entity.motions());
+        }
+    }
+
     private static void receivePanel(PanelPayload p, IPayloadContext context) {
         StructureEntity entity = entity(p.entityId, context);
         if (entity == null) {
@@ -434,8 +475,9 @@ public final class StructureNetwork {
         List<StructureEntity.EngineSpot> out = new ArrayList<>();
         Map<GridPos, Integer> spins = motions.spins();
         s.parts().forEach((pos, part) -> {
-            if (part.block().state().getBlock() instanceof VehicleEngineBlock engine && engine.complete(part.block().state())) {
-                out.add(new StructureEntity.EngineSpot(pos, engine.size(), part.block().state().getValue(VehicleEngineBlock.FACING), spins.getOrDefault(pos, -1)));
+            EngineSize size = VehicleBlocks.engine(part.block().state());
+            if (size != null) {
+                out.add(new StructureEntity.EngineSpot(pos, size, part.block().state().getValue(BlockStateProperties.HORIZONTAL_FACING), spins.getOrDefault(pos, -1)));
             }
         });
         return out;

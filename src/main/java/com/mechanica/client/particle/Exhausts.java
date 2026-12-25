@@ -13,6 +13,7 @@ final class Exhausts {
     /** Pontos no bloco virado para o norte (blocos). */
     static List<Vec3> of(EngineSize size) {
         return switch (size) {
+            case ELECTRIC_COPPER, ELECTRIC_MAGNET, LARGE_ELECTRIC_COPPER, LARGE_ELECTRIC_MAGNET -> List.of();
             case COMPACT -> List.of(pixels(13.2, 13.8, 8.0));
             case ASSEMBLED -> List.of(pixels(11.8, 16.0, 13.6));
             case V_BLOCK -> List.of(pixels(4.0, 15.6, 14.4), pixels(12.0, 15.6, 14.4));

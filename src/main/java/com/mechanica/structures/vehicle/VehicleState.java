@@ -33,7 +33,9 @@ public enum VehicleState {
         /** Quente demais: falta radiador, e ele perde forca para se proteger. */
         HOT_ENGINE,
         /** Pistoes gastos: menos forca e mais carvao. */
-        WORN_ENGINE
+        WORN_ENGINE,
+        /** So ha motores eletricos, e nenhuma bateria carregada ligada a eles por cabo. */
+        NO_CHARGE
     }
 
     public String translationKey() {

@@ -12,6 +12,7 @@ import com.mechanica.electrical.minecraft.BatteryBlock;
 import com.mechanica.electrical.minecraft.ElectricCableBlock;
 import com.mechanica.electrical.minecraft.ElectricCableBlockEntity;
 import com.mechanica.electrical.minecraft.ElectricLampBlock;
+import com.mechanica.electrical.minecraft.PackedBattery;
 import com.mechanica.electrical.storage.BatteryTier;
 import com.mechanica.fluid.minecraft.FluidPumpBlock;
 import com.mechanica.industrial.minecraft.AxisPartBlock;
@@ -1327,6 +1328,54 @@ public final class MachineGameTests {
 
     private static double kelvin(GameTestHelper helper, BlockPos pos) {
         return saved(helper, pos).getDouble("kelvin");
+    }
+
+    /** Motor eletrico e bateria num veiculo: encostados nao bastam, pelo cabo sim; gasta, acende a luz, e a carga volta com o bloco. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 400)
+    public static void batteryMovesTheVehicle(GameTestHelper helper) {
+        BlockPos motor = at(4).above();
+        BlockPos cable = motor.above();
+        BlockPos battery = at(5).above(2);
+        for (int x = 4; x <= 7; x++) {
+            helper.setBlock(at(x), ModBlocks.VEHICLE_FRAME.get());
+        }
+        helper.setBlock(at(6).above(), ModBlocks.COCKPIT.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
+        helper.setBlock(at(7).above(), ModBlocks.VEHICLE_SEAT.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
+        helper.setBlock(at(5).above(), ModBlocks.VEHICLE_FRAME.get());
+        helper.setBlock(motor, rotary(ModBlocks.MOTOR_HOUSING.get(), Direction.EAST).setValue(AssembledMotorBlock.PARTS, 4).setValue(AssembledMotorBlock.ROTOR, AssembledMotorBlock.Fitted.MAGNET));
+        helper.setBlock(battery, ModBlocks.BATTERIES.get(BatteryTier.ADVANCED).get().defaultBlockState().setValue(BatteryBlock.TERMINALS, Direction.WEST));
+        ItemStack charged = new ItemStack(ModBlocks.BATTERIES.get(BatteryTier.ADVANCED).get());
+        charged.set(ModDataComponents.BATTERY.get(), new PackedBattery(4.0e6, 1.0, 0.0));
+        helper.getBlockEntity(battery).applyComponentsFromItemStack(charged);
+        StructureManager manager = StructureManager.get(helper.getLevel());
+        PilotActions key = new PilotActions(true, 0, false);
+        helper.useBlock(at(6).above(), FakePlayerFactory.getMinecraft(helper.getLevel()));
+        UUID loose = loose(helper);
+        helper.assertTrue(loose != null, "nao montou");
+        double[] before = new double[1];
+        helper.startSequence().thenExecute(() -> manager.control(loose, PilotKeys.NONE, key)).thenIdle(5).thenExecute(() -> {
+            Instruments now = manager.panel(loose);
+            helper.assertTrue(now.state() == VehicleState.OFF && now.warnings().contains(VehicleState.Warning.NO_CHARGE), "sem cabo: " + now);
+            StructureManager.Disassembly back = manager.disassemble(loose);
+            helper.assertTrue(back.result() != null && back.result().status() == DisassemblyResult.Status.PLACED, "nao desmontou");
+            helper.setBlock(cable, cable(Direction.DOWN, Direction.EAST));
+        }).thenIdle(5).thenExecute(() -> {
+            before[0] = read(helper, battery, Quantity.ENERGY);
+            helper.useBlock(at(6).above(), FakePlayerFactory.getMinecraft(helper.getLevel()));
+            manager.control(loose(helper), PilotKeys.NONE, key);
+        }).thenIdle(100).thenExecute(() -> {
+            UUID id = loose(helper);
+            Instruments now = manager.panel(id);
+            helper.assertTrue(now.state() == VehicleState.READY && Math.abs(now.charge() - 0.8) < 0.01 && Double.isNaN(now.fuel()) && now.chargeMinutes() > 10.0, "com cabo: " + now);
+            BlockState shown = manager.records().get(id).structure().parts().values().stream().map(p -> p.block().state()).filter(s -> s.getBlock() instanceof BatteryBlock).findFirst().orElseThrow();
+            helper.assertTrue(shown.toString().contains("light=giving"), "luz: " + shown);
+            manager.control(id, PilotKeys.NONE, key);
+            manager.disassemble(id);
+            double spent = before[0] - read(helper, battery, Quantity.ENERGY);
+            // 60 kW a 95%, 1% parado, e 93% da bateria: uns 680 W por 5 s
+            helper.assertTrue(spent > 2_000.0 && spent < 5_000.0, "gastou " + spent + " J");
+            helper.succeed();
+        });
     }
 
     /** Clica com um item; retorna quantos sobraram na mao. */

@@ -461,7 +461,7 @@ class VehicleBuilderTest {
             assertEquals(e.watts(), c.built.parts().installedWatts(), 1.0e-6);
         }
         for (EngineSize e : EngineSize.values()) { // o dobro da potencia, o dobro da forca
-            assertEquals(e.watts() / EngineSize.COMPACT.watts(), force[e.ordinal()] / force[0], 1.0e-9);
+            assertEquals(e.watts() * e.grip() / EngineSize.COMPACT.watts(), force[e.ordinal()] / force[0], 1.0e-9);
         }
         assertThrows(IllegalArgumentException.class, () -> new VehicleBlock(Kind.ENGINE, null, false, WheelSpec.DEFAULT));
     }

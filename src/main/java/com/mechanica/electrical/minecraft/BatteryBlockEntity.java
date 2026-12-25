@@ -38,7 +38,8 @@ public final class BatteryBlockEntity extends WirePartBlockEntity implements Ope
     private static final MigrationChain<CompoundTag> MIGRATIONS = MigrationChain.<CompoundTag>builder(1).build();
     private static final double TICK_SECONDS = 0.05;
     private static final double JOULES_PER_MEGAJOULE = 1.0e6;
-    private static final String BATTERY = "battery";
+    /** Nome no NBT, tambem lido por {@link MountedBattery}. */
+    static final String BATTERY = "battery";
     /** Intervalo entre mudancas das luzes: cada uma redesenha o pedaco do mundo em volta. */
     private static final int LIGHT_TICKS = 10;
 

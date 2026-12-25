@@ -1,6 +1,8 @@
 package com.mechanica.structures.minecraft;
 
 import com.mechanica.config.MechanicaConfig;
+import com.mechanica.electrical.minecraft.AssembledMotorBlock;
+import com.mechanica.electrical.minecraft.ElectricMotorBlock;
 import com.mechanica.industrial.minecraft.FuelEngineBlock;
 import com.mechanica.registry.ModSounds;
 import com.mechanica.structures.assembly.AssemblyResult;
@@ -70,9 +72,9 @@ final class VehicleAssembly {
         Effects.play(level, cockpit, ModSounds.HOLD, 0.7F, 1.0F);
         manager.boardWhenReady(r.structure().id(), player);
         VehicleBuilder.Advice advice = manager.advice(r.structure().id());
-        boolean machine = r.structure().parts().values().stream().anyMatch(p -> p.block().state().getBlock() instanceof FuelEngineBlock);
-        boolean engine = r.structure().parts().values().stream().anyMatch(p -> VehicleEngineBlock.works(p.block().state()));
-        if (!engine && r.structure().parts().values().stream().anyMatch(p -> p.block().state().getBlock() instanceof VehicleEngineBlock)) {
+        boolean machine = r.structure().parts().values().stream().anyMatch(p -> p.block().state().getBlock() instanceof FuelEngineBlock || p.block().state().getBlock() instanceof ElectricMotorBlock);
+        boolean engine = r.structure().parts().values().stream().anyMatch(p -> VehicleBlocks.engine(p.block().state()) != null);
+        if (!engine && r.structure().parts().values().stream().anyMatch(p -> p.block().state().getBlock() instanceof VehicleEngineBlock || p.block().state().getBlock() instanceof AssembledMotorBlock)) {
             return Component.translatable("vehicle.mechanica.advice.unfinished_engine");
         }
         if (machine && !engine) {
@@ -81,7 +83,8 @@ final class VehicleAssembly {
         if (advice != VehicleBuilder.Advice.NONE) {
             return Component.translatable("vehicle.mechanica.advice." + advice.name().toLowerCase(Locale.ROOT));
         }
-        return Component.translatable(manager.fuelled(r.structure().id()) ? "vehicle.mechanica.assembled" : "vehicle.mechanica.assembled.empty", r.structure().parts().size(), Math.round(r.structure().massKg()));
+        String text = manager.fuelled(r.structure().id()) ? "vehicle.mechanica.assembled" : manager.electricOnly(r.structure().id()) ? "vehicle.mechanica.assembled.no_charge" : "vehicle.mechanica.assembled.empty";
+        return Component.translatable(text, r.structure().parts().size(), Math.round(r.structure().massKg()));
     }
 
     private static boolean seatNearby(ServerLevel level, BlockPos cockpit) {

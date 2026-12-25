@@ -1,5 +1,6 @@
 package com.mechanica.structures.minecraft;
 
+import com.mechanica.electrical.minecraft.AssembledMotorBlock;
 import com.mechanica.industrial.minecraft.LinkedShaftBlockEntity;
 import com.mechanica.structures.assembly.QuarterTurn;
 import com.mechanica.structures.assembly.StructureWorld;
@@ -59,7 +60,7 @@ public final class LevelStructureWorld implements StructureWorld<BlockSnapshot> 
     public BlockSnapshot capture(GridPos p) {
         BlockPos pos = LevelStructureView.toBlockPos(p);
         BlockEntity be = level.getBlockEntity(pos);
-        return new BlockSnapshot(PhysicsCoreBlock.running(AssembledEngineBlock.stopped(level.getBlockState(pos)), true), be == null ? null : be.saveWithId(level.registryAccess()));
+        return new BlockSnapshot(PhysicsCoreBlock.running(AssembledEngineBlock.stopped(level.getBlockState(pos)), true), be == null ? null : AssembledMotorBlock.stopped(be.saveWithId(level.registryAccess()), level.getBlockState(pos)));
     }
 
     @Override
