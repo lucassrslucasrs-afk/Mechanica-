@@ -1097,6 +1097,36 @@ public final class MachineGameTests {
         helper.assertTrue(panel.state() == state && panel.warnings().contains(VehicleState.Warning.NO_FUEL) == dry, panel.toString());
     }
 
+    /** O caminho do aco inteiro, so com cliques: ferro e po de carvao na fundicao, molde na mesa, lingote na mao. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 12000)
+    public static void steelFromTheFoundry(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        BlockPos foundry = at(4);
+        BlockPos table = foundry.south();
+        helper.setBlock(foundry, ModBlocks.FOUNDRY.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
+        helper.setBlock(table, ModBlocks.CASTING_TABLE.get());
+        for (ItemStack stack : List.of(new ItemStack(Items.COAL, 64), new ItemStack(Items.IRON_INGOT, 10), new ItemStack(ModItems.COAL_DUST.get(), 1))) {
+            player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+            helper.useBlock(foundry, player);
+            helper.assertTrue(stack.isEmpty(), "a fundicao recusou " + stack);
+        }
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.INGOT_MOLD.get()));
+        helper.useBlock(table, player);
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        long start = helper.getTick();
+        long[] first = new long[1];
+        helper.onEachTick(() -> {
+            helper.useBlock(table, player); // tira o que estiver pronto
+            if (first[0] == 0 && player.getInventory().countItem(ModItems.STEEL_INGOT.get()) > 0) {
+                first[0] = helper.getTick() - start;
+            }
+        });
+        helper.succeedWhen(() -> helper.assertTrue(player.getInventory().countItem(ModItems.STEEL_INGOT.get()) >= 8,
+                player.getInventory().countItem(ModItems.STEEL_INGOT.get()) + " de aco, " + player.getInventory().countItem(Items.IRON_INGOT) + " de ferro; fundicao: " + report(helper, foundry)
+                        + "; mesa: " + report(helper, table)));
+        helper.runAtTickTime(11990, () -> com.mojang.logging.LogUtils.getLogger().info("[aco] primeiro lingote em {} ticks", first[0]));
+    }
+
     private static String report(GameTestHelper helper, BlockPos pos) {
         return helper.getLevel().getBlockEntity(helper.absolutePos(pos)) instanceof Operable block ? block.report().toString() : "nada em " + pos;
     }
