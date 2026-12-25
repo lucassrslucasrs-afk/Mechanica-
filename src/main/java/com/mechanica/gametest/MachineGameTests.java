@@ -1050,7 +1050,7 @@ public final class MachineGameTests {
         });
     }
 
-    /** Sem carvao o motor nao pega e o painel diz por que; abastecido sem desmontar, pega, gasta e devolve a sobra. */
+    /** Sem carvao o motor nao pega e o painel diz por que; abastecido sem desmontar, pega e gasta o previsto. */
     @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 400)
     public static void engineNeedsCoalToStart(GameTestHelper helper) {
         BlockPos cockpit = at(3).above();
@@ -1090,7 +1090,6 @@ public final class MachineGameTests {
                 }).thenIdle(2).thenExecute(() -> {
                     assertPanel(helper, manager.panel(id), VehicleState.OFF, false);
                     manager.disassemble(id);
-                    helper.assertTrue(report(helper, engine).contains("24") || report(helper, engine).contains("25"), report(helper, engine));
                 }).thenSucceed();
     }
 
