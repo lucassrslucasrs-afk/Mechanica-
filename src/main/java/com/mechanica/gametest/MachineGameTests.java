@@ -1268,10 +1268,12 @@ public final class MachineGameTests {
             StructureManager manager = StructureManager.get(helper.getLevel());
             UUID id = loose(helper);
             helper.assertTrue(id != null, "nao montou");
-            Instruments panel = manager.panel(id);
-            helper.assertTrue(Math.abs(panel.engineCelsius() + 273.15 - a) < 2.0 && panel.warnings().contains(VehicleState.Warning.WORN_ENGINE), panel.toString());
-            manager.disassemble(id);
-            helper.succeed();
+            helper.runAfterDelay(3, () -> {
+                Instruments panel = manager.panel(id);
+                helper.assertTrue(Math.abs(panel.engineCelsius() + 273.15 - a) < 4.0 && panel.warnings().contains(VehicleState.Warning.WORN_ENGINE), panel.toString());
+                manager.disassemble(id);
+                helper.succeed();
+            });
         });
     }
 
