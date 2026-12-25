@@ -104,6 +104,9 @@ public final class Showcase {
             new Shot("cabo_liga", 41.0, GROUND + 1.4, WIRES_Z + 3.2, 180.0F, 18.0F, 20, 30),
             new Shot("cabo_solta", 41.0, GROUND + 1.4, WIRES_Z + 3.2, 180.0F, 18.0F, 20, 30),
             new Shot("cabo_formas", 48.0, GROUND + 2.0, WIRES_Z + 4.5, 180.0F, 20.0F, SETTLE, 1),
+            new Shot("roda_pequena", 86.0, GROUND + 2.0, WIRES_Z + 5.0, 180.0F, 4.0F, 160, 40),
+            new Shot("roda_grande", 98.0, GROUND + 3.0, WIRES_Z + 7.0, 180.0F, 4.0F, 200, 40),
+            new Shot("manivela", 109.5, GROUND + 1.6, WIRES_Z + 3.2, 180.0F, 14.0F, 40, 40),
             new Shot("curto", 7.5, GROUND + 2.0, WIRES_Z + 3.4, 180.0F, 20.0F, 2, 60),
             new Shot("caixa", DROP_X - 3.0, GROUND + 9.4, DROP_Z + 9.0, 205.0F, 14.0F, SETTLE, 1),
             new Shot("cola", DROP_X - 3.0, GROUND + 9.4, DROP_Z + 9.0, 205.0F, 14.0F, SETTLE, 1),
@@ -221,6 +224,13 @@ public final class Showcase {
             return;
         }
         ticks++;
+        if (built && next < SHOTS.size() && SHOTS.get(next).name.equals("manivela")) {
+            game.getSingleplayerServer().execute(() -> {
+                if (game.getSingleplayerServer().overworld().getBlockEntity(new BlockPos(109, GROUND + 1, WIRES_Z)) instanceof com.mechanica.industrial.minecraft.HandCrankBlockEntity crank) {
+                    crank.turn(false);
+                }
+            });
+        }
         if (!built && ticks >= BUILD_AT) {
             built = true;
             game.getSingleplayerServer().execute(() -> build(game));
@@ -424,6 +434,16 @@ public final class Showcase {
         level.getBlockEntity(at).applyComponentsFromItemStack(stack);
     }
 
+    private static void wheel(ServerLevel level, BlockPos hub, String id, int radius) {
+        place(level, hub, block(id).defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
+        place(level, hub.north(), facing(block("generator"), Direction.NORTH));
+        place(level, hub.north().above(), block("electric_lamp").defaultBlockState());
+        for (int y = -radius; y <= radius + 1; y++) { // um muro atras da queda
+            place(level, hub.offset(radius + 1, y, 0), Blocks.STONE_BRICKS.defaultBlockState());
+        }
+        level.setBlock(hub.offset(radius, radius + 1, 0), Blocks.WATER.defaultBlockState(), Block.UPDATE_ALL);
+    }
+
     /** Dois geradores, disjuntor, motor, lampada, bateria, fusivel, transformador e aquecedor esquentando uma fundicao. */
     private static void wires(ServerLevel level, ServerPlayer player) {
         BlockPos o = new BlockPos(0, GROUND, WIRES_Z);
@@ -447,6 +467,14 @@ public final class Showcase {
             place(level, o.offset(x, 1, 0), block("electric_cable").defaultBlockState());
         }
         place(level, o.east(12), block("heat_conductor").defaultBlockState());
+        // rodas de agua com um gerador atras e uma lampada, e uma manivela
+        wheel(level, o.offset(86, 1, 0), "water_wheel", 1);
+        wheel(level, o.offset(98, 2, 0), "large_water_wheel", 2);
+        BlockPos crank = o.offset(109, 1, 0);
+        place(level, crank, facing(block("hand_crank"), Direction.WEST));
+        place(level, crank.east(), facing(block("generator"), Direction.EAST));
+        place(level, crank.east(2), block("electric_lamp").defaultBlockState());
+        place(level, crank.east().below(), Blocks.OAK_PLANKS.defaultBlockState());
         // o cabo em todas as formas: solto, reto deitado e em pe, curva, cruzamento nas tres direcoes
         List.of(new BlockPos(45, 0, 0), new BlockPos(47, 0, 0), new BlockPos(48, 0, 0), new BlockPos(49, 0, 0), new BlockPos(48, 1, 0), new BlockPos(48, 2, 0), new BlockPos(48, 0, 1), new BlockPos(48, 0, -1),
                 new BlockPos(51, 0, 0), new BlockPos(51, 0, 1), new BlockPos(51, 1, 0)).forEach(p -> place(level, o.offset(p), block("electric_cable").defaultBlockState()));

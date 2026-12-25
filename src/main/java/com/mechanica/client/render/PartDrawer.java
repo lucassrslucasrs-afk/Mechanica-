@@ -174,6 +174,11 @@ public final class PartDrawer {
                     if (part.teeth() != null) {
                         around(poses, new Quaternionf().rotationY((float) part.toothOffset(odd)));
                     }
+                    if (part.spread() != 1.0F) {
+                        poses.translate(0.5F, 0.0F, 0.5F);
+                        poses.scale(part.spread(), 1.0F, part.spread());
+                        poses.translate(-0.5F, 0.0F, -0.5F);
+                    }
                     model(part.model(), poses, buffers, 1.0F, 1.0F, 1.0F, light, overlay, distance);
                     poses.popPose();
                 }

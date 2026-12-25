@@ -16,8 +16,11 @@ import com.mechanica.fluid.minecraft.FluidPumpBlock;
 import com.mechanica.industrial.minecraft.AxisPartBlock;
 import com.mechanica.industrial.minecraft.CardanBlock;
 import com.mechanica.industrial.minecraft.ConnectedPipeBlock;
+import com.mechanica.industrial.minecraft.HandCrankBlock;
+import com.mechanica.industrial.minecraft.HandCrankBlockEntity;
 import com.mechanica.industrial.minecraft.MachineBlock;
 import com.mechanica.industrial.minecraft.Operable;
+import com.mechanica.industrial.minecraft.ProcessingBlockEntity;
 import com.mechanica.industrial.minecraft.ReverserBlock;
 import com.mechanica.industrial.minecraft.ShaftNodeBlockEntity;
 import com.mechanica.industrial.minecraft.SteamTurbineBlock;
@@ -362,6 +365,98 @@ public final class MachineGameTests {
                     helper.succeed();
                 });
             });
+        });
+    }
+
+    private static void crank(GameTestHelper helper, BlockPos at, boolean back) {
+        ((HandCrankBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(at))).turn(back);
+    }
+
+    /** Manivela, gerador e lampada, sem combustivel nenhum: acende girando para qualquer lado e apaga ao soltar. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = ONE_MINUTE)
+    public static void crankLightsALamp(GameTestHelper helper) {
+        BlockPos crank = at(2);
+        BlockPos lamp = at(4);
+        helper.setBlock(crank, ModBlocks.HAND_CRANK.get().defaultBlockState().setValue(HandCrankBlock.FACING, Direction.WEST));
+        helper.setBlock(at(3), rotary(ModBlocks.GENERATOR.get(), Direction.EAST));
+        helper.setBlock(lamp, ModBlocks.ELECTRIC_LAMP.get());
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        helper.useBlock(crank, player);
+        helper.onEachTick(() -> {
+            if (helper.getTick() < 100) {
+                crank(helper, crank, helper.getTick() >= 50);
+            }
+        });
+        helper.runAtTickTime(48, () -> {
+            helper.assertTrue(helper.getBlockState(lamp).getValue(ElectricLampBlock.LEVEL) > 0, "nao acendeu a " + omega(helper, crank) + " rad/s");
+            helper.assertTrue(omega(helper, crank) > 15.0, "girou a " + omega(helper, crank));
+        });
+        helper.runAtTickTime(98, () -> {
+            helper.assertTrue(omega(helper, crank) < -15.0, "ao contrario, girou a " + omega(helper, crank));
+            helper.assertTrue(helper.getBlockState(lamp).getValue(ElectricLampBlock.LEVEL) > 0, "ao contrario nao acendeu");
+        });
+        helper.runAtTickTime(170, () -> {
+            helper.assertTrue(omega(helper, crank) == 0.0 && helper.getBlockState(lamp).getValue(ElectricLampBlock.LEVEL) == 0, "continuou sozinha");
+            helper.succeed();
+        });
+    }
+
+    /** A forca de um braco move uma maquina leve. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void crankDrivesASeparator(GameTestHelper helper) {
+        helper.setBlock(at(2), ModBlocks.HAND_CRANK.get().defaultBlockState().setValue(HandCrankBlock.FACING, Direction.WEST));
+        helper.setBlock(at(3), ModBlocks.PROCESSING.get(ProcessKind.SEPARATOR).get().defaultBlockState().setValue(MachineBlock.FACING, Direction.EAST));
+        put(helper, at(3), new ItemStack(Items.GRAVEL, 8));
+        helper.onEachTick(() -> crank(helper, at(2), false));
+        helper.succeedWhen(() -> helper.assertTrue(helper.getLevel().getBlockEntity(helper.absolutePos(at(3))) instanceof ProcessingBlockEntity separator
+                && gravel(separator) < 8, "nao peneirou nada a " + omega(helper, at(2)) + " rad/s"));
+    }
+
+    private static int gravel(ProcessingBlockEntity machine) {
+        CompoundTag saved = machine.saveWithoutMetadata(machine.getLevel().registryAccess());
+        return saved.toString().contains("minecraft:gravel") ? count(saved.toString()) : 0;
+    }
+
+    /** Quantos cascalhos ainda ha, somando as pilhas salvas. */
+    private static int count(String saved) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\{[^{}]*minecraft:gravel[^{}]*\\}").matcher(saved);
+        int sum = 0;
+        while (m.find()) {
+            java.util.regex.Matcher n = java.util.regex.Pattern.compile("count:(\\d+)").matcher(m.group());
+            sum += n.find() ? Integer.parseInt(n.group(1)) : 0;
+        }
+        return sum;
+    }
+
+    /** Uma queda de agua gira a roda, o gerador e a lampada; um bloco no caminho a trava; sem agua, para. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void waterfallTurnsAWheel(GameTestHelper helper) {
+        BlockPos wheel = at(2);
+        BlockPos lamp = at(4);
+        BlockPos pool = wheel.south().below(2);
+        for (BlockPos p : List.of(pool.below(), pool.north(), pool.south(), pool.east(), pool.west())) {
+            helper.setBlock(p, Blocks.GLASS);
+        }
+        helper.setBlock(wheel, ModBlocks.WATER_WHEEL.get().defaultBlockState().setValue(AxisPartBlock.AXIS, Direction.Axis.X));
+        helper.setBlock(at(3), rotary(ModBlocks.GENERATOR.get(), Direction.EAST));
+        helper.setBlock(lamp, ModBlocks.ELECTRIC_LAMP.get());
+        helper.setBlock(wheel.south().above(2), Blocks.WATER);
+        helper.runAtTickTime(ONE_MINUTE / 4, () -> {
+            helper.assertTrue(omega(helper, wheel) > 15.0, "a roda gira a " + omega(helper, wheel) + " rad/s");
+            helper.assertTrue(helper.getBlockState(lamp).getValue(ElectricLampBlock.LEVEL) > 0, "nao acendeu");
+            helper.setBlock(wheel.north(), Blocks.STONE);
+        });
+        helper.runAtTickTime(ONE_MINUTE / 2, () -> {
+            helper.assertTrue(omega(helper, wheel) == 0.0, "atravessou a pedra a " + omega(helper, wheel));
+            helper.setBlock(wheel.north(), Blocks.AIR);
+        });
+        helper.runAtTickTime(3 * ONE_MINUTE / 4, () -> {
+            helper.assertTrue(omega(helper, wheel) > 15.0, "nao voltou a girar");
+            helper.setBlock(wheel.south().above(2), Blocks.AIR);
+        });
+        helper.runAtTickTime(ONE_MINUTE + ONE_MINUTE / 4, () -> {
+            helper.assertTrue(omega(helper, wheel) == 0.0, "girou sem agua a " + omega(helper, wheel));
+            helper.succeed();
         });
     }
 

@@ -41,3 +41,36 @@ g.rect(2, 2, 13, 15, WOOD[2]).rect(2, 2, 13, 2, WOOD[4]).rect(13, 3, 13, 15, WOO
 for y, w in ((5, 6), (7, 5), (9, 6)): g.rect(5, y, 4 + w, y, CREAM[1])
 g.rect(9, 10, 10, 12, RED[3]).px(8, 11, RED[3]).px(11, 11, RED[2]).rect(6, 1, 9, 3, BRASS[2]).rect(6, 1, 9, 1, BRASS[4]).rect(7, 0, 8, 0, BRASS[3])
 ITEMS['waybill'] = g
+
+# ---------- forca sem combustivel ----------
+paddle = tex('wheel_planks', planks(WOOD, 211)); rim_t = tex('wheel_rim', (lambda t: t.rect(0, 0, 15, 0, WOOD[4]).rect(0, 3, 15, 3, WOOD[0]).rivet(SLATE, (2, 1), (12, 1)))(planks(WOOD, 212)))
+hub_t = tex('wheel_hub', panel(SLATE, 213))
+def flat(b, z=1.0):
+    """Textura pelo tamanho de verdade da face, para nao borrar o que passa do bloco; {@code z} encolhe a peca em volta do eixo."""
+    a, c = b['from'], b['to']; s = [min(16, c[k] - a[k]) for k in range(3)]
+    for n, f in b['faces'].items():
+        u, v = {'n': (0, 1), 's': (0, 1), 'e': (2, 1), 'w': (2, 1), 'u': (0, 2), 'd': (0, 2)}[n[0]]; f['uv'] = [0, 0, s[u], s[v]]; f.pop('cullface', None)
+    for p in (a, c):
+        for k in (0, 2): p[k] = round(8 + (p[k] - 8) * z, 3)
+    return b
+def spokes(sides, r0, r1, half, y0, y1, t, z=1.0, shift=0):
+    """Uma caixa por raio: de r0 a r1 do centro, {@code half} para cada lado."""
+    out = []; angles = {4: (0,), 8: (0, 45), 16: (-22.5, 0, 22.5, 45)}[sides]
+    for a in angles:
+        for (x0, z0, x1, z1) in ((8 + r0, 8 - half, 8 + r1, 8 + half), (8 - r1, 8 - half, 8 - r0, 8 + half), (8 - half, 8 + r0, 8 + half, 8 + r1), (8 - half, 8 - r1, 8 + half, 8 - r0)):
+            d = .03 * (angles.index(a) + shift); out.append(flat(box((x0, y0 + d, z0), (x1, y1 - d, z1), t, rot=('y', a, (8, 8, 8)) if a else None), z))
+    return out
+def water_wheel(name, r, sides, z, segments):
+    import math
+    half = r * math.tan(math.pi / sides); els = []
+    for y in (2.6, 11.4): els += spokes(sides, r - 2.6, r, half, y, y + 2, '#r', z)                       # dois aros
+    els += spokes(sides, r - 6.5, r + 2, .7, 2.2, 13.8, '#p', z, 4)                                       # pas
+    for a, b in segments:
+        for y in (3, 11.8): els += spokes(8 if sides > 8 else 4, a, b, 1, y, y + 1.2, '#s', z)           # raios
+    part(name, {'p': paddle, 'r': rim_t, 's': timber}, els)
+water_wheel('water_wheel', 20.5, 8, 1.0, [(4, 18)]); water_wheel('large_water_wheel', 36, 16, .6, [(5, 19), (19, 33.5)])
+for n, h in (('water_wheel', 5), ('large_water_wheel', 6)):
+    model(n, {'h': hub_t, 'b': brass}, [box((8 - h, 2, 8 - h), (8 + h, 14, 8 + h), '#h'), box((5, 1, 5), (11, 15, 11), '#b')], hub_t); PARTS_OF[n] = ['shaft', n]
+DISPLAY['water_wheel'] = .34; DISPLAY['large_water_wheel'] = .34
+machine('hand_crank', {'t': timber, 's': s_steel, 'b': brass}, [box((4, 4, 11.5), (12, 12, 13), '#t'), box((5.5, 5.5, 8), (10.5, 10.5, 11.5), '#b')], ['crank_arm'])
+part('crank_arm', {'s': s_steel, 'w': timber, 'd': s_dark}, [box((7, 7, 5), (9, 9, 12), '#s'), box((6.6, 6.4, 3.6), (9.4, 15.6, 5.2), '#d'), box((7.1, 13, -2.6), (8.9, 14.8, 3.6), '#w')])

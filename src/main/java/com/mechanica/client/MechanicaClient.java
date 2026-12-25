@@ -75,6 +75,8 @@ public final class MechanicaClient {
         event.registerBlockEntityRenderer(ModBlockEntities.STORAGE_BIN.get(), BinRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.CASTING_TABLE.get(), CastingTableRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.SHAFT.get(), MovingPartRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.HAND_CRANK.get(), MovingPartRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.WATER_WHEEL.get(), MovingPartRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.TRANSMISSION.get(), MovingPartRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.PULLEY.get(), PulleyRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.FUEL_ENGINE.get(), MovingPartRenderer::new);

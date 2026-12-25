@@ -26,6 +26,8 @@ final class MovingParts {
      * giram cinco vezes mais devagar que na simulacao, na mesma proporcao entre si.
      */
     static final double SLOW = 0.2;
+    /** As rodas de agua giram devagar: a caixa de engrenagens no cubo acelera o eixo. */
+    private static final double WATER = 0.3 * SLOW;
     /** Cursos por volta da maquina. */
     static final double STROKE = SLOW * 0.35;
     /** Pixels por metro. */
@@ -42,6 +44,9 @@ final class MovingParts {
 
     private static final Map<String, List<MovingPart>> BY_BLOCK = Map.ofEntries(
             Map.entry("shaft", List.of(AXLE)),
+            Map.entry("hand_crank", List.of(STUB, part("crank_arm", SHAFT, spin(Z, 8, 8, 8, SLOW)))),
+            Map.entry("water_wheel", List.of(AXLE, part("water_wheel", SHAFT, spin(Y, 8, 8, 8, WATER)))),
+            Map.entry("large_water_wheel", List.of(AXLE, part("large_water_wheel", SHAFT, spin(Y, 8, 8, 8, 0.6 * WATER)).spread(5.0F / 3.0F))),
             Map.entry("cogwheel", List.of(AXLE, part("cogwheel", SHAFT, spin(Y, 8, 8, 8, SLOW)).meshing(Cog.Size.SMALL))),
             Map.entry("large_cogwheel", List.of(AXLE, part("large_cogwheel", SHAFT, spin(Y, 8, 8, 8, SLOW)).meshing(Cog.Size.LARGE))),
             Map.entry("pulley", List.of(AXLE, part("pulley_wheel", SHAFT, spin(Y, 8, 8, 8, SLOW)))),

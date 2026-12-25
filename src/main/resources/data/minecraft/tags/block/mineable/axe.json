@@ -1,6 +1,9 @@
 {
   "values": [
     "mechanica:contract_board",
-    "mechanica:freight_crate"
+    "mechanica:freight_crate",
+    "mechanica:hand_crank",
+    "mechanica:large_water_wheel",
+    "mechanica:water_wheel"
   ]
 }

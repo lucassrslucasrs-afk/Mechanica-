@@ -25,7 +25,9 @@ import com.mechanica.industrial.minecraft.CondenserBlockEntity;
 import com.mechanica.industrial.minecraft.EngineCoreBlockEntity;
 import com.mechanica.industrial.minecraft.FoundryBlockEntity;
 import com.mechanica.industrial.minecraft.FuelEngineBlockEntity;
+import com.mechanica.industrial.minecraft.HandCrankBlockEntity;
 import com.mechanica.industrial.minecraft.HeatTreaterBlockEntity;
+import com.mechanica.industrial.minecraft.WaterWheelBlockEntity;
 import com.mechanica.industrial.minecraft.MachineToolBlock;
 import com.mechanica.industrial.minecraft.MachineToolBlockEntity;
 import com.mechanica.industrial.minecraft.ProcessingBlock;
@@ -72,6 +74,10 @@ public final class ModBlockEntities {
     public static final DeferredRegister<BlockEntityType<?>> REGISTER =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MechanicaConstants.MOD_ID);
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<HandCrankBlockEntity>> HAND_CRANK = REGISTER.register("hand_crank",
+            () -> BlockEntityType.Builder.of(HandCrankBlockEntity::new, ModBlocks.HAND_CRANK.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WaterWheelBlockEntity>> WATER_WHEEL = REGISTER.register("water_wheel",
+            () -> BlockEntityType.Builder.of(WaterWheelBlockEntity::new, ModBlocks.WATER_WHEEL.get(), ModBlocks.LARGE_WATER_WHEEL.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ShaftBlockEntity>> SHAFT = REGISTER.register("shaft",
             () -> BlockEntityType.Builder.of(ShaftBlockEntity::new, ModBlocks.SHAFT.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TransmissionBlockEntity>> TRANSMISSION = REGISTER.register("transmission",

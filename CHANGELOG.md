@@ -3,6 +3,10 @@
 ## Em desenvolvimento
 - **Baterias guardam a carga** ao serem quebradas e colocadas de novo, cada uma com a sua energia e o seu desgaste. Na mochila, mostram uma barra e a carga em MJ. As nunca usadas continuam se empilhando.
 - **Terminais da bateria:** ela só carrega e entrega por um cabo preso no encaixe de cobre, e é colocada como um pistão, em seis direções. Baterias de mundos antigos ficam com os terminais para cima; as que eram ligadas por outro lado precisam ser recolocadas.
+- **Manivela:** segure o clique e gire uma máquina leve ou um gerador com o braço. Gasta um pouco de fome.
+- **Roda de água pequena e grande:** 3 kW e 9 kW de graça com uma queda de água, metade com um riacho.
+- **Gerador mais claro:** o clique mostra a força no eixo, a potência que ele toma e quanto rende.
+- **Lição nova no manual:** manivela e roda de água.
 - **Cabos novos:** modelo 3D com capa de borracha, filete de cobre, caixa nas curvas e plugue de latão que entra em cada aparelho, sem vão.
 - **Energia à vista:** pulsos de luz correm pelos cabos no sentido real da corrente. Ficam mais rápidos e claros com mais corrente, e vermelhos quando o cabo está perto de derreter.
 - **Ligar e soltar um cabo** tem animação, faíscas e som.

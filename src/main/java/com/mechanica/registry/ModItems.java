@@ -28,6 +28,12 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> REVERSER = REGISTER.registerSimpleBlockItem(ModBlocks.REVERSER);
     public static final DeferredItem<BlockItem> FUEL_ENGINE = REGISTER.registerSimpleBlockItem(ModBlocks.FUEL_ENGINE);
 
+    static {
+        REGISTER.registerSimpleBlockItem(ModBlocks.HAND_CRANK);
+        REGISTER.registerSimpleBlockItem(ModBlocks.WATER_WHEEL);
+        REGISTER.registerSimpleBlockItem(ModBlocks.LARGE_WATER_WHEEL);
+    }
+
     public static final DeferredItem<Item> IRON_PLATE = REGISTER.registerSimpleItem("iron_plate");
     public static final DeferredItem<Item> COPPER_PLATE = REGISTER.registerSimpleItem("copper_plate");
     public static final DeferredItem<Item> IRON_DUST = REGISTER.registerSimpleItem("iron_dust");

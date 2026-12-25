@@ -29,6 +29,7 @@ import com.mechanica.industrial.minecraft.CondenserBlock;
 import com.mechanica.industrial.minecraft.EngineCoreBlock;
 import com.mechanica.industrial.minecraft.FoundryBlock;
 import com.mechanica.industrial.minecraft.FuelEngineBlock;
+import com.mechanica.industrial.minecraft.HandCrankBlock;
 import com.mechanica.industrial.minecraft.HeatTreaterBlock;
 import com.mechanica.industrial.minecraft.MachineToolBlock;
 import com.mechanica.industrial.minecraft.ModuleBlock;
@@ -40,8 +41,10 @@ import com.mechanica.industrial.minecraft.RotorModuleBlock;
 import com.mechanica.industrial.minecraft.ShaftBlock;
 import com.mechanica.industrial.minecraft.SteamPipeBlock;
 import com.mechanica.industrial.minecraft.SteamTurbineBlock;
+import com.mechanica.industrial.minecraft.WaterWheelBlock;
 import com.mechanica.industrial.modular.ModuleKind;
 import com.mechanica.industrial.processing.ProcessKind;
+import com.mechanica.industrial.water.WheelSize;
 import com.mechanica.mechanical.grid.Cog;
 import com.mechanica.storage.bulk.StorageKind;
 import com.mechanica.storage.minecraft.DispatcherBlock;
@@ -90,6 +93,12 @@ public final class ModBlocks {
 
     public static final DeferredBlock<ShaftBlock> SHAFT = REGISTER.registerBlock("shaft", ShaftBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0F, 6.0F).sound(SoundType.METAL).noOcclusion());
+    public static final DeferredBlock<HandCrankBlock> HAND_CRANK = REGISTER.registerBlock("hand_crank", HandCrankBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0F, 3.0F).sound(SoundType.WOOD).noOcclusion());
+    public static final DeferredBlock<WaterWheelBlock> WATER_WHEEL = REGISTER.registerBlock("water_wheel", p -> new WaterWheelBlock(WheelSize.SMALL, p),
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0F, 3.0F).sound(SoundType.WOOD).noOcclusion());
+    public static final DeferredBlock<WaterWheelBlock> LARGE_WATER_WHEEL = REGISTER.registerBlock("large_water_wheel", p -> new WaterWheelBlock(WheelSize.LARGE, p),
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5F, 3.0F).sound(SoundType.WOOD).noOcclusion());
     public static final DeferredBlock<CogwheelBlock> COGWHEEL = REGISTER.registerBlock("cogwheel", p -> new CogwheelBlock(Cog.Size.SMALL, p), transmission());
     public static final DeferredBlock<CogwheelBlock> LARGE_COGWHEEL = REGISTER.registerBlock("large_cogwheel", p -> new CogwheelBlock(Cog.Size.LARGE, p),
             transmission());

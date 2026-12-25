@@ -15,6 +15,18 @@ power = dict(id='power', icon='fuel_engine', items=['fuel_engine', 'shaft', 'pre
     dict(add={E: 'fuel_engine[facing=west,lit=true]'}, turn=turning((E, S1, S2, P), FAST), text=('Clique no motor com carvão e na prensa com um lingote. Com a mão vazia, você pega o que ficou pronto e lê o estado da máquina.', 'Click the engine with coal and the press with an ingot. With an empty hand you collect the result and read the machine\'s status.')),
 ])
 
+# ---------- sem combustivel ----------
+WH, GW, LW, HC = (0, 1, 0), (0, 1, -1), (0, 1, -2), (3, 1, 0)
+fall = {(1, 3, 0): 'minecraft:water', **{(1, y, 0): 'minecraft:water[level=8]' for y in (2, 1, 0)}, (1, -1, 0): 'minecraft:stone_bricks', (3, 1, -1): 'generator[facing=north]', (3, 1, -2): 'electric_lamp[level=15]'}
+free = dict(id='free', icon='water_wheel', items=['hand_crank', 'water_wheel', 'large_water_wheel'], title=('Manivela e roda de água', 'Hand crank and water wheel'), steps=[
+    dict(add={HC: 'hand_crank[facing=south]', (3, 1, -1): 'generator[facing=north]', (3, 1, -2): 'electric_lamp[level=15]'}, mark=[HC], turn=turning((HC, (3, 1, -1)), FAST),
+         text=('Sem motor? Segure o clique na manivela, com a mão vazia. Ela move um gerador e uma lâmpada, ou uma máquina leve. Agachado, gira ao contrário. Dá um pouco de fome.', 'No engine yet? Hold right click on the hand crank with an empty hand. It drives a generator and a lamp, or a light machine. Sneak to turn the other way. It makes you a little hungry.')),
+    dict(add={WH: 'water_wheel[axis=z]', GW: 'generator[facing=north]', LW: 'electric_lamp[level=15]', **fall}, mark=[WH], turn=turning((WH, GW), FAST),
+         text=('A roda de água gira de graça. Faça a água cair num dos lados dela: uma queda de um bloco de largura já dá força total. Um riacho por baixo dá metade.', 'The water wheel turns for free. Let water fall on one side of it: a waterfall one block wide already gives full power. A stream underneath gives half.')),
+    dict(mark=[WH], turn=turning((WH, GW), FAST),
+         text=('A pequena ocupa 3 blocos de altura e dá até 3 kW; a grande, 5 blocos e 9 kW. Deixe livre todo o espaço em volta: um bloco no caminho a trava.', 'The small one is 3 blocks tall and gives up to 3 kW; the large one is 5 blocks and 9 kW. Keep all the space around it clear: a block in the way stops it.')),
+])
+
 # ---------- 2 engrenagens ----------
 C1, C2, BIG, PA, PB = (1, 0, 0), (1, 0, 1), (1, 1, 2), (2, 1, 2), (2, 1, 5)
 gears = dict(id='gears', yaw=-40, icon='cogwheel', items=['cogwheel', 'large_cogwheel', 'cardan', 'reverser', 'pulley', 'drive_belt', 'clutch', 'speed_controller'], title=('Engrenagens e correias', 'Gears and belts'), steps=[
@@ -163,4 +175,4 @@ trouble = dict(id='trouble', icon='minecraft:iron_ingot', items=['machine_contro
     dict(remove=[(3, 0, 1)], turn=turning((E, S1, S2, P), FAST), mark=[P], text=('Máquinas se gastam. Clique com um lingote de ferro para consertar. Num veículo, o painel avisa peça solta, engrenagem travada e falta de força.', 'Machines wear out. Click with an iron ingot to repair. In a vehicle, the panel warns about loose parts, jammed gears and lack of power.')),
 ])
 
-LESSONS = [power, gears, line, metal, machining, electricity, steam, core, bearing, piston, car, wheels, helicopter, airplane, deliveries, trouble]
+LESSONS = [power, free, gears, line, metal, machining, electricity, steam, core, bearing, piston, car, wheels, helicopter, airplane, deliveries, trouble]

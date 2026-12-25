@@ -15,6 +15,9 @@
   "rewards": {
     "recipes": [
       "mechanica:shaft",
+      "mechanica:hand_crank",
+      "mechanica:water_wheel",
+      "mechanica:large_water_wheel",
       "mechanica:fuel_engine",
       "mechanica:press",
       "mechanica:engineer_manual",
