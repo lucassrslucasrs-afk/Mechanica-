@@ -5,6 +5,7 @@
 - **Terminais da bateria:** ela só carrega e entrega por um cabo preso no encaixe de cobre, e é colocada como um pistão, em seis direções. Baterias de mundos antigos ficam com os terminais para cima; as que eram ligadas por outro lado precisam ser recolocadas.
 - **Manivela:** segure o clique e gire uma máquina leve ou um gerador com o braço. Gasta um pouco de fome.
 - **Roda de água pequena e grande:** 3 kW e 9 kW de graça com uma queda de água, metade com um riacho.
+- **Corrigido:** água corrente arrancava eixos, engrenagens, cabos e lâmpadas.
 - **Gerador mais claro:** o clique mostra a força no eixo, a potência que ele toma e quanto rende.
 - **Lição nova no manual:** manivela e roda de água.
 - **Cabos novos:** modelo 3D com capa de borracha, filete de cobre, caixa nas curvas e plugue de latão que entra em cada aparelho, sem vão.

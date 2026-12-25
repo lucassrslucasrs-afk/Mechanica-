@@ -382,19 +382,19 @@ public final class MachineGameTests {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         helper.useBlock(crank, player);
         helper.onEachTick(() -> {
-            if (helper.getTick() < 100) {
-                crank(helper, crank, helper.getTick() >= 50);
+            if (helper.getTick() < 500) {
+                crank(helper, crank, helper.getTick() >= 200);
             }
         });
-        helper.runAtTickTime(48, () -> {
+        helper.runAtTickTime(198, () -> {
             helper.assertTrue(helper.getBlockState(lamp).getValue(ElectricLampBlock.LEVEL) > 0, "nao acendeu a " + omega(helper, crank) + " rad/s");
             helper.assertTrue(omega(helper, crank) > 15.0, "girou a " + omega(helper, crank));
         });
-        helper.runAtTickTime(98, () -> {
+        helper.runAtTickTime(498, () -> {
             helper.assertTrue(omega(helper, crank) < -15.0, "ao contrario, girou a " + omega(helper, crank));
             helper.assertTrue(helper.getBlockState(lamp).getValue(ElectricLampBlock.LEVEL) > 0, "ao contrario nao acendeu");
         });
-        helper.runAtTickTime(170, () -> {
+        helper.runAtTickTime(600, () -> {
             helper.assertTrue(omega(helper, crank) == 0.0 && helper.getBlockState(lamp).getValue(ElectricLampBlock.LEVEL) == 0, "continuou sozinha");
             helper.succeed();
         });

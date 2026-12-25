@@ -14,9 +14,9 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Manivela. Uma pessoa da 450 W, o que um ciclista forte sustenta; engrenagens dentro dela chegam a rotacao das maquinas. */
+/** Manivela. 600 W, um pouco mais que um braco de verdade, para o gerador pegar rotacao em uns cinco segundos; engrenagens dentro dela chegam a rotacao das maquinas. */
 public final class HandCrankBlockEntity extends ShaftNodeBlockEntity {
-    public static final TorqueSource ARM = new TorqueSource(100.0, 30.0, 50.0, 1.0, 450.0);
+    public static final TorqueSource ARM = new TorqueSource(130.0, 30.0, 65.0, 1.0, 600.0);
     private static final MigrationChain<CompoundTag> MIGRATIONS = MigrationChain.<CompoundTag>builder(1).build();
     private static final Friction BEARINGS = new Friction(0.5, 0.01);
     private static final double INERTIA = 3.0;

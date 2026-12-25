@@ -92,13 +92,14 @@ public final class ModBlocks {
     public static final DeferredRegister.Blocks REGISTER = DeferredRegister.createBlocks(MechanicaConstants.MOD_ID);
 
     public static final DeferredBlock<ShaftBlock> SHAFT = REGISTER.registerBlock("shaft", ShaftBlock::new,
-            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0F, 6.0F).sound(SoundType.METAL).noOcclusion());
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0F, 6.0F).sound(SoundType.METAL).noOcclusion().forceSolidOn());
+    // forceSolidOn: sem isto, agua corrente arrancaria blocos finos, e roda de agua fica no meio dela
     public static final DeferredBlock<HandCrankBlock> HAND_CRANK = REGISTER.registerBlock("hand_crank", HandCrankBlock::new,
-            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0F, 3.0F).sound(SoundType.WOOD).noOcclusion());
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0F, 3.0F).sound(SoundType.WOOD).noOcclusion().forceSolidOn());
     public static final DeferredBlock<WaterWheelBlock> WATER_WHEEL = REGISTER.registerBlock("water_wheel", p -> new WaterWheelBlock(WheelSize.SMALL, p),
-            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0F, 3.0F).sound(SoundType.WOOD).noOcclusion());
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0F, 3.0F).sound(SoundType.WOOD).noOcclusion().forceSolidOn());
     public static final DeferredBlock<WaterWheelBlock> LARGE_WATER_WHEEL = REGISTER.registerBlock("large_water_wheel", p -> new WaterWheelBlock(WheelSize.LARGE, p),
-            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5F, 3.0F).sound(SoundType.WOOD).noOcclusion());
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5F, 3.0F).sound(SoundType.WOOD).noOcclusion().forceSolidOn());
     public static final DeferredBlock<CogwheelBlock> COGWHEEL = REGISTER.registerBlock("cogwheel", p -> new CogwheelBlock(Cog.Size.SMALL, p), transmission());
     public static final DeferredBlock<CogwheelBlock> LARGE_COGWHEEL = REGISTER.registerBlock("large_cogwheel", p -> new CogwheelBlock(Cog.Size.LARGE, p),
             transmission());
@@ -119,7 +120,7 @@ public final class ModBlocks {
     public static final DeferredBlock<ElectricCableBlock> ELECTRIC_CABLE = REGISTER.registerBlock("electric_cable", ElectricCableBlock::new,
             transmission());
     public static final DeferredBlock<GeneratorBlock> GENERATOR = REGISTER.registerBlock("generator", GeneratorBlock::new,
-            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops());
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().forceSolidOn().requiresCorrectToolForDrops());
     public static final DeferredBlock<ElectricMotorBlock> ELECTRIC_MOTOR = REGISTER.registerBlock("electric_motor", ElectricMotorBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops());
     public static final DeferredBlock<TransformerBlock> TRANSFORMER = REGISTER.registerBlock("transformer", TransformerBlock::new,
@@ -132,7 +133,7 @@ public final class ModBlocks {
             transmission()
                     .lightLevel(s -> s.getValue(ElectricLampBlock.LEVEL)));
     public static final DeferredBlock<ElectricHeaterBlock> ELECTRIC_HEATER = REGISTER.registerBlock("electric_heater", ElectricHeaterBlock::new,
-            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops()
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().forceSolidOn().requiresCorrectToolForDrops()
                     .lightLevel(s -> s.getValue(ElectricHeaterBlock.LIT) ? HEATER_LIGHT : 0));
     public static final DeferredBlock<HeatConductorBlock> HEAT_CONDUCTOR = REGISTER.registerBlock("heat_conductor", HeatConductorBlock::new,
             transmission());
@@ -233,7 +234,7 @@ public final class ModBlocks {
     }
 
     private static BlockBehaviour.Properties transmission() {
-        return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0F, 6.0F).sound(SoundType.METAL).noOcclusion();
+        return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0F, 6.0F).sound(SoundType.METAL).noOcclusion().forceSolidOn();
     }
 
     /** Um bloco por nivel. */
