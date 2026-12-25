@@ -20,7 +20,7 @@
 | Carro com três caixotes de 300 kg | dirigido pelo teste automático: após 1,5 s, 12 km/h; o mesmo carro vazio, 24 km/h |
 | Bateria guarda a carga | nos testes dentro do jogo, com jogador simulado: carregou por um cabo, foi quebrada, voltou ao lugar e passou por um veículo montado com a mesma energia; a nunca usada volta igual a uma nova |
 | Terminais da bateria | nos testes dentro do jogo: encostada no gerador, ou com cabo num lado sem terminais, não carrega; com cabo nos terminais, carrega. Colocada em 72 ângulos, apontou sempre para onde um pistão apontaria |
-| Luzes da bateria | carregando, com a barra pulsando, e a barra de carga na mochila: vistas em fotos. Entregando e parada por defeito: só no desenho, fora do jogo |
+| Luzes da bateria | carregando, com a barra pulsando, e a barra de carga na mochila: vistas em fotos. Também entregando (laranja) e gasta (vermelha), com os terminais nas seis direções |
 | Desligar o motor | nos testes dentro do jogo: a linha para em até 4 s, um eixo colocado depois não gira, religar funciona, e retirar o motor também para tudo. Motor elétrico e gerador alimentando um ao outro param sozinhos |
 | Mão nos corpos soltos | pelo teste automático, com o mouse: ergueu uma caixa de 130 kg, arrastou uma pedra de 210 kg por quase 4 m e empurrou um carro sem carvão por 19 m |
 | Sons | o jogo tocou os sons contínuos das máquinas, da eletricidade e dos veículos, e o áudio foi gravado num arquivo. Os níveis foram medidos: a fábrica não estoura mais. **Ninguém ouviu ainda** para dizer se são agradáveis |
