@@ -1,0 +1,229 @@
+{
+  "variants": {
+    "facing=north,parts=0,rotor=none": {
+      "model": "mechanica:block/industrial_motor_housing_0"
+    },
+    "facing=east,parts=0,rotor=none": {
+      "model": "mechanica:block/industrial_motor_housing_0",
+      "y": 90
+    },
+    "facing=south,parts=0,rotor=none": {
+      "model": "mechanica:block/industrial_motor_housing_0",
+      "y": 180
+    },
+    "facing=west,parts=0,rotor=none": {
+      "model": "mechanica:block/industrial_motor_housing_0",
+      "y": 270
+    },
+    "facing=north,parts=0,rotor=copper": {
+      "model": "mechanica:block/industrial_motor_housing_0"
+    },
+    "facing=east,parts=0,rotor=copper": {
+      "model": "mechanica:block/industrial_motor_housing_0",
+      "y": 90
+    },
+    "facing=south,parts=0,rotor=copper": {
+      "model": "mechanica:block/industrial_motor_housing_0",
+      "y": 180
+    },
+    "facing=west,parts=0,rotor=copper": {
+      "model": "mechanica:block/industrial_motor_housing_0",
+      "y": 270
+    },
+    "facing=north,parts=0,rotor=magnet": {
+      "model": "mechanica:block/industrial_motor_housing_0"
+    },
+    "facing=east,parts=0,rotor=magnet": {
+      "model": "mechanica:block/industrial_motor_housing_0",
+      "y": 90
+    },
+    "facing=south,parts=0,rotor=magnet": {
+      "model": "mechanica:block/industrial_motor_housing_0",
+      "y": 180
+    },
+    "facing=west,parts=0,rotor=magnet": {
+      "model": "mechanica:block/industrial_motor_housing_0",
+      "y": 270
+    },
+    "facing=north,parts=1,rotor=none": {
+      "model": "mechanica:block/industrial_motor_housing_1"
+    },
+    "facing=east,parts=1,rotor=none": {
+      "model": "mechanica:block/industrial_motor_housing_1",
+      "y": 90
+    },
+    "facing=south,parts=1,rotor=none": {
+      "model": "mechanica:block/industrial_motor_housing_1",
+      "y": 180
+    },
+    "facing=west,parts=1,rotor=none": {
+      "model": "mechanica:block/industrial_motor_housing_1",
+      "y": 270
+    },
+    "facing=north,parts=1,rotor=copper": {
+      "model": "mechanica:block/industrial_motor_housing_1"
+    },
+    "facing=east,parts=1,rotor=copper": {
+      "model": "mechanica:block/industrial_motor_housing_1",
+      "y": 90
+    },
+    "facing=south,parts=1,rotor=copper": {
+      "model": "mechanica:block/industrial_motor_housing_1",
+      "y": 180
+    },
+    "facing=west,parts=1,rotor=copper": {
+      "model": "mechanica:block/industrial_motor_housing_1",
+      "y": 270
+    },
+    "facing=north,parts=1,rotor=magnet": {
+      "model": "mechanica:block/industrial_motor_housing_1"
+    },
+    "facing=east,parts=1,rotor=magnet": {
+      "model": "mechanica:block/industrial_motor_housing_1",
+      "y": 90
+    },
+    "facing=south,parts=1,rotor=magnet": {
+      "model": "mechanica:block/industrial_motor_housing_1",
+      "y": 180
+    },
+    "facing=west,parts=1,rotor=magnet": {
+      "model": "mechanica:block/industrial_motor_housing_1",
+      "y": 270
+    },
+    "facing=north,parts=2,rotor=none": {
+      "model": "mechanica:block/industrial_motor_housing_2"
+    },
+    "facing=east,parts=2,rotor=none": {
+      "model": "mechanica:block/industrial_motor_housing_2",
+      "y": 90
+    },
+    "facing=south,parts=2,rotor=none": {
+      "model": "mechanica:block/industrial_motor_housing_2",
+      "y": 180
+    },
+    "facing=west,parts=2,rotor=none": {
+      "model": "mechanica:block/industrial_motor_housing_2",
+      "y": 270
+    },
+    "facing=north,parts=2,rotor=copper": {
+      "model": "mechanica:block/industrial_motor_housing_2"
+    },
+    "facing=east,parts=2,rotor=copper": {
+      "model": "mechanica:block/industrial_motor_housing_2",
+      "y": 90
+    },
+    "facing=south,parts=2,rotor=copper": {
+      "model": "mechanica:block/industrial_motor_housing_2",
+      "y": 180
+    },
+    "facing=west,parts=2,rotor=copper": {
+      "model": "mechanica:block/industrial_motor_housing_2",
+      "y": 270
+    },
+    "facing=north,parts=2,rotor=magnet": {
+      "model": "mechanica:block/industrial_motor_housing_2"
+    },
+    "facing=east,parts=2,rotor=magnet": {
+      "model": "mechanica:block/industrial_motor_housing_2",
+      "y": 90
+    },
+    "facing=south,parts=2,rotor=magnet": {
+      "model": "mechanica:block/industrial_motor_housing_2",
+      "y": 180
+    },
+    "facing=west,parts=2,rotor=magnet": {
+      "model": "mechanica:block/industrial_motor_housing_2",
+      "y": 270
+    },
+    "facing=north,parts=3,rotor=none": {
+      "model": "mechanica:block/industrial_motor_housing_3_copper"
+    },
+    "facing=east,parts=3,rotor=none": {
+      "model": "mechanica:block/industrial_motor_housing_3_copper",
+      "y": 90
+    },
+    "facing=south,parts=3,rotor=none": {
+      "model": "mechanica:block/industrial_motor_housing_3_copper",
+      "y": 180
+    },
+    "facing=west,parts=3,rotor=none": {
+      "model": "mechanica:block/industrial_motor_housing_3_copper",
+      "y": 270
+    },
+    "facing=north,parts=3,rotor=copper": {
+      "model": "mechanica:block/industrial_motor_housing_3_copper"
+    },
+    "facing=east,parts=3,rotor=copper": {
+      "model": "mechanica:block/industrial_motor_housing_3_copper",
+      "y": 90
+    },
+    "facing=south,parts=3,rotor=copper": {
+      "model": "mechanica:block/industrial_motor_housing_3_copper",
+      "y": 180
+    },
+    "facing=west,parts=3,rotor=copper": {
+      "model": "mechanica:block/industrial_motor_housing_3_copper",
+      "y": 270
+    },
+    "facing=north,parts=3,rotor=magnet": {
+      "model": "mechanica:block/industrial_motor_housing_3_magnet"
+    },
+    "facing=east,parts=3,rotor=magnet": {
+      "model": "mechanica:block/industrial_motor_housing_3_magnet",
+      "y": 90
+    },
+    "facing=south,parts=3,rotor=magnet": {
+      "model": "mechanica:block/industrial_motor_housing_3_magnet",
+      "y": 180
+    },
+    "facing=west,parts=3,rotor=magnet": {
+      "model": "mechanica:block/industrial_motor_housing_3_magnet",
+      "y": 270
+    },
+    "facing=north,parts=4,rotor=none": {
+      "model": "mechanica:block/industrial_motor_housing_4_copper"
+    },
+    "facing=east,parts=4,rotor=none": {
+      "model": "mechanica:block/industrial_motor_housing_4_copper",
+      "y": 90
+    },
+    "facing=south,parts=4,rotor=none": {
+      "model": "mechanica:block/industrial_motor_housing_4_copper",
+      "y": 180
+    },
+    "facing=west,parts=4,rotor=none": {
+      "model": "mechanica:block/industrial_motor_housing_4_copper",
+      "y": 270
+    },
+    "facing=north,parts=4,rotor=copper": {
+      "model": "mechanica:block/industrial_motor_housing_4_copper"
+    },
+    "facing=east,parts=4,rotor=copper": {
+      "model": "mechanica:block/industrial_motor_housing_4_copper",
+      "y": 90
+    },
+    "facing=south,parts=4,rotor=copper": {
+      "model": "mechanica:block/industrial_motor_housing_4_copper",
+      "y": 180
+    },
+    "facing=west,parts=4,rotor=copper": {
+      "model": "mechanica:block/industrial_motor_housing_4_copper",
+      "y": 270
+    },
+    "facing=north,parts=4,rotor=magnet": {
+      "model": "mechanica:block/industrial_motor_housing_4_magnet"
+    },
+    "facing=east,parts=4,rotor=magnet": {
+      "model": "mechanica:block/industrial_motor_housing_4_magnet",
+      "y": 90
+    },
+    "facing=south,parts=4,rotor=magnet": {
+      "model": "mechanica:block/industrial_motor_housing_4_magnet",
+      "y": 180
+    },
+    "facing=west,parts=4,rotor=magnet": {
+      "model": "mechanica:block/industrial_motor_housing_4_magnet",
+      "y": 270
+    }
+  }
+}

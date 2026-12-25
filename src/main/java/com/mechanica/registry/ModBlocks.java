@@ -8,6 +8,7 @@ import com.mechanica.automation.minecraft.MonitorBlock;
 import com.mechanica.automation.minecraft.SensorBlock;
 import com.mechanica.automation.minecraft.SpeedControllerBlock;
 import com.mechanica.core.MechanicaConstants;
+import com.mechanica.electrical.minecraft.AssembledMotorBlock;
 import com.mechanica.electrical.minecraft.BatteryBlock;
 import com.mechanica.electrical.minecraft.CircuitBreakerBlock;
 import com.mechanica.electrical.minecraft.ElectricCableBlock;
@@ -16,6 +17,7 @@ import com.mechanica.electrical.minecraft.ElectricMotorBlock;
 import com.mechanica.electrical.minecraft.FuseBoxBlock;
 import com.mechanica.electrical.minecraft.GeneratorBlock;
 import com.mechanica.electrical.minecraft.TransformerBlock;
+import com.mechanica.electrical.motor.MotorDesign;
 import com.mechanica.electrical.storage.BatteryTier;
 import com.mechanica.fluid.minecraft.FluidPipeBlock;
 import com.mechanica.fluid.minecraft.FluidPumpBlock;
@@ -128,6 +130,10 @@ public final class ModBlocks {
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().forceSolidOn().requiresCorrectToolForDrops());
     public static final DeferredBlock<ElectricMotorBlock> ELECTRIC_MOTOR = REGISTER.registerBlock("electric_motor", ElectricMotorBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops());
+    public static final DeferredBlock<AssembledMotorBlock> MOTOR_HOUSING = REGISTER.registerBlock("motor_housing", p -> new AssembledMotorBlock(MotorDesign.Casing.COMPACT, 1, 90.0, p),
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().forceSolidOn().requiresCorrectToolForDrops());
+    public static final DeferredBlock<AssembledMotorBlock> INDUSTRIAL_MOTOR_HOUSING = REGISTER.registerBlock("industrial_motor_housing", p -> new AssembledMotorBlock(MotorDesign.Casing.INDUSTRIAL, 2, 360.0, p),
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().forceSolidOn().requiresCorrectToolForDrops());
     public static final DeferredBlock<TransformerBlock> TRANSFORMER = REGISTER.registerBlock("transformer", TransformerBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops());
     public static final DeferredBlock<CircuitBreakerBlock> CIRCUIT_BREAKER = REGISTER.registerBlock("circuit_breaker", CircuitBreakerBlock::new,

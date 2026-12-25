@@ -16,6 +16,11 @@
     "mechanica:heavy_crankshaft",
     "mechanica:reinforced_piston",
     "mechanica:engine_water_pump",
-    "mechanica:turbocharger"
+    "mechanica:turbocharger",
+    "mechanica:magnet",
+    "mechanica:stator",
+    "mechanica:copper_rotor",
+    "mechanica:magnet_rotor",
+    "mechanica:motor_controller"
   ]
 }

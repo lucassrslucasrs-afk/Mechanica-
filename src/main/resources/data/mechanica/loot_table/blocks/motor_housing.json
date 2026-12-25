@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mechanica:motor_housing",
+          "functions": [
+            {
+              "function": "minecraft:copy_state",
+              "block": "mechanica:motor_housing",
+              "properties": [
+                "parts",
+                "rotor"
+              ]
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    }
+  ]
+}

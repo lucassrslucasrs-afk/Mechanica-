@@ -115,6 +115,8 @@ public final class Showcase {
             new Shot("motor_v_etapas", 187.5, GROUND + 0.9, WIRES_Z + 5.0, 180.0F, 14.0F, 60, 1),
             new Shot("motor_ind_etapas", 187.5, GROUND + 3.9, WIRES_Z + 5.0, 180.0F, 14.0F, 20, 1),
             new Shot("motor_grande", 201.6, GROUND + 1.0, WIRES_Z + 3.6, 180.0F, 14.0F, 60, 40),
+            new Shot("eletrico_etapas", 221.5, GROUND + 0.9, WIRES_Z + 4.6, 180.0F, 14.0F, 60, 1),
+            new Shot("eletrico_ligado", 236.6, GROUND + 0.6, WIRES_Z + 3.2, 180.0F, 12.0F, 260, 40),
             new Shot("curto", 7.5, GROUND + 2.0, WIRES_Z + 3.4, 180.0F, 20.0F, 2, 60),
             new Shot("caixa", DROP_X - 3.0, GROUND + 9.4, DROP_Z + 9.0, 205.0F, 14.0F, SETTLE, 1),
             new Shot("cola", DROP_X - 3.0, GROUND + 9.4, DROP_Z + 9.0, 205.0F, 14.0F, SETTLE, 1),
@@ -510,6 +512,36 @@ public final class Showcase {
         place(level, on.east(3), block("electric_lamp").defaultBlockState());
         give(level, player, on, "minecraft:coal", 32);
         ((Operable) level.getBlockEntity(on)).useEmptyHand(player);
+        // motor eletrico por pecas: as etapas das duas carcacas, e um motor a carvao, gerador, cabo e os dois motores girando
+        for (int i = 0; i < 6; i++) {
+            for (int row = 0; row < 2; row++) {
+                BlockState box = facing(row == 0 ? ModBlocks.MOTOR_HOUSING.get() : ModBlocks.INDUSTRIAL_MOTOR_HOUSING.get(), Direction.SOUTH)
+                        .setValue(com.mechanica.electrical.minecraft.AssembledMotorBlock.PARTS, Math.min(i, 4))
+                        .setValue(com.mechanica.electrical.minecraft.AssembledMotorBlock.ROTOR, com.mechanica.electrical.minecraft.AssembledMotorBlock.Fitted.values()[i < 3 ? 0 : i < 5 ? 1 : 2]);
+                place(level, o.offset(216 + 2 * i, 1 + row, -2 * row), box);
+                place(level, o.offset(216 + 2 * i, row, -2 * row), Blocks.SMOOTH_STONE.defaultBlockState());
+            }
+        }
+        BlockPos coal = o.offset(232, 1, 0);
+        place(level, coal, facing(ModBlocks.ENGINE_BLOCK.get(), Direction.EAST).setValue(com.mechanica.structures.minecraft.AssembledEngineBlock.PARTS, 5));
+        place(level, coal.east(), facing(block("generator"), Direction.EAST));
+        for (int i = 2; i <= 5; i++) {
+            if (i != 3 && i != 5) {
+                place(level, coal.east(i), block("electric_cable").defaultBlockState());
+            }
+        }
+        place(level, coal.east(3).below(), block("electric_cable").defaultBlockState());
+        place(level, coal.east(2).below(), block("electric_cable").defaultBlockState());
+        place(level, coal.east(4).below(), block("electric_cable").defaultBlockState());
+        for (int i = 0; i < 2; i++) {
+            BlockPos at = coal.east(3 + 2 * i);
+            place(level, at, facing(ModBlocks.MOTOR_HOUSING.get(), Direction.SOUTH).setValue(com.mechanica.electrical.minecraft.AssembledMotorBlock.PARTS, 4)
+                    .setValue(com.mechanica.electrical.minecraft.AssembledMotorBlock.ROTOR, com.mechanica.electrical.minecraft.AssembledMotorBlock.Fitted.values()[1 + i]));
+            place(level, at.north(), ModBlocks.SHAFT.get().defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
+            ((com.mechanica.electrical.minecraft.AssembledMotorBlockEntity) level.getBlockEntity(at)).switchOn(true);
+        }
+        give(level, player, coal, "minecraft:coal", 32);
+        ((Operable) level.getBlockEntity(coal)).useEmptyHand(player);
         // motores maiores: as etapas em duas fileiras, e um de cada ligado com radiadores
         for (int i = 0; i < 8; i++) {
             place(level, o.offset(180 + 2 * i, 4, 0), facing(ModBlocks.INDUSTRIAL_ENGINE_BLOCK.get(), Direction.NORTH).setValue(com.mechanica.structures.minecraft.AssembledEngineBlock.PARTS, i));

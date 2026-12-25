@@ -25,6 +25,7 @@ import com.mechanica.client.structure.HandInput;
 import com.mechanica.client.structure.StructureEntityRenderer;
 import com.mechanica.client.structure.VehicleInput;
 import com.mechanica.core.MechanicaConstants;
+import com.mechanica.electrical.minecraft.AssembledMotorBlock;
 import com.mechanica.electrical.minecraft.BatteryItem;
 import com.mechanica.registry.ModBlockEntities;
 import com.mechanica.registry.ModBlocks;
@@ -93,6 +94,7 @@ public final class MechanicaClient {
         event.registerBlockEntityRenderer(ModBlockEntities.ELECTRIC_CABLE.get(), CableRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.GENERATOR.get(), MovingPartRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.ELECTRIC_MOTOR.get(), MovingPartRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.ASSEMBLED_MOTOR.get(), MovingPartRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.VEHICLE_PART.get(), MovingPartRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.VEHICLE_ENGINE.get(), MovingPartRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.ASSEMBLED_ENGINE.get(), MovingPartRenderer::new);
@@ -107,6 +109,8 @@ public final class MechanicaClient {
 
     private void clientSetup(FMLClientSetupEvent event) {
         Mechanica.LOGGER.info("[{}] Client setup", MechanicaConstants.MOD_ID);
+        event.enqueueWork(() -> List.of(ModBlocks.MOTOR_HOUSING, ModBlocks.INDUSTRIAL_MOTOR_HOUSING).forEach(block -> ItemProperties.register(block.asItem(), ResourceLocation.fromNamespaceAndPath(MechanicaConstants.MOD_ID, "parts"),
+                (stack, level, holder, seed) -> AssembledMotorBlock.look(stack))));
         event.enqueueWork(() -> List.of(ModBlocks.ENGINE_BLOCK, ModBlocks.V_ENGINE_BLOCK, ModBlocks.INDUSTRIAL_ENGINE_BLOCK).forEach(block -> ItemProperties.register(block.asItem(), ResourceLocation.fromNamespaceAndPath(MechanicaConstants.MOD_ID, "parts"),
                 (stack, level, holder, seed) -> AssembledEngineBlock.parts(stack))));
         event.enqueueWork(() -> ModBlocks.BATTERIES.values().forEach(battery -> ItemProperties.register(battery.asItem(),

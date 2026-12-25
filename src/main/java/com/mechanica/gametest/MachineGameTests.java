@@ -7,6 +7,7 @@ import com.mechanica.config.MechanicaConfig;
 import com.mechanica.core.MechanicaConstants;
 import com.mechanica.data.PersistentBlockEntity;
 import com.mechanica.electrical.grid.CableFlow;
+import com.mechanica.electrical.minecraft.AssembledMotorBlock;
 import com.mechanica.electrical.minecraft.BatteryBlock;
 import com.mechanica.electrical.minecraft.ElectricCableBlock;
 import com.mechanica.electrical.minecraft.ElectricCableBlockEntity;
@@ -340,6 +341,49 @@ public final class MachineGameTests {
         helper.succeedWhen(() -> {
             helper.assertTrue(omega(helper, at(5)) > 20.0, "segundo eixo a " + omega(helper, at(5)) + " rad/s");
             helper.assertTrue(helper.getBlockState(lamp).getValue(ElectricLampBlock.LEVEL) >= 12, "lampada fraca a " + read(helper, lamp, Quantity.VOLTAGE) + " V");
+        });
+    }
+
+    /** O motor eletrico por pecas: ordem, os dois rotores, tirar e guardar pecas, ligar, girar um eixo pelo cabo e parar com redstone. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void electricMotorIsBuiltPartByPart(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        BlockPos motor = at(4);
+        engine(helper);
+        helper.setBlock(at(2), rotary(ModBlocks.GENERATOR.get(), Direction.EAST));
+        helper.setBlock(at(3), cable(Direction.WEST, Direction.EAST));
+        helper.setBlock(motor, rotary(ModBlocks.MOTOR_HOUSING.get(), Direction.WEST));
+        helper.setBlock(at(5), ModBlocks.SHAFT.get().defaultBlockState().setValue(AxisPartBlock.AXIS, Direction.Axis.X));
+        helper.assertTrue(click(helper, motor, player, ModItems.STATOR.get()) == 1, "aceitou o estator antes dos rolamentos");
+        helper.assertTrue(click(helper, motor, player, ModItems.BEARING.get()) == 1, "aceitou um rolamento so");
+        ItemStack bearings = new ItemStack(ModItems.BEARING.get(), 2);
+        player.setItemInHand(InteractionHand.MAIN_HAND, bearings);
+        helper.useBlock(motor, player);
+        helper.assertTrue(bearings.isEmpty(), "recusou os rolamentos");
+        click(helper, motor, player, ModItems.STATOR.get());
+        click(helper, motor, player, ModItems.COPPER_ROTOR.get());
+        helper.assertBlockProperty(motor, AssembledMotorBlock.ROTOR, AssembledMotorBlock.Fitted.COPPER);
+        player.setShiftKeyDown(true);
+        helper.useBlock(motor, player);
+        player.setShiftKeyDown(false);
+        helper.assertBlockProperty(motor, AssembledMotorBlock.ROTOR, AssembledMotorBlock.Fitted.NONE);
+        helper.assertTrue(player.getInventory().countItem(ModItems.COPPER_ROTOR.get()) == 1, "o rotor nao voltou");
+        click(helper, motor, player, ModItems.MAGNET_ROTOR.get());
+        click(helper, motor, player, ModItems.MOTOR_CONTROLLER.get());
+        helper.assertBlockProperty(motor, AssembledMotorBlock.PARTS, 4);
+        List<ItemStack> drops = Block.getDrops(helper.getBlockState(motor), helper.getLevel(), helper.absolutePos(motor), helper.getBlockEntity(motor));
+        helper.assertTrue(drops.size() == 1 && AssembledMotorBlock.look(drops.get(0)) == 14, "caiu " + drops);
+        helper.runAfterDelay(200, () -> {
+            helper.assertTrue(omega(helper, at(5)) == 0.0, "girou desligado");
+            helper.useBlock(motor, player);
+        });
+        helper.runAfterDelay(1000, () -> {
+            helper.assertTrue(Math.abs(omega(helper, at(5))) > 20.0, "eixo a " + omega(helper, at(5)) + " rad/s com " + read(helper, motor, Quantity.VOLTAGE) + " V");
+            helper.setBlock(motor.above(), Blocks.REDSTONE_BLOCK);
+        });
+        helper.runAfterDelay(1300, () -> {
+            helper.assertTrue(Math.abs(omega(helper, at(5))) < 1.0, "redstone nao parou: " + omega(helper, at(5)));
+            helper.succeed();
         });
     }
 

@@ -103,6 +103,14 @@ electricity = dict(id='electricity', icon='electric_lamp', items=['generator', '
     dict(add={(4, 0, 0): 'basic_battery[charge=3]'}, mark=[(4, 0, 0)], turn=turning((G, GE, (3, 0, 0), (3, 0, -1)), FAST), text=('A bateria guarda o que sobra, só por um cabo preso nos terminais de cobre dela. Para longe, um transformador sobe a tensão e perde menos no caminho.', 'The battery stores the surplus, only through a cable on its copper terminals. For long distances, a transformer raises the voltage and loses less on the way.')),
 ])
 
+MH = (0, 1, 0); MI = (4, 1, 0); mot = lambda p, r='none', n='motor_housing': f'{n}[facing=south,parts={p},rotor={r}]'
+emotors = dict(id='emotors', yaw=20, icon='motor_housing', items=['motor_housing', 'industrial_motor_housing', 'stator', 'copper_rotor', 'magnet_rotor', 'magnet', 'motor_controller'], title=('Motor elétrico por peças', 'Building an electric motor'), steps=[
+    dict(add={**{(x, 0, z): 'minecraft:smooth_stone' for x in range(6) for z in (0, -1)}, MH: mot(0)}, mark=[MH], text=('Ponha a carcaça e clique nela com 2 rolamentos. A industrial leva o dobro de tudo.', 'Place the housing and click it with 2 bearings. The industrial one takes twice as much of everything.')),
+    dict(add={MH: mot(2)}, mark=[MH], text=('Depois o estator, que são as bobinas de cobre em volta. Agachado, com a mão vazia, você tira a última peça.', 'Then the stator, the copper coils around the inside. Sneak with an empty hand to take the last part out.')),
+    dict(add={MH: mot(4, 'copper'), MI: mot(4, 'magnet', 'industrial_motor_housing')}, mark=[MH, MI], text=('Escolha o rotor. O de cobre é barato e aproveita 88% da energia; o de ímãs aproveita 95% e arranca com o dobro da força. Por fim, o controlador.', 'Choose the rotor. Copper is cheap and 88% efficient; magnets are 95% efficient and start with twice the torque. Finally, the controller.')),
+    dict(add={(1, 1, 0): 'electric_cable', (2, 1, 0): 'electric_cable', (3, 1, 0): 'electric_cable', (0, 1, -1): 'shaft[axis=z]', (4, 1, -1): 'shaft[axis=z]'}, turn=turning((MH, MI, (0, 1, -1), (4, 1, -1)), FAST), text=('Ligue um cabo e clique com a mão vazia. São 30 kW, ou 120 kW no industrial. Um cabo comum só passa uns 16 kW: use mais cabos ou alta tensão, com um transformador.', 'Connect a cable and click with an empty hand. It gives 30 kW, or 120 kW for the industrial one. One plain cable only carries about 16 kW: use more cables, or high voltage from a transformer.')),
+])
+
 # ---------- 7 vapor ----------
 B, TU, CO = (0, 0, 0), (2, 1, 0), (2, 0, 0); pipes = {p: 'steam_pipe' for p in ((0, 1, 0), (0, 2, 0), (1, 2, 0), (2, 2, 0))}
 steam = dict(id='steam', icon='steam_turbine', items=['boiler', 'steam_pipe', 'steam_turbine', 'condenser', 'fluid_pump', 'fluid_pipe', 'fluid_valve', 'storage_tank'], title=('Vapor', 'Steam'), steps=[
@@ -203,4 +211,4 @@ trouble = dict(id='trouble', icon='minecraft:iron_ingot', items=['machine_contro
     dict(remove=[(3, 0, 1)], turn=turning((E, S1, S2, P), FAST), mark=[P], text=('Máquinas se gastam. Clique com um lingote de ferro para consertar. Num veículo, o painel avisa peça solta, engrenagem travada e falta de força.', 'Machines wear out. Click with an iron ingot to repair. In a vehicle, the panel warns about loose parts, jammed gears and lack of power.')),
 ])
 
-LESSONS = [power, free, gears, cardan, line, metal, machining, engine, engines, electricity, steam, core, bearing, piston, car, wheels, helicopter, airplane, deliveries, trouble]
+LESSONS = [power, free, gears, cardan, line, metal, machining, engine, engines, electricity, emotors, steam, core, bearing, piston, car, wheels, helicopter, airplane, deliveries, trouble]

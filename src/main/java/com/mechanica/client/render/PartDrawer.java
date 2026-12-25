@@ -2,6 +2,7 @@ package com.mechanica.client.render;
 
 import com.mechanica.automation.minecraft.ShaftActuatorBlock;
 import com.mechanica.core.MechanicaConstants;
+import com.mechanica.electrical.minecraft.AssembledMotorBlock;
 import com.mechanica.industrial.minecraft.CardanBlock;
 import com.mechanica.industrial.minecraft.ShaftParts;
 import com.mechanica.registry.Ids;
@@ -224,6 +225,9 @@ public final class PartDrawer {
         }
         if (state.getBlock() instanceof WheelBlock) {
             return block + TIRES.get(state.getValue(WheelBlock.TIRE));
+        }
+        if (state.hasProperty(AssembledMotorBlock.ROTOR)) {
+            return block + "_" + state.getValue(AssembledMotorBlock.ROTOR).getSerializedName();
         }
         if (state.hasProperty(AssembledEngineBlock.PARTS)) {
             return block + "_" + state.getValue(AssembledEngineBlock.PARTS);

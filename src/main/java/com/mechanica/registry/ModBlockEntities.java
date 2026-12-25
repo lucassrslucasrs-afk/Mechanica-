@@ -8,6 +8,7 @@ import com.mechanica.automation.minecraft.MonitorBlockEntity;
 import com.mechanica.automation.minecraft.SensorBlockEntity;
 import com.mechanica.automation.minecraft.SpeedControllerBlockEntity;
 import com.mechanica.core.MechanicaConstants;
+import com.mechanica.electrical.minecraft.AssembledMotorBlockEntity;
 import com.mechanica.electrical.minecraft.BatteryBlock;
 import com.mechanica.electrical.minecraft.BatteryBlockEntity;
 import com.mechanica.electrical.minecraft.ElectricCableBlockEntity;
@@ -105,6 +106,8 @@ public final class ModBlockEntities {
             () -> BlockEntityType.Builder.of(ElectricCableBlockEntity::new, ModBlocks.ELECTRIC_CABLE.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GeneratorBlockEntity>> GENERATOR = REGISTER.register("generator",
             () -> BlockEntityType.Builder.of(GeneratorBlockEntity::new, ModBlocks.GENERATOR.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AssembledMotorBlockEntity>> ASSEMBLED_MOTOR = REGISTER.register("assembled_motor",
+            () -> BlockEntityType.Builder.of(AssembledMotorBlockEntity::new, ModBlocks.MOTOR_HOUSING.get(), ModBlocks.INDUSTRIAL_MOTOR_HOUSING.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ElectricMotorBlockEntity>> ELECTRIC_MOTOR = REGISTER.register("electric_motor",
             () -> BlockEntityType.Builder.of(ElectricMotorBlockEntity::new, ModBlocks.ELECTRIC_MOTOR.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BatteryBlockEntity>> BATTERY = REGISTER.register("battery",

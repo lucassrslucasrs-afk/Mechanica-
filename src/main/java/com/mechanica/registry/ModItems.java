@@ -83,6 +83,12 @@ public final class ModItems {
     public static final DeferredItem<Item> REINFORCED_PISTON = REGISTER.registerSimpleItem("reinforced_piston");
     public static final DeferredItem<Item> WATER_PUMP = REGISTER.registerSimpleItem("engine_water_pump");
     public static final DeferredItem<Item> TURBOCHARGER = REGISTER.registerSimpleItem("turbocharger");
+    /** Pecas de motor eletrico: ver {@code AssembledMotorBlock}. */
+    public static final DeferredItem<Item> MAGNET = REGISTER.registerSimpleItem("magnet");
+    public static final DeferredItem<Item> STATOR = REGISTER.registerSimpleItem("stator");
+    public static final DeferredItem<Item> COPPER_ROTOR = REGISTER.registerSimpleItem("copper_rotor");
+    public static final DeferredItem<Item> MAGNET_ROTOR = REGISTER.registerSimpleItem("magnet_rotor");
+    public static final DeferredItem<Item> MOTOR_CONTROLLER = REGISTER.registerSimpleItem("motor_controller");
     public static final DeferredItem<Item> HYDROGEN_CYLINDER = REGISTER.registerSimpleItem("hydrogen_cylinder");
     public static final DeferredItem<StrongGlueItem> STRONG_GLUE = REGISTER.registerItem("strong_glue", StrongGlueItem::new, new Item.Properties().durability(128));
     public static final DeferredItem<ManualItem> ENGINEER_MANUAL = REGISTER.registerItem("engineer_manual", ManualItem::new, new Item.Properties().stacksTo(1));
@@ -108,6 +114,8 @@ public final class ModItems {
         REGISTER.registerSimpleBlockItem(ModBlocks.ELECTRIC_CABLE);
         REGISTER.registerSimpleBlockItem(ModBlocks.GENERATOR);
         REGISTER.registerSimpleBlockItem(ModBlocks.ELECTRIC_MOTOR);
+        REGISTER.registerSimpleBlockItem(ModBlocks.MOTOR_HOUSING);
+        REGISTER.registerSimpleBlockItem(ModBlocks.INDUSTRIAL_MOTOR_HOUSING);
         ModBlocks.BATTERIES.forEach((tier, block) -> REGISTER.register(BatteryBlock.id(tier), () -> new BatteryItem(block.get(), new Item.Properties())));
         REGISTER.registerSimpleBlockItem(ModBlocks.TRANSFORMER);
         REGISTER.registerSimpleBlockItem(ModBlocks.CIRCUIT_BREAKER);

@@ -1,0 +1,25 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:hardened_steel_ingot",
+      "count": 1
+    },
+    {
+      "item": "mechanica:copper_wire",
+      "count": 4
+    },
+    {
+      "item": "minecraft:redstone",
+      "count": 4
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:magnet",
+      "count": 2
+    }
+  ],
+  "energy_j": 80000.0,
+  "tolerance_mm": 0.2
+}

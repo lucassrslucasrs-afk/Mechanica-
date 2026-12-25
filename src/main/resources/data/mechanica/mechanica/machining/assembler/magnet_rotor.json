@@ -1,0 +1,25 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:magnet",
+      "count": 4
+    },
+    {
+      "item": "mechanica:iron_plate",
+      "count": 2
+    },
+    {
+      "item": "mechanica:steel_rod",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:magnet_rotor",
+      "count": 1
+    }
+  ],
+  "energy_j": 60000.0,
+  "tolerance_mm": 0.2
+}

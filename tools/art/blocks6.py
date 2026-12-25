@@ -194,6 +194,29 @@ model('industrial_radiator', {'a': core, 'g': grille, 'c': case, 'b': s_brass, '
 PARTS_OF['engine_radiator'] = PARTS_OF['industrial_radiator'] = []
 part('engine_axle', {'a': shaft_x, 'e': steel, 'b': s_brass}, [box((6, 6, 0), (10, 10, 3), '#a', north='#e', south='#e'), box((6, 6, 13), (10, 10, 16), '#a', north='#e', south='#e')] + wheel('z', (8, 8, 1.1), 2.6, .5, '#b') + wheel('z', (8, 8, 15.3), 2.6, .5, '#b'))
 
+# motores eletricos por pecas: carcaca aberta dos lados, com as bobinas em volta e o rotor girando no meio
+coil_t = tex('stator_coil', (lambda t: [t.rect(0, y, 15, y, COPPER[[4, 3, 1, 2][y % 4]]) for y in range(16)] and [t.rect(x, 0, x + 1, 15, SLATE[1]) for x in (0, 14)] and t)(Tex(fill=COPPER[2])))
+bars = Tex(fill=STEEL[1]).grain(STEEL, 251, .2)
+for y in range(0, 16, 4): bars.rect(0, y, 15, y + 1, COPPER[3]).rect(0, y + 1, 15, y + 1, COPPER[2])
+bars = tex('rotor_bars', bars); poles = Tex(fill=RED[2]).grain(RED, 252, .2)
+poles.rect(0, 0, 15, 3, STEEL[3]).rect(0, 8, 15, 11, STEEL[3]).rect(0, 3, 15, 3, STEEL[1]).rect(0, 11, 15, 11, STEEL[1]); poles = tex('rotor_poles', poles)
+ctrl = panel(DARK, 253); ctrl.rect(3, 4, 6, 7, GLOW[3]).rect(9, 4, 12, 5, RED[3]).rect(9, 7, 12, 8, YELLOW[3]).rect(3, 10, 12, 11, COPPER[3]); ctrl = tex('motor_control_box', ctrl)
+def housing(name, paint, lo, r, rot_r, z0, z1):
+    """{lo}: onde comeca a carcaca; {r}: por dentro das bobinas; {rot_r}: raio do rotor."""
+    hi = 16 - lo; t = 1.4; T0 = {'a': paint, 's': slate, 'c': coil_t, 'b': s_brass, 'k': ctrl, 'd': s_dark}
+    st = [[box((lo - 1, 0, z0 + .6), (hi + 1, lo, z1 - .6), '#s'), *[box((lo, y, z0), (hi, y + t, z0 + 2), '#a') for y in (lo, hi - t)], *[box((x, lo + t, z0), (x + t, hi - t, z0 + 2), '#a') for x in (lo, hi - t)], box((lo, lo, z1 - 2), (hi, hi, z1), '#a'),
+        *[box((x, y, z0 + 2), (x + t, y + t, z1 - 2), '#a') for x in (lo, hi - t) for y in (lo, hi - t)]],
+        [box((lo + t, 7.4, z0 + .4), (6.4, 8.6, z0 + 1.2), '#d'), box((9.6, 7.4, z0 + .4), (hi - t, 8.6, z0 + 1.2), '#d')] + wheel('z', (8, 8, z0 + .8), 1.8, 1.2, '#b') + wheel('z', (8, 8, z1 - 2.3), 1.8, .6, '#b'),
+        [box((5, 8 + r, z0 + 2.4), (11, hi - t + .1, z1 - 2.6), '#c'), box((5, lo + t - .1, z0 + 2.4), (11, 8 - r, z1 - 2.6), '#c'), box((8 + r, 5, z0 + 2.4), (hi - t + .3, 11, z1 - 2.6), '#c'), box((lo + t - .3, 5, z0 + 2.4), (8 - r, 11, z1 - 2.6), '#c')], [],
+        [box((4.4, hi, z0 + 2), (11.6, min(16, hi + 2.6), z1 - 3), '#k'), box((5, hi, z1 - 3), (6.4, min(16, hi + 1.6), z1 - 1), '#c'), box((9.6, hi, z1 - 3), (11, min(16, hi + 1.6), z1 - 1), '#c')]]
+    for kind, face in (('copper', bars), ('magnet', poles)):
+        part(name.replace('housing', kind + '_rotor'), {'r': face, 's': s_steel}, wheel('z', (8, 8, (z0 + z1) / 2), rot_r, z1 - z0 - 5, '#r') + [box((7.1, 7.1, z0 + .2), (8.9, 8.9, z0 + 2.5), '#s'), box((7.1, 7.1, z1 - 2.5), (8.9, 8.9, z1), '#s')])
+    for i in range(5):
+        for kind in (('',) if i < 3 else ('_copper', '_magnet')):
+            n = f'{name}_{i}{kind}'; model(n, T0, json.loads(json.dumps(sum(st[:i + 1], []))), paint); PARTS_OF[n] = ['stub'] + ([name.replace('housing', kind[1:] + '_rotor')] if kind else [])
+housing('motor_housing', tex('paint_green', panel(GREEN, 254)), 2, 3.6, 3.1, 1, 13)
+housing('industrial_motor_housing', tex('paint_purple', panel(PURPLE, 255)), .8, 4.8, 4.3, .4, 14.4)
+
 g = Tex()
 g.rect(5, 5, 10, 14, GREEN[2]).rect(5, 5, 5, 14, GREEN[1]).rect(7, 5, 7, 14, GREEN[4]).rect(8, 5, 8, 14, GREEN[3]).rect(10, 5, 10, 14, GREEN[0]).rect(6, 4, 9, 4, GREEN[3]).rect(5, 8, 10, 9, CREAM[3]).rect(10, 8, 10, 9, CREAM[1]).rect(5, 14, 10, 14, GREEN[0])
 g.rect(7, 2, 8, 3, BRASS[2]).rect(6, 1, 9, 1, BRASS[3]).px(9, 1, BRASS[1]).px(10, 2, BRASS[2])
@@ -247,3 +270,17 @@ for n, sd, holes in (('v_engine_mold', 239, ((5, 5), (10, 5), (5, 10), (10, 10))
     i = bricks(BRICK, sd); i.rect(2, 2, 13, 13, BRICK[0]).rect(3, 3, 12, 12, DARK[1])
     for x, y in holes: i.rect(x - 1, y, x + 1, y + (1 if len(holes) == 4 else 0), BRICK[3]).px(x - 1, y, BRICK[4])
     ITEMS[n] = i
+
+i = Tex()  # ima em ferradura
+i.ring(7.5, 6.5, 2.4, 5.6, RED); [i.rect(x, 7, x + 2, 11, RED[2]).rect(x, 7, x, 11, RED[3]).rect(x, 12, x + 2, 14, STEEL[3]).rect(x, 12, x, 14, STEEL[4]) for x in (2, 11)]
+i.rect(5, 7, 10, 15, (0, 0, 0, 0)); [i.im.putpixel((x, y), (0, 0, 0, 0)) for x in range(5, 11) for y in range(7, 16)]; ITEMS['magnet'] = i
+i = Tex()  # estator: anel de ferro com bobinas
+i.ring(7.5, 7.5, 4.8, 7.4, SLATE)
+for x0, y0, x1, y1 in ((6, 2, 9, 4), (6, 11, 9, 13), (2, 6, 4, 9), (11, 6, 13, 9)): i.rect(x0, y0, x1, y1, COPPER[2]).rect(x0, y0, x1, y0, COPPER[4]).rect(x0, y1, x1, y1, COPPER[1])
+ITEMS['stator'] = i
+for n, band, body in (('copper_rotor', COPPER, STEEL), ('magnet_rotor', RED, STEEL)):
+    i = Tex(); i.rect(0, 7, 15, 8, STEEL[2]).rect(0, 7, 15, 7, STEEL[4]).rect(3, 3, 12, 12, body[1])
+    for y in range(3, 13): i.rect(3, y, 12, y, band[3 if (y - 3) % 5 == 0 else 2] if (y - 3) % 5 < 3 else body[3 if (y - 3) % 5 == 3 else 1])
+    i.rect(3, 3, 3, 12, STEEL[4]).rect(12, 3, 12, 12, STEEL[0]); ITEMS[n] = i
+i = panel(DARK, 256)  # controlador
+i.rect(3, 3, 6, 6, GLOW[3]).px(3, 3, GLOW[4]).rect(9, 3, 12, 4, RED[3]).rect(9, 6, 12, 7, YELLOW[3]).rect(3, 9, 12, 10, COPPER[3]).rect(3, 12, 12, 12, COPPER[2]); ITEMS['motor_controller'] = i

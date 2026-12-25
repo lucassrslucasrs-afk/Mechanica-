@@ -83,6 +83,11 @@ if __name__ == '__main__':
         f = f'{ROOT}/models/item/{name}.json'; m = json.load(open(f))
         m['overrides'] = [{'predicate': {'mechanica:parts': k}, 'model': f'mechanica:item/{name}_{k}'} for k in range(1, last + 1)]; json.dump(m, open(f, 'w'), separators=(',', ':'))
         for k in range(1, last + 1): emit(f'{ROOT}/models/item/{name}_{k}.json', *merged(f'{name}_{k}'), DISPLAY.get(name))
+    for name in ('motor_housing', 'industrial_motor_housing'):  # idem, com o rotor escolhido: +10 = de imas
+        looks = [(1, '1'), (2, '2'), (3, '3_copper'), (4, '4_copper'), (13, '3_magnet'), (14, '4_magnet')]; f = f'{ROOT}/models/item/{name}.json'
+        emit(f, *merged(f'{name}_0'), DISPLAY.get(name)); m = json.load(open(f))
+        m['overrides'] = [{'predicate': {'mechanica:parts': k}, 'model': f'mechanica:item/{name}_{q}'} for k, q in looks]; json.dump(m, open(f, 'w'), separators=(',', ':'))
+        for k, q in looks: emit(f'{ROOT}/models/item/{name}_{q}.json', *merged(f'{name}_{q}'), DISPLAY.get(name))
     for n, t in ITEMS.items():
         t.im.save(f'{ROOT}/textures/item/{n}.png'); json.dump({'parent': 'minecraft:item/generated', 'textures': {'layer0': f'mechanica:item/{n}'}}, open(f'{ROOT}/models/item/{n}.json', 'w'))
     particles.save(ROOT)

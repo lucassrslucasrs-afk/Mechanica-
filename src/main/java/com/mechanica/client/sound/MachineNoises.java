@@ -11,7 +11,7 @@ final class MachineNoises {
     private static final Map<String, Voice> BY_BLOCK = Map.ofEntries(
             shaft("fuel_engine", Noise.FUEL_ENGINE), shaft("engine_block", Noise.FUEL_ENGINE), shaft("v_engine_block", Noise.FUEL_ENGINE), shaft("industrial_engine_block", Noise.FUEL_ENGINE), shaft("engine_core", Noise.FUEL_ENGINE),
             work("steam_turbine", Noise.TURBINE),
-            shaft("generator", Noise.ELECTRIC), shaft("electric_motor", Noise.ELECTRIC),
+            shaft("generator", Noise.ELECTRIC), shaft("electric_motor", Noise.ELECTRIC), shaft("motor_housing", Noise.ELECTRIC), shaft("industrial_motor_housing", Noise.ELECTRIC),
             shaft("fluid_pump", Noise.PUMP),
             shaft("cogwheel", Noise.GEARS), shaft("large_cogwheel", Noise.GEARS), shaft("reverser", Noise.GEARS), shaft("cardan", Noise.GEARS),
             shaft("speed_controller", Noise.GEARS), shaft("screw_piston", Noise.GEARS),

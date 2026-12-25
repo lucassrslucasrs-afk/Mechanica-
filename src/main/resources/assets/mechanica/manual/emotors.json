@@ -1,0 +1,84 @@
+{
+ "order": 10,
+ "icon": "mechanica:motor_housing",
+ "items": [
+  "mechanica:motor_housing",
+  "mechanica:industrial_motor_housing",
+  "mechanica:stator",
+  "mechanica:copper_rotor",
+  "mechanica:magnet_rotor",
+  "mechanica:magnet",
+  "mechanica:motor_controller"
+ ],
+ "steps": [
+  {
+   "yaw": 20,
+   "add": {
+    "0 0 -1": "minecraft:smooth_stone",
+    "0 0 0": "minecraft:smooth_stone",
+    "0 1 0": "mechanica:motor_housing[facing=south,parts=0,rotor=none]",
+    "1 0 -1": "minecraft:smooth_stone",
+    "1 0 0": "minecraft:smooth_stone",
+    "2 0 -1": "minecraft:smooth_stone",
+    "2 0 0": "minecraft:smooth_stone",
+    "3 0 -1": "minecraft:smooth_stone",
+    "3 0 0": "minecraft:smooth_stone",
+    "4 0 -1": "minecraft:smooth_stone",
+    "4 0 0": "minecraft:smooth_stone",
+    "5 0 -1": "minecraft:smooth_stone",
+    "5 0 0": "minecraft:smooth_stone"
+   },
+   "mark": [
+    "0 1 0"
+   ]
+  },
+  {
+   "yaw": 20,
+   "add": {
+    "0 1 0": "mechanica:motor_housing[facing=south,parts=2,rotor=none]"
+   },
+   "mark": [
+    "0 1 0"
+   ]
+  },
+  {
+   "yaw": 20,
+   "add": {
+    "0 1 0": "mechanica:motor_housing[facing=south,parts=4,rotor=copper]",
+    "4 1 0": "mechanica:industrial_motor_housing[facing=south,parts=4,rotor=magnet]"
+   },
+   "mark": [
+    "0 1 0",
+    "4 1 0"
+   ]
+  },
+  {
+   "yaw": 20,
+   "add": {
+    "0 1 -1": "mechanica:shaft[axis=z]",
+    "1 1 0": "mechanica:electric_cable[down=false,east=true,north=false,south=false,up=false,west=plug]",
+    "2 1 0": "mechanica:electric_cable[down=false,east=true,north=false,south=false,up=false,west=true]",
+    "3 1 0": "mechanica:electric_cable[down=false,east=plug,north=false,south=false,up=false,west=true]",
+    "4 1 -1": "mechanica:shaft[axis=z]"
+   },
+   "turn": {
+    "0 1 -1": [
+     20.0,
+     20.0
+    ],
+    "0 1 0": [
+     20.0,
+     20.0
+    ],
+    "4 1 -1": [
+     20.0,
+     20.0
+    ],
+    "4 1 0": [
+     20.0,
+     20.0
+    ]
+   }
+  }
+ ]
+}

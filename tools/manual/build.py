@@ -12,14 +12,14 @@ def reach(state, side):
     f = props.get('facing'); back = {'north': 'south', 'south': 'north', 'east': 'west', 'west': 'east'}.get(f)
     if n == 'fluid_valve': return SIDES[side][' xyz'.index(props['axis']) - 1] != 0
     if n in ('circuit_breaker', 'fuse_box', 'transformer'): return side in (f, back)
-    if n == 'electric_lamp' or n == 'electric_motor' or n == 'generator' or n.endswith('battery') or n == 'electric_heater': return True
+    if n == 'electric_lamp' or n == 'electric_motor' or n.endswith('motor_housing') or n == 'generator' or n.endswith('battery') or n == 'electric_heater': return True
     if n == 'boiler': return side == 'up' if props.get('_for') == 'steam' else side not in ('up', f)
     if n == 'steam_turbine': return side == 'up'
     if n in ('storage_tank', 'condenser'): return True
     if n == 'fluid_pump': return side in (f, back)
     if n in ('cockpit', 'vehicle_wheel'): return True
     return False
-JOINS = {'electric_cable': {'circuit_breaker', 'fuse_box', 'transformer', 'electric_lamp', 'electric_motor', 'generator', 'basic_battery', 'electric_heater'}, 'steam_pipe': {'boiler', 'steam_turbine'},
+JOINS = {'electric_cable': {'circuit_breaker', 'fuse_box', 'transformer', 'electric_lamp', 'electric_motor', 'motor_housing', 'industrial_motor_housing', 'generator', 'basic_battery', 'electric_heater'}, 'steam_pipe': {'boiler', 'steam_turbine'},
          'fluid_pipe': {'boiler', 'fluid_valve', 'storage_tank', 'condenser', 'fluid_pump'}, 'steering_rod': {'cockpit', 'vehicle_wheel', 'control_surface'}}
 
 def joined(cells):

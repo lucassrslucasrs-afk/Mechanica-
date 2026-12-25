@@ -37,6 +37,8 @@
     "mechanica:electric_heater",
     "mechanica:electric_lamp",
     "mechanica:electric_motor",
+    "mechanica:motor_housing",
+    "mechanica:industrial_motor_housing",
     "mechanica:engine_core",
     "mechanica:envelope",
     "mechanica:fluid_pipe",
