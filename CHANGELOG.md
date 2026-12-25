@@ -1,5 +1,11 @@
 # Mudanças
 
+## Em desenvolvimento
+- **Baterias guardam a carga** ao serem quebradas e colocadas de novo, cada uma com a sua energia e o seu desgaste. Na mochila, mostram uma barra e a carga em MJ. As nunca usadas continuam se empilhando.
+- **Luz na bateria:** verde carregando, laranja entregando, vermelha parada por defeito. A barra que está enchendo ou esvaziando pulsa.
+- **Corrigido:** a quarta barra ficava escondida atrás da moldura, e cheia parecia igual a 75%.
+- **Corrigido:** bateria gasta ou fora da temperatura dizia estar "em espera".
+
 ## 0.11.0-beta.1
 - **Núcleo de física** e **cola forte**: tudo que for colado no núcleo vira um corpo só, que cai, bate e rola. Ativa com um clique ou com redstone; outro clique devolve os blocos.
 - **Mancal giratório:** gira o que estiver colado na frente dele, movido por um eixo: portas, moinhos, pontes levadiças. Gira sem parar, um quarto ou meia volta; segura firme com o eixo parado. Redstone inverte o sentido.

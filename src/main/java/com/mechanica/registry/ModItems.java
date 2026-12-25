@@ -1,6 +1,8 @@
 package com.mechanica.registry;
 
 import com.mechanica.core.MechanicaConstants;
+import com.mechanica.electrical.minecraft.BatteryBlock;
+import com.mechanica.electrical.minecraft.BatteryItem;
 import com.mechanica.progression.manual.ManualItem;
 import com.mechanica.structures.minecraft.StrongGlueItem;
 import com.mechanica.world.delivery.FreightCrateItem;
@@ -78,7 +80,7 @@ public final class ModItems {
         REGISTER.registerSimpleBlockItem(ModBlocks.ELECTRIC_CABLE);
         REGISTER.registerSimpleBlockItem(ModBlocks.GENERATOR);
         REGISTER.registerSimpleBlockItem(ModBlocks.ELECTRIC_MOTOR);
-        ModBlocks.BATTERIES.values().forEach(REGISTER::registerSimpleBlockItem);
+        ModBlocks.BATTERIES.forEach((tier, block) -> REGISTER.register(BatteryBlock.id(tier), () -> new BatteryItem(block.get(), new Item.Properties())));
         REGISTER.registerSimpleBlockItem(ModBlocks.TRANSFORMER);
         REGISTER.registerSimpleBlockItem(ModBlocks.CIRCUIT_BREAKER);
         REGISTER.registerSimpleBlockItem(ModBlocks.FUSE_BOX);

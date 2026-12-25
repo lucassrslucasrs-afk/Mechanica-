@@ -5,7 +5,7 @@
 
 ## Anunciado no plano e ainda não disponível ao jogador
 - Eletricidade não dá choque nem curto na água, e não conversa com a energia (FE) de outros mods.
-- Bateria quebrada perde a carga.
+- Baterias viajam num veículo sem perder a carga, mas ainda não alimentam nada nele; a luz fica como estava ao montar.
 - Canos não acompanham a temperatura do fluido, não guardam nada e não levam gases; canos de vapor não perdem pressão nem calor.
 - A bomba puxa água ou lava do mundo sem gastar o bloco.
 - A caldeira não explode: o fogo se regula, falta de água o apaga e uma válvula solta o excesso.
@@ -27,7 +27,7 @@
 - Sinal de redstone solta o corpo, mas não o prende de volta.
 - O JEI não mostra o que vai ao cadinho nem as ligas; use `/mechanica recipe`. O EMI não foi testado.
 - No modo Pacífico não há varas de blaze, então não há motor grande.
-- A montadora tem 55 opções trocadas uma a uma; clicar com a peça pronta escolhe direto.
+- A montadora tem 57 opções trocadas uma a uma; clicar com a peça pronta escolhe direto.
 - Areia no moedor pequeno é lenta.
 - As mensagens dos blocos usam sempre Celsius.
 

@@ -349,6 +349,62 @@ public final class MachineGameTests {
         });
     }
 
+    /** Encostada no gerador, sem cabo, ela carrega; quebrada, em pe de novo ou num veiculo, a carga e a mesma. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void batteryKeepsItsChargeWhenMoved(GameTestHelper helper) {
+        BlockPos battery = at(3);
+        engine(helper);
+        helper.setBlock(at(2), rotary(ModBlocks.GENERATOR.get(), Direction.EAST));
+        helper.setBlock(battery, ModBlocks.BATTERIES.get(BatteryTier.BASIC).get());
+        helper.runAfterDelay(ONE_MINUTE, () -> {
+            helper.assertTrue(helper.getBlockState(battery).toString().contains("light=charging"), "luz errada: " + helper.getBlockState(battery));
+            helper.setBlock(at(2), Blocks.AIR);
+            double stored = read(helper, battery, Quantity.ENERGY);
+            helper.assertTrue(stored > 10_000.0, "so guardou " + stored + " J");
+            helper.getLevel().destroyBlock(helper.absolutePos(battery), true);
+            helper.runAfterDelay(2, () -> {
+                List<ItemEntity> dropped = helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(battery)).inflate(3.0));
+                helper.assertTrue(dropped.size() == 1 && dropped.get(0).getItem().has(ModDataComponents.BATTERY.get()), "a carga nao veio no item");
+                ItemStack stack = dropped.get(0).getItem().copy();
+                dropped.get(0).discard();
+                helper.assertTrue(stack.isBarVisible() && stack.getBarWidth() >= 0, "sem barra de carga");
+                Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+                player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+                BlockPos there = helper.absolutePos(battery);
+                stack.useOn(new UseOnContext(helper.getLevel(), player, InteractionHand.MAIN_HAND, stack,
+                        new BlockHitResult(Vec3.atCenterOf(there), Direction.UP, there, false)));
+                helper.assertTrue(helper.getBlockState(battery).is(ModBlocks.BATTERIES.get(BatteryTier.BASIC).get()), "nao foi colocada");
+                helper.assertTrue(helper.getBlockState(battery).toString().contains("charge=1"), "barras erradas: " + helper.getBlockState(battery));
+                double placed = read(helper, battery, Quantity.ENERGY);
+                helper.assertTrue(Math.abs(placed - stored) < 0.001 * stored, stored + " J viraram " + placed + " J");
+                StructureManager manager = StructureManager.get(helper.getLevel());
+                AssemblyResult<BlockSnapshot> made = manager.assemble(SelectionRequest.of(LevelStructureView.toGridPos(there), SelectionMode.CONNECTED,
+                        StructureLimits.of(MechanicaConfig.serverSettings())));
+                helper.assertTrue(made.structure() != null, "montagem: " + made.status());
+                manager.disassemble(made.structure().id());
+                double carried = read(helper, battery, Quantity.ENERGY);
+                helper.assertTrue(Math.abs(carried - placed) < 0.001 * placed, "no veiculo, " + placed + " J viraram " + carried + " J");
+                helper.succeed();
+            });
+        });
+    }
+
+    /** Bateria nunca usada volta igual a uma nova, e se empilha com elas. */
+    @GameTest(template = ContentGameTests.ROOM)
+    public static void unusedBatteryStaysNew(GameTestHelper helper) {
+        BlockPos pos = at(4);
+        helper.setBlock(pos, ModBlocks.BATTERIES.get(BatteryTier.ADVANCED).get());
+        helper.runAfterDelay(20, () -> {
+            helper.getLevel().destroyBlock(helper.absolutePos(pos), true);
+            helper.runAfterDelay(2, () -> {
+                List<ItemEntity> dropped = helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(pos)).inflate(3.0));
+                helper.assertTrue(dropped.size() == 1 && ItemStack.isSameItemSameComponents(dropped.get(0).getItem(),
+                        new ItemStack(ModBlocks.BATTERIES.get(BatteryTier.ADVANCED).get())), "nao voltou nova");
+                helper.succeed();
+            });
+        });
+    }
+
     /** Transformador, aquecedor em alta tensao e condutor de calor: a caldeira esquenta sem fogo. */
     @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 3 * ONE_MINUTE)
     public static void electricHeatReachesABoiler(GameTestHelper helper) {

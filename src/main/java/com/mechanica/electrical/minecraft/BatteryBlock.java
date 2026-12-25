@@ -1,12 +1,17 @@
 package com.mechanica.electrical.minecraft;
 
+import com.mechanica.electrical.storage.BatteryActivity;
 import com.mechanica.electrical.storage.BatteryTier;
 import com.mechanica.industrial.minecraft.OperableBlock;
 import com.mechanica.registry.ModBlockEntities;
+import com.mechanica.registry.ModDataComponents;
 import com.mojang.serialization.MapCodec;
 import java.util.Locale;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
@@ -20,15 +25,35 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 
-/** Bateria, um bloco por nivel. A frente mostra a carga, e um comparador a mede. */
+/** Bateria, um bloco por nivel. A frente mostra a carga, a luz diz o que ela faz, e um comparador a mede. */
 public final class BatteryBlock extends OperableBlock implements WireEnd {
     static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     static final int MAX_CHARGE = 4;
     /** Barras acesas. */
     static final IntegerProperty CHARGE = IntegerProperty.create("charge", 0, MAX_CHARGE);
+    static final EnumProperty<Light> LIGHT = EnumProperty.create("light", Light.class);
     private static final int MAX_SIGNAL = 15;
+
+    /** Cor da luz: apagada, verde carregando, laranja entregando, vermelha parada por defeito. */
+    enum Light implements StringRepresentable {
+        IDLE, CHARGING, GIVING, FAULT;
+
+        static Light of(BatteryActivity activity) {
+            return valueOf(activity.name());
+        }
+
+        BatteryActivity activity() {
+            return BatteryActivity.valueOf(name());
+        }
+
+        @Override
+        public String getSerializedName() {
+            return name().toLowerCase(Locale.ROOT);
+        }
+    }
 
     private final BatteryTier tier;
     private final MapCodec<BatteryBlock> codec;
@@ -37,12 +62,17 @@ public final class BatteryBlock extends OperableBlock implements WireEnd {
         super(properties);
         this.tier = tier;
         this.codec = simpleCodec(p -> new BatteryBlock(tier, p));
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(CHARGE, 0));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(CHARGE, 0).setValue(LIGHT, Light.IDLE));
     }
 
     /** Nome do bloco de cada nivel. */
     public static String id(BatteryTier tier) {
         return tier.name().toLowerCase(Locale.ROOT) + "_battery";
+    }
+
+    /** Barras acesas para uma carga de 0 a 1; so apagam todas quando ela esta vazia. */
+    static int bars(double charge) {
+        return (int) Math.ceil(MAX_CHARGE * charge - 1.0e-3);
     }
 
     BatteryTier tier() {
@@ -56,12 +86,23 @@ public final class BatteryBlock extends OperableBlock implements WireEnd {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, CHARGE);
+        builder.add(FACING, CHARGE, LIGHT);
     }
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+        return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite()).setValue(CHARGE, BatteryItem.bars(context.getItemInHand()));
+    }
+
+    /** No modo criativo nada cai sozinho: sem isto a carga se perderia. Igual a caixa de shulker. */
+    @Override
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        if (!level.isClientSide && player.isCreative() && level.getBlockEntity(pos) instanceof BatteryBlockEntity battery && battery.packed() != null) {
+            ItemStack stack = new ItemStack(this);
+            stack.set(ModDataComponents.BATTERY.get(), battery.packed());
+            popResource(level, pos, stack);
+        }
+        return super.playerWillDestroy(level, pos, state, player);
     }
 
     @Override

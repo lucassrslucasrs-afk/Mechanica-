@@ -96,6 +96,8 @@ public final class Showcase {
             new Shot("eletrica_a", 2.5, GROUND + 2.4, WIRES_Z + 4.5, 180.0F, 20.0F, SETTLE, FRAMES),
             new Shot("eletrica_b", 10.5, GROUND + 2.4, WIRES_Z + 4.5, 180.0F, 20.0F, SETTLE, 1),
             new Shot("eletrica_c", 0.5, GROUND + 1.6, WIRES_Z + 2.6, 215.0F, 18.0F, SETTLE, FRAMES),
+            new Shot("bateria", 5.5, GROUND + 0.6, WIRES_Z + 2.6, 180.0F, 14.0F, SETTLE, 40),
+            new Shot("bateria_item", 5.5, GROUND + 0.6, WIRES_Z + 2.6, 180.0F, 14.0F, SETTLE, 1),
             new Shot("curto", 7.5, GROUND + 2.0, WIRES_Z + 3.4, 180.0F, 20.0F, 2, 60),
             new Shot("caixa", DROP_X - 3.0, GROUND + 9.4, DROP_Z + 9.0, 205.0F, 14.0F, SETTLE, 1),
             new Shot("cola", DROP_X - 3.0, GROUND + 9.4, DROP_Z + 9.0, 205.0F, 14.0F, SETTLE, 1),
@@ -201,7 +203,7 @@ public final class Showcase {
             }
             return;
         }
-        game.options.hideGui = true;
+        game.options.hideGui = !(built && next < SHOTS.size() && SHOTS.get(next).name.equals("bateria_item"));
         if (game.screen != null) {
             game.setScreen(null);
         }
@@ -242,7 +244,7 @@ public final class Showcase {
         game.getSingleplayerServer().execute(() -> prepare(shot.name, game.getSingleplayerServer().overworld(), game.getSingleplayerServer().getPlayerList().getPlayers().get(0)));
         game.getSingleplayerServer().execute(() -> {
             ServerPlayer player = game.getSingleplayerServer().getPlayerList().getPlayers().get(0);
-            player.setGameMode(GameType.SPECTATOR);
+            player.setGameMode(shot.name.equals("bateria_item") ? GameType.CREATIVE : GameType.SPECTATOR); // a barra de itens some para quem so assiste
             player.connection.teleport(shot.x, shot.y - player.getEyeHeight() + 1.6, shot.z, shot.yaw, shot.pitch);
         });
     }
@@ -362,7 +364,17 @@ public final class Showcase {
         ItemStack glue = shot.equals("caixa") || shot.equals("cola") ? new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("mechanica:strong_glue"))) : ItemStack.EMPTY;
         player.setItemInHand(InteractionHand.MAIN_HAND, glue);
         BEARINGS.prepare(shot, level, player);
-        if (shot.equals("vapor_solto")) { // sem condensador, a turbina solta o vapor no ar
+        if (shot.equals("bateria_item")) { // cargas diferentes na barra, e uma na mao
+            for (int i = 0; i < 9; i++) {
+                ItemStack battery = new ItemStack(block(List.of("basic_battery", "advanced_battery", "industrial_battery").get(i % 3)));
+                if (i > 0) {
+                    battery.set(com.mechanica.registry.ModDataComponents.BATTERY.get(), new com.mechanica.electrical.minecraft.PackedBattery(i * 1.25e5 * List.of(1, 5, 20).get(i % 3), 1.0, 0.0));
+                }
+                player.getInventory().setItem(i, battery);
+            }
+            player.getInventory().selected = 4;
+            player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket(4));
+        } else if (shot.equals("vapor_solto")) { // sem condensador, a turbina solta o vapor no ar
             level.setBlock(new BlockPos(13, GROUND, GEARS_Z), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         } else if (shot.equals("curto")) { // mais aquecedores do que o fusivel aguenta
             BlockPos cable = new BlockPos(7, GROUND + 1, WIRES_Z);

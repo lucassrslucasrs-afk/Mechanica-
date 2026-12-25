@@ -6,7 +6,7 @@ import com.mechanica.config.MechanicaConfig;
 import com.mechanica.data.DataCorruptionException;
 import com.mechanica.data.migration.MigrationChain;
 import com.mechanica.electrical.grid.WirePart;
-import com.mechanica.electrical.storage.BatteryLimit;
+import com.mechanica.electrical.storage.Battery;
 import com.mechanica.electrical.storage.BatteryState;
 import com.mechanica.electrical.storage.BatteryStateNbt;
 import com.mechanica.electrical.storage.BatteryTier;
@@ -14,12 +14,15 @@ import com.mechanica.electrical.storage.MainsBattery;
 import com.mechanica.industrial.minecraft.Operable;
 import com.mechanica.physics.units.Temperature;
 import com.mechanica.registry.ModBlockEntities;
+import com.mechanica.registry.ModDataComponents;
 import com.mechanica.thermal.grid.HeatPort;
 import com.mechanica.thermal.grid.HeatSocket;
+import com.mechanica.util.Stagger;
 import java.util.EnumSet;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -35,6 +38,8 @@ public final class BatteryBlockEntity extends WirePartBlockEntity implements Ope
     private static final double TICK_SECONDS = 0.05;
     private static final double JOULES_PER_MEGAJOULE = 1.0e6;
     private static final String BATTERY = "battery";
+    /** Intervalo entre mudancas das luzes: cada uma redesenha o pedaco do mundo em volta. */
+    private static final int LIGHT_TICKS = 10;
 
     private MainsBattery battery = new MainsBattery(tier(), BatteryState.fresh(0.0, ambientKelvin()));
     private int shownSignal;
@@ -75,9 +80,12 @@ public final class BatteryBlockEntity extends WirePartBlockEntity implements Ope
         battery.update(wires.volts(worldPosition), wires.amperes(worldPosition), ambientKelvin(), TICK_SECONDS);
         wires.setSource(worldPosition, battery.source());
         saveLater();
-        int bars = (int) Math.ceil(BatteryBlock.MAX_CHARGE * battery.charge() - 1.0e-3);
-        if (bars != getBlockState().getValue(BatteryBlock.CHARGE)) {
-            server.setBlock(worldPosition, getBlockState().setValue(BatteryBlock.CHARGE, bars), Block.UPDATE_CLIENTS);
+        if (Stagger.due(server.getGameTime(), LIGHT_TICKS, worldPosition.asLong())) {
+            BlockState now = getBlockState().setValue(BatteryBlock.CHARGE, BatteryBlock.bars(battery.charge()))
+                    .setValue(BatteryBlock.LIGHT, BatteryBlock.Light.of(battery.activity(getBlockState().getValue(BatteryBlock.LIGHT).activity())));
+            if (now != getBlockState()) {
+                server.setBlock(worldPosition, now, Block.UPDATE_CLIENTS);
+            }
         }
         int signal = getBlockState().getAnalogOutputSignal(server, worldPosition);
         if (signal != shownSignal) {
@@ -141,7 +149,7 @@ public final class BatteryBlockEntity extends WirePartBlockEntity implements Ope
     @Override
     public Component report() {
         double watts = battery.watts();
-        String state = battery.limit() == BatteryLimit.WORN_OUT ? "worn" : battery.limit() == BatteryLimit.TEMPERATURE ? "temperature"
+        String state = Battery.isWornOut(battery.spec(), battery.state()) ? "worn" : battery.stopped() ? "temperature"
                 : watts > 0.0 ? "giving" : watts < 0.0 ? "charging" : "idle";
         return Component.translatable("electric.mechanica.battery." + state, Meter.number("%.1f", Math.abs(watts) / 1000.0)).append(" | ")
                 .append(Component.translatable("electric.mechanica.battery", Meter.number("%.0f", 100.0 * battery.charge()),
@@ -149,8 +157,35 @@ public final class BatteryBlockEntity extends WirePartBlockEntity implements Ope
                         Meter.number("%.0f", Temperature.kelvinToCelsius(battery.state().temperatureKelvin())), Meter.number("%.0f", 100.0 * battery.state().health())));
     }
 
+    /** Nada cai: a carga vai dentro do item. */
     @Override
     public void dropContents() {}
+
+    // ---------- item ----------
+
+    /** Nulo se nunca foi usada. */
+    PackedBattery packed() {
+        return PackedBattery.of(battery.state());
+    }
+
+    @Override
+    protected void collectImplicitComponents(DataComponentMap.Builder components) {
+        super.collectImplicitComponents(components);
+        PackedBattery packed = packed();
+        if (packed != null) {
+            components.set(ModDataComponents.BATTERY.get(), packed);
+        }
+    }
+
+    @Override
+    protected void applyImplicitComponents(DataComponentInput input) {
+        super.applyImplicitComponents(input);
+        PackedBattery packed = input.get(ModDataComponents.BATTERY.get());
+        if (packed != null) {
+            battery = new MainsBattery(tier(), packed.unpack(tier().spec(), ambientKelvin()));
+            setChanged();
+        }
+    }
 
     // ---------- persistencia ----------
 

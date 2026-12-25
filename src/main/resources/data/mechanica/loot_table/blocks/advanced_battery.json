@@ -6,7 +6,16 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "mechanica:advanced_battery"
+          "name": "mechanica:advanced_battery",
+          "functions": [
+            {
+              "function": "minecraft:copy_components",
+              "source": "block_entity",
+              "include": [
+                "mechanica:battery"
+              ]
+            }
+          ]
         }
       ],
       "conditions": [

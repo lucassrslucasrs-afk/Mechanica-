@@ -1,79 +1,699 @@
 {
-  "variants": {
-    "charge=0,facing=north": {
-      "model": "mechanica:block/basic_battery_0"
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "charge": "0"
+      },
+      "apply": {
+        "model": "mechanica:block/basic_battery_0"
+      }
     },
-    "charge=1,facing=north": {
-      "model": "mechanica:block/basic_battery_1"
+    {
+      "when": {
+        "facing": "north",
+        "charge": "1"
+      },
+      "apply": {
+        "model": "mechanica:block/basic_battery_1"
+      }
     },
-    "charge=2,facing=north": {
-      "model": "mechanica:block/basic_battery_2"
+    {
+      "when": {
+        "facing": "north",
+        "charge": "2"
+      },
+      "apply": {
+        "model": "mechanica:block/basic_battery_2"
+      }
     },
-    "charge=3,facing=north": {
-      "model": "mechanica:block/basic_battery_3"
+    {
+      "when": {
+        "facing": "north",
+        "charge": "3"
+      },
+      "apply": {
+        "model": "mechanica:block/basic_battery_3"
+      }
     },
-    "charge=4,facing=north": {
-      "model": "mechanica:block/basic_battery_4"
+    {
+      "when": {
+        "facing": "north",
+        "charge": "4"
+      },
+      "apply": {
+        "model": "mechanica:block/basic_battery_4"
+      }
     },
-    "charge=0,facing=east": {
-      "model": "mechanica:block/basic_battery_0",
-      "y": 90
+    {
+      "when": {
+        "facing": "north",
+        "light": "idle"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_light_idle"
+      }
     },
-    "charge=1,facing=east": {
-      "model": "mechanica:block/basic_battery_1",
-      "y": 90
+    {
+      "when": {
+        "facing": "north",
+        "light": "charging"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_light_charging"
+      }
     },
-    "charge=2,facing=east": {
-      "model": "mechanica:block/basic_battery_2",
-      "y": 90
+    {
+      "when": {
+        "facing": "north",
+        "light": "giving"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_light_giving"
+      }
     },
-    "charge=3,facing=east": {
-      "model": "mechanica:block/basic_battery_3",
-      "y": 90
+    {
+      "when": {
+        "facing": "north",
+        "light": "fault"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_light_fault"
+      }
     },
-    "charge=4,facing=east": {
-      "model": "mechanica:block/basic_battery_4",
-      "y": 90
+    {
+      "when": {
+        "facing": "north",
+        "charge": "1",
+        "light": "charging"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_charging_bar_1"
+      }
     },
-    "charge=0,facing=south": {
-      "model": "mechanica:block/basic_battery_0",
-      "y": 180
+    {
+      "when": {
+        "facing": "north",
+        "charge": "2",
+        "light": "charging"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_charging_bar_2"
+      }
     },
-    "charge=1,facing=south": {
-      "model": "mechanica:block/basic_battery_1",
-      "y": 180
+    {
+      "when": {
+        "facing": "north",
+        "charge": "3",
+        "light": "charging"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_charging_bar_3"
+      }
     },
-    "charge=2,facing=south": {
-      "model": "mechanica:block/basic_battery_2",
-      "y": 180
+    {
+      "when": {
+        "facing": "north",
+        "charge": "4",
+        "light": "charging"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_charging_bar_4"
+      }
     },
-    "charge=3,facing=south": {
-      "model": "mechanica:block/basic_battery_3",
-      "y": 180
+    {
+      "when": {
+        "facing": "north",
+        "charge": "1",
+        "light": "giving"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_giving_bar_1"
+      }
     },
-    "charge=4,facing=south": {
-      "model": "mechanica:block/basic_battery_4",
-      "y": 180
+    {
+      "when": {
+        "facing": "north",
+        "charge": "2",
+        "light": "giving"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_giving_bar_2"
+      }
     },
-    "charge=0,facing=west": {
-      "model": "mechanica:block/basic_battery_0",
-      "y": 270
+    {
+      "when": {
+        "facing": "north",
+        "charge": "3",
+        "light": "giving"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_giving_bar_3"
+      }
     },
-    "charge=1,facing=west": {
-      "model": "mechanica:block/basic_battery_1",
-      "y": 270
+    {
+      "when": {
+        "facing": "north",
+        "charge": "4",
+        "light": "giving"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_giving_bar_4"
+      }
     },
-    "charge=2,facing=west": {
-      "model": "mechanica:block/basic_battery_2",
-      "y": 270
+    {
+      "when": {
+        "facing": "east",
+        "charge": "0"
+      },
+      "apply": {
+        "model": "mechanica:block/basic_battery_0",
+        "y": 90
+      }
     },
-    "charge=3,facing=west": {
-      "model": "mechanica:block/basic_battery_3",
-      "y": 270
+    {
+      "when": {
+        "facing": "east",
+        "charge": "1"
+      },
+      "apply": {
+        "model": "mechanica:block/basic_battery_1",
+        "y": 90
+      }
     },
-    "charge=4,facing=west": {
-      "model": "mechanica:block/basic_battery_4",
-      "y": 270
+    {
+      "when": {
+        "facing": "east",
+        "charge": "2"
+      },
+      "apply": {
+        "model": "mechanica:block/basic_battery_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "charge": "3"
+      },
+      "apply": {
+        "model": "mechanica:block/basic_battery_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "charge": "4"
+      },
+      "apply": {
+        "model": "mechanica:block/basic_battery_4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "light": "idle"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_light_idle",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "light": "charging"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_light_charging",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "light": "giving"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_light_giving",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "light": "fault"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_light_fault",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "charge": "1",
+        "light": "charging"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_charging_bar_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "charge": "2",
+        "light": "charging"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_charging_bar_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "charge": "3",
+        "light": "charging"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_charging_bar_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "charge": "4",
+        "light": "charging"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_charging_bar_4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "charge": "1",
+        "light": "giving"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_giving_bar_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "charge": "2",
+        "light": "giving"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_giving_bar_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "charge": "3",
+        "light": "giving"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_giving_bar_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "charge": "4",
+        "light": "giving"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_giving_bar_4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "charge": "0"
+      },
+      "apply": {
+        "model": "mechanica:block/basic_battery_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "charge": "1"
+      },
+      "apply": {
+        "model": "mechanica:block/basic_battery_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "charge": "2"
+      },
+      "apply": {
+        "model": "mechanica:block/basic_battery_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "charge": "3"
+      },
+      "apply": {
+        "model": "mechanica:block/basic_battery_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "charge": "4"
+      },
+      "apply": {
+        "model": "mechanica:block/basic_battery_4",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "light": "idle"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_light_idle",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "light": "charging"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_light_charging",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "light": "giving"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_light_giving",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "light": "fault"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_light_fault",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "charge": "1",
+        "light": "charging"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_charging_bar_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "charge": "2",
+        "light": "charging"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_charging_bar_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "charge": "3",
+        "light": "charging"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_charging_bar_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "charge": "4",
+        "light": "charging"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_charging_bar_4",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "charge": "1",
+        "light": "giving"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_giving_bar_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "charge": "2",
+        "light": "giving"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_giving_bar_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "charge": "3",
+        "light": "giving"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_giving_bar_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "charge": "4",
+        "light": "giving"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_giving_bar_4",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "charge": "0"
+      },
+      "apply": {
+        "model": "mechanica:block/basic_battery_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "charge": "1"
+      },
+      "apply": {
+        "model": "mechanica:block/basic_battery_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "charge": "2"
+      },
+      "apply": {
+        "model": "mechanica:block/basic_battery_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "charge": "3"
+      },
+      "apply": {
+        "model": "mechanica:block/basic_battery_3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "charge": "4"
+      },
+      "apply": {
+        "model": "mechanica:block/basic_battery_4",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "light": "idle"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_light_idle",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "light": "charging"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_light_charging",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "light": "giving"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_light_giving",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "light": "fault"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_light_fault",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "charge": "1",
+        "light": "charging"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_charging_bar_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "charge": "2",
+        "light": "charging"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_charging_bar_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "charge": "3",
+        "light": "charging"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_charging_bar_3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "charge": "4",
+        "light": "charging"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_charging_bar_4",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "charge": "1",
+        "light": "giving"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_giving_bar_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "charge": "2",
+        "light": "giving"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_giving_bar_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "charge": "3",
+        "light": "giving"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_giving_bar_3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "charge": "4",
+        "light": "giving"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_giving_bar_4",
+        "y": 270
+      }
     }
-  }
+  ]
 }

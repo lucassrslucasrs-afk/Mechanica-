@@ -26,6 +26,23 @@ class BatteryTest {
     }
 
     @Test
+    void lightFollowsTheWorkWithoutFlickering() {
+        assertEquals(BatteryActivity.IDLE, BatteryActivity.of(0.0, 2000.0, false, BatteryActivity.IDLE));
+        assertEquals(BatteryActivity.CHARGING, BatteryActivity.of(-500.0, 2000.0, false, BatteryActivity.IDLE));
+        assertEquals(BatteryActivity.GIVING, BatteryActivity.of(500.0, 2000.0, false, BatteryActivity.CHARGING));
+        assertEquals(BatteryActivity.IDLE, BatteryActivity.of(6.0, 2000.0, false, BatteryActivity.IDLE));
+        assertEquals(BatteryActivity.GIVING, BatteryActivity.of(6.0, 2000.0, false, BatteryActivity.GIVING), "perto do limite, continua como estava");
+        assertEquals(BatteryActivity.FAULT, BatteryActivity.of(500.0, 2000.0, true, BatteryActivity.GIVING));
+    }
+
+    @Test
+    void wornOrHotBatterySaysItStopped() {
+        assertFalse(new MainsBattery(BatteryTier.BASIC, half()).stopped());
+        assertTrue(new MainsBattery(BatteryTier.BASIC, new BatteryState(1000.0, AMB, SPEC.endOfLifeHealth(), 0.0)).stopped());
+        assertTrue(new MainsBattery(BatteryTier.BASIC, new BatteryState(1000.0, 400.0, 1.0, 0.0)).stopped());
+    }
+
+    @Test
     void tiersAreValidAndOrdered() {
         BatterySpec prev = null;
         for (BatteryTier t : BatteryTier.values()) {

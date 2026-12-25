@@ -24,10 +24,14 @@ import com.mechanica.client.structure.HandInput;
 import com.mechanica.client.structure.StructureEntityRenderer;
 import com.mechanica.client.structure.VehicleInput;
 import com.mechanica.core.MechanicaConstants;
+import com.mechanica.electrical.minecraft.BatteryItem;
 import com.mechanica.registry.ModBlockEntities;
+import com.mechanica.registry.ModBlocks;
 import com.mechanica.registry.ModEntities;
 import com.mechanica.storage.minecraft.ProductionNetwork;
 import com.mechanica.world.delivery.DeliveryNetwork;
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -95,5 +99,7 @@ public final class MechanicaClient {
 
     private void clientSetup(FMLClientSetupEvent event) {
         Mechanica.LOGGER.info("[{}] Client setup", MechanicaConstants.MOD_ID);
+        event.enqueueWork(() -> ModBlocks.BATTERIES.values().forEach(battery -> ItemProperties.register(battery.asItem(),
+                ResourceLocation.fromNamespaceAndPath(MechanicaConstants.MOD_ID, "charge"), (stack, level, holder, seed) -> BatteryItem.bars(stack))));
     }
 }

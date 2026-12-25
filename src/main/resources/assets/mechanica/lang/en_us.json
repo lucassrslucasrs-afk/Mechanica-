@@ -537,6 +537,8 @@
   "electric.mechanica.battery.charging": "charging at %s kW",
   "electric.mechanica.battery.temperature": "outside its working temperature, %s kW",
   "electric.mechanica.battery.worn": "worn out, replace it (%s kW)",
+  "electric.mechanica.battery.item": "Charge: %s%% (%s of %s MJ)",
+  "electric.mechanica.battery.item.health": "Health: %s%%",
   "electric.mechanica.protection.closed": "closed, up to %s A",
   "electric.mechanica.protection.open": "open (%s A)",
   "electric.mechanica.protection.tripped": "tripped by overcurrent (%s A)",

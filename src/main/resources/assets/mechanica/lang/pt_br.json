@@ -537,6 +537,8 @@
   "electric.mechanica.battery.charging": "carregando a %s kW",
   "electric.mechanica.battery.temperature": "fora da temperatura de trabalho, %s kW",
   "electric.mechanica.battery.worn": "gasta, troque-a (%s kW)",
+  "electric.mechanica.battery.item": "Carga: %s%% (%s de %s MJ)",
+  "electric.mechanica.battery.item.health": "Saúde: %s%%",
   "electric.mechanica.protection.closed": "ligado, até %s A",
   "electric.mechanica.protection.open": "desligado (%s A)",
   "electric.mechanica.protection.tripped": "desligou por excesso de corrente (%s A)",

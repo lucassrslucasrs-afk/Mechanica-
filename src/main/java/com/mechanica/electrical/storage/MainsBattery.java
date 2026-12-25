@@ -58,6 +58,15 @@ public final class MainsBattery {
         return limit;
     }
 
+    /** Gasta, ou quente ou fria demais: nao carrega nem entrega. */
+    public boolean stopped() {
+        return Battery.isWornOut(spec, state) || spec.window().powerFactor(state.temperatureKelvin()) == 0.0;
+    }
+
+    public BatteryActivity activity(BatteryActivity before) {
+        return BatteryActivity.of(watts, spec.maxDischargePowerWatts(), stopped(), before);
+    }
+
     public double charge() {
         return Battery.stateOfCharge(spec, state);
     }
