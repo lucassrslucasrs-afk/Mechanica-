@@ -26,6 +26,7 @@
     "mechanica:crusher",
     "mechanica:dispatcher",
     "mechanica:drill",
+    "mechanica:drive_joint",
     "mechanica:drive_module",
     "mechanica:electric_cable",
     "mechanica:electric_heater",

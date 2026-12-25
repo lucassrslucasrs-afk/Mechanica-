@@ -29,7 +29,7 @@ free = dict(id='free', icon='water_wheel', items=['hand_crank', 'water_wheel', '
 
 # ---------- 2 engrenagens ----------
 C1, C2, BIG, PA, PB = (1, 0, 0), (1, 0, 1), (1, 1, 2), (2, 1, 2), (2, 1, 5)
-gears = dict(id='gears', yaw=-40, icon='cogwheel', items=['cogwheel', 'large_cogwheel', 'cardan', 'reverser', 'pulley', 'drive_belt', 'clutch', 'speed_controller'], title=('Engrenagens e correias', 'Gears and belts'), steps=[
+gears = dict(id='gears', yaw=-40, icon='cogwheel', items=['cogwheel', 'large_cogwheel', 'reverser', 'pulley', 'drive_belt', 'clutch', 'speed_controller'], title=('Engrenagens e correias', 'Gears and belts'), steps=[
     dict(add={(0, 0, 0): 'fuel_engine[facing=west,lit=true]', C1: 'cogwheel[axis=x]', C2: 'cogwheel[axis=x]'}, mark=[C1, C2], turn={**turning(((0, 0, 0), C1), FAST), C2: -FAST},
          text=('Duas engrenagens lado a lado giram ao contrário uma da outra, na mesma velocidade.', 'Two gears side by side turn opposite ways at the same speed.')),
     dict(add={BIG: 'large_cogwheel[axis=x]'}, mark=[BIG], turn={**turning(((0, 0, 0), C1), FAST), C2: -FAST, BIG: FAST / 2},
@@ -38,7 +38,16 @@ gears = dict(id='gears', yaw=-40, icon='cogwheel', items=['cogwheel', 'large_cog
          text=('Para levar a rotação longe, clique em duas polias com uma correia ou corrente. O sentido e a velocidade continuam iguais.', 'To carry rotation further, click two pulleys with a belt or chain. Direction and speed stay the same.')),
     dict(add={(2, 0, 0): 'cardan[facing=west,turn=up]', (2, 1, 0): 'shaft[axis=y]', (2, 2, 0): 'shaft[axis=y]'}, mark=[(2, 0, 0)], belts=[(PA, PB)],
          turn={**turning(((0, 0, 0), C1, (2, 0, 0), (2, 1, 0), (2, 2, 0)), FAST), C2: -FAST, **{p: FAST / 2 for p in (BIG, PA, PB, (3, 1, 5))}},
-         text=('A junta cardan vira a rotação para o lado, para cima ou para baixo. O inversor troca o sentido, a embreagem desliga com redstone e o variador muda a velocidade.', 'The cardan joint bends rotation sideways, up or down. The reverser flips direction, the clutch disconnects with redstone and the speed controller changes speed.')),
+         text=('O eixo de curva vira a rotação para o lado, para cima ou para baixo. O inversor troca o sentido, a embreagem desliga com redstone e o variador muda a velocidade.', 'The corner shaft bends rotation sideways, up or down. The reverser flips direction, the clutch disconnects with redstone and the speed controller changes speed.')),
+])
+
+# ---------- carda ----------
+KE, KA, KB, KC = (-2, 0, -1), (-1, 0, -1), (2, 1, 1), (2, 0, 2)
+cardan = dict(id='cardan', icon='drive_joint', items=['drive_joint', 'driveshaft', 'reinforced_driveshaft', 'heavy_driveshaft', 'cardan'], title=('Cardã e curvas', 'Cardan joints and corners'), steps=[
+    dict(add={KE: 'fuel_engine[facing=west,lit=true]', KA: 'drive_joint[facing=east]', KB: 'drive_joint[facing=west]', (3, 1, 1): 'shaft[axis=x]'}, mark=[KA, KB], belts=[(KA, KB)], turn=turning((KE, KA, KB, (3, 1, 1)), FAST),
+         text=('O cardã leva a rotação na diagonal. Prenda um em cada ponta de eixo, apontando um para o outro, e clique nos dois com uma barra. Agachado, com a mão vazia, você a tira.', 'The cardan joint carries rotation diagonally. Put one on each shaft end, pointing at each other, and click both with a driveshaft. Sneak with an empty hand to take it back.')),
+    dict(remove=[KB, (3, 1, 1)], add={KC: 'drive_joint[facing=north]', (2, 0, 3): 'shaft[axis=z]'}, mark=[KC], belts=[(KA, KC)], turn=turning((KE, KA, KC, (2, 0, 3)), FAST),
+         text=('Ele também muda de direção: cada cardã dobra até 60 graus. A barra comum alcança 5 blocos; a reforçada, 10; a pesada, 15.', 'It can change direction too: each joint bends up to 60 degrees. The plain driveshaft reaches 5 blocks, the reinforced one 10 and the heavy one 15.')),
 ])
 
 # ---------- 3 linha de producao ----------
@@ -140,7 +149,7 @@ hull = {at(0, 0, 2): 'cockpit[facing=north]', at(1, 0, 2): 'vehicle_seat[facing=
 mast = {at(3, 0, 2): 'vehicle_engine[facing=north]', at(2, 0, 2): 'cardan[facing=north,turn=up]', at(2, 0, 3): 'shaft[axis=y]'}; rotor = {at(2, 0, 4): 'propeller[facing=up,size=2]', at(2, 0, 5): 'propeller[facing=up,size=2]'}
 helicopter = dict(id='helicopter', yaw=-50, icon='propeller', items=['propeller'], title=('Um helicóptero', 'A helicopter'), steps=[
     dict(add=hull, text=('Mesma cabine do carro, com pés no lugar das rodas. O peso precisa ficar bem embaixo do rotor.', 'The same cabin as the car, with skids instead of wheels. The weight must sit right under the rotor.')),
-    dict(add=mast, mark=list(mast), text=('O motor gira a hélice por um eixo: aqui, uma junta cardan vira a força para cima.', 'The engine turns the propeller through a shaft: here a cardan joint bends the power upward.')),
+    dict(add=mast, mark=list(mast), text=('O motor gira a hélice por um eixo: aqui, um eixo de curva vira a força para cima.', 'The engine turns the propeller through a shaft: here a corner shaft bends the power upward.')),
     dict(add=rotor, mark=list(rotor), text=('Agachado, clique na hélice para mudar o tamanho. Viradas para cima, elas levantam; para a frente, empurram.', 'Sneak-click the propeller to change its size. Facing up they lift; facing forward they push.')),
     dict(turn=turning((*mast, *rotor), FAST), motion=dict(kind='slide', axis='y', at=[0, 0, 0], reach=2.0, seconds=6, blocks='all'), text=('R liga. Espaço sobe e Ctrl desce; solto, ele mantém a altura. W, S, A e D inclinam e viram. Pouse antes de levantar do assento.', 'R starts it. Space climbs and Ctrl descends; hands off, it holds its height. W, S, A and D tilt and turn. Land before leaving the seat.')),
 ])
@@ -175,4 +184,4 @@ trouble = dict(id='trouble', icon='minecraft:iron_ingot', items=['machine_contro
     dict(remove=[(3, 0, 1)], turn=turning((E, S1, S2, P), FAST), mark=[P], text=('Máquinas se gastam. Clique com um lingote de ferro para consertar. Num veículo, o painel avisa peça solta, engrenagem travada e falta de força.', 'Machines wear out. Click with an iron ingot to repair. In a vehicle, the panel warns about loose parts, jammed gears and lack of power.')),
 ])
 
-LESSONS = [power, free, gears, line, metal, machining, electricity, steam, core, bearing, piston, car, wheels, helicopter, airplane, deliveries, trouble]
+LESSONS = [power, free, gears, cardan, line, metal, machining, electricity, steam, core, bearing, piston, car, wheels, helicopter, airplane, deliveries, trouble]

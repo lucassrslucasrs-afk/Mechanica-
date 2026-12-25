@@ -115,7 +115,7 @@ class VehicleBuilderTest {
         }
 
         Craft cog(Cog.Size size, int x, int y, int z) {
-            nodes.put(new GridPos(x, y, z), new DriveTrace.Node(shaft(Face.EAST, Face.WEST).ends(), new Cog(Axis.X, size), null, 1.0));
+            nodes.put(new GridPos(x, y, z), new DriveTrace.Node(shaft(Face.EAST, Face.WEST).ends(), new Cog(Axis.X, size), null, 1.0, null));
             return plain(20, x, y, z);
         }
 
@@ -643,7 +643,7 @@ class VehicleBuilderTest {
     @Test
     void wheelsTurningAgainstEachOtherJam() {
         Craft c = chassis().engine(0, 0, 3).cog(Cog.Size.LARGE, 0, 1, 2).cog(Cog.Size.SMALL, 0, 0, 1).cog(Cog.Size.SMALL, 0, 0, 0);
-        c.nodes.put(new GridPos(0, 0, 3), new DriveTrace.Node(Craft.shaft(Face.EAST, Face.WEST).ends(), new Cog(Axis.X, Cog.Size.SMALL), null, 1.0));
+        c.nodes.put(new GridPos(0, 0, 3), new DriveTrace.Node(Craft.shaft(Face.EAST, Face.WEST).ends(), new Cog(Axis.X, Cog.Size.SMALL), null, 1.0, null));
         finished(c);
         DriveLine line = c.built.parts().lines().get(0);
         assertEquals(4, line.wheels().size());

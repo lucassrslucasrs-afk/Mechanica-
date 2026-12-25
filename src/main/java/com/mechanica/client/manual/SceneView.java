@@ -1,7 +1,8 @@
 package com.mechanica.client.manual;
 
 import com.mechanica.api.network.Axis;
-import com.mechanica.client.render.BeltDrawer;
+import com.mechanica.client.render.LinkDrawer;
+import com.mechanica.industrial.minecraft.DriveJointBlock;
 import com.mechanica.client.render.PartDrawer;
 import com.mechanica.client.render.ScrewPistonRenderer;
 import com.mechanica.mechanical.grid.BeltKind;
@@ -22,7 +23,6 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.SlabType;
@@ -208,7 +208,8 @@ final class SceneView {
     private void belt(PoseStack poses, MultiBufferSource buffers, Lesson.Belt belt) {
         poses.pushPose();
         poses.translate(belt.from().getX(), belt.from().getY(), belt.from().getZ());
-        BeltDrawer.draw(BeltKind.BELT, blocks.get(belt.from()).getValue(RotatedPillarBlock.AXIS), belt.to().subtract(belt.from()), PartDrawer.shown(turn(belt.from()).shaft() * clock), poses, buffers, LIGHT, LIGHT, NO_OVERLAY);
+        BlockState first = blocks.get(belt.from());
+        LinkDrawer.draw(first.getBlock() instanceof DriveJointBlock ? BeltKind.REINFORCED_BAR : BeltKind.BELT, first, blocks.get(belt.to()), belt.to().subtract(belt.from()), PartDrawer.shown(turn(belt.from()).shaft() * clock), poses, buffers, LIGHT, LIGHT, NO_OVERLAY);
         poses.popPose();
     }
 

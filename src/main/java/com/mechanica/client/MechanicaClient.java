@@ -14,7 +14,7 @@ import com.mechanica.client.render.CastingTableRenderer;
 import com.mechanica.client.render.ClientMotion;
 import com.mechanica.client.render.MovingPartRenderer;
 import com.mechanica.client.render.PartDrawer;
-import com.mechanica.client.render.PulleyRenderer;
+import com.mechanica.client.render.LinkedShaftRenderer;
 import com.mechanica.client.render.ScrewPistonRenderer;
 import com.mechanica.client.render.StrokeSounds;
 import com.mechanica.client.sound.Soundscape;
@@ -78,7 +78,8 @@ public final class MechanicaClient {
         event.registerBlockEntityRenderer(ModBlockEntities.HAND_CRANK.get(), MovingPartRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.WATER_WHEEL.get(), MovingPartRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.TRANSMISSION.get(), MovingPartRenderer::new);
-        event.registerBlockEntityRenderer(ModBlockEntities.PULLEY.get(), PulleyRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.PULLEY.get(), LinkedShaftRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.DRIVE_JOINT.get(), LinkedShaftRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.FUEL_ENGINE.get(), MovingPartRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.PROCESSING.get(), MovingPartRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.MACHINE_TOOL.get(), MovingPartRenderer::new);

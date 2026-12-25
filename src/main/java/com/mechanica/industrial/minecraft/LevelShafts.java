@@ -50,8 +50,8 @@ public final class LevelShafts {
         }
     }
 
-    void connectBelt(BlockPos a, BlockPos b, double efficiency) {
-        grid.connectBelt(LevelStructureView.toGridPos(a), LevelStructureView.toGridPos(b), efficiency);
+    void connectBelt(BlockPos a, BlockPos b, double ratio, double efficiency) {
+        grid.connectBelt(LevelStructureView.toGridPos(a), LevelStructureView.toGridPos(b), ratio, efficiency);
     }
 
     void disconnectBelt(BlockPos a, BlockPos b) {

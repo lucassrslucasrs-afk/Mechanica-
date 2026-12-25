@@ -5,6 +5,9 @@
     "mechanica:bearing_ring",
     "mechanica:valve_body",
     "mechanica:drive_belt",
+    "mechanica:driveshaft",
+    "mechanica:reinforced_driveshaft",
+    "mechanica:heavy_driveshaft",
     "mechanica:hydrogen_cylinder"
   ]
 }

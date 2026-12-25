@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "TCT"
+  ],
+  "key": {
+    "T": {
+      "item": "mechanica:steel_plate"
+    },
+    "C": {
+      "item": "mechanica:driveshaft"
+    }
+  },
+  "result": {
+    "id": "mechanica:reinforced_driveshaft",
+    "count": 1
+  }
+}

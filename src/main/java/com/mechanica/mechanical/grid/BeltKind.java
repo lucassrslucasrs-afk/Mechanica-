@@ -1,11 +1,15 @@
 package com.mechanica.mechanical.grid;
 
-/** O que liga duas polias. */
+/** O que liga dois blocos distantes: duas polias, ou dois cardas. */
 public enum BeltKind {
     /** Correia de couro: alcanca longe, mas patina um pouco. */
     BELT(8, 0.95),
     /** Corrente: curta e quase sem perda. */
-    CHAIN(4, 0.98);
+    CHAIN(4, 0.98),
+    /** Barras de carda: ver {@link DriveBar}. */
+    BAR(5, 0.99),
+    REINFORCED_BAR(10, 0.985),
+    HEAVY_BAR(15, 0.98);
 
     private static final double PLANE_TOLERANCE = 1.0e-9;
 
@@ -23,6 +27,11 @@ public enum BeltKind {
     BeltKind(int reach, double efficiency) {
         this.reach = reach;
         this.efficiency = efficiency;
+    }
+
+    /** Verdadeiro para uma barra rigida entre cardas; falso para o que envolve polias. */
+    public boolean bar() {
+        return this != BELT && this != CHAIN;
     }
 
     /** Distancia maxima entre os centros (blocos). */
@@ -47,6 +56,6 @@ public enum BeltKind {
 
     /** Itens gastos: uma correia inteira, ou um elo de corrente por bloco. */
     public int cost(double across) {
-        return this == BELT ? 1 : (int) Math.ceil(across);
+        return this == CHAIN ? (int) Math.ceil(across) : 1;
     }
 }

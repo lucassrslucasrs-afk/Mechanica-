@@ -23,7 +23,8 @@
   },
   "rewards": {
     "recipes": [
-      "mechanica:saw"
+      "mechanica:saw",
+      "mechanica:reinforced_driveshaft"
     ]
   }
 }

@@ -22,6 +22,7 @@ import com.mechanica.fluid.minecraft.FluidValveBlockEntity;
 import com.mechanica.industrial.minecraft.BoilerBlockEntity;
 import com.mechanica.industrial.minecraft.CastingTableBlockEntity;
 import com.mechanica.industrial.minecraft.CondenserBlockEntity;
+import com.mechanica.industrial.minecraft.DriveJointBlockEntity;
 import com.mechanica.industrial.minecraft.EngineCoreBlockEntity;
 import com.mechanica.industrial.minecraft.FoundryBlockEntity;
 import com.mechanica.industrial.minecraft.FuelEngineBlockEntity;
@@ -83,6 +84,8 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TransmissionBlockEntity>> TRANSMISSION = REGISTER.register("transmission",
             () -> BlockEntityType.Builder.of(TransmissionBlockEntity::new, ModBlocks.COGWHEEL.get(), ModBlocks.LARGE_COGWHEEL.get(),
                     ModBlocks.CARDAN.get(), ModBlocks.REVERSER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DriveJointBlockEntity>> DRIVE_JOINT = REGISTER.register("drive_joint",
+            () -> BlockEntityType.Builder.of(DriveJointBlockEntity::new, ModBlocks.DRIVE_JOINT.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PulleyBlockEntity>> PULLEY = REGISTER.register("pulley",
             () -> BlockEntityType.Builder.of(PulleyBlockEntity::new, ModBlocks.PULLEY.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FluidPipeBlockEntity>> FLUID_PIPE = REGISTER.register("fluid_pipe",

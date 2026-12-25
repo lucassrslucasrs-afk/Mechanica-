@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "HRH"
+  ],
+  "key": {
+    "H": {
+      "item": "mechanica:hardened_steel_ingot"
+    },
+    "R": {
+      "item": "mechanica:reinforced_driveshaft"
+    }
+  },
+  "result": {
+    "id": "mechanica:heavy_driveshaft",
+    "count": 1
+  }
+}

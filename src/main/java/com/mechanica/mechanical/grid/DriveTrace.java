@@ -25,16 +25,17 @@ public final class DriveTrace {
      *
      * @param ends pontas de eixo
      * @param cog dentes, ou nulo
-     * @param belt polia ligada por correia, ou nulo
-     * @param beltEfficiency so vale com correia
+     * @param belt bloco ligado por correia ou barra, ou nulo
+     * @param beltEfficiency so vale com ela
+     * @param out para onde aponta um carda com barra; nulo nos outros
      */
-    public record Node(Map<Face, Transmission> ends, Cog cog, GridPos belt, double beltEfficiency) {
+    public record Node(Map<Face, Transmission> ends, Cog cog, GridPos belt, double beltEfficiency, Face out) {
         public Node {
             ends = Map.copyOf(ends);
         }
 
         public static Node of(Map<Face, Transmission> ends) {
-            return new Node(ends, null, null, 1.0);
+            return new Node(ends, null, null, 1.0, null);
         }
     }
 
@@ -110,7 +111,7 @@ public final class DriveTrace {
         if (node.belt != null) {
             Node other = nodes.apply(node.belt);
             if (other != null && pos.equals(other.belt)) {
-                out.add(new Link(node.belt, 1.0, node.beltEfficiency));
+                out.add(new Link(node.belt, node.out == null || other.out == null ? 1.0 : DriveBar.ratio(node.out, other.out), node.beltEfficiency));
             }
         }
         return out;

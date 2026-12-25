@@ -107,6 +107,8 @@ public final class Showcase {
             new Shot("roda_pequena", 86.0, GROUND + 2.0, WIRES_Z + 5.0, 180.0F, 4.0F, 160, 40),
             new Shot("roda_grande", 98.0, GROUND + 3.0, WIRES_Z + 7.0, 180.0F, 4.0F, 200, 40),
             new Shot("manivela", 109.5, GROUND + 1.6, WIRES_Z + 3.2, 180.0F, 14.0F, 40, 40),
+            new Shot("carda_a", 122.0, GROUND + 2.6, WIRES_Z + 5.0, 180.0F, 14.0F, 160, 30),
+            new Shot("carda_b", 136.0, GROUND + 5.0, WIRES_Z + 10.0, 180.0F, 18.0F, SETTLE, 6),
             new Shot("curto", 7.5, GROUND + 2.0, WIRES_Z + 3.4, 180.0F, 20.0F, 2, 60),
             new Shot("caixa", DROP_X - 3.0, GROUND + 9.4, DROP_Z + 9.0, 205.0F, 14.0F, SETTLE, 1),
             new Shot("cola", DROP_X - 3.0, GROUND + 9.4, DROP_Z + 9.0, 205.0F, 14.0F, SETTLE, 1),
@@ -434,6 +436,18 @@ public final class Showcase {
         level.getBlockEntity(at).applyComponentsFromItemStack(stack);
     }
 
+    /** Motor virado para o oeste, um carda para o leste, a barra e o outro carda com um eixo e uma engrenagem atras. */
+    private static void cardan(ServerLevel level, ServerPlayer player, BlockPos engine, BlockPos to, Direction far, String bar) {
+        level.setBlock(engine, facing(block("fuel_engine"), Direction.WEST), Block.UPDATE_ALL);
+        give(level, player, engine, "minecraft:coal", 64);
+        BlockPos first = engine.east();
+        BlockPos second = first.offset(to);
+        place(level, first, facing(block("drive_joint"), Direction.EAST));
+        place(level, second, facing(block("drive_joint"), far));
+        along(level, second.relative(far.getOpposite()), "cogwheel", far.getAxis());
+        Garage.belt(level, player, first, second, "mechanica:" + bar);
+    }
+
     private static void wheel(ServerLevel level, BlockPos hub, String id, int radius) {
         place(level, hub, block(id).defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
         place(level, hub.north(), facing(block("generator"), Direction.NORTH));
@@ -476,6 +490,11 @@ public final class Showcase {
         place(level, crank.east(), facing(block("generator"), Direction.EAST));
         place(level, crank.east(2), block("electric_lamp").defaultBlockState());
         place(level, crank.east().below(), Blocks.OAK_PLANKS.defaultBlockState());
+        // cardas: na diagonal com cada barra, e um que muda de direcao
+        cardan(level, player, o.offset(119, 0, 0), new BlockPos(4, 1, -2), Direction.WEST, "driveshaft");
+        cardan(level, player, o.offset(119, 2, -4), new BlockPos(4, 0, 3), Direction.NORTH, "driveshaft");
+        cardan(level, player, o.offset(130, 0, 0), new BlockPos(9, 3, -2), Direction.WEST, "reinforced_driveshaft");
+        cardan(level, player, o.offset(129, 0, 3), new BlockPos(14, 5, 0), Direction.WEST, "heavy_driveshaft");
         // o cabo em todas as formas: solto, reto deitado e em pe, curva, cruzamento nas tres direcoes
         List.of(new BlockPos(45, 0, 0), new BlockPos(47, 0, 0), new BlockPos(48, 0, 0), new BlockPos(49, 0, 0), new BlockPos(48, 1, 0), new BlockPos(48, 2, 0), new BlockPos(48, 0, 1), new BlockPos(48, 0, -1),
                 new BlockPos(51, 0, 0), new BlockPos(51, 0, 1), new BlockPos(51, 1, 0)).forEach(p -> place(level, o.offset(p), block("electric_cable").defaultBlockState()));

@@ -39,20 +39,21 @@ public final class ShaftParts {
         } else {
             return null;
         }
-        PulleyBlockEntity.Belt belt = data != null && state.getBlock() instanceof PulleyBlock ? PulleyBlockEntity.beltOf(data) : null;
-        return belt == null ? new DriveTrace.Node(ends, cog, null, 1.0) : new DriveTrace.Node(ends, cog,
-                LevelStructureView.toGridPos(LevelStructureView.toBlockPos(pos).offset(belt.offset())), belt.kind().efficiency());
+        LinkedShaftBlockEntity.Belt belt = data != null && LinkedShaftBlockEntity.links(state) ? LinkedShaftBlockEntity.beltOf(data) : null;
+        return belt == null ? new DriveTrace.Node(ends, cog, null, 1.0, null) : new DriveTrace.Node(ends, cog,
+                LevelStructureView.toGridPos(LevelStructureView.toBlockPos(pos).offset(belt.offset())), belt.kind().efficiency(),
+                state.getBlock() instanceof DriveJointBlock ? LevelStructureView.toFace(state.getValue(DriveJointBlock.FACING)) : null);
     }
 
-    /** A polia na outra ponta da correia, ou nulo se nao ha. */
+    /** O bloco na outra ponta da correia ou barra, ou nulo se nao ha. */
     public static GridPos belted(BlockState state, CompoundTag data, GridPos pos) {
-        PulleyBlockEntity.Belt belt = data != null && state.getBlock() instanceof PulleyBlock ? PulleyBlockEntity.beltOf(data) : null;
+        LinkedShaftBlockEntity.Belt belt = data != null && LinkedShaftBlockEntity.links(state) ? LinkedShaftBlockEntity.beltOf(data) : null;
         return belt == null ? null : LevelStructureView.toGridPos(LevelStructureView.toBlockPos(pos).offset(belt.offset()));
     }
 
     /** @param data dados de uma polia com correia */
     public static BeltKind beltKind(CompoundTag data) {
-        return PulleyBlockEntity.beltOf(data).kind();
+        return LinkedShaftBlockEntity.beltOf(data).kind();
     }
 
     /** Rotacao da segunda ponta em relacao a primeira, para desenhar juntas e inversores. */

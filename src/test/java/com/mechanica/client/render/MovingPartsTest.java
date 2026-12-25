@@ -18,7 +18,7 @@ class MovingPartsTest {
     /** Esticadas entre a roda e o suporte dela. */
     private static final Set<String> SUSPENSION = Set.of("wheel_knuckle", "wheel_spring_normal", "wheel_spring_soft", "wheel_spring_firm");
     /** Desenhadas pelo pistao, que precisa saber onde a estrutura esta. */
-    private static final Set<String> PISTON = Set.of("screw_head", "screw_rod", "cable_pulse", "cable_ring", "cable_stub");
+    private static final Set<String> PISTON = Set.of("screw_head", "screw_rod", "cable_pulse", "cable_ring", "cable_stub", "bar_yoke", "bar_tube");
 
     @Test
     void everyPartHasAModelAndEveryModelIsUsed() throws IOException {
@@ -47,7 +47,7 @@ class MovingPartsTest {
     /** O trabalho para com a maquina: so o que e do eixo segue o eixo. */
     @Test
     void toolsFollowTheWork() {
-        Set<String> onShaft = Set.of("stub", "shaft", "crank_arm", "water_wheel", "large_water_wheel", "clutch_in", "speed_in", "flywheel", "piston", "cogwheel", "large_cogwheel", "pulley_wheel",
+        Set<String> onShaft = Set.of("stub", "shaft", "crank_arm", "joint_yoke", "water_wheel", "large_water_wheel", "clutch_in", "speed_in", "flywheel", "piston", "cogwheel", "large_cogwheel", "pulley_wheel",
                 "reverser_in", "reverser_idler", "cardan_north", "pump_axle_x", "pump_axle_y", "dynamo_rotor",
                 "motor_fan", "engine_axle", "propeller_front", "propeller_back", "wheel_tire", "wheel_tire_medium", "wheel_tire_large");
         for (String block : MovingParts.blocks()) {

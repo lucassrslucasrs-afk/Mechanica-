@@ -74,3 +74,20 @@ for n, h in (('water_wheel', 5), ('large_water_wheel', 6)):
 DISPLAY['water_wheel'] = .34; DISPLAY['large_water_wheel'] = .34
 machine('hand_crank', {'t': timber, 's': s_steel, 'b': brass}, [box((4, 4, 11.5), (12, 12, 13), '#t'), box((5.5, 5.5, 8), (10.5, 10.5, 11.5), '#b')], ['crank_arm'])
 part('crank_arm', {'s': s_steel, 'w': timber, 'd': s_dark}, [box((7, 7, 5), (9, 9, 12), '#s'), box((6.6, 6.4, 3.6), (9.4, 15.6, 5.2), '#d'), box((7.1, 13, -2.6), (8.9, 14.8, 3.6), '#w')])
+
+# ---------- carda ----------
+machine('drive_joint', {'f': s_steel, 'd': dark}, [box((3.4, 3.4, 12.2), (12.6, 12.6, 14.2), '#f')], ['joint_yoke'])
+part('joint_yoke', {'s': steel, 'c': s_brass}, [box((4, 5.4, 11), (12, 10.6, 12.6), '#s'), box((4, 6.6, 6.4), (5.7, 9.4, 11), '#s'), box((10.3, 6.6, 6.4), (12, 9.4, 11), '#s'), box((4.4, 7.2, 7.2), (11.6, 8.8, 8.8), '#c'), box((7.2, 4.4, 7.2), (8.8, 11.6, 8.8), '#c')])
+part('bar_yoke', {'s': steel}, [box((5.4, 4, 3.4), (10.6, 12, 5), '#s'), box((6.6, 4, 5), (9.4, 5.7, 9.6), '#s'), box((6.6, 10.3, 5), (9.4, 12, 9.6), '#s')])
+tube = Tex(fill=SLATE[2]).grain(SLATE, 221, .15)
+for y in range(16):  # uma faixa clara mostra o giro
+    for x in range(6, 10): tube.px(x, y, STEEL[3] if x == 7 else SLATE[1] if y in (0, 15) else SLATE[3] if x == 6 else SLATE[2])
+part('bar_tube', {'t': tex('drive_tube', tube), 'a': tex('drive_tube_across', (lambda t: [t.px(x, y, tube.im.getpixel((y, x))) for x in range(16) for y in range(16)] and t)(Tex()))}, [box((6.4, 6.4, -8), (9.6, 9.6, 8), '#t', uv=(6.4, 0, 9.6, 16), east={'texture': '#a', 'uv': [0, 6.4, 16, 9.6]}, west={'texture': '#a', 'uv': [0, 6.4, 16, 9.6]}, skip=('north', 'south'))])
+for n, r, band in (('driveshaft', STEEL, SLATE), ('reinforced_driveshaft', SLATE, COPPER), ('heavy_driveshaft', BLUE, BRASS)):
+    i = Tex()
+    for k in range(4, 12):
+        i.px(k, 15 - k, r[3]).px(k + 1, 15 - k, r[2]).px(k, 16 - k, r[1])
+        if n != 'driveshaft': i.px(k - 1, 15 - k, r[4])
+        if n == 'heavy_driveshaft': i.px(k + 1, 16 - k, r[0])
+    for x, y in ((1, 12), (12, 1)): i.rect(x, y, x + 2, y + 2, band[2]).px(x, y, band[4]).px(x + 2, y + 2, band[0]).px(x + 1, y + 1, DARK[1])
+    i.px(7, 7, band[3]).px(8, 8, band[2]).px(9, 9, band[1]).px(6, 7, band[4]); ITEMS[n] = i

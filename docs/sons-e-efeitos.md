@@ -9,7 +9,7 @@ Todos os sons são do mod, feitos por cálculo, sem gravação de outros jogos. 
 | Hélices | sopro das pás | velocidade da ponta das pás |
 | Rodas | pneu rolando | velocidade; no ar, silêncio |
 | Motor a combustível, turbina, gerador, motor elétrico, bomba | próprio de cada um | rotação do eixo |
-| Engrenagens, junta cardan, inversor, variador, pistão de rosca | dentes batendo, baixinho | rotação do eixo |
+| Engrenagens, Eixo de Curva, inversor, variador, pistão de rosca | dentes batendo, baixinho | rotação do eixo |
 | Britador, triturador, moedor | pedra quebrando | só trabalhando |
 | Serra, torno, furadeira, fresadora | corte | só trabalhando |
 | Misturador, separador, esteiras | próprio de cada um | só trabalhando |

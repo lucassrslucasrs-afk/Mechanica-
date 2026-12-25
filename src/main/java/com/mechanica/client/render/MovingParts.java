@@ -50,6 +50,7 @@ final class MovingParts {
             Map.entry("cogwheel", List.of(AXLE, part("cogwheel", SHAFT, spin(Y, 8, 8, 8, SLOW)).meshing(Cog.Size.SMALL))),
             Map.entry("large_cogwheel", List.of(AXLE, part("large_cogwheel", SHAFT, spin(Y, 8, 8, 8, SLOW)).meshing(Cog.Size.LARGE))),
             Map.entry("pulley", List.of(AXLE, part("pulley_wheel", SHAFT, spin(Y, 8, 8, 8, SLOW)))),
+            Map.entry("drive_joint", List.of(STUB, part("joint_yoke", SHAFT, spin(Z, 8, 8, 8, SLOW)))),
             Map.entry("reverser", List.of(part("reverser_in", SHAFT, spin(Z, 8, 8, 8, SLOW)), part("reverser_out", OUTPUT, spin(Z, 8, 8, 8, SLOW)),
                     part("reverser_idler", SHAFT, spin(X, 8, 8, 8, SLOW)))),
             Map.entry("cardan_side", List.of(part("cardan_north", SHAFT, spin(Z, 8, 8, 8, SLOW)), part("cardan_east", OUTPUT, spin(X, 8, 8, 8, SLOW)))),

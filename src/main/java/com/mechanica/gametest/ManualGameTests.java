@@ -7,6 +7,7 @@ import com.mechanica.industrial.minecraft.Operable;
 import com.mechanica.industrial.minecraft.ShaftNodeBlockEntity;
 import com.mechanica.progression.manual.Lesson;
 import com.mechanica.registry.Ids;
+import com.mechanica.mechanical.grid.BeltKind;
 import com.mechanica.registry.ModBlocks;
 import com.mechanica.registry.ModItems;
 import com.mechanica.structures.hand.HandGrip;
@@ -120,7 +121,7 @@ public final class ManualGameTests {
     public static void machinesInTheManualTurn(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         FakePlayer player = FakePlayerFactory.getMinecraft(level);
-        List<String> names = List.of("power", "gears", "line", "machining", "bearing", "piston", "trouble");
+        List<String> names = List.of("power", "gears", "cardan", "line", "machining", "bearing", "piston", "trouble");
         List<Runnable> checks = new ArrayList<>();
         for (int i = 0; i < names.size(); i++) {
             Lesson lesson = lesson(names.get(i));
@@ -130,7 +131,7 @@ public final class ManualGameTests {
             BlockPos engine = scene.entrySet().stream().filter(e -> e.getValue().is(ModBlocks.FUEL_ENGINE.get())).findFirst().orElseThrow().getKey();
             ((Operable) level.getBlockEntity(origin.offset(engine))).useItem(new ItemStack(Items.COAL, 16), player);
             for (Lesson.Belt b : lesson.steps().get(last).belts()) {
-                player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.DRIVE_BELT.get(), 16));
+                player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(scene.get(b.from()).is(ModBlocks.DRIVE_JOINT.get()) ? ModItems.DRIVESHAFTS.get(BeltKind.BAR).get() : ModItems.DRIVE_BELT.get(), 16));
                 for (BlockPos p : List.of(origin.offset(b.from()), origin.offset(b.to()))) {
                     level.getBlockState(p).useItemOn(player.getMainHandItem(), level, player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(p), Direction.UP, p, false));
                 }

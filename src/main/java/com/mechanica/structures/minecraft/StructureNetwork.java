@@ -2,8 +2,7 @@ package com.mechanica.structures.minecraft;
 
 import com.mechanica.Mechanica;
 import com.mechanica.data.DataCorruptionException;
-import com.mechanica.industrial.minecraft.AxisPartBlock;
-import com.mechanica.industrial.minecraft.PulleyBlock;
+import com.mechanica.industrial.minecraft.LinkedShaftBlockEntity;
 import com.mechanica.industrial.minecraft.ShaftParts;
 import com.mechanica.network.PacketGuard;
 import com.mechanica.physics.body.BodyState;
@@ -299,8 +298,8 @@ public final class StructureNetwork {
     /** Envia blocos (sem inventarios) e a pose atual a quem comecou a ver a estrutura. */
     static void sendAll(ServerPlayer player, StructureEntity entity, StructureRecord<BlockSnapshot> record) {
         TreeMap<GridPos, AssembledStructure.Part<BlockSnapshot>> visual = new TreeMap<>();
-        record.structure().parts().forEach((pos, part) -> { // so a polia manda dados: para onde vai a correia
-            CompoundTag data = part.block().state().getBlock() instanceof PulleyBlock ? part.block().data() : null;
+        record.structure().parts().forEach((pos, part) -> { // so polias e cardas mandam dados: para onde vai a ligacao
+            CompoundTag data = LinkedShaftBlockEntity.links(part.block().state()) ? part.block().data() : null;
             visual.put(pos, new AssembledStructure.Part<>(part.traits(), new BlockSnapshot(part.block().state(), data)));
         });
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
@@ -392,7 +391,7 @@ public final class StructureNetwork {
         return out;
     }
 
-    /** Cada correia uma vez, a partir da polia de posicao menor. */
+    /** Cada correia ou barra uma vez, a partir da ponta de posicao menor. */
     private static List<StructureEntity.VisibleBelt> belts(AssembledStructure<BlockSnapshot> s, VehicleMotions motions) {
         List<StructureEntity.VisibleBelt> out = new ArrayList<>();
         Map<GridPos, Integer> spins = motions.spins();
@@ -400,7 +399,7 @@ public final class StructureNetwork {
             GridPos to = ShaftParts.belted(part.block().state(), part.block().data(), pos);
             AssembledStructure.Part<BlockSnapshot> other = to == null ? null : s.parts().get(to);
             if (other != null && pos.compareTo(to) < 0 && pos.equals(ShaftParts.belted(other.block().state(), other.block().data(), to))) {
-                out.add(new StructureEntity.VisibleBelt(pos, to, part.block().state().getValue(AxisPartBlock.AXIS), ShaftParts.beltKind(part.block().data()), spins.getOrDefault(pos, -1)));
+                out.add(new StructureEntity.VisibleBelt(pos, to, ShaftParts.beltKind(part.block().data()), part.block().state(), other.block().state(), spins.getOrDefault(pos, -1)));
             }
         });
         return out;

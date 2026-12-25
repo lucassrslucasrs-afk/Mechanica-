@@ -24,7 +24,8 @@
   "rewards": {
     "recipes": [
       "mechanica:heat_treater",
-      "mechanica:hardened_tool_bit"
+      "mechanica:hardened_tool_bit",
+      "mechanica:heavy_driveshaft"
     ]
   }
 }

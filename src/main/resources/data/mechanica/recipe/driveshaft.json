@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "PSP"
+  ],
+  "key": {
+    "P": {
+      "item": "mechanica:iron_plate"
+    },
+    "S": {
+      "item": "mechanica:shaft"
+    }
+  },
+  "result": {
+    "id": "mechanica:driveshaft",
+    "count": 1
+  }
+}

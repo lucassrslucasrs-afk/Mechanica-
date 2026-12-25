@@ -72,6 +72,8 @@ public final class PartDrawer {
         event.register(location(CAST_METAL));
         event.register(location(KNUCKLE));
         SPRINGS.forEach(m -> event.register(location(m)));
+        event.register(location(LinkDrawer.YOKE));
+        event.register(location(LinkDrawer.TUBE));
         event.register(location(CableRenderer.PULSE));
         event.register(location(CableRenderer.RING));
         event.register(location(CableRenderer.STUB));
@@ -288,7 +290,7 @@ public final class PartDrawer {
         around(poses, towards(side));
     }
 
-    private static Quaternionf towards(Direction side) {
+    static Quaternionf towards(Direction side) {
         return switch (side) {
             case NORTH -> new Quaternionf();
             case EAST -> new Quaternionf().rotationY(-QUARTER);

@@ -43,6 +43,7 @@ class MaterialRoleTest {
         Json.object(read("data/neoforge/data_maps/item/furnace_fuels.json").get("values"))
                 .keySet().forEach(i -> out.computeIfAbsent(i, k -> new TreeSet<>()).add("combustivel"));
         out.computeIfAbsent("mechanica:drive_belt", k -> new TreeSet<>()).add("ligar polias"); // usada direto no mundo
+        out.computeIfAbsent("mechanica:heavy_driveshaft", k -> new TreeSet<>()).add("ligar cardas"); // usada direto no mundo
         out.computeIfAbsent("mechanica:strong_glue", k -> new TreeSet<>()).add("colar blocos"); // usado direto no mundo
         out.computeIfAbsent("mechanica:engineer_manual", k -> new TreeSet<>()).add("ensinar"); // aberto na mao
         out.computeIfAbsent("mechanica:waybill", k -> new TreeSet<>()).add("encaixotar"); // usada na mao

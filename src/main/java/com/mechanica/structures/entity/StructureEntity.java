@@ -44,11 +44,13 @@ public class StructureEntity extends Entity {
     public record VisibleBlock(GridPos pos, BlockState state, int part, int turn, int spring, int covered) {}
 
     /**
-     * Correia entre duas polias, na grade local.
+     * Correia ou barra entre dois blocos, na grade local.
      *
+     * @param state o primeiro
+     * @param other o segundo
      * @param part numero do giro da primeira em {@link #motions}, ou -1
      */
-    public record VisibleBelt(GridPos from, GridPos to, Direction.Axis axis, BeltKind kind, int part) {}
+    public record VisibleBelt(GridPos from, GridPos to, BeltKind kind, BlockState state, BlockState other, int part) {}
 
     /**
      * Motor de veiculo, na grade local.

@@ -2,7 +2,6 @@ package com.mechanica.mechanical.grid;
 
 import com.mechanica.api.network.Face;
 import com.mechanica.mechanical.ClusterStatus;
-import com.mechanica.mechanical.Gearing;
 import com.mechanica.mechanical.IdleBrake;
 import com.mechanica.mechanical.MechanicalNetwork;
 import com.mechanica.mechanical.NodeSpec;
@@ -74,18 +73,19 @@ public final class ShaftGrid {
     }
 
     /**
-     * Passa uma correia entre dois blocos da rede, que giram iguais. Ela some quando um deles sai.
+     * Passa uma correia ou barra entre dois blocos da rede. Ela some quando um deles sai.
      *
+     * @param ratio rotacao do segundo dividida pela do primeiro
      * @return falso se um deles nao esta na rede
      */
-    public boolean connectBelt(GridPos a, GridPos b, double efficiency) {
+    public boolean connectBelt(GridPos a, GridPos b, double ratio, double efficiency) {
         Entry one = entries.get(a);
         Entry two = entries.get(b);
         if (one == null || two == null) {
             return false;
         }
         if (!network.speedRatios(one.node).containsKey(two.node)) {
-            network.connect(one.node, two.node, Gearing.belt(1.0, 1.0), efficiency);
+            network.connect(one.node, two.node, ratio, efficiency);
         }
         return true;
     }

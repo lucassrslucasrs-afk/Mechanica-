@@ -16,6 +16,7 @@ import com.mechanica.fluid.minecraft.FluidPumpBlock;
 import com.mechanica.industrial.minecraft.AxisPartBlock;
 import com.mechanica.industrial.minecraft.CardanBlock;
 import com.mechanica.industrial.minecraft.ConnectedPipeBlock;
+import com.mechanica.industrial.minecraft.DriveJointBlock;
 import com.mechanica.industrial.minecraft.HandCrankBlock;
 import com.mechanica.industrial.minecraft.HandCrankBlockEntity;
 import com.mechanica.industrial.minecraft.MachineBlock;
@@ -24,6 +25,7 @@ import com.mechanica.industrial.minecraft.ReverserBlock;
 import com.mechanica.industrial.minecraft.ShaftNodeBlockEntity;
 import com.mechanica.industrial.minecraft.SteamTurbineBlock;
 import com.mechanica.industrial.processing.ProcessKind;
+import com.mechanica.mechanical.grid.BeltKind;
 import com.mechanica.registry.ModBlocks;
 import com.mechanica.registry.ModDataComponents;
 import com.mechanica.registry.ModItems;
@@ -189,6 +191,61 @@ public final class MachineGameTests {
                     .mapToInt(e -> e.getItem().is(ModItems.DRIVE_BELT.get()) ? e.getItem().getCount() : 0).sum() == 1, "a correia nao caiu");
             helper.runAfterDelay(ONE_MINUTE / 2, () -> {
                 helper.assertTrue(omega(helper, large) > 1.0 && omega(helper, far) == 0.0, "sem correia a segunda polia deveria parar");
+                helper.succeed();
+            });
+        });
+    }
+
+    private static BlockState joint(Direction front) {
+        return ModBlocks.DRIVE_JOINT.get().defaultBlockState().setValue(DriveJointBlock.FACING, front);
+    }
+
+    private static Player link(GameTestHelper helper, BeltKind bar, int count, BlockPos... joints) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.DRIVESHAFTS.get(bar).get(), count));
+        for (BlockPos p : joints) {
+            helper.useBlock(p, player);
+        }
+        return player;
+    }
+
+    /** Na diagonal pelas tres direcoes, e depois virando para outro lado: a rotacao passa inteira, no sentido certo; quebrado, devolve a barra. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = ONE_MINUTE)
+    public static void cardanCarriesRotationDiagonally(GameTestHelper helper) {
+        BlockPos first = at(2);
+        BlockPos second = at(4).offset(0, 1, 2);
+        BlockPos third = second.east();
+        BlockPos last = third.offset(1, 1, -2);
+        engine(helper);
+        helper.setBlock(first, joint(Direction.EAST));
+        helper.setBlock(second, joint(Direction.WEST));
+        helper.setBlock(third, joint(Direction.EAST)); // de costas um para o outro
+        helper.setBlock(last, joint(Direction.SOUTH));
+        helper.setBlock(last.north(), ModBlocks.SHAFT.get().defaultBlockState().setValue(AxisPartBlock.AXIS, Direction.Axis.Z));
+        Player player = link(helper, BeltKind.BAR, 3, first, last);
+        helper.assertTrue(player.getMainHandItem().getCount() == 3, "ligou dois que nao se olham");
+        player = link(helper, BeltKind.BAR, 3, first, second);
+        helper.assertTrue(player.getMainHandItem().getCount() == 2, "a primeira barra nao foi posta");
+        helper.setBlock(third.offset(1, 1, -1), Blocks.STONE);
+        helper.setBlock(third.offset(0, 1, -1), Blocks.STONE);
+        helper.setBlock(third.offset(1, 0, -1), Blocks.STONE);
+        helper.setBlock(third.offset(0, 0, -1), Blocks.STONE);
+        player = link(helper, BeltKind.BAR, 1, third, last);
+        helper.assertTrue(player.getMainHandItem().getCount() == 1, "a barra atravessou a pedra");
+        for (BlockPos p : List.of(third.offset(1, 1, -1), third.offset(0, 1, -1), third.offset(1, 0, -1), third.offset(0, 0, -1))) {
+            helper.setBlock(p, Blocks.AIR);
+        }
+        player = link(helper, BeltKind.BAR, 1, third, last);
+        helper.assertTrue(player.getMainHandItem().isEmpty(), "a segunda barra nao foi posta");
+        helper.runAfterDelay(ONE_MINUTE / 4, () -> {
+            helper.assertTrue(omega(helper, at(1)) > 10.0, "o motor nao gira");
+            assertRatio(helper, second, 1.0);
+            assertRatio(helper, last.north(), -1.0);
+            helper.getLevel().destroyBlock(helper.absolutePos(second), true);
+            helper.assertTrue(helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(second)).inflate(2.0)).stream()
+                    .anyMatch(e -> e.getItem().is(ModItems.DRIVESHAFTS.get(BeltKind.BAR).get())), "a barra nao caiu");
+            helper.runAfterDelay(ONE_MINUTE / 4, () -> {
+                helper.assertTrue(omega(helper, last) == 0.0 && omega(helper, first) > 10.0, "sem a barra, a outra ponta deveria parar");
                 helper.succeed();
             });
         });

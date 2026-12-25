@@ -97,10 +97,6 @@ public final class PulleyBlock extends AxisPartBlock {
         return Component.translatable("belt.mechanica.joined");
     }
 
-    static ItemStack items(BeltKind kind, int count) {
-        return new ItemStack(kind == BeltKind.BELT ? ModItems.DRIVE_BELT.get() : Items.CHAIN, count);
-    }
-
     @Override
     protected boolean adjust(BlockState state, Level level, BlockPos pos, Player player) {
         if (!(level.getBlockEntity(pos) instanceof PulleyBlockEntity pulley)) {

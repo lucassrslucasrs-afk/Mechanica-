@@ -26,6 +26,7 @@ import com.mechanica.industrial.minecraft.CardanBlock;
 import com.mechanica.industrial.minecraft.CastingTableBlock;
 import com.mechanica.industrial.minecraft.CogwheelBlock;
 import com.mechanica.industrial.minecraft.CondenserBlock;
+import com.mechanica.industrial.minecraft.DriveJointBlock;
 import com.mechanica.industrial.minecraft.EngineCoreBlock;
 import com.mechanica.industrial.minecraft.FoundryBlock;
 import com.mechanica.industrial.minecraft.FuelEngineBlock;
@@ -104,6 +105,7 @@ public final class ModBlocks {
     public static final DeferredBlock<CogwheelBlock> LARGE_COGWHEEL = REGISTER.registerBlock("large_cogwheel", p -> new CogwheelBlock(Cog.Size.LARGE, p),
             transmission());
     public static final DeferredBlock<PulleyBlock> PULLEY = REGISTER.registerBlock("pulley", PulleyBlock::new, transmission());
+    public static final DeferredBlock<DriveJointBlock> DRIVE_JOINT = REGISTER.registerBlock("drive_joint", DriveJointBlock::new, transmission());
     public static final DeferredBlock<CardanBlock> CARDAN = REGISTER.registerBlock("cardan", CardanBlock::new, transmission());
     public static final DeferredBlock<ReverserBlock> REVERSER = REGISTER.registerBlock("reverser", ReverserBlock::new, transmission());
     public static final DeferredBlock<FluidPipeBlock> FLUID_PIPE = REGISTER.registerBlock("fluid_pipe", FluidPipeBlock::new, transmission());

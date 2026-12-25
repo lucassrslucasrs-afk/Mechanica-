@@ -3,6 +3,8 @@
 ## Em desenvolvimento
 - **Baterias guardam a carga** ao serem quebradas e colocadas de novo, cada uma com a sua energia e o seu desgaste. Na mochila, mostram uma barra e a carga em MJ. As nunca usadas continuam se empilhando.
 - **Terminais da bateria:** ela só carrega e entrega por um cabo preso no encaixe de cobre, e é colocada como um pistão, em seis direções. Baterias de mundos antigos ficam com os terminais para cima; as que eram ligadas por outro lado precisam ser recolocadas.
+- **Cardã:** leva a rotação na diagonal, em qualquer direção, até outro cardã. Três barras: 5, 10 e 15 blocos. Também muda o eixo de direção e funciona em veículos.
+- A antiga junta cardan agora se chama **Eixo de Curva** e continua igual.
 - **Manivela:** segure o clique e gire uma máquina leve ou um gerador com o braço. Gasta um pouco de fome.
 - **Roda de água pequena e grande:** 3 kW e 9 kW de graça com uma queda de água, metade com um riacho.
 - **Corrigido:** água corrente arrancava eixos, engrenagens, cabos e lâmpadas.

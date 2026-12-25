@@ -49,7 +49,7 @@ class DriveTraceTest {
             }
             default -> { }
         }
-        return new DriveTrace.Node(ends, cog, null, 1.0);
+        return new DriveTrace.Node(ends, cog, null, 1.0, null);
     }
 
     /** Nos mesmos blocos, a rede do mundo e o rastreio concordam sobre quem gira com quem, em que razao, e quando trava. */
@@ -100,8 +100,8 @@ class DriveTraceTest {
     void beltsReachFarAndTheLimitStopsTheSearch() {
         Map<GridPos, DriveTrace.Node> nodes = new HashMap<>();
         GridPos far = new GridPos(0, 5, 0);
-        nodes.put(START, new DriveTrace.Node(along(Axis.X), null, far, 0.95));
-        nodes.put(far, new DriveTrace.Node(along(Axis.X), null, START, 0.95));
+        nodes.put(START, new DriveTrace.Node(along(Axis.X), null, far, 0.95, null));
+        nodes.put(far, new DriveTrace.Node(along(Axis.X), null, START, 0.95, null));
         for (int x = 1; x <= 20; x++) {
             nodes.put(new GridPos(x, 5, 0), DriveTrace.Node.of(along(Axis.X)));
         }

@@ -147,6 +147,31 @@ final class Garage {
         belt(y.level(), y.player(), y.at(3, 2, 1), y.at(6, 2, 0), "mechanica:drive_belt");
     }
 
+    /** Motor na frente e tracao atras, com um carda descendo por baixo do carro. */
+    static void driveshaft(Yard y) {
+        y.cabin();
+        y.put("steering_rod", 0, 0, 1);
+        for (int left = -1; left <= 1; left++) {
+            y.put("steering_rod", 0, left, 0);
+        }
+        for (int back = 0; back <= 8; back++) {
+            y.put("vehicle_frame", back, -1, 1);
+        }
+        y.put("vehicle_frame", 1, 0, 1);
+        y.engine(Direction.NORTH, 2, 0, 1);
+        y.put(state("drive_joint").setValue(BlockStateProperties.FACING, Direction.NORTH), 3, 0, 1);
+        y.put(state("drive_joint").setValue(BlockStateProperties.FACING, Direction.SOUTH), 6, 1, 0);
+        y.joint(Direction.SOUTH, Direction.WEST, 7, 1, 0);
+        y.across("cogwheel", 7, 0, 0);
+        y.across("cogwheel", 8, 0, 0);
+        for (int side : new int[] {-1, 1}) {
+            y.across("shaft", 8, side, 0);
+            y.wheel(0, 2 * side, 0);
+            y.wheel(8, 2 * side, 0);
+        }
+        belt(y.level(), y.player(), y.at(3, 0, 1), y.at(6, 1, 0), "mechanica:driveshaft");
+    }
+
     /** Tracao atras por duas engrenagens; direcao na frente por barras. */
     static void car(Yard y) {
         y.cabin();

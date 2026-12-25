@@ -54,7 +54,7 @@ public final class IndustrialEvents {
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.CONDENSER.get(), (condenser, side) -> condenser.waterAutomation());
         event.registerBlockEntity(MechanicaCapabilities.MACHINE, ModBlockEntities.BOILER.get(), (boiler, side) -> boiler);
         event.registerBlockEntity(MechanicaCapabilities.CONTROLLABLE, ModBlockEntities.STEAM_TURBINE.get(), (turbine, side) -> turbine);
-        for (BlockEntityType<? extends BlockEntity> type : List.of(ModBlockEntities.SHAFT.get(), ModBlockEntities.HAND_CRANK.get(), ModBlockEntities.WATER_WHEEL.get(), ModBlockEntities.TRANSMISSION.get(), ModBlockEntities.PULLEY.get(),
+        for (BlockEntityType<? extends BlockEntity> type : List.of(ModBlockEntities.SHAFT.get(), ModBlockEntities.HAND_CRANK.get(), ModBlockEntities.WATER_WHEEL.get(), ModBlockEntities.DRIVE_JOINT.get(), ModBlockEntities.TRANSMISSION.get(), ModBlockEntities.PULLEY.get(),
                 ModBlockEntities.BOILER.get(), ModBlockEntities.STEAM_TURBINE.get(), ModBlockEntities.CONDENSER.get(),
                 ModBlockEntities.FUEL_ENGINE.get(),
                 ModBlockEntities.PROCESSING.get(), ModBlockEntities.MACHINE_TOOL.get(), ModBlockEntities.ENGINE_CORE.get(), ModBlockEntities.PROCESSOR_CORE.get(),

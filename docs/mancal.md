@@ -5,7 +5,7 @@ Um bloco que **gira o que estiver colado na frente dele**, movido por um eixo. S
 ## Como usar
 1. Ponha o mancal. O **prato de madeira** é a frente, e o eixo entra por **trás**.
 2. Construa na frente do prato e junte os blocos com **cola forte**. O bloco encostado no prato é o centro do giro.
-3. Ligue um motor ao eixo. Valem engrenagens, polias, cardan, inversor e embreagem.
+3. Ligue um motor ao eixo. Valem engrenagens, polias, cardã, Eixo de Curva, inversor e embreagem.
 4. Clique no mancal com a mão vazia: ele prende o que está colado e gira junto com o eixo.
 5. Clique de novo: a estrutura volta sozinha até encaixar e vira blocos outra vez.
 

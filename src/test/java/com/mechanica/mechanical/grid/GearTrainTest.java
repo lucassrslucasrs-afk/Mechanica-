@@ -91,7 +91,7 @@ class GearTrainTest {
         assertTrue(omega(at(0, 1, 1)) > 10.0);
         // a grande encosta em uma pequena so; ligada por uma correia a outra que gira ao contrario, trava tudo
         cog(at(0, 2, 2), Cog.Size.LARGE);
-        grid.connectBelt(at(0, 2, 2), at(0, 0, 0), 1.0);
+        grid.connectBelt(at(0, 2, 2), at(0, 0, 0), 1.0, 1.0);
         run();
         assertEquals(ClusterStatus.JAMMED, grid.state(at(0, 0, 0)).status());
     }
@@ -101,15 +101,15 @@ class GearTrainTest {
         engine();
         GridPos far = at(0, 5, 3);
         cog(at(0, 0, 0), Cog.Size.SMALL);
-        assertFalse(grid.connectBelt(at(0, 0, 0), far, 0.95));
+        assertFalse(grid.connectBelt(at(0, 0, 0), far, 1.0, 0.95));
         cog(far, Cog.Size.SMALL);
-        assertTrue(grid.connectBelt(at(0, 0, 0), far, 0.95));
-        assertTrue(grid.connectBelt(far, at(0, 0, 0), 0.95)); // as duas polias pedem a mesma correia
+        assertTrue(grid.connectBelt(at(0, 0, 0), far, 1.0, 0.95));
+        assertTrue(grid.connectBelt(far, at(0, 0, 0), 1.0, 0.95)); // as duas polias pedem a mesma correia
         run();
         assertEquals(omega(at(0, 0, 0)), omega(far), 1.0e-9);
         grid.disconnectBelt(far, at(0, 0, 0));
         assertEquals(Map.of(), grid.speedRatios(far));
-        grid.connectBelt(at(0, 0, 0), far, 0.95);
+        grid.connectBelt(at(0, 0, 0), far, 1.0, 0.95);
         grid.remove(far);
         run();
         assertEquals(Set.of(at(-1, 0, 0)), grid.speedRatios(at(0, 0, 0)).keySet());

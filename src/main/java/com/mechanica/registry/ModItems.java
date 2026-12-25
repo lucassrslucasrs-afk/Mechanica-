@@ -3,11 +3,15 @@ package com.mechanica.registry;
 import com.mechanica.core.MechanicaConstants;
 import com.mechanica.electrical.minecraft.BatteryBlock;
 import com.mechanica.electrical.minecraft.BatteryItem;
+import com.mechanica.industrial.minecraft.DriveshaftItem;
+import com.mechanica.mechanical.grid.BeltKind;
 import com.mechanica.progression.manual.ManualItem;
 import com.mechanica.structures.minecraft.StrongGlueItem;
 import com.mechanica.world.delivery.FreightCrateItem;
 import com.mechanica.world.delivery.HeavyLoad;
 import com.mechanica.world.delivery.WaybillItem;
+import java.util.EnumMap;
+import java.util.Map;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -24,6 +28,12 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> LARGE_COGWHEEL = REGISTER.registerSimpleBlockItem(ModBlocks.LARGE_COGWHEEL);
     public static final DeferredItem<BlockItem> PULLEY = REGISTER.registerSimpleBlockItem(ModBlocks.PULLEY);
     public static final DeferredItem<Item> DRIVE_BELT = REGISTER.registerSimpleItem("drive_belt");
+    public static final DeferredItem<BlockItem> DRIVE_JOINT = REGISTER.registerSimpleBlockItem(ModBlocks.DRIVE_JOINT);
+    /** Uma barra por alcance. */
+    public static final Map<BeltKind, DeferredItem<DriveshaftItem>> DRIVESHAFTS = new EnumMap<>(Map.of(
+            BeltKind.BAR, REGISTER.registerItem("driveshaft", p -> new DriveshaftItem(BeltKind.BAR, p)),
+            BeltKind.REINFORCED_BAR, REGISTER.registerItem("reinforced_driveshaft", p -> new DriveshaftItem(BeltKind.REINFORCED_BAR, p)),
+            BeltKind.HEAVY_BAR, REGISTER.registerItem("heavy_driveshaft", p -> new DriveshaftItem(BeltKind.HEAVY_BAR, p))));
     public static final DeferredItem<BlockItem> CARDAN = REGISTER.registerSimpleBlockItem(ModBlocks.CARDAN);
     public static final DeferredItem<BlockItem> REVERSER = REGISTER.registerSimpleBlockItem(ModBlocks.REVERSER);
     public static final DeferredItem<BlockItem> FUEL_ENGINE = REGISTER.registerSimpleBlockItem(ModBlocks.FUEL_ENGINE);

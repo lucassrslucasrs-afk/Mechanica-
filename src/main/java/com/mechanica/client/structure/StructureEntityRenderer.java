@@ -1,6 +1,6 @@
 package com.mechanica.client.structure;
 
-import com.mechanica.client.render.BeltDrawer;
+import com.mechanica.client.render.LinkDrawer;
 import com.mechanica.client.render.PartDrawer;
 import com.mechanica.physics.body.BodyState;
 import com.mechanica.structures.entity.StructureEntity;
@@ -58,7 +58,7 @@ public final class StructureEntityRenderer extends EntityRenderer<StructureEntit
             poses.pushPose();
             poses.translate(b.from().x() - center.x(), b.from().y() - center.y(), b.from().z() - center.z());
             Vec3i to = new Vec3i(b.to().x() - b.from().x(), b.to().y() - b.from().y(), b.to().z() - b.from().z());
-            BeltDrawer.draw(b.kind(), b.axis(), to, entity.motions().angle(b.part(), partialTick), poses, buffers, light, light, OverlayTexture.NO_OVERLAY);
+            LinkDrawer.draw(b.kind(), b.state(), b.other(), to, entity.motions().angle(b.part(), partialTick), poses, buffers, light, light, OverlayTexture.NO_OVERLAY);
             poses.popPose();
         }
         poses.popPose();

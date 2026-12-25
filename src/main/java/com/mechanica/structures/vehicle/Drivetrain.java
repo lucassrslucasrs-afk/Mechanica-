@@ -48,7 +48,7 @@ public record Drivetrain(Map<GridPos, DriveTrace.Node> nodes, Map<GridPos, Face>
         nodes.computeIfPresent(pos, (p, old) -> {
             Map<Face, Transmission> ends = new HashMap<>(old.ends());
             ends.put(side, t);
-            return new DriveTrace.Node(ends, old.cog(), old.belt(), old.beltEfficiency());
+            return new DriveTrace.Node(ends, old.cog(), old.belt(), old.beltEfficiency(), old.out());
         });
     }
 }
