@@ -14,11 +14,19 @@ Construa com blocos, clique no **painel de comando** e pilote. A frente do veíc
 - **Envelope de balão:** feche uma caixa oca com ele. **Cilindro de hidrogênio** (5 kg): use no painel; só entra o que equilibra o peso.
 
 ## Motores
-| Motor | Potência | Peso | Carvões |
-|---|---|---|---|
-| Compacto (azul) | 100 kW | 60 kg | 128 |
-| Comum (laranja) | 300 kW | 150 kg | 256 |
-| Pesado (verde, seis cilindros) | 900 kW | 380 kg | 640 |
+| Motor | Potência | Peso | Carvões | Rendimento | Partida | Tanque cheio, parado | Tanque cheio, no máximo |
+|---|---|---|---|---|---|---|---|
+| Compacto (azul) | 100 kW | 60 kg | 128 | 18% | 0,8 s | 384 min | 15 min |
+| Comum (laranja) | 300 kW | 150 kg | 256 | 15% | 1,1 s | 171 min | 8,1 min |
+| Pesado (verde, seis cilindros) | 900 kW | 380 kg | 640 | 13% | 2,2 s | 103 min | 5,8 min |
+
+**Partida:** `R` gira o motor de arranque até o motor pegar; `R` de novo desliga ou desiste. Sem carvão ele não pega, e o painel diz por quê. Se o carvão acaba andando, o motor morre e precisa de outra partida depois de abastecido.
+
+**Abastecer sem desmontar:** clique no motor com carvão, do chão ou sentado. O painel mostra o tanque, quantos minutos ele dura no ritmo atual e o giro do motor.
+
+**Gasto:** ligado e parado, o motor gasta um pouco; acelerando, muito mais. Um motor maior que o necessário sai caro.
+
+O **motor a combustível** das máquinas não move veículos: use um dos três acima.
 
 Todos giram na mesma faixa: o maior tem mais força, não mais rotação. Motores ligados entre si somam a força.
 
@@ -106,7 +114,7 @@ A [cola forte](nucleo-de-fisica.md) também prende blocos ao veículo.
 | Avião | abaixa / levanta o nariz | inclina | mais / menos aceleração |
 | Dirigível | anda / ré | vira | sobe / desce |
 
-`R` liga o motor. `V` e `Z` trocam a marcha, e `B` solta ou prende a embreagem; as três podem ser mudadas nos controles do jogo. `G`, parado, desmonta onde o veículo está; tombado, `G` o desvira primeiro. Agachar levanta.
+`R` dá a partida e desliga. `V` e `Z` trocam a marcha, e `B` solta ou prende a embreagem; as três podem ser mudadas nos controles do jogo. `G`, parado, desmonta onde o veículo está; tombado, `G` o desvira primeiro. Agachar levanta.
 
 ## Receitas que funcionam
 - **Carro:** rodas de trás com o motor atravessado entre elas, uma ponta para cada roda; barra de direção entre as da frente, subindo até o painel; armação e assento.

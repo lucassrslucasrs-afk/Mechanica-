@@ -1,6 +1,7 @@
 package com.mechanica.structures.minecraft;
 
 import com.mechanica.config.MechanicaConfig;
+import com.mechanica.industrial.minecraft.FuelEngineBlock;
 import com.mechanica.registry.ModSounds;
 import com.mechanica.structures.assembly.AssemblyResult;
 import com.mechanica.structures.selection.BlockTraits;
@@ -69,10 +70,15 @@ final class VehicleAssembly {
         Effects.play(level, cockpit, ModSounds.HOLD, 0.7F, 1.0F);
         manager.boardWhenReady(r.structure().id(), player);
         VehicleBuilder.Advice advice = manager.advice(r.structure().id());
+        boolean machine = r.structure().parts().values().stream().anyMatch(p -> p.block().state().getBlock() instanceof FuelEngineBlock);
+        boolean engine = r.structure().parts().values().stream().anyMatch(p -> p.block().state().getBlock() instanceof VehicleEngineBlock);
+        if (machine && !engine) {
+            return Component.translatable("vehicle.mechanica.advice.machine_engine");
+        }
         if (advice != VehicleBuilder.Advice.NONE) {
             return Component.translatable("vehicle.mechanica.advice." + advice.name().toLowerCase(Locale.ROOT));
         }
-        return Component.translatable("vehicle.mechanica.assembled", r.structure().parts().size(), Math.round(r.structure().massKg()));
+        return Component.translatable(manager.fuelled(r.structure().id()) ? "vehicle.mechanica.assembled" : "vehicle.mechanica.assembled.empty", r.structure().parts().size(), Math.round(r.structure().massKg()));
     }
 
     private static boolean seatNearby(ServerLevel level, BlockPos cockpit) {

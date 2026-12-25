@@ -187,6 +187,15 @@
       }
     ]
   },
+  "engine_crank": {
+    "subtitle": "subtitles.mechanica.engine_crank",
+    "sounds": [
+      {
+        "name": "mechanica:engine_crank",
+        "attenuation_distance": 32
+      }
+    ]
+  },
   "engine_start": {
     "subtitle": "subtitles.mechanica.engine_start",
     "sounds": [

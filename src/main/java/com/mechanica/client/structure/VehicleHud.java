@@ -25,6 +25,8 @@ final class VehicleHud {
     private static final int ALPHA_SHIFT = 24;
     private static final int NORMAL = 0xFFFFFF;
     private static final int ALERT = 0xFF5555;
+    private static final double LOW_FUEL = 0.1;
+    private static final double RED_LINE = 0.95;
 
     private record Line(Component text, int color) {}
 
@@ -66,7 +68,11 @@ final class VehicleHud {
         out.add(reading(ModInstruments.THROTTLE.get().translationKey(), "%.0f%%", 100.0 * i.throttle()));
         out.add(reading(ModInstruments.POWER.get().translationKey(), "%.0f kW", i.powerKilowatts()));
         if (!Double.isNaN(i.fuel())) {
-            out.add(reading("vehicle.mechanica.fuel", "%.0f%%", 100.0 * i.fuel()));
+            String left = Double.isNaN(i.fuelMinutes()) ? "" : String.format(Locale.ROOT, i.fuelMinutes() < 10.0 ? " (~%.1f min)" : " (~%.0f min)", i.fuelMinutes());
+            out.add(new Line(Component.translatable("vehicle.mechanica.fuel").append(String.format(Locale.ROOT, ": %.0f%%", 100.0 * i.fuel()) + left), i.fuel() < LOW_FUEL ? ALERT : NORMAL));
+        }
+        if (!Double.isNaN(i.revs())) {
+            out.add(new Line(Component.translatable("vehicle.mechanica.revs", Math.round(i.revs() * Instruments.MAX_RPM), Math.round(Instruments.MAX_RPM)), i.revs() > RED_LINE ? ALERT : NORMAL));
         }
         GearReading g = i.gears();
         if (g.gear() > 0) {
@@ -78,7 +84,7 @@ final class VehicleHud {
         }
         for (VehicleState.Warning w : VehicleState.Warning.values()) {
             if (i.warnings().contains(w)) {
-                out.add(new Line(Component.translatable("vehicle.mechanica.warning." + w.name().toLowerCase(Locale.ROOT)), ALERT));
+                out.add(new Line(Component.translatable("vehicle.mechanica.warning." + w.name().toLowerCase(Locale.ROOT), VehicleInput.ENGINE.getTranslatedKeyMessage()), ALERT));
             }
         }
         return out;

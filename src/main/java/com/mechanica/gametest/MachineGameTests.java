@@ -46,7 +46,11 @@ import com.mechanica.structures.selection.SelectionMode;
 import com.mechanica.structures.selection.SelectionRequest;
 import com.mechanica.structures.selection.StructureLimits;
 import com.mechanica.structures.vehicle.EngineSize;
+import com.mechanica.structures.vehicle.Instruments;
+import com.mechanica.structures.vehicle.PilotActions;
+import com.mechanica.structures.vehicle.PilotKeys;
 import com.mechanica.structures.vehicle.Suspension;
+import com.mechanica.structures.vehicle.VehicleState;
 import com.mechanica.structures.vehicle.WheelSize;
 import com.mechanica.structures.vehicle.WheelSpec;
 import java.util.EnumSet;
@@ -1044,6 +1048,54 @@ public final class MachineGameTests {
                     .mapToInt(e -> e.getItem().is(Items.CHARCOAL) ? e.getItem().getCount() : 0).sum() == 64, "o carvao nao voltou");
             helper.succeed();
         });
+    }
+
+    /** Sem carvao o motor nao pega e o painel diz por que; abastecido sem desmontar, pega, gasta e devolve a sobra. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 400)
+    public static void engineNeedsCoalToStart(GameTestHelper helper) {
+        BlockPos cockpit = at(3).above();
+        BlockPos engine = at(5).above();
+        for (int x = 3; x <= 5; x++) {
+            helper.setBlock(at(x), ModBlocks.VEHICLE_FRAME.get());
+        }
+        helper.setBlock(cockpit, ModBlocks.COCKPIT.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
+        helper.setBlock(cockpit.east(), ModBlocks.VEHICLE_SEAT.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
+        helper.setBlock(engine, ModBlocks.VEHICLE_ENGINE.get());
+        helper.useBlock(cockpit, FakePlayerFactory.getMinecraft(helper.getLevel()));
+        StructureManager manager = StructureManager.get(helper.getLevel());
+        UUID id = loose(helper);
+        helper.assertTrue(id != null, "nao montou");
+        PilotActions key = new PilotActions(true, 0, false);
+        ItemStack coal = new ItemStack(Items.COAL, 64);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        double[] full = new double[1];
+        helper.startSequence().thenExecute(() -> manager.control(id, PilotKeys.NONE, key)).thenIdle(5)
+                .thenExecute(() -> assertPanel(helper, manager.panel(id), VehicleState.STARTING, false)).thenIdle(35)
+                .thenExecute(() -> {
+                    assertPanel(helper, manager.panel(id), VehicleState.OFF, true);
+                    GridPos tank = LevelStructureView.toGridPos(helper.absolutePos(engine));
+                    helper.assertTrue(manager.refuel(id, tank, new ItemStack(Items.STICK), player) == null, "aceitou graveto");
+                    helper.assertTrue(manager.refuel(id, tank, coal, player) != null && coal.isEmpty(), "sobrou " + coal);
+                    full[0] = manager.panel(id).fuel();
+                    helper.assertTrue(Math.abs(full[0] - 0.25) < 1.0e-9, "tanque em " + full[0]);
+                    manager.control(id, PilotKeys.NONE, key);
+                }).thenIdle(100).thenExecute(() -> {
+                    Instruments now = manager.panel(id);
+                    assertPanel(helper, now, VehicleState.READY, false);
+                    // 300 kW a 5% parado, com 15% de rendimento: 100 kW por uns 77 ticks
+                    double burnt = (full[0] - now.fuel()) * EngineSize.STANDARD.tank() * 80_000 * 50.0;
+                    helper.assertTrue(burnt > 0.7 * 100_000 * 77 / 20.0 && burnt < 1.3 * 100_000 * 77 / 20.0, "gastou " + burnt + " J");
+                    helper.assertTrue(now.fuelMinutes() > 1.0, now.fuelMinutes() + " min");
+                    manager.control(id, PilotKeys.NONE, key);
+                }).thenIdle(2).thenExecute(() -> {
+                    assertPanel(helper, manager.panel(id), VehicleState.OFF, false);
+                    manager.disassemble(id);
+                    helper.assertTrue(report(helper, engine).contains("24") || report(helper, engine).contains("25"), report(helper, engine));
+                }).thenSucceed();
+    }
+
+    private static void assertPanel(GameTestHelper helper, Instruments panel, VehicleState state, boolean dry) {
+        helper.assertTrue(panel.state() == state && panel.warnings().contains(VehicleState.Warning.NO_FUEL) == dry, panel.toString());
     }
 
     private static String report(GameTestHelper helper, BlockPos pos) {

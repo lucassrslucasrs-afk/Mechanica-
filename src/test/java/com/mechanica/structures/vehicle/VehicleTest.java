@@ -289,6 +289,12 @@ class VehicleTest {
         r.vehicle.setRunning(true);
         r.run(keys(0, 0, 0), 1);
         assertEquals(VehicleState.STARTING, r.read().state());
+        r.run(keys(0, 0, 0), 2);
+        assertEquals(0.15, r.read().revs(), 1e-9);
+        r.supply = 0; // acabou o carvao
+        r.run(keys(1, 0, 0), 1);
+        assertEquals(VehicleState.OFF, r.read().state());
+        assertTrue(r.read().warnings().contains(VehicleState.Warning.NO_FUEL));
     }
 
     // ---------- motores e painel ----------
@@ -332,7 +338,7 @@ class VehicleTest {
     @Test
     void panelSurvivesTheNetworkAndBadDataIsRefused() {
         Instruments a = new Instruments(VehicleKind.AIRSHIP, VehicleState.STARTING, Set.of(VehicleState.Warning.STALL, VehicleState.Warning.UNMANNED),
-                1.5, 100, -2, 270, 5, -5, 0.5, 40, 0.75, new GearReading(5, true, true));
+                1.5, 100, -2, 270, 5, -5, 0.5, 40, 0.75, 12.5, 0.25, new GearReading(5, true, true));
         assertEquals(a, Instruments.read(a.flags(), a.values()));
         assertThrows(IllegalArgumentException.class, () -> Instruments.read(a.flags(), new float[3]));
         assertThrows(IllegalArgumentException.class, () -> Instruments.read(15, a.values()));

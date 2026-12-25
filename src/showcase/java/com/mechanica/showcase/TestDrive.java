@@ -2,6 +2,7 @@ package com.mechanica.showcase;
 
 import com.mechanica.api.network.Face;
 import com.mechanica.structures.entity.StructureEntity;
+import com.mechanica.structures.minecraft.VehicleEngineBlock;
 import com.mechanica.structures.vehicle.Cabin;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.logging.LogUtils;
@@ -10,17 +11,20 @@ import java.util.function.BiConsumer;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.CalculateDetachedCameraDistanceEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import org.joml.Vector3d;
 import org.lwjgl.glfw.GLFW;
 
 /** Monta os veiculos com blocos e pilota um de cada vez, como um jogador: cliques no painel e teclas. A frente e o sul. */
@@ -36,6 +40,8 @@ final class TestDrive {
 
     private static final int GROUND = -60;
     private static final int BOARD = 40;
+    /** Em vez de uma tecla: mirar no motor com carvao e clicar. */
+    private static final int REFUEL = -1;
     private static final int FRAME_TICKS = 2;
     private static final List<Ride> RIDES = List.of(
             new Ride("carro", -8, 2, 5.0F, 150.0F, List.of(new Leg(60, 0, 0, 0, 0), new Leg(30, 1, 0, 0, 15), new Leg(56, 1, 1, 0, 28), new Leg(56, 1, -1, 0, 28), new Leg(60, 1, 0, 0, 0), new Leg(120, 0, 0, 1, 0))),
@@ -49,7 +55,10 @@ final class TestDrive {
                     new Leg(60, 1, 0, 0, 0, GLFW.GLFW_KEY_B), new Leg(60, 1, 0, 0, 0, GLFW.GLFW_KEY_Z), new Leg(80, 0, 0, 1, 0))),
             new Ride("monstro", -52, 3, 14.0F, -100.0F, List.of(new Leg(60, 0, 0, 0, 5), new Leg(170, 1, 0, 0, 85), new Leg(60, 1, 1, 0, 0), new Leg(60, 1, -1, 0, 0), new Leg(100, 0, 0, 1, 0), new Leg(60, -1, 0, 0, 0), new Leg(60, 0, 0, 1, 0))),
             new Ride("carga", 46, 2, 9.0F, 140.0F, List.of(new Leg(60, 0, 0, 0, 10), new Leg(30, 1, 0, 0, 15), new Leg(110, 1, 0, 0, 40), new Leg(100, 0, 0, 1, 0))),
-            new Ride("carda", 60, 2, 9.0F, 100.0F, List.of(new Leg(60, 0, 0, 0, 10), new Leg(60, 1, 0, 0, 30), new Leg(60, 1, 1, 0, 20), new Leg(100, 0, 0, 1, 0))));
+            new Ride("carda", 60, 2, 9.0F, 100.0F, List.of(new Leg(60, 0, 0, 0, 10), new Leg(60, 1, 0, 0, 30), new Leg(60, 1, 1, 0, 20), new Leg(100, 0, 0, 1, 0))),
+            // sem carvao: nao pega; abastecido do assento, pega e anda
+            new Ride("seco", 74, 2, 6.0F, 150.0F, List.of(new Leg(40, 0, 0, 0, 20), new Leg(110, 0, 0, 0, 0), new Leg(30, 1, 0, 0, 10), new Leg(30, 0, 0, 0, 12, REFUEL),
+                    new Leg(60, 0, 0, 0, 30, GLFW.GLFW_KEY_R), new Leg(60, 1, 0, 0, 30), new Leg(60, 0, 0, 1, 0))));
 
     private final int parkZ;
     private final BiConsumer<Minecraft, String> camera;
@@ -92,8 +101,10 @@ final class TestDrive {
         Leg l = r.legs().get(leg);
         hold(game, l);
         look(game, r);
-        game.options.hideGui = !r.name().equals("marchas"); // nesta, para ver a marcha no painel
-        if (tick == 1 && l.tap() != 0) {
+        game.options.hideGui = !r.name().equals("marchas") && !r.name().equals("seco"); // nestas, para ver o painel
+        if (l.tap() == REFUEL) {
+            refuel(game, tick);
+        } else if (tick == 1 && l.tap() != 0) {
             KeyMapping.click(InputConstants.getKey(l.tap(), 0));
         }
         int first = l.ticks() - l.photos() * FRAME_TICKS;
@@ -139,6 +150,20 @@ final class TestDrive {
         }
     }
 
+    /** Poe carvao na mao, olha do assento para o motor (dois blocos atras, um ao lado, um abaixo) e clica. */
+    private static void refuel(Minecraft game, int tick) {
+        if (tick == 1) {
+            game.getSingleplayerServer().execute(() -> game.getSingleplayerServer().getPlayerList().getPlayers().get(0)
+                    .setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.COAL, 64)));
+        } else if (tick == 10 && game.player.getVehicle() instanceof StructureEntity craft) {
+            craft.visibleBlocks().stream().filter(b -> b.state().getBlock() instanceof VehicleEngineBlock).findFirst().ifPresent(b -> {
+                Vector3d at = craft.replica().current().toWorld(new Vector3d(b.pos().x() + 0.5, b.pos().y() + 0.5, b.pos().z() + 0.5), new Vector3d());
+                game.player.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3(at.x, at.y, at.z));
+            });
+            KeyMapping.click(game.options.keyUse.getKey());
+        }
+    }
+
     private static void hold(Minecraft game, Leg l) {
         game.options.keyUp.setDown(l.forward() > 0);
         game.options.keyDown.setDown(l.forward() < 0);
@@ -172,6 +197,7 @@ final class TestDrive {
         Garage.monster(new Garage.Yard(level, player, RIDES.get(6).x(), parkZ));
         Garage.hauler(new Garage.Yard(level, player, RIDES.get(7).x(), parkZ));
         Garage.driveshaft(new Garage.Yard(level, player, RIDES.get(8).x(), parkZ));
+        Garage.dry(new Garage.Yard(level, player, RIDES.get(9).x(), parkZ));
         Shelf.build(level);
     }
 }

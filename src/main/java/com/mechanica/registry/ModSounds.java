@@ -21,6 +21,7 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> STEAM = sound("steam", NEAR);
     public static final DeferredHolder<SoundEvent, SoundEvent> ZAP = sound("zap", NEAR);
     public static final DeferredHolder<SoundEvent, SoundEvent> BREAKER = sound("breaker", NEAR);
+    public static final DeferredHolder<SoundEvent, SoundEvent> ENGINE_CRANK = sound("engine_crank", FAR);
     public static final DeferredHolder<SoundEvent, SoundEvent> ENGINE_START = sound("engine_start", FAR);
     public static final DeferredHolder<SoundEvent, SoundEvent> ENGINE_STOP = sound("engine_stop", FAR);
     public static final DeferredHolder<SoundEvent, SoundEvent> GEAR_SHIFT = sound("gear_shift", NEAR);

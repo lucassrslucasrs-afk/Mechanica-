@@ -34,13 +34,14 @@ import com.mechanica.structures.sync.PoseSender;
 import com.mechanica.structures.sync.StepThrottle;
 import com.mechanica.structures.sync.StructureReplica;
 import com.mechanica.structures.vehicle.Cabin;
+import com.mechanica.structures.vehicle.Instruments;
 import com.mechanica.structures.vehicle.PilotActions;
 import com.mechanica.structures.vehicle.PilotKeys;
 import com.mechanica.structures.vehicle.TestKits;
 import com.mechanica.structures.vehicle.Vehicle;
-import com.mechanica.structures.vehicle.VehicleKind;
 import com.mechanica.structures.vehicle.VehicleBlock;
 import com.mechanica.structures.vehicle.VehicleBuilder;
+import com.mechanica.structures.vehicle.VehicleKind;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -57,8 +58,10 @@ import java.util.UUID;
 import java.util.WeakHashMap;
 import java.util.function.UnaryOperator;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.storage.LevelResource;
 import org.joml.Vector3d;
@@ -83,8 +86,6 @@ public final class StructureManager {
     private static final int STORES_INTERVAL = 20;
     /** O kit de teste nao gasta nada (W). */
     private static final double KIT_SUPPLY = 1.0e12;
-    /** Motor ligado sem fazer forca, em relacao a potencia toda. */
-    private static final double IDLE = 0.03;
     private static final Map<ServerLevel, StructureManager> MANAGERS = new WeakHashMap<>();
 
     private static final class Active {
@@ -473,6 +474,28 @@ public final class StructureManager {
         return world;
     }
 
+    /** Abastece um motor de um veiculo montado. @return o que dizer ao jogador, ou nulo se nada mudou */
+    public Component refuel(UUID id, GridPos engine, ItemStack stack, ServerPlayer player) {
+        Active a = active.get(id);
+        if (a == null || !a.stores.refuel(engine, stack, player)) {
+            return null;
+        }
+        data.setDirty();
+        return Component.translatable("vehicle.mechanica.refuelled", Math.round(100.0 * a.stores.fuelFraction(engine)));
+    }
+
+    /** O que o painel do piloto mostra agora. */
+    public Instruments panel(UUID id) {
+        Active a = active.get(id);
+        return a.vehicle.instruments().withFuel(a.stores.fuelFraction(), a.stores.fuelMinutes());
+    }
+
+    /** Falso so se ha motor e nenhum tem com que girar. */
+    boolean fuelled(UUID id) {
+        Active a = active.get(id);
+        return a == null || a.built == null || a.built.parts().installedWatts() == 0.0 || a.stores.hasFuel();
+    }
+
     /** Comandos do piloto; quem chama ja conferiu que e ele. */
     public void control(UUID id, PilotKeys keys, PilotActions actions) {
         Active a = active.get(id);
@@ -482,7 +505,7 @@ public final class StructureManager {
         a.keys = keys;
         a.keysAge = 0;
         if (actions.engine()) {
-            a.vehicle.setRunning(!a.vehicle.running());
+            a.vehicle.turnKey();
         }
         if (actions.clutch()) {
             a.vehicle.toggleClutch();
@@ -581,7 +604,7 @@ public final class StructureManager {
                     StructureNetwork.sendPose(a.entity, steps, state);
                 }
                 if (time % PANEL_INTERVAL == 0 && a.vehicle != null && a.vehicle.instruments() != null) {
-                    StructureNetwork.sendPanel(a.entity, a.vehicle.instruments().withFuel(a.stores.fuelFraction()));
+                    StructureNetwork.sendPanel(a.entity, panel(a.structure.id()));
                 }
                 if (time % PANEL_INTERVAL == 0 && !a.moving.isEmpty()) {
                     float[] now = a.moving.read(a.built, a.vehicle, a.body);
@@ -625,8 +648,12 @@ public final class StructureManager {
         a.vehicle.tick(a.body, manned ? a.keys : null, supply, air, level.getSeaLevel(), collisions.terrain(), TICK_SECONDS);
         a.cues.listen(level, a.body.position(), a.vehicle, a.built != null && a.built.parts().installedWatts() > 0.0, supply > 0.0);
         if (a.vehicle.running()) {
-            a.stores.burn(a.built == null ? 0.0 : (1000.0 * a.vehicle.instruments().powerKilowatts() + IDLE * supply) * TICK_SECONDS);
+            if (a.built != null) {
+                a.stores.burn(1000.0 * a.vehicle.instruments().powerKilowatts(), TICK_SECONDS);
+            }
             collisions.wake(a.bodyId); // parado no ar ou no chao, ainda precisa responder aos comandos
+        } else {
+            a.stores.rest();
         }
     }
 

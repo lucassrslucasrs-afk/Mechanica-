@@ -120,6 +120,13 @@ final class Garage {
         }
     }
 
+    /** O mesmo carro, com o tanque vazio. */
+    static void dry(Yard y) {
+        car(y);
+        y.put(Blocks.AIR.defaultBlockState(), 3, 1, 1);
+        y.put(state("vehicle_engine").setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST), 3, 1, 1);
+    }
+
     /** Transmissao toda a mostra: motor, caixa de marchas, embreagem e uma correia ate o eixo de tras. */
     static void geared(Yard y) {
         y.cabin();

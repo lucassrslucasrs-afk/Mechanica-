@@ -39,16 +39,19 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /** Pacotes das estruturas. O cliente nunca informa estado: so pede para sentar e diz que teclas o piloto aperta. */
 public final class StructureNetwork {
-    private static final String VERSION = "6";
+    private static final double FUEL_REACH = 8.0;
+    private static final String VERSION = "7";
     /** Limite de memoria ao ler o NBT recebido. */
     private static final long MAX_NBT_BYTES = 64L * 1024 * 1024;
 
@@ -110,6 +113,24 @@ public final class StructureNetwork {
 
         @Override
         public Type<SitPayload> type() {
+            return TYPE;
+        }
+    }
+
+    /** Clique com carvao num motor de um veiculo montado. */
+    public record FuelPayload(int entityId, GridPos engine) implements CustomPacketPayload {
+        public static final Type<FuelPayload> TYPE = new Type<>(Ids.id("structure_fuel"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, FuelPayload> CODEC = StreamCodec.of(
+                (buf, p) -> {
+                    buf.writeVarInt(p.entityId);
+                    buf.writeInt(p.engine.x());
+                    buf.writeInt(p.engine.y());
+                    buf.writeInt(p.engine.z());
+                },
+                buf -> new FuelPayload(buf.readVarInt(), new GridPos(buf.readInt(), buf.readInt(), buf.readInt())));
+
+        @Override
+        public Type<FuelPayload> type() {
             return TYPE;
         }
     }
@@ -236,6 +257,7 @@ public final class StructureNetwork {
                 .playToServer(HandPayload.TYPE, HandPayload.CODEC, StructureNetwork::receiveHand)
                 .playToServer(DockPayload.TYPE, DockPayload.CODEC, StructureNetwork::receiveDock)
                 .playToServer(SitPayload.TYPE, SitPayload.CODEC, StructureNetwork::receiveSit)
+                .playToServer(FuelPayload.TYPE, FuelPayload.CODEC, StructureNetwork::receiveFuel)
                 .playToServer(KeysPayload.TYPE, KeysPayload.CODEC, StructureNetwork::receiveKeys);
     }
 
@@ -286,6 +308,34 @@ public final class StructureNetwork {
         } else if (entity != null) {
             entity.sit(player, p.seat); // confere alcance e se esta livre
         }
+    }
+
+    private static void receiveFuel(FuelPayload p, IPayloadContext context) {
+        if (!(context.player() instanceof ServerPlayer player) || player.isSpectator() || !PacketGuard.allowRequest(player)
+                || !(entity(p.entityId, context) instanceof StructureEntity entity)) {
+            return;
+        }
+        StructureManager manager = StructureManager.get(player.serverLevel());
+        StructureRecord<BlockSnapshot> record = manager.record(entity.structureId()).orElse(null);
+        if (record == null || !record.structure().parts().containsKey(p.engine) || !near(player, record.state(), record, p.engine)) {
+            return;
+        }
+        if (!StructureAccess.allowed(player, record, p.engine)) {
+            player.displayClientMessage(Component.translatable("vehicle.mechanica.not_yours"), true);
+            return;
+        }
+        Component answer = manager.refuel(entity.structureId(), p.engine, player.getMainHandItem(), player);
+        if (answer != null) {
+            player.swing(InteractionHand.MAIN_HAND, true);
+            player.displayClientMessage(answer, true);
+        }
+    }
+
+    /** Se o bloco esta ao alcance da mao, com a mesma folga que o jogo da. */
+    private static boolean near(ServerPlayer player, BodyState state, StructureRecord<BlockSnapshot> record, GridPos part) {
+        org.joml.Vector3d at = new org.joml.Vector3d(part.x() + 0.5, part.y() + 0.5, part.z() + 0.5).sub(StructureBody.massOf(record.structure()).center());
+        state.orientation().transform(at).add(state.position());
+        return player.getEyePosition().distanceTo(new Vec3(at.x, at.y, at.z)) <= FUEL_REACH;
     }
 
     private static void receiveKeys(KeysPayload p, IPayloadContext context) {

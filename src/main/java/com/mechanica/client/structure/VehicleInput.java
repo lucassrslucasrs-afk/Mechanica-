@@ -7,11 +7,14 @@ import com.mechanica.structures.entity.StructureEntity;
 import com.mechanica.structures.entity.StructureTracker;
 import com.mechanica.structures.minecraft.GlueNetwork;
 import com.mechanica.structures.minecraft.StructureNetwork;
+import com.mechanica.structures.minecraft.VehicleEngineBlock;
+import com.mechanica.structures.minecraft.VehicleEngineBlockEntity;
 import com.mechanica.structures.vehicle.Cabin;
 import com.mechanica.structures.vehicle.PilotActions;
 import com.mechanica.structures.vehicle.PilotKeys;
 import com.mechanica.structures.vehicle.Ray;
 import com.mechanica.structures.vehicle.Seat;
+import java.util.List;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
@@ -37,7 +40,7 @@ public final class VehicleInput {
     private static final double REACH = 5.0;
     /** Repete os comandos mesmo sem mudanca (ticks), para o servidor saber que o piloto continua la. */
     private static final int REFRESH = 10;
-    private static final KeyMapping ENGINE = new KeyMapping("key.mechanica.engine", GLFW.GLFW_KEY_R, "key.categories.mechanica");
+    static final KeyMapping ENGINE = new KeyMapping("key.mechanica.engine", GLFW.GLFW_KEY_R, "key.categories.mechanica");
 
     private static final KeyMapping DOCK = new KeyMapping("key.mechanica.dock", GLFW.GLFW_KEY_G, "key.categories.mechanica");
 
@@ -124,8 +127,11 @@ public final class VehicleInput {
     private static void onUse(InputEvent.InteractionKeyMappingTriggered event) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
-        if (HandInput.holding() || !event.isUseItem() || event.getHand() != InteractionHand.MAIN_HAND || player == null || player.isPassenger()
-                || player.isShiftKeyDown()) {
+        if (HandInput.holding() || !event.isUseItem() || event.getHand() != InteractionHand.MAIN_HAND || player == null || player.isShiftKeyDown()) {
+            return;
+        }
+        boolean coal = VehicleEngineBlockEntity.isFuel(player.getMainHandItem());
+        if (player.isPassenger() && !coal) {
             return;
         }
         Vec3 eye = player.getEyePosition();
@@ -139,6 +145,14 @@ public final class VehicleInput {
         for (var entity : mc.level.entitiesForRendering()) {
             if (entity instanceof StructureEntity structure && structure.replica() != null) {
                 RigidBody body = structure.replica().current();
+                if (coal && refuel(structure, body, from, dir, reach, player.getVehicle() == structure)) {
+                    event.setSwingHand(true);
+                    event.setCanceled(true);
+                    return;
+                }
+                if (player.isPassenger()) {
+                    continue;
+                }
                 Ray.Hit seat = Ray.pick(structure.cabin().seats().stream().map(Seat::pos).toList(), body, from, dir, reach);
                 // o nucleo so responde se nada do proprio corpo esta na frente dele
                 Ray.Hit first = Ray.pick(structure.visibleBlocks().stream().map(StructureEntity.VisibleBlock::pos).toList(), body, from, dir, reach);
@@ -154,5 +168,17 @@ public final class VehicleInput {
                 }
             }
         }
+    }
+
+    /** Carvao na mira de um motor. @param aboard quem esta no veiculo alcanca o motor por cima dos outros blocos */
+    private static boolean refuel(StructureEntity structure, RigidBody body, Vector3d from, Vector3d dir, double reach, boolean aboard) {
+        List<StructureEntity.VisibleBlock> blocks = structure.visibleBlocks().stream()
+                .filter(b -> !aboard || b.state().getBlock() instanceof VehicleEngineBlock).toList();
+        Ray.Hit hit = Ray.pick(blocks.stream().map(StructureEntity.VisibleBlock::pos).toList(), body, from, dir, reach);
+        if (hit == null || !(blocks.get(hit.index()).state().getBlock() instanceof VehicleEngineBlock)) {
+            return false;
+        }
+        PacketDistributor.sendToServer(new StructureNetwork.FuelPayload(structure.getId(), blocks.get(hit.index()).pos()));
+        return true;
     }
 }

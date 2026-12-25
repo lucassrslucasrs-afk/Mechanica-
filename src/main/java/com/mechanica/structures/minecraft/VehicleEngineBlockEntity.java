@@ -6,6 +6,7 @@ import com.mechanica.data.migration.MigrationChain;
 import com.mechanica.data.validation.Validate;
 import com.mechanica.industrial.minecraft.Operable;
 import com.mechanica.registry.ModBlockEntities;
+import com.mechanica.structures.vehicle.EngineSize;
 import com.mechanica.thermal.combustion.FuelKind;
 import com.mechanica.thermal.combustion.FuelSpec;
 import com.mechanica.thermal.combustion.VanillaFuels;
@@ -37,17 +38,37 @@ public final class VehicleEngineBlockEntity extends PersistentBlockEntity implem
         return state.getBlock() instanceof VehicleEngineBlock engine ? engine.size().tank() * FuelSpec.ofBurnTicks(FuelKind.CHARCOAL, 1600).energyJoules() : 0.0;
     }
 
-    /** So carvao: quebrado, o motor devolve o que sobrou como carvao vegetal. */
+    /**
+     * Gasta da pilha os carvoes que cabem. So carvao: quebrado, o motor devolve o que sobrou como carvao vegetal.
+     *
+     * @return energia que entrou (J); NaN se o item nao serve
+     */
+    static double pour(BlockState state, double now, ItemStack stack, Player player) {
+        Optional<FuelSpec> spec = fuel(stack);
+        if (spec.isEmpty()) {
+            return Double.NaN;
+        }
+        int count = Math.max(0, (int) Math.min(stack.getCount(), Math.floor((capacity(state) - now) / spec.get().energyJoules())));
+        stack.consume(count, player);
+        return count * spec.get().energyJoules();
+    }
+
+    private static Optional<FuelSpec> fuel(ItemStack stack) {
+        return VanillaFuels.of(stack).filter(f -> f.kind() == FuelKind.COAL || f.kind() == FuelKind.CHARCOAL);
+    }
+
+    public static boolean isFuel(ItemStack stack) {
+        return fuel(stack).isPresent();
+    }
+
     @Override
     public boolean useItem(ItemStack stack, Player player) {
-        Optional<FuelSpec> spec = VanillaFuels.of(stack).filter(f -> f.kind() == FuelKind.COAL || f.kind() == FuelKind.CHARCOAL);
-        if (spec.isEmpty() || hasUnreadableData()) {
+        double added = hasUnreadableData() ? Double.NaN : pour(getBlockState(), fuel, stack, player);
+        if (Double.isNaN(added)) {
             return false;
         }
-        int count = (int) Math.min(stack.getCount(), Math.floor((capacity(getBlockState()) - fuel) / spec.get().energyJoules()));
-        if (count > 0) {
-            stack.consume(count, player);
-            fuel += count * spec.get().energyJoules();
+        if (added > 0.0) {
+            fuel += added;
             setChanged();
         }
         return true;
@@ -65,7 +86,9 @@ public final class VehicleEngineBlockEntity extends PersistentBlockEntity implem
 
     @Override
     public Component report() {
-        return Component.translatable("vehicle.mechanica.engine", Math.round(((VehicleEngineBlock) getBlockState().getBlock()).size().watts() / 1000.0), Math.round(100.0 * fuel / capacity(getBlockState())));
+        EngineSize size = ((VehicleEngineBlock) getBlockState().getBlock()).size();
+        return Component.translatable("vehicle.mechanica.engine", Math.round(size.watts() / 1000.0), Math.round(100.0 * fuel / capacity(getBlockState())),
+                Math.round(100.0 * size.efficiency()));
     }
 
     @Override

@@ -25,7 +25,11 @@ public enum VehicleState {
         /** Ha helice que nenhum motor gira. */
         LOOSE_PROPELLER,
         /** Ha superficie de controle que o painel nao comanda. */
-        LOOSE_SURFACE
+        LOOSE_SURFACE,
+        /** Nao pegou, ou morreu, por falta de combustivel. */
+        NO_FUEL,
+        /** O piloto acelera com o motor desligado. */
+        ENGINE_OFF
     }
 
     public String translationKey() {

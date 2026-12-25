@@ -7,7 +7,7 @@ def save(name, x):
     subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-f', 's16le', '-ar', str(synth.RATE), '-ac', '1', '-i', '-', '-map_metadata', '-1', '-fflags', '+bitexact', '-flags:a', '+bitexact', '-serial_offset', '7', '-c:a', 'libvorbis', '-q:a', '3', f'{OUT}/{name}.ogg'], input=pcm, check=True)
 # ate onde se ouve (blocos): os mesmos valores de Noise e ModSounds
 RANGES = {'engine_compact': 40, 'engine': 48, 'engine_heavy': 64, 'propeller': 64, 'rolling': 24, 'fuel_engine': 20, 'gears': 10, 'turbine': 24, 'electric': 14, 'pump': 14, 'crushing': 18,
-          'cutting': 18, 'mixing': 16, 'belt': 10, 'engine_start': 32, 'engine_stop': 32, 'halt': 32, 'core_on': 32, 'core_off': 32}
+          'cutting': 18, 'mixing': 16, 'belt': 10, 'engine_crank': 32, 'engine_start': 32, 'engine_stop': 32, 'halt': 32, 'core_on': 32, 'core_off': 32}
 def index():
     out = {}
     for name in list(sounds.LOOPS) + list(sounds.ONCE):

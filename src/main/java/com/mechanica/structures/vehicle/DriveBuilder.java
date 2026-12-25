@@ -20,7 +20,7 @@ import org.joml.Vector3d;
 final class DriveBuilder {
     /** Giro ate onde o motor faz toda a forca, e giro maximo (rad/s). */
     static final double RATED_OMEGA = 40.0;
-    private static final double MAX_OMEGA = 60.0;
+    static final double MAX_OMEGA = 60.0;
     private static final double TOLERANCE = 1.0e-6;
 
     private final SortedMap<GridPos, VehicleBlock> blocks;

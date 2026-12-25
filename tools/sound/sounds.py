@@ -60,10 +60,11 @@ def zap(seed=0):
     g = np.random.default_rng(240 + seed); arc = [burst(.04, 241 + seed * 9 + i, 1100, 9500, .004) for i in range(5)]
     return fade(scatter(.45, arc, np.sort(g.uniform(0, .36, 15)), g.uniform(.3, 1, 15), False) + .25 * tone(.45, 120, (.3, 1, .5, .8, .4, .6)) * np.exp(-clock(.45) / .12))
 def breaker(): return fade(scatter(.22, [ring(.12, [(340, 1, .016), (820, .7, .012), (1900, .35, .006)]) + .5 * burst(.12, 251, 700, 5000, .005)], (0, .045), (1, .55), False))
+# um toque do motor de arranque: o jogo o repete ate o motor pegar
+def engine_crank(): return fade(ring(.16, [(92, 1, .035), (210, .5, .022)]) + .4 * burst(.16, 261, 200, 1600, .02) + .16 * sweep(.16, 300, 360, (1, .4, .3)), .005, .05)
 def engine_start():
-    crank = scatter(.75, [ring(.12, [(92, 1, .03), (210, .5, .02)]) + .4 * burst(.12, 261, 200, 1600, .02)], np.arange(6) * .115, (.6, .75, .7, .8, .75, .9), False) + .2 * np.pad(sweep(.7, 300, 380, (1, .4, .3)), (0, int(round(.05 * RATE))))
     t = clock(1.05); at = np.cumsum(1 / np.linspace(13, 30, 24)); roar = scatter(1.05, [.9 * burst(.16, 263, 300, 1400, .014) + ring(.16, [(72, 1.2, .04), (150, .7, .022)]) + .5 * burst(.16, 262, 120, 1500, .02, slope=-.5)], at[at < 1.0], (1, .8, .9), False) * np.exp(-np.maximum(0, t - .35) / .3)
-    return fade(np.concatenate([crank, roar]), .01, .25)
+    return fade(roar, .01, .25)
 def engine_stop():
     at = np.cumsum(1 / np.linspace(22, 5, 13)); at = at[at < 1.15]
     return fade(scatter(1.3, [.8 * burst(.18, 272, 300, 1300, .016) + ring(.18, [(68, 1.1, .045), (140, .6, .025)]) + .45 * burst(.18, 271, 120, 1300, .025, slope=-.5)], at, tuple(np.linspace(1, .45, len(at))), False), .005, .15)
@@ -79,7 +80,7 @@ def core_off():
 def refuse(): return fade(scatter(.4, [soft(ring(.16, [(118, 1, .08), (236, .6, .06), (354, .4, .05)]), 2) * np.minimum(1, (.16 - clock(.16)) / .03)], (0, .17), (1, .9), False))
 def adjust(): return fade(scatter(.26, [ring(.06, [(1150, 1, .009), (2300, .5, .006), (520, .5, .012)]) + .3 * burst(.06, 341, 1500, 6000, .003)], (0, .06, .12), (.6, .75, 1), False))
 
-ONCE = {'press': .2, 'arm': .1, 'fire': .1, 'fire2': .1, 'steam': .14, 'zap': .14, 'zap2': .14, 'breaker': .15, 'engine_start': .17, 'engine_stop': .15, 'gear_shift': .14, 'clutch': .11, 'hold': .15,
+ONCE = {'press': .2, 'arm': .1, 'fire': .1, 'fire2': .1, 'steam': .14, 'zap': .14, 'zap2': .14, 'breaker': .15, 'engine_crank': .12, 'engine_start': .17, 'engine_stop': .15, 'gear_shift': .14, 'clutch': .11, 'hold': .15,
         'halt': .16, 'core_on': .15, 'core_off': .15, 'refuse': .13, 'adjust': .11}
 
 def make(name):

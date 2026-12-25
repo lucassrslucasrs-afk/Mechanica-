@@ -78,6 +78,8 @@ public final class Vehicle {
     /** Forca maxima de arrancada, em relacao ao peso. */
     private static final double MAX_DRIVE = 0.6;
     private static final double MOVING_SPEED = 0.3;
+    /** Giro do motor parado, em relacao ao maximo. */
+    private static final double IDLE_REVS = 0.15;
     /** Motor ligado sem fazer forca, na escala de {@link #effort}. */
     public static final double IDLE_EFFORT = 0.2;
     /** Mais devagar que isto (m/s), um carro sem forca nas rodas nao sai rolando sozinho. */
@@ -88,7 +90,7 @@ public final class Vehicle {
     private final VehicleParts parts;
     private final FlightAxes axes;
     private final VehicleKind kind;
-    private boolean running;
+    private final Ignition ignition = new Ignition();
     private double spool;
     private double throttle;
     private double holdAltitude = Double.NaN;
@@ -133,14 +135,22 @@ public final class Vehicle {
     }
 
     public boolean running() {
-        return running;
+        return ignition.running();
     }
 
+    /** O motor de arranque esta girando. */
+    public boolean cranking() {
+        return ignition.cranking();
+    }
+
+    /** O piloto virou a chave: da a partida, desiste dela ou desliga. */
+    public void turnKey() {
+        ignition.turnKey(parts.installedWatts());
+    }
+
+    /** Liga ou desliga na hora, sem partida. */
     public void setRunning(boolean on) {
-        running = on;
-        if (!on) {
-            throttle = 0.0;
-        }
+        ignition.force(on);
     }
 
     /** Alguem o empurra com a mao: um carro parado ou desligado solta o freio. */
@@ -196,10 +206,15 @@ public final class Vehicle {
         if (!(supplyWatts >= 0.0) || !(seconds > 0.0) || !Double.isFinite(seconds) || !Double.isFinite(seaLevel)) {
             throw new IllegalArgumentException("Passo invalido");
         }
+        ignition.tick(supplyWatts > 0.0 || parts.installedWatts() == 0.0, seconds);
+        boolean running = running();
+        if (!running()) {
+            throttle = 0.0;
+        }
         PilotKeys keys = pilot == null ? PilotKeys.NONE : pilot;
         // a da estrutura: o centro de massa do corpo muda com o gas
         double altitude = structureState(body).position().y - seaLevel;
-        spool = Math.clamp(spool + (running ? seconds : -seconds) / SPOOL_SECONDS, 0.0, 1.0);
+        spool = Math.clamp(spool + (running() ? seconds : -seconds) / SPOOL_SECONDS, 0.0, 1.0);
         double lift = 0.0; // sustentada pelo gas (N)
         if (parts.aerostat() == null || air.density() == 0.0) {
             body.applyGravity(1.0);
@@ -216,8 +231,13 @@ public final class Vehicle {
         if (pilot == null) {
             warnings.add(VehicleState.Warning.UNMANNED);
         }
-        if (running) {
+        if (running()) {
             warnings.addAll(parts.faults());
+        }
+        if (ignition.failed()) {
+            warnings.add(VehicleState.Warning.NO_FUEL);
+        } else if (!running() && !cranking() && !keys.equals(PilotKeys.NONE) && parts.installedWatts() > 0.0) {
+            warnings.add(VehicleState.Warning.ENGINE_OFF);
         }
         double dryWeight = Constants.STANDARD_GRAVITY * (parts.aerostat() == null ? body.massKg() : parts.aerostat().dryMass().massKg());
         double watts = runEngines(body, keys, now, dryWeight - lift, supplyWatts, air, altitude, warnings, seconds);
@@ -241,7 +261,7 @@ public final class Vehicle {
             return 0.0;
         }
         double thrust = switch (kind) {
-            case AIRPLANE -> throttle = Math.clamp(throttle + (running ? keys.vertical() * THROTTLE_PER_SECOND * seconds : 0.0), 0.0, 1.0);
+            case AIRPLANE -> throttle = Math.clamp(throttle + (running() ? keys.vertical() * THROTTLE_PER_SECOND * seconds : 0.0), 0.0, 1.0);
             case AIRSHIP -> throttle = keys.forward() * steadiness(now);
             default -> throttle = 0.0;
         };
@@ -251,7 +271,7 @@ public final class Vehicle {
         }
         double collective = 0.0;
         if (kind.holdsAltitude() && full > 0.0) {
-            if (running && weight > full) {
+            if (running() && weight > full) {
                 warnings.add(VehicleState.Warning.OVERWEIGHT);
             }
             collective = collective(body, keys, now, weight, full, altitude);
@@ -268,8 +288,8 @@ public final class Vehicle {
             demand[i] *= gearbox.cuts(i) ? 0.0 : spool;
             wanted += Math.pow(Math.abs(demand[i]), 1.5) * engines.get(i).maxWatts();
         }
-        double share = !running ? 0.0 : wanted > supply ? supply / wanted : 1.0;
-        if (running && wanted > supply) {
+        double share = !running() ? 0.0 : wanted > supply ? supply / wanted : 1.0;
+        if (running() && wanted > supply) {
             warnings.add(VehicleState.Warning.LOW_POWER);
         }
         Vector3d tilt = kind == VehicleKind.HELICOPTER ? cyclicMoment(body, keys, now) : null;
@@ -290,7 +310,7 @@ public final class Vehicle {
 
     /** Fracao do empuxo vertical para subir, descer ou manter a altitude em que o piloto soltou o comando. */
     private double collective(RigidBody body, PilotKeys keys, AttitudeReading now, double weight, double full, double altitude) {
-        if (keys.vertical() != 0 || Double.isNaN(holdAltitude) || !running) {
+        if (keys.vertical() != 0 || Double.isNaN(holdAltitude) || !running()) {
             holdAltitude = altitude;
         }
         double climb = keys.vertical() != 0 ? CLIMB_SPEED * keys.vertical()
@@ -393,16 +413,16 @@ public final class Vehicle {
         }
         double speed = body.orientation().transformInverse(body.velocity(), new Vector3d()).dot(axes.forward());
         boolean car = kind == VehicleKind.GROUND;
-        double pedal = car && manned && running ? keys.forward() * spool : 0.0;
+        double pedal = car && manned && running() ? keys.forward() * spool : 0.0;
         if (car) {
             throttle = pedal;
             List<DriveLine> lines = gearbox.state().lines();
-            if (running && lines.stream().noneMatch(l -> !l.jammed()) && !(lines.isEmpty() && gearbox.released())) {
+            if (running() && lines.stream().noneMatch(l -> !l.jammed()) && !(lines.isEmpty() && gearbox.released())) {
                 warnings.add(lines.isEmpty() ? VehicleState.Warning.NO_DRIVE : VehicleState.Warning.JAMMED);
             }
         }
         boolean opposing = pedal * speed < 0.0 && Math.abs(speed) > 1.0; // tras em movimento freia antes de dar re
-        boolean braking = opposing || (car ? !pushed && (!manned || !running) || keys.vertical() > 0 : !manned || throttle == 0.0 && keys.vertical() < 0);
+        boolean braking = opposing || (car ? !pushed && (!manned || !running()) || keys.vertical() > 0 : !manned || throttle == 0.0 && keys.vertical() < 0);
         double pull = pedal;
         double cap = car && rearing(body, Math.signum(pedal)) ? 0.0 : Math.min(MAX_DRIVE, tipping(body, pedal) * (keys.side() == 0 ? 1.0 : TURNING_SHARE)) * weight;
         gearbox.update(braking || pedal == 0.0 ? null : s -> Math.min(cap, total(drive(s, pull, speed, supply, cap))), seconds);
@@ -575,9 +595,20 @@ public final class Vehicle {
         Vector3d nose = body.orientation().transform(axes.forward(), new Vector3d());
         double heading = Math.toDegrees(Math.atan2(nose.x, -nose.z)); // norte = -Z, leste = +X
         double speed = new Vector3d(body.velocity()).sub(air.wind()).length();
-        VehicleState state = !running ? VehicleState.OFF : spool < 1.0 ? VehicleState.STARTING
+        VehicleState state = cranking() ? VehicleState.STARTING : !running() ? VehicleState.OFF : spool < 1.0 ? VehicleState.STARTING
                 : body.velocity().length() < MOVING_SPEED ? VehicleState.READY : VehicleState.OPERATING;
         instruments = new Instruments(kind, state, warnings, speed, altitude, body.velocity().y(), heading < 0.0 ? heading + 360.0 : heading,
-                Math.toDegrees(now.pitch()), Math.toDegrees(now.roll()), throttle, watts / 1000.0, Double.NaN, gearbox.reading());
+                Math.toDegrees(now.pitch()), Math.toDegrees(now.roll()), throttle, watts / 1000.0, Double.NaN, Double.NaN, revs(body), gearbox.reading());
+    }
+
+    /** Giro do motor de um carro: preso as rodas, segue a velocidade; solto ou parado, o acelerador. */
+    private double revs(RigidBody body) {
+        if (kind != VehicleKind.GROUND) {
+            return Double.NaN;
+        }
+        double speed = Math.abs(body.orientation().transformInverse(body.velocity(), new Vector3d()).dot(axes.forward()));
+        List<DriveLine> lines = gearbox.state().lines();
+        double wheels = lines.stream().filter(l -> !l.jammed()).mapToDouble(l -> speed / l.maxSpeed()).max().orElse(Math.abs(throttle));
+        return spool * Math.clamp(wheels, IDLE_REVS, 1.0);
     }
 }

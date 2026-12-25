@@ -1,6 +1,12 @@
 # Mudanças
 
 ## Em desenvolvimento
+- **Partida do motor:** `R` gira o motor de arranque, com som, até o motor pegar; motor maior demora mais. `R` de novo desliga.
+- **Sem carvão o motor não pega, e o painel diz por quê.** Antes ele mostrava "Pronto" e o carro não saía do lugar. Se o carvão acaba andando, o motor morre.
+- **Abastecer sem desmontar:** clique com carvão no motor do veículo montado, do chão ou do assento.
+- **Consumo maior:** cerca do dobro, e cada motor aproveita diferente: compacto 18%, comum 15%, pesado 13%. Parado e ligado também gasta mais.
+- **Painel novo:** minutos de carvão que restam e giro do motor. Acelerar com o motor desligado avisa qual tecla apertar.
+- Montar com o motor das máquinas no lugar do motor de veículo agora avisa o engano.
 - **Baterias guardam a carga** ao serem quebradas e colocadas de novo, cada uma com a sua energia e o seu desgaste. Na mochila, mostram uma barra e a carga em MJ. As nunca usadas continuam se empilhando.
 - **Terminais da bateria:** ela só carrega e entrega por um cabo preso no encaixe de cobre, e é colocada como um pistão, em seis direções. Baterias de mundos antigos ficam com os terminais para cima; as que eram ligadas por outro lado precisam ser recolocadas.
 - **Cardã:** leva a rotação na diagonal, em qualquer direção, até outro cardã. Três barras: 5, 10 e 15 blocos. Também muda o eixo de direção e funciona em veículos.
