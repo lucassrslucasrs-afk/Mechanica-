@@ -2,18 +2,18 @@
 
 | Verificação | Resultado |
 |---|---|
-| Testes de cálculo e integração | **812 de 812** |
+| Testes de cálculo e integração | **813 de 813** |
 | Texturas, modelos, textos, receitas | completos: nada faltando |
 | Faces sobrepostas nos modelos (piscam no jogo) | havia 196; restaram **0** |
 | Compilação com o NeoForge real | **passou** (21.1.265, Java 21) |
-| Testes dentro do jogo (56) | **56 de 56** |
+| Testes dentro do jogo (57) | **57 de 57** |
 | Servidor dedicado novo, com o JAR: ligar, comandar, salvar e desligar, duas vezes | **passou**, sem erros do mod |
 | Cliente do jogo: montar as cenas e fotografar | feito, em computador do GitHub, sem placa de vídeo |
 | Aparência e movimento dos blocos | vistos em fotos seguidas |
 | Carro de armação, com duas engrenagens, e carro de blocos comuns colados, com engrenagem reduzida e dois motores | dirigidos pelo teste automático: aceleram, viram e freiam; o reduzido parou nos 53 km/h, para um limite calculado de 54 |
 | Carro com caixa de marchas, embreagem e correia | dirigido pelo teste automático: o automático foi da 1ª à 4ª, a embreagem solta deixou o carro rolar sem força, e a tecla de reduzir passou para o manual |
 | Carro de rodas grandes e motor grande | dirigido pelo teste automático: com mola macia, subiu e desceu um degrau de 1 bloco e uma escada de 2 sem virar; fez a curva antes das lombadas, que não foram vistas no jogo. Nos testes de cálculo, o percurso inteiro, com lombadas, passa com as três suspensões, inclinando menos de 25° |
-| Manual | os 80 passos das 21 lições fotografados, em português. No jogo de verdade: canos e cabos como o jogo os liga, motores girando o que a cena mostra, e carro, helicóptero e avião montados sem aviso |
+| Manual | os 84 passos das 22 lições fotografados, em português. No jogo de verdade: canos e cabos como o jogo os liga, motores girando o que a cena mostra, e carro, helicóptero e avião montados sem aviso |
 | Entregas | nos testes dentro do jogo, com jogador simulado: pedido aceito, itens encaixotados longe, caixote posto no chão, quebrado e entregue ao aldeão; pedido de aldeão com dois cliques; blocos de jazida entregues no quadro. A tela foi fotografada com pedidos de exemplo |
 | Quadro num mundo normal | achou duas vilas, a 488 e 923 blocos, e a jazida mais próxima; a primeira busca parou o servidor por 1 a 2 segundos |
 | Jazidas num mundo normal | as três nasceram, com 79, 77 e 64 blocos de minério |

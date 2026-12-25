@@ -16,7 +16,8 @@
 - As pás das hélices atravessam blocos e não machucam ninguém.
 - A roda pequena sobe só meia laje; as de 2 e 3 blocos sobem 1 bloco por vez.
 - Só carvão e carvão vegetal servem no motor de veículo e no montado por peças; funis não os abastecem, e redstone não liga o motor montado.
-- O motor elétrico montado por peças ainda não move veículos: num veículo, vai só como peso. Ele não esquenta nem se gasta.
+- O motor elétrico não esquenta nem se gasta. Um motor a carvão a bordo não carrega as baterias, e o gerador não funciona com o veículo montado.
+- Baterias muito frias ou quentes demais param, também no veículo.
 - O motor elétrico industrial só chega a 120 kW com muita energia: um gerador dá uns 17 kW, e um transformador passa 30 kW.
 - O vento da estrada não ajuda a esfriar o motor, e os radiadores não pedem água. O calor do motor não esquenta os blocos em volta.
 - As peças giram na tela cinco vezes mais devagar que na simulação: na velocidade real pareceriam paradas ou ao contrário. As esteiras andam na velocidade certa.

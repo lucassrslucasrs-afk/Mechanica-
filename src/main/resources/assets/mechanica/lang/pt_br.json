@@ -898,7 +898,7 @@
   "manual.mechanica.car.5": "Acabou o carvão? O motor morre. Clique nele com carvão, até sentado, e aperte R de novo. Ou desça e empurre com a mão vazia, segurando o botão direito.",
   "manual.mechanica.ecar": "Um carro elétrico",
   "manual.mechanica.ecar.1": "Use um motor elétrico montado por peças. O eixo dele sai só por trás: vire essa ponta para as engrenagens ou eixos das rodas.",
-  "manual.mechanica.ecar.2": "Ponha baterias carregadas, presas na armação. Cada industrial dá até 25 kW: duas movem bem um carro. As pequenas servem para carrinhos leves.",
+  "manual.mechanica.ecar.2": "Ponha baterias carregadas entre os eixos: elas pesam, e atrás das rodas o carro empina. Cada industrial dá até 25 kW: duas movem bem um carro.",
   "manual.mechanica.ecar.3": "Ligue os terminais das baterias ao motor com um cabo. Sem cabo, a energia não passa. Um disjuntor no caminho serve de chave geral.",
   "manual.mechanica.ecar.4": "R liga na hora, sem partida. O painel mostra a carga e quanto ela dura. Frear devolve parte da energia. Para carregar, desmonte com G e ligue um gerador ao cabo.",
   "manual.mechanica.wheels": "Rodas, molas e marchas",

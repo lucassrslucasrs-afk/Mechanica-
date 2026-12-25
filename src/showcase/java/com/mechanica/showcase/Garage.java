@@ -144,16 +144,26 @@ final class Garage {
         }
     }
 
-    /** O mesmo carro, eletrico: motor industrial de imas e duas baterias industriais ligadas por um cabo. */
+    /** Carro eletrico: motor industrial de imas sobre o eixo de tras e duas baterias industriais no meio, onde o peso nao o empina. */
     static void electric(Yard y) {
-        car(y);
-        y.put(Blocks.AIR.defaultBlockState(), 3, 1, 1);
+        y.cabin();
+        y.put("steering_rod", 0, 0, 0);
+        y.put("steering_rod", 0, 0, 1);
+        y.across("cogwheel", 5, 0, 0);
+        y.across("cogwheel", 5, 0, 1);
         y.put(state("industrial_motor_housing").setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST).setValue(AssembledMotorBlock.PARTS, 4)
-                .setValue(AssembledMotorBlock.ROTOR, AssembledMotorBlock.Fitted.MAGNET), 3, 1, 1);
-        battery(y, Direction.EAST, 4, 0, 1);
-        battery(y, Direction.WEST, 4, 2, 1);
-        y.put("vehicle_frame", 4, -1, 1);
-        y.put("vehicle_frame", 3, 2, 1);
+                .setValue(AssembledMotorBlock.ROTOR, AssembledMotorBlock.Fitted.MAGNET), 5, 1, 1);
+        for (int[] at : new int[][] {{0, -1}, {0, 1}, {1, 0}, {2, -1}, {2, 0}, {2, 1}, {4, -1}, {5, -1}}) {
+            y.put("vehicle_frame", at[0], at[1], 1);
+        }
+        for (int left : new int[] {-1, 1}) {
+            y.wheel(0, left, 0);
+            y.wheel(5, left, 0);
+        }
+        battery(y, Direction.EAST, 3, -1, 1);
+        battery(y, Direction.WEST, 3, 1, 1);
+        y.put(state("electric_cable"), 3, 0, 1);
+        y.put(state("electric_cable"), 4, 0, 1);
         y.put(state("electric_cable"), 4, 1, 1);
     }
 

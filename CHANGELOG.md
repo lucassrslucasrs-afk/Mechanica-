@@ -1,6 +1,13 @@
 # Mudanças
 
 ## Em desenvolvimento
+- **Veículos elétricos:** os motores elétricos montados por peças movem carros, hélices e tudo que um motor de veículo move, com a energia das baterias a bordo. A bateria precisa de um cabo dos terminais até o motor.
+- **Num veículo eles dão o dobro:** 60 kW na carcaça comum e 240 kW na industrial, se as baterias aguentarem. Ligam na hora, sem partida, e não soltam fumaça.
+- **Frear devolve energia** para as baterias.
+- **Híbridos:** motor a carvão e elétrico no mesmo veículo repartem o trabalho.
+- **Painel:** carga da bateria, quanto ela dura e aviso de falta de energia. As barras e a luz da bateria agora mudam também com o veículo montado.
+- **Massa própria** para baterias e cabos em estruturas: 40, 110 e 280 kg, e 4 kg por cabo.
+- **Lição nova no manual:** um carro elétrico.
 - **Motor elétrico montado por peças:** carcaça comum (30 kW) e industrial (120 kW), com rolamentos, estator, rotor e controlador. Dá para ver o rotor girando entre as bobinas. Quebrado, guarda o que já tem.
 - **Dois rotores:** o de cobre é barato e aproveita 88% da energia; o de ímãs aproveita 95% e arranca com o dobro da força.
 - **Aceita rede comum e alta tensão**, usa mais de um cabo e nunca pede mais do que os cabos aguentam.

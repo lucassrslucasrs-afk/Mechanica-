@@ -898,7 +898,7 @@
   "manual.mechanica.car.5": "Out of coal? The engine dies. Click it with coal, even from the seat, and press R again. Or get out and push with an empty hand, holding right click.",
   "manual.mechanica.ecar": "An electric car",
   "manual.mechanica.ecar.1": "Use an electric motor built from parts. Its shaft only comes out of the back: point that end at the gears or shafts of the wheels.",
-  "manual.mechanica.ecar.2": "Add charged batteries, held by the frame. Each industrial one gives up to 25 kW: two move a car well. The small ones suit light carts.",
+  "manual.mechanica.ecar.2": "Put charged batteries between the axles: they are heavy, and behind the wheels they tip the car. Each industrial one gives up to 25 kW: two move a car well.",
   "manual.mechanica.ecar.3": "Wire the battery terminals to the motor with a cable. Without it no energy flows. A circuit breaker on the way works as a master switch.",
   "manual.mechanica.ecar.4": "R switches it on at once, no starter. The panel shows the charge and how long it lasts. Braking returns part of the energy. To charge, take it apart with G and wire a generator to the cable.",
   "manual.mechanica.wheels": "Wheels, springs and gears",

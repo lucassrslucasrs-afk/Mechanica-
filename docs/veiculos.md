@@ -51,6 +51,28 @@ Junte na mão a quantidade toda da etapa antes de clicar.
 
 **Desgaste:** sempre no máximo, os pistões acabam em cerca de quatro horas; quente demais, em minutos. Gasto, o motor perde até 30% da força e usa até 40% mais carvão. Com ele desligado e fora do veículo montado, clique com os pistões da revisão.
 
+### Motores elétricos e baterias
+| Motor | No veículo | Peso | Aproveita |
+|---|---|---|---|
+| Carcaça comum | 60 kW | 90 kg | 88% (cobre) ou 95% (ímãs) |
+| Carcaça industrial | 240 kW | 360 kg | 88% ou 95% |
+
+| Bateria | Energia | Entrega até | Peso |
+|---|---|---|---|
+| Básica | 1 MJ | 2 kW | 40 kg |
+| Avançada | 5 MJ | 8 kW | 110 kg |
+| Industrial | 20 MJ | 25 kW | 280 kg |
+
+- **O que limita é a bateria:** some o que as baterias entregam para saber a força do veículo. Duas industriais movem bem um carro.
+- **Ligação:** os terminais da bateria só aceitam cabo. O cabo precisa chegar até o motor; encostar não basta. Um disjuntor no caminho serve de chave geral. Num veículo, um cabo passa até 65 kW.
+- **Eixo:** sai só por trás do motor.
+- **Peso:** ponha as baterias entre os eixos. Atrás das rodas de trás, o carro empina e não anda.
+- **Rotor de ímãs:** o dobro da força na arrancada.
+- `R` liga na hora. Frear devolve até metade da energia da freada.
+- **Carregar:** desmonte com `G` e ligue um gerador ao cabo do carro. Tire esse cabo antes de montar.
+
+Baterias e motores elétricos seguram o veículo como a armação. Um motor a carvão e um elétrico no mesmo veículo repartem o trabalho.
+
 O **motor a combustível** das máquinas não move veículos: use um dos seis acima.
 
 Todos giram na mesma faixa: o maior tem mais força, não mais rotação. Motores ligados entre si somam a força.

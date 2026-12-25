@@ -163,13 +163,16 @@ car = dict(id='car', icon='cockpit', items=['cockpit', 'vehicle_seat', 'vehicle_
 ])
 
 # ---------- carro eletrico ----------
-EM = {at(3, 0, 0): 'cogwheel[axis=x]', at(3, 0, 1): 'cogwheel[axis=x]', at(3, 1, 1): 'industrial_motor_housing[facing=east,parts=4,rotor=magnet]'}
-PACK = {at(4, 0, 1): 'industrial_battery[terminals=east,charge=4,light=giving]', at(4, 2, 1): 'industrial_battery[terminals=west,charge=4,light=giving]', at(4, -1, 1): 'vehicle_frame', at(3, 2, 1): 'vehicle_frame'}
+EM = {at(0, 0, 2): 'cockpit[facing=north]', at(1, 0, 2): 'vehicle_seat[facing=south]', **{at(b, l, 1): 'vehicle_frame' for b, l in ((0, -1), (0, 1), (1, 0), (2, -1), (2, 0), (2, 1), (5, -1))},
+      **{at(5, l, 0): f"vehicle_wheel[facing={'west' if l < 0 else 'east'},spring=0,tire=0]" for l in (-1, 1)}, **front, **rods, at(5, 0, 0): 'cogwheel[axis=x]', at(5, 0, 1): 'cogwheel[axis=x]', at(5, 1, 1): 'industrial_motor_housing[facing=east,parts=4,rotor=magnet]'}
+PACK = {at(3, -1, 1): 'industrial_battery[terminals=east,charge=4,light=giving]', at(3, 1, 1): 'industrial_battery[terminals=west,charge=4,light=giving]', at(4, -1, 1): 'vehicle_frame'}
+LINE = [at(3, 0, 1), at(4, 0, 1), at(4, 1, 1)]
+eroll = {**{at(5, 0, 1): FAST, at(5, 1, 1): FAST}, **{p: -FAST for p in (at(5, 0, 0), at(5, -1, 0), at(5, 1, 0), *front)}}
 ecar = dict(id='ecar', yaw=215, icon='industrial_battery', items=[], title=('Um carro elétrico', 'An electric car'), steps=[
-    dict(add={**seat, **EM, **back, **front, **rods}, mark=[at(3, 1, 1)], text=('Use um motor elétrico montado por peças. O eixo dele sai só por trás: vire essa ponta para as engrenagens ou eixos das rodas.', 'Use an electric motor built from parts. Its shaft only comes out of the back: point that end at the gears or shafts of the wheels.')),
-    dict(add=PACK, mark=[p for p in PACK if 'battery' in PACK[p]], text=('Ponha baterias carregadas, presas na armação. Cada industrial dá até 25 kW: duas movem bem um carro. As pequenas servem para carrinhos leves.', 'Add charged batteries, held by the frame. Each industrial one gives up to 25 kW: two move a car well. The small ones suit light carts.')),
-    dict(add={at(4, 1, 1): 'electric_cable'}, mark=[at(4, 1, 1)], text=('Ligue os terminais das baterias ao motor com um cabo. Sem cabo, a energia não passa. Um disjuntor no caminho serve de chave geral.', 'Wire the battery terminals to the motor with a cable. Without it no energy flows. A circuit breaker on the way works as a master switch.')),
-    dict(turn=rolling, text=('R liga na hora, sem partida. O painel mostra a carga e quanto ela dura. Frear devolve parte da energia. Para carregar, desmonte com G e ligue um gerador ao cabo.', 'R switches it on at once, no starter. The panel shows the charge and how long it lasts. Braking returns part of the energy. To charge, take it apart with G and wire a generator to the cable.')),
+    dict(add=EM, mark=[at(5, 1, 1)], text=('Use um motor elétrico montado por peças. O eixo dele sai só por trás: vire essa ponta para as engrenagens ou eixos das rodas.', 'Use an electric motor built from parts. Its shaft only comes out of the back: point that end at the gears or shafts of the wheels.')),
+    dict(add=PACK, mark=[p for p in PACK if 'battery' in PACK[p]], text=('Ponha baterias carregadas entre os eixos: elas pesam, e atrás das rodas o carro empina. Cada industrial dá até 25 kW: duas movem bem um carro.', 'Put charged batteries between the axles: they are heavy, and behind the wheels they tip the car. Each industrial one gives up to 25 kW: two move a car well.')),
+    dict(add={p: 'electric_cable' for p in LINE}, mark=LINE, text=('Ligue os terminais das baterias ao motor com um cabo. Sem cabo, a energia não passa. Um disjuntor no caminho serve de chave geral.', 'Wire the battery terminals to the motor with a cable. Without it no energy flows. A circuit breaker on the way works as a master switch.')),
+    dict(turn=eroll, text=('R liga na hora, sem partida. O painel mostra a carga e quanto ela dura. Frear devolve parte da energia. Para carregar, desmonte com G e ligue um gerador ao cabo.', 'R switches it on at once, no starter. The panel shows the charge and how long it lasts. Braking returns part of the energy. To charge, take it apart with G and wire a generator to the cable.')),
 ])
 
 # ---------- 12 rodas ----------
