@@ -2,18 +2,18 @@
 
 | Verificação | Resultado |
 |---|---|
-| Testes de cálculo e integração | **809 de 809** |
+| Testes de cálculo e integração | **812 de 812** |
 | Texturas, modelos, textos, receitas | completos: nada faltando |
 | Faces sobrepostas nos modelos (piscam no jogo) | havia 196; restaram **0** |
 | Compilação com o NeoForge real | **passou** (21.1.265, Java 21) |
-| Testes dentro do jogo (55) | **55 de 55** |
+| Testes dentro do jogo (56) | **56 de 56** |
 | Servidor dedicado novo, com o JAR: ligar, comandar, salvar e desligar, duas vezes | **passou**, sem erros do mod |
 | Cliente do jogo: montar as cenas e fotografar | feito, em computador do GitHub, sem placa de vídeo |
 | Aparência e movimento dos blocos | vistos em fotos seguidas |
 | Carro de armação, com duas engrenagens, e carro de blocos comuns colados, com engrenagem reduzida e dois motores | dirigidos pelo teste automático: aceleram, viram e freiam; o reduzido parou nos 53 km/h, para um limite calculado de 54 |
 | Carro com caixa de marchas, embreagem e correia | dirigido pelo teste automático: o automático foi da 1ª à 4ª, a embreagem solta deixou o carro rolar sem força, e a tecla de reduzir passou para o manual |
 | Carro de rodas grandes e motor grande | dirigido pelo teste automático: com mola macia, subiu e desceu um degrau de 1 bloco e uma escada de 2 sem virar; fez a curva antes das lombadas, que não foram vistas no jogo. Nos testes de cálculo, o percurso inteiro, com lombadas, passa com as três suspensões, inclinando menos de 25° |
-| Manual | os 76 passos das 20 lições fotografados, em português. No jogo de verdade: canos e cabos como o jogo os liga, motores girando o que a cena mostra, e carro, helicóptero e avião montados sem aviso |
+| Manual | os 80 passos das 21 lições fotografados, em português. No jogo de verdade: canos e cabos como o jogo os liga, motores girando o que a cena mostra, e carro, helicóptero e avião montados sem aviso |
 | Entregas | nos testes dentro do jogo, com jogador simulado: pedido aceito, itens encaixotados longe, caixote posto no chão, quebrado e entregue ao aldeão; pedido de aldeão com dois cliques; blocos de jazida entregues no quadro. A tela foi fotografada com pedidos de exemplo |
 | Quadro num mundo normal | achou duas vilas, a 488 e 923 blocos, e a jazida mais próxima; a primeira busca parou o servidor por 1 a 2 segundos |
 | Jazidas num mundo normal | as três nasceram, com 79, 77 e 64 blocos de minério |
@@ -24,6 +24,7 @@
 | Aço | nos testes dentro do jogo, só com cliques: 8 ferros e 1 pó de carvão viram 8 lingotes de aço; 8 lingotes viram um bloco de motor |
 | Motor montado por peças | nos testes dentro do jogo: recusa peça fora da ordem, devolve a última, guarda as peças ao ser quebrado, não liga sem carvão, gira os eixos dos dois lados, para, e move um veículo que sempre começa desligado. Em fotos: as seis etapas, os pistões se mexendo, uma lâmpada acesa pelo gerador e um carro andando com ele. Não testado: as peças feitas nas máquinas uma a uma, só as receitas conferidas por cálculo |
 | Motores maiores, calor e desgaste | nos testes de cálculo: com os radiadores certos, 15 minutos no máximo sem esquentar demais; sem eles, o motor se protege e se gasta. Nos testes dentro do jogo: montagem com várias peças por vez, radiadores em fila esfriando, revisão, desgaste que vai com o item e aparece no painel. Em fotos: as etapas dos dois motores, os dois ligados e um carro com o motor em V. Não testado: um motor esquentando de verdade em uso no jogo; os carros de teste são leves demais para isso |
+| Motor elétrico montado por peças | nos testes de cálculo: limite dos cabos nas duas tensões, consumo e arranque dos dois rotores. Nos testes dentro do jogo: ordem das peças, troca de rotor, peças guardadas no item, gira um eixo com a energia de um gerador e para com redstone. Em fotos: as etapas das duas carcaças e dois motores ligados no mesmo cabo. Não testado no jogo: o industrial na força máxima, com alta tensão |
 | Partida e consumo dos veículos | nos testes dentro do jogo: sem carvão não pega e avisa; abastecido montado, pega e gasta o previsto. Pelo teste automático, com tecla e mouse: partida sem carvão, aviso ao acelerar desligado, carvão posto do assento, partida e 46 km/h. Os outros nove veículos deram partida e andaram ou voaram. Não testados: recusa por dono ou distância ao abastecer, e o som, que ninguém ouviu |
 | Manivela e roda de água | nos testes dentro do jogo: a manivela acende uma lâmpada pelo gerador nos dois sentidos, para sozinha ao soltar e move um separador; a roda pequena gira com uma queda de água, trava com um bloco no caminho e para sem água. Em fotos: as duas rodas e a manivela girando, com a lâmpada acesa, no sentido certo |
 | Terminais da bateria | nos testes dentro do jogo: encostada no gerador, ou com cabo num lado sem terminais, não carrega; com cabo nos terminais, carrega. Colocada em 72 ângulos, apontou sempre para onde um pistão apontaria |

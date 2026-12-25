@@ -1,6 +1,10 @@
 # Mudanças
 
 ## Em desenvolvimento
+- **Motor elétrico montado por peças:** carcaça comum (30 kW) e industrial (120 kW), com rolamentos, estator, rotor e controlador. Dá para ver o rotor girando entre as bobinas. Quebrado, guarda o que já tem.
+- **Dois rotores:** o de cobre é barato e aproveita 88% da energia; o de ímãs aproveita 95% e arranca com o dobro da força.
+- **Aceita rede comum e alta tensão**, usa mais de um cabo e nunca pede mais do que os cabos aguentam.
+- **Lição nova no manual:** motor elétrico por peças.
 - **Motores maiores, também montados por peças:** em V, com 4 cilindros e 400 kW; e industrial, com 8 cilindros e 1200 kW. Pedem virabrequim e pistões reforçados, bomba de água e turbocompressor. Parados no chão dão até 130 e 400 kW.
 - **Refrigeração:** os motores montados por peças esquentam. Radiador de motor e radiador industrial, encostados no motor ou um no outro, levam o calor. Acima de 110 °C o motor solta vapor e perde força. Os motores prontos não esquentam.
 - **Desgaste:** os pistões se gastam com o trabalho, e muito mais com o motor quente. Pistões novos o deixam como novo. O desgaste vai com o bloco quebrado.
