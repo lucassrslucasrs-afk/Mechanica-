@@ -17,6 +17,8 @@ import net.minecraft.server.level.ServerLevel;
 /** Fiacao de cada mundo do servidor. Nao e salva: cada peca se inscreve ao carregar. */
 public final class LevelWires {
     private static final double TICK_SECONDS = 0.05;
+    /** Intervalo entre avisos da corrente aos jogadores. */
+    private static final int SHOW_TICKS = 10;
     private static final Map<ServerLevel, LevelWires> LEVELS = new WeakHashMap<>();
 
     private final WireGrid grid = new WireGrid(MechanicaConfig.serverSettings().maxNetworkNodes());
@@ -37,6 +39,13 @@ public final class LevelWires {
             BlockPos pos = LevelStructureView.toBlockPos(p);
             Effects.shortCircuit(level, pos);
             level.destroyBlock(pos, true);
+        }
+        if (level.getGameTime() % SHOW_TICKS == 0) {
+            wires.grid.readFlows((p, leaving) -> {
+                if (level.getBlockEntity(LevelStructureView.toBlockPos(p)) instanceof ElectricCableBlockEntity cable) {
+                    cable.showFlow(level, leaving);
+                }
+            });
         }
     }
 

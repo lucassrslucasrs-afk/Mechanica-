@@ -50,6 +50,8 @@ public final class WireGrid {
         int core;
         Stretch stretch;
         TransformerLink link;
+        /** So em cabos: por onde a corrente de cada lado passa, ou nulo. */
+        Exit[] exits;
 
         Entry(GridPos pos, WirePart part) {
             this.pos = pos;
@@ -63,6 +65,15 @@ public final class WireGrid {
         int node(Face side) {
             return side == part.outlet() ? out : in;
         }
+    }
+
+    /** Trecho da rede em que a corrente vai de {@code from} para {@code to} quando sai pelo lado. */
+    private record Exit(int from, int to) {}
+
+    /** Recebe a corrente que sai por cada lado de um cabo, na ordem de {@link Face}; negativa se entra. A lista e reusada. */
+    @FunctionalInterface
+    public interface FlowReader {
+        void read(GridPos pos, double[] leaving);
     }
 
     /** Fila de cabos entre dois nos. */
@@ -222,6 +233,35 @@ public final class WireGrid {
                 : e.part.device() != null && e.part.device().isTripped());
     }
 
+    /** Passa por todos os cabos, dizendo para onde a corrente vai em cada um. */
+    public void readFlows(FlowReader reader) {
+        double[] leaving = new double[Face.values().length];
+        for (Entry e : entries.values()) {
+            if (e.part.kind() != WirePart.Kind.CABLE) {
+                continue;
+            }
+            for (int side = 0; side < leaving.length; side++) {
+                leaving[side] = dirty || e.exits == null || e.exits[side] == null ? 0.0 : signed(e.exits[side]);
+            }
+            reader.read(e.pos, leaving);
+        }
+    }
+
+    /** A corrente vai da tensao maior para a menor. */
+    private double signed(Exit x) {
+        double amperes = network.lastCurrent(x.from, x.to);
+        return network.lastState(x.from).voltageVolts() >= network.lastState(x.to).voltageVolts() ? amperes : -amperes;
+    }
+
+    private static void exit(Entry e, Face side, int from, int to) {
+        if (e.part.kind() == WirePart.Kind.CABLE) {
+            if (e.exits == null) {
+                e.exits = new Exit[Face.values().length];
+            }
+            e.exits[side.ordinal()] = new Exit(from, to);
+        }
+    }
+
     private double current(Stretch s) {
         return s.a == 0 || s.b == 0 ? 0.0 : network.lastCurrent(s.a, s.b);
     }
@@ -309,6 +349,7 @@ public final class WireGrid {
         for (Entry e : entries.values()) {
             e.stretch = null;
             e.link = null;
+            e.exits = null;
             e.in = 0;
             e.out = 0;
             if (passage(e)) {
@@ -342,6 +383,8 @@ public final class WireGrid {
     /** Segue os cabos de passagem ate o proximo no. Cada fila e achada pelas duas pontas; vale uma. */
     private void walk(Entry from, Face side, Set<Entry> passages) {
         Stretch s = new Stretch();
+        List<Face> entrances = new ArrayList<>();
+        List<Face> outlets = new ArrayList<>();
         Entry at = linked(from, side);
         Face entered = side.opposite();
         while (passages.contains(at)) {
@@ -350,6 +393,8 @@ public final class WireGrid {
             for (Face f : at.part.ends()) {
                 out = f != entered && linked(at, f) != null ? f : out;
             }
+            entrances.add(entered);
+            outlets.add(out);
             at = linked(at, out);
             entered = out.opposite();
         }
@@ -359,13 +404,19 @@ public final class WireGrid {
         if (order > 0 || order == 0 && side.ordinal() > entered.ordinal() || a == b) {
             return;
         }
+        double ohms = OHMS_PER_BLOCK * s.cables.size() + CONTACT_OHMS;
+        int next = join(a, b, ohms); // a mesma corrente passa pelo caminho todo: basta o primeiro trecho
+        exit(from, side, a, next);
+        exit(at, entered, next, a);
         if (s.cables.isEmpty()) {
-            join(a, b, CONTACT_OHMS);
             return;
         }
-        double ohms = OHMS_PER_BLOCK * s.cables.size() + CONTACT_OHMS;
+        for (int i = 0; i < s.cables.size(); i++) {
+            exit(s.cables.get(i), entrances.get(i), next, a);
+            exit(s.cables.get(i), outlets.get(i), a, next);
+        }
         s.a = a;
-        s.b = join(a, b, ohms);
+        s.b = next;
         s.cables.forEach(c -> c.stretch = s);
         stretches.add(s);
     }

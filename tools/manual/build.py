@@ -32,7 +32,7 @@ def joined(cells):
             for side, d in SIDES.items():
                 q = cells.get(tuple(a + b for a, b in zip(p, d))); opposite = [k for k, v in SIDES.items() if v == tuple(-x for x in d)][0]
                 on = q is not None and (name(q) == n or name(q) in JOINS[n] and (n == 'steering_rod' or reach(q.replace('boiler[', 'boiler[_for=' + ('steam' if n == 'steam_pipe' else 'water') + ',', 1), opposite)))
-                ends.append(f'{side}={str(on).lower()}')
+                ends.append(f'{side}={"plug" if on and n == "electric_cable" and name(q) != n else str(on).lower()}')
             s = f"{n}[{','.join(sorted(ends))}]"
         out[p] = s
     return out

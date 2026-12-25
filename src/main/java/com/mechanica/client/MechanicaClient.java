@@ -9,6 +9,7 @@ import com.mechanica.client.manual.ManualAccess;
 import com.mechanica.client.materials.MaterialTooltips;
 import com.mechanica.client.particle.Particles;
 import com.mechanica.client.particle.VehicleTrail;
+import com.mechanica.client.render.CableRenderer;
 import com.mechanica.client.render.CastingTableRenderer;
 import com.mechanica.client.render.ClientMotion;
 import com.mechanica.client.render.MovingPartRenderer;
@@ -84,6 +85,7 @@ public final class MechanicaClient {
         event.registerBlockEntityRenderer(ModBlockEntities.ROTOR.get(), MovingPartRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.STEAM_TURBINE.get(), MovingPartRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.FLUID_PUMP.get(), MovingPartRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.ELECTRIC_CABLE.get(), CableRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.GENERATOR.get(), MovingPartRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.ELECTRIC_MOTOR.get(), MovingPartRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.VEHICLE_PART.get(), MovingPartRenderer::new);

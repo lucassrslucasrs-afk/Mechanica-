@@ -39,10 +39,10 @@
   {
    "yaw": 35,
    "add": {
-    "0 1 0": "mechanica:electric_cable[down=true,east=true,north=false,south=false,up=false,west=false]",
-    "1 1 0": "mechanica:electric_cable[down=false,east=true,north=false,south=false,up=false,west=true]",
+    "0 1 0": "mechanica:electric_cable[down=plug,east=true,north=false,south=false,up=false,west=false]",
+    "1 1 0": "mechanica:electric_cable[down=false,east=plug,north=false,south=false,up=false,west=true]",
     "2 1 0": "mechanica:circuit_breaker[enabled=true,facing=east]",
-    "3 1 0": "mechanica:electric_cable[down=false,east=true,north=false,south=false,up=false,west=true]",
+    "3 1 0": "mechanica:electric_cable[down=false,east=true,north=false,south=false,up=false,west=plug]",
     "4 1 0": "mechanica:electric_cable[down=false,east=false,north=false,south=false,up=false,west=true]"
    },
    "turn": {
@@ -64,8 +64,8 @@
    "add": {
     "3 0 -1": "mechanica:shaft[axis=z]",
     "3 0 0": "mechanica:electric_motor[facing=south]",
-    "3 1 0": "mechanica:electric_cable[down=true,east=true,north=false,south=false,up=false,west=true]",
-    "4 1 0": "mechanica:electric_cable[down=false,east=false,north=false,south=false,up=true,west=true]",
+    "3 1 0": "mechanica:electric_cable[down=plug,east=true,north=false,south=false,up=false,west=plug]",
+    "4 1 0": "mechanica:electric_cable[down=false,east=false,north=false,south=false,up=plug,west=true]",
     "4 2 0": "mechanica:electric_lamp[level=15]"
    },
    "turn": {
@@ -95,7 +95,7 @@
    "yaw": 35,
    "add": {
     "4 0 0": "mechanica:basic_battery[charge=3]",
-    "4 1 0": "mechanica:electric_cable[down=true,east=false,north=false,south=false,up=true,west=true]"
+    "4 1 0": "mechanica:electric_cable[down=plug,east=false,north=false,south=false,up=plug,west=true]"
    },
    "turn": {
     "0 0 -1": [

@@ -1,48 +1,166 @@
 {
   "multipart": [
     {
+      "when": {
+        "OR": [
+          {
+            "down": "true|plug",
+            "north": "true|plug"
+          },
+          {
+            "down": "true|plug",
+            "south": "true|plug"
+          },
+          {
+            "down": "true|plug",
+            "west": "true|plug"
+          },
+          {
+            "down": "true|plug",
+            "east": "true|plug"
+          },
+          {
+            "up": "true|plug",
+            "north": "true|plug"
+          },
+          {
+            "up": "true|plug",
+            "south": "true|plug"
+          },
+          {
+            "up": "true|plug",
+            "west": "true|plug"
+          },
+          {
+            "up": "true|plug",
+            "east": "true|plug"
+          },
+          {
+            "north": "true|plug",
+            "west": "true|plug"
+          },
+          {
+            "north": "true|plug",
+            "east": "true|plug"
+          },
+          {
+            "south": "true|plug",
+            "west": "true|plug"
+          },
+          {
+            "south": "true|plug",
+            "east": "true|plug"
+          },
+          {
+            "up": "false",
+            "north": "false",
+            "south": "false",
+            "west": "false",
+            "east": "false"
+          },
+          {
+            "down": "false",
+            "north": "false",
+            "south": "false",
+            "west": "false",
+            "east": "false"
+          },
+          {
+            "down": "false",
+            "up": "false",
+            "south": "false",
+            "west": "false",
+            "east": "false"
+          },
+          {
+            "down": "false",
+            "up": "false",
+            "north": "false",
+            "west": "false",
+            "east": "false"
+          },
+          {
+            "down": "false",
+            "up": "false",
+            "north": "false",
+            "south": "false",
+            "east": "false"
+          },
+          {
+            "down": "false",
+            "up": "false",
+            "north": "false",
+            "south": "false",
+            "west": "false"
+          }
+        ]
+      },
       "apply": {
         "model": "mechanica:block/electric_cable_core"
       }
     },
     {
       "when": {
-        "north": "true"
+        "down": "false",
+        "up": "false",
+        "north": "true|plug",
+        "south": "true|plug",
+        "west": "false",
+        "east": "false"
       },
       "apply": {
-        "model": "mechanica:block/electric_cable_arm"
+        "model": "mechanica:block/electric_cable_straight"
       }
     },
     {
       "when": {
-        "east": "true"
+        "down": "false",
+        "up": "false",
+        "north": "false",
+        "south": "false",
+        "west": "true|plug",
+        "east": "true|plug"
       },
       "apply": {
-        "model": "mechanica:block/electric_cable_arm",
+        "model": "mechanica:block/electric_cable_straight",
         "y": 90
       }
     },
     {
       "when": {
-        "south": "true"
+        "down": "true|plug",
+        "up": "true|plug",
+        "north": "false",
+        "south": "false",
+        "west": "false",
+        "east": "false"
       },
       "apply": {
-        "model": "mechanica:block/electric_cable_arm",
-        "y": 180
+        "model": "mechanica:block/electric_cable_straight",
+        "x": 90
       }
     },
     {
       "when": {
-        "west": "true"
+        "down": "true|plug"
       },
       "apply": {
         "model": "mechanica:block/electric_cable_arm",
-        "y": 270
+        "x": 90
       }
     },
     {
       "when": {
-        "up": "true"
+        "down": "plug"
+      },
+      "apply": {
+        "model": "mechanica:block/electric_cable_plug",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "up": "true|plug"
       },
       "apply": {
         "model": "mechanica:block/electric_cable_arm",
@@ -51,11 +169,81 @@
     },
     {
       "when": {
-        "down": "true"
+        "up": "plug"
+      },
+      "apply": {
+        "model": "mechanica:block/electric_cable_plug",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "north": "true|plug"
+      },
+      "apply": {
+        "model": "mechanica:block/electric_cable_arm"
+      }
+    },
+    {
+      "when": {
+        "north": "plug"
+      },
+      "apply": {
+        "model": "mechanica:block/electric_cable_plug"
+      }
+    },
+    {
+      "when": {
+        "south": "true|plug"
       },
       "apply": {
         "model": "mechanica:block/electric_cable_arm",
-        "x": 90
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "south": "plug"
+      },
+      "apply": {
+        "model": "mechanica:block/electric_cable_plug",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "true|plug"
+      },
+      "apply": {
+        "model": "mechanica:block/electric_cable_arm",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "plug"
+      },
+      "apply": {
+        "model": "mechanica:block/electric_cable_plug",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "east": "true|plug"
+      },
+      "apply": {
+        "model": "mechanica:block/electric_cable_arm",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "east": "plug"
+      },
+      "apply": {
+        "model": "mechanica:block/electric_cable_plug",
+        "y": 90
       }
     }
   ]

@@ -100,6 +100,10 @@ public final class Showcase {
             new Shot("bateria_item", 5.5, GROUND + 0.6, WIRES_Z + 2.6, 180.0F, 14.0F, SETTLE, 1),
             new Shot("bateria_lados_a", 20.0, GROUND + 3.2, WIRES_Z + 5.0, 180.0F, 14.0F, SETTLE, 6),
             new Shot("bateria_lados_b", 29.0, GROUND + 3.2, WIRES_Z + 5.0, 180.0F, 14.0F, SETTLE, 6),
+            new Shot("cabo_corrente", 3.5, GROUND + 0.9, WIRES_Z + 2.4, 180.0F, 6.0F, SETTLE, 24),
+            new Shot("cabo_liga", 41.0, GROUND + 1.4, WIRES_Z + 3.2, 180.0F, 18.0F, 20, 30),
+            new Shot("cabo_solta", 41.0, GROUND + 1.4, WIRES_Z + 3.2, 180.0F, 18.0F, 20, 30),
+            new Shot("cabo_formas", 48.0, GROUND + 2.0, WIRES_Z + 4.5, 180.0F, 20.0F, SETTLE, 1),
             new Shot("curto", 7.5, GROUND + 2.0, WIRES_Z + 3.4, 180.0F, 20.0F, 2, 60),
             new Shot("caixa", DROP_X - 3.0, GROUND + 9.4, DROP_Z + 9.0, 205.0F, 14.0F, SETTLE, 1),
             new Shot("cola", DROP_X - 3.0, GROUND + 9.4, DROP_Z + 9.0, 205.0F, 14.0F, SETTLE, 1),
@@ -225,6 +229,9 @@ public final class Showcase {
         } else if (built && ticks >= due) {
             Shot shot = SHOTS.get(next);
             save(game, shot.name + String.format("_%02d", frame));
+            if (frame == 3) {
+                game.getSingleplayerServer().execute(() -> act(shot.name, game.getSingleplayerServer().overworld()));
+            }
             if (++frame < shot.frames) {
                 due = ticks + FRAME_TICKS;
                 return;
@@ -366,7 +373,12 @@ public final class Showcase {
         ItemStack glue = shot.equals("caixa") || shot.equals("cola") ? new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("mechanica:strong_glue"))) : ItemStack.EMPTY;
         player.setItemInHand(InteractionHand.MAIN_HAND, glue);
         BEARINGS.prepare(shot, level, player);
-        if (shot.equals("bateria_item")) { // cargas diferentes na barra, e uma na mao
+        BlockPos bench = new BlockPos(41, GROUND, WIRES_Z);
+        if (shot.equals("cabo_liga")) {
+            place(level, bench.west(), charged("basic_battery", Direction.EAST));
+            charge(level, bench.west(), 5.0e5);
+            place(level, bench.east(), block("electric_lamp").defaultBlockState());
+        } else if (shot.equals("bateria_item")) { // cargas diferentes na barra, e uma na mao
             for (int i = 0; i < 9; i++) {
                 ItemStack battery = new ItemStack(block(List.of("basic_battery", "advanced_battery", "industrial_battery").get(i % 3)));
                 if (i > 0) {
@@ -392,6 +404,26 @@ public final class Showcase {
         }
     }
 
+    /** No meio das fotos: o cabo fecha o caminho entre a bateria e a lampada, e depois a lampada sai. */
+    private static void act(String shot, ServerLevel level) {
+        BlockPos bench = new BlockPos(41, GROUND, WIRES_Z);
+        if (shot.equals("cabo_liga")) {
+            place(level, bench, block("electric_cable").defaultBlockState());
+        } else if (shot.equals("cabo_solta")) {
+            level.setBlock(bench.east(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        }
+    }
+
+    private static BlockState charged(String battery, Direction terminals) {
+        return block(battery).defaultBlockState().setValue(com.mechanica.electrical.minecraft.BatteryBlock.TERMINALS, terminals);
+    }
+
+    private static void charge(ServerLevel level, BlockPos at, double joules) {
+        ItemStack stack = new ItemStack(level.getBlockState(at).getBlock());
+        stack.set(com.mechanica.registry.ModDataComponents.BATTERY.get(), new com.mechanica.electrical.minecraft.PackedBattery(joules, 1.0, 0.0));
+        level.getBlockEntity(at).applyComponentsFromItemStack(stack);
+    }
+
     /** Dois geradores, disjuntor, motor, lampada, bateria, fusivel, transformador e aquecedor esquentando uma fundicao. */
     private static void wires(ServerLevel level, ServerPlayer player) {
         BlockPos o = new BlockPos(0, GROUND, WIRES_Z);
@@ -415,6 +447,9 @@ public final class Showcase {
             place(level, o.offset(x, 1, 0), block("electric_cable").defaultBlockState());
         }
         place(level, o.east(12), block("heat_conductor").defaultBlockState());
+        // o cabo em todas as formas: solto, reto deitado e em pe, curva, cruzamento nas tres direcoes
+        List.of(new BlockPos(45, 0, 0), new BlockPos(47, 0, 0), new BlockPos(48, 0, 0), new BlockPos(49, 0, 0), new BlockPos(48, 1, 0), new BlockPos(48, 2, 0), new BlockPos(48, 0, 1), new BlockPos(48, 0, -1),
+                new BlockPos(51, 0, 0), new BlockPos(51, 0, 1), new BlockPos(51, 1, 0)).forEach(p -> place(level, o.offset(p), block("electric_cable").defaultBlockState()));
         // baterias carregadas para os seis lados, cada uma com cabo e lampada; a ultima esta gasta
         for (Direction side : Direction.values()) {
             BlockPos at = o.offset(17 + 3 * side.ordinal(), 2, 0);

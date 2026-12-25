@@ -3,6 +3,9 @@
 ## Em desenvolvimento
 - **Baterias guardam a carga** ao serem quebradas e colocadas de novo, cada uma com a sua energia e o seu desgaste. Na mochila, mostram uma barra e a carga em MJ. As nunca usadas continuam se empilhando.
 - **Terminais da bateria:** ela só carrega e entrega por um cabo preso no encaixe de cobre, e é colocada como um pistão, em seis direções. Baterias de mundos antigos ficam com os terminais para cima; as que eram ligadas por outro lado precisam ser recolocadas.
+- **Cabos novos:** modelo 3D com capa de borracha, filete de cobre, caixa nas curvas e plugue de latão que entra em cada aparelho, sem vão.
+- **Energia à vista:** pulsos de luz correm pelos cabos no sentido real da corrente. Ficam mais rápidos e claros com mais corrente, e vermelhos quando o cabo está perto de derreter.
+- **Ligar e soltar um cabo** tem animação, faíscas e som.
 - **Luz na bateria:** verde carregando, laranja entregando, vermelha parada por defeito. A barra que está enchendo ou esvaziando pulsa.
 - **Corrigido:** a quarta barra ficava escondida atrás da moldura, e cheia parecia igual a 75%.
 - **Corrigido:** bateria gasta ou fora da temperatura dizia estar "em espera".

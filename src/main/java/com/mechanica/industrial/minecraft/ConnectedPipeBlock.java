@@ -3,6 +3,7 @@ package com.mechanica.industrial.minecraft;
 import com.mechanica.world.access.AccessControl;
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.LivingEntity;
@@ -43,16 +44,17 @@ public abstract class ConnectedPipeBlock extends Block {
             bare = bare.setValue(side, false);
         }
         registerDefaultState(bare);
-        shapes = getShapeForEachState(state -> shape(state, radius));
+        shapes = getShapeForEachState(state -> shape(side -> state.getValue(SIDES.get(side)), radius));
     }
 
-    private static VoxelShape shape(BlockState state, double radius) {
+    /** Miolo com um braco para cada lado ligado. */
+    public static VoxelShape shape(Predicate<Direction> linked, double radius) {
         double low = 8.0 - radius;
         double high = 8.0 + radius;
         VoxelShape out = Block.box(low, low, low, high, high, high);
-        for (Map.Entry<Direction, BooleanProperty> side : SIDES.entrySet()) {
-            if (state.getValue(side.getValue())) {
-                out = Shapes.or(out, switch (side.getKey()) {
+        for (Direction side : Direction.values()) {
+            if (linked.test(side)) {
+                out = Shapes.or(out, switch (side) {
                     case DOWN -> Block.box(low, 0, low, high, low, high);
                     case UP -> Block.box(low, high, low, high, 16, high);
                     case NORTH -> Block.box(low, low, 0, high, high, low);

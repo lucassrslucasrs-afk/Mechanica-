@@ -11,7 +11,30 @@ def thin(name, body, core, r, ring=None):
 rubber = Tex(fill=DARK[1]).grain(DARK, 121, .15)
 for y in range(0, 16, 4): rubber.rect(0, y, 15, y, DARK[2])
 rubber = tex('cable_rubber', rubber)
-thin('electric_cable', rubber, tex('cable_joint', Tex(fill=DARK[2]).grain(DARK, 122, .2).frame(6, 6, 9, 9, COPPER[3], COPPER[2]).rect(7, 7, 8, 8, COPPER[4])), 2, s_copper)
+# cabo: capa de borracha com um filete de cobre em cada lado, por onde os pulsos correm; caixa so nas curvas e pontas; plugue so nos aparelhos
+def sheath(across):
+    t = Tex(fill=DARK[2])
+    for a in range(16):  # ao longo do cabo
+        for b in range(16):
+            c = COPPER[1 if a % 4 < 2 else 0] if b in (7, 8) else (SLATE[1] if a % 4 == 0 else DARK[1 if a % 4 == 3 else 3])
+            t.px(*((a, b) if across else (b, a)), c)
+    return tex('cable_sheath_across' if across else 'cable_sheath', t)
+sheath_v, sheath_h = sheath(False), sheath(True)
+cut = tex('cable_cut', Tex(fill=DARK[1]).disc(7.5, 7.5, 1.6, COPPER[3]).disc(7.5, 7.5, .8, COPPER[4]))
+cable_box = tex('cable_joint', Tex(fill=SLATE[1]).grain(SLATE, 122, .3).frame(5, 5, 10, 10, COPPER[3], COPPER[1]).rect(7, 7, 8, 8, COPPER[4]).px(8, 8, COPPER[1]))
+CABLE = {'a': sheath_v, 'h': sheath_h, 'c': cut}
+def run(z0, z1, skip=()): return box((5.8, 5.8, z0), (10.2, 10.2, z1), '#a', east='#h', west='#h', north='#c', south='#c', skip=skip)
+model('electric_cable_core', {'a': cable_box}, [box((5, 5, 5), (11, 11, 11), '#a')], cable_box); PARTS_OF['electric_cable_core'] = []
+model('electric_cable_arm', CABLE, [run(0, 5.8, ('south',))], sheath_v)
+model('electric_cable_straight', CABLE, [run(5.8, 10.2, ('north', 'south'))], sheath_v)
+boot = tex('cable_boot', Tex(fill=SLATE[1]).grain(SLATE, 124, .25).rect(0, 2, 15, 2, SLATE[0]).rect(2, 0, 2, 15, SLATE[0]))
+collar = tex('cable_collar', Tex(fill=BRASS[2]).grain(BRASS, 125, .2).frame(5, 5, 10, 10, BRASS[4], BRASS[1]))
+model('electric_cable_plug', {'a': collar, 'b': boot}, [box((5, 5, -3), (11, 11, 1.2), '#a', skip=('north',)), box((5.4, 5.4, 1.2), (10.6, 10.6, 3), '#b', skip=('north',))], boot)
+white = tex('cable_pulse', Tex(fill=(255, 255, 255)))
+# pecas que se mexem, feitas para o norte: pulso no meio do bloco, garra na borda e braco solto
+part('cable_pulse', {'a': white}, [box((7, 5.6, 6.7), (9, 10.4, 9.3), '#a', skip=('east', 'west')), box((5.6, 7, 6.7), (10.4, 9, 9.3), '#a', skip=('up', 'down'))])
+part('cable_ring', {'a': collar}, [box((4.9, 4.9, 8), (11.1, 11.1, 9.4), '#a')])
+part('cable_stub', dict(CABLE), [run(0, 8, ('south',))])
 fins = Tex(fill=COPPER[2])
 for y in range(16): fins.rect(0, y, 15, y, COPPER[[4, 3, 1][y % 3]])
 thin('heat_conductor', tex('heat_fins', fins), tex('heat_joint', panel(COPPER, 123, rivets=False, grain=.15)), 2.5, s_brass)

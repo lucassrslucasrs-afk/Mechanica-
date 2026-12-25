@@ -72,6 +72,9 @@ public final class PartDrawer {
         event.register(location(CAST_METAL));
         event.register(location(KNUCKLE));
         SPRINGS.forEach(m -> event.register(location(m)));
+        event.register(location(CableRenderer.PULSE));
+        event.register(location(CableRenderer.RING));
+        event.register(location(CableRenderer.STUB));
         event.register(location(ScrewPistonRenderer.HEAD));
         event.register(location(ScrewPistonRenderer.ROD));
     }
@@ -272,7 +275,16 @@ public final class PartDrawer {
         }
         Direction front = state.hasProperty(BlockStateProperties.FACING) ? state.getValue(BlockStateProperties.FACING)
                 : state.hasProperty(BlockStateProperties.HORIZONTAL_FACING) ? state.getValue(BlockStateProperties.HORIZONTAL_FACING) : Direction.NORTH;
-        return switch (front) {
+        return towards(front);
+    }
+
+    /** Vira para um lado o que foi desenhado para o norte. */
+    static void turn(PoseStack poses, Direction side) {
+        around(poses, towards(side));
+    }
+
+    private static Quaternionf towards(Direction side) {
+        return switch (side) {
             case NORTH -> new Quaternionf();
             case EAST -> new Quaternionf().rotationY(-QUARTER);
             case SOUTH -> new Quaternionf().rotationY(2.0F * QUARTER);

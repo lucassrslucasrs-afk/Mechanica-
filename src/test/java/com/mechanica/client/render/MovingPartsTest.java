@@ -18,7 +18,7 @@ class MovingPartsTest {
     /** Esticadas entre a roda e o suporte dela. */
     private static final Set<String> SUSPENSION = Set.of("wheel_knuckle", "wheel_spring_normal", "wheel_spring_soft", "wheel_spring_firm");
     /** Desenhadas pelo pistao, que precisa saber onde a estrutura esta. */
-    private static final Set<String> PISTON = Set.of("screw_head", "screw_rod");
+    private static final Set<String> PISTON = Set.of("screw_head", "screw_rod", "cable_pulse", "cable_ring", "cable_stub");
 
     @Test
     void everyPartHasAModelAndEveryModelIsUsed() throws IOException {

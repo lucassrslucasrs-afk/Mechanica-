@@ -103,6 +103,57 @@ class WireGridTest {
         assertTrue(grid.amperes(at(2, 0)) > grid.amperes(at(2, 1)));
     }
 
+    private double[] leaving(GridPos pos) {
+        double[][] found = new double[1][];
+        grid.readFlows((p, sides) -> {
+            if (p.equals(pos)) {
+                found[0] = sides.clone();
+            }
+        });
+        return found[0];
+    }
+
+    /** Em cada cabo, o que entra sai; e sai para o lado da carga, tambem com dois caminhos. */
+    @Test
+    void flowPointsFromSourceToLoad() {
+        source(at(0, 0), 120);
+        grid.add(at(1, 0), WirePart.cable(Set.of(Face.WEST, Face.EAST, Face.UP)));
+        grid.add(at(1, 1), WirePart.cable(Set.of(Face.DOWN, Face.EAST)));
+        grid.add(at(2, 1), WirePart.cable(ROW));
+        grid.add(at(3, 1), WirePart.cable(Set.of(Face.WEST, Face.DOWN)));
+        grid.add(at(2, 0), WirePart.cable(ROW));
+        grid.add(at(3, 0), WirePart.cable(Set.of(Face.WEST, Face.EAST, Face.UP)));
+        load(at(4, 0), ElectricalLoad.resistive(1.0));
+        grid.advance(TICK);
+        double total = grid.amperes(at(4, 0));
+        assertEquals(-total, leaving(at(1, 0))[Face.WEST.ordinal()], 1.0e-6);
+        assertEquals(total, leaving(at(3, 0))[Face.EAST.ordinal()], 1.0e-6);
+        assertTrue(leaving(at(2, 1))[Face.EAST.ordinal()] > 0.0);
+        assertTrue(leaving(at(3, 1))[Face.DOWN.ordinal()] > 0.0);
+        assertTrue(leaving(at(1, 1))[Face.DOWN.ordinal()] < 0.0);
+        for (GridPos p : List.of(at(1, 0), at(2, 0), at(3, 0), at(1, 1), at(2, 1), at(3, 1))) {
+            assertEquals(0.0, java.util.Arrays.stream(leaving(p)).sum(), 1.0e-6, p.toString());
+        }
+        grid.remove(at(4, 0));
+        grid.advance(TICK);
+        assertEquals(0.0, leaving(at(3, 0))[Face.EAST.ordinal()]);
+    }
+
+    @Test
+    void flowCodeKeepsSideDirectionAndLevel() {
+        double[] amperes = {0.0, 0.8, -20.0, 70.0, -200.0, 0.01};
+        int flow = CableFlow.encode(amperes, CableFlow.NONE);
+        int[] levels = {0, 1, 2, 3, CableFlow.OVERLOAD, 0};
+        for (Face f : Face.values()) {
+            assertEquals(levels[f.ordinal()], CableFlow.level(flow, f), f.name());
+            assertEquals(amperes[f.ordinal()] >= 0.05, CableFlow.outward(flow, f), f.name());
+        }
+        double[] less = {0.0, 0.8, -14.0, 70.0, -200.0, 0.01};
+        assertEquals(flow, CableFlow.encode(less, flow), "perto do limite, a faixa nao muda");
+        less[2] = -10.0;
+        assertEquals(1, CableFlow.level(CableFlow.encode(less, flow), Face.NORTH));
+    }
+
     /** O motivo de existir o transformador: a mesma potencia, muito mais longe. */
     @Test
     void highVoltageLosesFarLess() {

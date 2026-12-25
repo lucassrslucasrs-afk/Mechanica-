@@ -1,12 +1,16 @@
 package com.mechanica.gametest;
 
+import com.mechanica.api.network.Face;
 import com.mechanica.api.sensor.IMeasurable;
 import com.mechanica.api.sensor.Quantity;
 import com.mechanica.config.MechanicaConfig;
 import com.mechanica.core.MechanicaConstants;
 import com.mechanica.data.PersistentBlockEntity;
 import com.mechanica.electrical.minecraft.ElectricLampBlock;
+import com.mechanica.electrical.grid.CableFlow;
 import com.mechanica.electrical.minecraft.BatteryBlock;
+import com.mechanica.electrical.minecraft.ElectricCableBlock;
+import com.mechanica.electrical.minecraft.ElectricCableBlockEntity;
 import com.mechanica.electrical.storage.BatteryTier;
 import com.mechanica.fluid.minecraft.FluidPumpBlock;
 import com.mechanica.industrial.minecraft.AxisPartBlock;
@@ -196,6 +200,14 @@ public final class MachineGameTests {
         return out;
     }
 
+    private static BlockState cable(Direction... sides) {
+        BlockState out = ModBlocks.ELECTRIC_CABLE.get().defaultBlockState();
+        for (Direction d : sides) {
+            out = out.setValue(ElectricCableBlock.SIDES.get(d), ElectricCableBlock.Link.CABLE);
+        }
+        return out;
+    }
+
     private static int fluid(GameTestHelper helper, BlockPos pos) {
         return helper.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, helper.absolutePos(pos), Direction.UP).getFluidInTank(0).getAmount();
     }
@@ -255,7 +267,7 @@ public final class MachineGameTests {
         BlockPos lamp = at(3).above();
         engine(helper);
         helper.setBlock(at(2), rotary(ModBlocks.GENERATOR.get(), Direction.EAST));
-        helper.setBlock(at(3), pipe(ModBlocks.ELECTRIC_CABLE.get(), Direction.WEST, Direction.EAST, Direction.UP));
+        helper.setBlock(at(3), cable(Direction.WEST, Direction.EAST, Direction.UP));
         helper.setBlock(lamp, ModBlocks.ELECTRIC_LAMP.get());
         helper.setBlock(at(4), rotary(ModBlocks.ELECTRIC_MOTOR.get(), Direction.WEST));
         helper.setBlock(at(5), ModBlocks.SHAFT.get().defaultBlockState().setValue(AxisPartBlock.AXIS, Direction.Axis.X));
@@ -311,9 +323,9 @@ public final class MachineGameTests {
         }
         helper.setBlock(at(2), rotary(ModBlocks.ELECTRIC_MOTOR.get(), Direction.WEST));
         helper.setBlock(at(4), rotary(ModBlocks.GENERATOR.get(), Direction.EAST));
-        helper.setBlock(at(2).above(), pipe(ModBlocks.ELECTRIC_CABLE.get(), Direction.DOWN, Direction.EAST));
-        helper.setBlock(at(3).above(), pipe(ModBlocks.ELECTRIC_CABLE.get(), Direction.WEST, Direction.EAST));
-        helper.setBlock(at(4).above(), pipe(ModBlocks.ELECTRIC_CABLE.get(), Direction.DOWN, Direction.WEST));
+        helper.setBlock(at(2).above(), cable(Direction.DOWN, Direction.EAST));
+        helper.setBlock(at(3).above(), cable(Direction.WEST, Direction.EAST));
+        helper.setBlock(at(4).above(), cable(Direction.DOWN, Direction.WEST));
         helper.runAfterDelay(500, () -> {
             helper.assertTrue(Math.abs(omega(helper, at(3))) > 15.0 && read(helper, at(2).above(), Quantity.VOLTAGE) > 50.0,
                     "nao partiu: " + omega(helper, at(3)) + " rad/s, " + read(helper, at(2).above(), Quantity.VOLTAGE) + " V");
@@ -333,7 +345,7 @@ public final class MachineGameTests {
         BlockPos lamp = at(5);
         engine(helper);
         helper.setBlock(at(2), rotary(ModBlocks.GENERATOR.get(), Direction.EAST));
-        helper.setBlock(at(3), pipe(ModBlocks.ELECTRIC_CABLE.get(), Direction.WEST, Direction.EAST, Direction.UP));
+        helper.setBlock(at(3), cable(Direction.WEST, Direction.EAST, Direction.UP));
         helper.setBlock(battery, battery(Direction.DOWN));
         helper.setBlock(breaker, ModBlocks.CIRCUIT_BREAKER.get().defaultBlockState().setValue(BlockStateProperties.FACING, Direction.EAST));
         helper.setBlock(lamp, ModBlocks.ELECTRIC_LAMP.get());
@@ -364,14 +376,46 @@ public final class MachineGameTests {
         engine(helper);
         helper.setBlock(at(2), rotary(ModBlocks.GENERATOR.get(), Direction.EAST));
         helper.setBlock(battery, battery(Direction.WEST));
-        helper.setBlock(at(2).above(), pipe(ModBlocks.ELECTRIC_CABLE.get(), Direction.EAST, Direction.DOWN));
-        helper.setBlock(battery.above(), pipe(ModBlocks.ELECTRIC_CABLE.get(), Direction.WEST, Direction.DOWN));
+        helper.setBlock(at(2).above(), cable(Direction.EAST, Direction.DOWN));
+        helper.setBlock(battery.above(), cable(Direction.WEST, Direction.DOWN));
         helper.runAfterDelay(ONE_MINUTE / 4, () -> {
             helper.assertTrue(read(helper, battery.above(), Quantity.VOLTAGE) > 80.0, "o cabo nem tem tensao");
             helper.assertTrue(read(helper, battery, Quantity.ENERGY) == 0.0, "carregou sem cabo nos terminais: " + read(helper, battery, Quantity.ENERGY) + " J");
             helper.setBlock(battery, battery(Direction.UP));
             helper.runAfterDelay(ONE_MINUTE / 4, () -> {
                 helper.assertTrue(read(helper, battery, Quantity.ENERGY) > 1000.0, "nao carregou pelo cabo");
+                helper.succeed();
+            });
+        });
+    }
+
+    /** Entre cabos, liso; num aparelho, plugue; num lado sem contato, nada. E a corrente mostrada vai do gerador para a lampada. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = ONE_MINUTE)
+    public static void cablePlugsIntoMachinesAndShowsTheFlow(GameTestHelper helper) {
+        engine(helper);
+        helper.setBlock(at(2), rotary(ModBlocks.GENERATOR.get(), Direction.EAST));
+        helper.setBlock(at(5), ModBlocks.ELECTRIC_LAMP.get());
+        for (BlockPos p : List.of(at(3), at(4))) {
+            BlockPos there = helper.absolutePos(p);
+            helper.getLevel().setBlock(there, Block.updateFromNeighbourShapes(cable(), helper.getLevel(), there), Block.UPDATE_ALL);
+        }
+        helper.setBlock(at(4).above(), battery(Direction.UP)); // os terminais dela estao do outro lado
+        BlockState first = helper.getBlockState(at(3));
+        BlockState second = helper.getBlockState(at(4));
+        helper.assertTrue(first.getValue(ElectricCableBlock.SIDES.get(Direction.WEST)) == ElectricCableBlock.Link.PLUG
+                && first.getValue(ElectricCableBlock.SIDES.get(Direction.EAST)) == ElectricCableBlock.Link.CABLE, "primeiro cabo: " + first);
+        helper.assertTrue(second.getValue(ElectricCableBlock.SIDES.get(Direction.EAST)) == ElectricCableBlock.Link.PLUG
+                && second.getValue(ElectricCableBlock.SIDES.get(Direction.UP)) == ElectricCableBlock.Link.NONE, "segundo cabo: " + second);
+        helper.runAfterDelay(ONE_MINUTE / 6, () -> {
+            for (BlockPos p : List.of(at(3), at(4))) {
+                int flow = helper.getLevel().getBlockEntity(helper.absolutePos(p)) instanceof ElectricCableBlockEntity c ? c.flow() : 0;
+                helper.assertTrue(CableFlow.level(flow, Face.EAST) > 0 && CableFlow.outward(flow, Face.EAST) && CableFlow.level(flow, Face.WEST) > 0
+                        && !CableFlow.outward(flow, Face.WEST), "corrente em " + p + ": " + Integer.toHexString(flow));
+            }
+            helper.setBlock(at(5), Blocks.AIR);
+            helper.assertTrue(!ElectricCableBlock.linked(helper.getBlockState(at(4)), Direction.EAST), "o plugue ficou no ar");
+            helper.runAfterDelay(20, () -> {
+                helper.assertTrue(helper.getLevel().getBlockEntity(helper.absolutePos(at(3))) instanceof ElectricCableBlockEntity c && c.flow() == 0, "corrente sem aparelho");
                 helper.succeed();
             });
         });
@@ -406,7 +450,7 @@ public final class MachineGameTests {
         BlockPos battery = at(4);
         engine(helper);
         helper.setBlock(at(2), rotary(ModBlocks.GENERATOR.get(), Direction.EAST));
-        helper.setBlock(at(3), pipe(ModBlocks.ELECTRIC_CABLE.get(), Direction.WEST, Direction.EAST));
+        helper.setBlock(at(3), cable(Direction.WEST, Direction.EAST));
         helper.setBlock(battery, battery(Direction.WEST));
         helper.runAfterDelay(ONE_MINUTE, () -> {
             helper.assertTrue(helper.getBlockState(battery).toString().contains("light=charging"), "luz errada: " + helper.getBlockState(battery));
