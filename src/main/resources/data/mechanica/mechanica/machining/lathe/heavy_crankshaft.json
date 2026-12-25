@@ -13,6 +13,6 @@
     }
   ],
   "material": "mechanica:hardened_steel",
-  "removed_cm3": 65.0,
-  "tolerance_mm": 0.03
+  "removed_cm3": 50.0,
+  "tolerance_mm": 0.05
 }
