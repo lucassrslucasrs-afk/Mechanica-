@@ -20,7 +20,6 @@ import com.mechanica.industrial.minecraft.HandCrankBlock;
 import com.mechanica.industrial.minecraft.HandCrankBlockEntity;
 import com.mechanica.industrial.minecraft.MachineBlock;
 import com.mechanica.industrial.minecraft.Operable;
-import com.mechanica.industrial.minecraft.ProcessingBlockEntity;
 import com.mechanica.industrial.minecraft.ReverserBlock;
 import com.mechanica.industrial.minecraft.ShaftNodeBlockEntity;
 import com.mechanica.industrial.minecraft.SteamTurbineBlock;
@@ -408,24 +407,7 @@ public final class MachineGameTests {
         helper.setBlock(at(3), ModBlocks.PROCESSING.get(ProcessKind.SEPARATOR).get().defaultBlockState().setValue(MachineBlock.FACING, Direction.EAST));
         put(helper, at(3), new ItemStack(Items.GRAVEL, 8));
         helper.onEachTick(() -> crank(helper, at(2), false));
-        helper.succeedWhen(() -> helper.assertTrue(helper.getLevel().getBlockEntity(helper.absolutePos(at(3))) instanceof ProcessingBlockEntity separator
-                && gravel(separator) < 8, "nao peneirou nada a " + omega(helper, at(2)) + " rad/s"));
-    }
-
-    private static int gravel(ProcessingBlockEntity machine) {
-        CompoundTag saved = machine.saveWithoutMetadata(machine.getLevel().registryAccess());
-        return saved.toString().contains("minecraft:gravel") ? count(saved.toString()) : 0;
-    }
-
-    /** Quantos cascalhos ainda ha, somando as pilhas salvas. */
-    private static int count(String saved) {
-        java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\{[^{}]*minecraft:gravel[^{}]*\\}").matcher(saved);
-        int sum = 0;
-        while (m.find()) {
-            java.util.regex.Matcher n = java.util.regex.Pattern.compile("count:(\\d+)").matcher(m.group());
-            sum += n.find() ? Integer.parseInt(n.group(1)) : 0;
-        }
-        return sum;
+        helper.succeedWhen(() -> helper.assertTrue(count(inventory(helper, at(3), Direction.DOWN), Items.FLINT) > 0, "nao peneirou nada a " + omega(helper, at(2)) + " rad/s"));
     }
 
     /** Uma queda de agua gira a roda, o gerador e a lampada; um bloco no caminho a trava; sem agua, para. */

@@ -57,7 +57,7 @@ public abstract class ShaftPartBlock extends BaseEntityBlock {
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    private Component report(ShaftNodeBlockEntity part) {
+    protected final Component report(ShaftNodeBlockEntity part) {
         NodeState s = part.shaftState();
         MutableComponent text = Component.translatable("machine.mechanica.shaft",
                 String.format(Locale.ROOT, "%.0f", Rotation.radPerSecondToRpm(Math.abs(s.omega()))),
