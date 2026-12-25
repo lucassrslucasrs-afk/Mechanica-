@@ -532,6 +532,7 @@
   "electric.mechanica.device.high": "tensão alta demais: use um transformador",
   "electric.mechanica.device.running": "ligado",
   "electric.mechanica.battery": "%s%% | %s MJ | %s °C | saúde %s%%",
+  "electric.mechanica.battery.unplugged": "sem cabo nos terminais",
   "electric.mechanica.battery.idle": "em espera, %s kW",
   "electric.mechanica.battery.giving": "entregando %s kW",
   "electric.mechanica.battery.charging": "carregando a %s kW",
@@ -729,6 +730,9 @@
   "delivery.mechanica.village_at": "Vila: %s",
   "delivery.mechanica.lode_at": "Jazida: %s",
   "delivery.mechanica.lode_here": "Traga a este quadro. Cada bloco pesa %s kg",
+  "command.mechanica.board": "Quadro: %s vila(s) conhecida(s).",
+  "command.mechanica.board.none": "Não há quadro de contratos aí",
+  "jei.mechanica.chance": "Chance: %s%%",
   "manual.mechanica.power": "Motor, eixo e máquina",
   "manual.mechanica.power.1": "Tudo começa num motor a combustível. O eixo dele sai por trás, do lado oposto ao da fornalha.",
   "manual.mechanica.power.2": "Eixos levam a rotação em linha reta. Sem encostar ponta com ponta, nada gira.",
@@ -756,7 +760,7 @@
   "manual.mechanica.electricity.1": "O gerador recebe um eixo por trás e faz eletricidade.",
   "manual.mechanica.electricity.2": "Cabos se ligam sozinhos. O disjuntor desarma quando passa corrente demais; o fusível queima e pede um fio de cobre novo. Sem eles, quem queima é o cabo.",
   "manual.mechanica.electricity.3": "Lâmpada, motor elétrico e aquecedor usam a energia. O eixo do motor elétrico também sai por trás.",
-  "manual.mechanica.electricity.4": "A bateria guarda o que sobra. Para longe, um transformador sobe a tensão e perde menos no caminho.",
+  "manual.mechanica.electricity.4": "A bateria guarda o que sobra, só por um cabo preso nos terminais de cobre dela. Para longe, um transformador sobe a tensão e perde menos no caminho.",
   "manual.mechanica.steam": "Vapor",
   "manual.mechanica.steam.1": "Encha a caldeira com baldes de água enquanto está fria e ponha carvão. Sem água ela para sozinha; com pressão demais, solta vapor.",
   "manual.mechanica.steam.2": "O vapor sai por cima da caldeira e entra por cima da turbina. Ela dá bem mais força que um motor comum.",
@@ -806,8 +810,5 @@
   "manual.mechanica.trouble.1": "Falta um pedaço: as pontas precisam se encostar. Clique na máquina com a mão vazia, e ela diz por que parou.",
   "manual.mechanica.trouble.2": "Aqui a prensa está de frente para o eixo. A entrada fica atrás: quebre e coloque virada para o outro lado.",
   "manual.mechanica.trouble.3": "Um sinal de redstone para algumas peças, e agachar e clicar desliga a máquina. Confira os dois.",
-  "manual.mechanica.trouble.4": "Máquinas se gastam. Clique com um lingote de ferro para consertar. Num veículo, o painel avisa peça solta, engrenagem travada e falta de força.",
-  "command.mechanica.board": "Quadro: %s vila(s) conhecida(s).",
-  "command.mechanica.board.none": "Não há quadro de contratos aí",
-  "jei.mechanica.chance": "Chance: %s%%"
+  "manual.mechanica.trouble.4": "Máquinas se gastam. Clique com um lingote de ferro para consertar. Num veículo, o painel avisa peça solta, engrenagem travada e falta de força."
 }

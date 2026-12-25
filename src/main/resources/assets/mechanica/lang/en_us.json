@@ -532,6 +532,7 @@
   "electric.mechanica.device.high": "voltage too high: use a transformer",
   "electric.mechanica.device.running": "on",
   "electric.mechanica.battery": "%s%% | %s MJ | %s °C | health %s%%",
+  "electric.mechanica.battery.unplugged": "no cable on the terminals",
   "electric.mechanica.battery.idle": "idle, %s kW",
   "electric.mechanica.battery.giving": "delivering %s kW",
   "electric.mechanica.battery.charging": "charging at %s kW",
@@ -729,6 +730,9 @@
   "delivery.mechanica.village_at": "Village: %s",
   "delivery.mechanica.lode_at": "Lode: %s",
   "delivery.mechanica.lode_here": "Bring them to this board. Each weighs %s kg",
+  "command.mechanica.board": "Board: %s known village(s).",
+  "command.mechanica.board.none": "There is no contract board there",
+  "jei.mechanica.chance": "Chance: %s%%",
   "manual.mechanica.power": "Engine, shaft and machine",
   "manual.mechanica.power.1": "Everything starts with a fuel engine. Its shaft comes out of the back, opposite the firebox.",
   "manual.mechanica.power.2": "Shafts carry rotation in a straight line. Nothing turns unless their ends touch.",
@@ -756,7 +760,7 @@
   "manual.mechanica.electricity.1": "The generator takes a shaft from behind and makes electricity.",
   "manual.mechanica.electricity.2": "Cables join by themselves. The breaker trips when too much current flows; the fuse blows and needs a new copper wire. Without them, the cable burns.",
   "manual.mechanica.electricity.3": "Lamps, electric motors and heaters use the energy. The electric motor's shaft also comes out of the back.",
-  "manual.mechanica.electricity.4": "The battery stores the surplus. For long distances, a transformer raises the voltage and loses less on the way.",
+  "manual.mechanica.electricity.4": "The battery stores the surplus, only through a cable on its copper terminals. For long distances, a transformer raises the voltage and loses less on the way.",
   "manual.mechanica.steam": "Steam",
   "manual.mechanica.steam.1": "Fill the boiler with water buckets while it is cold, then add coal. Without water it stops by itself; with too much pressure it vents steam.",
   "manual.mechanica.steam.2": "Steam leaves the top of the boiler and enters the top of the turbine, which gives far more power than a plain engine.",
@@ -806,8 +810,5 @@
   "manual.mechanica.trouble.1": "A piece is missing: the ends must touch. Click the machine with an empty hand and it tells you why it stopped.",
   "manual.mechanica.trouble.2": "Here the press faces the shaft. Its input is at the back: break it and place it facing the other way.",
   "manual.mechanica.trouble.3": "A redstone signal stops some parts, and sneak-clicking switches the machine off. Check both.",
-  "manual.mechanica.trouble.4": "Machines wear out. Click with an iron ingot to repair. In a vehicle, the panel warns about loose parts, jammed gears and lack of power.",
-  "command.mechanica.board": "Board: %s known village(s).",
-  "command.mechanica.board.none": "There is no contract board there",
-  "jei.mechanica.chance": "Chance: %s%%"
+  "manual.mechanica.trouble.4": "Machines wear out. Click with an iron ingot to repair. In a vehicle, the panel warns about loose parts, jammed gears and lack of power."
 }

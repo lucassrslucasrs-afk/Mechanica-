@@ -16,6 +16,7 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
@@ -23,14 +24,17 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 
-/** Bateria, um bloco por nivel. A frente mostra a carga, a luz diz o que ela faz, e um comparador a mede. */
+/**
+ * Bateria, um bloco por nivel. Os terminais apontam para um dos seis lados, como a cabeca de um pistao, e so aceitam cabo. Os lados
+ * mostram a carga, a luz diz o que ela faz, e um comparador a mede.
+ */
 public final class BatteryBlock extends OperableBlock implements WireEnd {
-    static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    /** Nome proprio, e nao "facing": as baterias de mundos antigos ficam com os terminais para cima, como eram. */
+    public static final DirectionProperty TERMINALS = DirectionProperty.create("terminals", Direction.values());
     static final int MAX_CHARGE = 4;
     /** Barras acesas. */
     static final IntegerProperty CHARGE = IntegerProperty.create("charge", 0, MAX_CHARGE);
@@ -62,7 +66,7 @@ public final class BatteryBlock extends OperableBlock implements WireEnd {
         super(properties);
         this.tier = tier;
         this.codec = simpleCodec(p -> new BatteryBlock(tier, p));
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(CHARGE, 0).setValue(LIGHT, Light.IDLE));
+        registerDefaultState(stateDefinition.any().setValue(TERMINALS, Direction.UP).setValue(CHARGE, 0).setValue(LIGHT, Light.IDLE));
     }
 
     /** Nome do bloco de cada nivel. */
@@ -86,12 +90,12 @@ public final class BatteryBlock extends OperableBlock implements WireEnd {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, CHARGE, LIGHT);
+        builder.add(TERMINALS, CHARGE, LIGHT);
     }
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite()).setValue(CHARGE, BatteryItem.bars(context.getItemInHand()));
+        return defaultBlockState().setValue(TERMINALS, context.getNearestLookingDirection().getOpposite()).setValue(CHARGE, BatteryItem.bars(context.getItemInHand()));
     }
 
     /** No modo criativo nada cai sozinho: sem isto a carga se perderia. Igual a caixa de shulker. */
@@ -107,12 +111,17 @@ public final class BatteryBlock extends OperableBlock implements WireEnd {
 
     @Override
     protected BlockState rotate(BlockState state, Rotation rotation) {
-        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+        return state.setValue(TERMINALS, rotation.rotate(state.getValue(TERMINALS)));
+    }
+
+    @Override
+    protected BlockState mirror(BlockState state, Mirror mirror) {
+        return state.setValue(TERMINALS, mirror.mirror(state.getValue(TERMINALS)));
     }
 
     @Override
     public boolean hasWireEnd(BlockState state, Direction side) {
-        return true;
+        return side == state.getValue(TERMINALS);
     }
 
     @Override

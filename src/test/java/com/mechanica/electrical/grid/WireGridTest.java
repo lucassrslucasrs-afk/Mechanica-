@@ -51,6 +51,24 @@ class WireGridTest {
         grid.setLoad(pos, load);
     }
 
+    /** Bateria: so cabo, e so nos terminais. */
+    @Test
+    void clampOnlyTakesACable() {
+        source(at(0, 0), 120);
+        grid.add(at(1, 0), WirePart.clamp(Face.WEST));
+        grid.advance(TICK);
+        assertEquals(0.0, grid.volts(at(1, 0)), "encostada no gerador");
+        grid.remove(at(1, 0));
+        cables(1, 1, 0);
+        grid.add(at(2, 0), WirePart.clamp(Face.UP));
+        grid.advance(TICK);
+        assertEquals(0.0, grid.volts(at(2, 0)), "cabo num lado sem terminais");
+        grid.remove(at(2, 0));
+        grid.add(at(2, 0), WirePart.clamp(Face.WEST));
+        grid.advance(TICK);
+        assertEquals(120.0, grid.volts(at(2, 0)), 1.0e-6);
+    }
+
     /** Dez cabos valem um so dez vezes mais comprido. */
     @Test
     void rowOfCablesIsOneLongCable() {

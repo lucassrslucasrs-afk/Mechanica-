@@ -6,6 +6,7 @@ import com.mechanica.config.MechanicaConfig;
 import com.mechanica.core.MechanicaConstants;
 import com.mechanica.data.PersistentBlockEntity;
 import com.mechanica.electrical.minecraft.ElectricLampBlock;
+import com.mechanica.electrical.minecraft.BatteryBlock;
 import com.mechanica.electrical.storage.BatteryTier;
 import com.mechanica.fluid.minecraft.FluidPumpBlock;
 import com.mechanica.industrial.minecraft.AxisPartBlock;
@@ -40,7 +41,9 @@ import com.mechanica.structures.vehicle.EngineSize;
 import com.mechanica.structures.vehicle.Suspension;
 import com.mechanica.structures.vehicle.WheelSize;
 import com.mechanica.structures.vehicle.WheelSpec;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -56,6 +59,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
@@ -330,7 +334,7 @@ public final class MachineGameTests {
         engine(helper);
         helper.setBlock(at(2), rotary(ModBlocks.GENERATOR.get(), Direction.EAST));
         helper.setBlock(at(3), pipe(ModBlocks.ELECTRIC_CABLE.get(), Direction.WEST, Direction.EAST, Direction.UP));
-        helper.setBlock(battery, ModBlocks.BATTERIES.get(BatteryTier.BASIC).get());
+        helper.setBlock(battery, battery(Direction.DOWN));
         helper.setBlock(breaker, ModBlocks.CIRCUIT_BREAKER.get().defaultBlockState().setValue(BlockStateProperties.FACING, Direction.EAST));
         helper.setBlock(lamp, ModBlocks.ELECTRIC_LAMP.get());
         helper.runAfterDelay(ONE_MINUTE, () -> {
@@ -349,13 +353,61 @@ public final class MachineGameTests {
         });
     }
 
-    /** Encostada no gerador, sem cabo, ela carrega; quebrada, em pe de novo ou num veiculo, a carga e a mesma. */
-    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
-    public static void batteryKeepsItsChargeWhenMoved(GameTestHelper helper) {
+    private static BlockState battery(Direction terminals) {
+        return ModBlocks.BATTERIES.get(BatteryTier.BASIC).get().defaultBlockState().setValue(BatteryBlock.TERMINALS, terminals);
+    }
+
+    /** Terminais encostados no gerador, ou um cabo encostado num lado sem terminais: nada passa. Cabo nos terminais: carrega. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = ONE_MINUTE)
+    public static void batteryOnlyTakesACableOnItsTerminals(GameTestHelper helper) {
         BlockPos battery = at(3);
         engine(helper);
         helper.setBlock(at(2), rotary(ModBlocks.GENERATOR.get(), Direction.EAST));
-        helper.setBlock(battery, ModBlocks.BATTERIES.get(BatteryTier.BASIC).get());
+        helper.setBlock(battery, battery(Direction.WEST));
+        helper.setBlock(at(2).above(), pipe(ModBlocks.ELECTRIC_CABLE.get(), Direction.EAST, Direction.DOWN));
+        helper.setBlock(battery.above(), pipe(ModBlocks.ELECTRIC_CABLE.get(), Direction.WEST, Direction.DOWN));
+        helper.runAfterDelay(ONE_MINUTE / 4, () -> {
+            helper.assertTrue(read(helper, battery.above(), Quantity.VOLTAGE) > 80.0, "o cabo nem tem tensao");
+            helper.assertTrue(read(helper, battery, Quantity.ENERGY) == 0.0, "carregou sem cabo nos terminais: " + read(helper, battery, Quantity.ENERGY) + " J");
+            helper.setBlock(battery, battery(Direction.UP));
+            helper.runAfterDelay(ONE_MINUTE / 4, () -> {
+                helper.assertTrue(read(helper, battery, Quantity.ENERGY) > 1000.0, "nao carregou pelo cabo");
+                helper.succeed();
+            });
+        });
+    }
+
+    /** Colocada olhando para qualquer lado, os terminais apontam para onde apontaria a cabeca de um pistao. */
+    @GameTest(template = ContentGameTests.ROOM)
+    public static void batteryPointsLikeAPiston(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack stack = new ItemStack(ModBlocks.BATTERIES.get(BatteryTier.BASIC).get());
+        BlockPos there = helper.absolutePos(at(4));
+        Set<Direction> seen = EnumSet.noneOf(Direction.class);
+        for (float pitch : new float[] {-90.0F, -50.0F, 0.0F, 30.0F, 50.0F, 90.0F}) {
+            for (float yaw = 0.0F; yaw < 360.0F; yaw += 30.0F) {
+                player.setXRot(pitch);
+                player.setYRot(yaw);
+                player.setYHeadRot(yaw);
+                BlockPlaceContext context = new BlockPlaceContext(player, InteractionHand.MAIN_HAND, stack, new BlockHitResult(Vec3.atCenterOf(there), Direction.UP, there, false));
+                Direction piston = Blocks.PISTON.getStateForPlacement(context).getValue(BlockStateProperties.FACING);
+                Direction battery = ModBlocks.BATTERIES.get(BatteryTier.BASIC).get().getStateForPlacement(context).getValue(BatteryBlock.TERMINALS);
+                helper.assertTrue(battery == piston, "olhando para " + yaw + ", " + pitch + ": bateria " + battery + ", pistao " + piston);
+                seen.add(battery);
+            }
+        }
+        helper.assertTrue(seen.size() == 6, "so apontou para " + seen);
+        helper.succeed();
+    }
+
+    /** Quebrada, em pe de novo ou num veiculo, a carga e a mesma. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void batteryKeepsItsChargeWhenMoved(GameTestHelper helper) {
+        BlockPos battery = at(4);
+        engine(helper);
+        helper.setBlock(at(2), rotary(ModBlocks.GENERATOR.get(), Direction.EAST));
+        helper.setBlock(at(3), pipe(ModBlocks.ELECTRIC_CABLE.get(), Direction.WEST, Direction.EAST));
+        helper.setBlock(battery, battery(Direction.WEST));
         helper.runAfterDelay(ONE_MINUTE, () -> {
             helper.assertTrue(helper.getBlockState(battery).toString().contains("light=charging"), "luz errada: " + helper.getBlockState(battery));
             helper.setBlock(at(2), Blocks.AIR);

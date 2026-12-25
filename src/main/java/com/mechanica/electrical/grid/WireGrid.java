@@ -281,7 +281,11 @@ public final class WireGrid {
 
     private Entry linked(Entry e, Face side) {
         Entry other = e.part.ends().contains(side) ? entries.get(e.pos.relative(side)) : null;
-        return other != null && other.part.ends().contains(side.opposite()) ? other : null;
+        return other != null && other.part.ends().contains(side.opposite()) && accepts(e, other) && accepts(other, e) ? other : null;
+    }
+
+    private static boolean accepts(Entry e, Entry other) {
+        return e.part.kind() != WirePart.Kind.CLAMP || other.part.kind() == WirePart.Kind.CABLE;
     }
 
     private boolean passage(Entry e) {

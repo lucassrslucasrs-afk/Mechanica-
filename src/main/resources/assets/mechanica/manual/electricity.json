@@ -94,7 +94,7 @@
   {
    "yaw": 35,
    "add": {
-    "4 0 0": "mechanica:basic_battery[charge=3,facing=south]",
+    "4 0 0": "mechanica:basic_battery[charge=3]",
     "4 1 0": "mechanica:electric_cable[down=true,east=false,north=false,south=false,up=true,west=true]"
    },
    "turn": {

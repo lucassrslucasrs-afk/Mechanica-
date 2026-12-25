@@ -36,26 +36,32 @@ machine('electric_motor', machine_body(blue, blue, tex('motor_fins', (lambda t: 
 part('motor_fan', {'a': s_steel, 'h': s_dark}, [box((7.2, 7.2, .5), (12.6, 8.8, 1.2), '#a', rot=('z', q, (8, 8, .8))) for q in (0, 45)] + [box((3.4, 7.2, .5), (8.8, 8.8, 1.2), '#a', rot=('z', q, (8, 8, .8))) for q in (0, 45)]
      + [box((7.2, 7.2, .51), (8.8, 12.6, 1.19), '#a', rot=('z', q, (8, 8, .8))) for q in (0, 45)] + [box((7.2, 3.4, .51), (8.8, 8.8, 1.19), '#a', rot=('z', q, (8, 8, .8))) for q in (0, 45)] + wheel('z', (8, 8, .8), 1.6, 1.5, '#h'))
 
+# os terminais apontam para cima; o jogo vira o modelo para os outros lados
+clamp_t = tex('battery_clamp', Tex(fill=COPPER[2]).frame(5, 5, 10, 10, COPPER[4], COPPER[1]).rect(7, 7, 8, 8, DARK[0]).frame(6, 6, 9, 9, COPPER[1], COPPER[3]))
 for tier, r, frame, seed in (('basic', CREAM, copper, 131), ('advanced', TEAL, steel, 132), ('industrial', PURPLE, brass, 133)):
-    side = panel(r, seed); side.rect(3, 6, 12, 9, r[1]); side.art(6, 5, ['..R.', '.RR.', 'RRRR', '.RR.', '.R..'], {'R': YELLOW[3]}); side = tex(tier + '_battery_side', side)
+    back = panel(r, seed); back.rect(3, 6, 12, 9, r[1]); back.art(6, 5, ['..R.', '.RR.', 'RRRR', '.RR.', '.R..'], {'R': YELLOW[3]}); back = tex(tier + '_battery_back', back)
     for n in range(5):
         f = panel(r, seed); f.rect(5, 2, 10, 14, DARK[0]).frame(4, 1, 11, 15, r[4], r[0])
         for k in range(4): f.rect(6, 12 - 3 * k, 9, 13 - 3 * k, (FIRE[2] if n == 1 else GLOW[3]) if k < n else DARK[2])
-        model(f'{tier}_battery_{n}', {'a': side, 'f': tex(f'{tier}_battery_front_{n}', f), 't': frame, 'p': s_copper, 'd': dark}, [box((1, 1, 1), (15, 14, 15), '#a', north='#f', up='#d', down='#d'), box((0, 0, 0), (16, 1.5, 16), '#t'), box((0, 13, 0), (16, 14.5, 1.6), '#t'), box((0, 13, 14.4), (16, 14.5, 16), '#t'),
-            box((0, 13, 1.6), (1.6, 14.5, 14.4), '#t'), box((14.4, 13, 1.6), (16, 14.5, 14.4), '#t'), box((3, 14, 6.5), (6, 16, 9.5), '#p'), box((10, 14, 6.5), (13, 16, 9.5), '#p')], side)
+        model(f'{tier}_battery_{n}', {'f': tex(f'{tier}_battery_front_{n}', f), 'b': back, 't': frame, 'p': s_copper, 'd': dark, 'o': clamp_t, 'r': red, 'k': s_dark}, [box((1, 1, 1), (15, 14, 15), '#f', up='#d', down='#d'), box((0, 0, 0), (16, 1.5, 16), '#t', down='#b'), box((0, 13, 0), (16, 14.5, 1.6), '#t'), box((0, 13, 14.4), (16, 14.5, 16), '#t'),
+            box((0, 13, 1.6), (1.6, 14.5, 14.4), '#t'), box((14.4, 13, 1.6), (16, 14.5, 14.4), '#t'), box((5.5, 14, 5.5), (10.5, 16, 10.5), '#p', up={'texture': '#o', 'uv': [5.5, 5.5, 10.5, 10.5]}), box((2.4, 14, 7), (4.4, 15.2, 9), '#p', up='#r'), box((11.6, 14, 7), (13.6, 15.2, 9), '#p', up='#k'), box((4.4, 14, 7.5), (5.5, 14.7, 8.5), '#p'), box((10.5, 14, 7.5), (11.6, 14.7, 8.5), '#p')], back)
 
-# luzes das baterias: uma na tampa e uma na frente; a barra que esta enchendo ou esvaziando pulsa
+# luzes das baterias: nos cantos da tampa e nos quatro lados; a barra que esta enchendo ou esvaziando pulsa
 def lit(b): return dict(b, neoforge_data={'block_light': 15, 'sky_light': 15})
+def around(a, b):
+    """A mesma caixinha nos quatro lados; dada a do norte."""
+    (x, y, z), (u, v, w) = a, b
+    return [box((x, y, z), (u, v, w), '#a', skip=('south',)), box((16 - w, y, x), (16 - z, v, u), '#a', skip=('west',)), box((16 - u, y, 16 - w), (16 - x, v, 16 - z), '#a', skip=('north',)), box((z, y, 16 - u), (w, v, 16 - x), '#a', skip=('east',))]
 def pulse(dim, mid, bright): return frames(lambda k: Tex(fill=[dim, mid, bright, mid][k]), 4)
 LIGHTS = {'idle': tex('battery_light_idle', Tex(fill=DARK[1])), 'charging': tex('battery_light_charging', pulse(GLOW[1], GLOW[2], GLOW[4])),
     'giving': tex('battery_light_giving', pulse(FIRE[1], FIRE[2], FIRE[4])), 'fault': tex('battery_light_fault', frames(lambda k: Tex(fill=[RED[0], RED[3]][k]), 2))}
 ANIM.update(battery_light_charging=6, battery_light_giving=6, battery_light_fault=10)
 for mode, t in LIGHTS.items():
-    lamp = [box((7, 14, 7), (9, 15.4, 9), '#a', skip=('down',)), box((12.2, 9, .5), (13.8, 10.6, 1), '#a', skip=('south',))]
+    lamp = [box((a, 14, b), (a + 1.6, 14.9, b + 1.6), '#a', skip=('down',)) for a, b in ((2.6, 2.6), (11.8, 11.8))] + around((12.2, 9, .5), (13.8, 10.6, 1))
     model('battery_light_' + mode, {'a': t}, lamp if mode == 'idle' else [lit(b) for b in lamp])
 BARS = []
 for mode in ('charging', 'giving'):
-    for k in range(4): BARS.append(f'battery_{mode}_bar_{k + 1}'); model(BARS[-1], {'a': LIGHTS[mode]}, [lit(box((6, 2 + 3 * k, .9), (10, 4 + 3 * k, 1), '#a', skip=('south',)))])
+    for k in range(4): BARS.append(f'battery_{mode}_bar_{k + 1}'); model(BARS[-1], {'a': LIGHTS[mode]}, [lit(b) for b in around((6, 2 + 3 * k, .9), (10, 4 + 3 * k, 1))])
 
 # transformador: entrada ao sul, saida ao norte; a bobina maior fica do lado da tensao alta
 for n, big_north in (('transformer', 0), ('transformer_up', 1)):

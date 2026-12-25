@@ -98,6 +98,8 @@ public final class Showcase {
             new Shot("eletrica_c", 0.5, GROUND + 1.6, WIRES_Z + 2.6, 215.0F, 18.0F, SETTLE, FRAMES),
             new Shot("bateria", 5.5, GROUND + 0.6, WIRES_Z + 2.6, 180.0F, 14.0F, SETTLE, 40),
             new Shot("bateria_item", 5.5, GROUND + 0.6, WIRES_Z + 2.6, 180.0F, 14.0F, SETTLE, 1),
+            new Shot("bateria_lados_a", 20.0, GROUND + 3.2, WIRES_Z + 5.0, 180.0F, 14.0F, SETTLE, 6),
+            new Shot("bateria_lados_b", 29.0, GROUND + 3.2, WIRES_Z + 5.0, 180.0F, 14.0F, SETTLE, 6),
             new Shot("curto", 7.5, GROUND + 2.0, WIRES_Z + 3.4, 180.0F, 20.0F, 2, 60),
             new Shot("caixa", DROP_X - 3.0, GROUND + 9.4, DROP_Z + 9.0, 205.0F, 14.0F, SETTLE, 1),
             new Shot("cola", DROP_X - 3.0, GROUND + 9.4, DROP_Z + 9.0, 205.0F, 14.0F, SETTLE, 1),
@@ -401,7 +403,7 @@ public final class Showcase {
         place(level, o.east(3), facing(block("electric_motor"), Direction.SOUTH));
         along(level, o.offset(3, 0, -1), "shaft", Direction.Axis.Z);
         place(level, o.offset(4, 2, 0), block("electric_lamp").defaultBlockState());
-        place(level, o.east(5), facing(block("basic_battery"), Direction.SOUTH));
+        place(level, o.east(5), block("basic_battery").defaultBlockState());
         place(level, o.east(11), block("electric_heater").defaultBlockState());
         place(level, o.east(13), facing(block("foundry"), Direction.SOUTH));
         give(level, player, o.east(13), "minecraft:copper_ingot", 4);
@@ -413,6 +415,17 @@ public final class Showcase {
             place(level, o.offset(x, 1, 0), block("electric_cable").defaultBlockState());
         }
         place(level, o.east(12), block("heat_conductor").defaultBlockState());
+        // baterias carregadas para os seis lados, cada uma com cabo e lampada; a ultima esta gasta
+        for (Direction side : Direction.values()) {
+            BlockPos at = o.offset(17 + 3 * side.ordinal(), 2, 0);
+            BlockState state = block(side.getAxis() == Direction.Axis.Z ? "advanced_battery" : "basic_battery").defaultBlockState().setValue(com.mechanica.electrical.minecraft.BatteryBlock.TERMINALS, side);
+            place(level, at, state);
+            ItemStack stack = new ItemStack(state.getBlock());
+            stack.set(com.mechanica.registry.ModDataComponents.BATTERY.get(), new com.mechanica.electrical.minecraft.PackedBattery(1.5e5 * (1 + side.ordinal()) * 0.6, side == Direction.EAST ? 0.6 : 1.0, 0.0));
+            level.getBlockEntity(at).applyComponentsFromItemStack(stack);
+            place(level, at.relative(side, 2), block("electric_lamp").defaultBlockState());
+            place(level, at.relative(side), block("electric_cable").defaultBlockState());
+        }
     }
 
     private static void give(ServerLevel level, ServerPlayer player, BlockPos at, String item, int count) {

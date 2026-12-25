@@ -15,12 +15,13 @@ import com.mechanica.industrial.minecraft.Operable;
 import com.mechanica.physics.units.Temperature;
 import com.mechanica.registry.ModBlockEntities;
 import com.mechanica.registry.ModDataComponents;
+import com.mechanica.structures.minecraft.LevelStructureView;
 import com.mechanica.thermal.grid.HeatPort;
 import com.mechanica.thermal.grid.HeatSocket;
 import com.mechanica.util.Stagger;
-import java.util.EnumSet;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.nbt.CompoundTag;
@@ -32,7 +33,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Bateria. Um condutor de calor encostado ajuda a resfria-la. */
+/** Bateria. Carrega e entrega so por um cabo preso nos terminais. Um condutor de calor encostado ajuda a resfria-la. */
 public final class BatteryBlockEntity extends WirePartBlockEntity implements Operable, HeatSocket {
     private static final MigrationChain<CompoundTag> MIGRATIONS = MigrationChain.<CompoundTag>builder(1).build();
     private static final double TICK_SECONDS = 0.05;
@@ -56,13 +57,22 @@ public final class BatteryBlockEntity extends WirePartBlockEntity implements Ope
         return getBlockState().getBlock() instanceof BatteryBlock b ? b.tier() : BatteryTier.BASIC;
     }
 
+    private Direction terminals() {
+        return getBlockState().getValue(BatteryBlock.TERMINALS);
+    }
+
+    private boolean wired() {
+        BlockState there = level == null ? null : level.getBlockState(worldPosition.relative(terminals()));
+        return there != null && there.getBlock() instanceof ElectricCableBlock cable && cable.hasWireEnd(there, terminals().getOpposite());
+    }
+
     double charge() {
         return battery.charge();
     }
 
     @Override
     protected WirePart part() {
-        return WirePart.terminal(EnumSet.allOf(Face.class));
+        return WirePart.clamp(LevelStructureView.toFace(terminals()));
     }
 
     @Override
@@ -149,7 +159,7 @@ public final class BatteryBlockEntity extends WirePartBlockEntity implements Ope
     @Override
     public Component report() {
         double watts = battery.watts();
-        String state = Battery.isWornOut(battery.spec(), battery.state()) ? "worn" : battery.stopped() ? "temperature"
+        String state = Battery.isWornOut(battery.spec(), battery.state()) ? "worn" : battery.stopped() ? "temperature" : !wired() ? "unplugged"
                 : watts > 0.0 ? "giving" : watts < 0.0 ? "charging" : "idle";
         return Component.translatable("electric.mechanica.battery." + state, Meter.number("%.1f", Math.abs(watts) / 1000.0)).append(" | ")
                 .append(Component.translatable("electric.mechanica.battery", Meter.number("%.0f", 100.0 * battery.charge()),

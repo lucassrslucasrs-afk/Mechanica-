@@ -2,6 +2,7 @@
 
 ## Em desenvolvimento
 - **Baterias guardam a carga** ao serem quebradas e colocadas de novo, cada uma com a sua energia e o seu desgaste. Na mochila, mostram uma barra e a carga em MJ. As nunca usadas continuam se empilhando.
+- **Terminais da bateria:** ela só carrega e entrega por um cabo preso no encaixe de cobre, e é colocada como um pistão, em seis direções. Baterias de mundos antigos ficam com os terminais para cima; as que eram ligadas por outro lado precisam ser recolocadas.
 - **Luz na bateria:** verde carregando, laranja entregando, vermelha parada por defeito. A barra que está enchendo ou esvaziando pulsa.
 - **Corrigido:** a quarta barra ficava escondida atrás da moldura, e cheia parecia igual a 75%.
 - **Corrigido:** bateria gasta ou fora da temperatura dizia estar "em espera".

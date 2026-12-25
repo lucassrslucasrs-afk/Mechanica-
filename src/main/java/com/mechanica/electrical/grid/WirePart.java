@@ -18,6 +18,8 @@ public record WirePart(Kind kind, Set<Face> ends, Face outlet, ProtectiveDevice 
         CABLE,
         /** Aparelho: fonte, carga ou os dois. */
         TERMINAL,
+        /** Aparelho com um ponto de conexao so, que so aceita cabo: encostar outro aparelho nele nao liga nada. */
+        CLAMP,
         /** Contato que abre e fecha. */
         GATE,
         TRANSFORMER
@@ -37,6 +39,10 @@ public record WirePart(Kind kind, Set<Face> ends, Face outlet, ProtectiveDevice 
 
     public static WirePart terminal(Set<Face> ends) {
         return new WirePart(Kind.TERMINAL, ends, null, null, null);
+    }
+
+    public static WirePart clamp(Face side) {
+        return new WirePart(Kind.CLAMP, Set.of(side), null, null, null);
     }
 
     public static WirePart gate(Face outlet, ProtectiveDevice device) {
