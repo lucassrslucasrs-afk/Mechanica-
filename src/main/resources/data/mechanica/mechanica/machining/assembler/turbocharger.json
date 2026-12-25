@@ -1,0 +1,29 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:turbine_blade",
+      "count": 4
+    },
+    {
+      "item": "mechanica:bearing",
+      "count": 2
+    },
+    {
+      "item": "mechanica:steel_plate",
+      "count": 2
+    },
+    {
+      "item": "mechanica:valve",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:turbocharger",
+      "count": 1
+    }
+  ],
+  "energy_j": 60000.0,
+  "tolerance_mm": 0.2
+}

@@ -60,9 +60,11 @@ import com.mechanica.structures.minecraft.AirfoilBlock;
 import com.mechanica.structures.minecraft.AssembledEngineBlock;
 import com.mechanica.structures.minecraft.CockpitBlock;
 import com.mechanica.structures.minecraft.ControlSurfaceBlock;
+import com.mechanica.structures.minecraft.EnginePlan;
 import com.mechanica.structures.minecraft.EnvelopeBlock;
 import com.mechanica.structures.minecraft.PhysicsCoreBlock;
 import com.mechanica.structures.minecraft.PropellerBlock;
+import com.mechanica.structures.minecraft.RadiatorBlock;
 import com.mechanica.structures.minecraft.ScrewPistonBlock;
 import com.mechanica.structures.minecraft.SeatBlock;
 import com.mechanica.structures.minecraft.SteeringRodBlock;
@@ -156,7 +158,15 @@ public final class ModBlocks {
             vehicle());
     public static final DeferredBlock<VehicleEngineBlock> HEAVY_ENGINE = REGISTER.registerBlock("heavy_engine", p -> new VehicleEngineBlock(EngineSize.HEAVY, p),
             vehicle());
-    public static final DeferredBlock<AssembledEngineBlock> ENGINE_BLOCK = REGISTER.registerBlock("engine_block", AssembledEngineBlock::new,
+    public static final DeferredBlock<AssembledEngineBlock> ENGINE_BLOCK = REGISTER.registerBlock("engine_block", p -> new AssembledEngineBlock(EnginePlan.BASIC, p),
+            vehicle());
+    public static final DeferredBlock<AssembledEngineBlock> V_ENGINE_BLOCK = REGISTER.registerBlock("v_engine_block", p -> new AssembledEngineBlock(EnginePlan.V_BLOCK, p),
+            vehicle());
+    public static final DeferredBlock<AssembledEngineBlock> INDUSTRIAL_ENGINE_BLOCK = REGISTER.registerBlock("industrial_engine_block", p -> new AssembledEngineBlock(EnginePlan.INDUSTRIAL, p),
+            vehicle());
+    public static final DeferredBlock<RadiatorBlock> ENGINE_RADIATOR = REGISTER.registerBlock("engine_radiator", p -> new RadiatorBlock(2_200.0, 30.0, 6.0, p),
+            vehicle());
+    public static final DeferredBlock<RadiatorBlock> INDUSTRIAL_RADIATOR = REGISTER.registerBlock("industrial_radiator", p -> new RadiatorBlock(6_500.0, 90.0, 12.0, p),
             vehicle());
     public static final DeferredBlock<PropellerBlock> PROPELLER = REGISTER.registerBlock("propeller", PropellerBlock::new,
             vehicle());

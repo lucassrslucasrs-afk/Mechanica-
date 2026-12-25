@@ -1,0 +1,18 @@
+{
+  "machine": "lathe",
+  "inputs": [
+    {
+      "item": "mechanica:hardened_steel_ingot",
+      "count": 4
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:heavy_crankshaft",
+      "count": 1
+    }
+  ],
+  "material": "mechanica:hardened_steel",
+  "removed_cm3": 65.0,
+  "tolerance_mm": 0.03
+}

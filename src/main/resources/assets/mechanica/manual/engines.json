@@ -1,0 +1,74 @@
+{
+ "order": 8,
+ "icon": "mechanica:v_engine_block",
+ "items": [
+  "mechanica:v_engine_block",
+  "mechanica:industrial_engine_block",
+  "mechanica:v_engine_mold",
+  "mechanica:industrial_engine_mold",
+  "mechanica:heavy_crankshaft",
+  "mechanica:reinforced_piston",
+  "mechanica:engine_water_pump",
+  "mechanica:turbocharger",
+  "mechanica:engine_radiator",
+  "mechanica:industrial_radiator"
+ ],
+ "steps": [
+  {
+   "yaw": 20,
+   "add": {
+    "0 0 0": "minecraft:smooth_stone",
+    "0 1 0": "mechanica:v_engine_block[facing=south,lit=false,parts=6]",
+    "1 0 0": "minecraft:smooth_stone",
+    "2 0 0": "minecraft:smooth_stone",
+    "3 0 0": "minecraft:smooth_stone",
+    "4 0 0": "minecraft:smooth_stone",
+    "5 0 0": "minecraft:smooth_stone"
+   },
+   "mark": [
+    "0 1 0"
+   ]
+  },
+  {
+   "yaw": 20,
+   "add": {
+    "4 1 0": "mechanica:industrial_engine_block[facing=south,lit=false,parts=7]"
+   },
+   "mark": [
+    "4 1 0"
+   ]
+  },
+  {
+   "yaw": 20,
+   "add": {
+    "1 1 0": "mechanica:engine_radiator[facing=south]",
+    "1 2 0": "mechanica:engine_radiator[facing=south]",
+    "5 1 0": "mechanica:industrial_radiator[facing=south]",
+    "5 2 0": "mechanica:industrial_radiator[facing=south]"
+   },
+   "mark": [
+    "1 1 0",
+    "1 2 0",
+    "5 1 0",
+    "5 2 0"
+   ]
+  },
+  {
+   "yaw": 20,
+   "add": {
+    "0 1 0": "mechanica:v_engine_block[facing=south,lit=true,parts=6]",
+    "4 1 0": "mechanica:industrial_engine_block[facing=south,lit=true,parts=7]"
+   },
+   "turn": {
+    "0 1 0": [
+     20.0,
+     20.0
+    ],
+    "4 1 0": [
+     20.0,
+     20.0
+    ]
+   }
+  }
+ ]
+}

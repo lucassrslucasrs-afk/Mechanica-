@@ -1,0 +1,25 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:radiator",
+      "count": 6
+    },
+    {
+      "item": "mechanica:steel_plate",
+      "count": 4
+    },
+    {
+      "item": "mechanica:copper_coil",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:industrial_radiator",
+      "count": 1
+    }
+  ],
+  "energy_j": 80000.0,
+  "tolerance_mm": 0.2
+}

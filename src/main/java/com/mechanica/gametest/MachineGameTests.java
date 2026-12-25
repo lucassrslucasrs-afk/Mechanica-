@@ -54,8 +54,8 @@ import com.mechanica.structures.vehicle.Suspension;
 import com.mechanica.structures.vehicle.VehicleState;
 import com.mechanica.structures.vehicle.WheelSize;
 import com.mechanica.structures.vehicle.WheelSpec;
-import java.util.EnumSet;
 import com.mojang.logging.LogUtils;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -78,6 +78,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.Fluids;
@@ -1217,6 +1218,69 @@ public final class MachineGameTests {
             manager.disassemble(id);
             helper.succeed();
         });
+    }
+
+    /** O motor em V: etapas de mais de uma peca, radiadores em fila que esfriam, revisao com pistoes, e o desgaste que vai com o item e com o veiculo. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 300)
+    public static void bigEngineNeedsCoolingAndCare(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        BlockPos cooled = at(3).above();
+        BlockPos alone = at(7).above();
+        helper.setBlock(cooled, ModBlocks.V_ENGINE_BLOCK.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
+        click(helper, cooled, player, ModItems.HEAVY_CRANKSHAFT.get());
+        helper.assertTrue(click(helper, cooled, player, ModItems.ENGINE_PISTON.get()) == 1, "aceitou um pistao so");
+        for (int pair = 0; pair < 2; pair++) {
+            ItemStack pistons = new ItemStack(ModItems.ENGINE_PISTON.get(), 3);
+            player.setItemInHand(InteractionHand.MAIN_HAND, pistons);
+            helper.useBlock(cooled, player);
+            helper.assertTrue(pistons.getCount() == 1, "gastou " + (3 - pistons.getCount()) + " pistoes");
+        }
+        List.of(ModItems.WATER_PUMP, ModItems.FUEL_FEEDER, ModItems.IGNITER).forEach(i -> click(helper, cooled, player, i.get()));
+        helper.assertBlockProperty(cooled, AssembledEngineBlock.PARTS, 6);
+        helper.setBlock(alone, helper.getBlockState(cooled));
+        helper.setBlock(cooled.above(), ModBlocks.ENGINE_RADIATOR.get());
+        helper.setBlock(cooled.above(2), ModBlocks.ENGINE_RADIATOR.get());
+        for (BlockPos p : List.of(cooled, alone)) {
+            BlockEntity block = helper.getBlockEntity(p);
+            CompoundTag tag = block.saveWithoutMetadata(helper.getLevel().registryAccess());
+            tag.putDouble("kelvin", 450.0);
+            tag.putDouble("wear", 0.6);
+            block.loadWithComponents(tag, helper.getLevel().registryAccess());
+        }
+        helper.runAfterDelay(200, () -> {
+            double a = kelvin(helper, cooled);
+            double b = kelvin(helper, alone);
+            // 130 kJ/K: em 10 s, 1700 W/K tiram 12% da diferenca, e 6100 W/K, 37%
+            helper.assertTrue(b - a > 25.0 && b < 445.0, "com radiador " + a + " K, sem " + b + " K");
+            List<ItemStack> drops = Block.getDrops(helper.getBlockState(alone), helper.getLevel(), helper.absolutePos(alone), helper.getBlockEntity(alone));
+            helper.assertTrue(drops.size() == 1 && drops.get(0).getOrDefault(ModDataComponents.ENGINE_WEAR.get(), 0.0) > 0.59, "caiu " + drops);
+            helper.assertTrue(click(helper, alone, player, ModItems.ENGINE_PISTON.get()) == 1, "revisao com um pistao so");
+            ItemStack pistons = new ItemStack(ModItems.ENGINE_PISTON.get(), 2);
+            player.setItemInHand(InteractionHand.MAIN_HAND, pistons);
+            helper.useBlock(alone, player);
+            helper.assertTrue(pistons.isEmpty() && saved(helper, alone).getDouble("wear") == 0.0, "nao fez a revisao");
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            helper.setBlock(at(3), ModBlocks.VEHICLE_FRAME.get());
+            helper.setBlock(at(4), ModBlocks.VEHICLE_FRAME.get());
+            helper.setBlock(at(4).above(), ModBlocks.COCKPIT.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
+            helper.setBlock(at(4).above().north(), ModBlocks.VEHICLE_SEAT.get());
+            helper.useBlock(at(4).above(), FakePlayerFactory.getMinecraft(helper.getLevel()));
+            StructureManager manager = StructureManager.get(helper.getLevel());
+            UUID id = loose(helper);
+            helper.assertTrue(id != null, "nao montou");
+            Instruments panel = manager.panel(id);
+            helper.assertTrue(Math.abs(panel.engineCelsius() + 273.15 - a) < 2.0 && panel.warnings().contains(VehicleState.Warning.WORN_ENGINE), panel.toString());
+            manager.disassemble(id);
+            helper.succeed();
+        });
+    }
+
+    private static CompoundTag saved(GameTestHelper helper, BlockPos pos) {
+        return helper.getBlockEntity(pos).saveWithoutMetadata(helper.getLevel().registryAccess());
+    }
+
+    private static double kelvin(GameTestHelper helper, BlockPos pos) {
+        return saved(helper, pos).getDouble("kelvin");
     }
 
     /** Clica com um item; retorna quantos sobraram na mao. */

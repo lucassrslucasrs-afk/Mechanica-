@@ -51,7 +51,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 /** Pacotes das estruturas. O cliente nunca informa estado: so pede para sentar e diz que teclas o piloto aperta. */
 public final class StructureNetwork {
     private static final double FUEL_REACH = 8.0;
-    private static final String VERSION = "7";
+    private static final String VERSION = "8";
     /** Limite de memoria ao ler o NBT recebido. */
     private static final long MAX_NBT_BYTES = 64L * 1024 * 1024;
 

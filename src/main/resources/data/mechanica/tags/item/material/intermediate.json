@@ -12,6 +12,10 @@
     "mechanica:crankshaft",
     "mechanica:engine_piston",
     "mechanica:fuel_feeder",
-    "mechanica:igniter"
+    "mechanica:igniter",
+    "mechanica:heavy_crankshaft",
+    "mechanica:reinforced_piston",
+    "mechanica:engine_water_pump",
+    "mechanica:turbocharger"
   ]
 }

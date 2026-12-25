@@ -128,11 +128,13 @@ final class Garage {
         y.put(state("vehicle_engine").setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST), 3, 1, 1);
     }
 
-    /** O mesmo carro, com o motor montado por pecas. */
+    /** O mesmo carro, com o motor em V montado por pecas e dois radiadores. */
     static void built(Yard y) {
         car(y);
         y.put(Blocks.AIR.defaultBlockState(), 3, 1, 1);
-        y.put(state("engine_block").setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST).setValue(AssembledEngineBlock.PARTS, 5), 3, 1, 1);
+        y.put(state("v_engine_block").setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST).setValue(AssembledEngineBlock.PARTS, 6), 3, 1, 1);
+        y.put(state("engine_radiator").setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH), 3, 1, 2);
+        y.put(state("engine_radiator").setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH), 3, 0, 2);
         if (y.level().getBlockEntity(y.at(3, 1, 1)) instanceof Operable tank) {
             tank.useItem(new ItemStack(Items.COAL, 64), y.player());
         }

@@ -1,0 +1,29 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:valve",
+      "count": 1
+    },
+    {
+      "item": "mechanica:bearing",
+      "count": 1
+    },
+    {
+      "item": "mechanica:iron_gear",
+      "count": 1
+    },
+    {
+      "item": "mechanica:copper_plate",
+      "count": 2
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:engine_water_pump",
+      "count": 1
+    }
+  ],
+  "energy_j": 30000.0,
+  "tolerance_mm": 0.2
+}

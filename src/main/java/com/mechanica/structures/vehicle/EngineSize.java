@@ -1,28 +1,37 @@
 package com.mechanica.structures.vehicle;
 
 /**
- * Tamanhos de motor de veiculo. Todos giram na mesma faixa; o que muda e a forca e o quanto gastam. O maior aproveita menos do carvao e
- * gasta mais so para girar: num carro leve, sai caro.
+ * Tamanhos de motor de veiculo, do mais fraco ao mais forte. Todos giram na mesma faixa; o que muda e a forca e o quanto gastam. Dos
+ * prontos, o maior aproveita menos do carvao; dos montados por pecas, aproveita mais, mas esquenta.
  */
 public enum EngineSize implements PartSpec {
-    COMPACT(100_000.0, 60.0, 128, 0.18, 0.04),
-    /** Montado peca por peca: da mais trabalho e aproveita melhor o carvao. */
-    ASSEMBLED(120_000.0, 90.0, 160, 0.22, 0.04),
-    STANDARD(300_000.0, 150.0, 256, 0.15, 0.05),
-    HEAVY(900_000.0, 380.0, 640, 0.13, 0.06);
+    COMPACT(100_000.0, 60.0, 128, 0.18, 0.04, 0.0),
+    /** Montado por pecas, dois cilindros: o ar basta para esfria-lo. */
+    ASSEMBLED(120_000.0, 90.0, 160, 0.22, 0.04, 1_900.0),
+    STANDARD(300_000.0, 150.0, 256, 0.15, 0.05, 0.0),
+    /** Montado por pecas, quatro cilindros em V: na forca maxima pede dois radiadores. */
+    V_BLOCK(400_000.0, 260.0, 384, 0.24, 0.04, 1_700.0),
+    HEAVY(900_000.0, 380.0, 640, 0.13, 0.06, 0.0),
+    /** Montado por pecas, oito cilindros: pede dois radiadores industriais. */
+    INDUSTRIAL(1_200_000.0, 700.0, 896, 0.26, 0.04, 3_500.0);
+
+    /** Parte do combustivel que vira calor no proprio motor; o resto sai pelo escape. */
+    private static final double HEAT_SHARE = 0.25;
 
     private final double watts;
     private final double massKg;
     private final int tank;
     private final double efficiency;
     private final double idle;
+    private final double airCooling;
 
-    EngineSize(double watts, double massKg, int tank, double efficiency, double idle) {
+    EngineSize(double watts, double massKg, int tank, double efficiency, double idle, double airCooling) {
         this.watts = watts;
         this.massKg = massKg;
         this.tank = tank;
         this.efficiency = efficiency;
         this.idle = idle;
+        this.airCooling = airCooling;
     }
 
     public double watts() {
@@ -41,6 +50,21 @@ public enum EngineSize implements PartSpec {
     /** Combustivel gasto por segundo (W). @param load parte da potencia em uso, de 0 a 1; em zero, so se mantem girando */
     public double fuelWatts(double load) {
         return watts * (idle + load) / efficiency;
+    }
+
+    /** Verdadeiro nos montados por pecas: esquentam e se gastam. Os prontos sao fechados e nao pedem cuidado. */
+    public boolean needsCare() {
+        return airCooling > 0.0;
+    }
+
+    /** Calor que o motor perde sozinho por grau acima do ar (W/K). */
+    double airCooling() {
+        return airCooling;
+    }
+
+    /** Calor que fica no motor (W). */
+    public double heatWatts(double load) {
+        return HEAT_SHARE * fuelWatts(load);
     }
 
     /** Quantos carvoes cabem. */

@@ -48,6 +48,14 @@ final class MovingParts {
     private static final List<MovingPart> CYLINDERS = List.of(CRANK.get(0), CRANK.get(1), part("engine_piston_front", SHAFT, slide(Y, SLOW, THROW)),
             part("engine_piston_back", SHAFT, slide(Y, SLOW, -THROW)));
 
+    /** Balancins em cima dos cilindros: duas metades que se revezam. */
+    private static final double ROCK = 0.5;
+    private static final List<MovingPart> V_BLOCK = List.of(CRANK.get(0), CRANK.get(1), part("v_rockers_front", SHAFT, slide(Y, SLOW, ROCK)), part("v_rockers_back", SHAFT, slide(Y, SLOW, -ROCK)));
+    private static final MovingPart ROTOR = part("engine_turbo", SHAFT, spin(X, 8, 13.4, 13, 3.0 * SLOW));
+    private static final List<MovingPart> TURBO = List.of(CRANK.get(0), CRANK.get(1), ROTOR);
+    private static final List<MovingPart> INDUSTRIAL = List.of(CRANK.get(0), CRANK.get(1), ROTOR, part("industrial_rockers_a", SHAFT, slide(Y, SLOW, ROCK)),
+            part("industrial_rockers_b", SHAFT, slide(Y, SLOW, -ROCK)));
+
     private static final Map<String, List<MovingPart>> BY_BLOCK = Map.ofEntries(
             Map.entry("shaft", List.of(AXLE)),
             Map.entry("hand_crank", List.of(STUB, part("crank_arm", SHAFT, spin(Z, 8, 8, 8, SLOW)))),
@@ -76,6 +84,19 @@ final class MovingParts {
             Map.entry("engine_block_3", CYLINDERS),
             Map.entry("engine_block_4", CYLINDERS),
             Map.entry("engine_block_5", CYLINDERS),
+            Map.entry("v_engine_block_1", CRANK),
+            Map.entry("v_engine_block_2", CRANK),
+            Map.entry("v_engine_block_3", CRANK),
+            Map.entry("v_engine_block_4", CRANK),
+            Map.entry("v_engine_block_5", CRANK),
+            Map.entry("v_engine_block_6", V_BLOCK),
+            Map.entry("industrial_engine_block_1", CRANK),
+            Map.entry("industrial_engine_block_2", CRANK),
+            Map.entry("industrial_engine_block_3", CRANK),
+            Map.entry("industrial_engine_block_4", CRANK),
+            Map.entry("industrial_engine_block_5", CRANK),
+            Map.entry("industrial_engine_block_6", TURBO),
+            Map.entry("industrial_engine_block_7", INDUSTRIAL),
             Map.entry("cockpit", List.of(part("steering_wheel", WORK, spin(Z, 8, 6, 3.2, 1.0)))),
             Map.entry("vehicle_wheel", List.of(part("wheel_tire", SHAFT, spin(Z, 8, 7, 8, 1.0)))),
             Map.entry("vehicle_wheel_medium", List.of(part("wheel_tire_medium", SHAFT, spin(Z, 8, 7, 8, 1.0)))),

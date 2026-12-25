@@ -4,8 +4,10 @@ import com.mechanica.core.MechanicaConstants;
 import com.mechanica.electrical.minecraft.PackedBattery;
 import com.mechanica.world.delivery.PackedCrate;
 import com.mechanica.world.delivery.Waybill;
+import com.mojang.serialization.Codec;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.item.component.CustomData;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -24,6 +26,10 @@ public final class ModDataComponents {
     /** Carga de uma bateria retirada do mundo. So existe se ela ja foi usada. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<PackedBattery>> BATTERY = REGISTER.register("battery",
             () -> DataComponentType.<PackedBattery>builder().persistent(PackedBattery.CODEC).networkSynchronized(PackedBattery.STREAM_CODEC).build());
+
+    /** Desgaste de um motor montado por pecas retirado do mundo, de 0 a 1. So existe se ele ja trabalhou. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Double>> ENGINE_WEAR = REGISTER.register("engine_wear",
+            () -> DataComponentType.<Double>builder().persistent(Codec.DOUBLE).networkSynchronized(ByteBufCodecs.DOUBLE).build());
 
     /** Pedido escrito numa guia de transporte. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Waybill>> WAYBILL = REGISTER.register("waybill",

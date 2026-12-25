@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mechanica:block/industrial_radiator"
+    },
+    "facing=east": {
+      "model": "mechanica:block/industrial_radiator",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mechanica:block/industrial_radiator",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanica:block/industrial_radiator",
+      "y": 270
+    }
+  }
+}

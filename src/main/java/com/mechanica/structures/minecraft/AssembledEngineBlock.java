@@ -1,8 +1,8 @@
 package com.mechanica.structures.minecraft;
 
 import com.mechanica.registry.ModBlockEntities;
+import com.mechanica.registry.ModDataComponents;
 import com.mechanica.registry.ModParticles;
-import com.mechanica.structures.vehicle.EngineSize;
 import com.mechanica.structures.vehicle.VehicleBlock;
 import com.mechanica.world.effect.Effects;
 import java.util.List;
@@ -30,15 +30,17 @@ import net.minecraft.world.phys.Vec3;
 
 /** Motor montado peca por peca, dentro do bloco fundido. Pronto, serve num veiculo ou parado, girando eixos. */
 public final class AssembledEngineBlock extends VehicleEngineBlock {
-    /** Quantas pecas de {@link EnginePart} ja estao no lugar. */
-    public static final IntegerProperty PARTS = IntegerProperty.create("parts", 0, EnginePart.values().length);
+    /** Quantas etapas do {@link EnginePlan} ja estao prontas. */
+    public static final IntegerProperty PARTS = IntegerProperty.create("parts", 0, EnginePlan.MOST_STEPS);
     /** Ligado, fora de um veiculo. */
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
-    private static final double BARE_KILOGRAMS = 55.0;
     private static final Vec3 EXHAUST = new Vec3(11.8 / 16.0, 1.0, 13.6 / 16.0);
 
-    public AssembledEngineBlock(BlockBehaviour.Properties properties) {
-        super(EngineSize.ASSEMBLED, properties, AssembledEngineBlock::new);
+    private final EnginePlan plan;
+
+    public AssembledEngineBlock(EnginePlan plan, BlockBehaviour.Properties properties) {
+        super(plan.size(), properties, p -> new AssembledEngineBlock(plan, p));
+        this.plan = plan;
         registerDefaultState(defaultBlockState().setValue(PARTS, 0).setValue(LIT, false));
     }
 
@@ -48,10 +50,14 @@ public final class AssembledEngineBlock extends VehicleEngineBlock {
         builder.add(PARTS, LIT);
     }
 
-    /** A proxima peca a encaixar; nulo se esta completo. */
-    static EnginePart missing(BlockState state) {
+    public EnginePlan plan() {
+        return plan;
+    }
+
+    /** A proxima etapa; nulo se esta completo. */
+    EnginePlan.Step missing(BlockState state) {
         int done = state.getValue(PARTS);
-        return done == EnginePart.values().length ? null : EnginePart.values()[done];
+        return done >= plan.steps().size() ? null : plan.steps().get(done);
     }
 
     /** Qualquer bloco: so muda se for um motor destes, ligado. */
@@ -71,11 +77,7 @@ public final class AssembledEngineBlock extends VehicleEngineBlock {
 
     @Override
     public double massKg(BlockState state) {
-        double sum = BARE_KILOGRAMS;
-        for (int i = 0; i < state.getValue(PARTS); i++) {
-            sum += EnginePart.values()[i].massKg();
-        }
-        return sum;
+        return plan.massKg(state.getValue(PARTS));
     }
 
     @Override
@@ -85,7 +87,7 @@ public final class AssembledEngineBlock extends VehicleEngineBlock {
 
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return level.isClientSide || !state.getValue(LIT) ? null : createTickerHelper(type, ModBlockEntities.ASSEMBLED_ENGINE.get(), AssembledEngineBlockEntity::serverTick);
+        return level.isClientSide ? null : createTickerHelper(type, ModBlockEntities.ASSEMBLED_ENGINE.get(), AssembledEngineBlockEntity::serverTick);
     }
 
     @Override
@@ -106,8 +108,21 @@ public final class AssembledEngineBlock extends VehicleEngineBlock {
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> lines, TooltipFlag flag) {
         super.appendHoverText(stack, context, lines, flag);
         int done = parts(stack);
-        int all = EnginePart.values().length;
-        lines.add((done == all ? Component.translatable("vehicle.mechanica.build.done") : Component.translatable("vehicle.mechanica.build.item", done, all, EnginePart.values()[done].item().getDescription()))
+        int all = plan.steps().size();
+        lines.add((done >= all ? Component.translatable("vehicle.mechanica.build.done") : Component.translatable("vehicle.mechanica.build.item", done, all, name(plan.steps().get(done))))
                 .withStyle(ChatFormatting.GRAY));
+        double wear = stack.getOrDefault(ModDataComponents.ENGINE_WEAR.get(), 0.0);
+        if (wear > 0.0) {
+            lines.add(Component.translatable("vehicle.mechanica.build.wear", Math.round(100.0 * wear)).withStyle(ChatFormatting.GRAY));
+        }
+    }
+
+    /** Nome da peca, com a quantidade se sao varias. */
+    static Component name(EnginePlan.Step step) {
+        return name(step.item().get(), step.count());
+    }
+
+    static Component name(Item item, int count) {
+        return count == 1 ? item.getDescription() : Component.literal(count + "x ").append(item.getDescription());
     }
 }

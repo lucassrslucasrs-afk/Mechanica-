@@ -31,7 +31,7 @@ class MovingPartsTest {
             files.forEach(p -> made.add(p.getFileName().toString().replace(".json", "")));
         }
         assertEquals(made, drawn);
-        MovingParts.blocks().forEach(b -> assertTrue(Files.exists(ASSETS.resolve("blockstates/" + b.replaceFirst("^cardan_.*", "cardan").replace("_upright", "").replaceFirst("^vehicle_wheel_.*", "vehicle_wheel").replaceFirst("^engine_block_.*", "engine_block") + ".json")), b));
+        MovingParts.blocks().forEach(b -> assertTrue(Files.exists(ASSETS.resolve("blockstates/" + b.replaceFirst("^cardan_.*", "cardan").replace("_upright", "").replaceFirst("^vehicle_wheel_.*", "vehicle_wheel").replaceFirst("engine_block_.*", "engine_block") + ".json")), b));
     }
 
     /** Tudo parte da pose de repouso, senao uma maquina parada apareceria no meio do movimento. */
@@ -49,7 +49,7 @@ class MovingPartsTest {
     void toolsFollowTheWork() {
         Set<String> onShaft = Set.of("stub", "shaft", "crank_arm", "joint_yoke", "water_wheel", "large_water_wheel", "clutch_in", "speed_in", "flywheel", "piston", "cogwheel", "large_cogwheel", "pulley_wheel",
                 "reverser_in", "reverser_idler", "cardan_north", "pump_axle_x", "pump_axle_y", "dynamo_rotor",
-                "motor_fan", "engine_axle", "engine_crank", "engine_piston_front", "engine_piston_back", "propeller_front", "propeller_back", "wheel_tire", "wheel_tire_medium", "wheel_tire_large");
+                "motor_fan", "engine_axle", "engine_crank", "engine_piston_front", "engine_piston_back", "engine_turbo", "v_rockers_front", "v_rockers_back", "industrial_rockers_a", "industrial_rockers_b", "propeller_front", "propeller_back", "wheel_tire", "wheel_tire_medium", "wheel_tire_large");
         for (String block : MovingParts.blocks()) {
             for (MovingPart p : MovingParts.of(block)) {
                 assertEquals(onShaft.contains(p.model()), p.drive() == MovingPart.Drive.SHAFT, p.model());

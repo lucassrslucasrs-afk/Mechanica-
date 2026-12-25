@@ -179,6 +179,66 @@
     "facing=west,lit=true,parts=5": {
       "model": "mechanica:block/engine_block_5",
       "y": 270
+    },
+    "facing=north,lit=false,parts=6": {
+      "model": "mechanica:block/engine_block_5"
+    },
+    "facing=north,lit=true,parts=6": {
+      "model": "mechanica:block/engine_block_5"
+    },
+    "facing=east,lit=false,parts=6": {
+      "model": "mechanica:block/engine_block_5",
+      "y": 90
+    },
+    "facing=east,lit=true,parts=6": {
+      "model": "mechanica:block/engine_block_5",
+      "y": 90
+    },
+    "facing=south,lit=false,parts=6": {
+      "model": "mechanica:block/engine_block_5",
+      "y": 180
+    },
+    "facing=south,lit=true,parts=6": {
+      "model": "mechanica:block/engine_block_5",
+      "y": 180
+    },
+    "facing=west,lit=false,parts=6": {
+      "model": "mechanica:block/engine_block_5",
+      "y": 270
+    },
+    "facing=west,lit=true,parts=6": {
+      "model": "mechanica:block/engine_block_5",
+      "y": 270
+    },
+    "facing=north,lit=false,parts=7": {
+      "model": "mechanica:block/engine_block_5"
+    },
+    "facing=north,lit=true,parts=7": {
+      "model": "mechanica:block/engine_block_5"
+    },
+    "facing=east,lit=false,parts=7": {
+      "model": "mechanica:block/engine_block_5",
+      "y": 90
+    },
+    "facing=east,lit=true,parts=7": {
+      "model": "mechanica:block/engine_block_5",
+      "y": 90
+    },
+    "facing=south,lit=false,parts=7": {
+      "model": "mechanica:block/engine_block_5",
+      "y": 180
+    },
+    "facing=south,lit=true,parts=7": {
+      "model": "mechanica:block/engine_block_5",
+      "y": 180
+    },
+    "facing=west,lit=false,parts=7": {
+      "model": "mechanica:block/engine_block_5",
+      "y": 270
+    },
+    "facing=west,lit=true,parts=7": {
+      "model": "mechanica:block/engine_block_5",
+      "y": 270
     }
   }
 }

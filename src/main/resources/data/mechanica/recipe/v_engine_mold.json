@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BIB",
+    "BMB",
+    "BIB"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:brick"
+    },
+    "I": {
+      "item": "mechanica:iron_plate"
+    },
+    "M": {
+      "item": "mechanica:engine_mold"
+    }
+  },
+  "result": {
+    "id": "mechanica:v_engine_mold",
+    "count": 1
+  }
+}

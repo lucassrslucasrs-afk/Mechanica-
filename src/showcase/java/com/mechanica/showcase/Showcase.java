@@ -112,6 +112,9 @@ public final class Showcase {
             new Shot("motor_etapas", 155.5, GROUND + 0.6, WIRES_Z + 4.6, 180.0F, 14.0F, 60, 1),
             new Shot("motor_ligado", 166.0, GROUND - 0.2, WIRES_Z + 2.4, 180.0F, 0.0F, 60, 40),
             new Shot("motor_tras", 165.2, GROUND + 1.0, WIRES_Z - 2.6, 8.0F, 20.0F, 20, 10),
+            new Shot("motor_v_etapas", 187.5, GROUND + 0.9, WIRES_Z + 5.0, 180.0F, 14.0F, 60, 1),
+            new Shot("motor_ind_etapas", 187.5, GROUND + 3.9, WIRES_Z + 5.0, 180.0F, 14.0F, 20, 1),
+            new Shot("motor_grande", 201.6, GROUND + 1.0, WIRES_Z + 3.6, 180.0F, 14.0F, 60, 40),
             new Shot("curto", 7.5, GROUND + 2.0, WIRES_Z + 3.4, 180.0F, 20.0F, 2, 60),
             new Shot("caixa", DROP_X - 3.0, GROUND + 9.4, DROP_Z + 9.0, 205.0F, 14.0F, SETTLE, 1),
             new Shot("cola", DROP_X - 3.0, GROUND + 9.4, DROP_Z + 9.0, 205.0F, 14.0F, SETTLE, 1),
@@ -507,6 +510,23 @@ public final class Showcase {
         place(level, on.east(3), block("electric_lamp").defaultBlockState());
         give(level, player, on, "minecraft:coal", 32);
         ((Operable) level.getBlockEntity(on)).useEmptyHand(player);
+        // motores maiores: as etapas em duas fileiras, e um de cada ligado com radiadores
+        for (int i = 0; i < 8; i++) {
+            place(level, o.offset(180 + 2 * i, 4, 0), facing(ModBlocks.INDUSTRIAL_ENGINE_BLOCK.get(), Direction.NORTH).setValue(com.mechanica.structures.minecraft.AssembledEngineBlock.PARTS, i));
+            if (i < 7) {
+                place(level, o.offset(180 + 2 * i, 1, 0), facing(ModBlocks.V_ENGINE_BLOCK.get(), Direction.NORTH).setValue(com.mechanica.structures.minecraft.AssembledEngineBlock.PARTS, i));
+                place(level, o.offset(180 + 2 * i, 0, 0), Blocks.SMOOTH_STONE.defaultBlockState());
+            }
+            place(level, o.offset(180 + 2 * i, 3, 0), Blocks.SMOOTH_STONE.defaultBlockState());
+        }
+        for (int i = 0; i < 2; i++) {
+            BlockPos big = o.offset(200 + 3 * i, 1, 0);
+            place(level, big, facing(i == 0 ? ModBlocks.V_ENGINE_BLOCK.get() : ModBlocks.INDUSTRIAL_ENGINE_BLOCK.get(), Direction.SOUTH)
+                    .setValue(com.mechanica.structures.minecraft.AssembledEngineBlock.PARTS, 6 + i));
+            place(level, big.east(), facing(i == 0 ? ModBlocks.ENGINE_RADIATOR.get() : ModBlocks.INDUSTRIAL_RADIATOR.get(), Direction.SOUTH));
+            give(level, player, big, "minecraft:coal", 32);
+            ((Operable) level.getBlockEntity(big)).useEmptyHand(player);
+        }
         // cardas: na diagonal com cada barra, e um que muda de direcao
         cardan(level, player, o.offset(119, 0, 0), new BlockPos(4, 1, -2), Direction.WEST, "driveshaft");
         cardan(level, player, o.offset(119, 2, -4), new BlockPos(4, 0, 3), Direction.NORTH, "driveshaft");

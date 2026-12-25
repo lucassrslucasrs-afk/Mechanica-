@@ -1,0 +1,6 @@
+{
+  "material": "mechanica:steel",
+  "mold": "mechanica:industrial_engine_mold",
+  "ingots": 17.0,
+  "output": "mechanica:industrial_engine_block"
+}

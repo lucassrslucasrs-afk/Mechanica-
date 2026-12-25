@@ -32,6 +32,7 @@ import com.mechanica.registry.ModEntities;
 import com.mechanica.storage.minecraft.ProductionNetwork;
 import com.mechanica.structures.minecraft.AssembledEngineBlock;
 import com.mechanica.world.delivery.DeliveryNetwork;
+import java.util.List;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
@@ -106,8 +107,8 @@ public final class MechanicaClient {
 
     private void clientSetup(FMLClientSetupEvent event) {
         Mechanica.LOGGER.info("[{}] Client setup", MechanicaConstants.MOD_ID);
-        event.enqueueWork(() -> ItemProperties.register(ModBlocks.ENGINE_BLOCK.asItem(), ResourceLocation.fromNamespaceAndPath(MechanicaConstants.MOD_ID, "parts"),
-                (stack, level, holder, seed) -> AssembledEngineBlock.parts(stack)));
+        event.enqueueWork(() -> List.of(ModBlocks.ENGINE_BLOCK, ModBlocks.V_ENGINE_BLOCK, ModBlocks.INDUSTRIAL_ENGINE_BLOCK).forEach(block -> ItemProperties.register(block.asItem(), ResourceLocation.fromNamespaceAndPath(MechanicaConstants.MOD_ID, "parts"),
+                (stack, level, holder, seed) -> AssembledEngineBlock.parts(stack))));
         event.enqueueWork(() -> ModBlocks.BATTERIES.values().forEach(battery -> ItemProperties.register(battery.asItem(),
                 ResourceLocation.fromNamespaceAndPath(MechanicaConstants.MOD_ID, "charge"), (stack, level, holder, seed) -> BatteryItem.bars(stack))));
     }

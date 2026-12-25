@@ -9,6 +9,8 @@
     "mechanica:plate_mold",
     "mechanica:steel_tool_bit",
     "mechanica:strong_glue",
-    "mechanica:waybill"
+    "mechanica:waybill",
+    "mechanica:v_engine_mold",
+    "mechanica:industrial_engine_mold"
   ]
 }

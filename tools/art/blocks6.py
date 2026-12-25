@@ -140,6 +140,58 @@ def throw(z, side):
 part('engine_crank', {'a': crank_t, 's': s_steel}, [journal(3, 3.3), journal(7.1, 8.9), journal(12.7, 13)] + throw(3.3, 1) + throw(8.9, -1))
 for n, z in (('front', 5.2), ('back', 10.8)):
     part('engine_piston_' + n, {'a': steel, 'r': s_dark, 's': s_steel}, [box((5.2, 9.9, z - 2), (10.8, 12.1, z + 2), '#a'), box((5.1, 11.2, z - 2.1), (10.9, 11.6, z + 2.1), '#r'), box((7.3, 7.4, z - .7), (8.7, 9.9, z + .7), '#s')])
+# quatro cilindros em V: dois bancos inclinados, bomba na frente, entrada de carvao no vale
+cap = tex('engine_cap', panel(TEAL, 235)); chief = tex('engine_chief', panel(BLUE, 236)); case = tex('engine_case', panel(DARK, 237)); hole = tex('engine_bore', (lambda t: t.disc(3.5, 7.5, 2.6, DARK[0]).disc(11.5, 7.5, 2.6, DARK[0]).ring(3.5, 7.5, 2.6, 3.4, STEEL).ring(11.5, 7.5, 2.6, 3.4, STEEL))(Tex(fill=SLATE[3]).grain(SLATE, 238, .15)))
+crown = tex('engine_crown', (lambda t: [t.disc(x, 7.5, 2.4, STEEL[3]).disc(x, 7.5, 1, STEEL[1]) for x in (3.5, 11.5)] and t)(Tex(fill=SLATE[3]).grain(SLATE, 238, .15)))
+VB = {'c': cast, 'h': cap, 'd': dark, 's': s_steel, 'k': s_copper, 'b': s_brass, 'w': s_dark, 'f': fin, 'o': hole, 'r': crown}
+def tilt(els, side): return [dict(e, rotation={'angle': -22.5 * side, 'axis': 'z', 'origin': [8, 8, 8]}) for e in els]
+def bankv(side, top):
+    """Um banco: nervuras de esfriar e a face de cima, que mostra os furos ou os pistoes."""
+    x0, x1 = (8.6, 13.2) if side > 0 else (2.8, 7.4)
+    return tilt([box((x0, 9.6, 2.4), (x1, 14.2, 7.6), '#f', up=dict(texture=top[0], uv=[0, 4, 7, 12])), box((x0, 9.6, 8.4), (x1, 14.2, 13.6), '#f', up=dict(texture=top[1], uv=[8, 4, 15, 12]))], side)
+VBASE = [box((1, 0, 1), (15, 2.2, 15), '#d'), box((3, 2.2, 1.2), (13, 11, 2.4), '#c'), box((3, 2.2, 13.6), (13, 11, 14.8), '#c'), box((2.2, 2.2, 2.4), (3.6, 5.2, 13.6), '#c'), box((12.4, 2.2, 2.4), (13.8, 5.2, 13.6), '#c'),
+    box((2.8, 13, 13.7), (5.2, 15.6, 15.2), '#w'), box((10.8, 13, 13.7), (13.2, 15.6, 15.2), '#w')]
+def vstage(i):
+    tops = [('#o', '#o'), ('#o', '#o'), ('#r', '#o')][i] if i < 3 else ('#r', '#r')
+    out = VBASE + bankv(1, tops) + bankv(-1, tops)
+    if i >= 4: out = out + [box((4.4, 2.4, .1), (11.6, 5.2, 1.2), '#k'), box((1, 3, .4), (4.4, 4.4, 1.2), '#k'), box((11.6, 3, .4), (15, 4.4, 1.2), '#k'), box((1, 3, 1.2), (2.2, 4.4, 13), '#k'), box((13.8, 3, 1.2), (15, 4.4, 13), '#k')]
+    if i >= 5: out = out + [box((6.6, 12.2, 3), (9.4, 13.4, 13), '#k'), box((6.2, 13.4, 5.4), (9.8, 16, 10.6), '#k'), box((6.9, 11, 4), (9.1, 12.2, 12), '#b')]
+    if i >= 6: out = out + tilt([box((9, 14.2, 2.8), (12.8, 15, 13.2), '#h')], 1) + tilt([box((3.2, 14.2, 2.8), (7, 15, 13.2), '#h')], -1) + [box((14, 5.4, 9), (15.6, 8.4, 13), '#b'), box((.4, 5.4, 9), (2, 8.4, 13), '#b')]
+    return json.loads(json.dumps(out))
+for i in range(7):
+    model(f'v_engine_block_{i}', VB, vstage(i), cast); PARTS_OF[f'v_engine_block_{i}'] = [] if i == 0 else CRANKED + (['v_rockers_front', 'v_rockers_back'] if i == 6 else [])
+for n, z in (('front', 4), ('back', 9.8)):
+    part('v_rockers_' + n, {'b': s_brass, 's': s_steel}, [b for sd in (1, -1) for b in tilt([box((10.2 if sd > 0 else 4.2, 14.6, z), (11.8 if sd > 0 else 5.8, 15.6, z + 2.2), '#b')], sd)])
+# industrial: oito cilindros em pe, em duas filas, com turbina na traseira
+IB = {'c': case, 'h': chief, 'd': dark, 's': s_steel, 'k': s_copper, 'b': s_brass, 'w': s_dark, 'f': fin, 'r': steel}
+rows = [(x, z) for x in (.6, 10.2) for z in (1.4, 4.5, 7.6, 10.7)]
+IBASE = [box((0, 0, 0), (16, 2.4, 16), '#d'), box((1.6, 2.4, .6), (14.4, 10.4, 1.8), '#c'), box((1.6, 2.4, 14.2), (14.4, 10.4, 15.4), '#c'), box((.6, 2.4, 1.8), (2.4, 5, 14.2), '#c'), box((13.6, 2.4, 1.8), (15.4, 5, 14.2), '#c'), box((.4, 10.4, .8), (15.6, 11.2, 15.2), '#c')]
+def istage(i):
+    n = 0 if i < 2 else 4 if i == 2 else 8
+    out = IBASE + [box((x, 11.2, z), (x + 5.2, 11.8 if k >= n else 13.8, z + 2.7), '#s' if k >= n else '#f') for k, (x, z) in enumerate(rows)]
+    if i >= 4: out = out + [box((3.4, 2.6, -.4 + .5), (12.6, 5, .6), '#k'), box((-.6 + .6, 5.6, 2), (1.2, 7, 14), '#k'), box((14.8, 5.6, 2), (16, 7, 14), '#k')]
+    if i >= 5: out = out + [box((6, 11.2, 1.6), (10, 13.2, 9.6), '#k'), box((6.6, 13.2, 2.4), (9.4, 16, 5), '#k'), box((6.6, 13.2, 6), (9.4, 16, 8.6), '#k')]
+    if i >= 6: out = out + [box((6.6, 11.2, 11), (9.4, 15.6, 11.8), '#w'), box((2.4, 13.8, 13.4), (4.8, 16, 15.6), '#w'), box((11.2, 13.8, 13.4), (13.6, 16, 15.6), '#w'), box((4.8, 12.4, 14.2), (11.2, 14.4, 15.4), '#k')]
+    if i >= 7: out = out + [box((1, 13.8, 1.2), (5.4, 14.6, 13.2), '#h'), box((10.6, 13.8, 1.2), (15, 14.6, 13.2), '#h'), box((13.8, 7.2, 5), (15.8, 10.2, 11), '#b'), box((.2, 7.2, 5), (2.2, 10.2, 11), '#b')]
+    return json.loads(json.dumps(out))
+for i in range(8):
+    model(f'industrial_engine_block_{i}', IB, istage(i), case); PARTS_OF[f'industrial_engine_block_{i}'] = [] if i == 0 else CRANKED + (['engine_turbo'] if i >= 6 else []) + (['industrial_rockers_a', 'industrial_rockers_b'] if i == 7 else [])
+part('engine_turbo', {'b': s_brass, 's': steel}, [box((5.6, 12.9, 12.5), (10.4, 13.9, 13.5), '#s')] + wheel('x', (6.4, 13.4, 13), 1.5, 1, '#b') + wheel('x', (9.6, 13.4, 13), 1.5, 1, '#b'))
+for n, o in (('a', 0), ('b', 1)):
+    part('industrial_rockers_' + n, {'b': s_brass}, [box((x + 1.6, 14.2, z + .7), (x + 3.6, 15.4, z + 2), '#b') for k, (x, z) in enumerate(rows) if (k + k // 4) % 2 == o])
+# radiadores
+core = Tex(fill=COPPER[1])
+for y in range(16):
+    for x in range(16): core.px(x, y, COPPER[[3, 0, 2, 0][(x + (y // 4) * 2) % 4]] if y % 4 else COPPER[4 if x % 5 else 3])
+core = tex('radiator_core', core)
+grille = Tex(fill=DARK[1])
+for r0, r1, c in ((0, 1.6, BRASS), (6.6, 7.6, STEEL)): grille.ring(7.5, 7.5, r0, r1, c)
+for k in range(2, 7):
+    for x, y in ((7 + k, 7 - k // 2), (8 - k, 8 + k // 2), (7 - k // 2, 8 - k), (8 + k // 2, 7 + k)): grille.px(x, y, STEEL[3]).px(x, y + 1, STEEL[1])
+grille = tex('radiator_grille', grille)
+model('engine_radiator', {'a': core, 'b': s_brass, 'd': s_dark}, [box((1.4, 2.4, 6), (14.6, 13.6, 10), '#a'), box((0, 0, 5), (16, 2.4, 11), '#b'), box((0, 13.6, 5), (16, 16, 11), '#b'), box((0, 2.4, 5), (1.4, 13.6, 11), '#d'), box((14.6, 2.4, 5), (16, 13.6, 11), '#d'), box((6.8, 14.4, 4.2), (9.2, 15.8, 5), '#d')], s_brass)
+model('industrial_radiator', {'a': core, 'g': grille, 'c': case, 'b': s_brass, 'k': s_copper}, [box((1.2, 1.2, 3), (14.8, 14.8, 13), '#a', north='#g', south='#a'), *[box((0, y, 2), (16, y + 1.2, 14), '#c') for y in (0, 14.8)], *[box((x, 1.2, 2), (x + 1.2, 14.8, 14), '#c') for x in (0, 14.8)], *[box((x, y, 13), (x + 2, y + 2, 14.6), '#k') for x, y in ((2, 2), (12, 12))]], case)
+PARTS_OF['engine_radiator'] = PARTS_OF['industrial_radiator'] = []
 part('engine_axle', {'a': shaft_x, 'e': steel, 'b': s_brass}, [box((6, 6, 0), (10, 10, 3), '#a', north='#e', south='#e'), box((6, 6, 13), (10, 10, 16), '#a', north='#e', south='#e')] + wheel('z', (8, 8, 1.1), 2.6, .5, '#b') + wheel('z', (8, 8, 15.3), 2.6, .5, '#b'))
 
 g = Tex()
@@ -173,3 +225,25 @@ for x in (3, 11): i.rect(x, 4, x + 1, 7, CREAM[3]).rect(x, 2, x + 1, 3, STEEL[3]
 ITEMS['igniter'] = i
 i = bricks(BRICK, 234)  # molde: a caixa com a forma do bloco no meio
 i.rect(3, 3, 12, 12, BRICK[0]).rect(4, 4, 11, 11, DARK[1]).ring(6, 7.5, 0, 1.4, BRICK).ring(9.6, 7.5, 0, 1.4, BRICK).rect(4, 11, 11, 11, DARK[3]); ITEMS['engine_mold'] = i
+
+import copy
+def tint(name, pairs):
+    """Copia de um icone com outras cores."""
+    t = copy.deepcopy(ITEMS[name]); m = {tuple(a[k]): tuple(b[k]) for a, b in pairs for k in range(5)}
+    for x in range(16):
+        for y in range(16):
+            p = t.im.getpixel((x, y))
+            if p[3] and p[:3] in m: t.px(x, y, m[p[:3]])
+    return t
+ITEMS['heavy_crankshaft'] = tint('crankshaft', [(STEEL, BLUE), (BRASS, STEEL)]); ITEMS['reinforced_piston'] = tint('engine_piston', [(STEEL, BLUE), (SLATE, BRASS)])
+i = Tex()  # bomba de agua: corpo redondo com rotor e dois bocais
+i.disc(7.5, 8.5, 5.4, COPPER[1]).disc(7.5, 8.5, 4.6, COPPER[2]).ring(7.5, 8.5, 3.6, 4.6, COPPER).disc(7.5, 8.5, 2.6, WATER[2]).rect(7, 6, 8, 11, STEEL[3]).rect(5, 8, 10, 9, STEEL[3]).px(7, 8, BRASS[3]).px(8, 9, BRASS[1])
+i.rect(6, 0, 9, 3, COPPER[3]).rect(6, 0, 9, 0, COPPER[4]).rect(13, 7, 15, 10, COPPER[2]).rect(15, 7, 15, 10, COPPER[0]); ITEMS['engine_water_pump'] = i
+i = Tex()  # turbo: duas rodas de pas num eixo
+i.rect(2, 7, 13, 8, STEEL[2]).rect(2, 7, 13, 7, STEEL[4])
+for x in (2, 10): i.rect(x, 2, x + 3, 13, BRASS[2]).rect(x, 2, x, 13, BRASS[4]).rect(x + 3, 2, x + 3, 13, BRASS[0]); [i.rect(x + 1, y, x + 2, y, STEEL[3] if y % 4 == 3 else BRASS[1]) for y in range(3, 13, 2)]
+i.rect(6, 5, 9, 10, SLATE[2]).rect(6, 5, 9, 5, SLATE[4]).rect(6, 10, 9, 10, SLATE[0]); ITEMS['turbocharger'] = i
+for n, sd, holes in (('v_engine_mold', 239, ((5, 5), (10, 5), (5, 10), (10, 10))), ('industrial_engine_mold', 240, tuple((x, y) for x in (5, 10) for y in (4, 6, 9, 11)))):
+    i = bricks(BRICK, sd); i.rect(2, 2, 13, 13, BRICK[0]).rect(3, 3, 12, 12, DARK[1])
+    for x, y in holes: i.rect(x - 1, y, x + 1, y + (1 if len(holes) == 4 else 0), BRICK[3]).px(x - 1, y, BRICK[4])
+    ITEMS[n] = i

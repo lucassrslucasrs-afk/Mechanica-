@@ -90,7 +90,8 @@ class EconomyTest {
     @Test
     void nothingIsFree() throws IOException {
         for (Economy.Batch b : economy.batches) {
-            assertTrue(economy.cost(b) > 0 && economy.cost(b) < 1000, b.id() + " " + economy.cost(b));
+            double pieces = b.id().startsWith("casting/") ? 100.0 : 1.0; // a fundicao e contada de cem em cem pecas
+            assertTrue(economy.cost(b) > 0 && economy.cost(b) / pieces < 1000, b.id() + " " + economy.cost(b));
         }
         Map<String, Double> raw = Map.of("mechanica:iron", economy.priceOf("minecraft:raw_iron"), "mechanica:copper", economy.priceOf("minecraft:raw_copper"));
         for (Map.Entry<String, Map<String, Object>> e : Crafting.read(Crafting.DATA.resolve("mechanica/charge")).entrySet()) {

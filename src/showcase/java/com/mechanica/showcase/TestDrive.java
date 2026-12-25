@@ -102,7 +102,7 @@ final class TestDrive {
         Leg l = r.legs().get(leg);
         hold(game, l);
         look(game, r);
-        game.options.hideGui = !r.name().equals("marchas") && !r.name().equals("seco"); // nestas, para ver o painel
+        game.options.hideGui = !r.name().equals("marchas") && !r.name().equals("seco") && !r.name().equals("montado"); // nestas, para ver o painel
         if (l.tap() == REFUEL) {
             refuel(game, tick);
         } else if (tick == 1 && l.tap() != 0) {

@@ -27,6 +27,8 @@
       "mechanica:plate_mold",
       "mechanica:gear_mold",
       "mechanica:engine_mold",
+      "mechanica:v_engine_mold",
+      "mechanica:industrial_engine_mold",
       "mechanica:foundry",
       "mechanica:casting_table"
     ]

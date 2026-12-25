@@ -85,6 +85,15 @@ engine = dict(id='engine', yaw=20, icon='engine_block', items=['engine_block', '
     dict(add={EN: eng(5, 'true'), (1, 1, 0): 'shaft[axis=x]', (2, 1, 0): 'generator[facing=east]'}, turn=turning((EN, (1, 1, 0), (2, 1, 0)), FAST), text=('Ponha carvão e clique com a mão vazia para ligar. Parado no chão, ele dá até 40 kW; num veículo, 120 kW, e aí quem liga é o R.', 'Add coal and click with an empty hand to start it. On the ground it gives up to 40 kW; in a vehicle, 120 kW, started with R.')),
 ])
 
+big = lambda n, i, lit='false': f'{n}_engine_block[facing=south,lit={lit},parts={i}]'
+VP, IP = (0, 1, 0), (4, 1, 0); FLOOR = {(x, 0, 0): 'minecraft:smooth_stone' for x in range(6)}; RADS = {(1, 1, 0): 'engine_radiator[facing=south]', (1, 2, 0): 'engine_radiator[facing=south]'}
+engines = dict(id='engines', yaw=20, icon='v_engine_block', items=['v_engine_block', 'industrial_engine_block', 'v_engine_mold', 'industrial_engine_mold', 'heavy_crankshaft', 'reinforced_piston', 'engine_water_pump', 'turbocharger', 'engine_radiator', 'industrial_radiator'], title=('Motores maiores', 'Bigger engines'), steps=[
+    dict(add={**FLOOR, VP: big('v', 6)}, mark=[VP], text=('O motor em V tem 4 cilindros e 400 kW. O bloco leva 14 lingotes de aço, e as peças grandes entram de duas em duas: junte a quantidade na mão antes de clicar.', 'The V engine has 4 cylinders and 400 kW. The block takes 14 steel ingots, and large parts go in two at a time: hold the full amount before clicking.')),
+    dict(add={IP: big('industrial', 7)}, mark=[IP], text=('O industrial tem 8 cilindros e 1200 kW. Pede peças de aço temperado, duas bombas de água e um turbocompressor. O bloco leva 17 lingotes.', 'The industrial engine has 8 cylinders and 1200 kW. It needs hardened steel parts, two water pumps and a turbocharger. The block takes 17 ingots.')),
+    dict(add={**RADS, (5, 1, 0): 'industrial_radiator[facing=south]', (5, 2, 0): 'industrial_radiator[facing=south]'}, mark=[*RADS, (5, 1, 0), (5, 2, 0)], text=('Eles esquentam. Encoste radiadores no motor, ou um no outro: dois comuns para o motor em V e dois industriais para o industrial.', 'They run hot. Put radiators against the engine, or against each other: two plain ones for the V engine and two industrial ones for the industrial engine.')),
+    dict(add={VP: big('v', 6, 'true'), IP: big('industrial', 7, 'true')}, turn=turning((VP, IP), FAST), text=('Acima de 110 °C o motor solta vapor, perde força e gasta os pistões. Quando o motor avisar, clique nele, desligado, com pistões novos.', 'Above 110 °C the engine steams, loses power and wears its pistons. When it tells you, click it, switched off, with new pistons.')),
+])
+
 # ---------- 6 eletricidade ----------
 G, GE = (0, 0, 0), (0, 0, -1); wire = {(0, 1, 0): 'electric_cable', (1, 1, 0): 'electric_cable'}; far = {(3, 1, 0): 'electric_cable', (4, 1, 0): 'electric_cable'}
 electricity = dict(id='electricity', icon='electric_lamp', items=['generator', 'electric_cable', 'electric_motor', 'electric_lamp', 'circuit_breaker', 'fuse_box', 'transformer', 'basic_battery', 'advanced_battery', 'industrial_battery', 'electric_heater', 'heat_conductor'], title=('Eletricidade', 'Electricity'), steps=[
@@ -194,4 +203,4 @@ trouble = dict(id='trouble', icon='minecraft:iron_ingot', items=['machine_contro
     dict(remove=[(3, 0, 1)], turn=turning((E, S1, S2, P), FAST), mark=[P], text=('Máquinas se gastam. Clique com um lingote de ferro para consertar. Num veículo, o painel avisa peça solta, engrenagem travada e falta de força.', 'Machines wear out. Click with an iron ingot to repair. In a vehicle, the panel warns about loose parts, jammed gears and lack of power.')),
 ])
 
-LESSONS = [power, free, gears, cardan, line, metal, machining, engine, electricity, steam, core, bearing, piston, car, wheels, helicopter, airplane, deliveries, trouble]
+LESSONS = [power, free, gears, cardan, line, metal, machining, engine, engines, electricity, steam, core, bearing, piston, car, wheels, helicopter, airplane, deliveries, trouble]

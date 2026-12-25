@@ -71,6 +71,9 @@ final class VehicleHud {
             String left = Double.isNaN(i.fuelMinutes()) ? "" : String.format(Locale.ROOT, i.fuelMinutes() < 10.0 ? " (~%.1f min)" : " (~%.0f min)", i.fuelMinutes());
             out.add(new Line(Component.translatable("vehicle.mechanica.fuel").append(String.format(Locale.ROOT, ": %.0f%%", 100.0 * i.fuel()) + left), i.fuel() < LOW_FUEL ? ALERT : NORMAL));
         }
+        if (!Double.isNaN(i.engineCelsius())) {
+            out.add(new Line(Component.translatable("vehicle.mechanica.build.heat", Math.round(i.engineCelsius())), i.warnings().contains(VehicleState.Warning.HOT_ENGINE) ? ALERT : NORMAL));
+        }
         if (!Double.isNaN(i.revs())) {
             out.add(new Line(Component.translatable("vehicle.mechanica.revs", Math.round(i.revs() * Instruments.MAX_RPM), Math.round(Instruments.MAX_RPM)), i.revs() > RED_LINE ? ALERT : NORMAL));
         }

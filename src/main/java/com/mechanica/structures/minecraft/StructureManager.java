@@ -42,6 +42,7 @@ import com.mechanica.structures.vehicle.Vehicle;
 import com.mechanica.structures.vehicle.VehicleBlock;
 import com.mechanica.structures.vehicle.VehicleBuilder;
 import com.mechanica.structures.vehicle.VehicleKind;
+import com.mechanica.world.effect.Effects;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -65,6 +66,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.storage.LevelResource;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3d;
 import org.joml.Vector3dc;
 
@@ -85,6 +87,7 @@ public final class StructureManager {
     /** Reenvio do movimento das pecas mesmo sem mudanca (ticks), para quem acabou de chegar. */
     private static final int MOTION_REFRESH = 20;
     private static final int STORES_INTERVAL = 20;
+    private static final int STEAM_TICKS = 8;
     /** O kit de teste nao gasta nada (W). */
     private static final double KIT_SUPPLY = 1.0e12;
     private static final Map<ServerLevel, StructureManager> MANAGERS = new WeakHashMap<>();
@@ -488,7 +491,7 @@ public final class StructureManager {
     /** O que o painel do piloto mostra agora. */
     public Instruments panel(UUID id) {
         Active a = active.get(id);
-        return a.vehicle.instruments().withFuel(a.stores.fuelFraction(), a.stores.fuelMinutes());
+        return a.vehicle.instruments().withEngine(a.stores.fuelFraction(), a.stores.fuelMinutes(), a.stores.hottestCelsius(), a.stores.warnings());
     }
 
     /** Falso so se ha motor e nenhum tem com que girar. */
@@ -645,17 +648,26 @@ public final class StructureManager {
             a.keys = PilotKeys.NONE;
         }
         a.vehicle.setPushed(hands.hold(a.structure.id()));
-        double supply = a.built == null ? KIT_SUPPLY : a.stores.hasFuel() ? a.built.parts().installedWatts() : 0.0;
+        double supply = a.built == null ? KIT_SUPPLY : a.stores.hasFuel() ? a.stores.availableWatts() : 0.0;
         a.vehicle.tick(a.body, manned ? a.keys : null, supply, air, level.getSeaLevel(), collisions.terrain(), TICK_SECONDS);
         a.cues.listen(level, a.body.position(), a.vehicle, a.built != null && a.built.parts().installedWatts() > 0.0, supply > 0.0);
         if (a.vehicle.running()) {
             if (a.built != null) {
                 a.stores.burn(1000.0 * a.vehicle.instruments().powerKilowatts(), TICK_SECONDS);
+                if (level.getGameTime() % STEAM_TICKS == 0) {
+                    a.stores.hotEngines().forEach(p -> steam(a, p));
+                }
             }
             collisions.wake(a.bodyId); // parado no ar ou no chao, ainda precisa responder aos comandos
         } else {
-            a.stores.rest();
+            a.stores.rest(TICK_SECONDS);
         }
+    }
+
+    /** Vapor em cima de um motor quente demais. */
+    private void steam(Active a, GridPos engine) {
+        Vector3d at = a.body.toWorld(new Vector3d(engine.x() + 0.5, engine.y() + 1.0, engine.z() + 0.5), new Vector3d());
+        Effects.steam(level, new Vec3(at.x, at.y, at.z), 2);
     }
 
     /** Garante a entidade enquanto o lugar estiver carregado; o jogo a descarta junto com o chunk. */

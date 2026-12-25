@@ -136,8 +136,8 @@ public final class Soundscape {
     private static Noise noise(EngineSize size) {
         return switch (size) {
             case COMPACT, ASSEMBLED -> Noise.ENGINE_COMPACT;
-            case STANDARD -> Noise.ENGINE;
-            case HEAVY -> Noise.ENGINE_HEAVY;
+            case STANDARD, V_BLOCK -> Noise.ENGINE;
+            case HEAVY, INDUSTRIAL -> Noise.ENGINE_HEAVY;
         };
     }
 

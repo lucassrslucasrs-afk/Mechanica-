@@ -29,7 +29,11 @@ public enum VehicleState {
         /** Nao pegou, ou morreu, por falta de combustivel. */
         NO_FUEL,
         /** O piloto acelera com o motor desligado. */
-        ENGINE_OFF
+        ENGINE_OFF,
+        /** Quente demais: falta radiador, e ele perde forca para se proteger. */
+        HOT_ENGINE,
+        /** Pistoes gastos: menos forca e mais carvao. */
+        WORN_ENGINE
     }
 
     public String translationKey() {
