@@ -61,6 +61,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.storage.LevelResource;
@@ -475,7 +476,7 @@ public final class StructureManager {
     }
 
     /** Abastece um motor de um veiculo montado. @return o que dizer ao jogador, ou nulo se nada mudou */
-    public Component refuel(UUID id, GridPos engine, ItemStack stack, ServerPlayer player) {
+    public Component refuel(UUID id, GridPos engine, ItemStack stack, Player player) {
         Active a = active.get(id);
         if (a == null || !a.stores.refuel(engine, stack, player)) {
             return null;
