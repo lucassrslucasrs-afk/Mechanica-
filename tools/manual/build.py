@@ -12,7 +12,8 @@ def reach(state, side):
     f = props.get('facing'); back = {'north': 'south', 'south': 'north', 'east': 'west', 'west': 'east'}.get(f)
     if n == 'fluid_valve': return SIDES[side][' xyz'.index(props['axis']) - 1] != 0
     if n in ('circuit_breaker', 'fuse_box', 'transformer'): return side in (f, back)
-    if n == 'electric_lamp' or n == 'electric_motor' or n.endswith('motor_housing') or n == 'generator' or n.endswith('battery') or n == 'electric_heater': return True
+    if n.endswith('_battery'): return side == props.get('terminals', 'up')
+    if n == 'electric_lamp' or n == 'electric_motor' or n.endswith('motor_housing') or n == 'generator' or n == 'electric_heater': return True
     if n == 'boiler': return side == 'up' if props.get('_for') == 'steam' else side not in ('up', f)
     if n == 'steam_turbine': return side == 'up'
     if n in ('storage_tank', 'condenser'): return True
