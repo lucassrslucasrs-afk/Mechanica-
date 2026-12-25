@@ -55,6 +55,7 @@ import com.mechanica.structures.vehicle.VehicleState;
 import com.mechanica.structures.vehicle.WheelSize;
 import com.mechanica.structures.vehicle.WheelSpec;
 import java.util.EnumSet;
+import com.mojang.logging.LogUtils;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -1114,18 +1115,33 @@ public final class MachineGameTests {
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.INGOT_MOLD.get()));
         helper.useBlock(table, player);
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-        long start = helper.getTick();
-        long[] first = new long[1];
-        helper.onEachTick(() -> {
-            helper.useBlock(table, player); // tira o que estiver pronto
-            if (first[0] == 0 && player.getInventory().countItem(ModItems.STEEL_INGOT.get()) > 0) {
-                first[0] = helper.getTick() - start;
-            }
+        helper.onEachTick(() -> helper.useBlock(table, player)); // tira o que estiver pronto
+        helper.succeedWhen(() -> {
+            int steel = player.getInventory().countItem(ModItems.STEEL_INGOT.get());
+            helper.assertTrue(steel >= 8, steel + " de aco; fundicao: " + report(helper, foundry) + "; mesa: " + report(helper, table));
+            LogUtils.getLogger().info("[aco] 8 lingotes em {} s", helper.getTick() / 20);
         });
-        helper.succeedWhen(() -> helper.assertTrue(player.getInventory().countItem(ModItems.STEEL_INGOT.get()) >= 8,
-                player.getInventory().countItem(ModItems.STEEL_INGOT.get()) + " de aco, " + player.getInventory().countItem(Items.IRON_INGOT) + " de ferro; fundicao: " + report(helper, foundry)
-                        + "; mesa: " + report(helper, table)));
-        helper.runAtTickTime(11990, () -> com.mojang.logging.LogUtils.getLogger().info("[aco] primeiro lingote em {} ticks", first[0]));
+    }
+
+    /** Oito lingotes de aco viram um bloco de motor, com agua encostada na mesa. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 12000)
+    public static void engineBlockIsCast(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        BlockPos foundry = at(4);
+        BlockPos table = foundry.south();
+        helper.setBlock(foundry, ModBlocks.FOUNDRY.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
+        helper.setBlock(table, ModBlocks.CASTING_TABLE.get());
+        helper.setBlock(table.east(), Blocks.WATER);
+        for (ItemStack stack : List.of(new ItemStack(Items.COAL, 64), new ItemStack(ModItems.STEEL_INGOT.get(), 8))) {
+            player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+            helper.useBlock(foundry, player);
+        }
+        click(helper, table, player, ModItems.ENGINE_MOLD.get());
+        helper.onEachTick(() -> helper.useBlock(table, player));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(player.getInventory().countItem(ModBlocks.ENGINE_BLOCK.asItem()) == 1, "fundicao: " + report(helper, foundry) + "; mesa: " + report(helper, table));
+            LogUtils.getLogger().info("[aco] bloco de motor em {} s", helper.getTick() / 20);
+        });
     }
 
     /** Pecas so na ordem; quebrado e recolocado, continua montado; ligado, gira o eixo dos dois lados e gasta; pronto, move um veiculo. */

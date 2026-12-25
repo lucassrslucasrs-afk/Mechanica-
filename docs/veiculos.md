@@ -17,6 +17,7 @@ Construa com blocos, clique no **painel de comando** e pilote. A frente do veíc
 | Motor | Potência | Peso | Carvões | Rendimento | Partida | Tanque cheio, parado | Tanque cheio, no máximo |
 |---|---|---|---|---|---|---|---|
 | Compacto (azul) | 100 kW | 60 kg | 128 | 18% | 0,8 s | 384 min | 15 min |
+| Montado por peças | 120 kW | 90 kg | 160 | 22% | 0,8 s | 489 min | 19 min |
 | Comum (laranja) | 300 kW | 150 kg | 256 | 15% | 1,1 s | 171 min | 8,1 min |
 | Pesado (verde, seis cilindros) | 900 kW | 380 kg | 640 | 13% | 2,2 s | 103 min | 5,8 min |
 
@@ -26,7 +27,14 @@ Construa com blocos, clique no **painel de comando** e pilote. A frente do veíc
 
 **Gasto:** ligado e parado, o motor gasta um pouco; acelerando, muito mais. Um motor maior que o necessário sai caro.
 
-O **motor a combustível** das máquinas não move veículos: use um dos três acima.
+### Motor montado por peças
+1. **Bloco:** molde de bloco de motor na mesa e 8 lingotes de aço na fundição.
+2. Clique nele com as peças, nesta ordem: **virabrequim** e **2 pistões** (torno), **alimentador de carvão** e **magneto** (montadora).
+3. Ponha carvão. Num veículo, `R` dá a partida. Parado no chão, clique com a mão vazia para ligar e desligar: ele gira eixos pelas duas pontas, até 40 kW.
+
+Clique com a mão vazia num motor incompleto e ele diz qual peça falta. Agachado, você tira a última. Um motor incompleto vai no veículo só como peso.
+
+O **motor a combustível** das máquinas não move veículos: use um dos quatro acima.
 
 Todos giram na mesma faixa: o maior tem mais força, não mais rotação. Motores ligados entre si somam a força.
 
