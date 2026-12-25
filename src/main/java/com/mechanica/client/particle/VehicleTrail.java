@@ -61,7 +61,7 @@ public final class VehicleTrail {
         RandomSource random = level.random;
         for (StructureEntity.EngineSpot e : vehicle.engines()) {
             List<Vec3> exhausts = Exhausts.of(e.size());
-            for (double left = effort * SMOKE_RATE; left > random.nextDouble(); left--) {
+            for (double left = exhausts.isEmpty() ? 0.0 : effort * SMOKE_RATE; left > random.nextDouble(); left--) { // eletrico nao tem escape
                 Vec3 p = Effects.turned(exhausts.get(random.nextInt(exhausts.size())), e.front());
                 Vector3d at = world(vehicle.replica().current(), e.pos(), p);
                 level.addParticle(ModParticles.EXHAUST.get(), at.x, at.y, at.z, moved.x, moved.y + 0.02 + 0.04 * effort, moved.z);

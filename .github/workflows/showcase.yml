@@ -29,7 +29,7 @@ jobs:
           # sem placa de som: o OpenAL grava num arquivo o que tocaria
           printf '[general]\ndrivers = wave\nfrequency = 44100\nchannels = stereo\nsample-type = int16\n[wave]\nfile = %s/jogo.wav\n' "$PWD" > alsoft.conf
           export ALSOFT_CONF="$PWD/alsoft.conf" ALSOFT_DRIVERS=wave
-          LIBGL_ALWAYS_SOFTWARE=1 timeout 1500 xvfb-run -a -s '-screen 0 1280x720x24' ./gradlew runShowcase --stacktrace --no-configuration-cache > showcase.log 2>&1 || (tail -n 150 showcase.log; exit 1)
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 1500 xvfb-run -a -s '-screen 0 1280x720x24' ./gradlew runShowcase --stacktrace --no-configuration-cache > showcase.log 2>&1 || (grep -nE 'Exception|Description:|at com\.mechanica' showcase.log | head -40; tail -n 60 showcase.log; exit 1)
       - name: Avisos sobre modelos e texturas
         if: always()
         run: |
