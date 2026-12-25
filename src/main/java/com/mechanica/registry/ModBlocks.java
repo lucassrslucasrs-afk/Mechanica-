@@ -57,6 +57,7 @@ import com.mechanica.storage.minecraft.TransportBlock;
 import com.mechanica.storage.minecraft.WarehouseBlock;
 import com.mechanica.storage.transport.TransportKind;
 import com.mechanica.structures.minecraft.AirfoilBlock;
+import com.mechanica.structures.minecraft.AssembledEngineBlock;
 import com.mechanica.structures.minecraft.CockpitBlock;
 import com.mechanica.structures.minecraft.ControlSurfaceBlock;
 import com.mechanica.structures.minecraft.EnvelopeBlock;
@@ -154,6 +155,8 @@ public final class ModBlocks {
     public static final DeferredBlock<VehicleEngineBlock> COMPACT_ENGINE = REGISTER.registerBlock("compact_engine", p -> new VehicleEngineBlock(EngineSize.COMPACT, p),
             vehicle());
     public static final DeferredBlock<VehicleEngineBlock> HEAVY_ENGINE = REGISTER.registerBlock("heavy_engine", p -> new VehicleEngineBlock(EngineSize.HEAVY, p),
+            vehicle());
+    public static final DeferredBlock<AssembledEngineBlock> ENGINE_BLOCK = REGISTER.registerBlock("engine_block", AssembledEngineBlock::new,
             vehicle());
     public static final DeferredBlock<PropellerBlock> PROPELLER = REGISTER.registerBlock("propeller", PropellerBlock::new,
             vehicle());

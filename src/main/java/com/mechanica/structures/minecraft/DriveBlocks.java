@@ -29,7 +29,10 @@ public final class DriveBlocks {
 
     /** Nulo se o bloco nao passa rotacao num veiculo. */
     private static DriveTrace.Node node(BlockState state, CompoundTag data, GridPos pos) {
-        if (state.getBlock() instanceof VehicleEngineBlock) {
+        if (state.getBlock() instanceof VehicleEngineBlock engine) {
+            if (!engine.complete(state)) {
+                return null;
+            }
             Face front = LevelStructureView.toFace(state.getValue(VehicleEngineBlock.FACING));
             return DriveTrace.Node.of(Map.of(front, Transmission.DIRECT, front.opposite(), Transmission.DIRECT));
         }

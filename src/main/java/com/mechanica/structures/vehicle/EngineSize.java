@@ -6,6 +6,8 @@ package com.mechanica.structures.vehicle;
  */
 public enum EngineSize implements PartSpec {
     COMPACT(100_000.0, 60.0, 128, 0.18, 0.04),
+    /** Montado peca por peca: da mais trabalho e aproveita melhor o carvao. */
+    ASSEMBLED(120_000.0, 90.0, 160, 0.22, 0.04),
     STANDARD(300_000.0, 150.0, 256, 0.15, 0.05),
     HEAVY(900_000.0, 380.0, 640, 0.13, 0.06);
 

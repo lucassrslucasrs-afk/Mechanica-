@@ -42,6 +42,12 @@ final class MovingParts {
             part("belt_roller_front", WORK, spin(X, 8, 2.5, 2, -ROLL)),
             part("belt_roller_back", WORK, spin(X, 8, 2.5, 14, -ROLL)));
 
+    /** Quanto o virabrequim levanta cada pistao, conforme o modelo dele. */
+    private static final double THROW = 1.1;
+    private static final List<MovingPart> CRANK = List.of(part("engine_axle", SHAFT, spin(Z, 8, 8, 8, SLOW)), part("engine_crank", SHAFT, spin(Z, 8, 8, 8, SLOW)));
+    private static final List<MovingPart> CYLINDERS = List.of(CRANK.get(0), CRANK.get(1), part("engine_piston_front", SHAFT, slide(Y, SLOW, THROW)),
+            part("engine_piston_back", SHAFT, slide(Y, SLOW, -THROW)));
+
     private static final Map<String, List<MovingPart>> BY_BLOCK = Map.ofEntries(
             Map.entry("shaft", List.of(AXLE)),
             Map.entry("hand_crank", List.of(STUB, part("crank_arm", SHAFT, spin(Z, 8, 8, 8, SLOW)))),
@@ -65,6 +71,11 @@ final class MovingParts {
             Map.entry("vehicle_engine", List.of(part("engine_axle", SHAFT, spin(Z, 8, 8, 8, SLOW)))),
             Map.entry("compact_engine", List.of(part("engine_axle", SHAFT, spin(Z, 8, 8, 8, SLOW)))),
             Map.entry("heavy_engine", List.of(part("engine_axle", SHAFT, spin(Z, 8, 8, 8, SLOW)))),
+            Map.entry("engine_block_1", CRANK),
+            Map.entry("engine_block_2", List.of(CRANK.get(0), CRANK.get(1), part("engine_piston_front", SHAFT, slide(Y, SLOW, THROW)))),
+            Map.entry("engine_block_3", CYLINDERS),
+            Map.entry("engine_block_4", CYLINDERS),
+            Map.entry("engine_block_5", CYLINDERS),
             Map.entry("cockpit", List.of(part("steering_wheel", WORK, spin(Z, 8, 6, 3.2, 1.0)))),
             Map.entry("vehicle_wheel", List.of(part("wheel_tire", SHAFT, spin(Z, 8, 7, 8, 1.0)))),
             Map.entry("vehicle_wheel_medium", List.of(part("wheel_tire_medium", SHAFT, spin(Z, 8, 7, 8, 1.0)))),

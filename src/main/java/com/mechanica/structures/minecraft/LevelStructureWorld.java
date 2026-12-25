@@ -59,7 +59,7 @@ public final class LevelStructureWorld implements StructureWorld<BlockSnapshot> 
     public BlockSnapshot capture(GridPos p) {
         BlockPos pos = LevelStructureView.toBlockPos(p);
         BlockEntity be = level.getBlockEntity(pos);
-        return new BlockSnapshot(PhysicsCoreBlock.running(level.getBlockState(pos), true), be == null ? null : be.saveWithId(level.registryAccess()));
+        return new BlockSnapshot(PhysicsCoreBlock.running(AssembledEngineBlock.stopped(level.getBlockState(pos)), true), be == null ? null : be.saveWithId(level.registryAccess()));
     }
 
     @Override

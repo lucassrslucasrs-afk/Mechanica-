@@ -109,6 +109,9 @@ public final class Showcase {
             new Shot("manivela", 109.5, GROUND + 1.6, WIRES_Z + 3.2, 180.0F, 14.0F, 40, 40),
             new Shot("carda_a", 122.0, GROUND + 2.6, WIRES_Z + 5.0, 180.0F, 14.0F, 160, 30),
             new Shot("carda_b", 136.0, GROUND + 5.0, WIRES_Z + 10.0, 180.0F, 18.0F, SETTLE, 6),
+            new Shot("motor_etapas", 155.0, GROUND + 0.2, WIRES_Z + 5.2, 180.0F, 4.0F, 60, 1),
+            new Shot("motor_ligado", 165.0, GROUND - 0.1, WIRES_Z + 2.3, 180.0F, 0.0F, 60, 40),
+            new Shot("motor_tras", 165.2, GROUND + 1.0, WIRES_Z - 2.6, 8.0F, 20.0F, 20, 10),
             new Shot("curto", 7.5, GROUND + 2.0, WIRES_Z + 3.4, 180.0F, 20.0F, 2, 60),
             new Shot("caixa", DROP_X - 3.0, GROUND + 9.4, DROP_Z + 9.0, 205.0F, 14.0F, SETTLE, 1),
             new Shot("cola", DROP_X - 3.0, GROUND + 9.4, DROP_Z + 9.0, 205.0F, 14.0F, SETTLE, 1),
@@ -490,6 +493,20 @@ public final class Showcase {
         place(level, crank.east(), facing(block("generator"), Direction.EAST));
         place(level, crank.east(2), block("electric_lamp").defaultBlockState());
         place(level, crank.east().below(), Blocks.OAK_PLANKS.defaultBlockState());
+        // motor por pecas: as seis etapas, e um ligado movendo um gerador com lampada
+        BlockState motor = facing(ModBlocks.ENGINE_BLOCK.get(), Direction.EAST);
+        for (int i = 0; i < 6; i++) {
+            place(level, o.offset(150 + 2 * i, 1, 0), motor.setValue(com.mechanica.structures.minecraft.AssembledEngineBlock.PARTS, i));
+            place(level, o.offset(150 + 2 * i, 0, 0), Blocks.SMOOTH_STONE.defaultBlockState());
+        }
+        BlockPos on = o.offset(165, 1, 0);
+        place(level, on.below(), Blocks.SMOOTH_STONE.defaultBlockState());
+        place(level, on, motor.setValue(com.mechanica.structures.minecraft.AssembledEngineBlock.PARTS, 5));
+        place(level, on.east(), ModBlocks.SHAFT.get().defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
+        place(level, on.east(2), facing(block("generator"), Direction.EAST));
+        place(level, on.east(3), block("electric_lamp").defaultBlockState());
+        give(level, player, on, "minecraft:coal", 32);
+        ((Operable) level.getBlockEntity(on)).useEmptyHand(player);
         // cardas: na diagonal com cada barra, e um que muda de direcao
         cardan(level, player, o.offset(119, 0, 0), new BlockPos(4, 1, -2), Direction.WEST, "driveshaft");
         cardan(level, player, o.offset(119, 2, -4), new BlockPos(4, 0, 3), Direction.NORTH, "driveshaft");

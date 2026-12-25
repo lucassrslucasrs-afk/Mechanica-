@@ -4,6 +4,7 @@ import com.mechanica.core.MechanicaConstants;
 import com.mechanica.industrial.minecraft.CardanBlock;
 import com.mechanica.industrial.minecraft.Operable;
 import com.mechanica.structures.minecraft.AirfoilBlock;
+import com.mechanica.structures.minecraft.AssembledEngineBlock;
 import com.mechanica.structures.minecraft.PropellerBlock;
 import com.mechanica.structures.minecraft.WheelBlock;
 import java.util.List;
@@ -125,6 +126,16 @@ final class Garage {
         car(y);
         y.put(Blocks.AIR.defaultBlockState(), 3, 1, 1);
         y.put(state("vehicle_engine").setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST), 3, 1, 1);
+    }
+
+    /** O mesmo carro, com o motor montado por pecas. */
+    static void built(Yard y) {
+        car(y);
+        y.put(Blocks.AIR.defaultBlockState(), 3, 1, 1);
+        y.put(state("engine_block").setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST).setValue(AssembledEngineBlock.PARTS, 5), 3, 1, 1);
+        if (y.level().getBlockEntity(y.at(3, 1, 1)) instanceof Operable tank) {
+            tank.useItem(new ItemStack(Items.COAL, 64), y.player());
+        }
     }
 
     /** Transmissao toda a mostra: motor, caixa de marchas, embreagem e uma correia ate o eixo de tras. */

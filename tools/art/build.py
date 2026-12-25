@@ -79,6 +79,9 @@ if __name__ == '__main__':
         name = tier + '_battery'; f = f'{ROOT}/models/item/{name}.json'; m = json.load(open(f))
         m['overrides'] = [{'predicate': {'mechanica:charge': k}, 'model': f'mechanica:item/{name}_{k}'} for k in range(1, 5)]; json.dump(m, open(f, 'w'), separators=(',', ':'))
         for k in range(1, 5): emit(f'{ROOT}/models/item/{name}_{k}.json', *merged(f'{name}_{k}'), DISPLAY.get(name))
+    f = f'{ROOT}/models/item/engine_block.json'; m = json.load(open(f))  # na mochila, as pecas ja encaixadas
+    m['overrides'] = [{'predicate': {'mechanica:parts': k}, 'model': f'mechanica:item/engine_block_{k}'} for k in range(1, 6)]; json.dump(m, open(f, 'w'), separators=(',', ':'))
+    for k in range(1, 6): emit(f'{ROOT}/models/item/engine_block_{k}.json', *merged(f'engine_block_{k}'), DISPLAY.get('engine_block'))
     for n, t in ITEMS.items():
         t.im.save(f'{ROOT}/textures/item/{n}.png'); json.dump({'parent': 'minecraft:item/generated', 'textures': {'layer0': f'mechanica:item/{n}'}}, open(f'{ROOT}/models/item/{n}.json', 'w'))
     particles.save(ROOT)

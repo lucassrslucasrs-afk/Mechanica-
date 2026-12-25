@@ -87,7 +87,9 @@ public abstract class ShaftNodeBlockEntity extends PersistentBlockEntity impleme
             joinedEnds = shaftEnds();
             joinedTransmissions = transmissions();
             if (joinedEnds.isEmpty()) {
-                return; // maquina sem eixo
+                LevelShafts.get(server).remove(worldPosition); // maquina sem eixo, ou que o perdeu
+                LevelMotion.get(server).remove(worldPosition);
+                return;
             }
             LevelShafts.get(server).add(worldPosition, nodeSpec(), joinedEnds, joinedTransmissions, cog());
             LevelMotion.get(server).add(worldPosition, this);

@@ -6,11 +6,11 @@ import com.mechanica.api.sensor.Quantity;
 import com.mechanica.config.MechanicaConfig;
 import com.mechanica.core.MechanicaConstants;
 import com.mechanica.data.PersistentBlockEntity;
-import com.mechanica.electrical.minecraft.ElectricLampBlock;
 import com.mechanica.electrical.grid.CableFlow;
 import com.mechanica.electrical.minecraft.BatteryBlock;
 import com.mechanica.electrical.minecraft.ElectricCableBlock;
 import com.mechanica.electrical.minecraft.ElectricCableBlockEntity;
+import com.mechanica.electrical.minecraft.ElectricLampBlock;
 import com.mechanica.electrical.storage.BatteryTier;
 import com.mechanica.fluid.minecraft.FluidPumpBlock;
 import com.mechanica.industrial.minecraft.AxisPartBlock;
@@ -34,6 +34,7 @@ import com.mechanica.storage.minecraft.TransportBlock;
 import com.mechanica.storage.transport.TransportKind;
 import com.mechanica.structures.assembly.AssemblyResult;
 import com.mechanica.structures.assembly.DisassemblyResult;
+import com.mechanica.structures.minecraft.AssembledEngineBlock;
 import com.mechanica.structures.minecraft.BlockSnapshot;
 import com.mechanica.structures.minecraft.LevelStructureView;
 import com.mechanica.structures.minecraft.PhysicsCoreBlock;
@@ -1105,7 +1106,7 @@ public final class MachineGameTests {
         BlockPos table = foundry.south();
         helper.setBlock(foundry, ModBlocks.FOUNDRY.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
         helper.setBlock(table, ModBlocks.CASTING_TABLE.get());
-        for (ItemStack stack : List.of(new ItemStack(Items.COAL, 64), new ItemStack(Items.IRON_INGOT, 10), new ItemStack(ModItems.COAL_DUST.get(), 1))) {
+        for (ItemStack stack : List.of(new ItemStack(Items.COAL, 64), new ItemStack(Items.IRON_INGOT, 8), new ItemStack(ModItems.COAL_DUST.get(), 1))) {
             player.setItemInHand(InteractionHand.MAIN_HAND, stack);
             helper.useBlock(foundry, player);
             helper.assertTrue(stack.isEmpty(), "a fundicao recusou " + stack);
@@ -1125,6 +1126,90 @@ public final class MachineGameTests {
                 player.getInventory().countItem(ModItems.STEEL_INGOT.get()) + " de aco, " + player.getInventory().countItem(Items.IRON_INGOT) + " de ferro; fundicao: " + report(helper, foundry)
                         + "; mesa: " + report(helper, table)));
         helper.runAtTickTime(11990, () -> com.mojang.logging.LogUtils.getLogger().info("[aco] primeiro lingote em {} ticks", first[0]));
+    }
+
+    /** Pecas so na ordem; quebrado e recolocado, continua montado; ligado, gira o eixo dos dois lados e gasta; pronto, move um veiculo. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 500)
+    public static void engineIsBuiltPartByPart(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        BlockPos engine = at(4).above();
+        BlockState empty = ModBlocks.ENGINE_BLOCK.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST);
+        helper.setBlock(at(4), ModBlocks.VEHICLE_FRAME.get());
+        helper.setBlock(engine, empty);
+        BlockState axle = ModBlocks.SHAFT.get().defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X);
+        helper.setBlock(engine.west(), axle);
+        helper.setBlock(engine.east(), axle);
+        List<Item> parts = List.of(ModItems.CRANKSHAFT.get(), ModItems.ENGINE_PISTON.get(), ModItems.ENGINE_PISTON.get(), ModItems.FUEL_FEEDER.get(), ModItems.IGNITER.get());
+        for (int i = 0; i < parts.size(); i++) {
+            helper.assertTrue(click(helper, engine, player, ModItems.IGNITER.get()) == (i < 4 ? 1 : 0) || i == 4, "aceitou o magneto fora da ordem");
+            if (i < 4) {
+                helper.assertTrue(click(helper, engine, player, parts.get(i)) == 0, "recusou " + parts.get(i));
+            }
+            helper.assertBlockProperty(engine, AssembledEngineBlock.PARTS, i + 1);
+        }
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        helper.useBlock(engine, player);
+        helper.assertBlockProperty(engine, AssembledEngineBlock.LIT, false); // sem carvao
+        player.setShiftKeyDown(true);
+        helper.useBlock(engine, player);
+        player.setShiftKeyDown(false);
+        helper.assertBlockProperty(engine, AssembledEngineBlock.PARTS, 4);
+        helper.assertTrue(player.getInventory().countItem(ModItems.IGNITER.get()) == 1, "o magneto nao voltou");
+        click(helper, engine, player, ModItems.IGNITER.get());
+        List<ItemStack> drops = Block.getDrops(helper.getBlockState(engine), helper.getLevel(), helper.absolutePos(engine), null);
+        helper.assertTrue(drops.size() == 1 && AssembledEngineBlock.parts(drops.get(0)) == 5, "caiu " + drops);
+        helper.setBlock(engine, Blocks.AIR);
+        player.setItemInHand(InteractionHand.MAIN_HAND, drops.get(0).copy());
+        helper.placeAt(player, player.getMainHandItem(), engine.below(), Direction.UP);
+        helper.assertBlockProperty(engine, AssembledEngineBlock.PARTS, 5);
+        helper.setBlock(engine, helper.getBlockState(engine).setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
+        ItemStack coal = new ItemStack(Items.COAL, 1);
+        player.setItemInHand(InteractionHand.MAIN_HAND, coal);
+        helper.useBlock(engine, player);
+        helper.assertTrue(coal.isEmpty(), "nao aceitou carvao");
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        helper.runAfterDelay(2, () -> helper.useBlock(engine, player));
+        // parado, 4% de 120 kW com 22% de rendimento: um carvao de 4 MJ dura uns 180 s sem carga
+        helper.runAfterDelay(120, () -> {
+            helper.assertBlockProperty(engine, AssembledEngineBlock.LIT, true);
+            for (BlockPos p : List.of(engine.west(), engine, engine.east())) {
+                double omega = ((ShaftNodeBlockEntity) helper.getBlockEntity(p)).shaftState().omega();
+                helper.assertTrue(Math.abs(omega) > 20.0, p + " a " + omega + " rad/s; " + report(helper, engine));
+            }
+            helper.useBlock(engine, player);
+            helper.assertBlockProperty(engine, AssembledEngineBlock.LIT, false);
+        });
+        helper.runAfterDelay(240, () -> {
+            double omega = ((ShaftNodeBlockEntity) helper.getBlockEntity(engine)).shaftState().omega();
+            helper.assertTrue(Math.abs(omega) < 1.0, "continuou girando a " + omega);
+            helper.useBlock(engine, player); // sobe ligado para o veiculo, que precisa comecar desligado
+            helper.setBlock(at(5), ModBlocks.VEHICLE_FRAME.get());
+            helper.setBlock(at(6), ModBlocks.VEHICLE_FRAME.get());
+            helper.setBlock(at(6).above(), ModBlocks.COCKPIT.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
+            helper.setBlock(at(6).above().north(), ModBlocks.VEHICLE_SEAT.get());
+            helper.useBlock(at(6).above(), FakePlayerFactory.getMinecraft(helper.getLevel()));
+            UUID id = loose(helper);
+            helper.assertTrue(id != null, "nao montou");
+            StructureManager manager = StructureManager.get(helper.getLevel());
+            helper.assertTrue(manager.records().get(id).structure().parts().values().stream().noneMatch(p -> p.block().state().getOptionalValue(AssembledEngineBlock.LIT).orElse(false)), "montou ligado");
+            manager.control(id, PilotKeys.NONE, new PilotActions(true, 0, false));
+        });
+        helper.runAfterDelay(320, () -> {
+            StructureManager manager = StructureManager.get(helper.getLevel());
+            UUID id = loose(helper);
+            assertPanel(helper, manager.panel(id), VehicleState.READY, false);
+            manager.disassemble(id);
+            helper.succeed();
+        });
+    }
+
+    /** Clica com um item; retorna quantos sobraram na mao. */
+    private static int click(GameTestHelper helper, BlockPos pos, Player player, Item item) {
+        ItemStack stack = new ItemStack(item);
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        helper.useBlock(pos, player);
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        return stack.getCount();
     }
 
     private static String report(GameTestHelper helper, BlockPos pos) {

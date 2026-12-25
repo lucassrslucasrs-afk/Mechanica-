@@ -12,9 +12,9 @@ import com.mechanica.client.particle.VehicleTrail;
 import com.mechanica.client.render.CableRenderer;
 import com.mechanica.client.render.CastingTableRenderer;
 import com.mechanica.client.render.ClientMotion;
+import com.mechanica.client.render.LinkedShaftRenderer;
 import com.mechanica.client.render.MovingPartRenderer;
 import com.mechanica.client.render.PartDrawer;
-import com.mechanica.client.render.LinkedShaftRenderer;
 import com.mechanica.client.render.ScrewPistonRenderer;
 import com.mechanica.client.render.StrokeSounds;
 import com.mechanica.client.sound.Soundscape;
@@ -30,6 +30,7 @@ import com.mechanica.registry.ModBlockEntities;
 import com.mechanica.registry.ModBlocks;
 import com.mechanica.registry.ModEntities;
 import com.mechanica.storage.minecraft.ProductionNetwork;
+import com.mechanica.structures.minecraft.AssembledEngineBlock;
 import com.mechanica.world.delivery.DeliveryNetwork;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.resources.ResourceLocation;
@@ -93,6 +94,7 @@ public final class MechanicaClient {
         event.registerBlockEntityRenderer(ModBlockEntities.ELECTRIC_MOTOR.get(), MovingPartRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.VEHICLE_PART.get(), MovingPartRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.VEHICLE_ENGINE.get(), MovingPartRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.ASSEMBLED_ENGINE.get(), MovingPartRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.COCKPIT.get(), MovingPartRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.SWIVEL_BEARING.get(), MovingPartRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.SCREW_PISTON.get(), ScrewPistonRenderer::new);
@@ -104,6 +106,8 @@ public final class MechanicaClient {
 
     private void clientSetup(FMLClientSetupEvent event) {
         Mechanica.LOGGER.info("[{}] Client setup", MechanicaConstants.MOD_ID);
+        event.enqueueWork(() -> ItemProperties.register(ModBlocks.ENGINE_BLOCK.asItem(), ResourceLocation.fromNamespaceAndPath(MechanicaConstants.MOD_ID, "parts"),
+                (stack, level, holder, seed) -> AssembledEngineBlock.parts(stack)));
         event.enqueueWork(() -> ModBlocks.BATTERIES.values().forEach(battery -> ItemProperties.register(battery.asItem(),
                 ResourceLocation.fromNamespaceAndPath(MechanicaConstants.MOD_ID, "charge"), (stack, level, holder, seed) -> BatteryItem.bars(stack))));
     }

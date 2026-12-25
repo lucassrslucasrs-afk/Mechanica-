@@ -5,8 +5,8 @@ import java.util.function.Function;
 /** Molde: recebe metal liquido ate encher e solta a peca quando ela esta solida e fria. */
 public final class CastingMold {
     /** Perda de calor ao ar e com agua encostada (W/K). */
-    public static final double AIR_COOLING = 12.0;
-    public static final double WATER_COOLING = 60.0;
+    public static final double AIR_COOLING = 40.0;
+    public static final double WATER_COOLING = 160.0;
     /** Temperatura em que a peca pode ser retirada. */
     public static final double RELEASE_KELVIN = 600.0;
     /** Vazao de vazamento (kg/s). */

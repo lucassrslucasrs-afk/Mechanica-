@@ -8,6 +8,10 @@
     "mechanica:driveshaft",
     "mechanica:reinforced_driveshaft",
     "mechanica:heavy_driveshaft",
-    "mechanica:hydrogen_cylinder"
+    "mechanica:hydrogen_cylinder",
+    "mechanica:crankshaft",
+    "mechanica:engine_piston",
+    "mechanica:fuel_feeder",
+    "mechanica:igniter"
   ]
 }

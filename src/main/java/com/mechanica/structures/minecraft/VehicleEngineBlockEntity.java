@@ -1,16 +1,19 @@
 package com.mechanica.structures.minecraft;
 
 import com.mechanica.data.DataCorruptionException;
-import com.mechanica.data.PersistentBlockEntity;
 import com.mechanica.data.migration.MigrationChain;
 import com.mechanica.data.validation.Validate;
 import com.mechanica.industrial.minecraft.Operable;
+import com.mechanica.industrial.minecraft.ShaftNodeBlockEntity;
+import com.mechanica.mechanical.NodeSpec;
 import com.mechanica.registry.ModBlockEntities;
+import com.mechanica.api.network.Face;
 import com.mechanica.structures.vehicle.EngineSize;
 import com.mechanica.thermal.combustion.FuelKind;
 import com.mechanica.thermal.combustion.FuelSpec;
 import com.mechanica.thermal.combustion.VanillaFuels;
 import java.util.Optional;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -19,10 +22,11 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Tanque de carvao do motor. So gasta com o veiculo montado; ver {@link VehicleStores}. */
-public final class VehicleEngineBlockEntity extends PersistentBlockEntity implements Operable {
+/** Tanque de carvao do motor. Num veiculo montado, quem o gasta e {@link VehicleStores}. */
+public class VehicleEngineBlockEntity extends ShaftNodeBlockEntity implements Operable {
     /** Energia guardada (J), o nome no NBT. */
     static final String FUEL = "fuel_joules";
     private static final MigrationChain<CompoundTag> MIGRATIONS = MigrationChain.<CompoundTag>builder(1).build();
@@ -30,12 +34,44 @@ public final class VehicleEngineBlockEntity extends PersistentBlockEntity implem
     private double fuel;
 
     public VehicleEngineBlockEntity(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.VEHICLE_ENGINE.get(), pos, state);
+        this(ModBlockEntities.VEHICLE_ENGINE.get(), pos, state);
+    }
+
+    protected VehicleEngineBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
+    }
+
+    @Override
+    protected NodeSpec nodeSpec() {
+        return NodeSpec.passive();
+    }
+
+    /** Fora de um veiculo este motor nao gira nada. */
+    @Override
+    protected Set<Face> shaftEnds() {
+        return Set.of();
+    }
+
+    final boolean hasFuel() {
+        return fuel > 0.0;
+    }
+
+    final void empty() {
+        fuel = 0.0;
+        setChanged();
+    }
+
+    /** Gasta do tanque; falso se nao tinha tudo. */
+    final boolean burn(double joules) {
+        boolean enough = fuel >= joules;
+        fuel = enough ? fuel - joules : 0.0;
+        saveLater();
+        return enough;
     }
 
     /** Energia que cabe (J); zero se nao e um motor. */
     static double capacity(BlockState state) {
-        return state.getBlock() instanceof VehicleEngineBlock engine ? engine.size().tank() * FuelSpec.ofBurnTicks(FuelKind.CHARCOAL, 1600).energyJoules() : 0.0;
+        return state.getBlock() instanceof VehicleEngineBlock engine && engine.complete(state) ? engine.size().tank() * FuelSpec.ofBurnTicks(FuelKind.CHARCOAL, 1600).energyJoules() : 0.0;
     }
 
     /**

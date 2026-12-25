@@ -1,0 +1,25 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:valve",
+      "count": 1
+    },
+    {
+      "item": "mechanica:nozzle",
+      "count": 2
+    },
+    {
+      "item": "mechanica:copper_plate",
+      "count": 2
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:fuel_feeder",
+      "count": 1
+    }
+  ],
+  "energy_j": 25000.0,
+  "tolerance_mm": 0.2
+}

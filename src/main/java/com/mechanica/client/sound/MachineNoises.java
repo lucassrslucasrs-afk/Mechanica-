@@ -9,7 +9,7 @@ final class MachineNoises {
     record Voice(Noise noise, boolean working) {}
 
     private static final Map<String, Voice> BY_BLOCK = Map.ofEntries(
-            shaft("fuel_engine", Noise.FUEL_ENGINE), shaft("engine_core", Noise.FUEL_ENGINE),
+            shaft("fuel_engine", Noise.FUEL_ENGINE), shaft("engine_block", Noise.FUEL_ENGINE), shaft("engine_core", Noise.FUEL_ENGINE),
             work("steam_turbine", Noise.TURBINE),
             shaft("generator", Noise.ELECTRIC), shaft("electric_motor", Noise.ELECTRIC),
             shaft("fluid_pump", Noise.PUMP),

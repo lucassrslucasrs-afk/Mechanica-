@@ -63,7 +63,7 @@ F, T, H, W = (0, 0, 0), (0, 0, 1), (3, 0, 0), (4, 0, 0)
 metal = dict(id='metal', icon='foundry', items=['foundry', 'casting_table', 'heat_treater', 'ingot_mold', 'plate_mold', 'gear_mold', 'steel_ingot'], title=('Aço e moldes', 'Steel and molds'), steps=[
     dict(add={F: 'foundry[facing=south,lit=true]'}, mark=[F], text=('A fundição derrete metal com carvão. Ela esquenta aos poucos: leia a temperatura com a mão vazia.', 'The foundry melts metal with coal. It heats up slowly: read its temperature with an empty hand.')),
     dict(add={T: 'casting_table[facing=south]'}, mark=[T], text=('A mesa de moldagem fica encostada na frente da fundição. Ponha um molde nela: lingote, chapa ou engrenagem. O molde não se gasta.', 'The casting table goes right in front of the foundry. Put a mold on it: ingot, plate or gear. Molds do not wear out.')),
-    dict(mark=[F], text=('Ferro com um pouco de pó de carvão, só 2% do peso, vira aço acima de 1538 °C. Sem o carvão, sai ferro mesmo.', 'Iron with a little coal dust, just 2% by weight, becomes steel above 1538 °C. Without the coal you just get iron.')),
+    dict(mark=[F], text=('Ferro com um pouco de pó de carvão, só 2% do peso, vira aço acima de 1538 °C. Para cada 8 ferros, 1 pó. Sem ele, sai ferro mesmo.', 'Iron with a little coal dust, just 2% by weight, becomes steel above 1538 °C. Use 1 dust for every 8 iron. Without it you just get iron.')),
     dict(add={H: 'heat_treater[facing=south,lit=true]', W: 'minecraft:water'}, mark=[H, W], text=('O forno de tratamento endurece o aço. Para temperar, precisa de água encostada nele.', 'The heat treater hardens steel. To quench it, water must touch the furnace.')),
 ])
 
@@ -73,6 +73,16 @@ machining = dict(id='machining', icon='lathe', items=['saw', 'lathe', 'drill', '
     dict(add={L1: 'fuel_engine[facing=north,lit=true]', **belt5, **shop}, mark=list(shop), turn={L1: FAST, **{p: (0, 1.2) for p in belt5}}, text=('Serra, torno, furadeira e fresadora cortam metal. Clique nelas com uma ponta de corte: sem ponta, não trabalham, e ela se gasta.', 'Saw, lathe, drill and mill cut metal. Click them with a tool bit: they do not work without one, and it wears out.')),
     dict(turn={L1: FAST, **{p: (0, 1.2) for p in belt5}, **turning(shop, FAST)}, text=('Agachado e com a mão vazia, clique para escolher a peça. Clicar com a peça pronta também escolhe. Ponta gasta trabalha mais devagar.', 'Sneak and click with an empty hand to choose the part. Clicking with a finished part also selects it. A worn bit works more slowly.')),
     dict(add={ASM: 'assembler[facing=south]'}, mark=[ASM], turn={L1: FAST, **{p: (0, 1.2) for p in belt5}, **turning(shop, FAST), ASM: (FAST, FAST)}, text=('A montadora junta as peças: rolamentos, válvulas, motores. O comando /mechanica recipe diz onde cada item é feito.', 'The assembler joins parts: bearings, valves, engines. The /mechanica recipe command tells where each item is made.')),
+])
+
+# ---------- motor por pecas ----------
+EN = (0, 1, 0); BED = {(x, 0, 0): 'minecraft:smooth_stone' for x in (0, 1, 2)}; eng = lambda n, lit='false': f'engine_block[facing=east,lit={lit},parts={n}]'
+engine = dict(id='engine', yaw=20, icon='engine_block', items=['engine_block', 'engine_mold', 'crankshaft', 'engine_piston', 'fuel_feeder', 'igniter'], title=('Motor por peças', 'Building an engine'), steps=[
+    dict(add={**BED, EN: eng(0)}, mark=[EN], text=('O bloco do motor é fundido: ponha o molde dele na mesa e 8 lingotes de aço na fundição. Água encostada na mesa esfria mais depressa.', 'The engine block is cast: put its mold on the table and 8 steel ingots in the foundry. Water touching the table cools it faster.')),
+    dict(add={EN: eng(1)}, mark=[EN], text=('Clique nele com o virabrequim, feito no torno. O giro dele sai pelos dois lados do bloco.', 'Click it with the crankshaft, made on the lathe. Its rotation comes out of both sides of the block.')),
+    dict(add={EN: eng(3)}, mark=[EN], text=('Agora os dois pistões, também do torno. Se errar a ordem, o motor diz qual peça vem antes.', 'Now the two pistons, also from the lathe. If you get the order wrong, the engine tells you which part comes first.')),
+    dict(add={EN: eng(5)}, mark=[EN], text=('Por fim, o alimentador de carvão e o magneto, da montadora. Agachado, com a mão vazia, você tira a última peça. Quebrado, ele guarda o que já tem.', 'Finally the coal feeder and the magneto, from the assembler. Sneak with an empty hand to take the last part out. Broken, it keeps what it has.')),
+    dict(add={EN: eng(5, 'true'), (1, 1, 0): 'shaft[axis=x]', (2, 1, 0): 'generator[facing=east]'}, turn=turning((EN, (1, 1, 0), (2, 1, 0)), FAST), text=('Ponha carvão e clique com a mão vazia para ligar. Parado no chão, ele dá até 40 kW; num veículo, 120 kW, e aí quem liga é o R.', 'Add coal and click with an empty hand to start it. On the ground it gives up to 40 kW; in a vehicle, 120 kW, started with R.')),
 ])
 
 # ---------- 6 eletricidade ----------
@@ -184,4 +194,4 @@ trouble = dict(id='trouble', icon='minecraft:iron_ingot', items=['machine_contro
     dict(remove=[(3, 0, 1)], turn=turning((E, S1, S2, P), FAST), mark=[P], text=('Máquinas se gastam. Clique com um lingote de ferro para consertar. Num veículo, o painel avisa peça solta, engrenagem travada e falta de força.', 'Machines wear out. Click with an iron ingot to repair. In a vehicle, the panel warns about loose parts, jammed gears and lack of power.')),
 ])
 
-LESSONS = [power, free, gears, cardan, line, metal, machining, electricity, steam, core, bearing, piston, car, wheels, helicopter, airplane, deliveries, trouble]
+LESSONS = [power, free, gears, cardan, line, metal, machining, engine, electricity, steam, core, bearing, piston, car, wheels, helicopter, airplane, deliveries, trouble]

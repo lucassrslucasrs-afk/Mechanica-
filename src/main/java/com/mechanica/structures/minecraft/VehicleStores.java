@@ -33,7 +33,7 @@ final class VehicleStores {
     VehicleStores(AssembledStructure<BlockSnapshot> structure) {
         this.structure = structure;
         structure.parts().values().forEach(p -> {
-            if (p.block().state().getBlock() instanceof VehicleEngineBlock engine) {
+            if (p.block().state().getBlock() instanceof VehicleEngineBlock engine && engine.complete(p.block().state())) {
                 engines.add(engine.size());
             }
         });
@@ -103,7 +103,7 @@ final class VehicleStores {
      */
     boolean refuel(GridPos pos, ItemStack stack, Player player) {
         Double now = tanks.get(pos);
-        if (now == null) {
+        if (now == null || !VehicleEngineBlock.works(structure.parts().get(pos).block().state())) {
             return false;
         }
         double added = VehicleEngineBlockEntity.pour(structure.parts().get(pos).block().state(), now, stack, player);

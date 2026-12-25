@@ -6,6 +6,7 @@
     "mechanica:vehicle_seat",
     "mechanica:vehicle_frame",
     "mechanica:vehicle_engine",
+    "mechanica:engine_block",
     "mechanica:compact_engine",
     "mechanica:heavy_engine",
     "mechanica:propeller",

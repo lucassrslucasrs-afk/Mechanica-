@@ -1,4 +1,5 @@
 """Pecas de veiculo. A frente do veiculo e o norte do modelo, menos no painel e no motor, que olham para quem os coloca."""
+import json
 from blocks5 import *
 from blocks3 import DISPLAY, ITEMS
 
@@ -120,6 +121,24 @@ model('compact_engine', {'f': fin, 'c': tex('compact_block', panel(BLUE, 166)), 
 bank = lambda x0, x1: [box((x0, 9, z), (x1, 14, z + 3.2), '#f') for z in (2.4, 6.4, 10.4)] + [box((x0 + .8, 14, z + .6), (x1 - .8, 15.2, z + 2.6), '#b') for z in (2.4, 6.4, 10.4)]
 model('heavy_engine', {'f': fin, 'c': tex('heavy_block', panel(GREEN, 167)), 'b': s_brass, 'd': dark, 'k': s_copper, 's': steel}, [box((0, 0, 1), (16, 2.4, 15), '#d'), box((1.4, 2.4, 1.6), (14.6, 9, 14.4), '#c')] + bank(1, 5.6) + bank(10.4, 15)
     + [box((6.4, 9, 2), (9.6, 12.4, 14), '#k'), box((6.8, 12.4, 3), (9.2, 16, 5.4), '#s'), box((6.8, 12.4, 10.6), (9.2, 16, 13), '#s'), box((0, 3.6, 3), (1.4, 7.4, 13), '#s'), box((14.6, 3.6, 3), (16, 7.4, 13), '#s'), box((4.6, 4.6, .8), (11.4, 11.4, 1.6), '#s'), box((4.6, 4.6, 14.4), (11.4, 11.4, 15.2), '#s')], dark); PARTS_OF['heavy_engine'] = ['engine_axle']
+# montado por pecas: bloco fundido aberto dos lados, para ver o virabrequim e os pistoes trabalhando
+cast = tex('engine_cast', panel(SLATE, 231)); head = tex('engine_head', panel(RED, 232)); crank_t = tex('engine_crank', Tex(fill=STEEL[2]).grain(STEEL, 233, .3))
+EB = {'c': cast, 'h': head, 'd': dark, 's': s_steel, 'k': s_copper, 'b': s_brass, 'w': s_dark}
+STAGES = [[box((2, 0, 1), (14, 2.4, 15), '#d'), box((3, 2.4, 1.2), (13, 13.4, 3), '#c'), box((3, 2.4, 13), (13, 13.4, 14.8), '#c'), box((4, 10.2, 7.4), (12, 13.4, 8.6), '#c'), box((2.6, 13.4, .8), (13.4, 14.6, 15.2), '#h'),
+    box((3, 2.4, 3), (4.4, 5.4, 13), '#c'), box((11.6, 2.4, 3), (13, 5.4, 13), '#c'), box((10.6, 14.6, 12.4), (13, 16, 14.8), '#w')], [], [], [],
+    [box((.4, 12.2, 5.4), (2.6, 16, 10.6), '#k'), box((1, 9.4, 6.8), (2.4, 12.2, 9.2), '#b'), box((1.2, 10.4, 3.6), (4, 11.8, 6.8), '#k'), box((1.2, 10.4, 9.2), (4, 11.8, 12.4), '#k')],
+    [box((13, 3, 5), (15.2, 7, 11), '#b'), box((7, 14.6, 4.4), (9, 16, 6.4), '#b'), box((7, 14.6, 9.6), (9, 16, 11.6), '#b'), box((14, 7, 5.2), (14.7, 15.6, 5.9), '#w'), box((9, 14.9, 5.1), (14.7, 15.6, 5.8), '#w'), box((14, 7, 10.1), (14.7, 15.6, 10.8), '#w'), box((9, 14.9, 10.2), (14.7, 15.6, 10.9), '#w')]]
+CRANKED = ['engine_axle', 'engine_crank']
+for i in range(6):
+    model(f'engine_block_{i}', EB, json.loads(json.dumps(sum(STAGES[:i + 1], []))), cast)
+    PARTS_OF[f'engine_block_{i}'] = [[], CRANKED, CRANKED + ['engine_piston_front']][min(i, 2)] + (['engine_piston_back'] if i > 2 else [])
+journal = lambda z0, z1: box((7, 7, z0), (9, 9, z1), '#s')
+def throw(z, side):
+    pin = 8 + 1.1 * side; a, b = sorted((pin + 1.4 * side, 8 - 3 * side))
+    return [box((round(a, 2), 6.6, z), (round(b, 2), 9.4, z + .8), '#a'), box((round(a, 2), 6.6, z + 3), (round(b, 2), 9.4, z + 3.8), '#a'), box((pin - .8, 7.2, z + .8), (pin + .8, 8.8, z + 3), '#s')]
+part('engine_crank', {'a': crank_t, 's': s_steel}, [journal(3, 3.3), journal(7.1, 8.9), journal(12.7, 13)] + throw(3.3, 1) + throw(8.9, -1))
+for n, z in (('front', 5.2), ('back', 10.8)):
+    part('engine_piston_' + n, {'a': steel, 'r': s_dark, 's': s_steel}, [box((5.2, 9.9, z - 2), (10.8, 12.1, z + 2), '#a'), box((5.1, 11.2, z - 2.1), (10.9, 11.6, z + 2.1), '#r'), box((7.3, 7.4, z - .7), (8.7, 9.9, z + .7), '#s')])
 part('engine_axle', {'a': shaft_x, 'e': steel, 'b': s_brass}, [box((6, 6, 0), (10, 10, 3), '#a', north='#e', south='#e'), box((6, 6, 13), (10, 10, 16), '#a', north='#e', south='#e')] + wheel('z', (8, 8, 1.1), 2.6, .5, '#b') + wheel('z', (8, 8, 15.3), 2.6, .5, '#b'))
 
 g = Tex()
@@ -131,3 +150,25 @@ rodt = Tex(fill=STEEL[1]).grain(STEEL, 161, .15)
 for y in range(16): rodt.rect(0, y, 15, y, STEEL[2]) if y % 5 else rodt.rect(0, y, 15, y, STEEL[0])
 joint = panel(BRASS, 162, rivets=False, grain=.15); joint.ring(7.5, 7.5, 2.5, 5, BRASS).disc(7.5, 7.5, 2, DARK[1])
 thin('steering_rod', tex('steering_rod', rodt), tex('steering_joint', joint), 2, red)
+
+# pecas de motor
+i = Tex()  # virabrequim: eixo com dois cotovelos
+i.rect(0, 7, 15, 8, STEEL[3]).rect(0, 8, 15, 8, STEEL[1])
+for x, up in ((3, 1), (9, 0)):
+    y0, y1 = (3, 10) if up else (5, 12)
+    for k in (x, x + 3): i.rect(k, y0, k, y1, STEEL[2]).px(k, y0, STEEL[4]).px(k, y1, STEEL[0])
+    y = 4 if up else 10; i.rect(x, 7, x + 3, 8, (0, 0, 0, 0)) if False else None; i.rect(x + 1, y, x + 2, y, STEEL[4]).rect(x + 1, y + 1, x + 2, y + 1, STEEL[1])
+i.rect(0, 6, 1, 9, BRASS[2]).rect(0, 6, 0, 9, BRASS[4]).rect(14, 6, 15, 9, BRASS[2]).rect(15, 6, 15, 9, BRASS[1]); ITEMS['crankshaft'] = i
+i = Tex()  # pistao com biela
+i.rect(4, 1, 11, 7, STEEL[2]).rect(4, 1, 11, 1, STEEL[4]).rect(4, 1, 4, 7, STEEL[3]).rect(11, 2, 11, 7, STEEL[1]).rect(4, 3, 11, 3, SLATE[0]).rect(4, 5, 11, 5, SLATE[0]).rect(7, 8, 8, 11, SLATE[3]).rect(8, 8, 8, 11, SLATE[1])
+i.ring(7.5, 13, .9, 2.3, STEEL); ITEMS['engine_piston'] = i
+i = Tex()  # alimentador: funil de cobre com dois bicos
+i.rect(3, 1, 12, 2, COPPER[3]).rect(3, 1, 12, 1, COPPER[4]).rect(4, 3, 11, 5, COPPER[2]).rect(11, 3, 11, 5, COPPER[0]).rect(5, 6, 10, 7, COPPER[2]).rect(5, 6, 5, 7, COPPER[3]).rect(6, 8, 9, 9, BRASS[2]).rect(6, 8, 6, 9, BRASS[4])
+i.rect(2, 10, 13, 11, COPPER[2]).rect(2, 10, 13, 10, COPPER[4]).rect(2, 12, 3, 14, BRASS[2]).rect(12, 12, 13, 14, BRASS[2]).px(2, 12, BRASS[4]).px(12, 12, BRASS[4]).rect(5, 2, 10, 2, DARK[1]); ITEMS['fuel_feeder'] = i
+i = Tex()  # magneto com duas velas
+i.rect(3, 8, 12, 14, BRASS[2]).rect(3, 8, 12, 8, BRASS[4]).rect(3, 14, 12, 14, BRASS[0]).rect(12, 9, 12, 14, BRASS[1]).rect(5, 10, 10, 12, COPPER[2])
+for x in (5, 7, 9): i.rect(x, 10, x, 12, COPPER[4])
+for x in (3, 11): i.rect(x, 4, x + 1, 7, CREAM[3]).rect(x, 2, x + 1, 3, STEEL[3]).px(x, 1, FIRE[3]).px(x + 1, 0, FIRE[4]).px(x + 1, 7, CREAM[1])
+ITEMS['igniter'] = i
+i = bricks(BRICK, 234)  # molde: a caixa com a forma do bloco no meio
+i.rect(3, 3, 12, 12, BRICK[0]).rect(4, 4, 11, 11, DARK[1]).ring(6, 7.5, 0, 1.4, BRICK).ring(9.6, 7.5, 0, 1.4, BRICK).rect(4, 11, 11, 11, DARK[3]); ITEMS['engine_mold'] = i

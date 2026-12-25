@@ -434,7 +434,7 @@ public final class StructureNetwork {
         List<StructureEntity.EngineSpot> out = new ArrayList<>();
         Map<GridPos, Integer> spins = motions.spins();
         s.parts().forEach((pos, part) -> {
-            if (part.block().state().getBlock() instanceof VehicleEngineBlock engine) {
+            if (part.block().state().getBlock() instanceof VehicleEngineBlock engine && engine.complete(part.block().state())) {
                 out.add(new StructureEntity.EngineSpot(pos, engine.size(), part.block().state().getValue(VehicleEngineBlock.FACING), spins.getOrDefault(pos, -1)));
             }
         });

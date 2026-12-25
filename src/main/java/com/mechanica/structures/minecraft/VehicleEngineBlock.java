@@ -4,6 +4,7 @@ import com.mechanica.industrial.minecraft.OperableBlock;
 import com.mechanica.structures.vehicle.EngineSize;
 import com.mechanica.structures.vehicle.VehicleBlock;
 import com.mojang.serialization.MapCodec;
+import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -17,7 +18,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 
 /** Motor de veiculo a carvao, um bloco por tamanho. Clicar com carvao abastece. */
-public final class VehicleEngineBlock extends OperableBlock implements VehiclePart {
+public class VehicleEngineBlock extends OperableBlock implements VehiclePart {
     /** Frente. */
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
 
@@ -25,14 +26,28 @@ public final class VehicleEngineBlock extends OperableBlock implements VehiclePa
     private final MapCodec<VehicleEngineBlock> codec;
 
     public VehicleEngineBlock(EngineSize size, BlockBehaviour.Properties properties) {
+        this(size, properties, p -> new VehicleEngineBlock(size, p));
+    }
+
+    VehicleEngineBlock(EngineSize size, BlockBehaviour.Properties properties, Function<BlockBehaviour.Properties, VehicleEngineBlock> factory) {
         super(properties);
         this.size = size;
-        this.codec = simpleCodec(p -> new VehicleEngineBlock(size, p));
+        this.codec = simpleCodec(factory);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 
     EngineSize size() {
         return size;
+    }
+
+    /** Falso se ainda faltam pecas. */
+    boolean complete(BlockState state) {
+        return true;
+    }
+
+    /** Verdadeiro se este bloco e um motor que funciona. */
+    static boolean works(BlockState state) {
+        return state.getBlock() instanceof VehicleEngineBlock engine && engine.complete(state);
     }
 
     @Override

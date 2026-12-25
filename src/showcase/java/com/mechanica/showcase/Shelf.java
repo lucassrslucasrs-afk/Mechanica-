@@ -1,6 +1,7 @@
 package com.mechanica.showcase;
 
 import com.mechanica.registry.ModBlocks;
+import com.mechanica.structures.minecraft.AssembledEngineBlock;
 import com.mechanica.structures.minecraft.WheelBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -29,6 +30,8 @@ final class Shelf {
             put(level, 4 * i, 2, 4, wheel.setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH).setValue(WheelBlock.TIRE, i).setValue(WheelBlock.SPRING, i));
         }
         int x = 1;
+        put(level, -1, 0, 8, Blocks.SMOOTH_STONE.defaultBlockState());
+        put(level, -1, 1, 8, ModBlocks.ENGINE_BLOCK.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH).setValue(AssembledEngineBlock.PARTS, 5));
         for (Block engine : new Block[] {ModBlocks.COMPACT_ENGINE.get(), ModBlocks.VEHICLE_ENGINE.get(), ModBlocks.HEAVY_ENGINE.get()}) {
             put(level, x, 0, 8, Blocks.SMOOTH_STONE.defaultBlockState());
             put(level, x, 1, 8, engine.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));

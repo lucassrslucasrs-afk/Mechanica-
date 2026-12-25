@@ -58,7 +58,8 @@ final class TestDrive {
             new Ride("carda", 60, 2, 9.0F, 100.0F, List.of(new Leg(60, 0, 0, 0, 10), new Leg(60, 1, 0, 0, 30), new Leg(60, 1, 1, 0, 20), new Leg(100, 0, 0, 1, 0))),
             // sem carvao: nao pega; abastecido do assento, pega e anda
             new Ride("seco", 74, 2, 6.0F, 150.0F, List.of(new Leg(40, 0, 0, 0, 20), new Leg(110, 0, 0, 0, 0), new Leg(30, 1, 0, 0, 10), new Leg(30, 0, 0, 0, 12, REFUEL),
-                    new Leg(60, 0, 0, 0, 30, GLFW.GLFW_KEY_R), new Leg(60, 1, 0, 0, 30), new Leg(60, 0, 0, 1, 0))));
+                    new Leg(60, 0, 0, 0, 30, GLFW.GLFW_KEY_R), new Leg(60, 1, 0, 0, 30), new Leg(60, 0, 0, 1, 0))),
+            new Ride("montado", 88, 2, 5.0F, 120.0F, List.of(new Leg(60, 0, 0, 0, 10), new Leg(60, 1, 0, 0, 40), new Leg(60, 1, 1, 0, 0), new Leg(80, 0, 0, 1, 0))));
 
     private final int parkZ;
     private final BiConsumer<Minecraft, String> camera;
@@ -198,6 +199,7 @@ final class TestDrive {
         Garage.hauler(new Garage.Yard(level, player, RIDES.get(7).x(), parkZ));
         Garage.driveshaft(new Garage.Yard(level, player, RIDES.get(8).x(), parkZ));
         Garage.dry(new Garage.Yard(level, player, RIDES.get(9).x(), parkZ));
+        Garage.built(new Garage.Yard(level, player, RIDES.get(10).x(), parkZ));
         Shelf.build(level);
     }
 }

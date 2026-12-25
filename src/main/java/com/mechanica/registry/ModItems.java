@@ -60,6 +60,7 @@ public final class ModItems {
     public static final DeferredItem<Item> INGOT_MOLD = REGISTER.registerSimpleItem("ingot_mold");
     public static final DeferredItem<Item> PLATE_MOLD = REGISTER.registerSimpleItem("plate_mold");
     public static final DeferredItem<Item> GEAR_MOLD = REGISTER.registerSimpleItem("gear_mold");
+    public static final DeferredItem<Item> ENGINE_MOLD = REGISTER.registerSimpleItem("engine_mold");
     public static final DeferredItem<Item> STEEL_ROD = REGISTER.registerSimpleItem("steel_rod");
     public static final DeferredItem<Item> BEARING_RING = REGISTER.registerSimpleItem("bearing_ring");
     public static final DeferredItem<Item> VALVE_BODY = REGISTER.registerSimpleItem("valve_body");
@@ -71,6 +72,11 @@ public final class ModItems {
     public static final DeferredItem<Item> VALVE = REGISTER.registerSimpleItem("valve");
     public static final DeferredItem<Item> COPPER_COIL = REGISTER.registerSimpleItem("copper_coil");
     public static final DeferredItem<Item> RADIATOR = REGISTER.registerSimpleItem("radiator");
+    /** Pecas de motor: ver {@code EnginePart}. */
+    public static final DeferredItem<Item> CRANKSHAFT = REGISTER.registerSimpleItem("crankshaft");
+    public static final DeferredItem<Item> ENGINE_PISTON = REGISTER.registerSimpleItem("engine_piston");
+    public static final DeferredItem<Item> FUEL_FEEDER = REGISTER.registerSimpleItem("fuel_feeder");
+    public static final DeferredItem<Item> IGNITER = REGISTER.registerSimpleItem("igniter");
     public static final DeferredItem<Item> HYDROGEN_CYLINDER = REGISTER.registerSimpleItem("hydrogen_cylinder");
     public static final DeferredItem<StrongGlueItem> STRONG_GLUE = REGISTER.registerItem("strong_glue", StrongGlueItem::new, new Item.Properties().durability(128));
     public static final DeferredItem<ManualItem> ENGINEER_MANUAL = REGISTER.registerItem("engineer_manual", ManualItem::new, new Item.Properties().stacksTo(1));
@@ -109,6 +115,7 @@ public final class ModItems {
         REGISTER.registerSimpleBlockItem(ModBlocks.COCKPIT);
         REGISTER.registerSimpleBlockItem(ModBlocks.VEHICLE_SEAT);
         REGISTER.registerSimpleBlockItem(ModBlocks.VEHICLE_FRAME);
+        REGISTER.registerSimpleBlockItem(ModBlocks.ENGINE_BLOCK);
         REGISTER.registerSimpleBlockItem(ModBlocks.COMPACT_ENGINE);
         REGISTER.registerSimpleBlockItem(ModBlocks.VEHICLE_ENGINE);
         REGISTER.registerSimpleBlockItem(ModBlocks.HEAVY_ENGINE);

@@ -1,0 +1,75 @@
+{
+ "order": 7,
+ "icon": "mechanica:engine_block",
+ "items": [
+  "mechanica:engine_block",
+  "mechanica:engine_mold",
+  "mechanica:crankshaft",
+  "mechanica:engine_piston",
+  "mechanica:fuel_feeder",
+  "mechanica:igniter"
+ ],
+ "steps": [
+  {
+   "yaw": 20,
+   "add": {
+    "0 0 0": "minecraft:smooth_stone",
+    "0 1 0": "mechanica:engine_block[facing=east,lit=false,parts=0]",
+    "1 0 0": "minecraft:smooth_stone",
+    "2 0 0": "minecraft:smooth_stone"
+   },
+   "mark": [
+    "0 1 0"
+   ]
+  },
+  {
+   "yaw": 20,
+   "add": {
+    "0 1 0": "mechanica:engine_block[facing=east,lit=false,parts=1]"
+   },
+   "mark": [
+    "0 1 0"
+   ]
+  },
+  {
+   "yaw": 20,
+   "add": {
+    "0 1 0": "mechanica:engine_block[facing=east,lit=false,parts=3]"
+   },
+   "mark": [
+    "0 1 0"
+   ]
+  },
+  {
+   "yaw": 20,
+   "add": {
+    "0 1 0": "mechanica:engine_block[facing=east,lit=false,parts=5]"
+   },
+   "mark": [
+    "0 1 0"
+   ]
+  },
+  {
+   "yaw": 20,
+   "add": {
+    "0 1 0": "mechanica:engine_block[facing=east,lit=true,parts=5]",
+    "1 1 0": "mechanica:shaft[axis=x]",
+    "2 1 0": "mechanica:generator[facing=east]"
+   },
+   "turn": {
+    "0 1 0": [
+     20.0,
+     20.0
+    ],
+    "1 1 0": [
+     20.0,
+     20.0
+    ],
+    "2 1 0": [
+     20.0,
+     20.0
+    ]
+   }
+  }
+ ]
+}

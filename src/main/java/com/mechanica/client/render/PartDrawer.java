@@ -6,6 +6,7 @@ import com.mechanica.industrial.minecraft.CardanBlock;
 import com.mechanica.industrial.minecraft.ShaftParts;
 import com.mechanica.registry.Ids;
 import com.mechanica.structures.minecraft.AirfoilBlock;
+import com.mechanica.structures.minecraft.AssembledEngineBlock;
 import com.mechanica.structures.minecraft.CockpitBlock;
 import com.mechanica.structures.minecraft.PropellerBlock;
 import com.mechanica.structures.minecraft.VehicleEngineBlock;
@@ -223,6 +224,9 @@ public final class PartDrawer {
         }
         if (state.getBlock() instanceof WheelBlock) {
             return block + TIRES.get(state.getValue(WheelBlock.TIRE));
+        }
+        if (state.hasProperty(AssembledEngineBlock.PARTS)) {
+            return block + "_" + state.getValue(AssembledEngineBlock.PARTS);
         }
         return !state.hasProperty(CardanBlock.TURN) ? block : block + (state.getValue(CardanBlock.TURN) == CardanBlock.Turn.SIDE ? "_side" : "_up");
     }

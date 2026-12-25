@@ -14,6 +14,7 @@ final class Exhausts {
     static List<Vec3> of(EngineSize size) {
         return switch (size) {
             case COMPACT -> List.of(pixels(13.2, 13.8, 8.0));
+            case ASSEMBLED -> List.of(pixels(11.8, 16.0, 13.6));
             case STANDARD -> List.of(pixels(1.6, 6.6, 15.4), pixels(14.4, 6.6, 15.4));
             case HEAVY -> List.of(pixels(8.0, 16.0, 4.2), pixels(8.0, 16.0, 11.8));
         };
