@@ -1073,7 +1073,7 @@ public final class MachineGameTests {
                 .thenExecute(() -> assertPanel(helper, manager.panel(id), VehicleState.STARTING, false)).thenIdle(35)
                 .thenExecute(() -> {
                     assertPanel(helper, manager.panel(id), VehicleState.OFF, true);
-                    GridPos tank = LevelStructureView.toGridPos(helper.absolutePos(engine));
+                    GridPos tank = LevelStructureView.toGridPos(helper.absolutePos(engine).subtract(helper.absolutePos(cockpit))); // contado a partir do painel
                     helper.assertTrue(manager.refuel(id, tank, new ItemStack(Items.STICK), player) == null, "aceitou graveto");
                     helper.assertTrue(manager.refuel(id, tank, coal, player) != null && coal.isEmpty(), "sobrou " + coal);
                     full[0] = manager.panel(id).fuel();

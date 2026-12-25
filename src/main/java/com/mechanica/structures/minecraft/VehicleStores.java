@@ -38,11 +38,6 @@ final class VehicleStores {
             }
         });
         this.tanks = read(VehicleEngineBlockEntity.FUEL, VehicleEngineBlockEntity::capacity);
-        structure.parts().forEach((pos, p) -> { // um motor que nunca recebeu carvao nao guarda numero nenhum
-            if (p.block().state().getBlock() instanceof VehicleEngineBlock && p.block().data() != null && !p.block().data().contains(VehicleEngineBlockEntity.FUEL)) {
-                tanks.put(pos, 0.0);
-            }
-        });
         this.reserves = read(CockpitBlockEntity.GAS, state -> CockpitBlockEntity.CAPACITY);
     }
 
