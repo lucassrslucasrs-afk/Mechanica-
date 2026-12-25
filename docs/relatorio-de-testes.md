@@ -6,7 +6,7 @@
 | Texturas, modelos, textos, receitas | completos: nada faltando |
 | Faces sobrepostas nos modelos (piscam no jogo) | havia 196; restaram **0** |
 | Compilação com o NeoForge real | **passou** (21.1.265, Java 21) |
-| Testes dentro do jogo (41) | **41 de 41** |
+| Testes dentro do jogo (51) | **51 de 51** |
 | Servidor dedicado novo, com o JAR: ligar, comandar, salvar e desligar, duas vezes | **passou**, sem erros do mod |
 | Cliente do jogo: montar as cenas e fotografar | feito, em computador do GitHub, sem placa de vídeo |
 | Aparência e movimento dos blocos | vistos em fotos seguidas |
@@ -21,6 +21,7 @@
 | Bateria guarda a carga | nos testes dentro do jogo, com jogador simulado: carregou por um cabo, foi quebrada, voltou ao lugar e passou por um veículo montado com a mesma energia; a nunca usada volta igual a uma nova |
 | Cabos | nos testes dentro do jogo: plugue nos aparelhos, liso entre cabos, nada num lado sem contato, e a corrente mostrada vai do gerador à lâmpada e some quando ela sai. Em fotos seguidas: pulsos, cabo ligando e soltando, e todas as formas |
 | Cardã | nos testes dentro do jogo: duas barras seguidas, na diagonal pelas três direções e virando para outro lado, com a mesma rotação e o sentido certo; recusa dois que não se olham e um bloco no caminho; quebrado, devolve a barra e a outra ponta para. Em fotos: as três barras girando. Um carro com motor na frente e tração atrás por cardã andou e fez curva no teste automático, a 18 m/s; a barra dele quase não aparece nas fotos, atrás da armação |
+| Partida e consumo dos veículos | nos testes dentro do jogo: sem carvão não pega e avisa; abastecido montado, pega e gasta o previsto. Pelo teste automático, com tecla e mouse: partida sem carvão, aviso ao acelerar desligado, carvão posto do assento, partida e 46 km/h. Os outros nove veículos deram partida e andaram ou voaram. Não testados: recusa por dono ou distância ao abastecer, e o som, que ninguém ouviu |
 | Manivela e roda de água | nos testes dentro do jogo: a manivela acende uma lâmpada pelo gerador nos dois sentidos, para sozinha ao soltar e move um separador; a roda pequena gira com uma queda de água, trava com um bloco no caminho e para sem água. Em fotos: as duas rodas e a manivela girando, com a lâmpada acesa, no sentido certo |
 | Terminais da bateria | nos testes dentro do jogo: encostada no gerador, ou com cabo num lado sem terminais, não carrega; com cabo nos terminais, carrega. Colocada em 72 ângulos, apontou sempre para onde um pistão apontaria |
 | Luzes da bateria | carregando, com a barra pulsando, e a barra de carga na mochila: vistas em fotos. Também entregando (laranja) e gasta (vermelha), com os terminais nas seis direções |
