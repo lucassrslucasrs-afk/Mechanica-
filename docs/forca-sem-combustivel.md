@@ -14,7 +14,8 @@ Segure o clique com a mão vazia; agachado, gira ao contrário. Dá 600 W, a cer
 
 - **Queda de água** de um bloco de largura na borda: força total. No meio, em cima do cubo, não empurra.
 - **Riacho** por baixo ou por cima: metade da força.
-- Água dos dois lados se anula. Água parada não gira nada.
+- **Traga a água por um canal** de um bloco que acabe em cima da borda da roda. Uma fonte solta no ar se espalha e empurra dos dois lados, que se anulam; o bloco avisa.
+- Água parada não gira nada.
 - Todo o espaço da roda precisa estar livre; um bloco no caminho a trava. Clique no cubo para saber o que falta.
 - O eixo sai pelos dois lados. Várias rodas no mesmo eixo somam força, se girarem para o mesmo lado.
 

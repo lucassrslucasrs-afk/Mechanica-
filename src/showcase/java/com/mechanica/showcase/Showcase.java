@@ -438,10 +438,11 @@ public final class Showcase {
         place(level, hub, block(id).defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
         place(level, hub.north(), facing(block("generator"), Direction.NORTH));
         place(level, hub.north().above(), block("electric_lamp").defaultBlockState());
-        for (int y = -radius; y <= radius + 1; y++) { // um muro atras da queda
-            place(level, hub.offset(radius + 1, y, 0), Blocks.STONE_BRICKS.defaultBlockState());
+        BlockPos spring = hub.offset(radius + 1, radius + 1, 0); // canal que despeja a agua na borda da roda
+        for (BlockPos p : List.of(spring.below(), spring.east(), spring.north(), spring.south())) {
+            place(level, p, Blocks.STONE_BRICKS.defaultBlockState());
         }
-        level.setBlock(hub.offset(radius, radius + 1, 0), Blocks.WATER.defaultBlockState(), Block.UPDATE_ALL);
+        level.setBlock(spring, Blocks.WATER.defaultBlockState(), Block.UPDATE_ALL);
     }
 
     /** Dois geradores, disjuntor, motor, lampada, bateria, fusivel, transformador e aquecedor esquentando uma fundicao. */

@@ -422,7 +422,11 @@ public final class MachineGameTests {
         helper.setBlock(wheel, ModBlocks.WATER_WHEEL.get().defaultBlockState().setValue(AxisPartBlock.AXIS, Direction.Axis.X));
         helper.setBlock(at(3), rotary(ModBlocks.GENERATOR.get(), Direction.EAST));
         helper.setBlock(lamp, ModBlocks.ELECTRIC_LAMP.get());
-        helper.setBlock(wheel.south().above(2), Blocks.WATER);
+        BlockPos spring = wheel.south(2).above(2); // canal de um bloco, que despeja a agua na borda da roda
+        for (BlockPos p : List.of(spring.below(), spring.south(), spring.east(), spring.west())) {
+            helper.setBlock(p, Blocks.GLASS);
+        }
+        helper.setBlock(spring, Blocks.WATER);
         helper.runAtTickTime(ONE_MINUTE / 4, () -> {
             helper.assertTrue(omega(helper, wheel) > 15.0, "a roda gira a " + omega(helper, wheel) + " rad/s");
             helper.assertTrue(helper.getBlockState(lamp).getValue(ElectricLampBlock.LEVEL) > 0, "nao acendeu");
@@ -434,7 +438,7 @@ public final class MachineGameTests {
         });
         helper.runAtTickTime(3 * ONE_MINUTE / 4, () -> {
             helper.assertTrue(omega(helper, wheel) > 15.0, "nao voltou a girar");
-            helper.setBlock(wheel.south().above(2), Blocks.AIR);
+            helper.setBlock(spring, Blocks.AIR);
         });
         helper.runAtTickTime(ONE_MINUTE + ONE_MINUTE / 4, () -> {
             helper.assertTrue(omega(helper, wheel) == 0.0, "girou sem agua a " + omega(helper, wheel));

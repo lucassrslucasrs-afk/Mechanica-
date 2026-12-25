@@ -34,6 +34,7 @@ public final class WaterWheelBlockEntity extends ShaftNodeBlockEntity {
     /** Mudanca de forca que vale refazer a conta da rede. */
     private static final double STEP = 0.01;
     /** Abaixo desta rotacao (rad/s) nao espirra. */
+    private static final double MIXED = 0.25;
     private static final double SPLASH_OMEGA = 2.0;
 
     /** De -1 a 1; o sinal e o sentido. */
@@ -41,6 +42,8 @@ public final class WaterWheelBlockEntity extends ShaftNodeBlockEntity {
     /** Sentido em que a fonte esta na rede. */
     private int drive = 1;
     private boolean blocked;
+    /** Parte da agua que empurra contra, de 0 a 1. */
+    private double against;
     private int looks;
 
     public WaterWheelBlockEntity(BlockPos pos, BlockState state) {
@@ -90,7 +93,8 @@ public final class WaterWheelBlockEntity extends ShaftNodeBlockEntity {
     /** Soma dos empurroes da agua; zero se algum bloco esta no caminho. */
     private double push(ServerLevel server) {
         Direction.Axis axis = getBlockState().getValue(AxisPartBlock.AXIS);
-        double sum = 0.0;
+        double forward = 0.0;
+        double backward = 0.0;
         blocked = false;
         for (WheelSize.Cell c : size().cells()) {
             BlockPos at = at(axis, c);
@@ -106,10 +110,13 @@ public final class WaterWheelBlockEntity extends ShaftNodeBlockEntity {
             if (fluid.is(FluidTags.WATER)) {
                 boolean falling = fluid.hasProperty(FlowingFluid.FALLING) && fluid.getValue(FlowingFluid.FALLING);
                 Vec3 flow = falling ? new Vec3(0.0, -1.0, 0.0) : fluid.getFlow(server, at);
-                sum += axis == Direction.Axis.X ? size().push(c, flow.y, flow.z, falling) : size().push(c, flow.x, flow.y, falling);
+                double one = axis == Direction.Axis.X ? size().push(c, flow.y, flow.z, falling) : size().push(c, flow.x, flow.y, falling);
+                forward += Math.max(0.0, one);
+                backward += Math.max(0.0, -one);
             }
         }
-        return sum;
+        against = forward + backward == 0.0 ? 0.0 : Math.min(forward, backward) / Math.max(forward, backward);
+        return forward - backward;
     }
 
     /** O giro positivo em volta de X leva Y a Z; em volta de Z, X a Y. */
@@ -128,7 +135,7 @@ public final class WaterWheelBlockEntity extends ShaftNodeBlockEntity {
     }
 
     Component describe() {
-        String state = blocked ? "blocked" : strength == 0.0 ? "dry" : "turning";
+        String state = blocked ? "blocked" : against > MIXED ? "mixed" : strength == 0.0 ? "dry" : "turning";
         return Component.translatable("machine.mechanica.wheel." + state, String.format(Locale.ROOT, "%.0f", 100.0 * Math.abs(strength)),
                 String.format(Locale.ROOT, "%.1f", watts() / 1000.0));
     }
