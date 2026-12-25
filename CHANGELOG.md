@@ -4,6 +4,7 @@
 - **Motor montado por peças:** um bloco fundido de aço que recebe virabrequim, dois pistões, alimentador de carvão e magneto, um clique por peça. Dá para ver as peças trabalhando dentro dele. Quebrado, guarda o que já tem.
 - Pronto, ele dá **120 kW num veículo** e aproveita 22% do carvão, o melhor dos motores de carvão de veículo. **Também funciona parado no chão**, até 40 kW, girando eixos pelos dois lados.
 - **Aço mais rápido:** a mesa de moldagem esfria a peça umas três vezes mais depressa. Antes, um lingote levava cerca de um minuto e meio sem água.
+- **Corrigido:** com a conta exata de lingotes para uma peça grande, a fundição ficava parada sem vazar.
 - **Lição nova no manual:** motor por peças.
 - **Partida do motor:** `R` gira o motor de arranque, com som, até o motor pegar; motor maior demora mais. `R` de novo desliga.
 - **Sem carvão o motor não pega, e o painel diz por quê.** Antes ele mostrava "Pronto" e o carro não saía do lugar. Se o carvão acaba andando, o motor morre.

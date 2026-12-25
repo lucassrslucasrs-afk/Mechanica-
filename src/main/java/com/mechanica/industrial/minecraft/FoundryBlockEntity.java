@@ -31,6 +31,8 @@ import net.neoforged.neoforge.items.IItemHandler;
 /** Fundicao: combustivel e tres compartimentos de carga; o metal derretido fica no cadinho. */
 public final class FoundryBlockEntity extends HotMachineBlockEntity {
     private static final int SLOTS = 4;
+    /** Oito lingotes derretidos, somados um a um, dao um fio a menos que oito vezes um lingote. */
+    private static final double ENOUGH = 1.0 - 1.0e-7;
     private static final double FUEL_WATTS = 150_000.0;
     private static final String BURNING = "burning";
     private static final String BATH = "bath";
@@ -142,7 +144,7 @@ public final class FoundryBlockEntity extends HotMachineBlockEntity {
         if (mold.empty() && table.vacant()) {
             f.pourable(m -> {
                 MetallurgyBook.Casting c = book().casting(table.moldItem(), m);
-                return c != null && f.charge().meltedKilograms(m) >= c.kilograms(); // so comeca se da para encher
+                return c != null && f.charge().meltedKilograms(m) >= c.kilograms() * ENOUGH; // so comeca se da para encher
             }).ifPresent(m -> {
                 mold.begin(m, book().casting(table.moldItem(), m).kilograms());
                 machine().count(0.0, 0.0, 1L);
