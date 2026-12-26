@@ -72,6 +72,9 @@ def engine_stop():
     return fade(scatter(1.3, [.8 * burst(.18, 272, 300, 1300, .016) + ring(.18, [(68, 1.1, .045), (140, .6, .025)]) + .45 * burst(.18, 271, 120, 1300, .025, slope=-.5)], at, tuple(np.linspace(1, .45, len(at))), False), .005, .15)
 def gear_shift(): return fade(scatter(.3, [ring(.2, [(170, 1, .03), (430, .6, .022), (980, .35, .012)]) + .4 * burst(.2, 281, 300, 3000, .008)], (0, .085), (.55, 1), False))
 def clutch(): return fade(.7 * burst(.32, 291, 250, 1800, .07, .03, -.4) + np.pad(ring(.2, [(120, 1, .035), (310, .5, .02)]), (int(.12 * RATE), 0))[:int(.32 * RATE)])
+# buzina de duas notas
+def horn():
+    t = clock(.7); return fade((tone(.7, 311, (1, .8, .7, .5, .4, .3, .2)) + .8 * tone(.7, 392, (1, .8, .6, .5, .3, .2, .1))) * np.minimum(1, t / .02), .005, .08)
 def hold(): return fade(scatter(.5, [ring(.2, [(250, 1, .03), (610, .7, .03), (1330, .4, .02)]) + .3 * burst(.2, 301, 500, 4000, .006), ring(.3, [(95, 1.4, .06), (240, .6, .04)]) + .4 * burst(.3, 302, 150, 1200, .03)], (0, .09, .2), (.5, .6, 1), False))
 def halt(): return fade(ring(.45, [(64, 1.1, .07), (142, .9, .05), (355, .6, .05)]) + .45 * burst(.45, 311, 90, 900, .04, slope=-.5))
 def core_on():
@@ -82,7 +85,7 @@ def core_off():
 def refuse(): return fade(scatter(.4, [soft(ring(.16, [(118, 1, .08), (236, .6, .06), (354, .4, .05)]), 2) * np.minimum(1, (.16 - clock(.16)) / .03)], (0, .17), (1, .9), False))
 def adjust(): return fade(scatter(.26, [ring(.06, [(1150, 1, .009), (2300, .5, .006), (520, .5, .012)]) + .3 * burst(.06, 341, 1500, 6000, .003)], (0, .06, .12), (.6, .75, 1), False))
 
-ONCE = {'press': .2, 'arm': .1, 'fire': .1, 'fire2': .1, 'steam': .14, 'zap': .14, 'zap2': .14, 'breaker': .15, 'engine_crank': .12, 'engine_start': .17, 'engine_stop': .15, 'gear_shift': .14, 'clutch': .11, 'hold': .15,
+ONCE = {'press': .2, 'arm': .1, 'fire': .1, 'fire2': .1, 'steam': .14, 'zap': .14, 'zap2': .14, 'breaker': .15, 'engine_crank': .12, 'engine_start': .17, 'engine_stop': .15, 'gear_shift': .14, 'clutch': .11, 'hold': .15, 'horn': .2,
         'halt': .16, 'core_on': .15, 'core_off': .15, 'refuse': .13, 'adjust': .11}
 
 def make(name):

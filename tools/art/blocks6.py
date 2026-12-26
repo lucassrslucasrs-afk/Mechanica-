@@ -107,6 +107,30 @@ model('cockpit', {'a': timber, 'd': dials, 'g': glass, 'b': s_brass, 'k': s_dark
     box((0, 10, 14.4), (16, 16, 15.2), '#g'), box((0, 10, 14), (1, 16, 15.6), '#b'), box((15, 10, 14), (16, 16, 15.6), '#b')] + [box((7.3, 5.3, 3.6), (8.7, 6.7, 9), '#b')], timber); PARTS_OF['cockpit'] = ['steering_wheel']
 part('steering_wheel', {'k': s_dark, 'b': s_brass}, rim_z(8, 6, 3.2, 2.6, 3.6, .8, '#k') + [box((7.4, 3, 2.9), (8.6, 9, 3.5), '#k'), box((5, 5.4, 2.9), (11, 6.6, 3.5), '#k'), box((7.2, 7.4, 2.5), (8.8, 9, 3.2), '#b')])
 
+# lataria: cinza claro, que o jogo pinta com a cor do corante
+GREY = [(178,) * 3, (206,) * 3, (232,) * 3, (244,) * 3, (255,) * 3]
+paint = Tex(fill=GREY[2]).grain(GREY, 271, .12); paint.frame(0, 0, 15, 15, GREY[4], GREY[0]).rect(1, 11, 14, 11, GREY[1]).rect(1, 12, 14, 12, GREY[4]); paint = tex('car_paint', paint)
+def dyed(t='#a'): return {'texture': t, 'tintindex': 0}
+def dye(els):
+    for e in els:
+        for f in e['faces'].values():
+            if f['texture'] == '#a': f['tintindex'] = 0
+    return els
+model('car_body', {'a': paint}, dye([box((0, 0, 0), (16, 16, 16), '#a')]), paint)
+sheet = lambda y0, y1, t, x0=0, x1=16: box((x0, y0, -3.3), (x1, y1, 19.3), t, rot=('x', -45, (8, 8, 8)), uv=(x0, 0, x1, 16))
+fill = [box((.05, 2 * k, 2 * k + 2), (15.95, 2 * k + 2, 16), '#a', skip=('up', 'north') + (() if k == 0 else ('down',))) for k in range(7)]
+model('car_slope', {'a': paint}, dye([sheet(6.9, 7.9, '#a')] + fill), paint)
+pane = Tex(); pane.rect(0, 0, 15, 15, (190, 220, 232, 70)); [pane.px(3 + k, 9 - k, (240, 250, 255, 170)).px(4 + k, 9 - k, (240, 250, 255, 130)) for k in range(6)]; pane = tex('windshield_glass', pane)
+model('windshield', {'a': paint, 'g': pane, 'k': s_dark}, dye([sheet(7.1, 7.7, '#g', 1.4, 14.6), sheet(6.8, 7.95, '#a', 0, 1.4), sheet(6.8, 7.95, '#a', 14.6, 16), box((0, 0, 0), (16, 1, 1.6), '#k'), box((0, 15, 14.4), (16, 16, 16), '#a')]), paint)
+for on in (0, 1):
+    lens = Tex(fill=(CREAM if on else SLATE)[3 if on else 2]); lens.ring(7.5, 7.5, 5.4, 7.2, STEEL).disc(7.5, 7.5, 5.4, YELLOW[4] if on else STEEL[1]).disc(7.5, 7.5, 3, (255, 255, 240) if on else STEEL[2]).px(5, 5, STEEL[4]); lens = tex(f'headlight_lens_{on}', lens)
+    lampf = box((3, 3, 1.4), (13, 13, 3), '#l', north={'texture': '#l', 'uv': [1, 1, 15, 15]}, south='#s', east='#s', west='#s', up='#s', down='#s')
+    model('headlight' + ('_on' if on else ''), {'l': lens, 's': s_steel, 'b': s_dark}, [dict(lampf, neoforge_data={'block_light': 15, 'sky_light': 15}) if on else lampf, box((2, 2, 3), (14, 14, 6), '#s'), box((4, 4, 6), (12, 12, 12), '#b'), box((6, 6, 12), (10, 10, 16), '#s')], s_steel)
+model('car_horn', {'b': s_brass, 'd': s_dark, 'r': red}, [box((5, 0, 5), (11, 2, 13), '#d'), box((6.6, 2, 7), (9.4, 4, 11), '#d'), box((6, 4, 5), (10, 8, 12), '#b'), box((5, 3, 3), (11, 9, 5), '#b'), box((4, 2, 1), (12, 10, 3), '#b', north='#d'), box((6.4, 4.4, 12), (9.6, 7.6, 15), '#r')], s_brass)
+trunk = tex('trunk_side', (lambda t: t.rect(0, 5, 15, 5, SLATE[0]).rect(0, 6, 15, 6, SLATE[4]))(panel(SLATE, 272)))
+model('car_trunk', {'a': trunk, 't': tex('trunk_lid', panel(SLATE, 273)), 'b': s_brass, 'h': hide}, [box((0, 0, 0), (16, 15, 16), '#a', up='#t', down='#t'), box((1, 15, 1), (15, 16, 15), '#t'), box((6, 9, -.8), (10, 12, 0), '#b'), box((2.4, 0, -.4), (4, 15.4, 0), '#h'), box((12, 0, -.4), (13.6, 15.4, 0), '#h')], trunk)
+for n in ('car_body', 'car_slope', 'windshield', 'headlight', 'car_horn', 'car_trunk'): PARTS_OF[n] = []
+
 fin = Tex(fill=STEEL[1])
 for y in range(16): fin.rect(0, y, 15, y, STEEL[[3, 0][y % 2]])
 fin = tex('cylinder_fins', fin)

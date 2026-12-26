@@ -7,6 +7,7 @@ import com.mechanica.structures.entity.StructureEntity;
 import com.mechanica.structures.entity.StructureTracker;
 import com.mechanica.structures.minecraft.GlueNetwork;
 import com.mechanica.structures.minecraft.StructureNetwork;
+import com.mechanica.structures.minecraft.TrunkBlock;
 import com.mechanica.structures.minecraft.VehicleEngineBlock;
 import com.mechanica.structures.minecraft.VehicleEngineBlockEntity;
 import com.mechanica.structures.vehicle.Cabin;
@@ -48,6 +49,9 @@ public final class VehicleInput {
     static final KeyMapping GEAR_UP = new KeyMapping("key.mechanica.gear_up", GLFW.GLFW_KEY_V, "key.categories.mechanica");
     static final KeyMapping CLUTCH = new KeyMapping("key.mechanica.clutch", GLFW.GLFW_KEY_B, "key.categories.mechanica");
 
+    static final KeyMapping LIGHTS = new KeyMapping("key.mechanica.lights", GLFW.GLFW_KEY_J, "key.categories.mechanica");
+    static final KeyMapping HORN = new KeyMapping("key.mechanica.horn", GLFW.GLFW_KEY_N, "key.categories.mechanica");
+
     private static PilotKeys sent = PilotKeys.NONE;
     private static int sinceSent;
 
@@ -67,6 +71,8 @@ public final class VehicleInput {
         event.register(GEAR_DOWN);
         event.register(GEAR_UP);
         event.register(CLUTCH);
+        event.register(LIGHTS);
+        event.register(HORN);
     }
 
     private static void onRegisterLayers(RegisterGuiLayersEvent event) {
@@ -82,7 +88,7 @@ public final class VehicleInput {
 
     private static void onTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
-        PilotActions actions = new PilotActions(clicks(ENGINE) % 2 != 0, clicks(GEAR_UP) - clicks(GEAR_DOWN), clicks(CLUTCH) % 2 != 0);
+        PilotActions actions = new PilotActions(clicks(ENGINE) % 2 != 0, clicks(GEAR_UP) - clicks(GEAR_DOWN), clicks(CLUTCH) % 2 != 0, clicks(LIGHTS) % 2 != 0, clicks(HORN) > 0);
         boolean dock = clicks(DOCK) > 0;
         LocalPlayer player = mc.player;
         if (player == null || mc.isPaused() || !(player.getVehicle() instanceof StructureEntity entity) || entity.replica() == null) {
@@ -153,6 +159,11 @@ public final class VehicleInput {
                 if (player.isPassenger()) {
                     continue;
                 }
+                if (trunk(structure, body, from, dir, reach)) {
+                    event.setSwingHand(true);
+                    event.setCanceled(true);
+                    return;
+                }
                 Ray.Hit seat = Ray.pick(structure.cabin().seats().stream().map(Seat::pos).toList(), body, from, dir, reach);
                 // o nucleo so responde se nada do proprio corpo esta na frente dele
                 Ray.Hit first = Ray.pick(structure.visibleBlocks().stream().map(StructureEntity.VisibleBlock::pos).toList(), body, from, dir, reach);
@@ -168,6 +179,17 @@ public final class VehicleInput {
                 }
             }
         }
+    }
+
+    /** Porta-malas na mira, sem nada do veiculo na frente dele. */
+    private static boolean trunk(StructureEntity structure, RigidBody body, Vector3d from, Vector3d dir, double reach) {
+        List<StructureEntity.VisibleBlock> blocks = structure.visibleBlocks();
+        Ray.Hit hit = Ray.pick(blocks.stream().map(StructureEntity.VisibleBlock::pos).toList(), body, from, dir, reach);
+        if (hit == null || !(blocks.get(hit.index()).state().getBlock() instanceof TrunkBlock)) {
+            return false;
+        }
+        PacketDistributor.sendToServer(new StructureNetwork.FuelPayload(structure.getId(), blocks.get(hit.index()).pos()));
+        return true;
     }
 
     /** Carvao na mira de um motor. @param aboard quem esta no veiculo alcanca o motor por cima dos outros blocos */

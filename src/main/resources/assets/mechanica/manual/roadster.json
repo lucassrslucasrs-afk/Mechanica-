@@ -1,0 +1,222 @@
+{
+ "order": 17,
+ "icon": "mechanica:car_body",
+ "items": [
+  "mechanica:car_body",
+  "mechanica:car_slope",
+  "mechanica:windshield",
+  "mechanica:headlight",
+  "mechanica:car_horn",
+  "mechanica:car_trunk"
+ ],
+ "steps": [
+  {
+   "yaw": 215,
+   "add": {
+    "-2 0 -5": "mechanica:vehicle_wheel[facing=west,spring=0,tire=0]",
+    "-2 0 1": "mechanica:vehicle_wheel[facing=west,spring=0,tire=0]",
+    "-1 0 1": "mechanica:steering_rod[down=false,east=true,north=false,south=false,up=false,west=true]",
+    "-1 1 -5": "mechanica:vehicle_frame",
+    "-1 1 -4": "mechanica:vehicle_frame",
+    "-1 1 -3": "mechanica:vehicle_frame",
+    "-1 1 -2": "mechanica:vehicle_frame",
+    "-1 1 -1": "mechanica:vehicle_frame",
+    "-1 1 0": "mechanica:vehicle_frame",
+    "-1 1 1": "mechanica:vehicle_frame",
+    "-1 2 -3": "mechanica:vehicle_seat[facing=south]",
+    "0 0 1": "mechanica:steering_rod[down=false,east=true,north=false,south=false,up=true,west=true]",
+    "0 1 -4": "mechanica:vehicle_frame",
+    "0 1 -3": "mechanica:vehicle_frame",
+    "0 1 -2": "mechanica:vehicle_frame",
+    "0 1 -1": "mechanica:vehicle_frame",
+    "0 1 0": "mechanica:steering_rod[down=false,east=false,north=false,south=true,up=true,west=false]",
+    "0 1 1": "mechanica:steering_rod[down=true,east=false,north=true,south=false,up=false,west=false]",
+    "0 2 -3": "mechanica:vehicle_seat[facing=south]",
+    "0 2 -1": "mechanica:vehicle_seat[facing=south]",
+    "0 2 0": "mechanica:cockpit[facing=north]",
+    "1 0 1": "mechanica:steering_rod[down=false,east=true,north=false,south=false,up=false,west=true]",
+    "1 1 -4": "mechanica:vehicle_frame",
+    "1 1 -3": "mechanica:vehicle_frame",
+    "1 1 -2": "mechanica:vehicle_frame",
+    "1 1 -1": "mechanica:vehicle_frame",
+    "1 1 0": "mechanica:vehicle_frame",
+    "1 2 -3": "mechanica:vehicle_seat[facing=south]",
+    "2 0 -5": "mechanica:vehicle_wheel[facing=east,spring=0,tire=0]",
+    "2 0 1": "mechanica:vehicle_wheel[facing=east,spring=0,tire=0]"
+   },
+   "mark": [
+    "0 2 0",
+    "-1 2 -3",
+    "0 2 -3",
+    "1 2 -3"
+   ]
+  },
+  {
+   "yaw": 215,
+   "add": {
+    "-1 0 -5": "mechanica:shaft[axis=x]",
+    "0 0 -5": "mechanica:cogwheel[axis=x]",
+    "0 1 -5": "mechanica:cogwheel[axis=x]",
+    "1 0 -5": "mechanica:shaft[axis=x]",
+    "1 1 -5": "mechanica:speed_controller[facing=east]",
+    "2 1 -5": "mechanica:engine_block[facing=east,parts=6]"
+   },
+   "turn": {
+    "-2 0 -5": [
+     -4.0,
+     0.0
+    ],
+    "-2 0 1": [
+     -4.0,
+     0.0
+    ],
+    "-1 0 -5": [
+     -20.0,
+     0
+    ],
+    "0 0 -5": [
+     -20.0,
+     0
+    ],
+    "0 1 -5": [
+     20.0,
+     0
+    ],
+    "1 0 -5": [
+     -20.0,
+     0
+    ],
+    "1 1 -5": [
+     20.0,
+     0
+    ],
+    "2 0 -5": [
+     -4.0,
+     0.0
+    ],
+    "2 0 1": [
+     -4.0,
+     0.0
+    ],
+    "2 1 -5": [
+     20.0,
+     0
+    ]
+   },
+   "mark": [
+    "1 1 -5"
+   ]
+  },
+  {
+   "yaw": 215,
+   "add": {
+    "-2 1 -6": "mechanica:car_slope[color=red,facing=north]",
+    "-2 1 -5": "mechanica:car_body[color=red,facing=south]",
+    "-2 1 -4": "mechanica:car_body[color=red,facing=south]",
+    "-2 1 -3": "mechanica:car_body[color=red,facing=south]",
+    "-2 1 -2": "mechanica:car_body[color=red,facing=south]",
+    "-2 1 -1": "mechanica:car_body[color=red,facing=south]",
+    "-2 1 0": "mechanica:car_body[color=red,facing=south]",
+    "-2 1 1": "mechanica:car_body[color=red,facing=south]",
+    "-2 2 -5": "mechanica:car_body[color=red,facing=south]",
+    "-2 2 -4": "mechanica:car_body[color=red,facing=south]",
+    "-2 2 -3": "mechanica:car_body[color=red,facing=south]",
+    "-2 2 -2": "mechanica:car_body[color=red,facing=south]",
+    "-2 2 -1": "mechanica:car_body[color=red,facing=south]",
+    "-2 2 0": "mechanica:car_body[color=red,facing=south]",
+    "-2 2 1": "mechanica:windshield[color=red,facing=south]",
+    "-1 1 -6": "mechanica:car_slope[color=red,facing=north]",
+    "-1 1 2": "mechanica:car_slope[color=red,facing=south]",
+    "-1 2 1": "mechanica:windshield[color=red,facing=south]",
+    "0 1 -6": "mechanica:car_slope[color=red,facing=north]",
+    "0 1 2": "mechanica:car_slope[color=red,facing=south]",
+    "0 2 1": "mechanica:windshield[color=red,facing=south]",
+    "1 1 -6": "mechanica:car_slope[color=red,facing=north]",
+    "1 1 2": "mechanica:car_slope[color=red,facing=south]",
+    "1 2 1": "mechanica:windshield[color=red,facing=south]",
+    "2 1 -6": "mechanica:car_slope[color=red,facing=north]",
+    "2 1 -4": "mechanica:car_body[color=red,facing=south]",
+    "2 1 -3": "mechanica:car_body[color=red,facing=south]",
+    "2 1 -2": "mechanica:car_body[color=red,facing=south]",
+    "2 1 -1": "mechanica:car_body[color=red,facing=south]",
+    "2 1 0": "mechanica:car_body[color=red,facing=south]",
+    "2 1 1": "mechanica:car_body[color=red,facing=south]",
+    "2 2 -5": "mechanica:car_body[color=red,facing=south]",
+    "2 2 -4": "mechanica:car_body[color=red,facing=south]",
+    "2 2 -3": "mechanica:car_body[color=red,facing=south]",
+    "2 2 -2": "mechanica:car_body[color=red,facing=south]",
+    "2 2 -1": "mechanica:car_body[color=red,facing=south]",
+    "2 2 0": "mechanica:car_body[color=red,facing=south]",
+    "2 2 1": "mechanica:windshield[color=red,facing=south]"
+   },
+   "mark": [
+    "-2 2 1",
+    "-1 2 1",
+    "0 2 1",
+    "1 2 1",
+    "2 2 1"
+   ]
+  },
+  {
+   "yaw": 215,
+   "add": {
+    "-2 1 2": "mechanica:headlight[facing=south,lit=true]",
+    "-1 2 -5": "mechanica:car_trunk[facing=north]",
+    "0 2 -5": "mechanica:car_trunk[facing=north]",
+    "1 1 1": "mechanica:car_horn[facing=south]",
+    "1 2 -5": "mechanica:car_trunk[facing=north]",
+    "2 1 2": "mechanica:headlight[facing=south,lit=true]"
+   },
+   "turn": {
+    "-2 0 -5": [
+     -4.0,
+     0.0
+    ],
+    "-2 0 1": [
+     -4.0,
+     0.0
+    ],
+    "-1 0 -5": [
+     -20.0,
+     0
+    ],
+    "0 0 -5": [
+     -20.0,
+     0
+    ],
+    "0 1 -5": [
+     20.0,
+     0
+    ],
+    "1 0 -5": [
+     -20.0,
+     0
+    ],
+    "1 1 -5": [
+     20.0,
+     0
+    ],
+    "2 0 -5": [
+     -4.0,
+     0.0
+    ],
+    "2 0 1": [
+     -4.0,
+     0.0
+    ],
+    "2 1 -5": [
+     20.0,
+     0
+    ]
+   },
+   "mark": [
+    "-2 1 2",
+    "2 1 2",
+    "1 1 1",
+    "-1 2 -5",
+    "0 2 -5",
+    "1 2 -5"
+   ]
+  }
+ ]
+}

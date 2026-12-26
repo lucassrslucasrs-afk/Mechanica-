@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mechanica:block/windshield"
+    },
+    "facing=east": {
+      "model": "mechanica:block/windshield",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mechanica:block/windshield",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanica:block/windshield",
+      "y": 270
+    }
+  }
+}

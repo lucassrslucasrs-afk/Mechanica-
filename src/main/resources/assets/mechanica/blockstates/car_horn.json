@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mechanica:block/car_horn"
+    },
+    "facing=east": {
+      "model": "mechanica:block/car_horn",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mechanica:block/car_horn",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanica:block/car_horn",
+      "y": 270
+    }
+  }
+}

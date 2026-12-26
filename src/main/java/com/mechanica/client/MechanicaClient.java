@@ -22,6 +22,7 @@ import com.mechanica.client.storage.BinRenderer;
 import com.mechanica.client.storage.TransportRenderer;
 import com.mechanica.client.structure.GlueOverlay;
 import com.mechanica.client.structure.HandInput;
+import com.mechanica.client.structure.Headlights;
 import com.mechanica.client.structure.StructureEntityRenderer;
 import com.mechanica.client.structure.VehicleInput;
 import com.mechanica.core.MechanicaConstants;
@@ -32,10 +33,12 @@ import com.mechanica.registry.ModBlocks;
 import com.mechanica.registry.ModEntities;
 import com.mechanica.storage.minecraft.ProductionNetwork;
 import com.mechanica.structures.minecraft.AssembledEngineBlock;
+import com.mechanica.structures.minecraft.BodyPanelBlock;
 import com.mechanica.world.delivery.DeliveryNetwork;
 import java.util.List;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.Block;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -43,6 +46,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
@@ -62,6 +66,9 @@ public final class MechanicaClient {
         StrokeSounds.register();
         Soundscape.register();
         VehicleTrail.register();
+        Headlights.register();
+        modEventBus.addListener(MechanicaClient::blockColors);
+        modEventBus.addListener(MechanicaClient::itemColors);
         VehicleInput.register(modEventBus);
         HandInput.register();
         ManualAccess.register(modEventBus);
@@ -70,6 +77,18 @@ public final class MechanicaClient {
         MonitorNetwork.setScreen(MonitorScreen::receive);
         ProductionNetwork.setScreen(ProductionScreen::receive);
         DeliveryNetwork.setScreen(ContractScreen::receive);
+    }
+
+    private static Block[] painted() {
+        return new Block[] {ModBlocks.CAR_BODY.get(), ModBlocks.CAR_SLOPE.get(), ModBlocks.WINDSHIELD.get()};
+    }
+
+    private static void blockColors(RegisterColorHandlersEvent.Block event) {
+        event.register((state, level, pos, index) -> index == 0 ? BodyPanelBlock.tint(state) : -1, painted());
+    }
+
+    private static void itemColors(RegisterColorHandlersEvent.Item event) {
+        event.register((stack, index) -> index == 0 ? BodyPanelBlock.tint(stack) : -1, painted());
     }
 
     private void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {

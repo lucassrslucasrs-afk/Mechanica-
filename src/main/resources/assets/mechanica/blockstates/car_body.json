@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mechanica:block/car_body"
+    },
+    "facing=east": {
+      "model": "mechanica:block/car_body",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mechanica:block/car_body",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanica:block/car_body",
+      "y": 270
+    }
+  }
+}

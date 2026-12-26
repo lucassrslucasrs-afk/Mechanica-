@@ -38,6 +38,8 @@ import com.mechanica.structures.assembly.AssemblyResult;
 import com.mechanica.structures.assembly.DisassemblyResult;
 import com.mechanica.structures.minecraft.AssembledEngineBlock;
 import com.mechanica.structures.minecraft.BlockSnapshot;
+import com.mechanica.structures.minecraft.BodyPanelBlock;
+import com.mechanica.structures.minecraft.HeadlightBlock;
 import com.mechanica.structures.minecraft.LevelStructureView;
 import com.mechanica.structures.minecraft.PhysicsCoreBlock;
 import com.mechanica.structures.minecraft.ScrewPistonBlock;
@@ -56,22 +58,29 @@ import com.mechanica.structures.vehicle.Suspension;
 import com.mechanica.structures.vehicle.VehicleState;
 import com.mechanica.structures.vehicle.WheelSize;
 import com.mechanica.structures.vehicle.WheelSpec;
+import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -88,6 +97,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
@@ -1375,6 +1385,74 @@ public final class MachineGameTests {
             helper.assertTrue(spent > 2_000.0 && spent < 5_000.0, "gastou " + spent + " J");
             helper.succeed();
         });
+    }
+
+    /** Lataria pintada, farois e porta-malas num veiculo: a cor cai com o bloco, a tecla acende, e o porta-malas aberto andando nao perde nem duplica nada. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 200)
+    public static void bodyworkGoesWithTheVehicle(GameTestHelper helper) {
+        BlockPos cockpit = at(3).above();
+        BlockPos trunk = at(5).above();
+        BlockPos panel = at(5);
+        BlockPos lamp = at(2);
+        ServerLevel level = helper.getLevel();
+        helper.setBlock(lamp, ModBlocks.HEADLIGHT.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
+        helper.setBlock(at(3), ModBlocks.VEHICLE_FRAME.get());
+        helper.setBlock(at(4), ModBlocks.CAR_HORN.get());
+        helper.setBlock(panel, ModBlocks.CAR_BODY.get());
+        helper.setBlock(cockpit, ModBlocks.COCKPIT.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
+        helper.setBlock(cockpit.east(), ModBlocks.VEHICLE_SEAT.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
+        helper.setBlock(trunk, ModBlocks.CAR_TRUNK.get());
+        Container chest = (Container) level.getBlockEntity(helper.absolutePos(trunk));
+        chest.setItem(4, new ItemStack(Items.DIAMOND, 5));
+
+        Player painter = helper.makeMockPlayer(GameType.SURVIVAL);
+        helper.assertTrue(click(helper, panel, painter, Items.RED_DYE) == 0, "nao gastou o corante");
+        helper.assertBlockProperty(panel, BodyPanelBlock.COLOR, DyeColor.RED);
+        helper.assertTrue(click(helper, panel, painter, Items.RED_DYE) == 1, "gastou corante na mesma cor");
+        ItemStack drop = Block.getDrops(helper.getBlockState(panel), level, helper.absolutePos(panel), null).get(0);
+        helper.assertTrue(BodyPanelBlock.tint(drop) == DyeColor.RED.getTextureDiffuseColor(), "a tinta nao caiu com o bloco");
+
+        AbstractContainerMenu[] seen = new AbstractContainerMenu[2];
+        FakePlayer[] people = new FakePlayer[2];
+        for (int i = 0; i < 2; i++) {
+            int n = i;
+            people[i] = new FakePlayer(level, new GameProfile(UUID.nameUUIDFromBytes(("mechanica:mala" + i).getBytes()), "mala" + i)) {
+                @Override
+                public OptionalInt openMenu(@Nullable MenuProvider menu) {
+                    seen[n] = menu.createMenu(1, getInventory(), this);
+                    return OptionalInt.of(1);
+                }
+            };
+            people[i].moveTo(Vec3.atCenterOf(helper.absolutePos(trunk.above())));
+        }
+        helper.useBlock(cockpit, FakePlayerFactory.getMinecraft(level));
+        StructureManager manager = StructureManager.get(level);
+        UUID id = loose(helper);
+        helper.assertTrue(id != null && manager.records().get(id).structure().parts().size() == 7, "nao montou inteiro");
+        GridPos inside = LevelStructureView.toGridPos(helper.absolutePos(trunk).subtract(helper.absolutePos(cockpit)));
+        PilotActions lights = new PilotActions(false, 0, false, true, true);
+        helper.startSequence().thenExecute(() -> manager.control(id, PilotKeys.NONE, lights)).thenIdle(3).thenExecute(() -> {
+            helper.assertTrue(shining(manager, id), "o farol nao acendeu");
+            helper.assertTrue(!manager.openTrunk(id, new GridPos(0, 0, 0), people[0]), "abriu o painel como porta-malas");
+            for (FakePlayer who : people) {
+                helper.assertTrue(manager.openTrunk(id, inside, who), "nao abriu");
+            }
+            helper.assertTrue(seen[0].getSlot(4).getItem().is(Items.DIAMOND) && seen[0].stillValid(people[0]), "abriu vazio");
+            seen[0].quickMoveStack(people[0], 4);
+            helper.assertTrue(seen[1].getSlot(4).getItem().isEmpty() && people[0].getInventory().countItem(Items.DIAMOND) == 5, "o segundo ainda ve o que o primeiro tirou");
+            seen[1].getSlot(0).set(new ItemStack(Items.EMERALD, 3));
+            people[1].moveTo(people[1].position().add(40.0, 0.0, 0.0));
+            helper.assertTrue(!seen[1].stillValid(people[1]), "alcanca de longe");
+            manager.disassemble(id);
+            helper.assertTrue(!seen[0].stillValid(people[0]), "a tela sobreviveu ao veiculo");
+            Container back = (Container) level.getBlockEntity(helper.absolutePos(trunk));
+            helper.assertTrue(back.countItem(Items.DIAMOND) == 0 && back.countItem(Items.EMERALD) == 3, "o porta-malas voltou errado");
+            helper.assertBlockProperty(lamp, BlockStateProperties.LIT, true);
+        }).thenSucceed();
+    }
+
+    private static boolean shining(StructureManager manager, UUID id) {
+        return manager.records().get(id).structure().parts().values().stream().map(p -> p.block().state()).anyMatch(s -> s.getBlock() instanceof HeadlightBlock && s.getValue(BlockStateProperties.LIT));
     }
 
     /** Clica com um item; retorna quantos sobraram na mao. */

@@ -1,0 +1,21 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:copper_plate",
+      "count": 2
+    },
+    {
+      "item": "mechanica:copper_coil",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:car_horn",
+      "count": 1
+    }
+  ],
+  "energy_j": 15000.0,
+  "tolerance_mm": 0.2
+}

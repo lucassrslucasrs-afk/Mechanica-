@@ -57,6 +57,7 @@ import com.mechanica.structures.minecraft.CockpitBlockEntity;
 import com.mechanica.structures.minecraft.PhysicsCoreBlockEntity;
 import com.mechanica.structures.minecraft.ScrewPistonBlockEntity;
 import com.mechanica.structures.minecraft.SwivelBearingBlockEntity;
+import com.mechanica.structures.minecraft.TrunkBlockEntity;
 import com.mechanica.structures.minecraft.VehicleEngineBlockEntity;
 import com.mechanica.structures.minecraft.VehiclePartBlockEntity;
 import com.mechanica.thermal.minecraft.ElectricHeaterBlockEntity;
@@ -135,6 +136,8 @@ public final class ModBlockEntities {
             () -> BlockEntityType.Builder.of(VehicleEngineBlockEntity::new, ModBlocks.VEHICLE_ENGINE.get(), ModBlocks.COMPACT_ENGINE.get(), ModBlocks.HEAVY_ENGINE.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AssembledEngineBlockEntity>> ASSEMBLED_ENGINE = REGISTER.register("assembled_engine",
             () -> BlockEntityType.Builder.of(AssembledEngineBlockEntity::new, ModBlocks.ENGINE_BLOCK.get(), ModBlocks.V_ENGINE_BLOCK.get(), ModBlocks.INDUSTRIAL_ENGINE_BLOCK.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TrunkBlockEntity>> TRUNK = REGISTER.register("car_trunk",
+            () -> BlockEntityType.Builder.of(TrunkBlockEntity::new, ModBlocks.CAR_TRUNK.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VehiclePartBlockEntity>> VEHICLE_PART = REGISTER.register("vehicle_part",
             () -> BlockEntityType.Builder.of(VehiclePartBlockEntity::new, ModBlocks.PROPELLER.get(), ModBlocks.CONTROL_SURFACE.get(), ModBlocks.VEHICLE_WHEEL.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FuelEngineBlockEntity>> FUEL_ENGINE = REGISTER.register("fuel_engine",

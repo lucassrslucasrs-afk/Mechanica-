@@ -9,6 +9,7 @@ import com.mechanica.industrial.minecraft.Operable;
 import com.mechanica.registry.ModDataComponents;
 import com.mechanica.structures.minecraft.AirfoilBlock;
 import com.mechanica.structures.minecraft.AssembledEngineBlock;
+import com.mechanica.structures.minecraft.BodyPanelBlock;
 import com.mechanica.structures.minecraft.PropellerBlock;
 import com.mechanica.structures.minecraft.WheelBlock;
 import java.util.List;
@@ -19,6 +20,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
@@ -167,10 +169,130 @@ final class Garage {
         y.put(state("electric_cable"), 4, 1, 1);
     }
 
+    /** Carrinho utilitario: motor eletrico pequeno, duas baterias medias e porta-malas sobre o eixo de tras. */
+    static void cart(Yard y) {
+        y.cabin();
+        y.put("steering_rod", 0, 0, 0);
+        y.put("steering_rod", 0, 0, 1);
+        y.across("cogwheel", 3, 0, 0);
+        y.across("cogwheel", 3, 0, 1);
+        y.put(state("motor_housing").setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST).setValue(AssembledMotorBlock.PARTS, 4)
+                .setValue(AssembledMotorBlock.ROTOR, AssembledMotorBlock.Fitted.MAGNET), 3, 1, 1);
+        for (int[] at : new int[][] {{0, -1}, {0, 1}, {1, 0}, {1, -1}, {3, -1}}) {
+            y.put("vehicle_frame", at[0], at[1], 1);
+        }
+        for (int left : new int[] {-1, 1}) {
+            y.wheel(0, left, 0);
+            y.wheel(3, left, 0);
+            y.put(facing("headlight", Direction.SOUTH), -1, left, 1);
+        }
+        y.put(paint(facing("car_slope", Direction.SOUTH), DyeColor.YELLOW), -1, 0, 1);
+        for (int left = -1; left <= 1; left++) {
+            y.put(facing("car_trunk", Direction.NORTH), 3, left, 2);
+        }
+        battery(y, "advanced_battery", 4.5e6, Direction.EAST, 2, -1, 1);
+        battery(y, "advanced_battery", 4.5e6, Direction.NORTH, 1, 1, 1);
+        y.put(state("electric_cable"), 2, 0, 1);
+        y.put(state("electric_cable"), 2, 1, 1);
+    }
+
+    /** Carro de passeio aberto, de quatro lugares: motor montado por pecas e caixa de marchas atras, lataria pintada, para-brisa, farois, buzina e porta-malas. */
+    static void roadster(Yard y) {
+        DyeColor color = DyeColor.RED;
+        y.cabin();
+        for (int left = -1; left <= 1; left++) {
+            y.put("steering_rod", -1, left, 0);
+            y.across(left == 0 ? "cogwheel" : "shaft", 5, left, 0);
+            y.put(paint(facing("car_slope", Direction.SOUTH), color), -2, left, 1);
+            y.put(facing("vehicle_seat", Direction.SOUTH), 3, left, 2);
+            y.put(facing("car_trunk", Direction.NORTH), 5, left, 2);
+            for (int back = 1; back <= 4; back++) {
+                y.put("vehicle_frame", back, left, 1);
+            }
+        }
+        y.put("steering_rod", -1, 0, 1);
+        y.put("steering_rod", 0, 0, 1);
+        y.put("vehicle_frame", -1, -1, 1);
+        y.put(facing("car_horn", Direction.SOUTH), -1, 1, 1);
+        y.put("vehicle_frame", 0, -1, 1);
+        y.put("vehicle_frame", 0, 1, 1);
+        y.across("cogwheel", 5, 0, 1);
+        y.put(state("speed_controller").setValue(BlockStateProperties.FACING, Direction.EAST), 5, 1, 1);
+        y.put("vehicle_frame", 5, -1, 1);
+        assembled(y, "engine_block", Direction.EAST, 5, 2, 1);
+        y.put(paint(facing("car_body", Direction.SOUTH), color), 5, -2, 1);
+        for (int left = -2; left <= 2; left++) {
+            y.put(paint(facing("windshield", Direction.SOUTH), color), -1, left, 2);
+            y.put(paint(facing("car_slope", Direction.NORTH), color), 6, left, 1);
+        }
+        for (int left : new int[] {-2, 2}) {
+            y.wheel(-1, left, 0);
+            y.wheel(5, left, 0);
+            y.put(facing("headlight", Direction.SOUTH), -2, left, 1);
+            for (int back = -1; back <= 4; back++) {
+                y.put(paint(facing("car_body", Direction.SOUTH), color), back, left, 1);
+            }
+            for (int back = 0; back <= 5; back++) {
+                y.put(paint(facing("car_body", Direction.SOUTH), color), back, left, 2);
+            }
+        }
+    }
+
+    /** Caminhonete: dois motores em V na frente, carda por baixo, tracao atras e cacamba com porta-malas. */
+    static void pickup(Yard y) {
+        DyeColor color = DyeColor.BLUE;
+        driveshaft(y);
+        assembled(y, "v_engine_block", Direction.NORTH, 2, 0, 1);
+        y.put(facing("engine_radiator", Direction.EAST), 2, 1, 1);
+        y.put("vehicle_frame", 0, 1, 1);
+        y.put("vehicle_frame", 1, 1, 1);
+        for (int left = -1; left <= 1; left++) {
+            y.put(left == 0 ? paint(facing("car_body", Direction.SOUTH), color) : facing("headlight", Direction.SOUTH), -1, left, 1);
+            y.put(paint(facing("windshield", Direction.SOUTH), color), -1, left, 2);
+            y.put(paint(facing("car_body", Direction.SOUTH), color), 2, left, 2);
+            y.put(facing("car_trunk", Direction.NORTH), 3, left, 2);
+            y.put(paint(facing("car_body", Direction.SOUTH), color), 9, left, 2);
+            for (int back = 4; back <= 8; back++) {
+                y.put("vehicle_frame", back, left, 2);
+            }
+        }
+        for (int side : new int[] {-2, 2}) {
+            for (int back = 2; back <= 9; back++) {
+                y.put(paint(facing("car_body", Direction.SOUTH), color), back, side, 2);
+            }
+        }
+        for (int side : new int[] {-1, 1}) {
+            y.put(paint(facing("car_body", Direction.SOUTH), color), 0, side, 2);
+            y.put(paint(facing("car_body", Direction.SOUTH), color), 1, side, 2);
+        }
+    }
+
+    private static BlockState facing(String id, Direction facing) {
+        return state(id).setValue(BlockStateProperties.HORIZONTAL_FACING, facing);
+    }
+
+    private static BlockState paint(BlockState state, DyeColor color) {
+        return state.setValue(BodyPanelBlock.COLOR, color);
+    }
+
+    /** Motor de combustao com todas as pecas e um pack de carvao, no lugar do que estiver ali. */
+    private static void assembled(Yard y, String id, Direction facing, int back, int left, int up) {
+        y.level().removeBlockEntity(y.at(back, left, up)); // sem derrubar o carvao no chao
+        y.put(Blocks.AIR.defaultBlockState(), back, left, up);
+        y.put(facing(id, facing).setValue(AssembledEngineBlock.PARTS, 6), back, left, up);
+        if (y.level().getBlockEntity(y.at(back, left, up)) instanceof Operable tank) {
+            tank.useItem(new ItemStack(Items.COAL, 64), y.player());
+        }
+    }
+
     private static void battery(Yard y, Direction terminals, int back, int left, int up) {
-        y.put(state("industrial_battery").setValue(BatteryBlock.TERMINALS, terminals), back, left, up);
-        ItemStack charged = new ItemStack(state("industrial_battery").getBlock());
-        charged.set(ModDataComponents.BATTERY.get(), new PackedBattery(1.2e7, 1.0, 0.0));
+        battery(y, "industrial_battery", 1.2e7, terminals, back, left, up);
+    }
+
+    private static void battery(Yard y, String id, double joules, Direction terminals, int back, int left, int up) {
+        y.put(state(id).setValue(BatteryBlock.TERMINALS, terminals), back, left, up);
+        ItemStack charged = new ItemStack(state(id).getBlock());
+        charged.set(ModDataComponents.BATTERY.get(), new PackedBattery(joules, 1.0, 0.0));
         y.level().getBlockEntity(y.at(back, left, up)).applyComponentsFromItemStack(charged);
     }
 

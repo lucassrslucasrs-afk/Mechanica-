@@ -137,6 +137,12 @@ public final class ModItems {
         REGISTER.registerSimpleBlockItem(ModBlocks.COMPACT_ENGINE);
         REGISTER.registerSimpleBlockItem(ModBlocks.VEHICLE_ENGINE);
         REGISTER.registerSimpleBlockItem(ModBlocks.HEAVY_ENGINE);
+        REGISTER.registerSimpleBlockItem(ModBlocks.CAR_BODY);
+        REGISTER.registerSimpleBlockItem(ModBlocks.CAR_SLOPE);
+        REGISTER.registerSimpleBlockItem(ModBlocks.WINDSHIELD);
+        REGISTER.registerSimpleBlockItem(ModBlocks.HEADLIGHT);
+        REGISTER.registerSimpleBlockItem(ModBlocks.CAR_HORN);
+        REGISTER.registerSimpleBlockItem(ModBlocks.CAR_TRUNK);
         REGISTER.registerSimpleBlockItem(ModBlocks.PROPELLER);
         REGISTER.registerSimpleBlockItem(ModBlocks.WING);
         REGISTER.registerSimpleBlockItem(ModBlocks.CONTROL_SURFACE);

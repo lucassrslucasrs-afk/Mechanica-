@@ -1,0 +1,25 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:electric_lamp",
+      "count": 1
+    },
+    {
+      "item": "mechanica:copper_plate",
+      "count": 1
+    },
+    {
+      "item": "minecraft:glass",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:headlight",
+      "count": 2
+    }
+  ],
+  "energy_j": 15000.0,
+  "tolerance_mm": 0.2
+}

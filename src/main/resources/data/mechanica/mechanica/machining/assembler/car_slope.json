@@ -1,0 +1,17 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:car_body",
+      "count": 4
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:car_slope",
+      "count": 4
+    }
+  ],
+  "energy_j": 15000.0,
+  "tolerance_mm": 0.2
+}

@@ -13,6 +13,7 @@ import com.mechanica.physics.collision.BodyShape;
 import com.mechanica.physics.collision.CollisionWorld;
 import com.mechanica.physics.propulsion.AirState;
 import com.mechanica.registry.ModEntities;
+import com.mechanica.registry.ModSounds;
 import com.mechanica.structures.assembly.AssembledStructure;
 import com.mechanica.structures.assembly.AssemblyResult;
 import com.mechanica.structures.assembly.DisassemblyResult;
@@ -88,6 +89,8 @@ public final class StructureManager {
     private static final int MOTION_REFRESH = 20;
     private static final int STORES_INTERVAL = 20;
     private static final int STEAM_TICKS = 8;
+    private static final int HORN_TICKS = 12;
+    private static final double TRUNK_REACH = 16.0;
     /** O kit de teste nao gasta nada (W). */
     private static final double KIT_SUPPLY = 1.0e12;
     private static final Map<ServerLevel, StructureManager> MANAGERS = new WeakHashMap<>();
@@ -123,6 +126,9 @@ public final class StructureManager {
         int keysAge;
         /** Velocidade no passo anterior (m/s). */
         double lastSpeed;
+        long lastHorn;
+        /** Nulo ate alguem abrir um. */
+        VehicleTrunks trunks;
 
         Active(AssembledStructure<BlockSnapshot> structure, RigidBody body, BodyShape shape, int bodyId, Mount mount) {
             this.structure = structure;
@@ -523,6 +529,41 @@ public final class StructureManager {
             a.vehicle.toggleClutch();
         }
         a.vehicle.shift(actions.shift());
+        if (actions.lights()) {
+            switchLights(a);
+        }
+        if (actions.horn() && level.getGameTime() - a.lastHorn > HORN_TICKS && a.structure.parts().values().stream().anyMatch(p -> p.block().state().getBlock() instanceof HornBlock)) {
+            a.lastHorn = level.getGameTime();
+            Effects.play(level, new Vec3(a.body.position().x(), a.body.position().y(), a.body.position().z()), ModSounds.HORN, 1.0F, 1.0F);
+        }
+    }
+
+    /** Todos juntos: se algum esta aceso, apagam. */
+    private void switchLights(Active a) {
+        List<GridPos> lamps = a.structure.parts().entrySet().stream().filter(e -> e.getValue().block().state().getBlock() instanceof HeadlightBlock).map(Map.Entry::getKey).toList();
+        boolean on = lamps.stream().noneMatch(p -> a.structure.parts().get(p).block().state().getValue(HeadlightBlock.LIT));
+        for (GridPos p : lamps) {
+            BlockSnapshot old = a.structure.parts().get(p).block();
+            a.structure.update(p, new BlockSnapshot(old.state().setValue(HeadlightBlock.LIT, on), old.data()));
+        }
+        if (a.entity != null && !lamps.isEmpty()) {
+            StructureNetwork.sendBlocks(a.entity, a.structure, lamps);
+            Effects.play(level, new Vec3(a.body.position().x(), a.body.position().y(), a.body.position().z()), ModSounds.BREAKER, 0.3F, 1.5F);
+        }
+        data.setDirty();
+    }
+
+    /** Abre o porta-malas de um corpo montado; quem chama ja conferiu alcance e dono. Falso se ali nao ha um. */
+    public boolean openTrunk(UUID id, GridPos pos, ServerPlayer player) {
+        Active a = active.get(id);
+        if (a == null) {
+            return false;
+        }
+        if (a.trunks == null) {
+            a.trunks = new VehicleTrunks(a.structure, level.registryAccess(), who -> active.get(id) == a && who.level() == level
+                    && who.position().distanceTo(new Vec3(a.body.position().x(), a.body.position().y(), a.body.position().z())) < TRUNK_REACH);
+        }
+        return a.trunks.open(pos, player);
     }
 
     /** Estrutura mais proxima do ponto, ate {@code range} metros do centro dela. */

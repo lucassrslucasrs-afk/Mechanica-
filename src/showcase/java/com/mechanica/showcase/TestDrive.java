@@ -60,7 +60,12 @@ final class TestDrive {
             new Ride("seco", 74, 2, 6.0F, 150.0F, List.of(new Leg(40, 0, 0, 0, 20), new Leg(110, 0, 0, 0, 0), new Leg(30, 1, 0, 0, 10), new Leg(30, 0, 0, 0, 12, REFUEL),
                     new Leg(60, 0, 0, 0, 30, GLFW.GLFW_KEY_R), new Leg(60, 1, 0, 0, 30), new Leg(60, 0, 0, 1, 0))),
             new Ride("montado", 88, 2, 5.0F, 120.0F, List.of(new Leg(60, 0, 0, 0, 10), new Leg(60, 1, 0, 0, 40), new Leg(60, 1, 1, 0, 0), new Leg(80, 0, 0, 1, 0))),
-            new Ride("eletrico", 102, 2, 6.0F, 120.0F, List.of(new Leg(40, 0, 0, 0, 10), new Leg(100, 1, 0, 0, 50), new Leg(60, 1, 1, 0, 0), new Leg(80, 0, 0, 1, 40), new Leg(60, -1, 0, 0, 0), new Leg(40, 0, 0, 1, 0))));
+            new Ride("eletrico", 102, 2, 6.0F, 120.0F, List.of(new Leg(40, 0, 0, 0, 10), new Leg(100, 1, 0, 0, 50), new Leg(60, 1, 1, 0, 0), new Leg(80, 0, 0, 1, 40), new Leg(60, -1, 0, 0, 0), new Leg(40, 0, 0, 1, 0))),
+            new Ride("carrinho", 118, 2, 6.0F, 215.0F, List.of(new Leg(40, 0, 0, 0, 6), new Leg(100, 1, 0, 0, 40), new Leg(60, 1, 1, 0, 0), new Leg(80, 0, 0, 1, 0))),
+            // de noite, com farois e buzina
+            new Ride("passeio", 134, 2, 9.0F, 215.0F, List.of(new Leg(60, 0, 0, 0, 10), new Leg(80, 1, 0, 0, 40), new Leg(60, 1, 1, 0, 30), new Leg(60, 0, 0, 1, 0, GLFW.GLFW_KEY_N),
+                    new Leg(60, 0, 0, 0, 15, GLFW.GLFW_KEY_J), new Leg(60, 1, 0, 0, 30), new Leg(60, 0, 0, 1, 6, GLFW.GLFW_KEY_J))),
+            new Ride("caminhonete", 150, 2, 11.0F, 215.0F, List.of(new Leg(60, 0, 0, 0, 10), new Leg(100, 1, 0, 0, 50), new Leg(60, 1, -1, 0, 0), new Leg(80, 0, 0, 1, 0))));
 
     private final int parkZ;
     private final BiConsumer<Minecraft, String> camera;
@@ -108,6 +113,9 @@ final class TestDrive {
             refuel(game, tick);
         } else if (tick == 1 && l.tap() != 0) {
             KeyMapping.click(InputConstants.getKey(l.tap(), 0));
+            if (l.tap() == GLFW.GLFW_KEY_J) {
+                game.getSingleplayerServer().execute(() -> game.getSingleplayerServer().overworld().setDayTime(leg == 4 ? 14500L : 5000L));
+            }
         }
         int first = l.ticks() - l.photos() * FRAME_TICKS;
         if (tick > first && (tick - first) % FRAME_TICKS == 0 && l.photos() > 0) {
@@ -202,6 +210,9 @@ final class TestDrive {
         Garage.dry(new Garage.Yard(level, player, RIDES.get(9).x(), parkZ));
         Garage.built(new Garage.Yard(level, player, RIDES.get(10).x(), parkZ));
         Garage.electric(new Garage.Yard(level, player, RIDES.get(11).x(), parkZ));
+        Garage.cart(new Garage.Yard(level, player, RIDES.get(12).x(), parkZ));
+        Garage.roadster(new Garage.Yard(level, player, RIDES.get(13).x(), parkZ));
+        Garage.pickup(new Garage.Yard(level, player, RIDES.get(14).x(), parkZ));
         Shelf.build(level);
     }
 }

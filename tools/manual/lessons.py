@@ -175,6 +175,35 @@ ecar = dict(id='ecar', yaw=215, icon='industrial_battery', items=[], title=('Um 
     dict(turn=eroll, text=('R liga na hora, sem partida. O painel mostra a carga e quanto ela dura. Frear devolve parte da energia. Para carregar, desmonte com G e ligue um gerador ao cabo.', 'R switches it on at once, no starter. The panel shows the charge and how long it lasts. Braking returns part of the energy. To charge, take it apart with G and wire a generator to the cable.')),
 ])
 
+# ---------- carro de passeio e caminhonete (os mesmos da vitrine) ----------
+def tire(b, l): return f"vehicle_wheel[facing={'west' if l < 0 else 'east'},spring=0,tire=0]"
+def skin(kind, color, side='south'): return f'{kind}[color={color},facing={side}]'
+ROWS, SIDES = (-1, 0, 1), (-2, 2)
+base = {at(0, 0, 2): 'cockpit[facing=north]', at(1, 0, 2): 'vehicle_seat[facing=south]', **{at(3, l, 2): 'vehicle_seat[facing=south]' for l in ROWS}, **{at(b, l, 1): 'vehicle_frame' for b in (1, 2, 3, 4) for l in ROWS},
+        **{at(b, l, 1): 'vehicle_frame' for b, l in ((-1, -1), (0, -1), (0, 1), (5, -1))}, **{at(-1, l, 0): 'steering_rod' for l in ROWS}, at(-1, 0, 1): 'steering_rod', at(0, 0, 1): 'steering_rod', **{at(b, l, 0): tire(b, l) for b in (-1, 5) for l in SIDES}}
+power12 = {at(5, 2, 1): 'engine_block[facing=east,parts=6]', at(5, 1, 1): 'speed_controller[facing=east]', at(5, 0, 1): 'cogwheel[axis=x]', at(5, 0, 0): 'cogwheel[axis=x]', at(5, -1, 0): 'shaft[axis=x]', at(5, 1, 0): 'shaft[axis=x]'}
+shell = {**{at(-2, l, 1): skin('car_slope', 'red') for l in ROWS}, at(5, -2, 1): skin('car_body', 'red'), **{at(-1, l, 2): skin('windshield', 'red') for l in range(-2, 3)}, **{at(6, l, 1): skin('car_slope', 'red', 'north') for l in range(-2, 3)},
+         **{at(b, l, 1): skin('car_body', 'red') for b in range(-1, 5) for l in SIDES}, **{at(b, l, 2): skin('car_body', 'red') for b in range(0, 6) for l in SIDES}}
+extras = {**{at(-2, l, 1): 'headlight[facing=south,lit=true]' for l in SIDES}, at(-1, 1, 1): 'car_horn[facing=south]', **{at(5, l, 2): 'car_trunk[facing=north]' for l in ROWS}}
+roll12 = {**{p: FAST for p in (at(5, 2, 1), at(5, 1, 1), at(5, 0, 1))}, **{p: -FAST for p in (at(5, 0, 0), at(5, -1, 0), at(5, 1, 0), *[at(b, l, 0) for b in (-1, 5) for l in SIDES])}}
+roadster = dict(id='roadster', yaw=215, icon='car_body', items=['car_body', 'car_slope', 'windshield', 'headlight', 'car_horn', 'car_trunk'], title=('Um carro de passeio', 'A passenger car'), steps=[
+    dict(add=base, mark=[at(0, 0, 2), *[at(3, l, 2) for l in ROWS]], text=('Chassi, rodas, direção e assentos. As barras vão do painel às duas rodas da frente. Quem clica num assento livre vira passageiro.', 'Chassis, wheels, steering and seats. The rods run from the cockpit to both front wheels. Whoever clicks a free seat becomes a passenger.')),
+    dict(add=power12, mark=[at(5, 1, 1)], turn=roll12, text=('Motor, caixa de marchas e engrenagens até o eixo de trás. Z e V trocam a marcha. O motor fica à mostra para abastecer.', 'Engine, gearbox and gears down to the rear axle. Z and V shift gears. The engine stays exposed so you can refuel it.')),
+    dict(add=shell, mark=[at(-1, l, 2) for l in range(-2, 3)], text=('Feche com lataria, partes inclinadas e para-brisa. Eles seguram o carro sem cola. Clique com um corante para pintar cada peça.', 'Close it with body panels, sloped parts and a windshield. They hold the car together without glue. Click with a dye to paint each piece.')),
+    dict(add=extras, mark=list(extras), turn=roll12, text=('J acende os faróis e N buzina. O porta-malas guarda 27 pilhas e abre com um clique, até com o carro montado.', 'J switches the headlights and N honks. The trunk holds 27 stacks and opens with a click, even while the car is assembled.')),
+])
+
+under12 = {at(0, 0, 2): 'cockpit[facing=north]', at(1, 0, 2): 'vehicle_seat[facing=south]', **{at(b, -1, 1): 'vehicle_frame' for b in range(0, 9)}, at(0, 1, 1): 'vehicle_frame', at(1, 1, 1): 'vehicle_frame', at(1, 0, 1): 'vehicle_frame', **{at(0, l, 0): 'steering_rod' for l in ROWS}, at(0, 0, 1): 'steering_rod',
+           at(2, 0, 1): 'v_engine_block[facing=north,parts=6]', at(2, 1, 1): 'engine_radiator[facing=east]', **{at(b, l, 0): tire(b, l) for b in (0, 8) for l in SIDES}}
+JA, JB = at(3, 0, 1), at(6, 1, 0); long12 = {JA: 'drive_joint[facing=north]', JB: 'drive_joint[facing=south]', at(7, 1, 0): 'cardan[facing=south,turn=side]', at(7, 0, 0): 'cogwheel[axis=x]', at(8, 0, 0): 'cogwheel[axis=x]', at(8, -1, 0): 'shaft[axis=x]', at(8, 1, 0): 'shaft[axis=x]'}
+bed = {at(-1, 0, 1): skin('car_body', 'blue'), at(-1, -1, 1): 'headlight[facing=south,lit=false]', at(-1, 1, 1): 'headlight[facing=south,lit=false]', **{at(-1, l, 2): skin('windshield', 'blue') for l in ROWS}, **{at(b, l, 2): skin('car_body', 'blue') for b in (2, 9) for l in ROWS},
+       **{at(3, l, 2): 'car_trunk[facing=north]' for l in ROWS}, **{at(b, l, 2): 'vehicle_frame' for b in range(4, 9) for l in ROWS}, **{at(b, l, 2): skin('car_body', 'blue') for b in range(2, 10) for l in SIDES}, **{at(b, l, 2): skin('car_body', 'blue') for b in (0, 1) for l in (-1, 1)}}
+pickup = dict(id='pickup', yaw=215, icon='car_trunk', items=[], title=('Uma caminhonete', 'A pickup truck'), steps=[
+    dict(add=under12, mark=[at(2, 0, 1), at(2, 1, 1)], text=('Motor em V na frente, com um radiador encostado. O peso dele segura as rodas da direção no chão.', 'V engine at the front with a radiator against it. Its weight keeps the steering wheels on the ground.')),
+    dict(add=long12, mark=list(long12), belts=[(JA, JB)], text=('Um cardã leva a força por baixo até o eixo de trás. Prenda a barra nas duas juntas e deixe o caminho dela livre.', 'A driveshaft carries the power underneath to the rear axle. Attach the bar to both joints and keep its path clear.')),
+    dict(add=bed, mark=[at(3, l, 2) for l in ROWS], belts=[(JA, JB)], text=('Caçamba de armação e lataria. Ponha a carga entre os eixos: atrás das rodas ela levanta a frente e o carro não vira.', 'A bed of frames and body panels. Keep the load between the axles: behind the wheels it lifts the front and the car stops steering.')),
+])
+
 # ---------- 12 rodas ----------
 def wheel(size, spring): return f'vehicle_wheel[facing=south,spring={spring},tire={size}]'
 sizes = {(0, 1, 0): wheel(0, 0), (3, 1, 0): wheel(1, 0), (7, 1, 0): wheel(2, 0)}; motors = {(1, 0, 4): 'compact_engine[facing=south]', (3, 0, 4): 'vehicle_engine[facing=south]', (5, 0, 4): 'heavy_engine[facing=south]'}
@@ -224,4 +253,4 @@ trouble = dict(id='trouble', icon='minecraft:iron_ingot', items=['machine_contro
     dict(remove=[(3, 0, 1)], turn=turning((E, S1, S2, P), FAST), mark=[P], text=('Máquinas se gastam. Clique com um lingote de ferro para consertar. Num veículo, o painel avisa peça solta, engrenagem travada e falta de força.', 'Machines wear out. Click with an iron ingot to repair. In a vehicle, the panel warns about loose parts, jammed gears and lack of power.')),
 ])
 
-LESSONS = [power, free, gears, cardan, line, metal, machining, engine, engines, electricity, emotors, steam, core, bearing, piston, car, ecar, wheels, helicopter, airplane, deliveries, trouble]
+LESSONS = [power, free, gears, cardan, line, metal, machining, engine, engines, electricity, emotors, steam, core, bearing, piston, car, ecar, roadster, pickup, wheels, helicopter, airplane, deliveries, trouble]

@@ -250,6 +250,15 @@
       }
     ]
   },
+  "horn": {
+    "subtitle": "subtitles.mechanica.horn",
+    "sounds": [
+      {
+        "name": "mechanica:horn",
+        "attenuation_distance": 48
+      }
+    ]
+  },
   "halt": {
     "subtitle": "subtitles.mechanica.halt",
     "sounds": [

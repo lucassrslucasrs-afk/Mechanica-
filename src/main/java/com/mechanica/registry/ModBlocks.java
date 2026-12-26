@@ -60,10 +60,13 @@ import com.mechanica.storage.minecraft.WarehouseBlock;
 import com.mechanica.storage.transport.TransportKind;
 import com.mechanica.structures.minecraft.AirfoilBlock;
 import com.mechanica.structures.minecraft.AssembledEngineBlock;
+import com.mechanica.structures.minecraft.BodyPanelBlock;
 import com.mechanica.structures.minecraft.CockpitBlock;
 import com.mechanica.structures.minecraft.ControlSurfaceBlock;
 import com.mechanica.structures.minecraft.EnginePlan;
 import com.mechanica.structures.minecraft.EnvelopeBlock;
+import com.mechanica.structures.minecraft.HeadlightBlock;
+import com.mechanica.structures.minecraft.HornBlock;
 import com.mechanica.structures.minecraft.PhysicsCoreBlock;
 import com.mechanica.structures.minecraft.PropellerBlock;
 import com.mechanica.structures.minecraft.RadiatorBlock;
@@ -71,6 +74,7 @@ import com.mechanica.structures.minecraft.ScrewPistonBlock;
 import com.mechanica.structures.minecraft.SeatBlock;
 import com.mechanica.structures.minecraft.SteeringRodBlock;
 import com.mechanica.structures.minecraft.SwivelBearingBlock;
+import com.mechanica.structures.minecraft.TrunkBlock;
 import com.mechanica.structures.minecraft.VehicleEngineBlock;
 import com.mechanica.structures.minecraft.VehicleFrameBlock;
 import com.mechanica.structures.minecraft.WheelBlock;
@@ -173,6 +177,18 @@ public final class ModBlocks {
     public static final DeferredBlock<RadiatorBlock> ENGINE_RADIATOR = REGISTER.registerBlock("engine_radiator", p -> new RadiatorBlock(2_200.0, 30.0, 6.0, p),
             vehicle());
     public static final DeferredBlock<RadiatorBlock> INDUSTRIAL_RADIATOR = REGISTER.registerBlock("industrial_radiator", p -> new RadiatorBlock(6_500.0, 90.0, 12.0, p),
+            vehicle());
+    public static final DeferredBlock<BodyPanelBlock> CAR_BODY = REGISTER.registerBlock("car_body", p -> new BodyPanelBlock(BodyPanelBlock.Form.FULL, 10.0, p),
+            vehicle());
+    public static final DeferredBlock<BodyPanelBlock> CAR_SLOPE = REGISTER.registerBlock("car_slope", p -> new BodyPanelBlock(BodyPanelBlock.Form.SLOPE, 8.0, p),
+            vehicle());
+    public static final DeferredBlock<BodyPanelBlock> WINDSHIELD = REGISTER.registerBlock("windshield", p -> new BodyPanelBlock(BodyPanelBlock.Form.WINDSHIELD, 8.0, p),
+            vehicle());
+    public static final DeferredBlock<HeadlightBlock> HEADLIGHT = REGISTER.registerBlock("headlight", HeadlightBlock::new,
+            vehicle().lightLevel(state -> state.getValue(HeadlightBlock.LIT) ? 15 : 0));
+    public static final DeferredBlock<HornBlock> CAR_HORN = REGISTER.registerBlock("car_horn", HornBlock::new,
+            vehicle());
+    public static final DeferredBlock<TrunkBlock> CAR_TRUNK = REGISTER.registerBlock("car_trunk", TrunkBlock::new,
             vehicle());
     public static final DeferredBlock<PropellerBlock> PROPELLER = REGISTER.registerBlock("propeller", PropellerBlock::new,
             vehicle());

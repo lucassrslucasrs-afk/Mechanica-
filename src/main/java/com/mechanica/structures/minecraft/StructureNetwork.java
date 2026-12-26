@@ -55,7 +55,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 /** Pacotes das estruturas. O cliente nunca informa estado: so pede para sentar e diz que teclas o piloto aperta. */
 public final class StructureNetwork {
     private static final double FUEL_REACH = 8.0;
-    private static final String VERSION = "9";
+    private static final String VERSION = "10";
     /** Limite de memoria ao ler o NBT recebido. */
     private static final long MAX_NBT_BYTES = 64L * 1024 * 1024;
 
@@ -121,7 +121,7 @@ public final class StructureNetwork {
         }
     }
 
-    /** Clique com carvao num motor de um veiculo montado. */
+    /** Clique num bloco de um corpo montado: abre um porta-malas ou, com carvao na mao, abastece um motor. */
     public record FuelPayload(int entityId, GridPos engine) implements CustomPacketPayload {
         public static final Type<FuelPayload> TYPE = new Type<>(Ids.id("structure_fuel"));
         public static final StreamCodec<RegistryFriendlyByteBuf, FuelPayload> CODEC = StreamCodec.of(
@@ -150,9 +150,11 @@ public final class StructureNetwork {
                     buf.writeBoolean(p.actions.engine());
                     buf.writeByte(p.actions.shift());
                     buf.writeBoolean(p.actions.clutch());
+                    buf.writeBoolean(p.actions.lights());
+                    buf.writeBoolean(p.actions.horn());
                 },
                 buf -> new KeysPayload(new PilotKeys(buf.readByte(), buf.readByte(), buf.readByte()),
-                        new PilotActions(buf.readBoolean(), buf.readByte(), buf.readBoolean())));
+                        new PilotActions(buf.readBoolean(), buf.readByte(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean())));
 
         @Override
         public Type<KeysPayload> type() {
@@ -353,6 +355,9 @@ public final class StructureNetwork {
         }
         if (!StructureAccess.allowed(player, record, p.engine)) {
             player.displayClientMessage(Component.translatable("vehicle.mechanica.not_yours"), true);
+            return;
+        }
+        if (manager.openTrunk(entity.structureId(), p.engine, player)) {
             return;
         }
         Component answer = manager.refuel(entity.structureId(), p.engine, player.getMainHandItem(), player);
