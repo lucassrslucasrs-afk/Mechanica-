@@ -161,6 +161,12 @@ final class DriveBuilder {
                     open.add(to);
                 } else if (rod && (b.kind() == VehicleBlock.Kind.WHEEL && !outside(to, f.opposite()) || b.kind() == VehicleBlock.Kind.RUDDER)) {
                     out.add(to);
+                    // lemes empilhados viram juntos
+                    for (Face up : b.kind() == VehicleBlock.Kind.RUDDER ? new Face[] {Face.UP, Face.DOWN} : new Face[0]) {
+                        for (GridPos next = to.relative(up); blocks.get(next) != null && blocks.get(next).kind() == VehicleBlock.Kind.RUDDER; next = next.relative(up)) {
+                            out.add(next);
+                        }
+                    }
                 } else if (rod && b.kind() == VehicleBlock.Kind.CONTROL_SURFACE) {
                     addPanel(to, out);
                 }

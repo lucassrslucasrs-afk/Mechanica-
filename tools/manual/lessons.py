@@ -246,6 +246,33 @@ boat = dict(id='boat', yaw=215, icon='boat_screw', items=['boat_hull', 'boat_bow
     dict(text=('Monte o barco já em cima da água. W e S andam, A e D viram, espaço freia com a hélice. Se a água passar da borda, ele enche e afunda: alivie a carga.', 'Assemble it on the water. W and S move, A and D steer, space brakes with the screw. If water comes over the side, it floods and sinks: lighten the load.')),
 ])
 
+# ---------- navio pequeno: 7 por 24, com dois poroes ----------
+def shiphull():
+    out, deck = {}, {}
+    for z in range(24):
+        for u in range(5):
+            start = 4 - u; half = min(3, 1 + z - start)
+            if z < start: continue
+            for l in range(-half, half + 1):
+                wall = abs(l) == half or z in (start, 12, 23)
+                if u == 4 and abs(l) <= 1 and z in (7, 8, 14, 15) or not wall and u not in (0, 4): continue
+                p = at(z - 14, l, 1 + u)
+                if z == 23 and u == 1 and abs(l) == 2: out[p] = 'stern_tube[axis=z]'; continue
+                bow = z == start or abs(l) == half and half < 3
+                (deck if u == 4 else out)[p] = skin('boat_bow' if bow else 'boat_hull', 'red' if u < 2 else 'black' if wall else 'brown')
+    return out, deck
+under14, deck14 = shiphull()
+cargo14 = {at(b, l, 2): 'storage_bin[facing=north,fill=8]' for b in (-7, -6, 1, 2) for l in (-1, 0, 1)}
+wall14 = [at(-2, l, u) for l in (-2, -1, 0, 1, 2) for u in (2, 3, 4)]
+line14 = {k: v for l in (-2, 2) for k, v in ((at(5, l, 2), 'v_engine_block[facing=north,parts=6]'), (at(5, l // 2, 2), 'engine_radiator[facing=east]'), (at(6, l, 2), 'shaft[axis=z]'), (at(7, l, 2), 'shaft[axis=z]'), (at(8, l, 2), 'shaft[axis=z]'), (at(10, l, 2), 'boat_screw[facing=north,size=1]'))}
+helm14 = {at(0 + 3, 0, 6): 'cockpit[facing=north]', at(4, 0, 6): 'vehicle_seat[facing=south]', **{at(b, 1, 6): 'steering_rod' for b in range(3, 12)}, **{at(11, l, 6): 'steering_rod' for l in (-2, -1, 0, 2)}, **{at(11, l, 5): 'steering_rod' for l in (-2, 2)}, **{at(11, l, u): 'boat_rudder[facing=south]' for l in (-2, 2) for u in (1, 2, 3, 4)}}
+ship = dict(id='ship', yaw=215, icon='boat_bow', items=[], title=('Um navio', 'A ship'), steps=[
+    dict(add=under14, mark=wall14, text=('Um navio é um casco grande. Paredes até o convés separam os porões: se um encher de água, os outros seguram o navio.', 'A ship is a big hull. Walls up to the deck split the holds: if one floods, the others keep the ship up.')),
+    dict(add={**cargo14, **line14}, mark=[at(5, l, 2) for l in (-2, 2)], text=('Um motor e uma hélice de cada lado. Clique agachado na hélice para o tamanho de 3 blocos. Espalhe a carga para ele não pender.', 'One engine and one screw on each side. Sneak-click the screw for the 3-block size. Spread the cargo so it does not lean.')),
+    dict(add={**deck14, **helm14}, mark=[at(11, l, u) for l in (-2, 2) for u in (1, 2, 3, 4)], text=('Navio pesado pede mais leme: empilhe vários, e uma barra só vira todos. O convés deixa as escotilhas no alto, longe da água.', 'A heavy ship needs more rudder: stack several, and one rod turns them all. The deck keeps the hatches high above the water.')),
+    dict(text=('Um casco aguenta 100 kg por bloco de espaço, contando o vazio. O painel avisa se a borda chegar perto da água. Dentro do porão seco você anda e respira.', 'A hull carries 100 kg per block of space, including the empty part. The panel warns if the rim gets close to the water. In the dry hold you can walk and breathe.')),
+])
+
 # ---------- 12 rodas ----------
 def wheel(size, spring): return f'vehicle_wheel[facing=south,spring={spring},tire={size}]'
 sizes = {(0, 1, 0): wheel(0, 0), (3, 1, 0): wheel(1, 0), (7, 1, 0): wheel(2, 0)}; motors = {(1, 0, 4): 'compact_engine[facing=south]', (3, 0, 4): 'vehicle_engine[facing=south]', (5, 0, 4): 'heavy_engine[facing=south]'}
@@ -295,4 +322,4 @@ trouble = dict(id='trouble', icon='minecraft:iron_ingot', items=['machine_contro
     dict(remove=[(3, 0, 1)], turn=turning((E, S1, S2, P), FAST), mark=[P], text=('Máquinas se gastam. Clique com um lingote de ferro para consertar. Num veículo, o painel avisa peça solta, engrenagem travada e falta de força.', 'Machines wear out. Click with an iron ingot to repair. In a vehicle, the panel warns about loose parts, jammed gears and lack of power.')),
 ])
 
-LESSONS = [power, free, gears, cardan, line, metal, machining, engine, engines, electricity, emotors, steam, core, bearing, piston, car, ecar, roadster, pickup, truck, hybrid, boat, wheels, helicopter, airplane, deliveries, trouble]
+LESSONS = [power, free, gears, cardan, line, metal, machining, engine, engines, electricity, emotors, steam, core, bearing, piston, car, ecar, roadster, pickup, truck, hybrid, boat, ship, wheels, helicopter, airplane, deliveries, trouble]

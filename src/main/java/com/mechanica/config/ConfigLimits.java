@@ -44,7 +44,7 @@ public final class ConfigLimits {
 
     // --- Servidor: estruturas moveis (gameplay) ---
     /** Maximo de blocos numa estrutura movel. */
-    public static final IntRange MAX_STRUCTURE_BLOCKS = new IntRange(16, 2048, 32768);
+    public static final IntRange MAX_STRUCTURE_BLOCKS = new IntRange(16, 4096, 32768);
     /** Massa maxima de uma estrutura movel, em toneladas (um bloco de ferro macico tem ~7,9 t). */
     public static final IntRange MAX_STRUCTURE_MASS_TONNES = new IntRange(10, 10_000, 1_000_000);
     /** Maior dimensao de uma estrutura movel, em blocos. */

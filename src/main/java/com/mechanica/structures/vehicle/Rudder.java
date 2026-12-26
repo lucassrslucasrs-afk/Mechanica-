@@ -16,9 +16,9 @@ public record Rudder(Vector3dc position, double side) {
     /** Area da pa (m2) e forca por seno do angulo. */
     private static final double AREA = 1.0;
     private static final double GRIP = 3.0;
-    /** A agua que sai da helice alcanca lemes ate esta distancia atras dela (m), e este tanto para o lado. */
+    /** A agua que sai da helice alcanca lemes ate esta distancia atras dela (m), e este tanto alem das pas. */
     private static final double WASH_LENGTH = 3.5;
-    private static final double WASH_WIDTH = 1.2;
+    private static final double WASH_WIDTH = 0.7;
 
     public Rudder {
         position = new Vector3d(position);
@@ -43,6 +43,6 @@ public record Rudder(Vector3dc position, double side) {
         Vector3d apart = new Vector3d(position).sub(screw.position());
         double behind = -apart.dot(axes.forward());
         double aside = Math.hypot(apart.dot(axes.right()), apart.dot(axes.up()));
-        return behind > 0.0 && behind < WASH_LENGTH && aside < WASH_WIDTH && screw.wash() > 0.0 ? screw.wash() : 0.0;
+        return behind > 0.0 && behind < WASH_LENGTH && aside < screw.radius() + WASH_WIDTH && screw.wash() > 0.0 ? screw.wash() : 0.0;
     }
 }

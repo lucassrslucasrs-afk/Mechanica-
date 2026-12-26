@@ -48,6 +48,68 @@ class BoatTest {
             }
         }
 
+        Boat launch(GridPos seat) {
+            Boat b = this;
+            VehicleBuilderTest.Craft c = craft;
+            c.terrain = LAKE;
+            c.ready(seat, 0);
+            c.vehicle.setWater(100);
+            Map<GridPos, Double> volumes = new HashMap<>();
+            c.masses.forEach((p, kg) -> volumes.put(p, b.sealed.contains(p) ? b.sloped.contains(p) ? 0.5 : 1.0 : Math.min(1.0, kg / 3000)));
+            c.hull = new Hull(volumes, b.sealed, b.sloped, c.vehicle.axes());
+            return b;
+        }
+
+        /**
+         * Navio de 11 por 44 e 6 de altura, com conves, tres poroes separados por paredes, dois motores e helices grandes.
+         *
+         * @param hatch poroes com a escotilha aberta
+         * @param cargo kg em cada porao
+         */
+        static Boat ship(boolean[] hatch, double... cargo) {
+            Boat b = new Boat();
+            for (int x = -5; x <= 5; x++) {
+                for (int z = 0; z < 44; z++) {
+                    int part = z < 14 ? 0 : z < 29 ? 1 : 2;
+                    for (int y = 0; y <= 5; y++) {
+                        boolean open = y == 5 && hatch[part] && Math.abs(x) <= 1 && z % 15 >= 6 && z % 15 <= 8;
+                        if (!open && (y == 0 || y == 5 || Math.abs(x) == 5 || z == 0 || z == 43 || z == 14 || z == 29)) {
+                            b.hull(x, y, z, z == 0);
+                        }
+                    }
+                }
+            }
+            VehicleBuilderTest.Craft c = b.craft;
+            for (int part = 0; part < 3; part++) {
+                for (int x = -4; x <= 4; x++) {
+                    for (int z = 0; z < 3; z++) {
+                        c.plain(cargo[part] / 27, x, 1, 4 + 15 * part + z);
+                    }
+                }
+            }
+            c.put(VehicleBlock.of(Kind.COCKPIT), 40, 0, 6, 32).plain(15, 0, 6, 31);
+            for (int z = 33; z <= 45; z++) {
+                c.rod(0, 6, z);
+            }
+            for (int side : new int[] {-1, 1}) {
+                int x = 3 * side;
+                c.ends(Face.NORTH, Face.SOUTH, x, 1, 40).put(VehicleBlock.engine(EngineSize.INDUSTRIAL), 700, x, 1, 40);
+                c.ends(Face.NORTH, Face.SOUTH, x, 1, 41).plain(20, x, 1, 41).ends(Face.NORTH, Face.SOUTH, x, 1, 42).plain(20, x, 1, 42);
+                c.ends(Face.NORTH, Face.SOUTH, x, 1, 43);
+                c.propeller(Face.SOUTH, PropellerSize.LARGE_SCREW, x, 1, 44);
+                for (int k = 1; k <= 3; k++) {
+                    c.rod(k * side, 6, 45);
+                }
+                for (int y = 4; y <= 5; y++) {
+                    c.rod(x, y, 45);
+                }
+                for (int y = 0; y <= 3; y++) {
+                    c.put(new VehicleBlock(Kind.RUDDER, null, true, null), 15, x, y, 45);
+                }
+            }
+            return b.launch(new GridPos(0, 6, 31));
+        }
+
         /** Casco de 5 x 9 com bordas de um bloco, motor no meio, helice e leme atras. */
         static Boat open(boolean sharp, boolean rods, double extra) {
             Boat b = new Boat();
@@ -77,13 +139,7 @@ class BoatTest {
                 }
                 c.rod(0, 1, 11).rod(0, 0, 11);
             }
-            c.terrain = LAKE;
-            c.ready(new GridPos(0, 1, 3), 0);
-            c.vehicle.setWater(100);
-            Map<GridPos, Double> volumes = new HashMap<>();
-            c.masses.forEach((p, kg) -> volumes.put(p, b.sealed.contains(p) ? b.sloped.contains(p) ? 0.5 : 1.0 : Math.min(1.0, kg / 3000)));
-            c.hull = new Hull(volumes, b.sealed, b.sloped, c.vehicle.axes());
-            return b;
+            return b.launch(new GridPos(0, 1, 3));
         }
     }
 
@@ -173,5 +229,23 @@ class BoatTest {
         c.run(0, 0, 0, 30);
         assertTrue(c.hull.flooded() > 0.9, "" + c.hull.flooded());
         assertTrue(c.body.position().y() < -15, "" + c.body.position().y());
+    }
+
+    /** Um navio carregado navega nivelado, vira com quatro lemes empilhados de cada lado e para. */
+    @Test
+    void aShipCarriesCargo() {
+        Boat b = Boat.ship(new boolean[] {true, true, true}, 25_000, 30_000, 25_000);
+        VehicleBuilderTest.Craft c = b.craft;
+        assertEquals(VehicleBuilder.Advice.NONE, VehicleBuilder.advice(c.vehicle, c.mass, c.drag));
+        assertEquals(8, c.built.parts().rudders().stream().filter(r -> r.side() == 1).count());
+        c.run(0, 0, 0, 15);
+        assertTrue(Math.abs(c.vehicle.instruments().pitchDegrees()) < 5 && Math.abs(c.vehicle.instruments().rollDegrees()) < 1, "" + c.vehicle.instruments());
+        c.run(1, 0, 0, 40);
+        double fast = c.speed();
+        double h = c.vehicle.instruments().headingDegrees();
+        c.run(1, 1, 0, 15);
+        double turned = Math.IEEEremainder(c.vehicle.instruments().headingDegrees() - h, 360);
+        c.run(0, 0, 1, 40);
+        assertTrue(fast > 5 && turned > 30 && Math.abs(c.speed()) < 0.5 && c.hull.flooded() == 0, fast + " m/s, " + turned + " graus, " + c.speed() + ", " + c.hull.flooded());
     }
 }

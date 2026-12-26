@@ -219,7 +219,7 @@ class MultiplayerTest {
     @Test
     void theServerNeverLoadsClientClasses() throws IOException {
         sources().forEach((name, text) -> {
-            if (!name.startsWith("client/")) {
+            if (!name.startsWith("client/") && !name.startsWith("mixin/client/")) {
                 text.lines().filter(line -> line.startsWith("import ")).forEach(line -> {
                     for (String forbidden : List.of("minecraft.client.", "mechanica.client.", "neoforge.client.", ".blaze3d.", ".lwjgl.")) {
                         assertFalse(line.contains(forbidden), name + ": " + line);

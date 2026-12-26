@@ -328,7 +328,7 @@ class StructureSelectorTest {
     @Test
     void limitsComeFromTheServerSettings() {
         StructureLimits l = StructureLimits.of(ServerSettings.defaults());
-        assertEquals(2048, l.maxBlocks());
+        assertEquals(4096, l.maxBlocks());
         assertEquals(1e7, l.maxMassKg(), 1e-6);
         assertEquals(64, l.maxExtent());
         ServerSettings d = ServerSettings.defaults();

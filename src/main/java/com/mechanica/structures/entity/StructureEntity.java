@@ -2,6 +2,8 @@ package com.mechanica.structures.entity;
 
 import com.mechanica.mechanical.grid.BeltKind;
 import com.mechanica.physics.body.BodyState;
+import com.mechanica.physics.buoyancy.WaterSurface;
+import com.mechanica.structures.minecraft.LevelTerrainView;
 import com.mechanica.structures.selection.GridPos;
 import com.mechanica.structures.sync.PartMotions;
 import com.mechanica.structures.sync.PoseInterpolator;
@@ -11,6 +13,7 @@ import com.mechanica.structures.vehicle.EngineSize;
 import com.mechanica.structures.vehicle.Instruments;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -66,13 +69,16 @@ public class StructureEntity extends Entity {
     /** Mancal ou pistao que a segura. */
     private static final EntityDataAccessor<Optional<BlockPos>> ANCHOR =
             SynchedEntityData.defineId(StructureEntity.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
+    /** Casco cheio de agua. */
+    private static final EntityDataAccessor<Boolean> SWAMPED = SynchedEntityData.defineId(StructureEntity.class, EntityDataSerializers.BOOLEAN);
     /** Distancia maxima (m) para sentar. */
     private static final double SIT_REACH = 6.0;
 
     private UUID structureId;
     private Cabin cabin = Cabin.NONE;
     private List<GridPos> cores = List.of();
-    private List<GridPos> hold = List.of();
+    private Set<GridPos> hold = Set.of();
+    private double waterLevel = WaterSurface.NONE;
     private Instruments instruments;
     private StructureReplica replica;
     private List<VisibleBlock> visible = List.of();
@@ -172,16 +178,49 @@ public class StructureEntity extends Entity {
         cabin = c;
     }
 
+    /** Vazio de dentro do casco, na grade local: a agua do mundo nao entra ali. Vazio se ele alagou. */
+    public Set<GridPos> hold() {
+        return getEntityData().get(SWAMPED) ? Set.of() : hold;
+    }
+
+    public void setHold(Set<GridPos> found) {
+        hold = Set.copyOf(found);
+    }
+
+    /** Servidor: o casco encheu de agua. */
+    public void setSwamped(boolean full) {
+        getEntityData().set(SWAMPED, full);
+    }
+
+    /** Verdadeiro se este ponto do mundo esta dentro do casco, no seco. */
+    boolean shelters(double x, double y, double z) {
+        if (replica == null || hold.isEmpty() || !getBoundingBox().contains(x, y, z)) {
+            return false;
+        }
+        Vector3d p = replica.current().toLocal(new Vector3d(x, y, z), new Vector3d());
+        return hold().contains(new GridPos((int) Math.floor(p.x), (int) Math.floor(p.y), (int) Math.floor(p.z)));
+    }
+
+    /** Cliente: altura da agua do mundo em volta do casco (m), ou {@link WaterSurface#NONE}. */
+    public double waterLevel() {
+        return waterLevel;
+    }
+
+    private void lookAtWater() {
+        waterLevel = WaterSurface.NONE;
+        if (hold().isEmpty()) {
+            return;
+        }
+        LevelTerrainView terrain = new LevelTerrainView(level());
+        double top = getY() + halfY;
+        for (int i = 0; i < 5; i++) { // o meio e os quatro cantos
+            double x = getX() + (i == 0 ? 0.0 : (i % 2 == 0 ? 1.0 : -1.0) * halfX);
+            double z = getZ() + (i == 0 ? 0.0 : (i > 2 ? 1.0 : -1.0) * halfZ);
+            waterLevel = Math.max(waterLevel, WaterSurface.height(terrain, x, top, z, 2.0 * halfY));
+        }
+    }
+
     /** Nucleos de fisica, na grade local. */
-    /** Celulas secas no alto do casco: por elas a agua do mundo nao aparece dentro do barco. */
-    public List<GridPos> hold() {
-        return hold;
-    }
-
-    public void setHold(List<GridPos> found) {
-        hold = List.copyOf(found);
-    }
-
     public List<GridPos> cores() {
         return cores;
     }
@@ -314,6 +353,7 @@ public class StructureEntity extends Entity {
         StructureTracker.touch(this);
         if (level().isClientSide && replica != null && interpolator.ready()) {
             follow();
+            lookAtWater();
         }
         if (level().isClientSide && motions != null) {
             motions.tick();
@@ -351,6 +391,7 @@ public class StructureEntity extends Entity {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(SEATS, new CompoundTag());
         builder.define(ANCHOR, Optional.empty());
+        builder.define(SWAMPED, false);
     }
 
     @Override

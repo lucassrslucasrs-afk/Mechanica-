@@ -22,6 +22,8 @@ jobs:
           ./gradlew help --no-configuration-cache
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 imagemagick ffmpeg
       - name: Abrir o jogo e fotografar
+        env:
+          VITRINE_MSG: ${{ github.event.head_commit.message }}
         run: |
           chmod +x gradlew
           mkdir -p run-showcase

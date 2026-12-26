@@ -11,6 +11,7 @@ import com.mechanica.structures.minecraft.AirfoilBlock;
 import com.mechanica.structures.minecraft.AssembledEngineBlock;
 import com.mechanica.structures.minecraft.BodyPanelBlock;
 import com.mechanica.structures.minecraft.PropellerBlock;
+import com.mechanica.structures.minecraft.ScrewBlock;
 import com.mechanica.structures.minecraft.WheelBlock;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -460,6 +461,89 @@ final class Garage {
         for (int side : new int[] {-1, 1}) {
             y.put(facing("storage_bin", Direction.NORTH), -1, side, 3);
             fill(y, new ItemStack(Items.COBBLESTONE, 64), -1, side, 3);
+        }
+    }
+
+    /** Um lago raso de pedra: {@code wide} para cada lado, de {@code back} ate {@code front}, com esta fundura. */
+    private static void lake(Yard y, int wide, int back, int front, int deep) {
+        for (int left = -wide; left <= wide; left++) {
+            for (int b = back; b >= front; b--) {
+                boolean edge = Math.abs(left) == wide || b == back || b == front;
+                for (int up = 0; up < deep; up++) {
+                    y.level().setBlock(y.at(b, left, up), (edge ? Blocks.SMOOTH_STONE : Blocks.WATER).defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                }
+            }
+        }
+    }
+
+    /**
+     * Navio de carga de 11 por 44: proa que se abre, tres poroes separados por paredes, conves com escotilhas, dois motores industriais,
+     * helices de 3 blocos e quatro lemes empilhados de cada lado. O painel fica no conves, em (0, 0, 10).
+     */
+    static void ship(Yard y) {
+        lake(y, 45, 24, -330, 7);
+        int keel = 4;
+        for (int z = 0; z < 44; z++) {
+            int back = z - 32;
+            for (int up = 0; up <= 5; up++) {
+                int start = 5 - up;
+                int half = Math.min(5, 1 + z - start);
+                for (int left = -half; left <= half && z >= start; left++) {
+                    boolean wall = Math.abs(left) == half || z == 43 || z == start || z == 14 || z == 29;
+                    boolean hatch = up == 5 && Math.abs(left) <= 1 && z % 15 >= 7 && z % 15 <= 9;
+                    if (hatch || !wall && up != 0 && up != 5) {
+                        continue;
+                    }
+                    boolean bow = z == start || Math.abs(left) == half && half < 5;
+                    if (z == 43 && up == 1 && Math.abs(left) == 3) {
+                        y.along("stern_tube", Direction.Axis.Z, back, left, keel + up);
+                        continue;
+                    }
+                    DyeColor color = up < 2 ? DyeColor.RED : wall ? DyeColor.BLACK : DyeColor.BROWN;
+                    y.put(paint(facing(bow ? "boat_bow" : "boat_hull", Direction.SOUTH), color), back, left, keel + up);
+                }
+            }
+        }
+        for (int[] at : new int[][] {{-26, 0}, {-25, 1}, {-25, -1}, {-12, 0}, {-11, 0}, {-10, 0}, {-12, 2}, {-11, 2}, {-10, 2}, {-12, -2}, {-11, -2}, {-10, -2}, {0, 0}, {1, 0}, {2, 0}, {3, 0}, {1, 3}, {1, -3}}) {
+            y.put(facing("storage_bin", Direction.NORTH), at[0], at[1], keel + 1);
+            fill(y, new ItemStack(Items.COBBLESTONE, 64), at[0], at[1], keel + 1);
+        }
+        // ponte
+        for (int left = -3; left <= 3; left++) {
+            y.put(paint(facing("windshield", Direction.SOUTH), DyeColor.WHITE), -1, left, 10);
+            y.put(paint(facing("boat_hull", Direction.SOUTH), DyeColor.WHITE), 4, left, 10);
+            y.put(paint(facing("boat_hull", Direction.SOUTH), DyeColor.WHITE), 4, left, 11);
+        }
+        for (int back = 0; back <= 3; back++) {
+            for (int side : new int[] {-3, 3}) {
+                y.put(paint(facing("boat_hull", Direction.SOUTH), DyeColor.WHITE), back, side, 10);
+            }
+        }
+        y.put(facing("cockpit", Direction.NORTH), 0, 0, 10);
+        y.put(facing("vehicle_seat", Direction.SOUTH), 1, 0, 10);
+        y.put(facing("car_horn", Direction.SOUTH), 0, 2, 10);
+        y.put(facing("headlight", Direction.SOUTH), -32, 0, 10);
+        // direcao: por dentro da ponte, por cima da parede de tras, e pela popa ate os lemes
+        for (int[] at : new int[][] {{0, -1, 10}, {1, -1, 10}, {2, -1, 10}, {3, -1, 10}, {3, -1, 11}, {3, -1, 12}, {4, -1, 12}, {5, -1, 12}, {5, -1, 11}, {5, -1, 10}, {5, 0, 10}, {6, 0, 10}, {7, 0, 10}, {8, 0, 10},
+                {9, 0, 10}, {10, 0, 10}, {11, 0, 10}, {12, 0, 10}, {13, 0, 10}}) {
+            y.put("steering_rod", at[0], at[1], at[2]);
+        }
+        for (int side : new int[] {-1, 1}) {
+            int left = 3 * side;
+            for (int k = 1; k <= 3; k++) {
+                y.put("steering_rod", 13, k * side, 10);
+            }
+            y.put("steering_rod", 13, left, 9);
+            y.put("steering_rod", 13, left, 8);
+            for (int up = 4; up <= 7; up++) {
+                y.put(facing("boat_rudder", Direction.SOUTH), 13, left, up);
+            }
+            assembled(y, "industrial_engine_block", Direction.NORTH, 8, left, keel + 1);
+            y.put(facing("industrial_radiator", Direction.EAST), 8, left + side, keel + 1);
+            y.put(facing("industrial_radiator", Direction.EAST), 8, left - side, keel + 1);
+            y.along("shaft", Direction.Axis.Z, 9, left, keel + 1);
+            y.along("shaft", Direction.Axis.Z, 10, left, keel + 1);
+            y.put(state("boat_screw").setValue(BlockStateProperties.FACING, Direction.NORTH).setValue(ScrewBlock.SIZE, 1), 12, left, keel + 1);
         }
     }
 

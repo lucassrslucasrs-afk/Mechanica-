@@ -41,6 +41,8 @@ public final class Hull {
     /** Parte do casco que a bomba de porao esvazia por segundo, com a borda fora d'agua. */
     private static final double BAILING = 0.03;
     private static final double FULL = 0.999;
+    /** Quanto abaixo da borda ele procura a agua (m). */
+    private static final double LOOK_DOWN = 0.5;
     /** Cosseno da inclinacao ate onde o casco ainda corta a agua como um barco. */
     private static final double UPRIGHT = 0.5;
 
@@ -87,6 +89,7 @@ public final class Hull {
     private final double bow;
     private final double capacity;
     private boolean afloat;
+    private double freeboard;
 
     /**
      * @param volumes quanto cada bloco desloca (m3)
@@ -193,6 +196,11 @@ public final class Hull {
         return afloat;
     }
 
+    /** Altura da borda mais baixa acima da agua (m), no maximo uns 0,5; infinito sem casco aberto. */
+    public double freeboard() {
+        return freeboard;
+    }
+
     /** Parte dos poroes cheia de agua, de 0 a 1. */
     public double flooded() {
         double all = holds.stream().mapToDouble(h -> h.volume).sum();
@@ -206,6 +214,7 @@ public final class Hull {
      */
     public void tick(RigidBody body, TerrainView terrain, double density, double seconds) {
         afloat = false;
+        freeboard = Double.POSITIVE_INFINITY;
         Vector3d up = body.orientation().transformInverse(new Vector3d(0.0, 1.0, 0.0), new Vector3d());
         for (Hold h : holds) {
             flood(h, body, terrain, seconds);
@@ -257,12 +266,14 @@ public final class Hull {
         }
     }
 
-    private static void flood(Hold hold, RigidBody body, TerrainView terrain, double seconds) {
+    private void flood(Hold hold, RigidBody body, TerrainView terrain, double seconds) {
         double in = 0.0;
         Vector3d at = new Vector3d();
         for (Vector3d point : hold.rim) {
             body.toWorld(point, at);
-            double depth = WaterSurface.depth(terrain, at.x, at.y, at.z);
+            double surface = WaterSurface.height(terrain, at.x, at.y, at.z, LOOK_DOWN);
+            double depth = surface == WaterSurface.NONE ? 0.0 : Math.max(0.0, surface - at.y);
+            freeboard = Math.min(freeboard, surface == WaterSurface.NONE ? LOOK_DOWN : at.y - surface);
             in += depth > 0.0 ? Math.min(INFLOW_SPEED, Math.sqrt(2.0 * Constants.STANDARD_GRAVITY * depth)) : 0.0;
         }
         if (in > 0.0) {

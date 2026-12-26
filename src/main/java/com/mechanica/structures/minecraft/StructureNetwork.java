@@ -1,7 +1,6 @@
 package com.mechanica.structures.minecraft;
 
 import com.mechanica.Mechanica;
-import com.mechanica.api.network.Face;
 import com.mechanica.data.DataCorruptionException;
 import com.mechanica.industrial.minecraft.LinkedShaftBlockEntity;
 import com.mechanica.industrial.minecraft.ShaftParts;
@@ -29,7 +28,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.TreeMap;
 import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
@@ -471,8 +469,7 @@ public final class StructureNetwork {
             entity.setEngines(engines(s, motions), motions.effort());
             entity.setCabin(VehicleBlocks.cabinOf(s));
             entity.setCores(VehicleBlocks.coresOf(s));
-            Set<GridPos> dry = Hulls.of(s, null).dry();
-            entity.setHold(dry.stream().filter(c -> !dry.contains(c.relative(Face.UP)) && !s.parts().containsKey(c.relative(Face.UP))).toList());
+            entity.setHold(Hulls.of(s, null).dry());
             entity.setReplica(new StructureReplica(shape, StructureBody.massOf(s), BodyState.atRest(
                     new org.joml.Vector3d(entity.getX(), entity.getY(), entity.getZ()))));
         } catch (DataCorruptionException | IOException | RuntimeException e) {

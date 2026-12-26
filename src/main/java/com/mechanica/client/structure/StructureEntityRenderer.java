@@ -3,13 +3,14 @@ package com.mechanica.client.structure;
 import com.mechanica.client.render.LinkDrawer;
 import com.mechanica.client.render.PartDrawer;
 import com.mechanica.physics.body.BodyState;
+import com.mechanica.physics.buoyancy.WaterSurface;
 import com.mechanica.structures.entity.StructureEntity;
 import com.mechanica.structures.selection.GridPos;
 import com.mechanica.structures.sync.StructureReplica;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.WeakHashMap;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -21,12 +22,15 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.resources.ResourceLocation;
 import org.joml.Quaterniond;
 import org.joml.Quaternionf;
+import org.joml.Vector3d;
 import org.joml.Vector3dc;
 
 /** Desenha os blocos visiveis de uma estrutura com os modelos do proprio jogo, na pose suavizada. */
 public final class StructureEntityRenderer extends EntityRenderer<StructureEntity> {
-    /** Altura da tampa na celula. */
-    private static final double LID = 0.95;
+    /** Distancia entre a folha e a agua (m). */
+    private static final double GAP = 0.03;
+    /** Cosseno da inclinacao ate onde o casco ainda esconde a agua. */
+    private static final double LEAST_UPRIGHT = 0.5;
 
     private final Map<StructureEntity, StructureMesh> meshes = new WeakHashMap<>();
 
@@ -68,26 +72,38 @@ public final class StructureEntityRenderer extends EntityRenderer<StructureEntit
             LinkDrawer.draw(b.kind(), b.state(), b.other(), to, entity.motions().angle(b.part(), partialTick), poses, buffers, light, light, OverlayTexture.NO_OVERLAY);
             poses.popPose();
         }
-        hold(entity.hold(), center, poses, buffers);
+        hold(entity, pose, center, poses, buffers);
         poses.popPose();
         super.render(entity, yaw, partialTick, poses, buffers, light);
     }
 
-    /** Tampa invisivel na boca do casco: o jogo desenha a agua depois, e ela nao passa por onde a tampa esta. O mesmo truque do bote. */
-    private static void hold(List<GridPos> cells, Vector3dc center, PoseStack poses, MultiBufferSource buffers) {
-        if (cells.isEmpty()) {
+    /**
+     * Folha invisivel rente a agua do mundo, so onde o casco esta seco: o jogo desenha a agua depois, e ela nao passa por onde a folha
+     * esta. O mesmo truque do bote, mas serve tambem para quem olha de dentro do porao, com a agua acima da cabeca.
+     */
+    private void hold(StructureEntity entity, BodyState pose, Vector3dc center, PoseStack poses, MultiBufferSource buffers) {
+        Set<GridPos> dry = entity.hold();
+        Vector3d up = pose.orientation().transformInverse(new Vector3d(0.0, 1.0, 0.0), new Vector3d()); // o alto do mundo, na grade local
+        if (dry.isEmpty() || entity.waterLevel() == WaterSurface.NONE || up.y < LEAST_UPRIGHT) {
             return;
         }
+        boolean above = entityRenderDispatcher.camera.getPosition().y > entity.waterLevel();
+        double level = entity.waterLevel() + (above ? GAP : -GAP) - pose.position().y;
         VertexConsumer out = buffers.getBuffer(RenderType.waterMask());
-        PoseStack.Pose pose = poses.last();
-        for (GridPos p : cells) {
-            float x = (float) (p.x() - center.x());
-            float y = (float) (p.y() + LID - center.y());
-            float z = (float) (p.z() - center.z());
-            out.addVertex(pose, x, y, z);
-            out.addVertex(pose, x, y, z + 1.0F);
-            out.addVertex(pose, x + 1.0F, y, z + 1.0F);
-            out.addVertex(pose, x + 1.0F, y, z);
+        PoseStack.Pose at = poses.last();
+        for (GridPos p : dry) {
+            double x = p.x() - center.x();
+            double z = p.z() - center.z();
+            double middle = (level - up.x * (x + 0.5) - up.z * (z + 0.5)) / up.y;
+            if (Math.floor(middle + center.y()) != p.y()) { // so a celula que a superficie atravessa
+                continue;
+            }
+            for (int i = 0; i < 4; i++) {
+                int k = above ? i : 3 - i; // visivel do lado da camera
+                double cx = x + (k > 1 ? 1.0 : 0.0);
+                double cz = z + (k == 1 || k == 2 ? 1.0 : 0.0);
+                out.addVertex(at, (float) cx, (float) ((level - up.x * cx - up.z * cz) / up.y), (float) cz);
+            }
         }
     }
 

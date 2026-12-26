@@ -39,7 +39,9 @@ public enum VehicleState {
         /** Nenhuma helice de barco esta dentro d'agua. */
         DRY_SCREW,
         /** Agua passando pela borda do casco. */
-        FLOODED
+        FLOODED,
+        /** A borda do casco esta quase na agua. */
+        LOW_RIM
     }
 
     public String translationKey() {

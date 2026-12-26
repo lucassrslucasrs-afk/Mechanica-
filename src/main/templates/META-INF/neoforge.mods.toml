@@ -17,6 +17,9 @@ Engenharia medieval industrial: motores a carvao, eixos, processamento, usinagem
 controle de producao, com torque, calor e desgaste de verdade. Nao precisa do Create. Versao beta.
 '''
 
+[[mixins]]
+config="mechanica.mixins.json"
+
 [[dependencies.${mod_id}]]
     modId="neoforge"
     type="required"

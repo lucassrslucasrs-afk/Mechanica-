@@ -56,6 +56,10 @@ public final class Screw {
         return FULL_OMEGA * effort;
     }
 
+    double radius() {
+        return radius;
+    }
+
     double effort() {
         return Math.abs(effort);
     }

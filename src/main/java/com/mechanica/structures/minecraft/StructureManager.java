@@ -93,6 +93,10 @@ public final class StructureManager {
     private static final int STEAM_TICKS = 8;
     private static final int HORN_TICKS = 12;
     private static final double SHOWN_FLOOD = 0.02;
+    /** Parte do casco cheia em que quem esta dentro ja nada. */
+    private static final double SWAMPED = 0.5;
+    /** Borda mais perto da agua que isto (m): aviso no painel. */
+    private static final double LOW_RIM = 0.25;
     private static final double TRUNK_REACH = 10.0;
     /** O kit de teste nao gasta nada (W). */
     private static final double KIT_SUPPLY = 1.0e12;
@@ -521,6 +525,8 @@ public final class StructureManager {
         Set<VehicleState.Warning> more = a.stores.warnings();
         if (a.hull.flooded() > SHOWN_FLOOD) {
             more.add(VehicleState.Warning.FLOODED);
+        } else if (a.hull.afloat() && a.hull.freeboard() < LOW_RIM) {
+            more.add(VehicleState.Warning.LOW_RIM);
         }
         return a.vehicle.instruments().withEngine(a.stores.fuelFraction(), a.stores.fuelMinutes(), a.stores.hottestCelsius(), a.stores.electric().charge(), a.stores.electric().minutes(), more);
     }
@@ -658,6 +664,9 @@ public final class StructureManager {
                 }
                 a.drag.apply(a.body, air);
                 a.hull.tick(a.body, terrain, Hulls.water(), TICK_SECONDS);
+                if (a.entity != null) {
+                    a.entity.setSwamped(a.hull.flooded() > SWAMPED);
+                }
             }
             hands.pull();
             collisions.step(TICK_SECONDS);
@@ -769,6 +778,7 @@ public final class StructureManager {
         entity.setAnchor(a.held == null ? null : LevelStructureView.toBlockPos(a.held.mount().anchor()));
         entity.setCabin(a.cabin);
         entity.setCores(VehicleBlocks.coresOf(a.structure));
+        entity.setHold(a.hull.dry());
         entity.setReplica(new StructureReplica(a.shape, a.mass, a.state()));
         if (level.addFreshEntity(entity)) {
             a.entity = entity;

@@ -38,12 +38,16 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
@@ -194,10 +198,10 @@ public final class ManualGameTests {
     public static void vehiclesInTheManualAssemble(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         StructureManager manager = StructureManager.get(level);
-        List<String> names = List.of("car", "helicopter", "airplane", "ecar", "roadster", "pickup", "truck", "hybrid", "boat");
+        List<String> names = List.of("car", "helicopter", "airplane", "ecar", "roadster", "pickup", "truck", "hybrid", "boat", "ship");
         for (int i = 0; i < names.size(); i++) {
             Lesson lesson = lesson(names.get(i));
-            BlockPos origin = helper.absolutePos(new BlockPos(4, ABOVE + FLOOR_HEIGHT * (i + 9), 4));
+            BlockPos origin = helper.absolutePos(new BlockPos(4, ABOVE + FLOOR_HEIGHT * (i % 8 + 9), 4));
             Map<BlockPos, BlockState> scene = place(level, origin, lesson, lesson.steps().size() - 1);
             attach(level, origin, lesson, scene);
             BlockPos cockpit = origin.offset(scene.entrySet().stream().filter(e -> e.getValue().is(ModBlocks.COCKPIT.get())).findFirst().orElseThrow().getKey());
@@ -279,6 +283,64 @@ public final class ManualGameTests {
                 level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
             }
             helper.assertTrue(dry, "agua dentro do casco depois de desmontar");
+        }).thenSucceed();
+    }
+
+    /** Um casco fundo e carregado: o porco no porao fica abaixo da agua de fora e mesmo assim no seco; o de fora nada. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 400)
+    public static void theHoldBelowTheWaterIsDry(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos room = helper.absolutePos(new BlockPos(4, 0, 4));
+        BlockPos floor = new BlockPos(room.getX(), TANK_HEIGHT - 14, room.getZ());
+        List<BlockPos> tank = new ArrayList<>();
+        BlockPos.betweenClosed(floor.offset(-6, -1, -6), floor.offset(6, 5, 6)).forEach(p -> tank.add(p.immutable()));
+        for (BlockPos p : tank) {
+            boolean wall = p.getY() == floor.getY() - 1 || Math.abs(p.getX() - floor.getX()) == 6 || Math.abs(p.getZ() - floor.getZ()) == 6;
+            level.setBlock(p, (wall ? Blocks.STONE : Blocks.WATER).defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        }
+        BlockPos keel = floor.above(2);
+        for (BlockPos p : BlockPos.betweenClosed(keel.offset(-3, 0, -3), keel.offset(3, 4, 3))) {
+            boolean shell = p.getY() == keel.getY() || Math.abs(p.getX() - keel.getX()) == 3 || Math.abs(p.getZ() - keel.getZ()) == 3;
+            level.setBlock(p, (shell ? ModBlocks.BOAT_HULL.get() : Blocks.AIR).defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        }
+        BlockPos cockpit = keel.offset(0, 1, -1);
+        level.setBlock(cockpit, ModBlocks.COCKPIT.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH), Block.UPDATE_ALL);
+        level.setBlock(cockpit.south(), ModBlocks.VEHICLE_SEAT.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH), Block.UPDATE_ALL);
+        for (int side : new int[] {-2, 2}) {
+            for (int z : new int[] {-2, 2}) {
+                BlockPos chest = keel.offset(side, 1, z);
+                level.setBlock(chest, Blocks.CHEST.defaultBlockState(), Block.UPDATE_ALL);
+                for (int i = 0; i < 27; i++) {
+                    ((Container) level.getBlockEntity(chest)).setItem(i, new ItemStack(Items.COBBLESTONE, 64));
+                }
+            }
+        }
+        StructureManager manager = StructureManager.get(level);
+        level.getBlockState(cockpit).useWithoutItem(level, FakePlayerFactory.getMinecraft(level), new BlockHitResult(Vec3.atCenterOf(cockpit), Direction.UP, cockpit, false));
+        UUID id = manager.nearest(cockpit.getX() + 0.5, cockpit.getY() + 0.5, cockpit.getZ() + 0.5, 8.0).orElseThrow();
+        Pig[] pigs = new Pig[2];
+        helper.startSequence().thenIdle(160).thenExecute(() -> {
+            var at = manager.records().get(id).state().position();
+            for (int i = 0; i < 2; i++) {
+                pigs[i] = EntityType.PIG.create(level);
+                pigs[i].setNoAi(false);
+                pigs[i].moveTo(at.x() + (i == 0 ? 2.0 : 5.0), at.y() + (i == 0 ? 0.5 : 0.0), at.z());
+                level.addFreshEntity(pigs[i]);
+            }
+        }).thenIdle(40).thenExecute(() -> {
+            double water = floor.getY() + 5 + 8.0 / 9.0;
+            String seen = "dentro a " + (water - pigs[0].getY()) + " m, na agua " + pigs[0].isInWater() + "; fora na agua " + pigs[1].isInWater() + "; painel " + manager.panel(id).warnings();
+            boolean ok = water - pigs[0].getY() > 0.3 && !pigs[0].isInWater() && !pigs[0].isUnderWater() && pigs[1].isInWater();
+            pigs[0].discard();
+            pigs[1].discard();
+            manager.disassemble(id);
+            for (BlockPos p : BlockPos.betweenClosed(floor.offset(-6, -1, -6), floor.offset(6, 10, 6))) {
+                if (level.getBlockEntity(p) instanceof Container c) {
+                    c.clearContent();
+                }
+                level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            }
+            helper.assertTrue(ok, seen);
         }).thenSucceed();
     }
 

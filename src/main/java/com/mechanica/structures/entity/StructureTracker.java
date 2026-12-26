@@ -64,6 +64,20 @@ public final class StructureTracker {
         return null;
     }
 
+    /** Verdadeiro se o ponto esta no seco, dentro do casco de um barco: a agua que o mundo tem ali nao conta. */
+    public static boolean sheltered(Level level, double x, double y, double z) {
+        Set<StructureEntity> set = BY_LEVEL.get(level);
+        if (set == null || set.isEmpty()) {
+            return false;
+        }
+        for (StructureEntity e : set) {
+            if (!e.isRemoved() && e.shelters(x, y, z)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Cliente, no comeco de cada tick. */
     public static void advance(Level level) {
         Set<StructureEntity> set = BY_LEVEL.get(level);

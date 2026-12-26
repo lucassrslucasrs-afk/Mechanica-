@@ -7,7 +7,10 @@ import com.mechanica.structures.vehicle.Cabin;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.logging.LogUtils;
 import java.util.List;
+import java.util.Set;
 import java.util.function.BiConsumer;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -42,6 +45,7 @@ final class TestDrive {
     private static final int BOARD = 40;
     /** Em vez de uma tecla: mirar no motor com carvao e clicar. */
     private static final int REFUEL = -1;
+    private static final int HOLD = -2;
     private static final int FRAME_TICKS = 2;
     private static final List<Ride> RIDES = List.of(
             new Ride("carro", -8, 2, 5.0F, 150.0F, List.of(new Leg(60, 0, 0, 0, 0), new Leg(30, 1, 0, 0, 15), new Leg(56, 1, 1, 0, 28), new Leg(56, 1, -1, 0, 28), new Leg(60, 1, 0, 0, 0), new Leg(120, 0, 0, 1, 0))),
@@ -72,7 +76,16 @@ final class TestDrive {
             new Ride("fervendo", 220, 3, 15.0F, -130.0F, List.of(new Leg(60, 0, 0, 0, 0), new Leg(300, 1, 0, 0, 0), new Leg(400, 1, 0, 0, 0), new Leg(300, 1, 0, 0, 30), new Leg(300, 0, 0, 1, 0))),
             new Ride("gerador", 240, 2, 6.0F, 120.0F, List.of(new Leg(60, 0, 0, 0, 20), new Leg(100, 1, 0, 0, 50), new Leg(60, 1, 1, 0, 0), new Leg(80, 0, 0, 1, 0))),
             new Ride("lancha", 300, 3, 9.0F, 130.0F, List.of(new Leg(80, 0, 0, 0, 10), new Leg(120, 1, 0, 0, 50), new Leg(60, 1, 1, 0, 30), new Leg(60, 1, -1, 0, 30), new Leg(100, 0, 0, 1, 0), new Leg(80, -1, 0, 0, 20), new Leg(60, 0, 0, 1, 0))),
-            new Ride("afunda", 318, 3, 11.0F, 60.0F, List.of(new Leg(160, 0, 0, 0, 60))));
+            new Ride("afunda", 318, 3, 11.0F, 60.0F, List.of(new Leg(160, 0, 0, 0, 60))),
+            // por ultimo o piloto desce ao porao, com a agua do mundo acima dos pes dele
+            new Ride("navio", 420, 10, 42.0F, 60.0F, List.of(new Leg(100, 0, 0, 0, 5), new Leg(400, 1, 0, 0, 50), new Leg(200, 1, 1, 0, 50), new Leg(400, 0, 0, 1, 10), new Leg(80, 0, 0, 0, 10, HOLD))));
+    /** Roda so estes, se alguem pediu: a mensagem do envio tem [so:nome,nome]. */
+    private static final Set<String> ONLY = only(System.getenv("VITRINE_MSG"));
+
+    private static Set<String> only(String message) {
+        Matcher m = Pattern.compile("\\[so:([a-z,]+)]").matcher(message == null ? "" : message);
+        return m.find() ? Set.of(m.group(1).split(",")) : Set.of();
+    }
 
     private final int parkZ;
     private final BiConsumer<Minecraft, String> camera;
@@ -100,7 +113,10 @@ final class TestDrive {
                 note(game, "fim");
                 KeyMapping.click(InputConstants.getKey(GLFW.GLFW_KEY_G, 0));
             }
-            if (++ride >= RIDES.size()) {
+            do {
+                ride++;
+            } while (ride < RIDES.size() && !ONLY.isEmpty() && !ONLY.contains(RIDES.get(ride).name()));
+            if (ride >= RIDES.size()) {
                 return false;
             }
             leg = -1;
@@ -118,6 +134,8 @@ final class TestDrive {
         game.options.hideGui = !r.name().equals("marchas") && !r.name().equals("seco") && !r.name().equals("montado") && !r.name().equals("eletrico") && !r.name().equals("fervendo") && !r.name().equals("gerador"); // nestas, para ver o painel
         if (l.tap() == REFUEL) {
             refuel(game, tick);
+        } else if (l.tap() == HOLD) {
+            descend(game, tick);
         } else if (tick == 1 && l.tap() != 0) {
             KeyMapping.click(InputConstants.getKey(l.tap(), 0));
             if (l.tap() == GLFW.GLFW_KEY_J) {
@@ -181,6 +199,23 @@ final class TestDrive {
         }
     }
 
+    /** Levanta e vai para o fundo do segundo porao, olhando em primeira pessoa. */
+    private static void descend(Minecraft game, int tick) {
+        if (tick == 1 && game.player.getVehicle() instanceof StructureEntity craft) {
+            Vector3d at = craft.replica().current().toWorld(new Vector3d(0.5, -4.95, 7.5), new Vector3d());
+            game.options.setCameraType(CameraType.FIRST_PERSON);
+            game.getSingleplayerServer().execute(() -> {
+                ServerPlayer player = game.getSingleplayerServer().getPlayerList().getPlayers().get(0);
+                player.stopRiding();
+                player.setGameMode(GameType.SURVIVAL);
+                player.connection.teleport(at.x, at.y, at.z, game.player.getYRot(), 5.0F);
+            });
+        } else if (tick == 40 || tick == 75) {
+            LogUtils.getLogger().info("[vitrine] porao: na agua {}, olhos na agua {}, altura {}, ar {}", game.player.isInWater(), game.player.isUnderWater(), game.player.getY(), game.player.getAirSupply());
+            game.player.setXRot(tick == 40 ? -20.0F : 5.0F);
+        }
+    }
+
     private static void hold(Minecraft game, Leg l) {
         game.options.keyUp.setDown(l.forward() > 0);
         game.options.keyDown.setDown(l.forward() < 0);
@@ -226,6 +261,7 @@ final class TestDrive {
         Garage.generator(new Garage.Yard(level, player, RIDES.get(18).x(), parkZ));
         Garage.boat(new Garage.Yard(level, player, RIDES.get(19).x(), parkZ), true);
         Garage.overloaded(new Garage.Yard(level, player, RIDES.get(20).x(), parkZ));
+        Garage.ship(new Garage.Yard(level, player, RIDES.get(21).x(), parkZ));
         Shelf.build(level);
     }
 }
