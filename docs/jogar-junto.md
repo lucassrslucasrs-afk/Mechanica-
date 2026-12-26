@@ -26,9 +26,9 @@ Medidas num computador emprestado do GitHub, sem placa de vídeo, com o servidor
 | Carros andando ao mesmo tempo | Tempo da física em dia |
 |---|---|
 | 10 | 100% |
-| 25 | 93% |
+| 25 | 100% |
 | 50 | 99% |
-| 100 | 95%: andam em câmera lenta |
+| 100 | 95%: um pouco de câmera lenta |
 
 | 100 carros à vista | Antes | Agora |
 |---|---|---|
