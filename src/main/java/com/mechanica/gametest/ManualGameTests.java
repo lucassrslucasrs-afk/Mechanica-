@@ -27,7 +27,7 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import com.mechanica.electrical.minecraft.BatteryBlock;
-import com.mechanica.electrical.storage.PackedBattery;
+import com.mechanica.electrical.minecraft.PackedBattery;
 import com.mechanica.registry.ModDataComponents;
 import com.mechanica.structures.selection.GridPos;
 import net.minecraft.server.level.ServerPlayer;
