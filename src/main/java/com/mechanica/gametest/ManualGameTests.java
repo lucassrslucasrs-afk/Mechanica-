@@ -210,8 +210,9 @@ public final class ManualGameTests {
             helper.assertTrue(id != null, lesson.id() + " nao montou");
             int parts = manager.records().get(id).structure().parts().size();
             VehicleBuilder.Advice advice = manager.advice(id);
+            List<String> left = scene.keySet().stream().filter(p -> !level.getBlockState(origin.offset(p)).isAir()).map(p -> p.toShortString() + " " + scene.get(p).getBlock().getDescriptionId()).toList();
             manager.disassemble(id);
-            helper.assertTrue(parts == scene.size() && advice == VehicleBuilder.Advice.NONE, lesson.id() + ": " + parts + " de " + scene.size() + " blocos, aviso " + advice);
+            helper.assertTrue(parts == scene.size() && advice == VehicleBuilder.Advice.NONE, lesson.id() + ": " + parts + " de " + scene.size() + " blocos, aviso " + advice + ", ficou " + left);
             clear(level, origin, scene);
         }
         helper.succeed();

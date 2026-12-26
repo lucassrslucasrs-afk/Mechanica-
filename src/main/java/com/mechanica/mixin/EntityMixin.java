@@ -58,6 +58,16 @@ abstract class EntityMixin {
         }
     }
 
+    /** O jogo tambem a chama ao cair, fora do passo de cima. */
+    @Inject(method = "updateInWaterStateAndDoWaterCurrentPushing", at = @At("HEAD"), cancellable = true)
+    private void mechanica$stayDryFalling(CallbackInfo result) {
+        Vec3 p = position();
+        if (StructureTracker.sheltered(level(), p.x, p.y + ABOVE_FEET, p.z)) {
+            wasTouchingWater = false;
+            result.cancel();
+        }
+    }
+
     @Inject(method = "updateFluidOnEyes", at = @At("HEAD"), cancellable = true)
     private void mechanica$seeAir(CallbackInfo result) {
         Vec3 p = position();
