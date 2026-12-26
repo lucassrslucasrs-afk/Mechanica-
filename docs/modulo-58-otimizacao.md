@@ -26,6 +26,22 @@ Fora do jogo, neste ambiente de testes. Num servidor os números mudam, a propor
 | Tarefas periódicas | sensores, painéis, armazéns, postos, reservatórios e esteiras trabalham em ticks diferentes, sem soluço uma vez por segundo |
 | Tela | itens em esteiras são desenhados até `animationDistanceBlocks` (48 por padrão; antes, 64 fixo) |
 
+### Na expansão dos veículos
+Fora do jogo, 50 carros acelerando e freando, por tick:
+
+| Situação | Antes | Agora |
+|---|---|---|
+| 50 carros | 7,9 ms | 2,9 ms |
+| 50 carros com uma nave a 290 km/h por perto | 10 ms | 3,1 ms |
+| 50 carros desligados e parados | 2,9 ms | quase zero |
+
+Num servidor de verdade com dois jogos ligados, o tick inteiro com 50 carros andando caiu de 15,2 para 8,7 ms, e com 100, de 19,5 para 14,4 ms.
+
+- **Rodas:** procuram o chão uma vez por tick, e não sete. O resultado é o mesmo.
+- **Corpos depressa:** só obrigam os outros a passos menores se houver algo no caminho deles.
+- **Parados:** desligados e em repouso, saem das contas até alguém mexer neles, um bloco mudar ou outro corpo encostar.
+- **Contatos:** os que não chegam a se tocar são pulados.
+
 ## A precisão não caiu
 O código antigo e o novo da rede mecânica foram comparados em milhares de redes sorteadas: 6 milhões de estados iguais. Nas redes com engrenagens que perdem energia, os valores finais são iguais; durante a aceleração pode haver diferença mínima, porque o cálculo antigo mudava de ponto de referência a cada troca de carga e o novo não.
 

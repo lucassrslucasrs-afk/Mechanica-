@@ -27,8 +27,8 @@ Medidas num computador emprestado do GitHub, sem placa de vídeo, com o servidor
 |---|---|
 | 10 | 100% |
 | 25 | 93% |
-| 50 | 95% |
-| 100 | 59%: andam em câmera lenta |
+| 50 | 99% |
+| 100 | 95%: andam em câmera lenta |
 
 | 100 carros à vista | Antes | Agora |
 |---|---|---|

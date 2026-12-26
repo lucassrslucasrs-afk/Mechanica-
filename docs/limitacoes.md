@@ -43,7 +43,7 @@
 - Sinal de redstone solta o corpo, mas não o prende de volta.
 - O JEI não mostra o que vai ao cadinho nem as ligas; use `/mechanica recipe`. O EMI não foi testado.
 - No modo Pacífico não há varas de blaze, então não há motor grande.
-- A montadora tem 82 opções trocadas uma a uma; clicar com a peça pronta escolhe direto.
+- A montadora tem mais de 100 opções trocadas uma a uma; clicar com a peça pronta escolhe direto.
 - Areia no moedor pequeno é lenta.
 - As mensagens dos blocos usam sempre Celsius.
 
@@ -56,7 +56,7 @@
 ## Dados e desempenho
 - Remover o mod apaga os blocos dele, e também os blocos do jogo que estiverem em estruturas montadas.
 - Queda do servidor entre salvar dois chunks vizinhos pode perder ou repetir um item em trânsito, como com funis.
-- Cem veículos à vista ainda pesam no desenho, e mais de uns 50 andando ao mesmo tempo podem entrar em câmera lenta.
+- Cem veículos à vista ainda pesam no desenho, e com uns 100 andando ao mesmo tempo eles já entram um pouco em câmera lenta.
 - As sombras do Iris não foram testadas.
 
 As limitações de cada sistema estão nos relatórios `docs/modulo-NN-relatorio.md`.
