@@ -31,7 +31,6 @@ import com.mechanica.electrical.minecraft.PackedBattery;
 import com.mechanica.registry.ModDataComponents;
 import com.mechanica.structures.selection.GridPos;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.GameType;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -319,8 +318,12 @@ public final class ManualGameTests {
         BlockPos local = scene.entrySet().stream().filter(e -> e.getValue().is(ModBlocks.COCKPIT.get())).findFirst().orElseThrow().getKey();
         GridPos hatch = LevelStructureView.toGridPos(scene.entrySet().stream().filter(e -> e.getValue().is(ModBlocks.HATCH.get())).findFirst().orElseThrow().getKey().subtract(local));
         BlockPos cockpit = origin.offset(local);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
-        player.setGameMode(GameType.SURVIVAL);
+        ServerPlayer player = new net.neoforged.neoforge.common.util.FakePlayer(level, new com.mojang.authlib.GameProfile(UUID.randomUUID(), "mergulhador")) {
+            @Override
+            public void teleportTo(double x, double y, double z) {
+                setPos(x, y, z); // sem conexao, ninguem confirma o teleporte
+            }
+        };
         player.moveTo(cockpit.getX() + 0.5, cockpit.getY(), cockpit.getZ() + 2.5);
         level.getBlockState(cockpit).useWithoutItem(level, player, new BlockHitResult(Vec3.atCenterOf(cockpit), Direction.UP, cockpit, false));
         UUID id = manager.nearest(cockpit.getX() + 0.5, cockpit.getY() + 0.5, cockpit.getZ() + 0.5, 10.0).orElseThrow();
@@ -357,8 +360,6 @@ public final class ManualGameTests {
             manager.control(id, PilotKeys.NONE, new PilotActions(true, 0, false)); // desliga
         }).thenIdle(300).thenExecute(() -> {
             y[3] = manager.records().get(id).state().position().y();
-            player.connection.disconnect(net.minecraft.network.chat.Component.empty());
-            level.getServer().getPlayerList().remove(player);
             StructureManager.Disassembly back = manager.disassemble(id);
             for (BlockPos p : BlockPos.betweenClosed(low, high.above(8))) {
                 level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
