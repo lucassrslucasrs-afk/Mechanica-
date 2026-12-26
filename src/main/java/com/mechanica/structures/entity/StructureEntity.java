@@ -71,8 +71,8 @@ public class StructureEntity extends Entity {
             SynchedEntityData.defineId(StructureEntity.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
     /** Casco cheio de agua. */
     private static final EntityDataAccessor<Boolean> SWAMPED = SynchedEntityData.defineId(StructureEntity.class, EntityDataSerializers.BOOLEAN);
-    /** Distancia maxima (m) para sentar. */
-    private static final double SIT_REACH = 6.0;
+    /** Distancia maxima (m) dos pes de quem senta: o painel de um aviao grande fica alto, e o assento, atras dele. */
+    private static final double SIT_REACH = 8.0;
 
     private UUID structureId;
     private Cabin cabin = Cabin.NONE;

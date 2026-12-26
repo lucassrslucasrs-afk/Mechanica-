@@ -29,9 +29,10 @@
 | Outros mods | receitas no JEI; respeita terrenos protegidos |
 | Submarinos | casco fechado, lastro que segura a profundidade, escotilha, janelas e motor elétrico: `veiculos.md` |
 | Aviões | trem de pouso que se recolhe, flapes, bimotores, voo reto e pouso com ajuda: `veiculos.md` |
-| Aprender | manual com 30 lições em 3D, no livro ou na tecla `H`: `manual.md` |
+| Jatos | motor a jato e turbofan montados por peças, tanque de combustível, reversor e aviões de carga: `veiculos.md` |
+| Aprender | manual com 31 lições em 3D, no livro ou na tecla `H`: `manual.md` |
 | Entregas | quadro de contratos, pedidos de aldeões, caixotes de 300 a 2600 kg e jazidas de carvão, cobre e ferro: `entregas.md` |
-| Sons e efeitos | 32 sons próprios, fumaça, vapor, faíscas, lascas e terra levantada, que seguem o trabalho das máquinas: `sons-e-efeitos.md` |
+| Sons e efeitos | 33 sons próprios, fumaça, vapor, faíscas, lascas e terra levantada, que seguem o trabalho das máquinas: `sons-e-efeitos.md` |
 | Consulta | `/mechanica recipe [item]` |
 
 ## Só para teste, por comando de administrador

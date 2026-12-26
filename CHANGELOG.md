@@ -1,6 +1,16 @@
 # Mudanças
 
 ## Em desenvolvimento
+- **Motores a jato:** motor a jato (1 bloco) e turbofan (3 blocos de largura), montados peça por peça. Empurram sozinhos, sem eixo nem hélice, e valem em qualquer veículo.
+- **Peças novas:** ventoinha, compressor, câmara de combustão e turbina de jato, feitas na montadora.
+- **Tanque de combustível:** guarda 2304 carvões e serve a todos os motores do veículo.
+- **Aviões grandes voam:** as superfícies de controle estreitas viram por inteiro, e a cauda não puxa mais o nariz para baixo.
+- **Reversor:** com jatos, `Ctrl` na pista também inverte o empuxo para frear.
+- **Voar depressa ficou seguro:** o mundo à frente é carregado antes, e o veículo espera no ar se ele atrasar. O seu veículo não some mais da tela onde o terreno ainda não apareceu.
+- **Pouso mais liso:** o avião não balança mais perto do chão.
+- **Aviso novo ao montar:** jato virado para trás.
+- **Corrigido:** num veículo alto, quem montava pelo painel às vezes ficava no chão em vez de sentar.
+- **Lição nova no manual:** um jato.
 - **Trem de pouso:** roda numa perna de um bloco que se recolhe com `K`. Recolhido, o avião corre mais. No chão ele não se recolhe, e o painel avisa se você descer com ele recolhido.
 - **Flapes:** `U` baixa as superfícies da asa, metade e tudo, e o avião voa mais devagar sem cair.
 - **Pousar ficou possível:** com o acelerador no zero o avião desce devagar, na velocidade segura, arredonda perto do chão e toca a pista sozinho. Sem carvão, ele abaixa o nariz e plana.

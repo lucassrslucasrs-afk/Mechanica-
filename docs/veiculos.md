@@ -231,6 +231,22 @@ A [cola forte](nucleo-de-fisica.md) também prende blocos ao veículo.
 - **Bimotor:** um motor em cada asa, à mesma distância do meio. Cada um leva o próprio carvão.
 - **Bimotor do manual:** quatro lugares, asa de 19 blocos, dois motores de 300 kW.
 
+### Jatos
+- **Montar o motor:** ponha o bloco olhando para a frente do avião, porque a entrada de ar fica para onde você olha. Depois clique com ventoinha, compressor, câmara de combustão, turbina, alimentador e ignição, nessa ordem. O turbofan leva 4, 4, 3, 4, 2 e 2.
+- **Ligar:** ele não leva eixo nem hélice. Basta estar preso ao veículo. Parado no chão, fora de um veículo, não faz nada.
+
+| Motor | Tamanho | Empuxo | Peso | Tanque |
+|---|---|---|---|---|
+| A jato | 1 bloco | 15 kN | 420 kg | 1024 carvões |
+| Turbofan | 3 × 3 de frente, só o do meio ocupa lugar | 60 kN | 1500 kg | 2560 carvões |
+
+- **Autonomia:** na força toda, o motor a jato esvazia o próprio tanque em uns 7 minutos, e o turbofan em uns 7. O tanque de combustível leva mais 2304 carvões, divididos entre todos.
+- **Pista:** bem mais comprida que a do bimotor, uns 400 blocos para subir com folga.
+- **Frear:** `Ctrl` na pista freia e inverte o jato, até ele ficar devagar.
+- **Peso:** motores na cauda puxam o peso para trás. Leve a asa e as rodas de trás junto, ou ele senta na cauda.
+- **Jato do manual:** quatro lugares, dois motores a jato e um tanque. Passou de 190 km/h.
+- **Avião de carga:** fuselagem de 5 × 5 × 30, asa de 37 blocos, quatro turbofans, 8 toneladas de carga, 22 ao todo. CARGA_RESULTADO
+
 ### Outros
 - **Helicóptero:** motor, Eixo de Curva para cima, um eixo e dois rotores de 9 blocos, em cima do meio do peso. Se o peso estiver longe do rotor, o jogo avisa ao montar.
 - **Avião:** motor no nariz com a hélice de 5 blocos encostada na ponta, asa de 5 blocos para cada lado, superfícies nas pontas e na cauda, uma em pé atrás, todas ligadas ao painel por barras, 2 rodas sob a asa e 1 na cauda. Acelere na pista por uns 6 segundos e segure para trás. Se a asa estiver na frente demais, o jogo avisa ao montar.
