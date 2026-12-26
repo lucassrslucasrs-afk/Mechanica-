@@ -56,6 +56,9 @@ final class MovingParts {
     private static final List<MovingPart> INDUSTRIAL = List.of(CRANK.get(0), CRANK.get(1), ROTOR, part("industrial_rockers_a", SHAFT, slide(Y, SLOW, ROCK)),
             part("industrial_rockers_b", SHAFT, slide(Y, SLOW, -ROCK)));
 
+    private static final List<MovingPart> JET = List.of(part("jet_fan_blades", SHAFT, spin(Z, 8, 8, 8, SLOW)));
+    private static final List<MovingPart> TURBOFAN = List.of(part("turbofan_blades", SHAFT, spin(Z, 8, 8, 8, SLOW)));
+
     private static final Map<String, List<MovingPart>> BY_BLOCK = Map.ofEntries(
             Map.entry("shaft", List.of(AXLE)),
             Map.entry("hand_crank", List.of(STUB, part("crank_arm", SHAFT, spin(Z, 8, 8, 8, SLOW)))),
@@ -103,6 +106,18 @@ final class MovingParts {
             Map.entry("industrial_engine_block_7", INDUSTRIAL),
             Map.entry("cockpit", List.of(part("steering_wheel", WORK, spin(Z, 8, 6, 3.2, 1.0)))),
             Map.entry("vehicle_wheel", List.of(part("wheel_tire", SHAFT, spin(Z, 8, 7, 8, 1.0)))),
+            Map.entry("jet_engine_block_1", JET),
+            Map.entry("jet_engine_block_2", JET),
+            Map.entry("jet_engine_block_3", JET),
+            Map.entry("jet_engine_block_4", JET),
+            Map.entry("jet_engine_block_5", JET),
+            Map.entry("jet_engine_block_6", JET),
+            Map.entry("turbofan_engine_block_1", TURBOFAN),
+            Map.entry("turbofan_engine_block_2", TURBOFAN),
+            Map.entry("turbofan_engine_block_3", TURBOFAN),
+            Map.entry("turbofan_engine_block_4", TURBOFAN),
+            Map.entry("turbofan_engine_block_5", TURBOFAN),
+            Map.entry("turbofan_engine_block_6", TURBOFAN),
             Map.entry("landing_gear", List.of(part("wheel_tire", SHAFT, spin(Z, 8, 7, 8, 1.0)))),
             Map.entry("vehicle_wheel_medium", List.of(part("wheel_tire_medium", SHAFT, spin(Z, 8, 7, 8, 1.0)))),
             Map.entry("vehicle_wheel_large", List.of(part("wheel_tire_large", SHAFT, spin(Z, 8, 7, 8, 1.0)))),

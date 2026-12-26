@@ -11,6 +11,7 @@ import com.mechanica.structures.sync.PartMotions;
 import com.mechanica.structures.vehicle.DriveLine;
 import com.mechanica.structures.vehicle.DriveSet;
 import com.mechanica.structures.vehicle.Engine;
+import com.mechanica.structures.vehicle.Jet;
 import com.mechanica.structures.vehicle.Screw;
 import com.mechanica.structures.vehicle.Vehicle;
 import com.mechanica.structures.vehicle.VehicleBlock;
@@ -129,6 +130,9 @@ final class VehicleMotions {
         }
         shafts.putAll(built.shafts());
         shafts.putAll(generators);
+        for (Jet j : built.parts().jets()) {
+            shafts.put(new GridPos((int) Math.floor(j.position().x()), (int) Math.floor(j.position().y()), (int) Math.floor(j.position().z())), j.omega() * along(j.axis()));
+        }
         for (int i = 0; i < moving.size(); i++) {
             GridPos pos = moving.get(i);
             VehicleBlock.Kind kind = blocks.containsKey(pos) ? blocks.get(pos).kind() : null;

@@ -1,4 +1,13 @@
 {
+  "jet": {
+    "subtitle": "subtitles.mechanica.jet",
+    "sounds": [
+      {
+        "name": "mechanica:jet",
+        "attenuation_distance": 96
+      }
+    ]
+  },
   "engine_compact": {
     "subtitle": "subtitles.mechanica.engine_compact",
     "sounds": [

@@ -1,5 +1,8 @@
 package com.mechanica.structures.minecraft;
 
+import java.util.Comparator;
+import net.minecraft.server.level.TicketType;
+import net.minecraft.world.level.ChunkPos;
 import com.mechanica.Mechanica;
 import com.mechanica.config.MechanicaConfig;
 import com.mechanica.config.ServerSettings;
@@ -102,6 +105,13 @@ public final class StructureManager {
     /** Peso com os tanques cheios, em relacao ao que o casco desloca, para um submarino descer com folga. */
     private static final double DIVING_MARGIN = 1.02;
     private static final double TRUNK_REACH = 10.0;
+    /** A partir desta velocidade (m/s) o caminho a frente e pedido ao mundo, com tantos segundos de antecedencia. */
+    private static final double FAST = 20.0;
+    private static final double AHEAD_SECONDS = 4.0;
+    private static final int AHEAD_TICKS = 10;
+    /** Sem o mundo carregado a tantos segundos daqui, ele espera. */
+    private static final double MARGIN_SECONDS = 0.3;
+    private static final TicketType<ChunkPos> AHEAD = TicketType.create("mechanica_path", Comparator.comparingLong(ChunkPos::toLong), 60);
     /** O kit de teste nao gasta nada (W). */
     private static final double KIT_SUPPLY = 1.0e12;
     private static final Map<ServerLevel, StructureManager> MANAGERS = new WeakHashMap<>();
@@ -139,6 +149,8 @@ public final class StructureManager {
         /** Velocidade no passo anterior (m/s). */
         double lastSpeed;
         long lastHorn;
+        /** Velocidades guardadas enquanto espera o mundo carregar a frente; nulo se nao espera. */
+        Vector3d[] waiting;
         /** Nulo ate alguem abrir um. */
         VehicleTrunks trunks;
 
@@ -688,6 +700,9 @@ public final class StructureManager {
                     }
                     continue;
                 }
+                if (!clear(a)) {
+                    continue;
+                }
                 AirState air = AirState.still(a.body.position().y() - level.getSeaLevel(), 1.0);
                 if (a.vehicle == null) {
                     a.body.applyGravity(1.0);
@@ -703,6 +718,11 @@ public final class StructureManager {
             hands.pull();
             collisions.step(TICK_SECONDS);
             steps++;
+            active.values().stream().filter(a -> a.waiting != null).forEach(a -> {
+                a.body.setVelocity(a.waiting[0]);
+                a.body.setAngularVelocity(a.waiting[1]);
+                a.waiting = null;
+            });
             active.values().stream().filter(a -> a.held != null).forEach(a -> a.held.finish());
             throttle.spent((System.nanoTime() - start) / 1.0e6, settings.tickBudgetMillis());
         }
@@ -737,6 +757,31 @@ public final class StructureManager {
             }
         }
         data.setDirty();
+    }
+
+    /**
+     * Depressa, o veiculo passaria do que o mundo ja carregou. Pede o caminho com antecedencia e, se ele ainda nao chegou, para no ar por
+     * um instante, com a velocidade guardada. Falso se este passo deve esperar.
+     */
+    private boolean clear(Active a) {
+        Vector3dc v = a.body.velocity();
+        Vector3dc p = a.body.position();
+        if (Math.hypot(v.x(), v.z()) < FAST) {
+            return true;
+        }
+        if (a.entity != null && a.entity.pilot() != null && level.getGameTime() % AHEAD_TICKS == 0) {
+            for (double t = AHEAD_SECONDS; t > 0.0; t -= 1.0) {
+                ChunkPos at = new ChunkPos(BlockPos.containing(p.x() + v.x() * t, 0.0, p.z() + v.z() * t));
+                level.getChunkSource().addRegionTicket(AHEAD, at, 2, at);
+            }
+        }
+        if (level.hasChunk((int) Math.floor(p.x() + v.x() * MARGIN_SECONDS) >> 4, (int) Math.floor(p.z() + v.z() * MARGIN_SECONDS) >> 4)) {
+            return true;
+        }
+        a.waiting = new Vector3d[] {new Vector3d(v), new Vector3d(a.body.angularVelocity())};
+        a.body.setVelocity(new Vector3d());
+        a.body.setAngularVelocity(new Vector3d());
+        return false;
     }
 
     /** Uma estrutura presa volta a ser blocos. Se o lugar esta ocupado continua presa ou, sem quem a segure, solta no mundo. */

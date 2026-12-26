@@ -132,7 +132,7 @@ public final class MechanicaClient {
         Mechanica.LOGGER.info("[{}] Client setup", MechanicaConstants.MOD_ID);
         event.enqueueWork(() -> List.of(ModBlocks.MOTOR_HOUSING, ModBlocks.INDUSTRIAL_MOTOR_HOUSING).forEach(block -> ItemProperties.register(block.asItem(), ResourceLocation.fromNamespaceAndPath(MechanicaConstants.MOD_ID, "parts"),
                 (stack, level, holder, seed) -> AssembledMotorBlock.look(stack))));
-        event.enqueueWork(() -> List.of(ModBlocks.ENGINE_BLOCK, ModBlocks.V_ENGINE_BLOCK, ModBlocks.INDUSTRIAL_ENGINE_BLOCK).forEach(block -> ItemProperties.register(block.asItem(), ResourceLocation.fromNamespaceAndPath(MechanicaConstants.MOD_ID, "parts"),
+        event.enqueueWork(() -> List.of(ModBlocks.ENGINE_BLOCK, ModBlocks.V_ENGINE_BLOCK, ModBlocks.INDUSTRIAL_ENGINE_BLOCK, ModBlocks.JET_ENGINE_BLOCK, ModBlocks.TURBOFAN_ENGINE_BLOCK).forEach(block -> ItemProperties.register(block.asItem(), ResourceLocation.fromNamespaceAndPath(MechanicaConstants.MOD_ID, "parts"),
                 (stack, level, holder, seed) -> AssembledEngineBlock.parts(stack))));
         event.enqueueWork(() -> ModBlocks.BATTERIES.values().forEach(battery -> ItemProperties.register(battery.asItem(),
                 ResourceLocation.fromNamespaceAndPath(MechanicaConstants.MOD_ID, "charge"), (stack, level, holder, seed) -> BatteryItem.bars(stack))));

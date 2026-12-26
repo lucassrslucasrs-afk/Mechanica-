@@ -70,7 +70,9 @@ final class VehicleStores {
                 radiators.put(pos, RadiatorBlock.cooling(p.block().state()));
             }
         });
-        GeneratorSet.Found found = GeneratorSet.find(structure, engines, motors);
+        Map<GridPos, EngineSize> turning = new LinkedHashMap<>(engines); // um jato empurra sozinho: nao gira nada
+        turning.values().removeIf(EngineSize::jet);
+        GeneratorSet.Found found = GeneratorSet.find(structure, turning, motors);
         this.sets = found.sets();
         this.idle = found.loose();
         Map<GridPos, EngineSize> generators = new LinkedHashMap<>();
@@ -259,7 +261,7 @@ final class VehicleStores {
      */
     boolean refuel(GridPos pos, ItemStack stack, Player player) {
         Double now = tanks.get(pos);
-        if (now == null || !VehicleEngineBlock.works(structure.parts().get(pos).block().state())) {
+        if (now == null || VehicleEngineBlockEntity.capacity(structure.parts().get(pos).block().state()) == 0.0) {
             return false;
         }
         double added = VehicleEngineBlockEntity.pour(structure.parts().get(pos).block().state(), now, stack, player);

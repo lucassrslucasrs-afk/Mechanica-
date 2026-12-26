@@ -41,6 +41,11 @@ public class VehicleEngineBlockEntity extends ShaftNodeBlockEntity implements Op
         super(type, pos, state);
     }
 
+    /** So o tanque, sem motor. */
+    public static VehicleEngineBlockEntity tank(BlockPos pos, BlockState state) {
+        return new VehicleEngineBlockEntity(ModBlockEntities.FUEL_TANK.get(), pos, state);
+    }
+
     @Override
     protected NodeSpec nodeSpec() {
         return NodeSpec.passive();
@@ -50,6 +55,11 @@ public class VehicleEngineBlockEntity extends ShaftNodeBlockEntity implements Op
     @Override
     protected Set<Face> shaftEnds() {
         return Set.of();
+    }
+
+    /** De 0 a 1. */
+    final double fraction() {
+        return fuel / capacity(getBlockState());
     }
 
     final boolean hasFuel() {
@@ -69,8 +79,11 @@ public class VehicleEngineBlockEntity extends ShaftNodeBlockEntity implements Op
         return enough;
     }
 
-    /** Energia que cabe (J); zero se nao e um motor. */
+    /** Energia que cabe (J); zero se nao e um motor nem um tanque. */
     static double capacity(BlockState state) {
+        if (state.getBlock() instanceof FuelTankBlock) {
+            return FuelTankBlock.COALS * FuelSpec.ofBurnTicks(FuelKind.CHARCOAL, 1600).energyJoules();
+        }
         return state.getBlock() instanceof VehicleEngineBlock engine && engine.complete(state) ? engine.size().tank() * FuelSpec.ofBurnTicks(FuelKind.CHARCOAL, 1600).energyJoules() : 0.0;
     }
 
@@ -122,6 +135,9 @@ public class VehicleEngineBlockEntity extends ShaftNodeBlockEntity implements Op
 
     @Override
     public Component report() {
+        if (!(getBlockState().getBlock() instanceof VehicleEngineBlock)) {
+            return Component.translatable("vehicle.mechanica.fuel_tank", Math.round(100.0 * fraction()));
+        }
         EngineSize size = ((VehicleEngineBlock) getBlockState().getBlock()).size();
         return Component.translatable("vehicle.mechanica.engine", Math.round(size.watts() / 1000.0), Math.round(100.0 * fuel / capacity(getBlockState())),
                 Math.round(100.0 * size.efficiency()));

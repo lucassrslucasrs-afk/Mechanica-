@@ -29,12 +29,12 @@ final class Glide {
     private static final double PATIENCE = 3.0;
     private static final double CUT_HEIGHT = 0.7;
     /** Descida para cada m/s que falta, e a maior. */
-    private static final double SINK_PER_SPEED = 2.0;
-    private static final double MAX_SINK = 10.0;
+    private static final double SINK_PER_SPEED = 1.5;
+    private static final double MAX_SINK = 8.0;
     /** Altura em que comeca a arredondar (m), descida permitida por metro de altura, e no toque (m/s). */
     private static final double FLARE_HEIGHT = 18.0;
     private static final double FLARE_RATE = 0.25;
-    private static final double TOUCHDOWN = 0.5;
+    private static final double TOUCHDOWN = 0.8;
     private static final double TURN_MARGIN = 1.1;
     private static final double MIN_BANK = Math.toRadians(15);
     private static final double MAX_BANK = Math.toRadians(50);
@@ -47,6 +47,7 @@ final class Glide {
     static double stallSpeed(VehicleParts parts, RigidBody body, FlightAxes axes, double density) {
         double hold = 0.0;
         List<LiftingSurface> flat = new ArrayList<>(parts.wings());
+        List<LiftingSurface> tails = parts.wings().stream().filter(s -> s.airfoil().zeroLiftAngleRad() == 0.0).toList();
         FlightControls controls = parts.controls();
         for (int i = 0; controls != null && i < controls.surfaces().size(); i++) {
             if (controls.role(i, body, axes) != FlightControls.Role.ELEVATOR) {
@@ -55,7 +56,7 @@ final class Glide {
             }
         }
         for (LiftingSurface s : flat) {
-            if (s.up().dot(axes.up()) > 0.5) {
+            if (s.up().dot(axes.up()) > 0.5 && !tails.contains(s)) {
                 hold += s.areaM2() * s.airfoil().liftSlope() * s.airfoil().stallAngleRad();
             }
         }

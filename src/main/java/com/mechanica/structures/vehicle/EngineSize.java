@@ -20,7 +20,10 @@ public enum EngineSize implements PartSpec {
     ELECTRIC_COPPER(new MotorDesign(MotorDesign.Casing.COMPACT, MotorDesign.Rotor.COPPER), 90.0),
     ELECTRIC_MAGNET(new MotorDesign(MotorDesign.Casing.COMPACT, MotorDesign.Rotor.MAGNET), 90.0),
     LARGE_ELECTRIC_COPPER(new MotorDesign(MotorDesign.Casing.INDUSTRIAL, MotorDesign.Rotor.COPPER), 360.0),
-    LARGE_ELECTRIC_MAGNET(new MotorDesign(MotorDesign.Casing.INDUSTRIAL, MotorDesign.Rotor.MAGNET), 360.0);
+    LARGE_ELECTRIC_MAGNET(new MotorDesign(MotorDesign.Casing.INDUSTRIAL, MotorDesign.Rotor.MAGNET), 360.0),
+    /** A jato, montados por pecas: empurram sozinhos, sem eixo nem helice, e o vento os esfria. */
+    JET(3_000_000.0, 420.0, 1_024, 0.30, 0.10, 40_000.0, 15_000.0),
+    TURBOFAN(9_000_000.0, 1_500.0, 2_560, 0.36, 0.08, 100_000.0, 60_000.0);
 
     /** Parte do combustivel que vira calor no proprio motor; o resto sai pelo escape. */
     private static final double HEAT_SHARE = 0.25;
@@ -33,17 +36,23 @@ public enum EngineSize implements PartSpec {
     private final double airCooling;
     /** Nulo nos motores a carvao. */
     private final MotorDesign motor;
+    /** Empuxo parado (N); zero nos que giram um eixo. */
+    private final double thrust;
 
     EngineSize(double watts, double massKg, int tank, double efficiency, double idle, double airCooling) {
-        this(watts, massKg, tank, efficiency, idle, airCooling, null);
+        this(watts, massKg, tank, efficiency, idle, airCooling, null, 0.0);
+    }
+
+    EngineSize(double watts, double massKg, int tank, double efficiency, double idle, double airCooling, double thrust) {
+        this(watts, massKg, tank, efficiency, idle, airCooling, null, thrust);
     }
 
     /** Num veiculo o motor eletrico da o dobro que parado, e gasta 1% so para ficar ligado. */
     EngineSize(MotorDesign motor, double massKg) {
-        this(2.0 * motor.casing().watts(), massKg, 0, motor.rotor().efficiency(), 0.01, 0.0, motor);
+        this(2.0 * motor.casing().watts(), massKg, 0, motor.rotor().efficiency(), 0.01, 0.0, motor, 0.0);
     }
 
-    EngineSize(double watts, double massKg, int tank, double efficiency, double idle, double airCooling, MotorDesign motor) {
+    EngineSize(double watts, double massKg, int tank, double efficiency, double idle, double airCooling, MotorDesign motor, double thrust) {
         this.watts = watts;
         this.massKg = massKg;
         this.tank = tank;
@@ -51,6 +60,7 @@ public enum EngineSize implements PartSpec {
         this.idle = idle;
         this.airCooling = airCooling;
         this.motor = motor;
+        this.thrust = thrust;
     }
 
     public double watts() {
@@ -64,6 +74,16 @@ public enum EngineSize implements PartSpec {
             }
         }
         throw new IllegalArgumentException("Motor sem tamanho de veiculo: " + motor);
+    }
+
+    /** A jato. */
+    public boolean jet() {
+        return thrust > 0.0;
+    }
+
+    /** Empuxo parado (N). */
+    public double thrust() {
+        return thrust;
     }
 
     /** Gasta das baterias, e nao de um tanque. */

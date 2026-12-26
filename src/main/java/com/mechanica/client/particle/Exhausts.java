@@ -19,6 +19,8 @@ final class Exhausts {
             case V_BLOCK -> List.of(pixels(4.0, 15.6, 14.4), pixels(12.0, 15.6, 14.4));
             case INDUSTRIAL -> List.of(pixels(3.6, 16.0, 14.6), pixels(12.4, 16.0, 14.6));
             case STANDARD -> List.of(pixels(1.6, 6.6, 15.4), pixels(14.4, 6.6, 15.4));
+            case JET -> List.of(pixels(8.0, 8.0, 18.0));
+            case TURBOFAN -> List.of(pixels(8.0, 8.0, 34.0));
             case HEAVY -> List.of(pixels(8.0, 16.0, 4.2), pixels(8.0, 16.0, 11.8));
         };
     }

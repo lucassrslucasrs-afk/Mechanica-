@@ -1,0 +1,25 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:turbine_blade",
+      "count": 6
+    },
+    {
+      "item": "mechanica:hardened_steel_ingot",
+      "count": 2
+    },
+    {
+      "item": "mechanica:bearing",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:jet_turbine",
+      "count": 1
+    }
+  ],
+  "energy_j": 80000.0,
+  "tolerance_mm": 0.2
+}

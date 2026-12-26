@@ -94,7 +94,7 @@ public final class AssembledEngineBlockEntity extends VehicleEngineBlockEntity {
     /** O virabrequim atravessa o bloco: sem ele nao ha eixo. */
     @Override
     protected Set<Face> shaftEnds() {
-        if (getBlockState().getValue(AssembledEngineBlock.PARTS) == 0) {
+        if (getBlockState().getValue(AssembledEngineBlock.PARTS) == 0 || plan().size().jet()) {
             return Set.of();
         }
         Face front = LevelStructureView.toFace(getBlockState().getValue(VehicleEngineBlock.FACING));
@@ -197,7 +197,7 @@ public final class AssembledEngineBlockEntity extends VehicleEngineBlockEntity {
     /** A chave, com o motor fora de um veiculo. */
     @Override
     public Component useEmptyHand(Player player) {
-        if (missing() == null) {
+        if (missing() == null && !plan().size().jet()) {
             if (running() || hasFuel()) {
                 setRunning(!running());
             } else {
@@ -234,6 +234,9 @@ public final class AssembledEngineBlockEntity extends VehicleEngineBlockEntity {
         if (health.wear() >= EngineHealth.REPAIRABLE) {
             ItemStack spares = plan().spares();
             text.append(" · ").append(Component.translatable("vehicle.mechanica.build.repair", Math.round(100.0 * health.wear()), AssembledEngineBlock.name(spares.getItem(), spares.getCount())));
+        }
+        if (plan().size().jet()) {
+            return text;
         }
         text.append(" · ");
         return running() ? text.append(Component.translatable("vehicle.mechanica.build.running", Math.round(Math.max(0.0, shaftState().powerWatts()) / 1000.0), Math.round(benchWatts() / 1000.0)))

@@ -4,6 +4,7 @@ import com.mechanica.api.network.Face;
 import com.mechanica.fluid.FluidPhase;
 import com.mechanica.fluid.FluidProperties;
 import com.mechanica.mechanical.grid.DriveTrace;
+import com.mechanica.physics.aero.Airfoil;
 import com.mechanica.physics.aero.BodyDrag;
 import com.mechanica.physics.aero.ControlSurface;
 import com.mechanica.physics.aero.FlightAxes;
@@ -60,6 +61,10 @@ public final class VehicleBuilder {
     private static final double MAX_DEFLECTION = 0.4;
     private static final double DEFLECTION_RATE = 2.0;
     private static final double HINGE_TORQUE = 1.0e6;
+    /** Uma asa e da cauda se esta ao menos isto atras do peso (m), e na metade de tras do que ha ali. */
+    private static final double TAIL_FROM = 4.0;
+    /** Rodas a menos disto do peso (m) ainda o deixam tombar. */
+    private static final double TIP_MARGIN = 0.25;
     /** Rodas mais perto que isto do ponto de giro (m) estao no mesmo eixo que ele. */
     private static final double SAME_AXLE = 0.1;
     private static final FluidProperties HYDROGEN = new FluidProperties(FluidPhase.GAS, 0, 0.002016, 8.8e-6, 14_300, 80, 3000);
@@ -124,9 +129,9 @@ public final class VehicleBuilder {
         Map<GridPos, WingBlock> loose = new HashMap<>(movable);
         loose.keySet().removeAll(steered);
         // sem barra ate o painel, a superficie fica parada, como uma asa sem curvatura
-        List<LiftingSurface> wings = Stream.of(wingsOf(VehicleBlock.Kind.WING), loose).flatMap(m -> WingBuilder.build(m, solid).stream()).map(WingStrip::surface).toList();
+        List<LiftingSurface> wings = Stream.of(wingsOf(VehicleBlock.Kind.WING), loose).flatMap(m -> WingBuilder.build(m, solid).stream()).map(WingStrip::surface).map(this::tailplane).toList();
         List<GridPos> wheels = blocks.keySet().stream().filter(p -> blocks.get(p).kind() == VehicleBlock.Kind.WHEEL).toList();
-        VehicleParts parts = new VehicleParts(engines, wings, controls(movable, loose.keySet(), surfaces), aerostat(gasKg), null, wheels(wheels, steered), screws, rudders(steered), ballast(), driveSet(drive, wheels, propellers),
+        VehicleParts parts = new VehicleParts(engines, jets(), wings, controls(movable, loose.keySet(), surfaces), aerostat(gasKg), null, wheels(wheels, steered), screws, rudders(steered), ballast(), driveSet(drive, wheels, propellers),
                 faults(lines, !loose.isEmpty()), watts);
         return new Built(parts, List.copyOf(propellers), lines, Map.copyOf(surfaces));
     }
@@ -218,6 +223,8 @@ public final class VehicleBuilder {
         NO_RUDDER,
         /** O casco nao desloca agua que baste: pesado demais, ou com um furo. */
         SINKS,
+        /** Jato virado para tras ou para o lado. */
+        JET_BACKWARDS,
         /** Aviao com o peso atras das rodas de tras ou na frente das da frente: tomba parado. */
         TIPS_OVER,
         /** Submarino com o casco aberto: enche assim que mergulhar. */
@@ -229,7 +236,7 @@ public final class VehicleBuilder {
     }
 
     private static Advice ground(VehicleParts parts) {
-        if (parts.lines().isEmpty()) {
+        if (parts.lines().isEmpty() && parts.jets().isEmpty()) {
             return Advice.NO_DRIVE;
         }
         if (parts.lines().stream().anyMatch(DriveLine::jammed)) {
@@ -249,6 +256,9 @@ public final class VehicleBuilder {
         }
         if (faults.contains(VehicleState.Warning.LOOSE_SURFACE)) {
             return Advice.LOOSE_SURFACE;
+        }
+        if (vehicle.parts().jets().stream().anyMatch(j -> j.axis().dot(vehicle.axes().forward()) < 0.5)) {
+            return Advice.JET_BACKWARDS;
         }
         if (vehicle.kind() == VehicleKind.GROUND) {
             return ground(vehicle.parts());
@@ -279,7 +289,7 @@ public final class VehicleBuilder {
     /** O peso fica fora do apoio das rodas. */
     private static boolean tips(Vehicle vehicle, MassProperties mass) {
         double[] along = vehicle.parts().wheels().stream().mapToDouble(w -> new Vector3d(w.mount()).sub(mass.center()).dot(vehicle.axes().forward())).toArray();
-        return along.length > 2 && (Arrays.stream(along).min().orElse(0.0) > 0.0 || Arrays.stream(along).max().orElse(0.0) < 0.0);
+        return along.length > 2 && (Arrays.stream(along).min().orElse(0.0) > -TIP_MARGIN || Arrays.stream(along).max().orElse(0.0) < TIP_MARGIN);
     }
 
     public static double installedWatts(Map<GridPos, VehicleBlock> blocks) {
@@ -366,6 +376,11 @@ public final class VehicleBuilder {
         return out;
     }
 
+    private List<Jet> jets() {
+        return blocks.entrySet().stream().filter(e -> e.getValue().spec() instanceof EngineSize size && size.jet())
+                .map(e -> new Jet(center(e.getKey()), vector(e.getValue().facing()), (EngineSize) e.getValue().spec())).toList();
+    }
+
     private List<Vector3dc> ballast() {
         return blocks.entrySet().stream().filter(e -> e.getValue().kind() == VehicleBlock.Kind.BALLAST).<Vector3dc>map(e -> center(e.getKey())).toList();
     }
@@ -375,6 +390,13 @@ public final class VehicleBuilder {
     }
 
     // ---------- asas ----------
+
+    /** Asa deitada la atras e estabilizador: nao tem curvatura, senao levantaria a cauda e afundaria o nariz. */
+    private LiftingSurface tailplane(LiftingSurface s) {
+        double tail = blocks.keySet().stream().mapToDouble(p -> mass.center().dot(axes.forward()) - center(p).dot(axes.forward())).max().orElse(0.0);
+        double behind = mass.center().dot(axes.forward()) - s.position().dot(axes.forward());
+        return behind > Math.max(TAIL_FROM, 0.5 * tail) && s.airfoil().zeroLiftAngleRad() != 0.0 ? s.withAirfoil(Airfoil.flat(s.airfoil().aspectRatio())) : s;
+    }
 
     private Map<GridPos, WingBlock> wingsOf(VehicleBlock.Kind kind) {
         Face forward = forward();

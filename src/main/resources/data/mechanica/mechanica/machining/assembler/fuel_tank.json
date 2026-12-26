@@ -1,0 +1,21 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:iron_plate",
+      "count": 6
+    },
+    {
+      "item": "mechanica:fluid_pipe",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:fuel_tank",
+      "count": 1
+    }
+  ],
+  "energy_j": 30000.0,
+  "tolerance_mm": 0.2
+}

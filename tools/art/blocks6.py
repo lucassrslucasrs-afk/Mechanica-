@@ -242,6 +242,31 @@ for i in range(8):
 part('engine_turbo', {'b': s_brass, 's': steel}, [box((5.6, 12.9, 12.5), (10.4, 13.9, 13.5), '#s')] + wheel('x', (6.4, 13.4, 13), 1.5, 1, '#b') + wheel('x', (9.6, 13.4, 13), 1.5, 1, '#b'))
 for n, o in (('a', 0), ('b', 1)):
     part('industrial_rockers_' + n, {'b': s_brass}, [box((x + 1.6, 14.2, z + .7), (x + 3.6, 15.4, z + 2), '#b') for k, (x, z) in enumerate(rows) if (k + k // 4) % 2 == o])
+# a jato (norte = entrada de ar): carenagem em dois aros, com o miolo a vista ate a ultima peca fecha-la. O turbofan e o mesmo, tres vezes maior
+cowl = tex('jet_cowl', panel(CREAM, 351)); hotc = tex('jet_nozzle', panel(DARK, 352)); glow = tex('jet_glow', (lambda t: t.disc(7.5, 7.5, 6, FIRE[2]).disc(7.5, 7.5, 3.4, FIRE[4]))(Tex(fill=FIRE[1])))
+JB = {'a': cowl, 'n': hotc, 'g': glow, 'd': s_dark, 's': s_steel, 'k': s_copper, 'b': s_brass, 'f': fin}
+def jstage(i):
+    out = rim_z(8, 8, 2.4, 6.5, 7.9, 4.6, '#a') + rim_z(8, 8, 12.6, 5.6, 7.2, 4.4, '#a') + [box((x, 7.2, 4.6), (x + 1.2, 8.8, 10.6), '#d') for x in (.6, 14.2)] + [box((7.2, 14.2, 4.6), (8.8, 15.8, 10.6), '#d')]
+    if i >= 2: out += wheel('z', (8, 8, 6.2), 5.4, 1.6, '#f')
+    if i >= 3: out += rim_z(8, 8, 9.2, 3.4, 5, 3, '#k')
+    if i >= 4: out += wheel('z', (8, 8, 11.6), 4.6, 1.2, '#s')
+    if i >= 5: out += [box((5.6, 13.4, 6), (10.4, 15.2, 9.4), '#k'), box((3.4, 12.4, 7), (5.6, 13.6, 8.4), '#k'), box((10.4, 12.4, 7), (12.6, 13.6, 8.4), '#k')]
+    if i >= 6: out = rim_z(8, 8, 2.4, 6.5, 7.9, 4.6, '#a') + rim_z(8, 8, 8, 6.3, 7.7, 7, '#a') + rim_z(8, 8, 12.6, 5.4, 7, 4, '#a') + wheel('z', (8, 8, 6.2), 5.6, 1.6, '#d') + rim_z(8, 8, 15, 3.8, 5.2, 1.8, '#n') + wheel('z', (8, 8, 13.4), 3.9, .8, '#g') + wheel('z', (8, 8, 14.8), 1.4, 1.1, '#n')
+    return json.loads(json.dumps(out))
+def triple(els):
+    for e in els:
+        for k in ('from', 'to'): e[k] = [round(8 + (q - 8) * 3, 3) for q in e[k]]
+        if 'rotation' in e: e['rotation']['origin'] = [round(8 + (q - 8) * 3, 3) for q in e['rotation']['origin']]
+        for f in e['faces'].values(): f.pop('uv', None)
+    return els
+BLADES = [box((7, 1.7, 2.6), (9, 14.3, 3.2 - .04 * k), '#f', rot=('z', r, (8, 8, 3))) for k, r in enumerate((0, 45, -45))] + [box((1.7, 7, 2.6), (14.3, 9, 3.08), '#f')] + wheel('z', (8, 8, 2.4), 1.9, 1.2, '#b') + wheel('z', (8, 8, 1), 1, .7, '#b')
+part('jet_fan_blades', JB, json.loads(json.dumps(BLADES))); part('turbofan_blades', JB, triple(json.loads(json.dumps(BLADES))))
+for i in range(7):
+    model(f'jet_engine_block_{i}', JB, jstage(i), cowl); PARTS_OF[f'jet_engine_block_{i}'] = ['jet_fan_blades'] if i else []
+    model(f'turbofan_engine_block_{i}', JB, triple(jstage(i)), cowl); PARTS_OF[f'turbofan_engine_block_{i}'] = ['turbofan_blades'] if i else []
+DISPLAY['turbofan_engine_block'] = .22
+ftank = tex('fuel_tank', (lambda t: t.rect(0, 6, 15, 9, DARK[1]).rect(1, 7, 14, 8, YELLOW[2]))(panel(RED, 353)))
+model('fuel_tank', {'a': ftank, 't': tex('fuel_tank_top', (lambda t: t.disc(7.5, 7.5, 3.6, DARK[1]).ring(7.5, 7.5, 2.6, 3.8, STEEL))(panel(RED, 354)))}, [box((0, 0, 0), (16, 16, 16), '#a', up='#t', down='#t')], ftank); PARTS_OF['fuel_tank'] = []
 # radiadores
 core = Tex(fill=COPPER[1])
 for y in range(16):
@@ -329,6 +354,16 @@ i = Tex()  # turbo: duas rodas de pas num eixo
 i.rect(2, 7, 13, 8, STEEL[2]).rect(2, 7, 13, 7, STEEL[4])
 for x in (2, 10): i.rect(x, 2, x + 3, 13, BRASS[2]).rect(x, 2, x, 13, BRASS[4]).rect(x + 3, 2, x + 3, 13, BRASS[0]); [i.rect(x + 1, y, x + 2, y, STEEL[3] if y % 4 == 3 else BRASS[1]) for y in range(3, 13, 2)]
 i.rect(6, 5, 9, 10, SLATE[2]).rect(6, 5, 9, 5, SLATE[4]).rect(6, 10, 9, 10, SLATE[0]); ITEMS['turbocharger'] = i
+def round_part(seed, rim, blade, hub, n):
+    """Peca redonda de jato, vista de frente: aro, pas e cubo."""
+    t = Tex(); t.disc(7.5, 7.5, 7, rim[1]).ring(7.5, 7.5, 6, 7.2, rim).disc(7.5, 7.5, 6, DARK[0])
+    import math
+    for k in range(n):
+        for r in range(2, 6):
+            a = 2 * math.pi * k / n + .12 * r; t.px(round(7.5 + r * math.cos(a)), round(7.5 + r * math.sin(a)), blade[2 + k % 2])
+    return t.disc(7.5, 7.5, 1.8, hub[2]).px(7, 7, hub[4])
+ITEMS['jet_fan'] = round_part(1, STEEL, STEEL, BRASS, 10); ITEMS['jet_compressor'] = round_part(2, SLATE, BLUE, STEEL, 14); ITEMS['jet_turbine'] = round_part(3, COPPER, BRASS, STEEL, 12)
+i = Tex(); i.disc(7.5, 7.5, 7, COPPER[1]).ring(7.5, 7.5, 5.8, 7.2, COPPER).disc(7.5, 7.5, 5.8, DARK[1]).ring(7.5, 7.5, 3, 5, FIRE).disc(7.5, 7.5, 2, STEEL[1]); [i.px(x, y, BRASS[4]) for x, y in ((7, 1), (13, 7), (7, 14), (1, 7))]; ITEMS['jet_combustor'] = i
 for n, sd, holes in (('v_engine_mold', 239, ((5, 5), (10, 5), (5, 10), (10, 10))), ('industrial_engine_mold', 240, tuple((x, y) for x in (5, 10) for y in (4, 6, 9, 11)))):
     i = bricks(BRICK, sd); i.rect(2, 2, 13, 13, BRICK[0]).rect(3, 3, 12, 12, DARK[1])
     for x, y in holes: i.rect(x - 1, y, x + 1, y + (1 if len(holes) == 4 else 0), BRICK[3]).px(x - 1, y, BRICK[4])

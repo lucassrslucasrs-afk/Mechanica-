@@ -5,6 +5,7 @@ import com.mechanica.physics.body.RigidBody;
 import com.mechanica.registry.Ids;
 import com.mechanica.structures.entity.StructureEntity;
 import com.mechanica.structures.entity.StructureTracker;
+import com.mechanica.structures.minecraft.FuelTankBlock;
 import com.mechanica.structures.minecraft.GlueNetwork;
 import com.mechanica.structures.minecraft.HatchBlock;
 import com.mechanica.structures.minecraft.StructureNetwork;
@@ -198,12 +199,16 @@ public final class VehicleInput {
         return true;
     }
 
-    /** Carvao na mira de um motor. @param aboard quem esta no veiculo alcanca o motor por cima dos outros blocos */
+    private static boolean holdsFuel(StructureEntity.VisibleBlock b) {
+        return b.state().getBlock() instanceof VehicleEngineBlock || b.state().getBlock() instanceof FuelTankBlock;
+    }
+
+    /** Carvao na mira de um motor ou tanque. @param aboard quem esta no veiculo alcanca o motor por cima dos outros blocos */
     private static boolean refuel(StructureEntity structure, RigidBody body, Vector3d from, Vector3d dir, double reach, boolean aboard) {
         List<StructureEntity.VisibleBlock> blocks = structure.visibleBlocks().stream()
-                .filter(b -> !aboard || b.state().getBlock() instanceof VehicleEngineBlock).toList();
+                .filter(b -> !aboard || holdsFuel(b)).toList();
         Ray.Hit hit = Ray.pick(blocks.stream().map(StructureEntity.VisibleBlock::pos).toList(), body, from, dir, reach);
-        if (hit == null || !(blocks.get(hit.index()).state().getBlock() instanceof VehicleEngineBlock)) {
+        if (hit == null || !holdsFuel(blocks.get(hit.index()))) {
             return false;
         }
         PacketDistributor.sendToServer(new StructureNetwork.FuelPayload(structure.getId(), blocks.get(hit.index()).pos()));

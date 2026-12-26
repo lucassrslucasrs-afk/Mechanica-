@@ -32,7 +32,7 @@ public final class DriveBlocks {
     /** Nulo se o bloco nao passa rotacao num veiculo. */
     private static DriveTrace.Node node(BlockState state, CompoundTag data, GridPos pos) {
         if (state.getBlock() instanceof VehicleEngineBlock engine) {
-            if (!engine.complete(state)) {
+            if (!engine.complete(state) || engine.size().jet()) {
                 return null;
             }
             Face front = LevelStructureView.toFace(state.getValue(VehicleEngineBlock.FACING));

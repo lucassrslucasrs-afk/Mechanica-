@@ -47,7 +47,7 @@ public final class Vehicle {
     // voo reto do aviao
     private static final double PITCH_PER_CLIMB = 0.05;
     private static final double TRIM_PER_CLIMB = 0.03;
-    private static final double MAX_TRIM = 0.5;
+    private static final double MAX_TRIM = 0.9;
     /** Altura em que ele se nivela: a que alcanca em tantos segundos subindo como ao soltar o manche; e com que pressa volta a ela. */
     private static final double LEVEL_LEAD = 1.5;
     private static final double LEVEL_GAIN = 0.3;
@@ -118,6 +118,11 @@ public final class Vehicle {
     private double effort;
     private boolean pushed;
     private double water = 1000.0;
+    /** Reversor dos jatos: parte do empuxo, e ate que velocidade trabalha (m/s). */
+    private static final double REVERSE = 0.4;
+    private static final double REVERSE_SPEED = 8.0;
+    /** Vezes a velocidade de estol a partir das quais os comandos cedem: depressa, a mesma superficie faz muito mais forca. */
+    private static final double FULL_COMMAND = 2.0;
     /** Tempo do trem de pouso para se recolher (s). */
     private static final double FOLD_SECONDS = 2.5;
     /** Area que cada perna baixada opoe ao vento (m2), ja com o coeficiente. */
@@ -125,6 +130,7 @@ public final class Vehicle {
     /** Altura em que avisa que ele esta recolhido (m). */
     private static final double GEAR_WARNING = 15.0;
     private static final int FLAP_STAGES = 2;
+    private static final double FLAP_RESERVE = 0.3;
     private final Gearbox gearbox;
     private final boolean retractable;
     private boolean gearUp;
@@ -339,7 +345,8 @@ public final class Vehicle {
     private double runEngines(RigidBody body, PilotKeys keys, AttitudeReading now, double weight, double supply, AirState air, double altitude,
                               EnumSet<VehicleState.Warning> warnings, double seconds) {
         List<Engine> engines = parts.engines();
-        if (engines.isEmpty() || air.density() == 0.0) {
+        List<Jet> jets = parts.jets();
+        if (engines.isEmpty() && jets.isEmpty() || air.density() == 0.0) {
             return 0.0;
         }
         double thrust = switch (kind) {
@@ -347,8 +354,12 @@ public final class Vehicle {
             case AIRSHIP -> throttle = keys.forward() * steadiness(now);
             default -> throttle = 0.0;
         };
+        double blast = kind.drives() ? Math.max(0.0, keys.forward()) : thrust;
         if (kind == VehicleKind.AIRPLANE && running() && !grounded) {
-            thrust = Math.max(thrust, Glide.idle(throttle, new Vector3d(body.velocity()).sub(air.wind()).length(), flight.stall(), flight.height()));
+            blast = thrust = Math.max(thrust, Glide.idle(throttle, new Vector3d(body.velocity()).sub(air.wind()).length(), flight.stall(), flight.height()));
+        }
+        if (kind == VehicleKind.AIRPLANE && grounded && throttle == 0.0 && keys.vertical() < 0 && body.velocity().length() > REVERSE_SPEED) {
+            blast = -REVERSE; // o reversor ajuda os freios na pista
         }
         double full = 0.0; // empuxo vertical maximo
         for (Engine e : engines) {
@@ -373,6 +384,7 @@ public final class Vehicle {
             demand[i] *= gearbox.cuts(i) ? 0.0 : spool;
             wanted += Math.pow(Math.abs(demand[i]), 1.5) * engines.get(i).maxWatts();
         }
+        wanted += Math.abs(blast) * spool * jets.stream().mapToDouble(Jet::maxWatts).sum();
         double share = !running() ? 0.0 : wanted > supply ? supply / wanted : 1.0;
         if (running() && wanted > supply) {
             warnings.add(VehicleState.Warning.LOW_POWER);
@@ -384,6 +396,10 @@ public final class Vehicle {
             Vector3dc axis = tilt != null && e.duty() == Engine.Duty.LIFT ? cyclicAxis(body, e, tilt, full * collective) : e.mount().axis();
             e.step(body, demand[i], share, axis, air, seconds);
             watts += e.shaftWatts();
+        }
+        for (Jet j : jets) {
+            j.step(body, blast * spool * share, running() && supply > 0.0, air, seconds);
+            watts += running() ? j.watts() : 0.0;
         }
         return watts;
     }
@@ -499,7 +515,12 @@ public final class Vehicle {
             if (kind == VehicleKind.AIRPLANE && (keys.forward() != 0 || grounded)) {
                 holdAltitude = Double.NaN;
             }
-            parts.controls().setFlaps((double) flapStage / FLAP_STAGES);
+            if (kind == VehicleKind.AIRPLANE && Double.isFinite(flight.stall())) {
+                double ease = Math.min(1.0, Math.pow(FULL_COMMAND * flight.stall() / Math.max(1.0, new Vector3d(body.velocity()).sub(air.wind()).length()), 2));
+                assisted = new PilotInput(ease * assisted.pitch(), ease * assisted.roll(), ease * assisted.yaw());
+            }
+            // flapes empurram o nariz para baixo: se o profundor ja esta no fim, eles cedem
+            parts.controls().setFlaps((double) flapStage / FLAP_STAGES * Math.clamp((1.0 - assisted.pitch()) / FLAP_RESERVE, 0.0, 1.0));
             parts.controls().update(assisted, body, axes, air, seconds);
         }
         if (!parts.wings().isEmpty() || parts.controls() != null || retractable) {
@@ -580,7 +601,7 @@ public final class Vehicle {
         if (car) {
             throttle = pedal;
             List<DriveLine> lines = gearbox.state().lines();
-            if (kind == VehicleKind.GROUND && running() && lines.stream().noneMatch(l -> !l.jammed()) && !(lines.isEmpty() && gearbox.released())) {
+            if (kind == VehicleKind.GROUND && running() && parts.jets().isEmpty() && lines.stream().noneMatch(l -> !l.jammed()) && !(lines.isEmpty() && gearbox.released())) {
                 warnings.add(lines.isEmpty() ? VehicleState.Warning.NO_DRIVE : VehicleState.Warning.JAMMED);
             }
         }

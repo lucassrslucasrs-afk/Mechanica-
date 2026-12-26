@@ -5,7 +5,7 @@ import com.mechanica.api.network.Face;
 /**
  * Bloco com funcao num veiculo.
  *
- * @param facing para onde aponta; so a helice de lado precisa dele, o resto segue a frente do veiculo
+ * @param facing para onde aponta; so a helice de lado e o jato precisam dele, o resto segue a frente do veiculo
  * @param upright asa em pe: deriva ou leme
  * @param spec medidas de uma helice, roda ou motor; nulo nas outras pecas
  */
@@ -43,7 +43,7 @@ public record VehicleBlock(Kind kind, Face facing, boolean upright, PartSpec spe
 
     public VehicleBlock {
         boolean measured = kind == Kind.PROPELLER ? spec instanceof PropellerSize && facing != null
-                : kind == Kind.WHEEL ? spec instanceof WheelSpec : kind == Kind.ENGINE ? spec instanceof EngineSize : spec == null;
+                : kind == Kind.WHEEL ? spec instanceof WheelSpec : kind == Kind.ENGINE ? spec instanceof EngineSize size && (!size.jet() || facing != null) : spec == null;
         if (kind == null || !measured) {
             throw new IllegalArgumentException("Peca invalida: " + kind + ", " + facing + ", " + spec);
         }
@@ -60,6 +60,11 @@ public record VehicleBlock(Kind kind, Face facing, boolean upright, PartSpec spe
 
     public static VehicleBlock engine(EngineSize size) {
         return new VehicleBlock(Kind.ENGINE, null, false, size);
+    }
+
+    /** @param facing para onde a entrada de ar aponta */
+    public static VehicleBlock jet(EngineSize size, Face facing) {
+        return new VehicleBlock(Kind.ENGINE, facing, false, size);
     }
 
     /** So para helices. */

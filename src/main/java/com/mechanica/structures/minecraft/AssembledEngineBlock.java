@@ -109,7 +109,7 @@ public final class AssembledEngineBlock extends VehicleEngineBlock {
         super.appendHoverText(stack, context, lines, flag);
         int done = parts(stack);
         int all = plan.steps().size();
-        lines.add((done >= all ? Component.translatable("vehicle.mechanica.build.done") : Component.translatable("vehicle.mechanica.build.item", done, all, name(plan.steps().get(done))))
+        lines.add((done >= all ? Component.translatable(plan.size().jet() ? "vehicle.mechanica.build.done_jet" : "vehicle.mechanica.build.done") : Component.translatable("vehicle.mechanica.build.item", done, all, name(plan.steps().get(done))))
                 .withStyle(ChatFormatting.GRAY));
         double wear = stack.getOrDefault(ModDataComponents.ENGINE_WEAR.get(), 0.0);
         if (wear > 0.0) {

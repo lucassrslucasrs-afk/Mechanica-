@@ -17,7 +17,14 @@ public enum EnginePlan {
             new Step(ModItems.FUEL_FEEDER, 1, 8.0), new Step(ModItems.IGNITER, 1, 7.0)),
     INDUSTRIAL(EngineSize.INDUSTRIAL, 400_000.0, ModItems.REINFORCED_PISTON, 4,
             new Step(ModItems.HEAVY_CRANKSHAFT, 2, 80.0), new Step(ModItems.REINFORCED_PISTON, 4, 24.0), new Step(ModItems.REINFORCED_PISTON, 4, 24.0), new Step(ModItems.WATER_PUMP, 2, 28.0),
-            new Step(ModItems.FUEL_FEEDER, 2, 16.0), new Step(ModItems.TURBOCHARGER, 1, 30.0), new Step(ModItems.IGNITER, 2, 14.0));
+            new Step(ModItems.FUEL_FEEDER, 2, 16.0), new Step(ModItems.TURBOCHARGER, 1, 30.0), new Step(ModItems.IGNITER, 2, 14.0)),
+    /** Os a jato nao giram eixos: parados no chao, nao servem para nada. */
+    JET(EngineSize.JET, 1_000.0, ModItems.TURBINE_BLADE, 4,
+            new Step(ModItems.JET_FAN, 1, 60.0), new Step(ModItems.JET_COMPRESSOR, 1, 70.0), new Step(ModItems.JET_COMBUSTOR, 1, 60.0), new Step(ModItems.JET_TURBINE, 1, 60.0),
+            new Step(ModItems.FUEL_FEEDER, 1, 8.0), new Step(ModItems.IGNITER, 1, 7.0)),
+    TURBOFAN(EngineSize.TURBOFAN, 1_000.0, ModItems.TURBINE_BLADE, 16,
+            new Step(ModItems.JET_FAN, 4, 240.0), new Step(ModItems.JET_COMPRESSOR, 4, 280.0), new Step(ModItems.JET_COMBUSTOR, 3, 180.0), new Step(ModItems.JET_TURBINE, 4, 240.0),
+            new Step(ModItems.FUEL_FEEDER, 2, 16.0), new Step(ModItems.IGNITER, 2, 14.0));
 
     /** Etapas do plano mais comprido. */
     static final int MOST_STEPS = 7;
@@ -52,7 +59,7 @@ public enum EnginePlan {
         return steps;
     }
 
-    /** Pistoes que uma revisao gasta. */
+    /** Pistoes, ou palhetas, que uma revisao gasta. */
     ItemStack spares() {
         return new ItemStack(spare.get(), spares);
     }

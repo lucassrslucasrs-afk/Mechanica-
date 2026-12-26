@@ -79,7 +79,7 @@ if __name__ == '__main__':
         name = tier + '_battery'; f = f'{ROOT}/models/item/{name}.json'; m = json.load(open(f))
         m['overrides'] = [{'predicate': {'mechanica:charge': k}, 'model': f'mechanica:item/{name}_{k}'} for k in range(1, 5)]; json.dump(m, open(f, 'w'), separators=(',', ':'))
         for k in range(1, 5): emit(f'{ROOT}/models/item/{name}_{k}.json', *merged(f'{name}_{k}'), DISPLAY.get(name))
-    for name, last in (('engine_block', 5), ('v_engine_block', 6), ('industrial_engine_block', 7)):  # na mochila, as pecas ja encaixadas
+    for name, last in (('engine_block', 5), ('v_engine_block', 6), ('industrial_engine_block', 7), ('jet_engine_block', 6), ('turbofan_engine_block', 6)):  # na mochila, as pecas ja encaixadas
         f = f'{ROOT}/models/item/{name}.json'; m = json.load(open(f))
         m['overrides'] = [{'predicate': {'mechanica:parts': k}, 'model': f'mechanica:item/{name}_{k}'} for k in range(1, last + 1)]; json.dump(m, open(f, 'w'), separators=(',', ':'))
         for k in range(1, last + 1): emit(f'{ROOT}/models/item/{name}_{k}.json', *merged(f'{name}_{k}'), DISPLAY.get(name))

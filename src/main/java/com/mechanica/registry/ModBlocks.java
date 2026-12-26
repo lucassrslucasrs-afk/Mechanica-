@@ -1,5 +1,6 @@
 package com.mechanica.registry;
 
+import com.mechanica.structures.minecraft.FuelTankBlock;
 import com.mechanica.automation.minecraft.ClutchBlock;
 import com.mechanica.automation.minecraft.ControllerBlock;
 import com.mechanica.automation.minecraft.LogicModuleBlock;
@@ -179,6 +180,12 @@ public final class ModBlocks {
     public static final DeferredBlock<AssembledEngineBlock> V_ENGINE_BLOCK = REGISTER.registerBlock("v_engine_block", p -> new AssembledEngineBlock(EnginePlan.V_BLOCK, p),
             vehicle());
     public static final DeferredBlock<AssembledEngineBlock> INDUSTRIAL_ENGINE_BLOCK = REGISTER.registerBlock("industrial_engine_block", p -> new AssembledEngineBlock(EnginePlan.INDUSTRIAL, p),
+            vehicle());
+    public static final DeferredBlock<AssembledEngineBlock> JET_ENGINE_BLOCK = REGISTER.registerBlock("jet_engine_block", p -> new AssembledEngineBlock(EnginePlan.JET, p),
+            vehicle());
+    public static final DeferredBlock<AssembledEngineBlock> TURBOFAN_ENGINE_BLOCK = REGISTER.registerBlock("turbofan_engine_block", p -> new AssembledEngineBlock(EnginePlan.TURBOFAN, p),
+            vehicle());
+    public static final DeferredBlock<FuelTankBlock> FUEL_TANK = REGISTER.registerBlock("fuel_tank", FuelTankBlock::new,
             vehicle());
     public static final DeferredBlock<RadiatorBlock> ENGINE_RADIATOR = REGISTER.registerBlock("engine_radiator", p -> new RadiatorBlock(2_200.0, 30.0, 6.0, p),
             vehicle());

@@ -75,7 +75,7 @@ public final class FlightControls {
         double[] best = new double[3];
         for (int i = 0; i < a.length; i++) {
             LiftingSurface s = surfaces.get(i).strip().surface();
-            Vector3d moment = new Vector3d(s.position()).sub(center).cross(s.up()).mul(s.areaM2());
+            Vector3d moment = new Vector3d(s.position()).sub(center).cross(s.up()); // so a alavanca: uma faixa estreita vira tanto quanto uma larga
             a[i][0] = moment.dot(axes.right());
             a[i][1] = moment.dot(axes.forward());
             a[i][2] = moment.dot(axes.down());

@@ -50,7 +50,10 @@ def belt():
     slat = [burst(.05, 140 + i, 260, 1700, .009, slope=-.4) for i in range(4)]
     return .8 * scatter(2, slat, every(2, 7, 8, .05), (1, .7)) + .28 * noise(2, 145, 90, 620, -.6)
 
-LOOPS = {'engine_compact': .16, 'engine': .17, 'engine_heavy': .19, 'engine_electric': .1, 'propeller': .17, 'rolling': .14, 'wake': .15, 'fuel_engine': .13, 'gears': .07, 'turbine': .12, 'electric': .09, 'pump': .12,
+# jato: rugido grave de ar, com o assobio da ventoinha por cima
+def jet(): return .9 * noise(2, 97, 50, 900, -.5) + .35 * noise(2, 98, 900, 6500, -.35) * wave(2, 6, .1) + .16 * tone(2, 620, (1, .4, .3)) + .12 * tone(2, 930, (1, .3))
+
+LOOPS = {'jet': .19, 'engine_compact': .16, 'engine': .17, 'engine_heavy': .19, 'engine_electric': .1, 'propeller': .17, 'rolling': .14, 'wake': .15, 'fuel_engine': .13, 'gears': .07, 'turbine': .12, 'electric': .09, 'pump': .12,
          'crushing': .14, 'cutting': .12, 'mixing': .12, 'belt': .09}
 
 # ---------- uma vez so ----------

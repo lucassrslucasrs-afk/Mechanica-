@@ -542,13 +542,14 @@ class VehicleBuilderTest {
     @Test
     void enginesComeInSizes() {
         double[] force = new double[EngineSize.values().length];
-        for (EngineSize e : EngineSize.values()) {
+        List<EngineSize> turning = java.util.Arrays.stream(EngineSize.values()).filter(e -> !e.jet()).toList();
+        for (EngineSize e : turning) {
             Craft c = geared(spec(WheelSize.SMALL));
             c.blocks.put(new GridPos(1, 1, 3), VehicleBlock.engine(e));
             force[e.ordinal()] = finished(c).built.parts().lines().get(0).maxForce();
             assertEquals(e.watts(), c.built.parts().installedWatts(), 1.0e-6);
         }
-        for (EngineSize e : EngineSize.values()) { // o dobro da potencia, o dobro da forca
+        for (EngineSize e : turning) { // o dobro da potencia, o dobro da forca
             assertEquals(e.watts() * e.grip() / EngineSize.COMPACT.watts(), force[e.ordinal()] / force[0], 1.0e-9);
         }
         assertThrows(IllegalArgumentException.class, () -> new VehicleBlock(Kind.ENGINE, null, false, WheelSpec.DEFAULT));

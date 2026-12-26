@@ -60,9 +60,10 @@ public class VehicleEngineBlock extends OperableBlock implements VehiclePart {
         builder.add(FACING);
     }
 
+    /** Um motor a jato engole ar pelo lado para onde o jogador olha, e empurra para la. */
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+        return defaultBlockState().setValue(FACING, size.jet() ? context.getHorizontalDirection() : context.getHorizontalDirection().getOpposite());
     }
 
     @Override
@@ -77,7 +78,7 @@ public class VehicleEngineBlock extends OperableBlock implements VehiclePart {
 
     @Override
     public VehicleBlock vehicleBlock(BlockState state) {
-        return VehicleBlock.engine(size);
+        return size.jet() ? VehicleBlock.jet(size, LevelStructureView.toFace(state.getValue(FACING))) : VehicleBlock.engine(size);
     }
 
     @Override

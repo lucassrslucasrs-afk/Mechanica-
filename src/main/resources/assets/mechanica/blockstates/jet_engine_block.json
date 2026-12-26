@@ -1,0 +1,244 @@
+{
+  "variants": {
+    "facing=north,lit=false,parts=0": {
+      "model": "mechanica:block/jet_engine_block_0"
+    },
+    "facing=north,lit=true,parts=0": {
+      "model": "mechanica:block/jet_engine_block_0"
+    },
+    "facing=east,lit=false,parts=0": {
+      "model": "mechanica:block/jet_engine_block_0",
+      "y": 90
+    },
+    "facing=east,lit=true,parts=0": {
+      "model": "mechanica:block/jet_engine_block_0",
+      "y": 90
+    },
+    "facing=south,lit=false,parts=0": {
+      "model": "mechanica:block/jet_engine_block_0",
+      "y": 180
+    },
+    "facing=south,lit=true,parts=0": {
+      "model": "mechanica:block/jet_engine_block_0",
+      "y": 180
+    },
+    "facing=west,lit=false,parts=0": {
+      "model": "mechanica:block/jet_engine_block_0",
+      "y": 270
+    },
+    "facing=west,lit=true,parts=0": {
+      "model": "mechanica:block/jet_engine_block_0",
+      "y": 270
+    },
+    "facing=north,lit=false,parts=1": {
+      "model": "mechanica:block/jet_engine_block_1"
+    },
+    "facing=north,lit=true,parts=1": {
+      "model": "mechanica:block/jet_engine_block_1"
+    },
+    "facing=east,lit=false,parts=1": {
+      "model": "mechanica:block/jet_engine_block_1",
+      "y": 90
+    },
+    "facing=east,lit=true,parts=1": {
+      "model": "mechanica:block/jet_engine_block_1",
+      "y": 90
+    },
+    "facing=south,lit=false,parts=1": {
+      "model": "mechanica:block/jet_engine_block_1",
+      "y": 180
+    },
+    "facing=south,lit=true,parts=1": {
+      "model": "mechanica:block/jet_engine_block_1",
+      "y": 180
+    },
+    "facing=west,lit=false,parts=1": {
+      "model": "mechanica:block/jet_engine_block_1",
+      "y": 270
+    },
+    "facing=west,lit=true,parts=1": {
+      "model": "mechanica:block/jet_engine_block_1",
+      "y": 270
+    },
+    "facing=north,lit=false,parts=2": {
+      "model": "mechanica:block/jet_engine_block_2"
+    },
+    "facing=north,lit=true,parts=2": {
+      "model": "mechanica:block/jet_engine_block_2"
+    },
+    "facing=east,lit=false,parts=2": {
+      "model": "mechanica:block/jet_engine_block_2",
+      "y": 90
+    },
+    "facing=east,lit=true,parts=2": {
+      "model": "mechanica:block/jet_engine_block_2",
+      "y": 90
+    },
+    "facing=south,lit=false,parts=2": {
+      "model": "mechanica:block/jet_engine_block_2",
+      "y": 180
+    },
+    "facing=south,lit=true,parts=2": {
+      "model": "mechanica:block/jet_engine_block_2",
+      "y": 180
+    },
+    "facing=west,lit=false,parts=2": {
+      "model": "mechanica:block/jet_engine_block_2",
+      "y": 270
+    },
+    "facing=west,lit=true,parts=2": {
+      "model": "mechanica:block/jet_engine_block_2",
+      "y": 270
+    },
+    "facing=north,lit=false,parts=3": {
+      "model": "mechanica:block/jet_engine_block_3"
+    },
+    "facing=north,lit=true,parts=3": {
+      "model": "mechanica:block/jet_engine_block_3"
+    },
+    "facing=east,lit=false,parts=3": {
+      "model": "mechanica:block/jet_engine_block_3",
+      "y": 90
+    },
+    "facing=east,lit=true,parts=3": {
+      "model": "mechanica:block/jet_engine_block_3",
+      "y": 90
+    },
+    "facing=south,lit=false,parts=3": {
+      "model": "mechanica:block/jet_engine_block_3",
+      "y": 180
+    },
+    "facing=south,lit=true,parts=3": {
+      "model": "mechanica:block/jet_engine_block_3",
+      "y": 180
+    },
+    "facing=west,lit=false,parts=3": {
+      "model": "mechanica:block/jet_engine_block_3",
+      "y": 270
+    },
+    "facing=west,lit=true,parts=3": {
+      "model": "mechanica:block/jet_engine_block_3",
+      "y": 270
+    },
+    "facing=north,lit=false,parts=4": {
+      "model": "mechanica:block/jet_engine_block_4"
+    },
+    "facing=north,lit=true,parts=4": {
+      "model": "mechanica:block/jet_engine_block_4"
+    },
+    "facing=east,lit=false,parts=4": {
+      "model": "mechanica:block/jet_engine_block_4",
+      "y": 90
+    },
+    "facing=east,lit=true,parts=4": {
+      "model": "mechanica:block/jet_engine_block_4",
+      "y": 90
+    },
+    "facing=south,lit=false,parts=4": {
+      "model": "mechanica:block/jet_engine_block_4",
+      "y": 180
+    },
+    "facing=south,lit=true,parts=4": {
+      "model": "mechanica:block/jet_engine_block_4",
+      "y": 180
+    },
+    "facing=west,lit=false,parts=4": {
+      "model": "mechanica:block/jet_engine_block_4",
+      "y": 270
+    },
+    "facing=west,lit=true,parts=4": {
+      "model": "mechanica:block/jet_engine_block_4",
+      "y": 270
+    },
+    "facing=north,lit=false,parts=5": {
+      "model": "mechanica:block/jet_engine_block_5"
+    },
+    "facing=north,lit=true,parts=5": {
+      "model": "mechanica:block/jet_engine_block_5"
+    },
+    "facing=east,lit=false,parts=5": {
+      "model": "mechanica:block/jet_engine_block_5",
+      "y": 90
+    },
+    "facing=east,lit=true,parts=5": {
+      "model": "mechanica:block/jet_engine_block_5",
+      "y": 90
+    },
+    "facing=south,lit=false,parts=5": {
+      "model": "mechanica:block/jet_engine_block_5",
+      "y": 180
+    },
+    "facing=south,lit=true,parts=5": {
+      "model": "mechanica:block/jet_engine_block_5",
+      "y": 180
+    },
+    "facing=west,lit=false,parts=5": {
+      "model": "mechanica:block/jet_engine_block_5",
+      "y": 270
+    },
+    "facing=west,lit=true,parts=5": {
+      "model": "mechanica:block/jet_engine_block_5",
+      "y": 270
+    },
+    "facing=north,lit=false,parts=6": {
+      "model": "mechanica:block/jet_engine_block_6"
+    },
+    "facing=north,lit=true,parts=6": {
+      "model": "mechanica:block/jet_engine_block_6"
+    },
+    "facing=east,lit=false,parts=6": {
+      "model": "mechanica:block/jet_engine_block_6",
+      "y": 90
+    },
+    "facing=east,lit=true,parts=6": {
+      "model": "mechanica:block/jet_engine_block_6",
+      "y": 90
+    },
+    "facing=south,lit=false,parts=6": {
+      "model": "mechanica:block/jet_engine_block_6",
+      "y": 180
+    },
+    "facing=south,lit=true,parts=6": {
+      "model": "mechanica:block/jet_engine_block_6",
+      "y": 180
+    },
+    "facing=west,lit=false,parts=6": {
+      "model": "mechanica:block/jet_engine_block_6",
+      "y": 270
+    },
+    "facing=west,lit=true,parts=6": {
+      "model": "mechanica:block/jet_engine_block_6",
+      "y": 270
+    },
+    "facing=north,lit=false,parts=7": {
+      "model": "mechanica:block/jet_engine_block_6"
+    },
+    "facing=north,lit=true,parts=7": {
+      "model": "mechanica:block/jet_engine_block_6"
+    },
+    "facing=east,lit=false,parts=7": {
+      "model": "mechanica:block/jet_engine_block_6",
+      "y": 90
+    },
+    "facing=east,lit=true,parts=7": {
+      "model": "mechanica:block/jet_engine_block_6",
+      "y": 90
+    },
+    "facing=south,lit=false,parts=7": {
+      "model": "mechanica:block/jet_engine_block_6",
+      "y": 180
+    },
+    "facing=south,lit=true,parts=7": {
+      "model": "mechanica:block/jet_engine_block_6",
+      "y": 180
+    },
+    "facing=west,lit=false,parts=7": {
+      "model": "mechanica:block/jet_engine_block_6",
+      "y": 270
+    },
+    "facing=west,lit=true,parts=7": {
+      "model": "mechanica:block/jet_engine_block_6",
+      "y": 270
+    }
+  }
+}
