@@ -2,7 +2,7 @@
   "machine": "assembler",
   "inputs": [
     {
-      "tag": "minecraft:planks",
+      "item": "#minecraft:planks",
       "count": 6
     },
     {

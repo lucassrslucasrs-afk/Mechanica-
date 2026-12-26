@@ -472,7 +472,7 @@ public final class StructureNetwork {
             entity.setCabin(VehicleBlocks.cabinOf(s));
             entity.setCores(VehicleBlocks.coresOf(s));
             Set<GridPos> dry = Hulls.of(s, null).dry();
-            entity.setHold(dry.stream().filter(p -> !dry.contains(p.relative(Face.UP)) && !s.parts().containsKey(p.relative(Face.UP))).toList());
+            entity.setHold(dry.stream().filter(c -> !dry.contains(c.relative(Face.UP)) && !s.parts().containsKey(c.relative(Face.UP))).toList());
             entity.setReplica(new StructureReplica(shape, StructureBody.massOf(s), BodyState.atRest(
                     new org.joml.Vector3d(entity.getX(), entity.getY(), entity.getZ()))));
         } catch (DataCorruptionException | IOException | RuntimeException e) {
