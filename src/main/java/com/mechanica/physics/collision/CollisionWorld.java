@@ -185,7 +185,7 @@ public final class CollisionWorld {
         Entry e = require(id);
         bounds(e, 0.0);
         double depth = 0.0;
-        for (Contact c : againstTerrain(e, 0.0)) {
+        for (Contact c : againstTerrain(e, 0.0, 0.0)) {
             depth = Math.max(depth, -c.separation);
         }
         forgetTerrain();
@@ -323,7 +323,7 @@ public final class CollisionWorld {
         Map<Pair, List<Contact>> found = new LinkedHashMap<>();
         for (Entry e : all) {
             if (e.activity == Activity.ACTIVE && !e.body.driven()) {
-                List<Contact> contacts = againstTerrain(e, margin(e, dt));
+                List<Contact> contacts = againstTerrain(e, margin(e, dt), dt);
                 if (!contacts.isEmpty()) {
                     found.put(new Pair(0, e.id), contacts);
                 }
@@ -517,7 +517,7 @@ public final class CollisionWorld {
         box.surface = c.surface();
     }
 
-    private List<Contact> againstTerrain(Entry e, double margin) {
+    private List<Contact> againstTerrain(Entry e, double margin, double dt) {
         List<Contact> out = new ArrayList<>();
         // um bloco a mais que a caixa do corpo: a forma de cada bloco do terreno depende dos vizinhos
         GridPos low = new GridPos(floor(e.min.x) - 1, floor(e.min.y) - 1, floor(e.min.z) - 1);
@@ -547,6 +547,10 @@ public final class CollisionWorld {
                 }
             }
         }
+        // depressa, a folga alcanca o chao por baixo de um carro que so passa por cima dele: fica o que pode mesmo encostar neste passo
+        double fall = dt * e.body.force().length() / e.body.massKg();
+        Vector3d v = new Vector3d();
+        out.removeIf(c -> c.separation > BASE_MARGIN + dt * (fall + Math.max(0.0, -e.body.velocityAt(c.point, v).dot(c.normal))));
         return ContactReducer.reduce(out);
     }
 

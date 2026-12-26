@@ -116,6 +116,9 @@ final class ContactSolver {
                 double vn = relativeVelocity(m, c).dot(c.normal);
                 double wanted = c.normalImpulse - c.normalMass * massScale * (vn + bias) - impulseScale * c.normalImpulse;
                 double total = Math.max(0.0, wanted);
+                if (total == 0.0 && c.normalImpulse == 0.0 && c.friction.x == 0.0 && c.friction.y == 0.0 && c.friction.z == 0.0) {
+                    continue; // nao se tocam: nada a empurrar nem a raspar
+                }
                 impulse.set(c.normal).mul(total - c.normalImpulse);
                 c.normalImpulse = total;
                 c.maxNormalImpulse = Math.max(c.maxNormalImpulse, total);
