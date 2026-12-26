@@ -123,6 +123,7 @@ final class MovingParts {
             Map.entry("turbofan_engine_block_6", TURBOFAN),
             Map.entry("plasma_thruster", List.of(part("thruster_ring", SHAFT, spin(Z, 8, 8, 8, SLOW)))),
             Map.entry("large_plasma_thruster", List.of(part("large_thruster_ring", SHAFT, spin(Z, 8, 8, 8, SLOW)))),
+            Map.entry("air_compressor", List.of(part("compressor_wheel", SHAFT, spin(X, 8, 8, 8, SLOW)))),
             Map.entry("gyroscope", List.of(part("gyro_rotor", SHAFT, spin(Y, 8, 8, 8, SLOW)), part("gyro_ring", SHAFT, spin(X, 8, 8, 8, 0.3 * SLOW)))),
             Map.entry("landing_gear", List.of(part("wheel_tire", SHAFT, spin(Z, 8, 7, 8, 1.0)))),
             Map.entry("vehicle_wheel_medium", List.of(part("wheel_tire_medium", SHAFT, spin(Z, 8, 7, 8, 1.0)))),

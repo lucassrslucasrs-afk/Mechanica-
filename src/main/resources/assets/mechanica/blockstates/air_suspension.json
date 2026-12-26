@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mechanica:block/air_suspension"
+    },
+    "facing=east": {
+      "model": "mechanica:block/air_suspension",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mechanica:block/air_suspension",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanica:block/air_suspension",
+      "y": 270
+    }
+  }
+}

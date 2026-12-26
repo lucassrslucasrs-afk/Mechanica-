@@ -32,7 +32,8 @@ final class VehicleBlocks {
     static SortedMap<GridPos, VehicleBlock> partsOf(AssembledStructure<BlockSnapshot> structure) {
         SortedMap<GridPos, VehicleBlock> out = new TreeMap<>();
         structure.parts().forEach((pos, part) -> {
-            VehicleBlock block = part.block().state().getBlock() instanceof VehiclePart p ? p.vehicleBlock(part.block().state()) : null;
+            BlockState state = part.block().state();
+            VehicleBlock block = state.getBlock() instanceof WheelBlock w ? w.vehicleBlock(state, part.block().data()) : state.getBlock() instanceof VehiclePart p ? p.vehicleBlock(state) : null;
             if (block != null) {
                 out.put(pos, block);
             }

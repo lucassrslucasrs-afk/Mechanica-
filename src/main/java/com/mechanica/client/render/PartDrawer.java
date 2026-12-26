@@ -12,13 +12,17 @@ import com.mechanica.structures.minecraft.CockpitBlock;
 import com.mechanica.structures.minecraft.PropellerBlock;
 import com.mechanica.structures.minecraft.ScrewBlock;
 import com.mechanica.structures.minecraft.VehicleEngineBlock;
+import com.mechanica.structures.minecraft.SuspensionBlock;
 import com.mechanica.structures.minecraft.WheelBlock;
 import com.mechanica.structures.vehicle.PropellerSize;
+import com.mechanica.structures.vehicle.Spring;
+import com.mechanica.structures.vehicle.SuspensionKind;
 import com.mechanica.structures.vehicle.Tire;
 import com.mechanica.structures.vehicle.Wheel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Locale;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -62,6 +66,8 @@ public final class PartDrawer {
     private static final double MIN_SPRING = 0.3;
     /** Perna do trem de pouso, do alto do bloco ate o eixo baixado (blocos). */
     static final String STRUT = "gear_strut";
+    private static final String AIR_BAG = "air_bag";
+    private static final String DAMPER = "damper_rod";
     private static final double STRUT_LENGTH = 21.0 * PIXEL;
 
     /** Em telas nao ha camera: desenha todas as faces. */
@@ -84,6 +90,7 @@ public final class PartDrawer {
         event.register(location(KNUCKLE));
         event.register(location(STRUT));
         SPRINGS.forEach(m -> event.register(location(m)));
+        rigModels().forEach(m -> event.register(location(m)));
         event.register(location(LinkDrawer.YOKE));
         event.register(location(LinkDrawer.TUBE));
         event.register(location(CableRenderer.PULSE));
@@ -204,6 +211,10 @@ public final class PartDrawer {
 
     /** A manga desce com a roda, e a mola estica entre ela e o suporte no alto do bloco. */
     private static void suspension(BlockState state, double drop, PoseStack poses, MultiBufferSource buffers, int light, int overlay, double distance) {
+        if (state.getBlock() instanceof SuspensionBlock rig) {
+            rig(rig, state, drop, poses, buffers, light, overlay, distance);
+            return;
+        }
         poses.pushPose();
         around(poses, rotation(state));
         boolean leg = WheelBlock.folds(state);
@@ -217,6 +228,49 @@ public final class PartDrawer {
         poses.translate(0.0, -drop - (leg ? Wheel.LEG : 0.0), 0.0);
         model(KNUCKLE, poses, buffers, 1.0F, 1.0F, 1.0F, light, overlay, distance);
         poses.popPose();
+    }
+
+    /** Suspensao por pecas: o braco desce com a roda; mola, bolsa e amortecedor esticam. A barra de torcao so torce, la dentro. */
+    private static void rig(SuspensionBlock block, BlockState state, double drop, PoseStack poses, MultiBufferSource buffers, int light, int overlay, double distance) {
+        Spring spring = block.spring(state);
+        String elastic = block.kind() == SuspensionKind.AIR ? AIR_BAG : spring == null ? null : spring.id();
+        poses.pushPose();
+        around(poses, rotation(state));
+        if (elastic != null) {
+            poses.pushPose();
+            if (spring != Spring.TORSION_BAR) {
+                stretch(poses, drop);
+            }
+            model(elastic, poses, buffers, 1.0F, 1.0F, 1.0F, light, overlay, distance);
+            poses.popPose();
+        }
+        if (state.getValue(SuspensionBlock.DAMPER)) {
+            poses.pushPose();
+            stretch(poses, drop);
+            model(DAMPER, poses, buffers, 1.0F, 1.0F, 1.0F, light, overlay, distance);
+            poses.popPose();
+        }
+        poses.translate(0.0, -drop, 0.0);
+        model(arm(block.kind()), poses, buffers, 1.0F, 1.0F, 1.0F, light, overlay, distance);
+        poses.popPose();
+    }
+
+    private static void stretch(PoseStack poses, double drop) {
+        poses.translate(0.0F, SPRING_TOP, 0.0F);
+        poses.scale(1.0F, (float) Math.max(MIN_SPRING, 1.0 + drop / SPRING_LENGTH), 1.0F);
+        poses.translate(0.0F, -SPRING_TOP, 0.0F);
+    }
+
+    static String arm(SuspensionKind kind) {
+        return "arm_" + kind.name().toLowerCase(Locale.ROOT);
+    }
+
+    /** As pecas que as suspensoes usam. */
+    static List<String> rigModels() {
+        List<String> out = new ArrayList<>(List.of(AIR_BAG, DAMPER));
+        Arrays.stream(Spring.values()).map(Spring::id).forEach(out::add);
+        Arrays.stream(SuspensionKind.values()).map(PartDrawer::arm).forEach(out::add);
+        return out;
     }
 
     /** As pas sao desenhadas com o menor diametro; as outras helices as esticam no plano do disco. */
@@ -248,7 +302,7 @@ public final class PartDrawer {
         }
         if (state.getBlock() instanceof WheelBlock) {
             Tire tire = WheelBlock.spec(state).tire();
-            return WheelBlock.folds(state) ? block : tire.isPlain() ? block + PLAIN.get(tire.ordinal()) : tire.id();
+            return WheelBlock.folds(state) ? block : tire.isPlain() ? "vehicle_wheel" + PLAIN.get(tire.ordinal()) : tire.id();
         }
         if (state.hasProperty(AssembledMotorBlock.ROTOR)) {
             return block + "_" + state.getValue(AssembledMotorBlock.ROTOR).getSerializedName();

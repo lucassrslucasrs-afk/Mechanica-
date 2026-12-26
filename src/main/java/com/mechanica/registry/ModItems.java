@@ -6,8 +6,12 @@ import com.mechanica.electrical.minecraft.BatteryItem;
 import com.mechanica.industrial.minecraft.DriveshaftItem;
 import com.mechanica.mechanical.grid.BeltKind;
 import com.mechanica.progression.manual.ManualItem;
+import com.mechanica.structures.minecraft.DamperItem;
+import com.mechanica.structures.minecraft.SpringItem;
 import com.mechanica.structures.minecraft.StrongGlueItem;
 import com.mechanica.structures.minecraft.TireItem;
+import com.mechanica.structures.vehicle.Damper;
+import com.mechanica.structures.vehicle.Spring;
 import com.mechanica.structures.vehicle.Tire;
 import com.mechanica.world.delivery.FreightCrateItem;
 import com.mechanica.world.delivery.HeavyLoad;
@@ -79,12 +83,20 @@ public final class ModItems {
     public static final DeferredItem<Item> RUBBER = REGISTER.registerSimpleItem("rubber");
     /** Um por modelo, menos as rodas simples. */
     public static final Map<Tire, DeferredItem<TireItem>> TIRES = new EnumMap<>(Tire.class);
+    public static final Map<Spring, DeferredItem<SpringItem>> SPRINGS = new EnumMap<>(Spring.class);
+    public static final Map<Damper, DeferredItem<DamperItem>> DAMPERS = new EnumMap<>(Damper.class);
 
     static {
         for (Tire tire : Tire.values()) {
             if (!tire.isPlain()) {
                 TIRES.put(tire, REGISTER.registerItem(tire.id(), p -> new TireItem(tire, p)));
             }
+        }
+        for (Spring spring : Spring.values()) {
+            SPRINGS.put(spring, REGISTER.registerItem(spring.id(), p -> new SpringItem(spring, p)));
+        }
+        for (Damper damper : Damper.values()) {
+            DAMPERS.put(damper, REGISTER.registerItem(damper.id(), p -> new DamperItem(damper, p)));
         }
     }
 
@@ -191,6 +203,8 @@ public final class ModItems {
         REGISTER.registerSimpleBlockItem(ModBlocks.CONTROL_SURFACE);
         REGISTER.registerSimpleBlockItem(ModBlocks.VEHICLE_WHEEL);
         REGISTER.registerSimpleBlockItem(ModBlocks.LANDING_GEAR);
+        ModBlocks.SUSPENSIONS.values().forEach(REGISTER::registerSimpleBlockItem);
+        REGISTER.registerSimpleBlockItem(ModBlocks.AIR_COMPRESSOR);
         REGISTER.registerSimpleBlockItem(ModBlocks.STEERING_ROD);
         REGISTER.registerSimpleBlockItem(ModBlocks.ENVELOPE);
         REGISTER.registerSimpleBlockItem(ModBlocks.SENSOR);

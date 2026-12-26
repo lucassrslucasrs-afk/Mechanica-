@@ -66,6 +66,7 @@ import com.mechanica.thermal.minecraft.ElectricHeaterBlockEntity;
 import com.mechanica.thermal.minecraft.HeatConductorBlockEntity;
 import com.mechanica.world.delivery.ContractBoardBlockEntity;
 import com.mechanica.world.delivery.FreightCrateBlockEntity;
+import java.util.stream.Stream;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -144,8 +145,9 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TrunkBlockEntity>> TRUNK = REGISTER.register("car_trunk",
             () -> BlockEntityType.Builder.of(TrunkBlockEntity::new, ModBlocks.CAR_TRUNK.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VehiclePartBlockEntity>> VEHICLE_PART = REGISTER.register("vehicle_part",
-            () -> BlockEntityType.Builder.of(VehiclePartBlockEntity::new, ModBlocks.PROPELLER.get(), ModBlocks.CONTROL_SURFACE.get(), ModBlocks.VEHICLE_WHEEL.get(), ModBlocks.LANDING_GEAR.get(), ModBlocks.BOAT_SCREW.get(), ModBlocks.BOAT_RUDDER.get(),
-                    ModBlocks.PLASMA_THRUSTER.get(), ModBlocks.LARGE_PLASMA_THRUSTER.get(), ModBlocks.GYROSCOPE.get()).build(null));
+            () -> BlockEntityType.Builder.of(VehiclePartBlockEntity::new, Stream.concat(ModBlocks.SUSPENSIONS.values().stream().map(DeferredBlock::get),
+                    Stream.<Block>of(ModBlocks.PROPELLER.get(), ModBlocks.CONTROL_SURFACE.get(), ModBlocks.VEHICLE_WHEEL.get(), ModBlocks.LANDING_GEAR.get(), ModBlocks.BOAT_SCREW.get(), ModBlocks.BOAT_RUDDER.get(),
+                    ModBlocks.PLASMA_THRUSTER.get(), ModBlocks.LARGE_PLASMA_THRUSTER.get(), ModBlocks.GYROSCOPE.get(), ModBlocks.AIR_COMPRESSOR.get())).toArray(Block[]::new)).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<NavigatorBlockEntity>> NAVIGATOR = REGISTER.register("navigation_computer",
             () -> BlockEntityType.Builder.of(NavigatorBlockEntity::new, ModBlocks.NAVIGATION_COMPUTER.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ReactorBlockEntity>> PLASMA_REACTOR = REGISTER.register("plasma_reactor",

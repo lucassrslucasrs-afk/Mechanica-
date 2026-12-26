@@ -5,6 +5,8 @@ import com.mechanica.structures.minecraft.AssembledEngineBlock;
 import com.mechanica.structures.minecraft.ChassisBlock;
 import com.mechanica.structures.minecraft.ModularChassisBlock;
 import com.mechanica.structures.minecraft.WheelBlock;
+import com.mechanica.structures.minecraft.SuspensionBlock;
+import com.mechanica.structures.vehicle.SuspensionKind;
 import com.mechanica.structures.vehicle.Tire;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -37,6 +39,12 @@ final class Shelf {
                 i++;
             }
         }
+        for (SuspensionKind k : SuspensionKind.values()) { // vistas pelo lado do veiculo
+            SuspensionBlock hub = ModBlocks.SUSPENSIONS.get(k).get();
+            level.setBlock(new BlockPos(PARTS_X + 2 * k.ordinal(), GROUND + 1, Z + 20), hub.with(hub.defaultBlockState(), k.springs().isEmpty() ? null : k.springs().get(k.ordinal() % k.springs().size()), true)
+                    .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH), Block.UPDATE_ALL);
+        }
+        level.setBlock(new BlockPos(PARTS_X + 16, GROUND, Z + 20), ModBlocks.AIR_COMPRESSOR.get().defaultBlockState(), Block.UPDATE_ALL);
         int x = 0;
         for (Block b : new Block[] {ModBlocks.VEHICLE_FRAME.get(), ModBlocks.MEDIUM_CHASSIS.get(), ModBlocks.HEAVY_CHASSIS.get(), ModBlocks.REINFORCED_CHASSIS.get(), ModBlocks.INDUSTRIAL_CHASSIS.get()}) {
             for (int bent = 0; bent < 2; bent++) {

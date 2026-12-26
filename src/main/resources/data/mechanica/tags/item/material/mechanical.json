@@ -19,6 +19,18 @@
     "mechanica:heavy_farm_tire",
     "mechanica:quarry_tire",
     "mechanica:armored_tire",
-    "mechanica:extreme_tire"
+    "mechanica:extreme_tire",
+    "mechanica:light_coil",
+    "mechanica:reinforced_coil",
+    "mechanica:progressive_coil",
+    "mechanica:high_strength_coil",
+    "mechanica:industrial_coil",
+    "mechanica:leaf_pack",
+    "mechanica:torsion_bar",
+    "mechanica:conventional_damper",
+    "mechanica:reinforced_damper",
+    "mechanica:hydraulic_damper",
+    "mechanica:industrial_damper",
+    "mechanica:adjustable_damper"
   ]
 }

@@ -70,6 +70,7 @@ import java.util.UUID;
 import java.util.WeakHashMap;
 import java.util.function.UnaryOperator;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -147,6 +148,8 @@ public final class StructureManager {
         double spareGas;
         /** Rodas, na ordem das do veiculo. */
         List<GridPos> wheels = List.of();
+        /** Guardam a pressao do ar. */
+        List<GridPos> compressors = List.of();
         /** Quem montou, ate sentar. */
         UUID boarding;
         StructureEntity entity;
@@ -187,8 +190,11 @@ public final class StructureManager {
                 this.spareGas = stores.gasKg() - gasInEnvelopes();
                 this.wheels = blocks.entrySet().stream().filter(e -> e.getValue().kind() == VehicleBlock.Kind.WHEEL).map(Map.Entry::getKey).toList();
                 for (int i = 0; i < wheels.size(); i++) {
-                    vehicle.setWear(i, VehiclePartBlockEntity.read(structure.parts().get(wheels.get(i)).block().data()));
+                    CompoundTag tag = structure.parts().get(wheels.get(i)).block().data();
+                    vehicle.setWear(i, VehiclePartBlockEntity.read(tag, VehiclePartBlockEntity.WEAR), VehiclePartBlockEntity.read(tag, VehiclePartBlockEntity.SPRING_WEAR), VehiclePartBlockEntity.read(tag, VehiclePartBlockEntity.DAMPER_WEAR));
                 }
+                this.compressors = blocks.entrySet().stream().filter(e -> e.getValue().kind() == VehicleBlock.Kind.COMPRESSOR).map(Map.Entry::getKey).toList();
+                vehicle.setPressure(compressors.stream().mapToDouble(p -> VehiclePartBlockEntity.read(structure.parts().get(p).block().data(), VehiclePartBlockEntity.AIR)).max().orElse(0.0));
                 weigh();
             }
         }
@@ -220,11 +226,22 @@ public final class StructureManager {
 
         /** Guarda combustivel e gas nos blocos deles. */
         List<GridPos> saveStores() {
-            Map<GridPos, Double> worn = new LinkedHashMap<>();
-            for (int i = 0; i < wheels.size() && built != null; i++) {
-                worn.put(wheels.get(i), vehicle.wear(i));
+            if (built != null) {
+                Map<GridPos, Double> tires = new LinkedHashMap<>();
+                Map<GridPos, Double> springs = new LinkedHashMap<>();
+                Map<GridPos, Double> dampers = new LinkedHashMap<>();
+                for (int i = 0; i < wheels.size(); i++) {
+                    tires.put(wheels.get(i), vehicle.wear(i));
+                    springs.put(wheels.get(i), vehicle.springWear(i));
+                    dampers.put(wheels.get(i), vehicle.damperWear(i));
+                }
+                stores.write(VehiclePartBlockEntity.WEAR, tires);
+                stores.write(VehiclePartBlockEntity.SPRING_WEAR, springs);
+                stores.write(VehiclePartBlockEntity.DAMPER_WEAR, dampers);
+                Map<GridPos, Double> air = new LinkedHashMap<>();
+                compressors.forEach(p -> air.put(p, vehicle.pressure()));
+                stores.write(VehiclePartBlockEntity.AIR, air);
             }
-            stores.write(VehiclePartBlockEntity.WEAR, worn);
             return stores.save(built == null ? -1.0 : spareGas + gasInEnvelopes());
         }
 
@@ -635,6 +652,9 @@ public final class StructureManager {
         }
         if (actions.flaps()) {
             a.vehicle.nextFlaps();
+        }
+        if (actions.ride() && a.vehicle.nextRide()) {
+            Effects.play(level, new Vec3(a.body.position().x(), a.body.position().y(), a.body.position().z()), ModSounds.STEAM, 0.7F, 1.0F);
         }
         if (actions.autopilot() && a.entity != null && a.entity.pilot() instanceof ServerPlayer pilot) {
             pilot.displayClientMessage(autopilot(a), true);

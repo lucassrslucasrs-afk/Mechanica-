@@ -15,15 +15,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 
 /** Pneu para encaixar numa roda. O desgaste dele e a durabilidade do item. */
-public final class TireItem extends Item {
-    private static final int DURABILITY = 1000;
+public final class TireItem extends WornItem {
     /** Terrenos em que ele quase alcanca a melhor aderencia dele contam como bons. */
     private static final double GOOD = 0.93;
 
     private final Tire tire;
 
     public TireItem(Tire tire, Item.Properties properties) {
-        super(properties.durability(DURABILITY));
+        super(properties);
         this.tire = tire;
     }
 
@@ -33,13 +32,7 @@ public final class TireItem extends Item {
 
     /** @param wear de 0 a 1 */
     static ItemStack stack(Tire tire, double wear) {
-        ItemStack out = new ItemStack(ModItems.TIRES.get(tire).get());
-        out.setDamageValue((int) Math.min(DURABILITY - 1, Math.round(DURABILITY * wear)));
-        return out;
-    }
-
-    static double wear(ItemStack stack) {
-        return (double) stack.getDamageValue() / DURABILITY;
+        return stack(ModItems.TIRES.get(tire).get(), wear);
     }
 
     @Override

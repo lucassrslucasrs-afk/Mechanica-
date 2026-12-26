@@ -36,6 +36,7 @@ final class VehicleHud {
     private static final double RED_LINE = 0.95;
     /** Folgado, o chassi nao aparece no painel. */
     private static final double SHOWN_STRAIN = 0.3;
+    private static final double MOST_SHOWN = 9.99;
 
     private record Line(Component text, int color) {}
 
@@ -113,6 +114,13 @@ final class VehicleHud {
         }
         if (i.kind().drives() && i.strain() > SHOWN_STRAIN) {
             out.add(new Line(Component.translatable("vehicle.mechanica.strain", Math.round(100.0 * i.strain())), i.strain() > 1.0 ? ALERT : NORMAL));
+        }
+        if (i.springs() > SHOWN_STRAIN) {
+            out.add(new Line(Component.translatable("vehicle.mechanica.springs", Math.round(100.0 * Math.min(MOST_SHOWN, i.springs()))), i.springs() > 1.0 ? ALERT : NORMAL));
+        }
+        if (!Double.isNaN(i.air())) {
+            out.add(new Line(Component.translatable("vehicle.mechanica.air", Math.round(100.0 * i.air()), Component.translatable("vehicle.mechanica.air." + (i.ride() < 0.0 ? "low" : i.ride() > 0.0 ? "high" : "normal")),
+                    VehicleInput.RIDE.getTranslatedKeyMessage()), NORMAL));
         }
         if (!Double.isNaN(i.tread())) {
             out.add(new Line(Component.translatable("vehicle.mechanica.tread", Math.round(100.0 * i.tread())), i.tread() >= Tire.WORN ? ALERT : NORMAL));

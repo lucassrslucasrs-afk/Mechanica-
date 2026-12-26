@@ -3,6 +3,8 @@ package com.mechanica.client.render;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.mechanica.api.network.Axis;
+import com.mechanica.structures.vehicle.Spring;
+import com.mechanica.structures.vehicle.SuspensionKind;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -17,6 +19,9 @@ class MovingPartsTest {
     private static final String CAST_METAL = "cast_metal";
     /** Esticadas entre a roda e o suporte dela. */
     private static final Set<String> SUSPENSION = Set.of("wheel_knuckle", "gear_strut", "wheel_spring_normal", "wheel_spring_soft", "wheel_spring_firm");
+    /** Suspensoes por pecas: bolsa, amortecedor, molas e o braco de cada arquitetura. */
+    private static final Set<String> RIGS = Stream.of(Stream.of("air_bag", "damper_rod"), Stream.of(Spring.values()).map(Spring::id),
+            Stream.of(SuspensionKind.values()).map(k -> "arm_" + k.name().toLowerCase(java.util.Locale.ROOT))).flatMap(s -> s).collect(java.util.stream.Collectors.toSet());
     /** Desenhadas pelo pistao, que precisa saber onde a estrutura esta. */
     private static final Set<String> PISTON = Set.of("screw_head", "screw_rod", "cable_pulse", "cable_ring", "cable_stub", "bar_yoke", "bar_tube");
 
@@ -26,6 +31,7 @@ class MovingPartsTest {
         drawn.add(CAST_METAL);
         drawn.addAll(PISTON);
         drawn.addAll(SUSPENSION);
+        drawn.addAll(RIGS);
         Set<String> made = new TreeSet<>();
         try (Stream<Path> files = Files.list(ASSETS.resolve("models/block/part"))) {
             files.forEach(p -> made.add(p.getFileName().toString().replace(".json", "")));
@@ -49,7 +55,7 @@ class MovingPartsTest {
     void toolsFollowTheWork() {
         Set<String> onShaft = Set.of("stub", "shaft", "crank_arm", "joint_yoke", "water_wheel", "large_water_wheel", "clutch_in", "speed_in", "heavy_gear_in", "screw_blades", "flywheel", "piston", "cogwheel", "large_cogwheel", "pulley_wheel",
                 "reverser_in", "reverser_idler", "cardan_north", "pump_axle_x", "pump_axle_y", "dynamo_rotor",
-                "motor_fan", "engine_axle", "engine_crank", "engine_piston_front", "engine_piston_back", "engine_turbo", "motor_copper_rotor", "motor_magnet_rotor", "industrial_motor_copper_rotor", "industrial_motor_magnet_rotor", "v_rockers_front", "v_rockers_back", "industrial_rockers_a", "industrial_rockers_b", "propeller_front", "propeller_back", "wheel_tire", "wheel_tire_medium", "wheel_tire_large", "jet_fan_blades", "turbofan_blades", "thruster_ring", "large_thruster_ring", "gyro_rotor", "gyro_ring");
+                "motor_fan", "engine_axle", "engine_crank", "engine_piston_front", "engine_piston_back", "engine_turbo", "motor_copper_rotor", "motor_magnet_rotor", "industrial_motor_copper_rotor", "industrial_motor_magnet_rotor", "v_rockers_front", "v_rockers_back", "industrial_rockers_a", "industrial_rockers_b", "propeller_front", "propeller_back", "wheel_tire", "wheel_tire_medium", "wheel_tire_large", "jet_fan_blades", "turbofan_blades", "thruster_ring", "large_thruster_ring", "gyro_rotor", "gyro_ring", "compressor_wheel");
         for (String block : MovingParts.blocks()) {
             for (MovingPart p : MovingParts.of(block)) {
                 assertEquals(onShaft.contains(p.model()), p.drive() == MovingPart.Drive.SHAFT, p.model());

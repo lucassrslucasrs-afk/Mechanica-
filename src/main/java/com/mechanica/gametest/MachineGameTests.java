@@ -47,6 +47,8 @@ import com.mechanica.structures.minecraft.StructureManager;
 import com.mechanica.structures.minecraft.SwivelBearingBlock;
 import com.mechanica.structures.minecraft.ChassisBlock;
 import com.mechanica.structures.minecraft.ModularChassisBlock;
+import com.mechanica.structures.minecraft.SpringItem;
+import com.mechanica.structures.minecraft.SuspensionBlock;
 import com.mechanica.structures.minecraft.WheelBlock;
 import com.mechanica.structures.selection.GridPos;
 import com.mechanica.structures.selection.SelectionMode;
@@ -58,6 +60,9 @@ import com.mechanica.structures.vehicle.PilotActions;
 import com.mechanica.structures.vehicle.PilotKeys;
 import com.mechanica.structures.vehicle.Suspension;
 import com.mechanica.structures.vehicle.VehicleState;
+import com.mechanica.structures.vehicle.Damper;
+import com.mechanica.structures.vehicle.Spring;
+import com.mechanica.structures.vehicle.SuspensionKind;
 import com.mechanica.structures.vehicle.Tire;
 import com.mechanica.structures.vehicle.WheelSize;
 import com.mechanica.structures.vehicle.WheelSpec;
@@ -1670,6 +1675,79 @@ public final class MachineGameTests {
             manager.disassemble(id);
             helper.succeed();
         });
+    }
+
+    /** Mola errada nao entra; a certa, o amortecedor e o pneu entram, saem um por vez e caem com o desgaste de cada um. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 100)
+    public static void suspensionPartsFitAndComeOff(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        BlockPos hub = at(3);
+        SuspensionBlock block = ModBlocks.SUSPENSIONS.get(SuspensionKind.INDEPENDENT).get();
+        helper.setBlock(hub, block);
+        helper.assertTrue(click(helper, hub, player, ModItems.SPRINGS.get(Spring.LEAF_PACK).get()) == 1, "aceitou o feixe de molas");
+        ItemStack worn = new ItemStack(ModItems.SPRINGS.get(Spring.PROGRESSIVE_COIL).get());
+        worn.setDamageValue(300);
+        player.setItemInHand(InteractionHand.MAIN_HAND, worn);
+        helper.useBlock(hub, player);
+        helper.assertTrue(worn.isEmpty() && block.spring(helper.getBlockState(hub)) == Spring.PROGRESSIVE_COIL, "nao encaixou a mola");
+        helper.assertTrue(click(helper, hub, player, ModItems.DAMPERS.get(Damper.ADJUSTABLE).get()) == 0 && click(helper, hub, player, ModItems.TIRES.get(Tire.OFF_ROAD).get()) == 0, "nao encaixou o resto");
+        helper.useBlock(hub, player); // ajusta
+        helper.assertTrue(saved(helper, hub).getInt("damper_setting") == 2 && Math.abs(saved(helper, hub).getDouble("spring_wear") - 0.3) < 1.0e-9, "" + saved(helper, hub));
+        List<ItemStack> drops = Block.getDrops(helper.getBlockState(hub), helper.getLevel(), helper.absolutePos(hub), helper.getBlockEntity(hub));
+        helper.assertTrue(drops.size() == 4 && drops.stream().anyMatch(s -> s.is(ModItems.SPRINGS.get(Spring.PROGRESSIVE_COIL).get()) && s.getDamageValue() == 300)
+                && drops.stream().anyMatch(s -> s.is(ModItems.DAMPERS.get(Damper.ADJUSTABLE).get())), "caiu " + drops);
+        player.setShiftKeyDown(true);
+        for (Item item : new Item[] {ModItems.TIRES.get(Tire.OFF_ROAD).get(), ModItems.DAMPERS.get(Damper.ADJUSTABLE).get(), ModItems.SPRINGS.get(Spring.PROGRESSIVE_COIL).get()}) {
+            helper.useBlock(hub, player);
+            helper.assertTrue(player.getMainHandItem().is(item), "saiu " + player.getMainHandItem());
+            helper.assertTrue(!(item instanceof SpringItem) || player.getMainHandItem().getDamageValue() == 300, "a mola voltou nova");
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        }
+        player.setShiftKeyDown(false);
+        helper.assertTrue(helper.getBlockState(hub) == block.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, helper.getBlockState(hub).getValue(BlockStateProperties.HORIZONTAL_FACING)), "sobrou " + helper.getBlockState(hub));
+        helper.succeed();
+    }
+
+    /** Suspensao a ar: o compressor enche com o motor ligado, a tecla levanta, e a pressao volta com o bloco. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 700)
+    public static void theCompressorFillsTheAirSuspension(GameTestHelper helper) {
+        BlockPos cockpit = at(2).above();
+        for (int x = 2; x <= 7; x++) {
+            helper.setBlock(at(x), ModBlocks.VEHICLE_FRAME.get());
+        }
+        helper.setBlock(cockpit, ModBlocks.COCKPIT.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
+        helper.setBlock(at(3).above(), ModBlocks.VEHICLE_SEAT.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
+        helper.setBlock(at(5).above(), ModBlocks.AIR_COMPRESSOR.get());
+        helper.setBlock(at(6).above(), ModBlocks.VEHICLE_ENGINE.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.COAL, 64));
+        helper.useBlock(at(6).above(), player);
+        for (int x : new int[] {2, 7}) {
+            for (Direction side : new Direction[] {Direction.NORTH, Direction.SOUTH}) {
+                helper.setBlock(at(x).relative(side), ModBlocks.SUSPENSIONS.get(SuspensionKind.AIR).get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, side));
+                click(helper, at(x).relative(side), player, ModItems.DAMPERS.get(Damper.INDUSTRIAL).get());
+            }
+        }
+        helper.useBlock(cockpit, FakePlayerFactory.getMinecraft(helper.getLevel()));
+        StructureManager manager = StructureManager.get(helper.getLevel());
+        UUID id = loose(helper);
+        helper.assertTrue(id != null, "nao montou");
+        double[] height = new double[1];
+        helper.startSequence().thenIdle(60).thenExecute(() -> {
+            helper.assertTrue(manager.panel(id).warnings().contains(VehicleState.Warning.NO_PRESSURE), manager.panel(id).toString());
+            manager.control(id, PilotKeys.NONE, new PilotActions(true, 0, false));
+        }).thenIdle(400).thenExecute(() -> {
+            helper.assertTrue(manager.panel(id).air() > 0.7 && manager.panel(id).warnings().stream().noneMatch(w -> w == VehicleState.Warning.NO_PRESSURE), manager.panel(id).toString());
+            height[0] = manager.records().get(id).state().position().y();
+            manager.control(id, PilotKeys.NONE, new PilotActions(false, 0, false, false, false, false, false, false, true));
+        }).thenIdle(100).thenExecute(() -> {
+            double up = manager.records().get(id).state().position().y() - height[0];
+            helper.assertTrue(up > 0.12 && up < 0.28, "subiu " + up);
+            StructureManager.Disassembly back = manager.disassemble(id);
+            helper.assertTrue(back.result() != null && back.result().status() == DisassemblyResult.Status.PLACED, "nao desmontou");
+            BlockPos box = back.result().positions().stream().map(LevelStructureView::toBlockPos).filter(p -> helper.getLevel().getBlockState(p).is(ModBlocks.AIR_COMPRESSOR.get())).findFirst().orElseThrow();
+            helper.assertTrue(helper.getLevel().getBlockEntity(box).saveWithoutMetadata(helper.getLevel().registryAccess()).getDouble("air") > 0.4, "a pressao se perdeu");
+        }).thenSucceed();
     }
 
     /** Clica com um item; retorna quantos sobraram na mao. */

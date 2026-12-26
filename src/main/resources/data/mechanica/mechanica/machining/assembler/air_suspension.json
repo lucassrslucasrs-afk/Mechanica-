@@ -1,0 +1,29 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:vehicle_wheel",
+      "count": 2
+    },
+    {
+      "item": "mechanica:steel_rod",
+      "count": 4
+    },
+    {
+      "item": "mechanica:rubber",
+      "count": 6
+    },
+    {
+      "item": "mechanica:valve",
+      "count": 2
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:air_suspension",
+      "count": 2
+    }
+  ],
+  "energy_j": 45000.0,
+  "tolerance_mm": 0.2
+}

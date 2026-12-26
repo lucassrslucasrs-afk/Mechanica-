@@ -140,6 +140,8 @@ public final class Showcase {
             new Shot("motores", Shelf.X + 3.5, GROUND + 1.8, Shelf.Z + 11.4, 180.0F, 18.0F, SETTLE, 1),
             new Shot("pneus", Shelf.PARTS_X + 9.0, GROUND + 3.0, Shelf.Z - 9.0, 0.0F, -4.0F, 80, 1),
             new Shot("pneus_b", Shelf.PARTS_X + 26.0, GROUND + 3.0, Shelf.Z - 9.0, 0.0F, -4.0F, SETTLE, 1),
+            new Shot("suspensoes", Shelf.PARTS_X + 4.0, GROUND + 0.8, Shelf.Z + 16.0, 0.0F, 6.0F, 60, 1),
+            new Shot("suspensoes_b", Shelf.PARTS_X + 12.5, GROUND + 0.8, Shelf.Z + 16.0, 0.0F, 6.0F, SETTLE, 1),
             new Shot("chassis", Shelf.PARTS_X + 4.5, GROUND + 0.6, Shelf.Z - 26.5, 0.0F, 6.0F, SETTLE, 1),
             new Shot("chassis_b", Shelf.PARTS_X + 16.0, GROUND + 0.6, Shelf.Z - 27.0, 0.0F, 6.0F, SETTLE, 1),
             new Shot("monstro_parado", -44.0, GROUND + 3.0, PARK_Z + 3.0, 115.0F, 14.0F, SETTLE, 1),

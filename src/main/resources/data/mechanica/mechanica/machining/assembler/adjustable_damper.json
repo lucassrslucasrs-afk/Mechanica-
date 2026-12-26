@@ -1,0 +1,29 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:steel_rod",
+      "count": 3
+    },
+    {
+      "item": "mechanica:rubber",
+      "count": 2
+    },
+    {
+      "item": "mechanica:valve",
+      "count": 1
+    },
+    {
+      "item": "mechanica:iron_gear",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:adjustable_damper",
+      "count": 2
+    }
+  ],
+  "energy_j": 34000.0,
+  "tolerance_mm": 0.2
+}

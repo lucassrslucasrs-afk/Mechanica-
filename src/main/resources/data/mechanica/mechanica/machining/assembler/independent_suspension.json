@@ -1,0 +1,25 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:vehicle_wheel",
+      "count": 2
+    },
+    {
+      "item": "mechanica:steel_rod",
+      "count": 4
+    },
+    {
+      "item": "mechanica:bearing",
+      "count": 2
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:independent_suspension",
+      "count": 2
+    }
+  ],
+  "energy_j": 26000.0,
+  "tolerance_mm": 0.2
+}

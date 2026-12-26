@@ -151,7 +151,7 @@ class TireTest {
         assertTrue(c.vehicle.wear(0) > 1.0e-3 && c.vehicle.wear(0) < 0.05, "gastou " + c.vehicle.wear(0));
         assertEquals(c.vehicle.wear(0), c.vehicle.instruments().tread(), 0.01);
         assertFalse(c.vehicle.instruments().warnings().contains(VehicleState.Warning.WORN_TIRES));
-        c.vehicle.setWear(1, 0.9);
+        c.vehicle.setWear(1, 0.9, 0.0, 0.0);
         c.run(1, 0, 0.1);
         assertTrue(c.vehicle.instruments().warnings().contains(VehicleState.Warning.WORN_TIRES));
         assertTrue(Double.isNaN(new Car(Tire.PLAIN_SMALL, 1200, Terrain.DIRT).run(1, 0, 0.1).vehicle.instruments().tread()));

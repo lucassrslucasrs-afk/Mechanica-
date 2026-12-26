@@ -16,6 +16,7 @@ import com.mechanica.physics.propulsion.AirState;
 import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Objects;
 import org.joml.Vector3d;
 import org.joml.Vector3dc;
 
@@ -114,10 +115,12 @@ public final class Vehicle {
     private double steering;
     /** Do topo da suspensao ate o eixo de cada roda (m). */
     private final double[] axles;
-    /** Desgaste do pneu de cada roda, de 0 a 1. */
-    private final double[] wear;
-    /** Peso (N) e escorregamento (m/s) de cada roda no ultimo passo. */
-    private final double[][] felt;
+    private final WheelState[] wheels;
+    private final RidePairs pairs;
+    /** Pressao das bolsas de ar, de 0 a 1; altura escolhida, de -1 a 1; e a de agora. */
+    private double pressure;
+    private int ride;
+    private double raised;
     /** A maior aderencia entre os pneus. */
     private final double grippiest;
     private FrameLoad frame = FrameLoad.NONE;
@@ -151,6 +154,20 @@ public final class Vehicle {
     /** Andando com o dobro do que aguenta, um chassi comum entorta neste tempo (s); e quanto ele se recupera por segundo. */
     private static final double BENDS_IN = 8.0;
     private static final double RELIEF = 0.02;
+    /** Quanto cada degrau da suspensao a ar levanta ou abaixa (m), e o tempo dele (s). */
+    private static final double RIDE_STEP = 0.2;
+    private static final double RIDE_SECONDS = 2.5;
+    /** Ar: tempo para um compressor encher uma bolsa (s), quanto vaza por segundo, o que cada degrau gasta, quando torna a encher e quando ja nao segura. */
+    private static final double FILL_SECONDS = 4.0;
+    private static final double LEAK = 2.0e-4;
+    private static final double RAISE_COST = 0.15;
+    private static final double REFILL = 0.85;
+    private static final double EMPTY = 0.05;
+    private static final double COMPRESSOR_WATTS = 5000.0;
+    /** Mais devagar que isto (m/s) a suspensao esta parada: nao gasta. */
+    private static final double STILL = 0.02;
+    private double springs = Double.NaN;
+    private boolean filling;
     private static final double FLAP_RESERVE = 0.3;
     private final Gearbox gearbox;
     private final boolean retractable;
@@ -173,8 +190,9 @@ public final class Vehicle {
         this.hover = kind == VehicleKind.CRAFT ? new Hover(parts.thrusters(), parts.gyros(), axes) : null;
         this.ballast = new Ballast(parts.ballast(), axes);
         this.axles = parts.wheels().stream().mapToDouble(w -> w.travelMeters() - w.sink()).toArray();
-        this.wear = new double[axles.length];
-        this.felt = new double[axles.length][2];
+        this.wheels = new WheelState[axles.length];
+        Arrays.setAll(wheels, i -> new WheelState());
+        this.pairs = new RidePairs(parts.wheels(), axes);
         this.grippiest = parts.wheels().stream().mapToDouble(w -> w.tire().bestGrip()).max().orElse(1.0);
     }
 
@@ -288,19 +306,77 @@ public final class Vehicle {
 
     /** Desgaste do pneu de uma roda, de 0 a 1. */
     public double wear(int wheel) {
-        return wear[wheel];
+        return wheels[wheel].tire;
     }
 
-    public void setWear(int wheel, double value) {
-        wear[wheel] = Math.clamp(value, 0.0, 1.0);
+    public double springWear(int wheel) {
+        return wheels[wheel].spring;
+    }
+
+    public double damperWear(int wheel) {
+        return wheels[wheel].damper;
+    }
+
+    /** Desgaste de cada peca da roda, de 0 a 1. */
+    public void setWear(int wheel, double tire, double spring, double damper) {
+        wheels[wheel].tire = Math.clamp(tire, 0.0, 1.0);
+        wheels[wheel].spring = Math.clamp(spring, 0.0, 1.0);
+        wheels[wheel].damper = Math.clamp(damper, 0.0, 1.0);
+    }
+
+    /** Pressao das bolsas de ar, de 0 a 1. */
+    public double pressure() {
+        return pressure;
+    }
+
+    public void setPressure(double now) {
+        pressure = Math.clamp(now, 0.0, 1.0);
+    }
+
+    /** Suspensao a ar: normal, alta, baixa, e de novo. Falso se nao ha uma. */
+    public boolean nextRide() {
+        ride = !hasAir() ? 0 : ride == 1 ? -1 : ride + 1;
+        return hasAir();
+    }
+
+    private boolean hasAir() {
+        return parts.wheels().stream().anyMatch(w -> w.rig() != null && w.rig().air());
+    }
+
+    /** O que falta na suspensao para levar este peso. */
+    VehicleBuilder.Advice suspensionAdvice(MassProperties mass) {
+        List<Rig> rigs = parts.wheels().stream().map(Wheel::rig).filter(Objects::nonNull).toList();
+        if (rigs.stream().anyMatch(Rig::bare)) {
+            return VehicleBuilder.Advice.NO_SPRING;
+        }
+        if (hasAir() && parts.compressors() == 0) {
+            return VehicleBuilder.Advice.NO_COMPRESSOR;
+        }
+        if (pairs.lone()) {
+            return VehicleBuilder.Advice.LONE_BOGIE;
+        }
+        return springLoad(WheelLoads.of(parts.wheels(), mass, axes), 1.0) > 1.0 ? VehicleBuilder.Advice.WEAK_SPRINGS : VehicleBuilder.Advice.NONE;
+    }
+
+    /** Peso na mola mais apertada, em relacao ao que ela aguenta; NaN sem suspensao por pecas. */
+    private double springLoad(double[] rest, double air) {
+        double worst = Double.NaN;
+        for (int i = 0; i < rest.length; i++) {
+            Rig rig = parts.wheels().get(i).rig();
+            if (rig != null && !rig.bare()) {
+                double load = rest[i] / Math.max(1.0, rig.holds(wheels[i].spring, air));
+                worst = Double.isNaN(worst) ? load : Math.max(worst, load);
+            }
+        }
+        return worst;
     }
 
     /** O pneu mais gasto; NaN se nenhum se gasta. */
     private double worstTire() {
         double worst = Double.NaN;
-        for (int i = 0; i < wear.length; i++) {
+        for (int i = 0; i < wheels.length; i++) {
             if (!parts.wheels().get(i).tire().isPlain()) {
-                worst = Double.isNaN(worst) ? wear[i] : Math.max(worst, wear[i]);
+                worst = Double.isNaN(worst) ? wheels[i].tire : Math.max(worst, wheels[i].tire);
             }
         }
         return worst;
@@ -319,7 +395,7 @@ public final class Vehicle {
     /** Quanto o eixo desta roda esta abaixo do lugar dele com o veiculo parado (m). */
     public double sag(int wheel) {
         Wheel w = parts.wheels().get(wheel);
-        return axles[wheel] - (w.travelMeters() - w.sink()) - (w.folds() ? Wheel.LEG * folded : 0.0);
+        return axles[wheel] - (w.travelMeters() - w.sink() - (w.rig() == null ? 0.0 : w.rig().kind().drop())) - (w.folds() ? Wheel.LEG * folded : 0.0);
     }
 
     /** Recolhe ou baixa o trem de pouso. No chao ele nao se recolhe. Falso se nada mudou. */
@@ -432,6 +508,7 @@ public final class Vehicle {
         }
         watts += roll(body, keys, pilot != null, supplyWatts, dryWeight, terrain, warnings, seconds);
         watts += sail(body, keys, pilot != null, supplyWatts - watts, terrain, warnings, seconds);
+        watts += breathe(running() && supplyWatts > 0.0, seconds);
         watts += kind == VehicleKind.SUBMARINE ? ballast.tick(body, keys.vertical(), running() && supplyWatts > 0.0, around, seconds) : 0.0;
         if (kind == VehicleKind.SUBMARINE && ballast.level() == 1.0 && !around.submerged() && Math.abs(body.velocity().y()) < SETTLED_SPEED) {
             warnings.add(VehicleState.Warning.TOO_LIGHT);
@@ -752,13 +829,20 @@ public final class Vehicle {
             grounded |= touches[i] != null;
             axles[i] = touches[i] == null ? w.travelMeters() : axles[i];
         }
+        pairs.settle(touches, wheels, body, axes);
         // amortecedor e pneu sao fortes demais para um passo direto em veiculos leves
         double rub = Math.min(MOST_RUB, 1.0 + RUB * Math.max(0.0, frame.ratio() - 1.0));
+        for (int i = 0; i < wheels.length; i++) {
+            Rig rig = parts.wheels().get(i).rig();
+            wheels[i].rub = rub;
+            wheels[i].pressure = pressure;
+            wheels[i].lift = rig != null && rig.air() ? RIDE_STEP * raised * Math.min(1.0, rig.holds(0.0, pressure) / Math.max(1.0, rest[i])) : 0.0;
+        }
         if (grounded) {
             ImplicitLoad.apply(body, b -> {
                 for (int i = 0; i < push.length; i++) {
                     if (touches[i] != null) {
-                        axles[i] = parts.wheels().get(i).apply(b, touches[i], even, rest[i], stable, Constants.STANDARD_GRAVITY, push[i], brakes[i], wear[i], rub, felt[i]);
+                        axles[i] = parts.wheels().get(i).apply(b, touches[i], even, rest[i], stable, Constants.STANDARD_GRAVITY, push[i], brakes[i], wheels[i]);
                     }
                 }
             }, seconds);
@@ -770,6 +854,31 @@ public final class Vehicle {
         return grounded ? watts : 0.0;
     }
 
+    /** O compressor enche as bolsas com o motor ligado; subir gasta ar, e ele vaza devagar. @return potencia usada (W) */
+    private double breathe(boolean powered, double seconds) {
+        if (!hasAir()) {
+            return 0.0;
+        }
+        double before = raised;
+        raised += Math.clamp(ride - raised, -seconds / RIDE_SECONDS, seconds / RIDE_SECONDS);
+        if (pressure < EMPTY && raised > before) {
+            raised = before;
+        }
+        long bags = parts.wheels().stream().filter(w -> w.rig() != null && w.rig().air()).count();
+        pressure = Math.max(0.0, pressure - LEAK * seconds - RAISE_COST * Math.max(0.0, raised - before));
+        filling = powered && parts.compressors() > 0 && pressure < (filling ? 1.0 : REFILL);
+        if (!filling) {
+            return 0.0;
+        }
+        pressure = Math.min(1.0, pressure + seconds * parts.compressors() / (FILL_SECONDS * bags));
+        return COMPRESSOR_WATTS * parts.compressors();
+    }
+
+    /** O compressor esta enchendo as bolsas. */
+    public boolean filling() {
+        return filling;
+    }
+
     /** Gasta os pneus e cansa o chassi. */
     private void strain(Wheel.Touch[] touches, double[] rest, double speed, double weight, EnumSet<VehicleState.Warning> warnings, double seconds) {
         double carried = 0.0;
@@ -779,15 +888,38 @@ public final class Vehicle {
                 continue;
             }
             if (touches[i] != null) {
-                carried += felt[i][0];
-                wear[i] = Math.min(1.0, wear[i] + seconds * w.tire().wear(touches[i].terrain(), felt[i][0], speed, felt[i][1]));
+                WheelState now = wheels[i];
+                carried += now.load;
+                now.tire = Math.min(1.0, now.tire + seconds * w.tire().wear(touches[i].terrain(), now.load, speed, now.skid));
+                double stroke = now.stroke > STILL ? now.stroke : 0.0;
+                if (w.rig() != null && w.rig().spring() != null) {
+                    now.spring = Math.min(1.0, now.spring + seconds * w.rig().spring().wear(rest[i] / w.rig().kind().strength(), stroke));
+                }
+                if (w.rig() != null && w.rig().damper() != null) {
+                    now.damper = Math.min(1.0, now.damper + seconds * w.rig().damper().wear(rest[i], stroke));
+                }
             }
             if (rest[i] > w.tire().capacityKg()) {
                 warnings.add(VehicleState.Warning.WEAK_TIRES);
             }
-            if (wear[i] >= Tire.WORN) {
+            if (wheels[i].tire >= Tire.WORN) {
                 warnings.add(VehicleState.Warning.WORN_TIRES);
             }
+            if (w.rig() != null && w.rig().bare()) {
+                warnings.add(VehicleState.Warning.NO_SPRING);
+            }
+            if (Math.max(wheels[i].spring, wheels[i].damper) >= Damper.WORN) {
+                warnings.add(VehicleState.Warning.WORN_SUSPENSION);
+            }
+        }
+        springs = springLoad(rest, pressure);
+        if (hasAir() && pressure < EMPTY) {
+            warnings.add(VehicleState.Warning.NO_PRESSURE);
+        } else if (springs > 1.0) {
+            warnings.add(VehicleState.Warning.WEAK_SPRINGS);
+        }
+        if (pairs.lone()) {
+            warnings.add(VehicleState.Warning.LONE_BOGIE);
         }
         double now = frame.ratio() * Math.min(HARDEST_KNOCK, carried / weight); // um salto aperta mais que o peso parado
         fatigue = Math.max(0.0, fatigue + seconds * (now > 1.0 && speed > PARKED_SPEED ? (now - 1.0) / (BENDS_IN * frame.toughness()) : -RELIEF));
@@ -859,9 +991,11 @@ public final class Vehicle {
         double sink = 0.0;
         double stable = stableSink(body);
         double spread = MIN_TRACK * MIN_TRACK;
-        for (Wheel w : parts.wheels()) {
+        double share = body.massKg() / parts.wheels().size();
+        for (int i = 0; i < wheels.length; i++) {
+            Wheel w = parts.wheels().get(i);
             Vector3d at = new Vector3d(w.mount()).sub(body.mass().center());
-            sink = Math.max(sink, Math.min(stable, w.sink()));
+            sink = Math.max(sink, Math.min(stable, w.yields(share, wheels[i])));
             arm = Math.max(arm, -Math.signum(way) * at.dot(axes.forward()));
             spread += Math.pow(at.dot(axes.forward()), 2);
             height = Math.max(height, w.travelMeters() + w.traction().radiusMeters() - at.dot(axes.up()));
@@ -916,8 +1050,10 @@ public final class Vehicle {
         boolean rear = false;
         double sink = 0.0;
         double stable = stableSink(body);
-        for (Wheel w : parts.wheels()) {
-            sink = Math.max(sink, Math.min(stable, w.sink()));
+        double share = body.massKg() / parts.wheels().size();
+        for (int i = 0; i < wheels.length; i++) {
+            Wheel w = parts.wheels().get(i);
+            sink = Math.max(sink, Math.min(stable, w.yields(share, wheels[i])));
             Vector3d arm = new Vector3d(w.mount()).sub(body.mass().center());
             double side = Math.abs(arm.dot(axes.right()));
             half = side > MIN_TRACK ? Math.min(half, side) : half;
@@ -941,7 +1077,7 @@ public final class Vehicle {
         VehicleState state = cranking() ? VehicleState.STARTING : !running() ? VehicleState.OFF : spool < 1.0 ? VehicleState.STARTING
                 : body.velocity().length() < MOVING_SPEED ? VehicleState.READY : VehicleState.OPERATING;
         instruments = new Instruments(kind, state, warnings, speed, altitude, body.velocity().y(), heading < 0.0 ? heading + 360.0 : heading,
-                Math.toDegrees(now.pitch()), Math.toDegrees(now.roll()), throttle, watts / 1000.0, Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN, revs(body), kind == VehicleKind.SUBMARINE ? ballast.level() : Double.NaN, course() == null ? Double.NaN : Math.hypot(course().x() - body.position().x(), course().z() - body.position().z()), flight, gearbox.reading(), parts.wheels().isEmpty() ? Double.NaN : frame.ratio(), worstTire());
+                Math.toDegrees(now.pitch()), Math.toDegrees(now.roll()), throttle, watts / 1000.0, Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN, revs(body), kind == VehicleKind.SUBMARINE ? ballast.level() : Double.NaN, course() == null ? Double.NaN : Math.hypot(course().x() - body.position().x(), course().z() - body.position().z()), flight, gearbox.reading(), parts.wheels().isEmpty() ? Double.NaN : frame.ratio(), worstTire(), springs, hasAir() ? pressure : Double.NaN, ride);
     }
 
     /** Giro do motor de um carro: preso as rodas, segue a velocidade; solto ou parado, o acelerador. */

@@ -11,8 +11,9 @@ package com.mechanica.structures.vehicle;
  * @param gear recolhe ou baixa o trem de pouso
  * @param flaps passa os flapes para a posicao seguinte
  * @param autopilot liga ou desliga o piloto automatico
+ * @param ride passa a suspensao a ar para a altura seguinte
  */
-public record PilotActions(boolean engine, int shift, boolean clutch, boolean lights, boolean horn, boolean gear, boolean flaps, boolean autopilot) {
+public record PilotActions(boolean engine, int shift, boolean clutch, boolean lights, boolean horn, boolean gear, boolean flaps, boolean autopilot, boolean ride) {
     public static final PilotActions NONE = new PilotActions(false, 0, false);
 
     /** Vem da rede: qualquer valor vira -1, 0 ou 1. */
@@ -25,6 +26,6 @@ public record PilotActions(boolean engine, int shift, boolean clutch, boolean li
     }
 
     public PilotActions(boolean engine, int shift, boolean clutch, boolean lights, boolean horn) {
-        this(engine, shift, clutch, lights, horn, false, false, false);
+        this(engine, shift, clutch, lights, horn, false, false, false, false);
     }
 }

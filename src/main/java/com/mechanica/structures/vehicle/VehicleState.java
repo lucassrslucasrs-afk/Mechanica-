@@ -55,7 +55,17 @@ public enum VehicleState {
         /** Peso demais em algum pneu. */
         WEAK_TIRES,
         /** Algum pneu quase careca. */
-        WORN_TIRES
+        WORN_TIRES,
+        /** Suspensao sem mola. */
+        NO_SPRING,
+        /** Mola que nao aguenta o peso: vai ao batente. */
+        WEAK_SPRINGS,
+        /** Mola ou amortecedor quase no fim. */
+        WORN_SUSPENSION,
+        /** Bolsas de ar vazias. */
+        NO_PRESSURE,
+        /** Suspensao articulada sozinha. */
+        LONE_BOGIE
     }
 
     public String translationKey() {

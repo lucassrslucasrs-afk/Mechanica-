@@ -1,6 +1,7 @@
 package com.mechanica.registry;
 
 import com.mechanica.electrical.minecraft.ReactorBlock;
+import com.mechanica.structures.minecraft.AirCompressorBlock;
 import com.mechanica.structures.minecraft.NavigatorBlock;
 import com.mechanica.structures.minecraft.GyroscopeBlock;
 import com.mechanica.structures.minecraft.ThrusterBlock;
@@ -85,6 +86,7 @@ import com.mechanica.structures.minecraft.ScrewPistonBlock;
 import com.mechanica.structures.minecraft.SeatBlock;
 import com.mechanica.structures.minecraft.SealedRodBlock;
 import com.mechanica.structures.minecraft.SteeringRodBlock;
+import com.mechanica.structures.minecraft.SuspensionBlock;
 import com.mechanica.structures.minecraft.SwivelBearingBlock;
 import com.mechanica.structures.minecraft.TrunkBlock;
 import com.mechanica.structures.minecraft.VehicleEngineBlock;
@@ -92,6 +94,7 @@ import com.mechanica.structures.minecraft.VehicleFrameBlock;
 import com.mechanica.structures.minecraft.WheelBlock;
 import com.mechanica.structures.vehicle.ChassisGrade;
 import com.mechanica.structures.vehicle.EngineSize;
+import com.mechanica.structures.vehicle.SuspensionKind;
 import com.mechanica.thermal.minecraft.ElectricHeaterBlock;
 import com.mechanica.thermal.minecraft.HeatConductorBlock;
 import com.mechanica.world.delivery.ContractBoardBlock;
@@ -256,6 +259,17 @@ public final class ModBlocks {
     public static final DeferredBlock<WheelBlock> VEHICLE_WHEEL = REGISTER.registerBlock("vehicle_wheel", p -> new WheelBlock(false, p),
             vehicle());
     public static final DeferredBlock<WheelBlock> LANDING_GEAR = REGISTER.registerBlock("landing_gear", p -> new WheelBlock(true, p),
+            vehicle());
+    /** Uma roda por arquitetura de suspensao. */
+    public static final Map<SuspensionKind, DeferredBlock<SuspensionBlock>> SUSPENSIONS = new EnumMap<>(SuspensionKind.class);
+
+    static {
+        for (SuspensionKind kind : SuspensionKind.values()) {
+            SUSPENSIONS.put(kind, REGISTER.registerBlock(kind.id(), p -> SuspensionBlock.of(kind, p), vehicle()));
+        }
+    }
+
+    public static final DeferredBlock<AirCompressorBlock> AIR_COMPRESSOR = REGISTER.registerBlock("air_compressor", AirCompressorBlock::new,
             vehicle());
     public static final DeferredBlock<SteeringRodBlock> STEERING_ROD = REGISTER.registerBlock("steering_rod", SteeringRodBlock::new,
             vehicle());

@@ -25,11 +25,13 @@ public record VehicleBlock(Kind kind, Face facing, boolean upright, PartSpec spe
         /** Tanque de lastro de submarino. */
         BALLAST,
         /** Giroscopio: gira a nave sem empurrar nada. */
-        GYRO;
+        GYRO,
+        /** Enche as bolsas da suspensao a ar. */
+        COMPRESSOR;
 
         /** Verdadeiro se tem uma peca que se mexe enquanto o veiculo anda. */
         public boolean moves() {
-            return this == PROPELLER || this == CONTROL_SURFACE || this == WHEEL || this == ENGINE || this == RUDDER || this == GYRO;
+            return this == PROPELLER || this == CONTROL_SURFACE || this == WHEEL || this == ENGINE || this == RUDDER || this == GYRO || this == COMPRESSOR;
         }
 
         /** Verdadeiro se acompanha o volante. */

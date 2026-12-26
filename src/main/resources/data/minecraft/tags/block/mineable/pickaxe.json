@@ -125,6 +125,15 @@
     "mechanica:heavy_chassis",
     "mechanica:reinforced_chassis",
     "mechanica:industrial_chassis",
-    "mechanica:modular_chassis"
+    "mechanica:modular_chassis",
+    "mechanica:rigid_suspension",
+    "mechanica:independent_suspension",
+    "mechanica:front_suspension",
+    "mechanica:rear_suspension",
+    "mechanica:leaf_suspension",
+    "mechanica:torsion_suspension",
+    "mechanica:air_suspension",
+    "mechanica:articulated_suspension",
+    "mechanica:air_compressor"
   ]
 }

@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Locale;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -42,7 +43,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * Roda com suspensao. O eixo aponta para {@code facing}, de lado em relacao a frente do veiculo. Um clique com a mao vazia troca a
  * suspensao, e com um pneu, o encaixa. Agachado, tira o pneu ou, na roda simples, troca o tamanho. O trem de pouso e uma roda pequena numa perna que se recolhe para dentro do bloco.
  */
-public final class WheelBlock extends HorizontalDirectionalBlock implements VehiclePart, EntityBlock {
+public class WheelBlock extends HorizontalDirectionalBlock implements VehiclePart, EntityBlock {
     /** Indice em {@link Tire}. */
     public static final IntegerProperty TIRE = IntegerProperty.create("tire", 0, Tire.values().length - 1);
     /** Indice em {@link Suspension}. */
@@ -60,11 +61,26 @@ public final class WheelBlock extends HorizontalDirectionalBlock implements Vehi
         super(properties);
         this.folds = folds;
         this.codec = simpleCodec(p -> new WheelBlock(folds, p));
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(TIRE, 0).setValue(SPRING, 0));
+        BlockState bare = stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(TIRE, 0);
+        registerDefaultState(bare.hasProperty(SPRING) ? bare.setValue(SPRING, 0) : bare);
     }
 
+    /** O que da para saber so pelo bloco; os dados dele dizem mais numa suspensao por pecas. */
     public static WheelSpec spec(BlockState state) {
-        return new WheelSpec(Tire.values()[state.getValue(TIRE)], Suspension.values()[state.getValue(SPRING)], folds(state));
+        return ((WheelBlock) state.getBlock()).spec(state, null);
+    }
+
+    static Tire tire(BlockState state) {
+        return Tire.values()[state.getValue(TIRE)];
+    }
+
+    /** @param data dados do bloco, ou nulo */
+    WheelSpec spec(BlockState state, CompoundTag data) {
+        return new WheelSpec(tire(state), Suspension.values()[state.getValue(SPRING)], folds);
+    }
+
+    VehicleBlock vehicleBlock(BlockState state, CompoundTag data) {
+        return VehicleBlock.wheel(spec(state, data));
     }
 
     /** E um trem de pouso. */
@@ -73,7 +89,7 @@ public final class WheelBlock extends HorizontalDirectionalBlock implements Vehi
     }
 
     @Override
-    protected MapCodec<WheelBlock> codec() {
+    protected MapCodec<? extends WheelBlock> codec() {
         return codec;
     }
 
@@ -92,20 +108,28 @@ public final class WheelBlock extends HorizontalDirectionalBlock implements Vehi
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide) {
-            Tire tire = spec(state).tire();
-            boolean lower = player.isShiftKeyDown() && !folds;
-            if (lower && !tire.isPlain()) {
-                give(player, tire, level, pos);
+            if (player.isShiftKeyDown() && !folds) {
+                resize(state, level, pos, player);
+            } else {
+                level.setBlock(pos, state.cycle(SPRING), Block.UPDATE_ALL);
+                Effects.play(level, pos, ModSounds.ADJUST, 0.6F, 1.0F);
             }
-            BlockState now = !lower ? state.cycle(SPRING) : state.setValue(TIRE, tire.isPlain() ? (state.getValue(TIRE) + 1) % WheelSize.values().length : 0);
-            level.setBlock(pos, now, Block.UPDATE_ALL);
-            Effects.play(level, pos, ModSounds.ADJUST, 0.6F, player.isShiftKeyDown() ? 0.8F : 1.0F);
-            WheelSpec spec = spec(now);
+            WheelSpec spec = spec(level.getBlockState(pos));
             Component spring = Component.translatable("vehicle.mechanica.suspension." + spec.suspension().name().toLowerCase(Locale.ROOT));
             player.displayClientMessage(spec.tire().isPlain() ? Component.translatable("vehicle.mechanica.wheel", spec.tire().diameter(), spring)
                     : Component.translatable("vehicle.mechanica.wheel.fitted", name(spec.tire()), Math.round(100.0 * wear(level, pos)), spring), true);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    /** Tira o pneu ou, na roda simples, troca o tamanho. */
+    static void resize(BlockState state, Level level, BlockPos pos, Player player) {
+        Tire tire = tire(state);
+        if (!tire.isPlain()) {
+            give(player, tire, level, pos);
+        }
+        level.setBlock(pos, state.setValue(TIRE, tire.isPlain() ? (state.getValue(TIRE) + 1) % WheelSize.values().length : 0), Block.UPDATE_ALL);
+        Effects.play(level, pos, ModSounds.ADJUST, 0.6F, 0.8F);
     }
 
     private static Component name(Tire tire) {
@@ -132,7 +156,7 @@ public final class WheelBlock extends HorizontalDirectionalBlock implements Vehi
         }
         if (!level.isClientSide) {
             Tire old = spec(state).tire();
-            double wear = TireItem.wear(stack);
+            double wear = WornItem.wear(stack);
             stack.consume(1, player);
             if (!old.isPlain() && !player.hasInfiniteMaterials()) {
                 give(player, old, level, pos);
@@ -170,7 +194,7 @@ public final class WheelBlock extends HorizontalDirectionalBlock implements Vehi
 
     @Override
     public VehicleBlock vehicleBlock(BlockState state) {
-        return VehicleBlock.wheel(spec(state));
+        return vehicleBlock(state, null);
     }
 
     @Override

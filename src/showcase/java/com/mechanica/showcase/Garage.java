@@ -14,6 +14,10 @@ import com.mechanica.structures.minecraft.PropellerBlock;
 import com.mechanica.structures.minecraft.HeadlightBlock;
 import com.mechanica.structures.minecraft.ScrewBlock;
 import com.mechanica.structures.minecraft.WheelBlock;
+import com.mechanica.registry.ModItems;
+import com.mechanica.structures.vehicle.Damper;
+import com.mechanica.structures.vehicle.Spring;
+import com.mechanica.structures.vehicle.SuspensionKind;
 import com.mechanica.structures.vehicle.Tire;
 import com.mechanica.gametest.ManualGameTests;
 import com.mechanica.progression.manual.Lesson;
@@ -780,6 +784,94 @@ final class Garage {
             }
         }
         y.glue(y.at(5, -1, 1), y.at(7, 1, 2));
+    }
+
+    /** Chassi curto de quatro rodas, com o motor sobre o eixo de tras. @param length onde ficam as de tras */
+    private static void bed(Yard y, int length) {
+        y.cabin();
+        y.put("steering_rod", 0, 0, 1);
+        y.across("cogwheel", length, 0, 0);
+        y.across("cogwheel", length, 0, 1);
+        y.engine(Direction.EAST, length, 1, 1);
+        for (int left = -1; left <= 1; left++) {
+            y.put("steering_rod", 0, left, 0);
+            if (left != 0) {
+                y.across("shaft", length, left, 0);
+            }
+        }
+        for (int side : new int[] {-1, 1}) {
+            y.put("medium_chassis", 0, side, 1);
+            y.put("medium_chassis", 0, 2 * side, 1);
+            y.put("medium_chassis", length, 2 * side, 1);
+        }
+        y.put("medium_chassis", length, -1, 1);
+        for (int back = 1; back < length; back++) {
+            y.put("medium_chassis", back, 0, 1);
+            y.put("medium_chassis", back, -1, 1);
+        }
+    }
+
+    /** Suspensao com mola e amortecedor, encaixados com os cliques de um jogador. */
+    private static void hub(Yard y, SuspensionKind kind, Spring spring, Damper damper, Tire tire, int back, int left) {
+        BlockPos pos = y.at(back, left, 0);
+        y.put(facing(kind.id(), left < 0 ? Direction.WEST : Direction.EAST), back, left, 0);
+        for (ItemStack part : new ItemStack[] {spring == null ? ItemStack.EMPTY : new ItemStack(ModItems.SPRINGS.get(spring).get()), damper == null ? ItemStack.EMPTY : new ItemStack(ModItems.DAMPERS.get(damper).get()),
+                tire == null ? ItemStack.EMPTY : new ItemStack(ModItems.TIRES.get(tire).get())}) {
+            if (!part.isEmpty()) {
+                y.level().getBlockState(pos).useItemOn(part, y.level(), y.player(), InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
+            }
+        }
+    }
+
+    /** Independente na frente e atras, com lombadas no caminho. */
+    static void sprung(Yard y, Damper damper) {
+        bed(y, 4);
+        for (int side : new int[] {-2, 2}) {
+            hub(y, SuspensionKind.FRONT, Spring.LIGHT_COIL, damper, Tire.ROAD, 0, side);
+            hub(y, SuspensionKind.REAR, Spring.LIGHT_COIL, damper, Tire.ROAD, 4, side);
+        }
+        for (int ahead = 6; ahead < 130; ahead += 7) {
+            for (int left = -6; left <= 6; left++) {
+                y.put(Blocks.SMOOTH_STONE_SLAB.defaultBlockState(), -ahead, left, 0);
+            }
+        }
+    }
+
+    /** Tres eixos: os dois de tras numa balanca, com blocos de ferro em cima, por um chao com lajes soltas. */
+    static void bogie(Yard y) {
+        bed(y, 5);
+        for (int side : new int[] {-2, 2}) {
+            hub(y, SuspensionKind.FRONT, Spring.REINFORCED_COIL, Damper.REINFORCED, Tire.SOLID_RUBBER, 0, side);
+            hub(y, SuspensionKind.ARTICULATED, Spring.HIGH_STRENGTH_COIL, Damper.REINFORCED, Tire.SOLID_RUBBER, 5, side);
+            hub(y, SuspensionKind.ARTICULATED, Spring.HIGH_STRENGTH_COIL, Damper.REINFORCED, Tire.SOLID_RUBBER, 7, side);
+            y.put("medium_chassis", 6, side, 1);
+            y.put("medium_chassis", 7, side, 1);
+        }
+        for (int left = -1; left <= 1; left++) {
+            y.put("medium_chassis", 6, left, 1);
+            y.put("medium_chassis", 7, left, 1);
+            for (int back = 5; back <= 7; back++) {
+                y.put(paint(facing("car_body", Direction.SOUTH), DyeColor.ORANGE), back, left, 2);
+            }
+            y.put("industrial_battery", 6, left, 3);
+        }
+        for (int ahead = 6; ahead < 120; ahead += 3) {
+            for (int left = -6; left <= 6; left++) {
+                if (Math.floorMod(ahead * 7 + left * 5, 4) == 0) {
+                    y.put(Blocks.COBBLESTONE_SLAB.defaultBlockState(), -ahead, left, 0);
+                }
+            }
+        }
+    }
+
+    /** Suspensao a ar nas quatro rodas e um compressor. */
+    static void airbags(Yard y) {
+        bed(y, 4);
+        for (int side : new int[] {-2, 2}) {
+            hub(y, SuspensionKind.AIR, null, Damper.ADJUSTABLE, Tire.ROAD, 0, side);
+            hub(y, SuspensionKind.AIR, null, Damper.ADJUSTABLE, Tire.ROAD, 4, side);
+        }
+        y.put("air_compressor", 2, 0, 2);
     }
 
     /** Roda com um pneu encaixado. */
