@@ -19,6 +19,8 @@
 - Piloto automático: vê o terreno uns 5 segundos à frente. Não desvia de outras naves, e no Nether ele não funciona direito, porque o teto conta como chão. Fechar o mundo o desliga.
 - Reator no chão: dá até 60 kW numa rede comum. Funis não o abastecem.
 - Navio: tem 64 blocos de comprimento no máximo, e a carga posta com ele já montado não entra no peso.
+- Trocar pneu e endireitar chassi pedem o veículo desmontado. A chuva não faz lama, e um pneu gasto não fura nem estoura.
+- O chassi torto muda de desenho, mas o veículo não verga na tela. O peso é calculado ao longo do veículo, e não de lado.
 - Não há reboque nem articulação: o caminhão é um corpo só.
 - A luz dos faróis só é desenhada: não impede monstros de nascer. Ela não gasta energia, e a de veículos a mais de 64 blocos não aparece.
 - A lataria inclinada não tem peça de canto, e o para-brisa é aberto dos lados.

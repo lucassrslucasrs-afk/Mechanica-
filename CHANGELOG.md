@@ -1,5 +1,14 @@
 # Mudanças
 
+## Em desenvolvimento
+- **Quinze pneus** para encaixar nas rodas: industriais, automotivos, agrícolas e de mineração. Cada um tem peso, limite de carga, velocidade, duração e aderência próprios, e o maior tem 4 blocos.
+- **O chão importa:** estrada, pedra, terra, lama e areia seguram e agarram de jeitos diferentes.
+- **Desgaste dos pneus,** com aviso no painel. Borracha na bigorna conserta.
+- **Chassis:** médio, pesado, reforçado, industrial e modular, que se liga aos vizinhos e aceita chapas. A armação agora se chama **chassi leve** e continua igual.
+- **O peso dobra o veículo:** o painel mostra quanto do limite está em uso. Acima dele, o chassi entorta; uma haste de aço o endireita.
+- **Borracha:** algas secas e pó de carvão no misturador.
+- **Duas tecnologias novas:** chassis e pneus. **Lição nova no manual.**
+
 ## 0.12.0-beta.1
 - **Progressão até as naves:** nove tecnologias novas na tela de progressos: motores por peças, tração elétrica, veículos pesados, navegação, submarinos, aviação, jatos, plasma e propulsão avançada.
 - **Veículos mais leves para o servidor:** com 50 carros andando, o servidor de teste gasta 43% menos tempo por tick. Um avião ou nave no ar não pesa mais nos outros veículos, e veículo parado e desligado quase não custa.

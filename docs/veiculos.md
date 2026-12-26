@@ -5,13 +5,13 @@ Construa com blocos, clique no **painel de comando** e pilote. A frente do veíc
 ## Peças
 - **Painel de comando:** clique com a mão vazia para montar e sentar. Precisa de um assento a até 2 blocos. Guarda hidrogênio.
 - **Assento:** olha para onde você olha ao colocá-lo. Assentos a mais levam passageiros.
-- **Armação de veículo:** bloco leve (25 kg) para o corpo. Tábuas e metais também servem, mas pesam mais.
+- **Chassi:** segura o veículo e o peso dele. Seis tipos, do leve (a antiga armação, 25 kg) ao industrial; ver [Chassis](#chassis). Tábuas e metais também servem, mas pesam mais e aguentam pouco.
 - **Motores:** compacto, comum e pesado; ver [Motores](#motores). Clique com carvão para abastecer. O eixo sai pelas duas pontas.
 - **Hélice:** clique agachado troca o tamanho: 3, 5 ou 9 blocos. Na frente ou atrás, puxa o veículo; para cima, é rotor.
 - **Asa:** clique agachado a põe em pé, como cauda. **Superfície de controle:** igual, com a parte vermelha móvel; o lugar dela decide a função.
-- **Roda:** o eixo entra pelo lado de dentro. Clique no fim de um eixo, ou na lateral do carro, para colocá-la. Vem em três tamanhos; ver [Rodas e suspensão](#rodas-e-suspensão).
+- **Roda:** o eixo entra pelo lado de dentro. Clique no fim de um eixo, ou na lateral do carro, para colocá-la. Vem em três tamanhos e aceita 15 pneus; ver [Rodas e suspensão](#rodas-e-suspensão) e [Pneus](#pneus).
 - **Barra de direção:** leva os comandos do painel até as rodas e as superfícies de controle. Liga-se sozinha ao que encosta.
-- **Lataria**, **lataria inclinada** e **para-brisa:** 10, 8 e 8 kg. Seguram o veículo como a armação. Clique com um corante para pintar a peça; a cor vai com o bloco quebrado.
+- **Lataria**, **lataria inclinada** e **para-brisa:** 10, 8 e 8 kg. Seguram o veículo como o chassi. Clique com um corante para pintar a peça; a cor vai com o bloco quebrado.
 - **Trem de pouso** (60 kg): ponha o bloco um acima do chão; a perna desce dele. Clique com a mão vazia troca a mola. Ver [Aviões](#aviões).
 - **Farol:** ilumina para onde ele olha. No chão, um clique o acende; pilotando, `J` acende ou apaga todos.
 - **Buzina:** clique no chão, ou `N` pilotando.
@@ -80,7 +80,7 @@ Junte na mão a quantidade toda da etapa antes de clicar.
 - **Carregar:** desmonte com `G` e ligue um gerador ao cabo do carro. Tire esse cabo antes de montar.
 - **Gerador a bordo:** encoste um motor elétrico num motor a carvão, sem nenhuma roda ou hélice nesse eixo. Ele gera até 60 kW (comum) ou 240 kW (industrial), carrega as baterias do mesmo cabo, mesmo parado, e alimenta os motores das rodas. Use mais de um cabo para passar de 65 kW.
 
-Baterias e motores elétricos seguram o veículo como a armação. Um motor a carvão e um elétrico no mesmo veículo repartem o trabalho.
+Baterias e motores elétricos seguram o veículo como o chassi. Um motor a carvão e um elétrico no mesmo veículo repartem o trabalho.
 
 O **motor a combustível** das máquinas não move veículos: use um dos seis acima.
 
@@ -89,7 +89,7 @@ Todos giram na mesma faixa: o maior tem mais força, não mais rotação. Motore
 ## Rodas e suspensão
 Clique na roda com a mão vazia:
 
-- **Agachado:** troca o tamanho.
+- **Agachado:** troca o tamanho da roda simples ou, se houver um pneu, tira-o.
 - **Em pé:** troca a suspensão. A cor da mola mostra qual é.
 
 | Roda | Sobe | Velocidade com o mesmo giro | Força |
@@ -109,6 +109,57 @@ Clique na roda com a mão vazia:
 - Rodas grandes empurram menos: use motor maior, marchas ou engrenagens.
 - **Rodas ligadas ao mesmo eixo precisam ser do mesmo tamanho**, ou a transmissão trava. Pequenas na frente e grandes atrás, como num trator, funciona se só um dos pares tiver motor.
 - Num carro alto e estreito a mola fica mais dura sozinha, para ele não tombar. O jogo também segura a arrancada, o freio, o volante e o balanço quando ele empinaria ou capotaria. Rodas mais afastadas e peso mais baixo liberam mais.
+
+## Pneus
+Clique numa roda com o pneu na mão. O que estava nela volta para a mochila, com o desgaste dele. O veículo precisa estar desmontado, e o trem de pouso não aceita pneu.
+
+| Pneu | Altura | Largura | Aguenta | Velocidade | Dura, em estrada | Estrada | Pedra | Terra | Lama | Areia |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Roda simples | 1, 2 ou 3 | 0,3 a 0,6 m | 9, 14 ou 40 t | 200 km/h | sempre | 1,4 | 1,4 | 1,4 | 0,9 a 1 | 0,9 a 1 |
+| Metálica | 1 | 0,25 m | 8 t | 60 km/h | 800 km | 0,8 | 1,1 | 1 | 0,6 | 0,5 |
+| Borracha sólida | 1 | 0,3 m | 7 t | 50 km/h | 400 km | 1,5 | 1,55 | 1,35 | 0,75 | 0,75 |
+| Industrial reforçada | 2 | 0,5 m | 16 t | 70 km/h | 500 km | 1,5 | **1,8** | 1,45 | 0,85 | 0,85 |
+| Empilhadeira | 1 | 0,45 m | 9 t | 35 km/h | 360 km | 1,75 | 1,45 | 1,1 | 0,55 | 0,55 |
+| Convencional | 1 | 0,3 m | 1,5 t | 160 km/h | 120 km | 1,6 | 1,35 | 1,4 | 0,7 | 0,7 |
+| Esportivo | 1 | 0,45 m | 1,1 t | 210 km/h | 50 km | **2** | 1,4 | 1,3 | 0,55 | 0,6 |
+| Alta velocidade | 1 | 0,3 m | 1 t | 320 km/h | 90 km | 1,6 | 1,2 | 1,1 | 0,5 | 0,5 |
+| Off-road | 2 | 0,55 m | 3 t | 130 km/h | 120 km | 1,35 | 1,5 | 1,7 | 1,4 | 1,25 |
+| Agrícola estreito | 2 | 0,3 m | 3,5 t | 50 km/h | 160 km | 1,2 | 1,25 | 1,6 | 1,55 | 0,95 |
+| Agrícola largo | 2 | 0,8 m | 5 t | 50 km/h | 160 km | 1,2 | 1,25 | 1,6 | 1,5 | **1,45** |
+| Tração profunda | 3 | 0,7 m | 9 t | 40 km/h | 140 km | 1,1 | 1,3 | **1,75** | **1,85** | 1,3 |
+| Trator pesado | 3 | 0,95 m | 16 t | 45 km/h | 220 km | 1,25 | 1,35 | 1,65 | 1,65 | 1,4 |
+| Mineração | 3 | 0,95 m | 45 t | 65 km/h | 300 km | 1,4 | 1,6 | 1,5 | 1,1 | 1,15 |
+| Mineração reforçado | 3 | 0,95 m | 60 t | 55 km/h | 600 km | 1,4 | **1,8** | 1,5 | 1,05 | 1,1 |
+| Carga extrema | 4 | 1,25 m | 110 t | 45 km/h | 500 km | 1,4 | 1,65 | 1,5 | 1,1 | 1,2 |
+
+"Aguenta" é por roda. Os números dos terrenos são aderência: mais alto freia, sobe e vira melhor.
+
+- **Lama e areia** seguram a roda, que afunda. Quanto mais larga e menos carregada, menos ela afunda.
+- **Peso ou velocidade acima do limite:** o pneu arrasta mais e se gasta depressa. Com peso demais, também agarra menos.
+- **Desgaste:** cresce com o peso, com freadas e derrapagens, e dobra na pedra, menos nos industriais e de mineração. Careca, sobra metade da aderência. O painel mostra o pior dos pneus.
+- **Conserto:** borracha na bigorna. A borracha sai do misturador, de 4 algas secas e 1 pó de carvão.
+- **O que é cada chão:** tijolos, concreto, tábuas, lajes e caminho de terra são estrada; pedra bruta, rocha; lama, argila e terra arada, lama; areia, cascalho e neve, areia; o resto é terra. Um datapack muda isso em `tags/block/structure/ground_*.json`.
+
+## Chassis
+Entre as rodas, o peso dobra o veículo como uma tábua entre duas cadeiras. O jogo calcula o ponto que mais sofre e mostra no painel quanto do limite está em uso, a partir de 30%.
+
+| Chassi | Peso | Uma fileira segura, num vão de 5 blocos |
+|---|---|---|
+| Leve | 25 kg | 28 t |
+| Médio | 60 kg | 52 t |
+| Pesado | 140 kg | 139 t |
+| Reforçado | 180 kg | 179 t, e demora 6 vezes mais para entortar |
+| Industrial | 450 kg | 587 t |
+| Modular | 18 kg | 20 t |
+| Modular com chapa de ferro | 45 kg | 42 t |
+| Modular com chapa de aço | 110 kg | 114 t |
+
+- Vale para peso espalhado. Todo no meio do vão, segura a metade. Num vão de 10 blocos, também a metade.
+- **Para aguentar mais:** chassi mais forte, outra fileira em cima (vale muito mais que ao lado) ou mais um eixo no meio.
+- **Acima de 100%:** o veículo arrasta e, andando, o chassi entorta no ponto mais fraco; com o dobro do limite, em uns 8 segundos. Buracos e saltos contam como peso a mais. Torto, ele segura só um terço.
+- **Conserto:** desmonte e clique no chassi torto com uma haste de aço.
+- **Modular:** liga-se sozinho às peças vizinhas, em qualquer desenho. Clique com a chapa para reforçar.
+- Só vale para quem anda no chão: barcos, aviões e naves não entortam.
 
 ## Ligar as peças
 Nada funciona só por estar perto. A força e a direção seguem as peças.
@@ -150,7 +201,7 @@ As rodas ligadas ao mesmo motor precisam girar iguais e para o mesmo lado, senã
 ### Asas móveis e leme
 - **Superfície de controle** só se mexe se uma barra de direção a ligar ao painel. Solta, fica parada como uma asa comum, e o jogo avisa.
 - Superfícies encostadas uma na outra, na mesma posição, são uma peça só: basta a barra tocar em uma.
-- No avião, use barras no lugar da armação do meio: uma linha do painel até a cauda e um braço para cada ponta de asa. Elas também seguram a fuselagem, pesam menos e quase não pegam vento.
+- No avião, use barras no lugar do chassi do meio: uma linha do painel até a cauda e um braço para cada ponta de asa. Elas também seguram a fuselagem, pesam menos e quase não pegam vento.
 - As rodas de um avião seguem a mesma regra. A da cauda, ligada, ajuda a virar na pista.
 
 ### Hélices

@@ -41,6 +41,8 @@
 | 8 | Veículos pesados | Controle industrial | caixa de marchas pesada |
 | 8 | Plasma | Tração elétrica | núcleo de plasma |
 | 9 | **Propulsão avançada** | Jatos, Plasma | propulsor, reator, giroscópio |
+| 7 | Chassis | Usinagem | chassi médio e chassi pesado |
+| 7 | Pneus | Usinagem | pneu convencional e pneu off-road |
 
 *(Corrigida no Módulo 52: a usinagem depende do tratamento térmico, porque só uma ferramenta temperada corta aço.)*
 

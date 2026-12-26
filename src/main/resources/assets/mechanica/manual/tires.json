@@ -1,0 +1,130 @@
+{
+ "order": 25,
+ "icon": "mechanica:off_road_tire",
+ "items": [
+  "mechanica:medium_chassis",
+  "mechanica:heavy_chassis",
+  "mechanica:reinforced_chassis",
+  "mechanica:industrial_chassis",
+  "mechanica:modular_chassis",
+  "mechanica:rubber"
+ ],
+ "steps": [
+  {
+   "yaw": 20,
+   "add": {
+    "-5 0 0": "mechanica:vehicle_frame[bent=false]",
+    "-3 0 0": "mechanica:medium_chassis[bent=false]",
+    "-1 0 0": "mechanica:heavy_chassis[bent=false]",
+    "1 0 0": "mechanica:reinforced_chassis[bent=false]",
+    "3 0 0": "mechanica:industrial_chassis[bent=false]",
+    "5 0 0": "mechanica:modular_chassis[plates=0,bent=false,east=true]",
+    "6 0 0": "mechanica:modular_chassis[plates=2,bent=false,west=true,up=true]",
+    "6 1 0": "mechanica:modular_chassis[plates=1,bent=false,down=true]"
+   },
+   "mark": [
+    "-5 0 0",
+    "-3 0 0",
+    "-1 0 0",
+    "1 0 0",
+    "3 0 0"
+   ]
+  },
+  {
+   "yaw": 20,
+   "add": {
+    "-5 0 0": "mechanica:vehicle_frame[bent=true]",
+    "-3 0 0": "mechanica:medium_chassis[bent=true]"
+   },
+   "mark": [
+    "-5 0 0",
+    "-3 0 0"
+   ]
+  },
+  {
+   "yaw": 20,
+   "add": {
+    "-6 1 0": "mechanica:vehicle_wheel[facing=north,spring=0,tire=7]",
+    "-4 1 0": "mechanica:vehicle_wheel[facing=north,spring=0,tire=8]",
+    "-1 1 0": "mechanica:vehicle_wheel[facing=north,spring=0,tire=10]",
+    "2 1 0": "mechanica:vehicle_wheel[facing=north,spring=0,tire=12]",
+    "6 1 0": "mechanica:vehicle_wheel[facing=north,spring=0,tire=15]"
+   },
+   "remove": [
+    "-5 0 0",
+    "-3 0 0",
+    "-1 0 0",
+    "1 0 0",
+    "3 0 0",
+    "5 0 0",
+    "6 0 0"
+   ],
+   "mark": [
+    "-6 1 0",
+    "-4 1 0",
+    "-1 1 0",
+    "2 1 0",
+    "6 1 0"
+   ]
+  },
+  {
+   "yaw": 20,
+   "add": {
+    "-7 -1 0": "minecraft:stone_bricks",
+    "-7 -1 1": "minecraft:stone_bricks",
+    "-6 -1 0": "minecraft:stone_bricks",
+    "-6 -1 1": "minecraft:stone_bricks",
+    "-5 -1 0": "minecraft:stone_bricks",
+    "-5 -1 1": "minecraft:stone_bricks",
+    "-4 -1 0": "minecraft:stone_bricks",
+    "-4 -1 1": "minecraft:stone_bricks",
+    "-3 -1 0": "minecraft:stone_bricks",
+    "-3 -1 1": "minecraft:stone_bricks",
+    "-2 -1 0": "minecraft:grass_block",
+    "-2 -1 1": "minecraft:grass_block",
+    "-1 -1 0": "minecraft:grass_block",
+    "-1 -1 1": "minecraft:grass_block",
+    "0 -1 0": "minecraft:grass_block",
+    "0 -1 1": "minecraft:grass_block",
+    "1 -1 0": "minecraft:mud",
+    "1 -1 1": "minecraft:mud",
+    "2 -1 0": "minecraft:mud",
+    "2 -1 1": "minecraft:mud",
+    "3 -1 0": "minecraft:mud",
+    "3 -1 1": "minecraft:mud",
+    "4 -1 0": "minecraft:stone",
+    "4 -1 1": "minecraft:stone",
+    "5 -1 0": "minecraft:stone",
+    "5 -1 1": "minecraft:stone",
+    "6 -1 0": "minecraft:stone",
+    "6 -1 1": "minecraft:stone",
+    "7 -1 0": "minecraft:stone",
+    "7 -1 1": "minecraft:stone",
+    "8 -1 0": "minecraft:stone",
+    "8 -1 1": "minecraft:stone"
+   },
+   "turn": {
+    "-6 1 0": [
+     1.333,
+     0.0
+    ],
+    "-4 1 0": [
+     1.333,
+     0.0
+    ],
+    "-1 1 0": [
+     1.333,
+     0.0
+    ],
+    "2 1 0": [
+     1.333,
+     0.0
+    ],
+    "6 1 0": [
+     1.333,
+     0.0
+    ]
+   }
+  }
+ ]
+}

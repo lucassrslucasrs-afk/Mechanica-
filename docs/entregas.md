@@ -11,7 +11,7 @@ Cada pessoa tem até 3 pedidos ao mesmo tempo.
 ## Como entregar
 1. Aceite. A **guia de carga** aparece na mochila.
 2. Junte os itens e clique com a guia, a pelo menos 300 blocos do destino. Eles viram um **caixote de carga**.
-3. Ponha o caixote no veículo, encostado na armação, antes de montar.
+3. Ponha o caixote no veículo, encostado no chassi, antes de montar.
 4. Chegando, desmonte o veículo, quebre o caixote e clique com ele em qualquer aldeão adulto ou no sino, a até 72 blocos do destino.
 
 Pedido de vários caixotes pode ser feito em várias viagens.
