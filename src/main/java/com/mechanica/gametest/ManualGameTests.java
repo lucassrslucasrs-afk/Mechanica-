@@ -85,6 +85,18 @@ public final class ManualGameTests {
         return scene;
     }
 
+    /** Prende as correias e barras do ultimo passo, com os cliques de um jogador. */
+    private static void attach(ServerLevel level, BlockPos origin, Lesson lesson, Map<BlockPos, BlockState> scene) {
+        FakePlayer player = FakePlayerFactory.getMinecraft(level);
+        for (Lesson.Belt b : lesson.steps().get(lesson.steps().size() - 1).belts()) {
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(scene.get(b.from()).is(ModBlocks.DRIVE_JOINT.get()) ? ModItems.DRIVESHAFTS.get(BeltKind.BAR).get() : ModItems.DRIVE_BELT.get(), 16));
+            for (BlockPos p : List.of(origin.offset(b.from()), origin.offset(b.to()))) {
+                level.getBlockState(p).useItemOn(player.getMainHandItem(), level, player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(p), Direction.UP, p, false));
+            }
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        }
+    }
+
     private static void clear(ServerLevel level, BlockPos origin, Map<BlockPos, BlockState> scene) {
         scene.keySet().forEach(p -> level.setBlock(origin.offset(p), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE));
     }
@@ -130,13 +142,7 @@ public final class ManualGameTests {
             Map<BlockPos, BlockState> scene = place(level, origin, lesson, last);
             BlockPos engine = scene.entrySet().stream().filter(e -> e.getValue().is(ModBlocks.FUEL_ENGINE.get())).findFirst().orElseThrow().getKey();
             ((Operable) level.getBlockEntity(origin.offset(engine))).useItem(new ItemStack(Items.COAL, 16), player);
-            for (Lesson.Belt b : lesson.steps().get(last).belts()) {
-                player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(scene.get(b.from()).is(ModBlocks.DRIVE_JOINT.get()) ? ModItems.DRIVESHAFTS.get(BeltKind.BAR).get() : ModItems.DRIVE_BELT.get(), 16));
-                for (BlockPos p : List.of(origin.offset(b.from()), origin.offset(b.to()))) {
-                    level.getBlockState(p).useItemOn(player.getMainHandItem(), level, player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(p), Direction.UP, p, false));
-                }
-                player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-            }
+            attach(level, origin, lesson, scene);
             checks.add(() -> {
                 double reference = omega(level, origin.offset(engine)) / lesson.steps().get(last).turn().get(engine).shaft();
                 helper.assertTrue(Math.abs(reference) > 0.1, lesson.id() + ": o motor nao gira");
@@ -184,6 +190,7 @@ public final class ManualGameTests {
             Lesson lesson = lesson(names.get(i));
             BlockPos origin = helper.absolutePos(new BlockPos(4, ABOVE + FLOOR_HEIGHT * (i + 9), 4));
             Map<BlockPos, BlockState> scene = place(level, origin, lesson, lesson.steps().size() - 1);
+            attach(level, origin, lesson, scene);
             BlockPos cockpit = origin.offset(scene.entrySet().stream().filter(e -> e.getValue().is(ModBlocks.COCKPIT.get())).findFirst().orElseThrow().getKey());
             level.getBlockState(cockpit).useWithoutItem(level, FakePlayerFactory.getMinecraft(level), new BlockHitResult(Vec3.atCenterOf(cockpit), Direction.UP, cockpit, false));
             UUID id = manager.nearest(cockpit.getX() + 0.5, cockpit.getY() + 0.5, cockpit.getZ() + 0.5, 6.0).orElse(null);

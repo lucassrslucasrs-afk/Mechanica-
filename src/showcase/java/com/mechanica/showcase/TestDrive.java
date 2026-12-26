@@ -61,11 +61,11 @@ final class TestDrive {
                     new Leg(60, 0, 0, 0, 30, GLFW.GLFW_KEY_R), new Leg(60, 1, 0, 0, 30), new Leg(60, 0, 0, 1, 0))),
             new Ride("montado", 88, 2, 5.0F, 120.0F, List.of(new Leg(60, 0, 0, 0, 10), new Leg(60, 1, 0, 0, 40), new Leg(60, 1, 1, 0, 0), new Leg(80, 0, 0, 1, 0))),
             new Ride("eletrico", 102, 2, 6.0F, 120.0F, List.of(new Leg(40, 0, 0, 0, 10), new Leg(100, 1, 0, 0, 50), new Leg(60, 1, 1, 0, 0), new Leg(80, 0, 0, 1, 40), new Leg(60, -1, 0, 0, 0), new Leg(40, 0, 0, 1, 0))),
-            new Ride("carrinho", 118, 2, 6.0F, 215.0F, List.of(new Leg(40, 0, 0, 0, 6), new Leg(100, 1, 0, 0, 40), new Leg(60, 1, 1, 0, 0), new Leg(80, 0, 0, 1, 0))),
+            new Ride("carrinho", 118, 2, 6.0F, 50.0F, List.of(new Leg(40, 0, 0, 0, 6), new Leg(100, 1, 0, 0, 40), new Leg(60, 1, 1, 0, 0), new Leg(80, 0, 0, 1, 0))),
             // de noite, com farois e buzina
-            new Ride("passeio", 134, 2, 9.0F, 215.0F, List.of(new Leg(60, 0, 0, 0, 10), new Leg(80, 1, 0, 0, 40), new Leg(60, 1, 1, 0, 30), new Leg(60, 0, 0, 1, 0, GLFW.GLFW_KEY_N),
+            new Ride("passeio", 134, 2, 9.0F, 50.0F, List.of(new Leg(60, 0, 0, 0, 10), new Leg(80, 1, 0, 0, 40), new Leg(60, 1, 1, 0, 30), new Leg(60, 0, 0, 1, 0, GLFW.GLFW_KEY_N),
                     new Leg(60, 0, 0, 0, 15, GLFW.GLFW_KEY_J), new Leg(60, 1, 0, 0, 30), new Leg(60, 0, 0, 1, 6, GLFW.GLFW_KEY_J))),
-            new Ride("caminhonete", 150, 2, 11.0F, 215.0F, List.of(new Leg(60, 0, 0, 0, 10), new Leg(100, 1, 0, 0, 50), new Leg(60, 1, -1, 0, 0), new Leg(80, 0, 0, 1, 0))));
+            new Ride("caminhonete", 150, 2, 11.0F, 50.0F, List.of(new Leg(60, 0, 0, 0, 10), new Leg(100, 1, 0, 0, 50), new Leg(60, 1, -1, 0, 0), new Leg(80, 0, 0, 1, 0))));
 
     private final int parkZ;
     private final BiConsumer<Minecraft, String> camera;

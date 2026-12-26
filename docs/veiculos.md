@@ -11,6 +11,10 @@ Construa com blocos, clique no **painel de comando** e pilote. A frente do veíc
 - **Asa:** clique agachado a põe em pé, como cauda. **Superfície de controle:** igual, com a parte vermelha móvel; o lugar dela decide a função.
 - **Roda:** o eixo entra pelo lado de dentro. Clique no fim de um eixo, ou na lateral do carro, para colocá-la. Vem em três tamanhos; ver [Rodas e suspensão](#rodas-e-suspensão).
 - **Barra de direção:** leva os comandos do painel até as rodas e as superfícies de controle. Liga-se sozinha ao que encosta.
+- **Lataria**, **lataria inclinada** e **para-brisa:** 10, 8 e 8 kg. Seguram o veículo como a armação. Clique com um corante para pintar a peça; a cor vai com o bloco quebrado.
+- **Farol:** ilumina para onde ele olha. No chão, um clique o acende; pilotando, `J` acende ou apaga todos.
+- **Buzina:** clique no chão, ou `N` pilotando.
+- **Porta-malas** (20 kg): um baú de 27 espaços que abre com um clique mesmo montado e andando. O que está dentro não pesa.
 - **Envelope de balão:** feche uma caixa oca com ele. **Cilindro de hidrogênio** (5 kg): use no painel; só entra o que equilibra o peso.
 
 ## Motores
@@ -161,10 +165,14 @@ A [cola forte](nucleo-de-fisica.md) também prende blocos ao veículo.
 | Avião | abaixa / levanta o nariz | inclina | mais / menos aceleração |
 | Dirigível | anda / ré | vira | sobe / desce |
 
-`R` dá a partida e desliga. `V` e `Z` trocam a marcha, e `B` solta ou prende a embreagem; as três podem ser mudadas nos controles do jogo. `G`, parado, desmonta onde o veículo está; tombado, `G` o desvira primeiro. Agachar levanta.
+`R` dá a partida e desliga. `V` e `Z` trocam a marcha, e `B` solta ou prende a embreagem; as três podem ser mudadas nos controles do jogo. `J` acende os faróis e `N` buzina. `G`, parado, desmonta onde o veículo está; tombado, `G` o desvira primeiro. Agachar levanta.
 
 ## Receitas que funcionam
 - **Carro:** rodas de trás com o motor atravessado entre elas, uma ponta para cada roda; barra de direção entre as da frente, subindo até o painel; armação e assento.
+- **Carrinho utilitário:** o mesmo carro, com um motor elétrico comum, duas baterias avançadas entre os eixos e porta-malas em cima do eixo de trás. Chegou a 37 km/h.
+- **Carro de passeio** (lição do manual): motor montado por peças, caixa de marchas e tração atrás; barras de direção na frente; quatro assentos, lataria, faróis, buzina e porta-malas. Passou dos 70 km/h.
+- **Caminhonete** (lição do manual): motor em V na frente com um radiador, cardã por baixo e tração atrás. KMH.
+- **Fora de estrada:** rodas de 3 blocos com mola macia e dois motores pesados numa engrenagem grande; sobe degraus de 1 bloco.
 - **Helicóptero:** motor, Eixo de Curva para cima, um eixo e dois rotores de 9 blocos, em cima do meio do peso. Se o peso estiver longe do rotor, o jogo avisa ao montar.
 - **Avião:** motor no nariz com a hélice de 5 blocos encostada na ponta, asa de 5 blocos para cada lado, superfícies nas pontas e na cauda, uma em pé atrás, todas ligadas ao painel por barras, 2 rodas sob a asa e 1 na cauda. Acelere na pista por uns 6 segundos e segure para trás. Se a asa estiver na frente demais, o jogo avisa ao montar.
 - **Dirigível:** caixa de 9 × 9 × 16, 11 cilindros, uma hélice para cima e uma de cada lado, ligadas ao mesmo motor por juntas e engrenagens.

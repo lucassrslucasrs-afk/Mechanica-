@@ -1,6 +1,11 @@
 # Mudanças
 
 ## Em desenvolvimento
+- **Lataria:** inteira, inclinada e para-brisa. Segura o veículo sem cola, é leve, e um corante pinta cada peça.
+- **Faróis:** a tecla `J` acende todos, e eles iluminam o caminho com o veículo andando.
+- **Buzina:** tecla `N`.
+- **Porta-malas:** 27 pilhas; abre com um clique também com o veículo montado, pelo piloto, passageiros ou quem estiver do lado.
+- **Duas lições novas no manual:** um carro de passeio de quatro lugares e uma caminhonete.
 - **Veículos elétricos:** os motores elétricos montados por peças movem carros, hélices e tudo que um motor de veículo move, com a energia das baterias a bordo. A bateria precisa de um cabo dos terminais até o motor.
 - **Num veículo eles dão o dobro:** 60 kW na carcaça comum e 240 kW na industrial, se as baterias aguentarem. Ligam na hora, sem partida, e não soltam fumaça.
 - **Frear devolve energia** para as baterias.

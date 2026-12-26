@@ -246,24 +246,28 @@ final class Garage {
         y.put(facing("engine_radiator", Direction.EAST), 2, 1, 1);
         y.put("vehicle_frame", 0, 1, 1);
         y.put("vehicle_frame", 1, 1, 1);
-        for (int left = -1; left <= 1; left++) {
-            y.put(left == 0 ? paint(facing("car_body", Direction.SOUTH), color) : facing("headlight", Direction.SOUTH), -1, left, 1);
+        BlockState skin = paint(facing("car_body", Direction.SOUTH), color);
+        BlockState bed = paint(facing("car_body", Direction.SOUTH), DyeColor.GRAY);
+        for (int left = -2; left <= 2; left++) {
+            boolean side = Math.abs(left) == 2;
+            y.put(side ? facing("headlight", Direction.SOUTH) : skin, -1, left, 1);
             y.put(paint(facing("windshield", Direction.SOUTH), color), -1, left, 2);
-            y.put(paint(facing("car_body", Direction.SOUTH), color), 2, left, 2);
-            y.put(facing("car_trunk", Direction.NORTH), 3, left, 2);
-            y.put(paint(facing("car_body", Direction.SOUTH), color), 9, left, 2);
-            for (int back = 4; back <= 8; back++) {
-                y.put("vehicle_frame", back, left, 2);
+            y.put(skin, 2, left, 2);
+            y.put(skin, 2, left, 3);
+            for (int back = 3; back <= 9; back++) {
+                y.put(bed, back, left, 2);
+                if (side || back == 9) {
+                    y.put(skin, back, left, 3);
+                }
             }
-        }
-        for (int side : new int[] {-2, 2}) {
-            for (int back = 2; back <= 9; back++) {
-                y.put(paint(facing("car_body", Direction.SOUTH), color), back, side, 2);
+            if (side) {
+                for (int back = 0; back <= 1; back++) {
+                    y.put(skin, back, left, 1);
+                    y.put(skin, back, left, 2);
+                }
+            } else {
+                y.put(facing("car_trunk", Direction.NORTH), 3, left, 3);
             }
-        }
-        for (int side : new int[] {-1, 1}) {
-            y.put(paint(facing("car_body", Direction.SOUTH), color), 0, side, 2);
-            y.put(paint(facing("car_body", Direction.SOUTH), color), 1, side, 2);
         }
     }
 

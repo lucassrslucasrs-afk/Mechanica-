@@ -918,7 +918,7 @@
   "manual.mechanica.pickup": "A pickup truck",
   "manual.mechanica.pickup.1": "V engine at the front with a radiator against it. Its weight keeps the steering wheels on the ground.",
   "manual.mechanica.pickup.2": "A driveshaft carries the power underneath to the rear axle. Attach the bar to both joints and keep its path clear.",
-  "manual.mechanica.pickup.3": "A bed of frames and body panels. Keep the load between the axles: behind the wheels it lifts the front and the car stops steering.",
+  "manual.mechanica.pickup.3": "A cab and a bed of body panels. Keep the load between the axles: behind the wheels it lifts the front and the car stops steering.",
   "manual.mechanica.wheels": "Wheels, springs and gears",
   "manual.mechanica.wheels.1": "Sneak and click a wheel with an empty hand to change its size: 1, 2 or 3 blocks. Bigger wheels are faster and climb a full block, but push less.",
   "manual.mechanica.wheels.2": "Standing, a click changes the spring: gold is normal, green is soft, red is firm. Wheels on the same shaft must be the same size.",

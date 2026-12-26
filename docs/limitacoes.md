@@ -5,11 +5,12 @@
 
 ## Anunciado no plano e ainda não disponível ao jogador
 - Eletricidade não dá choque nem curto na água, e não conversa com a energia (FE) de outros mods.
-- Baterias viajam num veículo sem perder a carga, mas ainda não alimentam nada nele; a luz fica como estava ao montar.
 - Canos não acompanham a temperatura do fluido, não guardam nada e não levam gases; canos de vapor não perdem pressão nem calor.
 - A bomba puxa água ou lava do mundo sem gastar o bloco.
 - A caldeira não explode: o fogo se regula, falta de água o apaga e uma válvula solta o excesso.
-- Num veículo montado, as máquinas não trabalham e os baús não abrem; só as peças de veículo funcionam. É preciso desmontar para abastecer.
+- Num veículo montado, as máquinas não trabalham e os baús comuns não abrem: use o porta-malas. Funis não o alcançam enquanto montado, e o que ele leva não pesa.
+- A luz dos faróis só é desenhada: não impede monstros de nascer. Ela não gasta energia, e a de veículos a mais de 64 blocos não aparece.
+- A lataria inclinada não tem peça de canto, e o para-brisa é aberto dos lados.
 - A relação das engrenagens não muda o empuxo das hélices. O rotor do helicóptero e as hélices laterais do dirigível obedecem ao painel sem barra.
 - Duas rodas do mesmo eixo podem girar em velocidades diferentes na curva, sem diferencial. As marchas não mudam o empuxo das hélices, e o motor não segura o carro ao tirar o pé.
 - O dirigível empina ao andar, porque as hélices ficam bem abaixo do balão, e o jogo alivia a força para ele não virar.
@@ -31,7 +32,7 @@
 - Sinal de redstone solta o corpo, mas não o prende de volta.
 - O JEI não mostra o que vai ao cadinho nem as ligas; use `/mechanica recipe`. O EMI não foi testado.
 - No modo Pacífico não há varas de blaze, então não há motor grande.
-- A montadora tem 57 opções trocadas uma a uma; clicar com a peça pronta escolhe direto.
+- A montadora tem 76 opções trocadas uma a uma; clicar com a peça pronta escolhe direto.
 - Areia no moedor pequeno é lenta.
 - As mensagens dos blocos usam sempre Celsius.
 
