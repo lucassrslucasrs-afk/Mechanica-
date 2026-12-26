@@ -8,8 +8,10 @@ package com.mechanica.structures.vehicle;
  * @param clutch solta ou prende a embreagem
  * @param lights acende ou apaga os farois
  * @param horn toca a buzina
+ * @param gear recolhe ou baixa o trem de pouso
+ * @param flaps passa os flapes para a posicao seguinte
  */
-public record PilotActions(boolean engine, int shift, boolean clutch, boolean lights, boolean horn) {
+public record PilotActions(boolean engine, int shift, boolean clutch, boolean lights, boolean horn, boolean gear, boolean flaps) {
     public static final PilotActions NONE = new PilotActions(false, 0, false);
 
     /** Vem da rede: qualquer valor vira -1, 0 ou 1. */
@@ -19,5 +21,9 @@ public record PilotActions(boolean engine, int shift, boolean clutch, boolean li
 
     public PilotActions(boolean engine, int shift, boolean clutch) {
         this(engine, shift, clutch, false, false);
+    }
+
+    public PilotActions(boolean engine, int shift, boolean clutch, boolean lights, boolean horn) {
+        this(engine, shift, clutch, lights, horn, false, false);
     }
 }

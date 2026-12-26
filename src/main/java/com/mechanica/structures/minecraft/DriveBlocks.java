@@ -41,6 +41,9 @@ public final class DriveBlocks {
         if (state.getBlock() instanceof AssembledMotorBlock motor) {
             return motor.vehicleBlock(state) == null ? null : DriveTrace.Node.of(Map.of(LevelStructureView.toFace(AssembledMotorBlock.shaftSide(state)), Transmission.DIRECT));
         }
+        if (WheelBlock.folds(state)) {
+            return null;
+        }
         if (state.getBlock() instanceof WheelBlock) {
             return DriveTrace.Node.of(Map.of(LevelStructureView.toFace(state.getValue(WheelBlock.FACING)).opposite(), Transmission.DIRECT));
         }

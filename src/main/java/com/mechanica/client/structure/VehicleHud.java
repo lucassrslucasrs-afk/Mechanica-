@@ -3,6 +3,7 @@ package com.mechanica.client.structure;
 import com.mechanica.client.ClientConfig;
 import com.mechanica.registry.ModInstruments;
 import com.mechanica.structures.entity.StructureEntity;
+import com.mechanica.structures.vehicle.FlightReading;
 import com.mechanica.structures.vehicle.GearReading;
 import com.mechanica.structures.vehicle.Instruments;
 import com.mechanica.structures.vehicle.VehicleKind;
@@ -26,6 +27,10 @@ final class VehicleHud {
     private static final int NORMAL = 0xFFFFFF;
     private static final int ALERT = 0xFF5555;
     private static final double LOW_FUEL = 0.1;
+    /** Perto demais do estol. */
+    private static final double SLOW = 1.1;
+    /** Mais alto que isto o painel nao mede (m). */
+    private static final double FAR = 35.0;
     private static final double RED_LINE = 0.95;
 
     private record Line(Component text, int color) {}
@@ -57,7 +62,19 @@ final class VehicleHud {
         List<Line> out = new ArrayList<>();
         out.add(new Line(Component.translatable("vehicle.mechanica.kind." + i.kind().name().toLowerCase(Locale.ROOT)).append(": ")
                 .append(Component.translatable(i.state().translationKey())), NORMAL));
-        out.add(reading(ModInstruments.AIRSPEED.get().translationKey(), "%.0f km/h", 3.6 * i.airspeed()));
+        boolean slow = i.flight().shown() && i.flight().height() > 1.0 && i.airspeed() < SLOW * i.flight().stall();
+        out.add(new Line(reading(ModInstruments.AIRSPEED.get().translationKey(), "%.0f km/h", 3.6 * i.airspeed()).text(), slow ? ALERT : NORMAL));
+        if (i.flight().shown()) {
+            FlightReading f = i.flight();
+            if (Double.isFinite(f.stall())) {
+                out.add(reading("vehicle.mechanica.stall", "%.0f km/h", 3.6 * f.stall()));
+            }
+            out.add(reading("vehicle.mechanica.height", f.height() >= FAR ? "> %.0f m" : "%.0f m", Math.min(FAR, f.height())));
+            out.add(new Line(Component.translatable("vehicle.mechanica.flaps", Math.round(100.0 * f.flaps()), VehicleInput.FLAPS.getTranslatedKeyMessage()), NORMAL));
+            if (!Double.isNaN(f.gear())) {
+                out.add(new Line(Component.translatable("vehicle.mechanica.landing_gear." + (f.gear() == 0.0 ? "down" : f.gear() == 1.0 ? "up" : "moving"), VehicleInput.LANDING_GEAR.getTranslatedKeyMessage()), NORMAL));
+            }
+        }
         out.add(reading(ModInstruments.COMPASS.get().translationKey(), "%.0f°", i.headingDegrees()));
         if (!i.kind().drives()) {
             out.add(reading(ModInstruments.ALTIMETER.get().translationKey(), "%.0f m", i.altitude()));

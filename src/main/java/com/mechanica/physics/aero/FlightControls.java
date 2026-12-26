@@ -26,6 +26,11 @@ public final class FlightControls {
 
     private final List<ControlSurface> surfaces;
     private final double[] deflection;
+    /** Quanto os flapes baixam (rad), sobrando curso para os ailerons, e a velocidade deles (rad/s). */
+    private static final double FLAP_ANGLE = 0.24;
+    private static final double FLAP_RATE = 0.12;
+    private double flaps;
+    private double lowered;
 
     /** @param deflections estado salvo; nulo = todas neutras */
     public FlightControls(List<ControlSurface> surfaces, double[] deflections) {
@@ -43,6 +48,16 @@ public final class FlightControls {
                 deflection[i] = Math.clamp(deflections[i], -limit, limit);
             }
         }
+    }
+
+    /** Baixa as superficies da asa dos dois lados, para voar mais devagar. @param setting de 0 a 1 */
+    public void setFlaps(double setting) {
+        flaps = Math.clamp(setting, 0.0, 1.0);
+    }
+
+    /** Quanto os flapes estao baixados agora (rad). */
+    public double lowered() {
+        return lowered;
     }
 
     public List<ControlSurface> surfaces() {
@@ -96,16 +111,22 @@ public final class FlightControls {
             throw new IllegalArgumentException("seconds deve ser > 0: " + seconds);
         }
         double[][] a = authority(body.mass().center(), axes);
+        lowered += Math.clamp(flaps * FLAP_ANGLE - lowered, -FLAP_RATE * seconds, FLAP_RATE * seconds);
         for (int i = 0; i < deflection.length; i++) {
             ControlSurface s = surfaces.get(i);
             double command = Math.clamp(a[i][0] * input.pitch() + a[i][1] * input.roll() + a[i][2] * input.yaw(), -1.0, 1.0);
             Vector3d point = body.toWorld(s.strip().surface().position(), new Vector3d());
             double speed = body.velocityAt(point, new Vector3d()).sub(air.wind()).length();
             double limit = s.reachable(0.5 * air.density() * speed * speed);
-            double target = Math.clamp(command * s.maxDeflectionRad(), -limit, limit);
+            double target = Math.clamp(command * s.maxDeflectionRad() + (onWing(a[i], s, axes) ? lowered : 0.0), -limit, limit);
             double step = s.rateRadPerS() * seconds;
             deflection[i] = Math.clamp(deflection[i] + Math.clamp(target - deflection[i], -step, step), -limit, limit);
         }
+    }
+
+    /** Deitada, e longe da cauda: serve de flape. */
+    private static boolean onWing(double[] authority, ControlSurface s, FlightAxes axes) {
+        return Math.abs(authority[0]) < 0.5 && s.strip().surface().up().dot(axes.up()) > 0.5;
     }
 
     /** Aplica as forcas das superficies moveis para o proximo passo. */

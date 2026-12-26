@@ -220,7 +220,9 @@ public final class ModBlocks {
             vehicle());
     public static final DeferredBlock<ControlSurfaceBlock> CONTROL_SURFACE = REGISTER.registerBlock("control_surface", ControlSurfaceBlock::new,
             vehicle());
-    public static final DeferredBlock<WheelBlock> VEHICLE_WHEEL = REGISTER.registerBlock("vehicle_wheel", WheelBlock::new,
+    public static final DeferredBlock<WheelBlock> VEHICLE_WHEEL = REGISTER.registerBlock("vehicle_wheel", p -> new WheelBlock(false, p),
+            vehicle());
+    public static final DeferredBlock<WheelBlock> LANDING_GEAR = REGISTER.registerBlock("landing_gear", p -> new WheelBlock(true, p),
             vehicle());
     public static final DeferredBlock<SteeringRodBlock> STEERING_ROD = REGISTER.registerBlock("steering_rod", SteeringRodBlock::new,
             vehicle());

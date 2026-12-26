@@ -106,6 +106,12 @@ class VehicleBuilderTest {
             return this;
         }
 
+        /** Trem de pouso: o bloco fica um acima do chao. */
+        Craft gear(int x, int y, int z) {
+            put(VehicleBlock.wheel(new WheelSpec(WheelSize.SMALL, Suspension.NORMAL, true)), 60, x, y, z);
+            return this;
+        }
+
         Craft rod(int x, int y, int z) {
             return put(VehicleBlock.of(Kind.STEERING_ROD), 8, x, y, z);
         }

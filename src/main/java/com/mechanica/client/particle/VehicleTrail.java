@@ -87,7 +87,7 @@ public final class VehicleTrail {
                 continue;
             }
             double drop = vehicle.motions().angle(b.spring(), 1.0);
-            Vector3d at = world(vehicle.replica().current(), b.pos(), new Vec3(0.5, AXLE - drop - radius, 0.5));
+            Vector3d at = world(vehicle.replica().current(), b.pos(), new Vec3(0.5, AXLE - drop - radius - (WheelBlock.folds(b.state()) ? 1.0 : 0.0), 0.5));
             BlockState ground = level.getBlockState(BlockPos.containing(at.x, at.y - 0.2, at.z));
             if (!ground.isAir() && ground.getFluidState().isEmpty()) {
                 level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, ground), at.x, at.y + 0.1, at.z, 0.0, 0.1, 0.0);

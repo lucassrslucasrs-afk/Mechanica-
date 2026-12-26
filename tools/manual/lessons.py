@@ -332,6 +332,31 @@ airplane = dict(id='airplane', icon='wing', items=['wing', 'control_surface', 'e
     dict(turn={**{p: FAST for p in nose}, **{p: FAST for p in gear}}, text=('Espaço aumenta o motor e Ctrl diminui. Corra em linha reta e puxe com S para subir. Se aparecer "estol", abaixe o nariz com W.', 'Space raises the throttle and Ctrl lowers it. Run straight and pull with S to climb. If "stall" appears, lower the nose with W.')),
 ])
 
+# ---------- bimotor de quatro lugares (o mesmo da vitrine) ----------
+def cabin16():
+    out = {}
+    for b in range(13):
+        for l in (-1, 0, 1):
+            for u in range(2, 4 if b == 0 else 5 if b == 1 else 6):
+                if l == 0 and u == 2: out[at(b, l, u)] = 'steering_rod'
+                elif b == 0 and u == 3: out[at(b, l, u)] = skin('car_slope', 'white')
+                elif b == 1 and u == 4: out[at(b, l, u)] = skin('windshield', 'white')
+                elif l and u == 4 and b in (3, 5, 7): out[at(b, l, u)] = skin('hull_window', 'white')
+                elif l or u == 5 or b == 12: out[at(b, l, u)] = skin('car_body', 'red' if u == 3 else 'white')
+    out.update({at(1, 0, 3): 'cockpit[facing=north]', **{at(b, 0, 3): 'vehicle_seat[facing=south]' for b in (2, 4, 6, 8)}, **{at(8, l, 2): 'steering_rod' for l in (-1, 1)}, **{at(b, 0, 2): 'steering_rod' for b in (13, 14, 15)}})
+    return out
+def foil(kind, up): return f"{kind}[facing=south,upright={str(up).lower()}]"
+wings16 = {**{at(b, s * i, 2): foil('wing', False) for b in (5, 6, 7) for s in (-1, 1) for i in range(2, 10)}, **{at(14, s * i, 2): foil('wing', False) for s in (-1, 1) for i in (1, 2, 3)}, **{at(14, 0, u): foil('wing', True) for u in (3, 4, 5)}}
+flaps16 = {**{at(8, s * i, 2): foil('control_surface', False) for s in (-1, 1) for i in range(2, 10)}, **{at(15, s * i, 2): foil('control_surface', False) for s in (-1, 1) for i in (1, 2, 3)}, **{at(15, 0, u): foil('control_surface', True) for u in (3, 4, 5)}}
+motors16 = {at(5, s * 5, 3): 'vehicle_engine[facing=north]' for s in (-1, 1)}; props16 = {at(4, s * 5, 3): 'propeller[facing=south,size=1]' for s in (-1, 1)}
+gear16 = {at(1, 0, 1): 'landing_gear[facing=east,spring=0,tire=0]', at(7, -3, 1): 'landing_gear[facing=west,spring=0,tire=0]', at(7, 3, 1): 'landing_gear[facing=east,spring=0,tire=0]'}
+twin = dict(id='twin', yaw=215, icon='landing_gear', items=['landing_gear'], title=('Um bimotor', 'A twin-engine plane'), steps=[
+    dict(add={**cabin16(), **gear16}, mark=list(gear16), text=('O trem de pouso fica um bloco acima do chão: a perna desce dele. Ponha um na frente, ligado à barra de direção, e dois logo atrás do peso.', 'Landing gear goes one block above the ground: its leg reaches down. Put one at the front, touching a steering rod, and two just behind the weight.')),
+    dict(add={**wings16, **motors16, **props16}, mark=[*motors16, *props16], turn={p: FAST for p in (*motors16, *props16)}, text=('Um motor em cima de cada asa, à mesma distância do meio, com a hélice encostada na frente. Cada motor leva o próprio carvão.', 'One engine on top of each wing, at the same distance from the middle, with a propeller touching its front. Each engine carries its own coal.')),
+    dict(yaw=35, add=flaps16, mark=[p for p in flaps16 if p[2] == at(8, 0, 0)[2]], text=('Superfícies ao longo de toda a asa fazem duas coisas: viram o avião e, com U, baixam juntas como flapes, para voar mais devagar.', 'Surfaces along the whole wing do two jobs: they bank the plane and, with U, drop together as flaps so it can fly slower.')),
+    dict(turn={p: FAST for p in (*motors16, *props16)}, text=('No ar, K recolhe o trem e o avião corre mais. Para pousar, baixe o trem, alinhe com a pista e segure Ctrl: ele desce devagar, arredonda e freia sozinho.', 'In the air, K folds the gear and the plane goes faster. To land, lower it, line up with the runway and hold Ctrl: it comes down gently, flares and brakes by itself.')),
+])
+
 # ---------- 15 entregas ----------
 hauling = {**seat, **drive, **back, **front, **rods}; BOARD = (4, 0, 0); load = {at(2, 0, 2): 'freight_crate[load=0]', at(3, -1, 2): 'freight_crate[load=0]'}
 deliveries = dict(id='deliveries', icon='contract_board', items=['contract_board', 'freight_crate', 'waybill', 'coal_lode', 'copper_lode', 'iron_lode'], title=('Entregas e jazidas', 'Deliveries and lodes'), steps=[
@@ -350,4 +375,4 @@ trouble = dict(id='trouble', icon='minecraft:iron_ingot', items=['machine_contro
     dict(remove=[(3, 0, 1)], turn=turning((E, S1, S2, P), FAST), mark=[P], text=('Máquinas se gastam. Clique com um lingote de ferro para consertar. Num veículo, o painel avisa peça solta, engrenagem travada e falta de força.', 'Machines wear out. Click with an iron ingot to repair. In a vehicle, the panel warns about loose parts, jammed gears and lack of power.')),
 ])
 
-LESSONS = [power, free, gears, cardan, line, metal, machining, engine, engines, electricity, emotors, steam, core, bearing, piston, car, ecar, roadster, pickup, truck, hybrid, boat, ship, submarine, wheels, helicopter, airplane, deliveries, trouble]
+LESSONS = [power, free, gears, cardan, line, metal, machining, engine, engines, electricity, emotors, steam, core, bearing, piston, car, ecar, roadster, pickup, truck, hybrid, boat, ship, submarine, wheels, helicopter, airplane, twin, deliveries, trouble]

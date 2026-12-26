@@ -135,6 +135,9 @@ final class DriveBuilder {
 
     /** O eixo da roda precisa ficar de lado, senao ela so arrasta. */
     private boolean rolls(GridPos wheel) {
+        if (!nodes.containsKey(wheel)) { // trem de pouso: nenhum eixo o gira
+            return false;
+        }
         Face end = nodes.get(wheel).ends().keySet().iterator().next();
         GridPos d = new GridPos(0, 0, 0).relative(end);
         return Math.abs(new Vector3d(d.x(), d.y(), d.z()).dot(axes.right())) > 0.5;
@@ -191,7 +194,7 @@ final class DriveBuilder {
     }
 
     private boolean outside(GridPos wheel, Face side) {
-        return nodes.get(wheel).ends().containsKey(side.opposite());
+        return nodes.containsKey(wheel) && nodes.get(wheel).ends().containsKey(side.opposite());
     }
 
     private Collection<GridPos> of(VehicleBlock.Kind kind) {

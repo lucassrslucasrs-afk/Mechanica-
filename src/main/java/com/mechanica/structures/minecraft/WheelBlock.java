@@ -26,35 +26,46 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * Roda com suspensao. O eixo aponta para {@code facing}, de lado em relacao a frente do veiculo. Um clique com a mao vazia troca a
- * suspensao, e agachado, o tamanho.
+ * suspensao, e agachado, o tamanho. O trem de pouso e uma roda pequena numa perna que se recolhe para dentro do bloco.
  */
 public final class WheelBlock extends HorizontalDirectionalBlock implements VehiclePart, EntityBlock {
-    public static final MapCodec<WheelBlock> CODEC = simpleCodec(WheelBlock::new);
     /** Indice em {@link WheelSize}. */
     public static final IntegerProperty TIRE = IntegerProperty.create("tire", 0, WheelSize.values().length - 1);
     /** Indice em {@link Suspension}. */
     public static final IntegerProperty SPRING = IntegerProperty.create("spring", 0, Suspension.values().length - 1);
+    private static final double LEG_KG = 35.0;
     /** A parte de baixo rola sobre degraus de meio bloco em vez de bater neles. */
     private static final VoxelShape SOLID = Block.box(0, 8, 0, 16, 16, 16);
     /** As maiores passam por cima de um bloco inteiro. */
     private static final VoxelShape HIGH = Block.box(0, 12, 0, 16, 16, 16);
 
-    public WheelBlock(BlockBehaviour.Properties properties) {
+    private final boolean folds;
+    private final MapCodec<WheelBlock> codec;
+
+    public WheelBlock(boolean folds, BlockBehaviour.Properties properties) {
         super(properties);
+        this.folds = folds;
+        this.codec = simpleCodec(p -> new WheelBlock(folds, p));
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(TIRE, 0).setValue(SPRING, 0));
     }
 
     public static WheelSpec spec(BlockState state) {
-        return new WheelSpec(WheelSize.values()[state.getValue(TIRE)], Suspension.values()[state.getValue(SPRING)]);
+        return new WheelSpec(WheelSize.values()[state.getValue(TIRE)], Suspension.values()[state.getValue(SPRING)], folds(state));
+    }
+
+    /** E um trem de pouso. */
+    public static boolean folds(BlockState state) {
+        return state.getBlock() instanceof WheelBlock w && w.folds;
     }
 
     @Override
     protected MapCodec<WheelBlock> codec() {
-        return CODEC;
+        return codec;
     }
 
     @Override
@@ -72,7 +83,7 @@ public final class WheelBlock extends HorizontalDirectionalBlock implements Vehi
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide) {
-            BlockState now = state.cycle(player.isShiftKeyDown() ? TIRE : SPRING);
+            BlockState now = state.cycle(player.isShiftKeyDown() && !folds ? TIRE : SPRING);
             level.setBlock(pos, now, Block.UPDATE_ALL);
             Effects.play(level, pos, ModSounds.ADJUST, 0.6F, player.isShiftKeyDown() ? 0.8F : 1.0F);
             WheelSpec spec = spec(now);
@@ -84,7 +95,7 @@ public final class WheelBlock extends HorizontalDirectionalBlock implements Vehi
 
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return state.getValue(TIRE) == 0 ? SOLID : HIGH;
+        return folds ? Shapes.block() : state.getValue(TIRE) == 0 ? SOLID : HIGH;
     }
 
     @Override
@@ -99,6 +110,6 @@ public final class WheelBlock extends HorizontalDirectionalBlock implements Vehi
 
     @Override
     public double massKg(BlockState state) {
-        return spec(state).size().massKg();
+        return spec(state).size().massKg() + (folds ? LEG_KG : 0.0);
     }
 }

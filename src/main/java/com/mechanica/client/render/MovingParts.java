@@ -103,6 +103,7 @@ final class MovingParts {
             Map.entry("industrial_engine_block_7", INDUSTRIAL),
             Map.entry("cockpit", List.of(part("steering_wheel", WORK, spin(Z, 8, 6, 3.2, 1.0)))),
             Map.entry("vehicle_wheel", List.of(part("wheel_tire", SHAFT, spin(Z, 8, 7, 8, 1.0)))),
+            Map.entry("landing_gear", List.of(part("wheel_tire", SHAFT, spin(Z, 8, 7, 8, 1.0)))),
             Map.entry("vehicle_wheel_medium", List.of(part("wheel_tire_medium", SHAFT, spin(Z, 8, 7, 8, 1.0)))),
             Map.entry("vehicle_wheel_large", List.of(part("wheel_tire_large", SHAFT, spin(Z, 8, 7, 8, 1.0)))),
             Map.entry("stern_tube", List.of(AXLE)),

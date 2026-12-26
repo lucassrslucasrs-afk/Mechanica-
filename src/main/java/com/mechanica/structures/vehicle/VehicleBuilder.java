@@ -218,6 +218,8 @@ public final class VehicleBuilder {
         NO_RUDDER,
         /** O casco nao desloca agua que baste: pesado demais, ou com um furo. */
         SINKS,
+        /** Aviao com o peso atras das rodas de tras ou na frente das da frente: tomba parado. */
+        TIPS_OVER,
         /** Submarino com o casco aberto: enche assim que mergulhar. */
         OPEN_HULL,
         /** Submarino que boia mesmo com os tanques cheios. */
@@ -268,7 +270,16 @@ public final class VehicleBuilder {
         vehicle.parts().controls().surfaces().forEach(s -> surfaces.add(s.strip().surface()));
         StabilityAnalysis s = StabilityAnalysis.of(new RigidBody(mass, BodyState.atRest(new Vector3d())), drag, surfaces, vehicle.axes().forward(),
                 vehicle.axes().up(), CRUISE_SPEED, AirState.SEA_LEVEL_DENSITY);
+        if (tips(vehicle, mass)) {
+            return Advice.TIPS_OVER;
+        }
         return !s.pitchStable() ? Advice.WING_TOO_FAR_FORWARD : !s.yawStable() ? Advice.NEEDS_FIN : Advice.NONE;
+    }
+
+    /** O peso fica fora do apoio das rodas. */
+    private static boolean tips(Vehicle vehicle, MassProperties mass) {
+        double[] along = vehicle.parts().wheels().stream().mapToDouble(w -> new Vector3d(w.mount()).sub(mass.center()).dot(vehicle.axes().forward())).toArray();
+        return along.length > 2 && (Arrays.stream(along).min().orElse(0.0) > 0.0 || Arrays.stream(along).max().orElse(0.0) < 0.0);
     }
 
     public static double installedWatts(Map<GridPos, VehicleBlock> blocks) {

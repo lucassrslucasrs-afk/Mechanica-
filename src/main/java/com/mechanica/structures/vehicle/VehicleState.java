@@ -45,7 +45,9 @@ public enum VehicleState {
         /** Motor a carvao debaixo da agua: sem ar ele nao queima nada. */
         NO_AIR,
         /** Tanques de lastro cheios, e ele ainda boia. */
-        TOO_LIGHT
+        TOO_LIGHT,
+        /** Perto do chao, descendo, com o trem de pouso recolhido. */
+        GEAR_UP
     }
 
     public String translationKey() {

@@ -37,6 +37,7 @@
     "mechanica:wing",
     "mechanica:control_surface",
     "mechanica:vehicle_wheel",
+    "mechanica:landing_gear",
     "mechanica:envelope",
     "mechanica:steering_rod"
   ]

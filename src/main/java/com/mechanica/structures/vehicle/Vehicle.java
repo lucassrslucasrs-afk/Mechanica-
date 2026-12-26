@@ -48,9 +48,14 @@ public final class Vehicle {
     private static final double PITCH_PER_CLIMB = 0.05;
     private static final double TRIM_PER_CLIMB = 0.03;
     private static final double MAX_TRIM = 0.5;
+    /** Altura em que ele se nivela: a que alcanca em tantos segundos subindo como ao soltar o manche; e com que pressa volta a ela. */
+    private static final double LEVEL_LEAD = 1.5;
+    private static final double LEVEL_GAIN = 0.3;
+    private static final double LEVEL_SPEED = 2.0;
     /** O comando perde forca ao chegar perto destas inclinacoes: ninguem da uma cambalhota sem querer. */
     private static final double MAX_CLIMB_PITCH = Math.toRadians(30);
-    private static final double MAX_BANK = Math.toRadians(50);
+    /** Manche extra numa curva: a asa inclinada segura menos o peso. */
+    private static final double TURN_PITCH = 0.8;
     private static final double ATTITUDE_LEAD_SECONDS = 0.5;
     // chao
     private static final double MAX_STEER = 0.5;
@@ -113,7 +118,20 @@ public final class Vehicle {
     private double effort;
     private boolean pushed;
     private double water = 1000.0;
+    /** Tempo do trem de pouso para se recolher (s). */
+    private static final double FOLD_SECONDS = 2.5;
+    /** Area que cada perna baixada opoe ao vento (m2), ja com o coeficiente. */
+    private static final double LEG_DRAG = 0.35;
+    /** Altura em que avisa que ele esta recolhido (m). */
+    private static final double GEAR_WARNING = 15.0;
+    private static final int FLAP_STAGES = 2;
     private final Gearbox gearbox;
+    private final boolean retractable;
+    private boolean gearUp;
+    /** 0 = baixado, 1 = recolhido. */
+    private double folded;
+    private int flapStage;
+    private FlightReading flight = FlightReading.NONE;
     private final Ballast ballast;
     private Ballast.Water around = Ballast.Water.NONE;
 
@@ -122,6 +140,7 @@ public final class Vehicle {
         this.axes = axes;
         this.kind = VehicleKind.of(parts);
         this.gearbox = new Gearbox(parts.drive());
+        this.retractable = parts.wheels().stream().anyMatch(Wheel::folds);
         this.ballast = new Ballast(parts.ballast(), axes);
         this.axles = parts.wheels().stream().mapToDouble(w -> w.travelMeters() - w.suspension().sink()).toArray();
     }
@@ -200,7 +219,19 @@ public final class Vehicle {
     /** Quanto o eixo desta roda esta abaixo do lugar dele com o veiculo parado (m). */
     public double sag(int wheel) {
         Wheel w = parts.wheels().get(wheel);
-        return axles[wheel] - (w.travelMeters() - w.suspension().sink());
+        return axles[wheel] - (w.travelMeters() - w.suspension().sink()) - (w.folds() ? Wheel.LEG * folded : 0.0);
+    }
+
+    /** Recolhe ou baixa o trem de pouso. No chao ele nao se recolhe. Falso se nada mudou. */
+    public boolean toggleGear() {
+        boolean before = gearUp;
+        gearUp = retractable && !gearUp && !grounded;
+        return gearUp != before;
+    }
+
+    /** Flapes: recolhidos, metade, tudo, e de novo. */
+    public void nextFlaps() {
+        flapStage = kind == VehicleKind.AIRPLANE ? (flapStage + 1) % (FLAP_STAGES + 1) : 0;
     }
 
     /** @param way 1 sobe a marcha, -1 desce */
@@ -279,6 +310,13 @@ public final class Vehicle {
             warnings.add(VehicleState.Warning.ENGINE_OFF);
         }
         double dryWeight = Constants.STANDARD_GRAVITY * (parts.aerostat() == null ? body.massKg() : parts.aerostat().dryMass().massKg());
+        if (retractable) {
+            folded = Math.clamp(folded + (gearUp ? seconds : -seconds) / FOLD_SECONDS, 0.0, 1.0);
+        }
+        flight = kind == VehicleKind.AIRPLANE ? flight(body, air, terrain) : FlightReading.NONE;
+        if (gearUp && flight.height() < GEAR_WARNING && body.velocity().y() < 0.0 && throttle < Glide.LOW_THROTTLE) {
+            warnings.add(VehicleState.Warning.GEAR_UP);
+        }
         double watts = runEngines(body, keys, now, dryWeight - lift, supplyWatts, air, altitude, warnings, seconds);
         watts += roll(body, keys, pilot != null, supplyWatts, dryWeight, terrain, warnings, seconds);
         watts += sail(body, keys, pilot != null, supplyWatts - watts, terrain, warnings, seconds);
@@ -286,7 +324,7 @@ public final class Vehicle {
         if (kind == VehicleKind.SUBMARINE && ballast.level() == 1.0 && !around.submerged() && Math.abs(body.velocity().y()) < SETTLED_SPEED) {
             warnings.add(VehicleState.Warning.TOO_LIGHT);
         }
-        if (fly(body, keys, now, air, seconds) && !grounded) {
+        if (fly(body, keys, now, air, running() && supplyWatts > 0.0, seconds) && !grounded) {
             warnings.add(VehicleState.Warning.STALL);
         }
         // raiz: um decimo da potencia ja se ouve bem
@@ -309,6 +347,9 @@ public final class Vehicle {
             case AIRSHIP -> throttle = keys.forward() * steadiness(now);
             default -> throttle = 0.0;
         };
+        if (kind == VehicleKind.AIRPLANE && running() && !grounded) {
+            thrust = Math.max(thrust, Glide.idle(throttle, new Vector3d(body.velocity()).sub(air.wind()).length(), flight.stall(), flight.height()));
+        }
         double full = 0.0; // empuxo vertical maximo
         for (Engine e : engines) {
             full += e.duty() == Engine.Duty.LIFT ? e.fullThrust(air.density()) * e.mount().axis().dot(axes.up()) : 0.0;
@@ -409,8 +450,28 @@ public final class Vehicle {
 
     // ---------- asas ----------
 
+    private FlightReading flight(RigidBody body, AirState air, TerrainView terrain) {
+        double drop = 0.0; // do centro de massa ate a parte de baixo das rodas
+        for (Wheel w : parts.wheels()) {
+            drop = Math.max(drop, w.travelMeters() + w.traction().radiusMeters() - new Vector3d(w.mount()).sub(body.mass().center()).dot(axes.up()));
+        }
+        double height = Math.max(0.0, Glide.height(terrain, new Vector3d(body.position())) - drop);
+        return new FlightReading(Glide.stallSpeed(parts, body, axes, air.density()), height, (double) flapStage / FLAP_STAGES, retractable ? folded : Double.NaN);
+    }
+
+    /** O trem baixado pega vento, embaixo do aviao. */
+    private void legDrag(RigidBody body, AirState air) {
+        for (Wheel w : parts.wheels()) {
+            if (w.folds() && folded < 1.0) {
+                Vector3d at = body.toWorld(new Vector3d(w.mount()).fma(-w.travelMeters() * (1.0 - folded), axes.up()), new Vector3d());
+                Vector3d v = body.velocityAt(at, new Vector3d()).sub(air.wind());
+                body.applyForce(v.mul(-0.5 * air.density() * LEG_DRAG * (1.0 - folded) * v.length()), at);
+            }
+        }
+    }
+
     /** @return verdadeiro se alguma asa estolou em velocidade de voo */
-    private boolean fly(RigidBody body, PilotKeys keys, AttitudeReading now, AirState air, double seconds) {
+    private boolean fly(RigidBody body, PilotKeys keys, AttitudeReading now, AirState air, boolean powered, double seconds) {
         boolean stalled = false;
         for (LiftingSurface s : parts.wings()) {
             stalled |= s.load(body, air).stalled();
@@ -418,17 +479,30 @@ public final class Vehicle {
         if (parts.controls() != null) {
             // nos demais tipos os lados viram, e nao inclinam
             PilotInput input = kind == VehicleKind.AIRPLANE ? new PilotInput(limited(-keys.forward(), now.pitch(), now.rates().x, MAX_CLIMB_PITCH),
-                    limited(keys.side(), now.roll(), now.rates().y, MAX_BANK), 0) : new PilotInput(0, 0, keys.side());
+                    limited(keys.side(), now.roll(), now.rates().y, Glide.bank(new Vector3d(body.velocity()).sub(air.wind()).length(), flight.stall())), 0) : new PilotInput(0, 0, keys.side());
             PilotInput assisted = StabilityAssist.STANDARD.apply(input, body, axes);
             if (kind == VehicleKind.AIRPLANE && keys.forward() == 0 && !grounded) {
                 // piloto soltou: ajusta o profundor aos poucos ate parar de subir ou descer
-                trim = Math.clamp(trim - TRIM_PER_CLIMB * body.velocity().y() * seconds, -MAX_TRIM, MAX_TRIM);
-                assisted = new PilotInput(Math.clamp(assisted.pitch() + trim - PITCH_PER_CLIMB * body.velocity().y(), -1.0, 1.0),
+                double off = body.velocity().y() - Glide.climb(powered, throttle, new Vector3d(body.velocity()).sub(air.wind()).length(), flight.stall(), flight.height());
+                if (throttle < Glide.LOW_THROTTLE) {
+                    holdAltitude = Double.NaN;
+                } else { // volta para a altura em que o piloto soltou o manche
+                    double high = body.position().y();
+                    holdAltitude = Double.isNaN(holdAltitude) ? high + LEVEL_LEAD * body.velocity().y() : holdAltitude;
+                    off -= Math.clamp(LEVEL_GAIN * (holdAltitude - high), -LEVEL_SPEED, LEVEL_SPEED);
+                }
+                off *= Glide.firmness(throttle, flight.height());
+                trim = Math.clamp(trim - TRIM_PER_CLIMB * off * seconds, -MAX_TRIM, MAX_TRIM);
+                assisted = new PilotInput(Math.clamp(assisted.pitch() + trim - PITCH_PER_CLIMB * off + TURN_PITCH * (1.0 / Math.max(0.5, Math.cos(now.roll())) - 1.0), -1.0, 1.0),
                         assisted.roll(), assisted.yaw());
             }
+            if (kind == VehicleKind.AIRPLANE && (keys.forward() != 0 || grounded)) {
+                holdAltitude = Double.NaN;
+            }
+            parts.controls().setFlaps((double) flapStage / FLAP_STAGES);
             parts.controls().update(assisted, body, axes, air, seconds);
         }
-        if (!parts.wings().isEmpty() || parts.controls() != null) {
+        if (!parts.wings().isEmpty() || parts.controls() != null || retractable) {
             ImplicitLoad.apply(body, b -> airLoads(b, air), seconds);
         }
         return stalled && new Vector3d(body.velocity()).sub(air.wind()).length() > MIN_AIRSPEED;
@@ -442,6 +516,7 @@ public final class Vehicle {
 
     private void airLoads(RigidBody body, AirState air) {
         parts.wings().forEach(s -> s.apply(body, air));
+        legDrag(body, air);
         if (parts.controls() != null) {
             parts.controls().apply(body, air);
         }
@@ -533,7 +608,7 @@ public final class Vehicle {
         // amortecedor e pneu sao fortes demais para um passo direto em veiculos leves
         ImplicitLoad.apply(body, b -> {
             for (int i = 0; i < push.length; i++) {
-                double axle = parts.wheels().get(i).apply(b, terrain, axes, even, rest[i], stable, Constants.STANDARD_GRAVITY, push[i], brakes[i], steering);
+                double axle = parts.wheels().get(i).folds() && folded > 0.0 ? Double.NaN : parts.wheels().get(i).apply(b, terrain, axes, even, rest[i], stable, Constants.STANDARD_GRAVITY, push[i], brakes[i], steering);
                 boolean touching = !Double.isNaN(axle);
                 grounded |= touching;
                 axles[i] = touching ? axle : parts.wheels().get(i).travelMeters();
@@ -687,7 +762,7 @@ public final class Vehicle {
         VehicleState state = cranking() ? VehicleState.STARTING : !running() ? VehicleState.OFF : spool < 1.0 ? VehicleState.STARTING
                 : body.velocity().length() < MOVING_SPEED ? VehicleState.READY : VehicleState.OPERATING;
         instruments = new Instruments(kind, state, warnings, speed, altitude, body.velocity().y(), heading < 0.0 ? heading + 360.0 : heading,
-                Math.toDegrees(now.pitch()), Math.toDegrees(now.roll()), throttle, watts / 1000.0, Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN, revs(body), kind == VehicleKind.SUBMARINE ? ballast.level() : Double.NaN, gearbox.reading());
+                Math.toDegrees(now.pitch()), Math.toDegrees(now.roll()), throttle, watts / 1000.0, Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN, revs(body), kind == VehicleKind.SUBMARINE ? ballast.level() : Double.NaN, flight, gearbox.reading());
     }
 
     /** Giro do motor de um carro: preso as rodas, segue a velocidade; solto ou parado, o acelerador. */

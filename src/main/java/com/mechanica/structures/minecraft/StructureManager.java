@@ -147,7 +147,7 @@ public final class StructureManager {
             this.body = body;
             this.shape = shape;
             this.bodyId = bodyId;
-            this.drag = new BodyDrag(VehicleBlocks.windyBlocks(structure));
+            this.drag = new BodyDrag(VehicleBlocks.windyBlocks(structure), VehicleBlocks.slopedBlocks(structure));
             this.stores = new VehicleStores(structure);
             this.blocks = VehicleBlocks.partsOf(structure);
             this.moving = new VehicleMotions(structure, blocks);
@@ -571,6 +571,12 @@ public final class StructureManager {
             a.vehicle.toggleClutch();
         }
         a.vehicle.shift(actions.shift());
+        if (actions.gear() && a.vehicle.toggleGear()) {
+            Effects.play(level, new Vec3(a.body.position().x(), a.body.position().y(), a.body.position().z()), ModSounds.ADJUST, 1.0F, 0.6F);
+        }
+        if (actions.flaps()) {
+            a.vehicle.nextFlaps();
+        }
         if (actions.lights()) {
             switchLights(a);
         }

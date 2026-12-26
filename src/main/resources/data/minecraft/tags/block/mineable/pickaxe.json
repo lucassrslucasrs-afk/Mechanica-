@@ -109,6 +109,7 @@
     "mechanica:vehicle_frame",
     "mechanica:vehicle_seat",
     "mechanica:vehicle_wheel",
+    "mechanica:landing_gear",
     "mechanica:warehouse",
     "mechanica:wing"
   ]

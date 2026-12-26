@@ -51,6 +51,17 @@ final class VehicleBlocks {
         return out.isEmpty() ? structure.parts().keySet() : out;
     }
 
+    /** Pecas inclinadas, por onde o vento escorrega. */
+    static Set<GridPos> slopedBlocks(AssembledStructure<BlockSnapshot> structure) {
+        Set<GridPos> out = new HashSet<>();
+        structure.parts().forEach((pos, part) -> {
+            if (part.block().state().getBlock() instanceof BodyPanelBlock panel && (panel.sloped() || !panel.sealed())) { // para-brisa tambem
+                out.add(pos);
+            }
+        });
+        return out;
+    }
+
     /** Nucleos de fisica: um clique num deles desmonta a estrutura. */
     static List<GridPos> coresOf(AssembledStructure<BlockSnapshot> structure) {
         return structure.parts().entrySet().stream().filter(e -> e.getValue().block().state().getBlock() instanceof PhysicsCoreBlock).map(Map.Entry::getKey).toList();

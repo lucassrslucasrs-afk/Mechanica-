@@ -83,7 +83,10 @@ final class TestDrive {
             new Ride("navio", 420, 10, 42.0F, 60.0F, List.of(new Leg(100, 0, 0, 0, 5), new Leg(400, 1, 0, 0, 50), new Leg(100, 1, 1, 0, 50), new Leg(400, 0, 0, 1, 10), new Leg(80, 0, 0, 0, 10, HOLD))),
             // desce, anda e vira no fundo, olha pela janela, volta a superficie e passa pela escotilha com um clique
             new Ride("submarino", 520, 16, 19.0F, 60.0F, List.of(new Leg(80, 0, 0, 0, 5), new Leg(160, 0, 0, -1, 50), new Leg(200, 0, 0, 0, 5), new Leg(300, 1, 0, 0, 40), new Leg(120, 1, 1, 0, 40), new Leg(80, 1, 0, 0, 20, WINDOW),
-                    new Leg(300, 0, 0, 1, 50), new Leg(100, 0, 0, 0, 5), new Leg(140, 0, 0, 0, 20, HATCH))));
+                    new Leg(300, 0, 0, 1, 50), new Leg(100, 0, 0, 0, 5), new Leg(140, 0, 0, 0, 20, HATCH))),
+            // corre, sobe, recolhe o trem, faz uma curva, baixa flapes e trem, e pousa com o acelerador no zero ate parar
+            new Ride("bimotor", 580, 3, 22.0F, 40.0F, List.of(new Leg(40, 0, 0, 0, 5), new Leg(220, 0, 0, 1, 40), new Leg(160, -1, 0, 1, 40), new Leg(80, 0, 0, 0, 20, GLFW.GLFW_KEY_K), new Leg(100, 0, 0, 0, 10), new Leg(50, 0, 1, 0, 15), new Leg(100, 0, 0, 0, 10),
+                    new Leg(60, 0, 0, 0, 0, GLFW.GLFW_KEY_U), new Leg(60, 0, 0, 0, 20, GLFW.GLFW_KEY_K), new Leg(20, 0, 0, 0, 0, GLFW.GLFW_KEY_U), new Leg(200, 0, 0, -1, 10), new Leg(200, 0, 0, -1, 50), new Leg(300, 0, 0, -1, 50))));
     /** Roda so estes, se alguem pediu: a mensagem do envio tem [so:nome,nome]. */
     private static final Set<String> ONLY = only(System.getenv("VITRINE_MSG"));
 
@@ -136,7 +139,7 @@ final class TestDrive {
         Leg l = r.legs().get(leg);
         hold(game, l);
         look(game, r);
-        game.options.hideGui = !r.name().equals("marchas") && !r.name().equals("seco") && !r.name().equals("montado") && !r.name().equals("eletrico") && !r.name().equals("fervendo") && !r.name().equals("gerador") && !r.name().equals("submarino"); // nestas, para ver o painel
+        game.options.hideGui = !r.name().equals("marchas") && !r.name().equals("seco") && !r.name().equals("montado") && !r.name().equals("eletrico") && !r.name().equals("fervendo") && !r.name().equals("gerador") && !r.name().equals("submarino") && !r.name().equals("bimotor"); // nestas, para ver o painel
         if (l.tap() == REFUEL) {
             refuel(game, tick);
         } else if (l.tap() == HOLD) {
@@ -298,6 +301,7 @@ final class TestDrive {
         Garage.overloaded(new Garage.Yard(level, player, RIDES.get(20).x(), parkZ));
         Garage.ship(new Garage.Yard(level, player, RIDES.get(21).x(), parkZ));
         Garage.submarine(new Garage.Yard(level, player, RIDES.get(22).x(), parkZ));
+        Garage.twin(new Garage.Yard(level, player, RIDES.get(23).x(), parkZ + 1));
         Shelf.build(level);
     }
 }

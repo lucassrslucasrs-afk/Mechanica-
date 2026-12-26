@@ -55,7 +55,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 /** Pacotes das estruturas. O cliente nunca informa estado: so pede para sentar e diz que teclas o piloto aperta. */
 public final class StructureNetwork {
     private static final double FUEL_REACH = 8.0;
-    private static final String VERSION = "11";
+    private static final String VERSION = "12";
     /** Limite de memoria ao ler o NBT recebido. */
     private static final long MAX_NBT_BYTES = 64L * 1024 * 1024;
 
@@ -152,9 +152,11 @@ public final class StructureNetwork {
                     buf.writeBoolean(p.actions.clutch());
                     buf.writeBoolean(p.actions.lights());
                     buf.writeBoolean(p.actions.horn());
+                    buf.writeBoolean(p.actions.gear());
+                    buf.writeBoolean(p.actions.flaps());
                 },
                 buf -> new KeysPayload(new PilotKeys(buf.readByte(), buf.readByte(), buf.readByte()),
-                        new PilotActions(buf.readBoolean(), buf.readByte(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean())));
+                        new PilotActions(buf.readBoolean(), buf.readByte(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean())));
 
         @Override
         public Type<KeysPayload> type() {
@@ -163,19 +165,19 @@ public final class StructureNetwork {
     }
 
     /** Painel, enviado a quem esta sentado. */
-    public record PanelPayload(int entityId, int flags, float[] values) implements CustomPacketPayload {
+    public record PanelPayload(int entityId, long flags, float[] values) implements CustomPacketPayload {
         public static final Type<PanelPayload> TYPE = new Type<>(Ids.id("structure_panel"));
         public static final StreamCodec<RegistryFriendlyByteBuf, PanelPayload> CODEC = StreamCodec.of(
                 (buf, p) -> {
                     buf.writeVarInt(p.entityId);
-                    buf.writeVarInt(p.flags);
+                    buf.writeVarLong(p.flags);
                     for (float v : p.values) {
                         buf.writeFloat(v);
                     }
                 },
                 buf -> {
                     int id = buf.readVarInt();
-                    int flags = buf.readVarInt();
+                    long flags = buf.readVarLong();
                     float[] v = new float[Instruments.VALUES];
                     for (int i = 0; i < v.length; i++) {
                         v[i] = buf.readFloat();

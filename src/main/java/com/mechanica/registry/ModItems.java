@@ -156,6 +156,7 @@ public final class ModItems {
         REGISTER.registerSimpleBlockItem(ModBlocks.WING);
         REGISTER.registerSimpleBlockItem(ModBlocks.CONTROL_SURFACE);
         REGISTER.registerSimpleBlockItem(ModBlocks.VEHICLE_WHEEL);
+        REGISTER.registerSimpleBlockItem(ModBlocks.LANDING_GEAR);
         REGISTER.registerSimpleBlockItem(ModBlocks.STEERING_ROD);
         REGISTER.registerSimpleBlockItem(ModBlocks.ENVELOPE);
         REGISTER.registerSimpleBlockItem(ModBlocks.SENSOR);

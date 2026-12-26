@@ -18,10 +18,10 @@ def reach(state, side):
     if n == 'steam_turbine': return side == 'up'
     if n in ('storage_tank', 'condenser'): return True
     if n == 'fluid_pump': return side in (f, back)
-    if n in ('cockpit', 'vehicle_wheel'): return True
+    if n in ('cockpit', 'vehicle_wheel', 'landing_gear'): return True
     return False
 JOINS = {'electric_cable': {'circuit_breaker', 'fuse_box', 'transformer', 'electric_lamp', 'electric_motor', 'motor_housing', 'industrial_motor_housing', 'generator', 'basic_battery', 'industrial_battery', 'electric_heater'}, 'steam_pipe': {'boiler', 'steam_turbine'},
-         'fluid_pipe': {'boiler', 'fluid_valve', 'storage_tank', 'condenser', 'fluid_pump'}, 'steering_rod': {'cockpit', 'vehicle_wheel', 'control_surface', 'boat_rudder', 'sealed_rod'}}
+         'fluid_pipe': {'boiler', 'fluid_valve', 'storage_tank', 'condenser', 'fluid_pump'}, 'steering_rod': {'cockpit', 'vehicle_wheel', 'landing_gear', 'control_surface', 'boat_rudder', 'sealed_rod'}}
 
 def joined(cells):
     """Preenche as pontas de canos, cabos e barras conforme os vizinhos."""
@@ -50,7 +50,7 @@ def lesson(order, l):
         if changed: step['add'] = {key(p): full(s) for p, s in sorted(changed.items())}
         if gone: step['remove'] = [key(p) for p in sorted(gone)]
         for p in st.get('turn', {}): assert p in now, (l['id'], p)
-        slow = lambda p: .2 if name(now[p]) == 'vehicle_wheel' else 1  # a roda ja e desenhada na velocidade dela
+        slow = lambda p: .2 if name(now[p]) in ('vehicle_wheel', 'landing_gear') else 1  # a roda ja e desenhada na velocidade dela
         if st.get('turn'): step['turn'] = {key(p): [round(x * slow(p), 3) for x in (v if isinstance(v, tuple) else (v, 0))] for p, v in sorted(st['turn'].items())}
         if st.get('mark'): step['mark'] = [key(p) for p in st['mark']]
         if st.get('belts'): step['belts'] = [[key(a), key(b)] for a, b in st['belts']]

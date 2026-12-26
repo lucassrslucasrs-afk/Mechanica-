@@ -16,7 +16,7 @@ class MovingPartsTest {
     /** Desenhada pela mesa de moldagem, fora da tabela. */
     private static final String CAST_METAL = "cast_metal";
     /** Esticadas entre a roda e o suporte dela. */
-    private static final Set<String> SUSPENSION = Set.of("wheel_knuckle", "wheel_spring_normal", "wheel_spring_soft", "wheel_spring_firm");
+    private static final Set<String> SUSPENSION = Set.of("wheel_knuckle", "gear_strut", "wheel_spring_normal", "wheel_spring_soft", "wheel_spring_firm");
     /** Desenhadas pelo pistao, que precisa saber onde a estrutura esta. */
     private static final Set<String> PISTON = Set.of("screw_head", "screw_rod", "cable_pulse", "cable_ring", "cable_stub", "bar_yoke", "bar_tube");
 

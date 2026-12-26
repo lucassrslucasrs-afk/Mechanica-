@@ -3,6 +3,7 @@ package com.mechanica.client.render;
 import com.mechanica.industrial.minecraft.WaterWheelBlock;
 import com.mechanica.structures.minecraft.PropellerBlock;
 import com.mechanica.structures.minecraft.WheelBlock;
+import com.mechanica.structures.vehicle.Wheel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -29,7 +30,7 @@ public final class MovingPartRenderer<T extends BlockEntity> implements BlockEnt
         AABB cube = new AABB(block.getBlockPos());
         BlockState state = block.getBlockState();
         return state.getBlock() instanceof PropellerBlock ? cube.inflate(0.5 * PropellerBlock.size(state).diameter())
-                : state.getBlock() instanceof WheelBlock ? cube.inflate(WheelBlock.spec(state).size().radius()) :
+                : state.getBlock() instanceof WheelBlock ? cube.inflate(WheelBlock.spec(state).size().radius() + (WheelBlock.folds(state) ? Wheel.LEG : 0.0)) :
                 state.getBlock() instanceof WaterWheelBlock wheel ? cube.inflate(wheel.size().radius()) : cube;
     }
 

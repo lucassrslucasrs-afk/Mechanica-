@@ -21,6 +21,8 @@ public final class BodyDrag {
     /** Coeficiente do lado que recebe o vento e do lado oposto, que e sugado. Juntos dao ~1,1, o de um bloco cubico. */
     private static final double WINDWARD = 0.75;
     private static final double LEEWARD = 0.35;
+    /** Parte do vento que um bloco inclinado ainda recebe de frente ou de tras. */
+    private static final double SLOPED = 0.4;
     /** Paineis por lado, no maximo, em cada direcao da silhueta. */
     private static final int MAX_TILES = 4;
 
@@ -30,15 +32,20 @@ public final class BodyDrag {
     private final Map<Face, Double> areas = new HashMap<>();
 
     public BodyDrag(Set<GridPos> blocks) {
+        this(blocks, Set.of());
+    }
+
+    /** @param sloped quais deles sao inclinados: o vento escorrega por eles */
+    public BodyDrag(Set<GridPos> blocks, Set<GridPos> sloped) {
         if (blocks.isEmpty()) {
             throw new IllegalArgumentException("Corpo sem blocos");
         }
         for (Face face : Face.values()) {
-            addSide(blocks, face);
+            addSide(blocks, sloped, face);
         }
     }
 
-    private void addSide(Set<GridPos> blocks, Face face) {
+    private void addSide(Set<GridPos> blocks, Set<GridPos> sloped, Face face) {
         GridPos step = new GridPos(0, 0, 0).relative(face);
         Map<GridPos, GridPos> front = new LinkedHashMap<>(); // coluna -> bloco mais avancado
         for (GridPos p : blocks) {
@@ -67,10 +74,11 @@ public final class BodyDrag {
             int a = ((step.x() != 0 ? c.y() : c.x()) - minA) / sizeA;
             int b = ((step.z() != 0 ? c.y() : c.z()) - minB) / sizeB;
             double[] t = tiles.computeIfAbsent(a * MAX_TILES + b, k -> new double[4]);
-            t[0] += p.x() + 0.5 + 0.5 * step.x();
-            t[1] += p.y() + 0.5 + 0.5 * step.y();
-            t[2] += p.z() + 0.5 + 0.5 * step.z();
-            t[3]++;
+            double area = step.y() == 0 && sloped.contains(p) ? SLOPED : 1.0;
+            t[0] += area * (p.x() + 0.5 + 0.5 * step.x());
+            t[1] += area * (p.y() + 0.5 + 0.5 * step.y());
+            t[2] += area * (p.z() + 0.5 + 0.5 * step.z());
+            t[3] += area;
         }
         Vector3d normal = new Vector3d(step.x(), step.y(), step.z());
         for (double[] t : tiles.values()) {

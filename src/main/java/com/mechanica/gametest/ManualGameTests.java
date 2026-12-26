@@ -209,7 +209,7 @@ public final class ManualGameTests {
     public static void vehiclesInTheManualAssemble(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         StructureManager manager = StructureManager.get(level);
-        List<String> names = List.of("car", "helicopter", "airplane", "ecar", "roadster", "pickup", "truck", "hybrid", "boat", "ship", "submarine");
+        List<String> names = List.of("car", "helicopter", "airplane", "ecar", "roadster", "pickup", "truck", "hybrid", "boat", "ship", "submarine", "twin");
         for (int i = 0; i < names.size(); i++) {
             Lesson lesson = lesson(names.get(i));
             BlockPos origin = helper.absolutePos(new BlockPos(4, ABOVE + FLOOR_HEIGHT * (i % 8 + 9), 4));

@@ -53,6 +53,9 @@ public final class VehicleInput {
     static final KeyMapping LIGHTS = new KeyMapping("key.mechanica.lights", GLFW.GLFW_KEY_J, "key.categories.mechanica");
     static final KeyMapping HORN = new KeyMapping("key.mechanica.horn", GLFW.GLFW_KEY_N, "key.categories.mechanica");
 
+    static final KeyMapping LANDING_GEAR = new KeyMapping("key.mechanica.landing_gear", GLFW.GLFW_KEY_K, "key.categories.mechanica");
+    static final KeyMapping FLAPS = new KeyMapping("key.mechanica.flaps", GLFW.GLFW_KEY_U, "key.categories.mechanica");
+
     private static PilotKeys sent = PilotKeys.NONE;
     private static int sinceSent;
 
@@ -74,6 +77,8 @@ public final class VehicleInput {
         event.register(CLUTCH);
         event.register(LIGHTS);
         event.register(HORN);
+        event.register(LANDING_GEAR);
+        event.register(FLAPS);
     }
 
     private static void onRegisterLayers(RegisterGuiLayersEvent event) {
@@ -89,7 +94,7 @@ public final class VehicleInput {
 
     private static void onTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
-        PilotActions actions = new PilotActions(clicks(ENGINE) % 2 != 0, clicks(GEAR_UP) - clicks(GEAR_DOWN), clicks(CLUTCH) % 2 != 0, clicks(LIGHTS) % 2 != 0, clicks(HORN) > 0);
+        PilotActions actions = new PilotActions(clicks(ENGINE) % 2 != 0, clicks(GEAR_UP) - clicks(GEAR_DOWN), clicks(CLUTCH) % 2 != 0, clicks(LIGHTS) % 2 != 0, clicks(HORN) > 0, clicks(LANDING_GEAR) % 2 != 0, clicks(FLAPS) > 0);
         boolean dock = clicks(DOCK) > 0;
         LocalPlayer player = mc.player;
         if (player == null || mc.isPaused() || !(player.getVehicle() instanceof StructureEntity entity) || entity.replica() == null) {

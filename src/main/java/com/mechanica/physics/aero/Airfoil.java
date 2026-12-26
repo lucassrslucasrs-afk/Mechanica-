@@ -18,6 +18,8 @@ public record Airfoil(double aspectRatio, double zeroLiftAngleRad, double stallA
     private static final double BROADSIDE_DRAG = 1.8;
     private static final double MAX_CAMBER = 0.45;
     private static final double DEFLECTION_DRAG = 0.5;
+    /** Parte da curvatura extra que vira mais sustentacao antes do estol. */
+    private static final double DEFLECTION_LIFT = 0.6;
 
     /** Placa plana comum, como uma asa feita de blocos. Valores representativos. */
     public static Airfoil flat(double aspectRatio) {
@@ -50,7 +52,7 @@ public record Airfoil(double aspectRatio, double zeroLiftAngleRad, double stallA
      * @param shiftRad mudanca equivalente do angulo de ataque; positiva aumenta a sustentacao
      */
     public Airfoil deflected(double shiftRad) {
-        return new Airfoil(aspectRatio, Math.clamp(zeroLiftAngleRad - shiftRad, -MAX_CAMBER, MAX_CAMBER), stallAngleRad,
+        return new Airfoil(aspectRatio, Math.clamp(zeroLiftAngleRad - shiftRad, -MAX_CAMBER, MAX_CAMBER), stallAngleRad + DEFLECTION_LIFT * Math.max(0.0, shiftRad),
                 minimumDrag + DEFLECTION_DRAG * shiftRad * shiftRad);
     }
 

@@ -837,6 +837,52 @@ final class Garage {
         y.wheel(6, 0, 0);
     }
 
+    /** Bimotor de quatro lugares do manual, com um pack de carvao em cada motor. O painel fica em (1, 0, 3). */
+    static void twin(Yard y) {
+        for (int back = 0; back <= 12; back++) {
+            for (int left = -1; left <= 1; left++) {
+                for (int up = 2; up <= (back == 0 ? 3 : back == 1 ? 4 : 5); up++) {
+                    if (left == 0 && up == 2) {
+                        y.put("steering_rod", back, left, up);
+                    } else if (back == 0 && up == 3 || back == 1 && up == 4) {
+                        y.put(paint(facing(back == 0 ? "car_slope" : "windshield", Direction.SOUTH), DyeColor.WHITE), back, left, up);
+                    } else if (left != 0 || up == 5 || back == 12) {
+                        boolean window = left != 0 && up == 4 && (back == 3 || back == 5 || back == 7);
+                        y.put(paint(facing(window ? "hull_window" : "car_body", Direction.SOUTH), up == 3 ? DyeColor.RED : DyeColor.WHITE), back, left, up);
+                    }
+                }
+            }
+        }
+        y.put(facing("cockpit", Direction.NORTH), 1, 0, 3);
+        for (int back = 2; back <= 8; back += 2) {
+            y.put(facing("vehicle_seat", Direction.SOUTH), back, 0, 3);
+        }
+        for (int back = 13; back <= 15; back++) {
+            y.put("steering_rod", back, 0, 2);
+        }
+        for (int side : new int[] {-1, 1}) {
+            y.put("steering_rod", 8, side, 2);
+            for (int i = 2; i <= 9; i++) {
+                for (int back = 5; back <= 7; back++) {
+                    y.foil("wing", false, back, side * i, 2);
+                }
+                y.foil("control_surface", false, 8, side * i, 2);
+            }
+            for (int i = 1; i <= 3; i++) {
+                y.foil("wing", false, 14, side * i, 2);
+                y.foil("control_surface", false, 15, side * i, 2);
+            }
+            y.engine(Direction.NORTH, 5, 5 * side, 3);
+            y.propeller(Direction.SOUTH, 1, 4, 5 * side, 3);
+            y.put(facing("landing_gear", side < 0 ? Direction.WEST : Direction.EAST), 7, 3 * side, 1);
+        }
+        for (int up = 3; up <= 5; up++) {
+            y.foil("wing", true, 14, 0, up);
+            y.foil("control_surface", true, 15, 0, up);
+        }
+        y.put(facing("landing_gear", Direction.EAST), 1, 0, 1);
+    }
+
     static void airship(Yard y) {
         y.cabin();
         y.put("vehicle_frame", 0, 0, 1);

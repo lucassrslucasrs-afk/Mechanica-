@@ -17,10 +17,13 @@ import org.joml.Vector3dc;
  * @param mount topo da suspensao, na grade local
  * @param travelMeters do topo da suspensao ate o eixo, com a mola solta
  * @param steer quanto acompanha o volante: 1 inteiro, 0 nada, -1 para o lado contrario, como uma roda de tras
+ * @param folds trem de pouso, que se recolhe
  */
-public record Wheel(Vector3dc mount, WheelTraction traction, double travelMeters, double steer, Suspension suspension) {
+public record Wheel(Vector3dc mount, WheelTraction traction, double travelMeters, double steer, Suspension suspension, boolean folds) {
     /** Do topo da suspensao ate o eixo, com o veiculo parado (m): igual em todas as rodas. */
     public static final double AXLE_DROP = 0.6;
+    /** Perna do trem de pouso, alem da de uma roda comum (m). */
+    public static final double LEG = 1.0;
     /** Pontos do pneu que procuram o chao, em raios a frente e atras do eixo. */
     private static final double[] TREAD = {0.0, 0.35, -0.35, 0.7, -0.7, 0.92, -0.92};
     /** Quanto a roda sobe alem do lugar dela parada antes do batente (m), e a dureza dele em relacao a mola. */
@@ -52,7 +55,7 @@ public record Wheel(Vector3dc mount, WheelTraction traction, double travelMeters
 
     /** @param mount topo do bloco da roda */
     static Wheel of(WheelSpec spec, Vector3dc mount, double steer) {
-        return new Wheel(mount, new WheelTraction(spec.size().radius(), spec.size().rolling()), AXLE_DROP + spec.suspension().sink(), steer, spec.suspension());
+        return new Wheel(mount, new WheelTraction(spec.size().radius(), spec.size().rolling()), AXLE_DROP + (spec.folds() ? LEG : 0.0) + spec.suspension().sink(), steer, spec.suspension(), spec.folds());
     }
 
     /**

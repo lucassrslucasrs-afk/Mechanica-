@@ -14,6 +14,7 @@ import com.mechanica.structures.minecraft.ScrewBlock;
 import com.mechanica.structures.minecraft.VehicleEngineBlock;
 import com.mechanica.structures.minecraft.WheelBlock;
 import com.mechanica.structures.vehicle.PropellerSize;
+import com.mechanica.structures.vehicle.Wheel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -58,6 +59,9 @@ public final class PartDrawer {
     private static final float SPRING_TOP = 14.0F * PIXEL;
     private static final double SPRING_LENGTH = 5.0 * PIXEL;
     private static final double MIN_SPRING = 0.3;
+    /** Perna do trem de pouso, do alto do bloco ate o eixo baixado (blocos). */
+    static final String STRUT = "gear_strut";
+    private static final double STRUT_LENGTH = 21.0 * PIXEL;
 
     /** Em telas nao ha camera: desenha todas as faces. */
     private static final double EVERY_FACE = -1.0;
@@ -74,6 +78,7 @@ public final class PartDrawer {
         MovingParts.models().forEach(m -> event.register(location(m)));
         event.register(location(CAST_METAL));
         event.register(location(KNUCKLE));
+        event.register(location(STRUT));
         SPRINGS.forEach(m -> event.register(location(m)));
         event.register(location(LinkDrawer.YOKE));
         event.register(location(LinkDrawer.TUBE));
@@ -197,14 +202,15 @@ public final class PartDrawer {
     private static void suspension(BlockState state, double drop, PoseStack poses, MultiBufferSource buffers, int light, int overlay, double distance) {
         poses.pushPose();
         around(poses, rotation(state));
-        float stretch = (float) Math.max(MIN_SPRING, 1.0 + drop / SPRING_LENGTH);
+        boolean leg = WheelBlock.folds(state);
+        float stretch = (float) Math.max(leg ? 0.1 : MIN_SPRING, 1.0 + drop / (leg ? STRUT_LENGTH : SPRING_LENGTH));
         poses.pushPose();
         poses.translate(0.0F, SPRING_TOP, 0.0F);
         poses.scale(1.0F, stretch, 1.0F);
         poses.translate(0.0F, -SPRING_TOP, 0.0F);
-        model(SPRINGS.get(state.getValue(WheelBlock.SPRING)), poses, buffers, 1.0F, 1.0F, 1.0F, light, overlay, distance);
+        model(leg ? STRUT : SPRINGS.get(state.getValue(WheelBlock.SPRING)), poses, buffers, 1.0F, 1.0F, 1.0F, light, overlay, distance);
         poses.popPose();
-        poses.translate(0.0, -drop, 0.0);
+        poses.translate(0.0, -drop - (leg ? Wheel.LEG : 0.0), 0.0);
         model(KNUCKLE, poses, buffers, 1.0F, 1.0F, 1.0F, light, overlay, distance);
         poses.popPose();
     }
@@ -216,6 +222,8 @@ public final class PartDrawer {
             poses.translate(0.5F, 0.5F, 0.0F);
             poses.scale(scale, scale, 1.0F);
             poses.translate(-0.5F, -0.5F, 0.0F);
+        } else if (WheelBlock.folds(state)) {
+            poses.translate(0.0, -Wheel.LEG, 0.0);
         } else if (state.getBlock() instanceof ScrewBlock) {
             float scale = ScrewBlock.size(state).diameter();
             poses.translate(0.5F, 0.5F, 0.0F);
@@ -230,7 +238,7 @@ public final class PartDrawer {
             return block + "_upright";
         }
         if (state.getBlock() instanceof WheelBlock) {
-            return block + TIRES.get(state.getValue(WheelBlock.TIRE));
+            return WheelBlock.folds(state) ? block : block + TIRES.get(state.getValue(WheelBlock.TIRE));
         }
         if (state.hasProperty(AssembledMotorBlock.ROTOR)) {
             return block + "_" + state.getValue(AssembledMotorBlock.ROTOR).getSerializedName();
