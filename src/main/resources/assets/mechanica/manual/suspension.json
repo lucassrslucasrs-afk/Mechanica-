@@ -1,0 +1,96 @@
+{
+ "order": 26,
+ "icon": "mechanica:reinforced_coil",
+ "items": [
+  "mechanica:rigid_suspension",
+  "mechanica:independent_suspension",
+  "mechanica:front_suspension",
+  "mechanica:rear_suspension",
+  "mechanica:leaf_suspension",
+  "mechanica:torsion_suspension",
+  "mechanica:air_suspension",
+  "mechanica:articulated_suspension",
+  "mechanica:air_compressor",
+  "mechanica:light_coil",
+  "mechanica:reinforced_coil",
+  "mechanica:progressive_coil",
+  "mechanica:high_strength_coil",
+  "mechanica:industrial_coil",
+  "mechanica:leaf_pack",
+  "mechanica:torsion_bar",
+  "mechanica:conventional_damper",
+  "mechanica:reinforced_damper",
+  "mechanica:hydraulic_damper",
+  "mechanica:industrial_damper",
+  "mechanica:adjustable_damper"
+ ],
+ "steps": [
+  {
+   "yaw": 20,
+   "add": {
+    "-5 1 0": "mechanica:independent_suspension[facing=south,tire=0,damper=false,spring=0]",
+    "-2 1 0": "mechanica:rigid_suspension[facing=south,tire=0,damper=false,spring=0]",
+    "1 1 0": "mechanica:leaf_suspension[facing=south,tire=0,damper=false,spring=0]",
+    "4 1 0": "mechanica:torsion_suspension[facing=south,tire=0,damper=false,spring=0]"
+   },
+   "mark": [
+    "-5 1 0",
+    "-2 1 0",
+    "1 1 0",
+    "4 1 0"
+   ]
+  },
+  {
+   "yaw": 20,
+   "add": {
+    "-5 1 0": "mechanica:independent_suspension[facing=south,tire=0,damper=true,spring=2]",
+    "-2 1 0": "mechanica:rigid_suspension[facing=south,tire=0,damper=true,spring=5]",
+    "1 1 0": "mechanica:leaf_suspension[facing=south,tire=0,damper=true,spring=1]",
+    "4 1 0": "mechanica:torsion_suspension[facing=south,tire=0,damper=true,spring=1]"
+   },
+   "mark": [
+    "-5 1 0",
+    "-2 1 0",
+    "1 1 0",
+    "4 1 0"
+   ]
+  },
+  {
+   "yaw": 20,
+   "add": {
+    "-4 1 0": "mechanica:articulated_suspension[facing=south,tire=0,damper=true,spring=4]",
+    "-1 1 0": "mechanica:articulated_suspension[facing=south,tire=0,damper=true,spring=4]"
+   },
+   "remove": [
+    "-5 1 0",
+    "-2 1 0",
+    "1 1 0",
+    "4 1 0"
+   ],
+   "mark": [
+    "-4 1 0",
+    "-1 1 0"
+   ]
+  },
+  {
+   "yaw": 20,
+   "add": {
+    "-3 1 0": "mechanica:air_suspension[facing=south,tire=0,damper=true]",
+    "1 0 0": "mechanica:air_compressor"
+   },
+   "remove": [
+    "-4 1 0",
+    "-1 1 0"
+   ],
+   "turn": {
+    "1 0 0": [
+     20.0,
+     0
+    ]
+   },
+   "mark": [
+    "1 0 0"
+   ]
+  }
+ ]
+}

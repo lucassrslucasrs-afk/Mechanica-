@@ -35,6 +35,8 @@ public final class ManualScreen extends PanelScreen {
     private final Screen parent;
     private SceneView scene;
     private long previousFrame;
+    /** Primeira fileira de licoes a vista. */
+    private int row;
     private int wide;
     private int high;
 
@@ -62,6 +64,7 @@ public final class ManualScreen extends PanelScreen {
         wide = Math.min(MAX_WIDTH, width - MARGIN);
         high = Math.min(MAX_HEIGHT, height - MARGIN);
         resizePanel(wide, high);
+        reveal();
         int y = top() + high - PAD - BUTTON_HEIGHT;
         addRenderableWidget(Button.builder(Component.translatable("manual.mechanica.previous"), b -> turn(-1)).bounds(contentX(), y, BUTTON_WIDTH, BUTTON_HEIGHT).build());
         addRenderableWidget(Button.builder(Component.translatable("manual.mechanica.next"), b -> turn(1)).bounds(left() + wide - PAD - BUTTON_WIDTH, y, BUTTON_WIDTH, BUTTON_HEIGHT).build());
@@ -82,6 +85,23 @@ public final class ManualScreen extends PanelScreen {
     private void show(Lesson lesson, int step) {
         scene = new SceneView(lesson, step);
         last = scene;
+        reveal();
+    }
+
+    /** Fileiras que cabem na lista. */
+    private int rows() {
+        return Math.max(1, (high - RULE - 4 - PAD) / CELL);
+    }
+
+    private void scroll(int to) {
+        int all = (ManualLibrary.lessons().size() + COLUMNS - 1) / COLUMNS;
+        row = Math.clamp(to, 0, Math.max(0, all - rows()));
+    }
+
+    /** Rola a lista ate a licao aberta aparecer. */
+    private void reveal() {
+        int at = ManualLibrary.lessons().indexOf(scene.lesson()) / COLUMNS;
+        scroll(at < row ? at : at >= row + rows() ? at - rows() + 1 : row);
     }
 
     /** Passo seguinte ou anterior; no fim, passa para a licao vizinha. */
@@ -127,6 +147,15 @@ public final class ManualScreen extends PanelScreen {
     }
 
     @Override
+    public boolean mouseScrolled(double x, double y, double across, double along) {
+        if (x < contentX()) {
+            scroll(row - (int) Math.signum(along));
+            return true;
+        }
+        return super.mouseScrolled(x, y, across, along);
+    }
+
+    @Override
     public boolean mouseDragged(double x, double y, int button, double dx, double dy) {
         if (x >= contentX() && y >= top() + RULE && y < textTop()) {
             scene.drag(dx, dy);
@@ -143,9 +172,9 @@ public final class ManualScreen extends PanelScreen {
     /** Licao sob o mouse na lista, ou -1. */
     private int pointed(double x, double y) {
         int column = (int) Math.floor((x - left() - PAD) / CELL);
-        int row = (int) Math.floor((y - top() - RULE - 4) / CELL);
-        int index = row * COLUMNS + column;
-        return column >= 0 && column < COLUMNS && row >= 0 && index < ManualLibrary.lessons().size() ? index : -1;
+        int line = (int) Math.floor((y - top() - RULE - 4) / CELL);
+        int index = (row + line) * COLUMNS + column;
+        return column >= 0 && column < COLUMNS && line >= 0 && line < rows() && index < ManualLibrary.lessons().size() ? index : -1;
     }
 
     // ---------- desenho ----------
@@ -178,13 +207,22 @@ public final class ManualScreen extends PanelScreen {
 
     private void lessons(GuiGraphics g, int mouseX, int mouseY) {
         List<Lesson> all = ManualLibrary.lessons();
-        for (int i = 0; i < all.size(); i++) {
+        int first = row * COLUMNS;
+        for (int i = first; i < Math.min(all.size(), first + rows() * COLUMNS); i++) {
             int x = left() + PAD + i % COLUMNS * CELL;
-            int y = top() + RULE + 4 + i / COLUMNS * CELL;
+            int y = top() + RULE + 4 + (i / COLUMNS - row) * CELL;
             if (all.get(i) == scene.lesson()) {
                 g.fill(x, y, x + CELL, y + CELL, SELECTED);
             }
             g.renderItem(new ItemStack(all.get(i).icon()), x + 1, y + 1);
+        }
+        int hidden = (all.size() + COLUMNS - 1) / COLUMNS - rows();
+        if (hidden > 0) { // barra fina: ha mais licoes para rolar
+            int track = rows() * CELL;
+            int size = Math.max(8, track * rows() / (rows() + hidden));
+            int x = left() + PAD + COLUMNS * CELL + 1;
+            int y = top() + RULE + 4 + (track - size) * row / hidden;
+            g.fill(x, y, x + 2, y + size, BRASS);
         }
         int pointed = pointed(mouseX, mouseY);
         if (pointed >= 0) {

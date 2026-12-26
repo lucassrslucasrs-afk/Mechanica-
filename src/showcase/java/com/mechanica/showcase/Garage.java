@@ -827,10 +827,10 @@ final class Garage {
     static void sprung(Yard y, Damper damper) {
         bed(y, 4);
         for (int side : new int[] {-2, 2}) {
-            hub(y, SuspensionKind.FRONT, Spring.LIGHT_COIL, damper, Tire.ROAD, 0, side);
-            hub(y, SuspensionKind.REAR, Spring.LIGHT_COIL, damper, Tire.ROAD, 4, side);
+            hub(y, SuspensionKind.FRONT, Spring.LIGHT_COIL, damper, Tire.OFF_ROAD, 0, side);
+            hub(y, SuspensionKind.REAR, Spring.LIGHT_COIL, damper, Tire.OFF_ROAD, 4, side);
         }
-        for (int ahead = 6; ahead < 130; ahead += 7) {
+        for (int ahead = 9; ahead < 160; ahead += 7) {
             for (int left = -6; left <= 6; left++) {
                 y.put(Blocks.SMOOTH_STONE_SLAB.defaultBlockState(), -ahead, left, 0);
             }
@@ -841,9 +841,9 @@ final class Garage {
     static void bogie(Yard y) {
         bed(y, 5);
         for (int side : new int[] {-2, 2}) {
-            hub(y, SuspensionKind.FRONT, Spring.REINFORCED_COIL, Damper.REINFORCED, Tire.SOLID_RUBBER, 0, side);
-            hub(y, SuspensionKind.ARTICULATED, Spring.HIGH_STRENGTH_COIL, Damper.REINFORCED, Tire.SOLID_RUBBER, 5, side);
-            hub(y, SuspensionKind.ARTICULATED, Spring.HIGH_STRENGTH_COIL, Damper.REINFORCED, Tire.SOLID_RUBBER, 7, side);
+            hub(y, SuspensionKind.FRONT, Spring.REINFORCED_COIL, Damper.REINFORCED, Tire.REINFORCED, 0, side);
+            hub(y, SuspensionKind.ARTICULATED, Spring.HIGH_STRENGTH_COIL, Damper.REINFORCED, Tire.REINFORCED, 5, side);
+            hub(y, SuspensionKind.ARTICULATED, Spring.HIGH_STRENGTH_COIL, Damper.REINFORCED, Tire.REINFORCED, 7, side);
             y.put("medium_chassis", 6, side, 1);
             y.put("medium_chassis", 7, side, 1);
         }
@@ -855,7 +855,7 @@ final class Garage {
             }
             y.put("industrial_battery", 6, left, 3);
         }
-        for (int ahead = 6; ahead < 120; ahead += 3) {
+        for (int ahead = 9; ahead < 140; ahead += 3) {
             for (int left = -6; left <= 6; left++) {
                 if (Math.floorMod(ahead * 7 + left * 5, 4) == 0) {
                     y.put(Blocks.COBBLESTONE_SLAB.defaultBlockState(), -ahead, left, 0);
