@@ -66,16 +66,18 @@ public final class Headlights {
         for (Iterator<BlockPos> it = PLACED.keySet().iterator(); it.hasNext(); ) {
             BlockPos p = it.next();
             if (!wanted.containsKey(p)) {
-                if (world.getBlockState(p).is(Blocks.LIGHT)) {
-                    world.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
+                BlockState there = world.getBlockState(p);
+                if (there.is(Blocks.LIGHT)) {
+                    world.setBlock(p, (there.getValue(LightBlock.WATERLOGGED) ? Blocks.WATER : Blocks.AIR).defaultBlockState(), FLAGS);
                 }
                 it.remove();
             }
         }
         wanted.forEach((p, light) -> {
             BlockState there = world.getBlockState(p);
-            if (there.isAir() || PLACED.containsKey(p) && there.is(Blocks.LIGHT) && there.getValue(LightBlock.LEVEL) != (int) light) {
-                world.setBlock(p, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, light), FLAGS);
+            boolean water = there.is(Blocks.WATER) && there.getFluidState().isSource() || there.is(Blocks.LIGHT) && there.getValue(LightBlock.WATERLOGGED);
+            if (there.isAir() || there.is(Blocks.WATER) && water || PLACED.containsKey(p) && there.is(Blocks.LIGHT) && there.getValue(LightBlock.LEVEL) != (int) light) {
+                world.setBlock(p, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, light).setValue(LightBlock.WATERLOGGED, water), FLAGS);
                 PLACED.put(p, light);
             }
         });

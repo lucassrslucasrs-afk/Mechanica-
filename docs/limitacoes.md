@@ -12,6 +12,7 @@
 - Toda pilha cheia pesa 64 kg, seja de lã ou de ferro. A carga não muda de peso com o veículo montado.
 - Barcos: não há ondas nem correnteza, e a água do mundo não se mexe com eles. A água no casco some se o mundo for salvo e aberto de novo.
 - Escadas, lajes e portas não vedam um casco. Quebrar blocos de um barco montado não é possível, então ele não fura.
+- Submarino: não há profundidade máxima, a pressão não amassa o casco, e o ar de dentro não acaba. A água dos tanques não fica salva: ao abrir o mundo de novo, ele sobe.
 - Navio: tem 64 blocos de comprimento no máximo, e a carga posta com ele já montado não entra no peso.
 - Não há reboque nem articulação: o caminhão é um corpo só.
 - A luz dos faróis só é desenhada: não impede monstros de nascer. Ela não gasta energia, e a de veículos a mais de 64 blocos não aparece.

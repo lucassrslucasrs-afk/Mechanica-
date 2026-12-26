@@ -17,6 +17,7 @@ Construa com blocos, clique no **painel de comando** e pilote. A frente do veíc
 - **Porta-malas** (20 kg): um baú de 27 espaços que abre com um clique mesmo montado e andando. O que está dentro não pesa.
 - **Casco de barco** e **proa de barco** (14 e 10 kg): seguram a água e se pintam com corante. A proa avança por cima da água. **Eixo vedado:** eixo que atravessa o casco sem furá-lo.
 - **Hélice de barco:** 1 bloco (até 200 kW); clique agachado passa para 3 blocos (até 1500 kW). **Leme de barco:** vira com o volante. Ver [Barcos](#barcos).
+- **Tanque de lastro** (60 kg vazio, leva 1000 kg de água), **janela de casco**, **escotilha** e **barra vedada:** fecham o casco de um submarino. Ver [Submarinos](#submarinos).
 - **Envelope de balão:** feche uma caixa oca com ele. **Cilindro de hidrogênio** (5 kg): use no painel; só entra o que equilibra o peso.
 
 ## Motores
@@ -171,6 +172,7 @@ A [cola forte](nucleo-de-fisica.md) também prende blocos ao veículo.
 | Avião | abaixa / levanta o nariz | inclina | mais / menos aceleração |
 | Dirigível | anda / ré | vira | sobe / desce |
 | Barco | anda / ré | leme | freio (pular) |
+| Submarino | anda / ré | leme | sobe / desce |
 
 `R` dá a partida e desliga. `V` e `Z` trocam a marcha, e `B` solta ou prende a embreagem; as três podem ser mudadas nos controles do jogo. `J` acende os faróis e `N` buzina. `G`, parado, desmonta onde o veículo está; tombado, `G` o desvira primeiro. Agachar levanta.
 
@@ -207,6 +209,16 @@ A [cola forte](nucleo-de-fisica.md) também prende blocos ao veículo.
 - **Carga:** encha os baús antes de montar. "Borda quase na água" quer dizer que falta pouco para ele encher.
 - **Navio pequeno** (lição do manual): 7 × 24, dois porões.
 - **Navio de carga:** 11 × 44, três porões carregados, dois motores industriais, 99 toneladas ao todo, hélices de 3 blocos e quatro lemes de cada lado. Chegou a 32 km/h.
+
+### Submarinos
+- **Casco:** fechado por todos os lados, com casco, janela de casco, tanque de lastro ou blocos inteiros. Fechado, ele nunca enche.
+- **Lastro:** um tanque para cada 10 blocos de volume do casco, contando o vazio, espalhados pelo fundo. Ao montar, o jogo avisa se faltam tanques ou se o casco está aberto. Um submarino mais pesado precisa de menos.
+- **Mergulhar:** `Ctrl` desce, espaço sobe, a uns 1,5 m/s. Solte e ele fica naquela profundidade, nivelado. Na superfície, sem tecla, os tanques ficam vazios.
+- **Sem energia** ou desligado, o ar comprimido esvazia os tanques e ele volta à superfície.
+- **Motor:** elétrico com baterias. Motor a carvão só funciona se uma parte do veículo estiver fora da água; na superfície, ele pode carregar as baterias com um gerador a bordo.
+- **Escotilha:** um clique, em pé, leva você para o outro lado. Deixe 2 blocos livres embaixo dela. Ela nunca fica aberta.
+- **Barra vedada:** no lugar de um bloco da parede, liga as barras de dentro às de fora, até o leme.
+- **Submarino do manual:** 5 × 5 × 14, 36 tanques, seis baterias industriais. Fez 13 km/h mergulhado; a carga cheia dura uns 13 minutos na força toda.
 
 ### Outros
 - **Helicóptero:** motor, Eixo de Curva para cima, um eixo e dois rotores de 9 blocos, em cima do meio do peso. Se o peso estiver longe do rotor, o jogo avisa ao montar.

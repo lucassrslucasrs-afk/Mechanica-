@@ -35,6 +35,7 @@ import com.mechanica.structures.entity.StructureEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameType;
+import com.mechanica.structures.minecraft.AssembledEngineBlock;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -319,6 +320,8 @@ public final class ManualGameTests {
                 level.getBlockEntity(origin.offset(p)).applyComponentsFromItemStack(charged);
             }
         });
+        BlockPos coal = origin.offset(1, 2, -10); // num canto livre, so para conferir o aviso
+        level.setBlock(coal, ModBlocks.ENGINE_BLOCK.get().defaultBlockState().setValue(AssembledEngineBlock.PARTS, 6), Block.UPDATE_ALL);
         BlockPos local = scene.entrySet().stream().filter(e -> e.getValue().is(ModBlocks.COCKPIT.get())).findFirst().orElseThrow().getKey();
         GridPos hatch = LevelStructureView.toGridPos(scene.entrySet().stream().filter(e -> e.getValue().is(ModBlocks.HATCH.get())).findFirst().orElseThrow().getKey().subtract(local));
         BlockPos cockpit = origin.offset(local);
@@ -347,6 +350,7 @@ public final class ManualGameTests {
                 e.sit(pilot, e.cabin().pilot());
             });
             seen.add("sentado " + pilot.isPassenger() + ", " + manager.advice(id));
+            seen.add("sem ar na superficie " + manager.panel(id).warnings().contains(VehicleState.Warning.NO_AIR));
             y[0] = manager.records().get(id).state().position().y();
             manager.control(id, PilotKeys.NONE, new PilotActions(true, 0, false));
             keys[0] = -1;
@@ -354,7 +358,7 @@ public final class ManualGameTests {
             keys[0] = 0;
         }).thenIdle(80).thenExecute(() -> {
             y[1] = manager.records().get(id).state().position().y();
-            seen.add(manager.panel(id).toString());
+            seen.add("sem ar no fundo " + manager.panel(id).warnings().contains(VehicleState.Warning.NO_AIR) + ", " + manager.panel(id).kind());
         }).thenIdle(100).thenExecute(() -> {
             y[2] = manager.records().get(id).state().position().y();
             seen.add("olhos na agua " + pilot.isEyeInFluid(net.minecraft.tags.FluidTags.WATER));
@@ -375,7 +379,7 @@ public final class ManualGameTests {
                 level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
             }
             String all = "alturas " + java.util.Arrays.toString(y) + ", " + seen + ", " + back.alignment();
-            helper.assertTrue(seen.get(0).equals("sentado true, NONE") && seen.get(2).equals("olhos na agua false") && seen.get(3).equals("saiu true") && seen.get(4).equals("entrou true"), all);
+            helper.assertTrue(seen.equals(List.of("sentado true, NONE", "sem ar na superficie false", "sem ar no fundo true, SUBMARINE", "olhos na agua false", "saiu true", "entrou true")), all);
             helper.assertTrue(y[0] - y[1] > 4.0 && Math.abs(y[1] - y[2]) < 0.4 && Math.abs(y[3] - y[0]) < 0.5, all);
         }).thenSucceed();
     }

@@ -1,6 +1,12 @@
 # Mudanças
 
 ## Em desenvolvimento
+- **Submarinos:** um casco fechado com tanques de lastro desce, segura a profundidade em que você soltou a tecla e volta à superfície. Desligado ou sem bateria, ele sobe sozinho.
+- **Peças novas:** tanque de lastro; janela de casco; barra vedada, que leva a direção através da parede; e escotilha, que leva você para dentro ou para fora com um clique, até debaixo da água.
+- **Motor a carvão precisa de ar:** com o veículo todo debaixo da água ele apaga. Motor elétrico não.
+- **Painel:** profundidade e quanto do lastro está cheio. Avisos de falta de ar e de leve demais para mergulhar.
+- **Pelas janelas** de um submarino mergulhado o mar aparece azul, com a vista limpa por dentro. Os faróis agora também iluminam a água.
+- **Lição nova no manual:** um submarino.
 - **Navios:** um veículo agora pode ter até 4096 blocos, o dobro de antes.
 - **Porão seco de verdade:** dentro de um casco abaixo da linha da água dá para andar e respirar, e a tela não fica azul. Se o porão encher até a metade, a água volta a valer e a aparecer lá dentro.
 - **Lemes empilhados** viram juntos. Um navio grande precisa de vários.
