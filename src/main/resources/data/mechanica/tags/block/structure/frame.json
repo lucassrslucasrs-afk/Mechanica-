@@ -48,6 +48,11 @@
     "mechanica:vehicle_wheel",
     "mechanica:landing_gear",
     "mechanica:envelope",
-    "mechanica:steering_rod"
+    "mechanica:steering_rod",
+    "mechanica:medium_chassis",
+    "mechanica:heavy_chassis",
+    "mechanica:reinforced_chassis",
+    "mechanica:industrial_chassis",
+    "mechanica:modular_chassis"
   ]
 }

@@ -14,6 +14,7 @@ import com.mechanica.structures.minecraft.ScrewBlock;
 import com.mechanica.structures.minecraft.VehicleEngineBlock;
 import com.mechanica.structures.minecraft.WheelBlock;
 import com.mechanica.structures.vehicle.PropellerSize;
+import com.mechanica.structures.vehicle.Tire;
 import com.mechanica.structures.vehicle.Wheel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.ArrayList;
@@ -53,8 +54,8 @@ public final class PartDrawer {
     /** Pecas da suspensao: a manga que segura o eixo e uma mola por dureza, na ordem de {@code Suspension}. */
     static final String KNUCKLE = "wheel_knuckle";
     static final List<String> SPRINGS = List.of("wheel_spring_normal", "wheel_spring_soft", "wheel_spring_firm");
-    /** Final do nome de cada tamanho em {@link MovingParts}. */
-    private static final List<String> TIRES = List.of("", "_medium", "_large");
+    /** Final do nome de cada tamanho da roda simples em {@link MovingParts}. */
+    private static final List<String> PLAIN = List.of("", "_medium", "_large");
     /** Onde a mola prende no suporte e o comprimento dela com o veiculo parado (blocos). */
     private static final float SPRING_TOP = 14.0F * PIXEL;
     private static final double SPRING_LENGTH = 5.0 * PIXEL;
@@ -66,6 +67,9 @@ public final class PartDrawer {
     /** Em telas nao ha camera: desenha todas as faces. */
     private static final double EVERY_FACE = -1.0;
     private static final long SEED = 42L;
+    /** Maior diametro que cabe num modelo (blocos), e altura do eixo da roda. */
+    private static final int DRAWN = 3;
+    private static final float AXLE = 7.0F * PIXEL;
     private static final List<Direction> SIDES_AND_NONE = Collections.unmodifiableList(Arrays.asList(Direction.DOWN, Direction.UP, Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST, null));
     /** Faces de cada peca, enquanto os modelos sao os mesmos. So na thread de desenho. */
     private static final Map<String, QuadList> PARTS = new HashMap<>();
@@ -224,6 +228,11 @@ public final class PartDrawer {
             poses.translate(-0.5F, -0.5F, 0.0F);
         } else if (WheelBlock.folds(state)) {
             poses.translate(0.0, -Wheel.LEG, 0.0);
+        } else if (state.getBlock() instanceof WheelBlock && WheelBlock.spec(state).tire().diameter() > DRAWN) { // um modelo nao passa de 3 blocos
+            float scale = (float) WheelBlock.spec(state).tire().diameter() / DRAWN;
+            poses.translate(0.5F, AXLE, 0.5F);
+            poses.scale(scale, scale, 1.0F);
+            poses.translate(-0.5F, -AXLE, -0.5F);
         } else if (state.getBlock() instanceof ScrewBlock) {
             float scale = ScrewBlock.size(state).diameter();
             poses.translate(0.5F, 0.5F, 0.0F);
@@ -238,7 +247,8 @@ public final class PartDrawer {
             return block + "_upright";
         }
         if (state.getBlock() instanceof WheelBlock) {
-            return WheelBlock.folds(state) ? block : block + TIRES.get(state.getValue(WheelBlock.TIRE));
+            Tire tire = WheelBlock.spec(state).tire();
+            return WheelBlock.folds(state) ? block : tire.isPlain() ? block + PLAIN.get(tire.ordinal()) : tire.id();
         }
         if (state.hasProperty(AssembledMotorBlock.ROTOR)) {
             return block + "_" + state.getValue(AssembledMotorBlock.ROTOR).getSerializedName();

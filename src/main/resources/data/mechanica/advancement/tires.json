@@ -1,0 +1,65 @@
+{
+  "parent": "mechanica:machining",
+  "display": {
+    "icon": {
+      "id": "mechanica:off_road_tire"
+    },
+    "title": {
+      "translate": "technology.mechanica.tires"
+    },
+    "description": {
+      "translate": "technology.mechanica.tires.about"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "road_tire": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:machining": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:road_tire"
+          }
+        ]
+      }
+    },
+    "off_road_tire": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:machining": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:off_road_tire"
+          }
+        ]
+      }
+    }
+  }
+}

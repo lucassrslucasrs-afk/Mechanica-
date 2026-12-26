@@ -3,6 +3,7 @@ package com.mechanica.structures.minecraft;
 import net.minecraft.world.level.levelgen.Heightmap;
 import java.util.Objects;
 import java.util.Comparator;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.world.level.ChunkPos;
 import com.mechanica.Mechanica;
@@ -42,6 +43,7 @@ import com.mechanica.structures.sync.StepThrottle;
 import com.mechanica.structures.sync.StructureReplica;
 import com.mechanica.structures.vehicle.Ballast;
 import com.mechanica.structures.vehicle.Cabin;
+import com.mechanica.structures.vehicle.FrameLoad;
 import com.mechanica.structures.vehicle.Instruments;
 import com.mechanica.structures.vehicle.PilotActions;
 import com.mechanica.structures.vehicle.PilotKeys;
@@ -143,6 +145,8 @@ public final class StructureManager {
         VehicleBuilder.Built built;
         /** Hidrogenio que nao coube ou nao precisou entrar nos envelopes (kg). */
         double spareGas;
+        /** Rodas, na ordem das do veiculo. */
+        List<GridPos> wheels = List.of();
         /** Quem montou, ate sentar. */
         UUID boarding;
         StructureEntity entity;
@@ -181,7 +185,33 @@ public final class StructureManager {
                 this.built = VehicleBuilder.build(blocks, DriveBlocks.of(structure), structure.parts().keySet(), mass, cabin.axes(), stores.gasKg());
                 this.vehicle = new Vehicle(built.parts(), cabin.axes());
                 this.spareGas = stores.gasKg() - gasInEnvelopes();
+                this.wheels = blocks.entrySet().stream().filter(e -> e.getValue().kind() == VehicleBlock.Kind.WHEEL).map(Map.Entry::getKey).toList();
+                for (int i = 0; i < wheels.size(); i++) {
+                    vehicle.setWear(i, VehiclePartBlockEntity.read(structure.parts().get(wheels.get(i)).block().data()));
+                }
+                weigh();
             }
+        }
+
+        /** Quanto o peso dobra o chassi; so de quem anda no chao: um casco e uma asa seguram o proprio peso. */
+        void weigh() {
+            if (vehicle.kind() == VehicleKind.GROUND) {
+                vehicle.setFrame(FrameLoad.of(FrameStrength.of(structure), vehicle, mass), FrameStrength.anyBent(structure));
+            }
+        }
+
+        /** O chassi nao aguentou: as pecas do pior corte entortam. @return quais mudaram */
+        List<GridPos> bend() {
+            List<GridPos> out = new ArrayList<>();
+            for (GridPos p : vehicle.frame().weakest()) {
+                BlockSnapshot old = structure.parts().get(p).block();
+                if (old.state().getBlock() instanceof ChassisBlock && !old.state().getValue(ChassisBlock.BENT)) {
+                    structure.update(p, new BlockSnapshot(old.state().setValue(ChassisBlock.BENT, true), old.data()));
+                    out.add(p);
+                }
+            }
+            weigh();
+            return out;
         }
 
         double gasInEnvelopes() {
@@ -190,6 +220,11 @@ public final class StructureManager {
 
         /** Guarda combustivel e gas nos blocos deles. */
         List<GridPos> saveStores() {
+            Map<GridPos, Double> worn = new LinkedHashMap<>();
+            for (int i = 0; i < wheels.size() && built != null; i++) {
+                worn.put(wheels.get(i), vehicle.wear(i));
+            }
+            stores.write(VehiclePartBlockEntity.WEAR, worn);
             return stores.save(built == null ? -1.0 : spareGas + gasInEnvelopes());
         }
 
@@ -907,6 +942,13 @@ public final class StructureManager {
             a.stores.rest(TICK_SECONDS);
         }
         a.lastSpeed = a.body.velocity().length();
+        if (a.vehicle.frameGivesWay()) {
+            List<GridPos> bent = a.bend();
+            if (a.entity != null && !bent.isEmpty()) {
+                StructureNetwork.sendBlocks(a.entity, a.structure, bent);
+                Effects.play(level, new Vec3(a.body.position().x(), a.body.position().y(), a.body.position().z()), () -> SoundEvents.ANVIL_LAND, 0.7F, 0.6F);
+            }
+        }
     }
 
     /** Energia que os freios tiraram do veiculo desde o passo anterior (W). */

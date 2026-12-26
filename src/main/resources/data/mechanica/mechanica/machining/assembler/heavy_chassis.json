@@ -1,0 +1,25 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:medium_chassis",
+      "count": 2
+    },
+    {
+      "item": "mechanica:steel_plate",
+      "count": 3
+    },
+    {
+      "item": "mechanica:steel_rod",
+      "count": 2
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:heavy_chassis",
+      "count": 2
+    }
+  ],
+  "energy_j": 35000.0,
+  "tolerance_mm": 0.2
+}

@@ -1,0 +1,25 @@
+{
+  "machine": "mixer",
+  "inputs": [
+    {
+      "item": "minecraft:dried_kelp",
+      "count": 4
+    },
+    {
+      "item": "mechanica:coal_dust",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:rubber",
+      "count": 2
+    }
+  ],
+  "properties": {
+    "density": 1100,
+    "hardness": 2,
+    "tensile_mpa": 0
+  },
+  "volume": 2
+}

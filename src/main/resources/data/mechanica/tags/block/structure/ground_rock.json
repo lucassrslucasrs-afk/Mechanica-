@@ -1,0 +1,22 @@
+{
+  "values": [
+    "#minecraft:base_stone_overworld",
+    "#minecraft:base_stone_nether",
+    "minecraft:cobblestone",
+    "minecraft:mossy_cobblestone",
+    "minecraft:cobbled_deepslate",
+    "minecraft:end_stone",
+    "minecraft:calcite",
+    "minecraft:dripstone_block",
+    "minecraft:sandstone",
+    "minecraft:red_sandstone",
+    "minecraft:obsidian",
+    "minecraft:magma_block",
+    "minecraft:bedrock",
+    "minecraft:crying_obsidian",
+    {
+      "id": "#c:ores",
+      "required": false
+    }
+  ]
+}

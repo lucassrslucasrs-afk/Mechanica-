@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
+    "bent=false": {
       "model": "mechanica:block/vehicle_frame"
+    },
+    "bent=true": {
+      "model": "mechanica:block/vehicle_frame_bent"
     }
   }
 }

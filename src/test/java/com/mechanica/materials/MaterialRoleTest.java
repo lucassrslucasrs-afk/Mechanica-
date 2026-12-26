@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.mechanica.progression.Crafting;
 import com.mechanica.testing.Json;
+import com.mechanica.structures.vehicle.Tire;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -50,6 +51,11 @@ class MaterialRoleTest {
         for (String part : List.of("crankshaft", "engine_piston", "fuel_feeder", "igniter", "heavy_crankshaft", "reinforced_piston", "engine_water_pump", "turbocharger", "stator", "copper_rotor", "magnet_rotor", "motor_controller",
                 "jet_fan", "jet_compressor", "jet_combustor", "jet_turbine")) {
             out.computeIfAbsent("mechanica:" + part, k -> new TreeSet<>()).add("encaixar no motor: " + part); // direto no bloco de motor
+        }
+        for (Tire t : Tire.values()) {
+            if (!t.isPlain()) {
+                out.computeIfAbsent("mechanica:" + t.id(), k -> new TreeSet<>()).add("encaixar na roda: " + t.id()); // direto na roda
+            }
         }
         out.computeIfAbsent("mechanica:hydrogen_cylinder", k -> new TreeSet<>()).add("encher envelopes"); // usado direto no painel
         return out;

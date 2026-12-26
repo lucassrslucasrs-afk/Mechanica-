@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "bent=false": {
+      "model": "mechanica:block/medium_chassis"
+    },
+    "bent=true": {
+      "model": "mechanica:block/medium_chassis_bent"
+    }
+  }
+}

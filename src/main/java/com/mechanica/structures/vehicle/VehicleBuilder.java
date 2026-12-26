@@ -238,7 +238,11 @@ public final class VehicleBuilder {
         /** Nave sem giroscopio: nao vira nem se equilibra direito. */
         NO_GYRO,
         /** Os propulsores de cima estao longe do meio do peso: a nave tomba. */
-        LIFT_OFF_CENTER
+        LIFT_OFF_CENTER,
+        /** Peso demais para o chassi. */
+        WEAK_FRAME,
+        /** Peso demais para algum pneu. */
+        WEAK_TIRES
     }
 
     private static Advice ground(VehicleParts parts) {
@@ -267,7 +271,8 @@ public final class VehicleBuilder {
             return Advice.JET_BACKWARDS;
         }
         if (vehicle.kind() == VehicleKind.GROUND) {
-            return ground(vehicle.parts());
+            Advice links = ground(vehicle.parts());
+            return links != Advice.NONE ? links : vehicle.frame().ratio() > 1.0 ? Advice.WEAK_FRAME : vehicle.tireLoad(mass) > 1.0 ? Advice.WEAK_TIRES : Advice.NONE;
         }
         if (vehicle.kind().floats()) {
             if (vehicle.parts().screws().isEmpty()) {

@@ -121,7 +121,7 @@ class VehicleBuilderTest {
 
         /** Trem de pouso: o bloco fica um acima do chao. */
         Craft gear(int x, int y, int z) {
-            put(VehicleBlock.wheel(new WheelSpec(WheelSize.SMALL, Suspension.NORMAL, true)), 60, x, y, z);
+            put(VehicleBlock.wheel(new WheelSpec(Tire.PLAIN_SMALL, Suspension.NORMAL, true)), 60, x, y, z);
             return this;
         }
 
@@ -148,8 +148,8 @@ class VehicleBuilderTest {
             blocks.replaceAll((p, b) -> b.kind() == Kind.WHEEL ? VehicleBlock.wheel(spec) : b);
             blocks.forEach((p, b) -> {
                 if (b.kind() == Kind.WHEEL) {
-                    masses.put(p, spec.size().massKg());
-                    cells.put(p, CellShape.partial(List.of(new CellBox(0, spec.size() == WheelSize.SMALL ? 0.5 : 0.75, 0, 1, 1, 1)), Surface.DEFAULT));
+                    masses.put(p, spec.tire().massKg());
+                    cells.put(p, CellShape.partial(List.of(new CellBox(0, spec.tire().diameter() == 1 ? 0.5 : 0.75, 0, 1, 1, 1)), Surface.DEFAULT));
                 } else if (p.y() == 0) {
                     cells.put(p, CellShape.partial(List.of(new CellBox(0, 0.375, 0.375, 1, 0.625, 0.625)), Surface.DEFAULT));
                 }

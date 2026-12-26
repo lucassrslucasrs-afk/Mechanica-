@@ -75,6 +75,7 @@ import com.mechanica.structures.minecraft.EnvelopeBlock;
 import com.mechanica.structures.minecraft.HatchBlock;
 import com.mechanica.structures.minecraft.HeadlightBlock;
 import com.mechanica.structures.minecraft.HornBlock;
+import com.mechanica.structures.minecraft.ModularChassisBlock;
 import com.mechanica.structures.minecraft.PhysicsCoreBlock;
 import com.mechanica.structures.minecraft.PropellerBlock;
 import com.mechanica.structures.minecraft.RadiatorBlock;
@@ -89,6 +90,7 @@ import com.mechanica.structures.minecraft.TrunkBlock;
 import com.mechanica.structures.minecraft.VehicleEngineBlock;
 import com.mechanica.structures.minecraft.VehicleFrameBlock;
 import com.mechanica.structures.minecraft.WheelBlock;
+import com.mechanica.structures.vehicle.ChassisGrade;
 import com.mechanica.structures.vehicle.EngineSize;
 import com.mechanica.thermal.minecraft.ElectricHeaterBlock;
 import com.mechanica.thermal.minecraft.HeatConductorBlock;
@@ -171,7 +173,17 @@ public final class ModBlocks {
             vehicle());
     public static final DeferredBlock<SeatBlock> VEHICLE_SEAT = REGISTER.registerBlock("vehicle_seat", SeatBlock::new,
             vehicle());
-    public static final DeferredBlock<VehicleFrameBlock> VEHICLE_FRAME = REGISTER.registerBlock("vehicle_frame", VehicleFrameBlock::new,
+    public static final DeferredBlock<VehicleFrameBlock> VEHICLE_FRAME = REGISTER.registerBlock("vehicle_frame", p -> new VehicleFrameBlock(ChassisGrade.LIGHT, p),
+            vehicle());
+    public static final DeferredBlock<VehicleFrameBlock> MEDIUM_CHASSIS = REGISTER.registerBlock("medium_chassis", p -> new VehicleFrameBlock(ChassisGrade.MEDIUM, p),
+            vehicle());
+    public static final DeferredBlock<VehicleFrameBlock> HEAVY_CHASSIS = REGISTER.registerBlock("heavy_chassis", p -> new VehicleFrameBlock(ChassisGrade.HEAVY, p),
+            vehicle());
+    public static final DeferredBlock<VehicleFrameBlock> REINFORCED_CHASSIS = REGISTER.registerBlock("reinforced_chassis", p -> new VehicleFrameBlock(ChassisGrade.REINFORCED, p),
+            vehicle());
+    public static final DeferredBlock<VehicleFrameBlock> INDUSTRIAL_CHASSIS = REGISTER.registerBlock("industrial_chassis", p -> new VehicleFrameBlock(ChassisGrade.INDUSTRIAL, p),
+            vehicle());
+    public static final DeferredBlock<ModularChassisBlock> MODULAR_CHASSIS = REGISTER.registerBlock("modular_chassis", ModularChassisBlock::new,
             vehicle());
     public static final DeferredBlock<VehicleEngineBlock> VEHICLE_ENGINE = REGISTER.registerBlock("vehicle_engine", p -> new VehicleEngineBlock(EngineSize.STANDARD, p),
             vehicle());

@@ -337,10 +337,10 @@ final class VehicleStores {
         return electric.save();
     }
 
-    private void write(String key, Map<GridPos, Double> stores) {
+    void write(String key, Map<GridPos, Double> stores) {
         stores.forEach((pos, value) -> {
             BlockSnapshot old = structure.parts().get(pos).block();
-            if (old.data().getDouble(key) != value) {
+            if (old.data() != null && old.data().getDouble(key) != value) {
                 CompoundTag data = old.data().copy();
                 data.putDouble(key, value);
                 structure.update(pos, new BlockSnapshot(old.state(), data));

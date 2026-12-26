@@ -96,7 +96,11 @@ final class TestDrive {
             new Ride("nave", 800, 3, 16.0F, 40.0F, List.of(new Leg(60, 0, 0, 0, 10), new Leg(80, 0, 0, 1, 40), new Leg(120, 0, 0, 0, 10, GLFW.GLFW_KEY_K), new Leg(120, 1, 0, 0, 40), new Leg(60, 1, 1, 0, 30), new Leg(160, 0, 0, 0, 20),
                     new Leg(20, 0, 0, 0, 0, GLFW.GLFW_KEY_K), new Leg(120, 0, 0, 0, 40, GLFW.GLFW_KEY_O), new Leg(300, 0, 0, 0, 20), new Leg(300, 0, 0, 0, 20), new Leg(300, 0, 0, 0, 60))),
             new Ride("cargueira", 880, 1, 46.0F, 40.0F, List.of(new Leg(60, 0, 0, 0, 5), new Leg(120, 0, 0, 1, 50), new Leg(160, 0, 0, 0, 10), new Leg(240, 1, 0, 0, 50), new Leg(80, 1, 1, 0, 30), new Leg(400, 0, 0, 0, 20), new Leg(160, 0, 0, -1, 10),
-                    new Leg(160, 0, 0, -1, 40))));
+                    new Leg(160, 0, 0, -1, 40))),
+            // pneus agricolas num campo de lama, com sulcos de terra
+            new Ride("trator", 980, 2, 8.0F, 130.0F, List.of(new Leg(60, 0, 0, 0, 10), new Leg(120, 1, 0, 0, 50), new Leg(60, 1, 1, 0, 30), new Leg(60, 1, -1, 0, 0), new Leg(80, 0, 0, 1, 0))),
+            // ferro demais num chassi leve e comprido: arrasta e entorta
+            new Ride("verga", 1010, 2, 16.0F, 110.0F, List.of(new Leg(60, 0, 0, 0, 5), new Leg(200, 1, 0, 0, 40), new Leg(300, 1, 0, 0, 40), new Leg(80, 0, 0, 1, 20))));
     /** Roda so estes, se alguem pediu: a mensagem do envio tem [so:nome,nome]. */
     private static final Set<String> ONLY = only(System.getenv("VITRINE_MSG"));
 
@@ -150,7 +154,7 @@ final class TestDrive {
         Leg l = r.legs().get(leg);
         hold(game, l);
         look(game, r);
-        game.options.hideGui = !r.name().equals("marchas") && !r.name().equals("seco") && !r.name().equals("montado") && !r.name().equals("eletrico") && !r.name().equals("fervendo") && !r.name().equals("gerador") && !r.name().equals("submarino") && !r.name().equals("bimotor") && !r.name().equals("jato") && !r.name().equals("nave"); // nestas, para ver o painel
+        game.options.hideGui = !r.name().equals("marchas") && !r.name().equals("seco") && !r.name().equals("montado") && !r.name().equals("eletrico") && !r.name().equals("fervendo") && !r.name().equals("gerador") && !r.name().equals("submarino") && !r.name().equals("bimotor") && !r.name().equals("jato") && !r.name().equals("nave") && !r.name().equals("verga") && !r.name().equals("trator"); // nestas, para ver o painel
         if (l.tap() == REFUEL) {
             refuel(game, tick);
         } else if (l.tap() == HOLD) {
@@ -317,6 +321,9 @@ final class TestDrive {
         Garage.freighter(new Garage.Yard(level, player, RIDES.get(25).x(), parkZ + 3));
         Garage.craft(new Garage.Yard(level, player, RIDES.get(26).x(), parkZ + 2), new BlockPos(RIDES.get(26).x() + 300, GROUND, parkZ + 900));
         Garage.freightCraft(new Garage.Yard(level, player, RIDES.get(27).x(), parkZ + 2));
+        Garage.tractor(new Garage.Yard(level, player, RIDES.get(28).x(), parkZ));
+        Garage.sagging(new Garage.Yard(level, player, RIDES.get(29).x(), parkZ));
         Shelf.build(level);
+        Shelf.parts(level);
     }
 }

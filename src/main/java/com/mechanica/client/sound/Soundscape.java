@@ -115,8 +115,8 @@ public final class Soundscape {
                 add(vehicle, Noise.PROPELLER, b.pos(), 0.5 * PropellerBlock.size(b.state()).diameter() * rate, ear, out);
             } else if (b.state().getBlock() instanceof ScrewBlock) {
                 add(vehicle, Noise.WAKE, b.pos(), rate, ear, out);
-            } else if (b.state().getBlock() instanceof WheelBlock && rate * WheelBlock.spec(b.state()).size().radius() > speed) {
-                speed = rate * WheelBlock.spec(b.state()).size().radius();
+            } else if (b.state().getBlock() instanceof WheelBlock && rate * WheelBlock.spec(b.state()).tire().radius() > speed) {
+                speed = rate * WheelBlock.spec(b.state()).tire().radius();
                 fastest = b;
             }
         }

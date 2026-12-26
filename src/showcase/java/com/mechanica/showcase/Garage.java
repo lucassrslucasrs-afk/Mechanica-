@@ -14,6 +14,7 @@ import com.mechanica.structures.minecraft.PropellerBlock;
 import com.mechanica.structures.minecraft.HeadlightBlock;
 import com.mechanica.structures.minecraft.ScrewBlock;
 import com.mechanica.structures.minecraft.WheelBlock;
+import com.mechanica.structures.vehicle.Tire;
 import com.mechanica.gametest.ManualGameTests;
 import com.mechanica.progression.manual.Lesson;
 import java.util.List;
@@ -716,6 +717,71 @@ final class Garage {
             y.put("vehicle_frame", 0, left, 1);
             y.put("vehicle_frame", 2, left, 1);
         }
+    }
+
+    /** Trator pequeno, de chassi modular, com pneus agricolas; na frente, um campo de lama. */
+    static void tractor(Yard y) {
+        y.cabin();
+        y.put("steering_rod", 0, 0, 1);
+        y.across("cogwheel", 4, 0, 0);
+        y.across("cogwheel", 4, 0, 1);
+        y.engine(Direction.EAST, 4, 1, 1);
+        for (int left = -1; left <= 1; left++) {
+            y.put("steering_rod", 0, left, 0);
+            if (left != 0) {
+                y.across("shaft", 4, left, 0);
+            }
+        }
+        for (int side : new int[] {-1, 1}) {
+            fitted(y, Tire.FARM_NARROW, 0, 2 * side, 0);
+            fitted(y, Tire.FARM_WIDE, 4, 2 * side, 0);
+            y.put("modular_chassis", 0, side, 1);
+            y.put("modular_chassis", 0, 2 * side, 1);
+            y.put("modular_chassis", 4, 2 * side, 1);
+        }
+        y.put("modular_chassis", 4, -1, 1);
+        for (int back = 1; back <= 3; back++) {
+            y.put("modular_chassis", back, 0, 1);
+            y.put("modular_chassis", back, -1, 1);
+        }
+        for (int left = -1; left <= 1; left++) {
+            y.put(paint(facing("car_body", Direction.SOUTH), DyeColor.GREEN), 4, left, 2);
+        }
+        for (int ahead = 3; ahead < 90; ahead++) {
+            for (int left = -16; left <= 16; left++) {
+                y.put((left % 5 == 0 ? Blocks.FARMLAND : Blocks.MUD).defaultBlockState(), -ahead, left, -1);
+            }
+        }
+    }
+
+    /** Prancha de treze blocos em duas fileiras de chassi leve, com seis blocos de ferro no meio do vao. */
+    static void sagging(Yard y) {
+        y.cabin();
+        y.put("steering_rod", 0, 0, 1);
+        y.put("steering_rod", 0, 0, 0);
+        y.across("cogwheel", 12, 0, 0);
+        y.across("cogwheel", 12, 0, 1);
+        y.engine(Direction.EAST, 12, 1, 1);
+        for (int back = 0; back <= 11; back++) {
+            y.put("vehicle_frame", back, -1, 1);
+            y.put("vehicle_frame", back, 1, 1);
+        }
+        y.put("vehicle_frame", 12, -1, 1);
+        y.put("vehicle_frame", 2, 0, 1);
+        y.put("vehicle_frame", 10, 0, 1);
+        for (int side : new int[] {-1, 1}) {
+            fitted(y, Tire.SOLID_RUBBER, 0, side, 0);
+            fitted(y, Tire.SOLID_RUBBER, 12, side, 0);
+            for (int back = 5; back <= 7; back++) {
+                y.put(Blocks.IRON_BLOCK.defaultBlockState(), back, side, 2);
+            }
+        }
+        y.glue(y.at(5, -1, 1), y.at(7, 1, 2));
+    }
+
+    /** Roda com um pneu encaixado. */
+    private static void fitted(Yard y, Tire tire, int back, int left, int up) {
+        y.put(facing("vehicle_wheel", left < 0 ? Direction.WEST : Direction.EAST).setValue(WheelBlock.TIRE, tire.ordinal()), back, left, up);
     }
 
     /** Carro de formato livre, de blocos do jogo e cola: dois motores numa engrenagem pequena que gira uma grande. */

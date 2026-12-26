@@ -120,6 +120,11 @@
     "mechanica:vehicle_wheel",
     "mechanica:landing_gear",
     "mechanica:warehouse",
-    "mechanica:wing"
+    "mechanica:wing",
+    "mechanica:medium_chassis",
+    "mechanica:heavy_chassis",
+    "mechanica:reinforced_chassis",
+    "mechanica:industrial_chassis",
+    "mechanica:modular_chassis"
   ]
 }

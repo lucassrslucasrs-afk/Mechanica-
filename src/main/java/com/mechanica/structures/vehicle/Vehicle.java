@@ -7,6 +7,7 @@ import com.mechanica.physics.aero.PilotInput;
 import com.mechanica.physics.aero.StabilityAssist;
 import com.mechanica.physics.body.BodyState;
 import com.mechanica.physics.body.ImplicitLoad;
+import com.mechanica.physics.body.MassProperties;
 import com.mechanica.physics.body.RigidBody;
 import com.mechanica.physics.buoyancy.Atmosphere;
 import com.mechanica.physics.buoyancy.WaterSurface;
@@ -113,6 +114,16 @@ public final class Vehicle {
     private double steering;
     /** Do topo da suspensao ate o eixo de cada roda (m). */
     private final double[] axles;
+    /** Desgaste do pneu de cada roda, de 0 a 1. */
+    private final double[] wear;
+    /** Peso (N) e escorregamento (m/s) de cada roda no ultimo passo. */
+    private final double[][] felt;
+    /** A maior aderencia entre os pneus. */
+    private final double grippiest;
+    private FrameLoad frame = FrameLoad.NONE;
+    private boolean bent;
+    /** Quanto falta para o chassi entortar: 1 = ja. */
+    private double fatigue;
     private double trim;
     private Instruments instruments;
     private double effort;
@@ -132,6 +143,14 @@ public final class Vehicle {
     /** Altura em que avisa que ele esta recolhido (m). */
     private static final double GEAR_WARNING = 15.0;
     private static final int FLAP_STAGES = 2;
+    /** Chassi vergado: as rodas arrastam mais, ate este tanto. */
+    private static final double RUB = 3.0;
+    private static final double MOST_RUB = 5.0;
+    /** Pancada mais forte que conta, em relacao ao peso. */
+    private static final double HARDEST_KNOCK = 3.0;
+    /** Andando com o dobro do que aguenta, um chassi comum entorta neste tempo (s); e quanto ele se recupera por segundo. */
+    private static final double BENDS_IN = 8.0;
+    private static final double RELIEF = 0.02;
     private static final double FLAP_RESERVE = 0.3;
     private final Gearbox gearbox;
     private final boolean retractable;
@@ -153,7 +172,10 @@ public final class Vehicle {
         this.retractable = parts.wheels().stream().anyMatch(Wheel::folds);
         this.hover = kind == VehicleKind.CRAFT ? new Hover(parts.thrusters(), parts.gyros(), axes) : null;
         this.ballast = new Ballast(parts.ballast(), axes);
-        this.axles = parts.wheels().stream().mapToDouble(w -> w.travelMeters() - w.suspension().sink()).toArray();
+        this.axles = parts.wheels().stream().mapToDouble(w -> w.travelMeters() - w.sink()).toArray();
+        this.wear = new double[axles.length];
+        this.felt = new double[axles.length][2];
+        this.grippiest = parts.wheels().stream().mapToDouble(w -> w.tire().bestGrip()).max().orElse(1.0);
     }
 
     public VehicleKind kind() {
@@ -248,10 +270,56 @@ public final class Vehicle {
         pushed = now;
     }
 
+    /** Quanto o peso dobra o chassi. @param crooked ha pecas dele ja tortas */
+    public void setFrame(FrameLoad load, boolean crooked) {
+        frame = load;
+        bent = crooked;
+        fatigue = 0.0;
+    }
+
+    public FrameLoad frame() {
+        return frame;
+    }
+
+    /** O chassi nao aguentou: as pecas dele no pior corte entortam. */
+    public boolean frameGivesWay() {
+        return fatigue >= 1.0;
+    }
+
+    /** Desgaste do pneu de uma roda, de 0 a 1. */
+    public double wear(int wheel) {
+        return wear[wheel];
+    }
+
+    public void setWear(int wheel, double value) {
+        wear[wheel] = Math.clamp(value, 0.0, 1.0);
+    }
+
+    /** O pneu mais gasto; NaN se nenhum se gasta. */
+    private double worstTire() {
+        double worst = Double.NaN;
+        for (int i = 0; i < wear.length; i++) {
+            if (!parts.wheels().get(i).tire().isPlain()) {
+                worst = Double.isNaN(worst) ? wear[i] : Math.max(worst, wear[i]);
+            }
+        }
+        return worst;
+    }
+
+    /** Peso sobre a roda mais apertada, parado, em relacao ao que o pneu dela aguenta. */
+    double tireLoad(MassProperties mass) {
+        double[] rest = WheelLoads.of(parts.wheels(), mass, axes);
+        double worst = 0.0;
+        for (int i = 0; i < rest.length; i++) {
+            worst = Math.max(worst, rest[i] / parts.wheels().get(i).tire().capacityKg());
+        }
+        return worst;
+    }
+
     /** Quanto o eixo desta roda esta abaixo do lugar dele com o veiculo parado (m). */
     public double sag(int wheel) {
         Wheel w = parts.wheels().get(wheel);
-        return axles[wheel] - (w.travelMeters() - w.suspension().sink()) - (w.folds() ? Wheel.LEG * folded : 0.0);
+        return axles[wheel] - (w.travelMeters() - w.sink()) - (w.folds() ? Wheel.LEG * folded : 0.0);
     }
 
     /** Recolhe ou baixa o trem de pouso. No chao ele nao se recolhe. Falso se nada mudou. */
@@ -668,7 +736,7 @@ public final class Vehicle {
             watts += Math.abs(f * speed);
         }
         double[] brakes = brakes(braking || car && !pushed && !gearbox.shifting() && pushless(push) && Math.abs(speed) < PARKED_SPEED);
-        double firm = Math.abs(speed) < PARKED_SPEED ? 1.0 : Math.min(1.0, tipping(body, -speed) / Wheel.TIRE_GRIP);
+        double firm = Math.abs(speed) < PARKED_SPEED ? 1.0 : Math.min(1.0, tipping(body, -speed) / grippiest);
         for (int i = 0; i < brakes.length; i++) {
             brakes[i] *= firm;
         }
@@ -685,19 +753,50 @@ public final class Vehicle {
             axles[i] = touches[i] == null ? w.travelMeters() : axles[i];
         }
         // amortecedor e pneu sao fortes demais para um passo direto em veiculos leves
+        double rub = Math.min(MOST_RUB, 1.0 + RUB * Math.max(0.0, frame.ratio() - 1.0));
         if (grounded) {
             ImplicitLoad.apply(body, b -> {
                 for (int i = 0; i < push.length; i++) {
                     if (touches[i] != null) {
-                        axles[i] = parts.wheels().get(i).apply(b, touches[i], even, rest[i], stable, Constants.STANDARD_GRAVITY, push[i], brakes[i]);
+                        axles[i] = parts.wheels().get(i).apply(b, touches[i], even, rest[i], stable, Constants.STANDARD_GRAVITY, push[i], brakes[i], wear[i], rub, felt[i]);
                     }
                 }
             }, seconds);
         }
+        strain(touches, rest, Math.abs(speed), weight, warnings, seconds);
         if (car) {
             steady(body, seconds);
         }
         return grounded ? watts : 0.0;
+    }
+
+    /** Gasta os pneus e cansa o chassi. */
+    private void strain(Wheel.Touch[] touches, double[] rest, double speed, double weight, EnumSet<VehicleState.Warning> warnings, double seconds) {
+        double carried = 0.0;
+        for (int i = 0; i < touches.length; i++) {
+            Wheel w = parts.wheels().get(i);
+            if (w.folds()) {
+                continue;
+            }
+            if (touches[i] != null) {
+                carried += felt[i][0];
+                wear[i] = Math.min(1.0, wear[i] + seconds * w.tire().wear(touches[i].terrain(), felt[i][0], speed, felt[i][1]));
+            }
+            if (rest[i] > w.tire().capacityKg()) {
+                warnings.add(VehicleState.Warning.WEAK_TIRES);
+            }
+            if (wear[i] >= Tire.WORN) {
+                warnings.add(VehicleState.Warning.WORN_TIRES);
+            }
+        }
+        double now = frame.ratio() * Math.min(HARDEST_KNOCK, carried / weight); // um salto aperta mais que o peso parado
+        fatigue = Math.max(0.0, fatigue + seconds * (now > 1.0 && speed > PARKED_SPEED ? (now - 1.0) / (BENDS_IN * frame.toughness()) : -RELIEF));
+        if (frame.ratio() > 1.0) {
+            warnings.add(VehicleState.Warning.WEAK_FRAME);
+        }
+        if (bent) {
+            warnings.add(VehicleState.Warning.BENT_FRAME);
+        }
     }
 
     /** Estabilizador dos carros: freia o giro que esta tombando o veiculo, para um salto num degrau nao virar cambalhota. Tombado, nao faz nada. */
@@ -762,7 +861,7 @@ public final class Vehicle {
         double spread = MIN_TRACK * MIN_TRACK;
         for (Wheel w : parts.wheels()) {
             Vector3d at = new Vector3d(w.mount()).sub(body.mass().center());
-            sink = Math.max(sink, Math.min(stable, w.suspension().sink()));
+            sink = Math.max(sink, Math.min(stable, w.sink()));
             arm = Math.max(arm, -Math.signum(way) * at.dot(axes.forward()));
             spread += Math.pow(at.dot(axes.forward()), 2);
             height = Math.max(height, w.travelMeters() + w.traction().radiusMeters() - at.dot(axes.up()));
@@ -818,7 +917,7 @@ public final class Vehicle {
         double sink = 0.0;
         double stable = stableSink(body);
         for (Wheel w : parts.wheels()) {
-            sink = Math.max(sink, Math.min(stable, w.suspension().sink()));
+            sink = Math.max(sink, Math.min(stable, w.sink()));
             Vector3d arm = new Vector3d(w.mount()).sub(body.mass().center());
             double side = Math.abs(arm.dot(axes.right()));
             half = side > MIN_TRACK ? Math.min(half, side) : half;
@@ -842,7 +941,7 @@ public final class Vehicle {
         VehicleState state = cranking() ? VehicleState.STARTING : !running() ? VehicleState.OFF : spool < 1.0 ? VehicleState.STARTING
                 : body.velocity().length() < MOVING_SPEED ? VehicleState.READY : VehicleState.OPERATING;
         instruments = new Instruments(kind, state, warnings, speed, altitude, body.velocity().y(), heading < 0.0 ? heading + 360.0 : heading,
-                Math.toDegrees(now.pitch()), Math.toDegrees(now.roll()), throttle, watts / 1000.0, Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN, revs(body), kind == VehicleKind.SUBMARINE ? ballast.level() : Double.NaN, course() == null ? Double.NaN : Math.hypot(course().x() - body.position().x(), course().z() - body.position().z()), flight, gearbox.reading());
+                Math.toDegrees(now.pitch()), Math.toDegrees(now.roll()), throttle, watts / 1000.0, Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN, revs(body), kind == VehicleKind.SUBMARINE ? ballast.level() : Double.NaN, course() == null ? Double.NaN : Math.hypot(course().x() - body.position().x(), course().z() - body.position().z()), flight, gearbox.reading(), parts.wheels().isEmpty() ? Double.NaN : frame.ratio(), worstTire());
     }
 
     /** Giro do motor de um carro: preso as rodas, segue a velocidade; solto ou parado, o acelerador. */

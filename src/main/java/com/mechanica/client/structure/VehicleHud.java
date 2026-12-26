@@ -6,6 +6,7 @@ import com.mechanica.structures.entity.StructureEntity;
 import com.mechanica.structures.vehicle.FlightReading;
 import com.mechanica.structures.vehicle.GearReading;
 import com.mechanica.structures.vehicle.Instruments;
+import com.mechanica.structures.vehicle.Tire;
 import com.mechanica.structures.vehicle.VehicleKind;
 import com.mechanica.structures.vehicle.VehicleState;
 import java.util.ArrayList;
@@ -33,6 +34,8 @@ final class VehicleHud {
     private static final double FAR = 35.0;
     private static final int ACTIVE = 0x7FE0A0;
     private static final double RED_LINE = 0.95;
+    /** Folgado, o chassi nao aparece no painel. */
+    private static final double SHOWN_STRAIN = 0.3;
 
     private record Line(Component text, int color) {}
 
@@ -107,6 +110,12 @@ final class VehicleHud {
         }
         if (!Double.isNaN(i.revs())) {
             out.add(new Line(Component.translatable("vehicle.mechanica.revs", Math.round(i.revs() * Instruments.MAX_RPM), Math.round(Instruments.MAX_RPM)), i.revs() > RED_LINE ? ALERT : NORMAL));
+        }
+        if (i.kind().drives() && i.strain() > SHOWN_STRAIN) {
+            out.add(new Line(Component.translatable("vehicle.mechanica.strain", Math.round(100.0 * i.strain())), i.strain() > 1.0 ? ALERT : NORMAL));
+        }
+        if (!Double.isNaN(i.tread())) {
+            out.add(new Line(Component.translatable("vehicle.mechanica.tread", Math.round(100.0 * i.tread())), i.tread() >= Tire.WORN ? ALERT : NORMAL));
         }
         GearReading g = i.gears();
         if (g.gear() > 0) {

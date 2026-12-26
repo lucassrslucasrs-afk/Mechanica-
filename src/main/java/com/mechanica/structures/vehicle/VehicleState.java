@@ -47,7 +47,15 @@ public enum VehicleState {
         /** Tanques de lastro cheios, e ele ainda boia. */
         TOO_LIGHT,
         /** Perto do chao, descendo, com o trem de pouso recolhido. */
-        GEAR_UP
+        GEAR_UP,
+        /** Peso demais para o chassi: ele verga, e aos poucos entorta. */
+        WEAK_FRAME,
+        /** Ha chassi torto. */
+        BENT_FRAME,
+        /** Peso demais em algum pneu. */
+        WEAK_TIRES,
+        /** Algum pneu quase careca. */
+        WORN_TIRES
     }
 
     public String translationKey() {

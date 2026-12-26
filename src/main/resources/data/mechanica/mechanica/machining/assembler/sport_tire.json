@@ -1,0 +1,25 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:rubber",
+      "count": 4
+    },
+    {
+      "item": "mechanica:steel_rod",
+      "count": 1
+    },
+    {
+      "item": "minecraft:slime_ball",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:sport_tire",
+      "count": 1
+    }
+  ],
+  "energy_j": 21000.0,
+  "tolerance_mm": 0.2
+}

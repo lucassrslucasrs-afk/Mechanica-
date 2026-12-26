@@ -1,16 +1,21 @@
 package com.mechanica.structures.vehicle;
 
-/** Tamanho e suspensao de uma roda. @param folds trem de pouso: perna um bloco mais comprida, que se recolhe */
-public record WheelSpec(WheelSize size, Suspension suspension, boolean folds) implements PartSpec {
-    public static final WheelSpec DEFAULT = new WheelSpec(WheelSize.SMALL, Suspension.NORMAL);
+/** Pneu e suspensao de uma roda. @param folds trem de pouso: perna um bloco mais comprida, que se recolhe */
+public record WheelSpec(Tire tire, Suspension suspension, boolean folds) implements PartSpec {
+    public static final WheelSpec DEFAULT = new WheelSpec(Tire.PLAIN_SMALL, Suspension.NORMAL);
 
     public WheelSpec {
-        if (size == null || suspension == null) {
-            throw new IllegalArgumentException("size e suspension obrigatorios");
+        if (tire == null || suspension == null) {
+            throw new IllegalArgumentException("tire e suspension obrigatorios");
         }
     }
 
+    public WheelSpec(Tire tire, Suspension suspension) {
+        this(tire, suspension, false);
+    }
+
+    /** Roda simples. */
     public WheelSpec(WheelSize size, Suspension suspension) {
-        this(size, suspension, false);
+        this(Tire.plain(size), suspension, false);
     }
 }

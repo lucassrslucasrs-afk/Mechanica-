@@ -14,10 +14,13 @@ import static com.mechanica.client.render.MovingPart.Drive.WORK;
 import static com.mechanica.client.render.MovingPart.part;
 
 import com.mechanica.mechanical.grid.Cog;
+import com.mechanica.structures.vehicle.Tire;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /** Quais pecas cada bloco tem e como se mexem. Os modelos saem de {@code tools/art}. */
 final class MovingParts {
@@ -160,8 +163,12 @@ final class MovingParts {
 
     private MovingParts() {}
 
+    /** Pneus encaixados na roda, pelo nome do item. */
+    private static final Map<String, List<MovingPart>> TIRES = Arrays.stream(Tire.values()).filter(t -> !t.isPlain())
+            .collect(Collectors.toUnmodifiableMap(Tire::id, t -> List.of(part("wheel_" + t.id(), SHAFT, spin(Z, 8, 7, 8, 1.0)))));
+
     static List<MovingPart> of(String block) {
-        return BY_BLOCK.getOrDefault(block, List.of());
+        return TIRES.getOrDefault(block, BY_BLOCK.getOrDefault(block, List.of()));
     }
 
     static Set<String> blocks() {
@@ -169,6 +176,6 @@ final class MovingParts {
     }
 
     static Set<String> models() {
-        return BY_BLOCK.values().stream().flatMap(List::stream).map(MovingPart::model).collect(Collectors.toUnmodifiableSet());
+        return Stream.concat(BY_BLOCK.values().stream(), TIRES.values().stream()).flatMap(List::stream).map(MovingPart::model).collect(Collectors.toUnmodifiableSet());
     }
 }

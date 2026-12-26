@@ -4,6 +4,7 @@ import com.mechanica.physics.collision.BodyShape;
 import com.mechanica.physics.collision.CellBox;
 import com.mechanica.physics.collision.CellShape;
 import com.mechanica.physics.collision.Surface;
+import com.mechanica.physics.collision.Terrain;
 import com.mechanica.physics.collision.TerrainView;
 import com.mechanica.structures.assembly.AssembledStructure;
 import com.mechanica.structures.selection.GridPos;
@@ -14,6 +15,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.Level;
@@ -114,6 +116,15 @@ public final class LevelTerrainView implements TerrainView {
     /** Converte o "deslizamento" do jogo (0,6 normal, 0,98 gelo) em coeficiente de atrito. Valores de gameplay. */
     private static Surface surface(BlockState state) {
         double grip = Math.max(0.0, 1.0 - state.getBlock().getFriction()) / (1.0 - DEFAULT_SLIPPERINESS);
-        return new Surface(Surface.DEFAULT.friction() * grip, state.is(Blocks.SLIME_BLOCK) ? SLIME_RESTITUTION : 0.0);
+        return new Surface(Surface.DEFAULT.friction() * grip, state.is(Blocks.SLIME_BLOCK) ? SLIME_RESTITUTION : 0.0, terrain(state));
+    }
+
+    private static Terrain terrain(BlockState state) {
+        for (Map.Entry<Terrain, TagKey<Block>> e : StructureTags.GROUNDS.entrySet()) {
+            if (state.is(e.getValue())) {
+                return e.getKey();
+            }
+        }
+        return Terrain.DIRT;
     }
 }

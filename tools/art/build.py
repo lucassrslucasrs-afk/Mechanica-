@@ -1,6 +1,6 @@
 """Gera texturas e modelos em src/main/resources. Uso: python3 tools/art/build.py"""
 import glob, json, os, re
-from blocks8 import *
+from blocks9 import *
 import particles
 ALONE = {'drive_belt', 'drive_chain'}  # usadas direto pelo desenho da correia
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(HERE + '/../../src/main/resources/assets/mechanica')
@@ -74,7 +74,7 @@ if __name__ == '__main__':
     for n, (t, e, p) in P.items():
         for q in e: [f.pop('cullface', None) for f in q['faces'].values()]
         emit(f'{ROOT}/models/block/part/{n}.json', t, e, p)
-    for n in sorted({re.sub('_(on|alarm|\\d)$', '', k) for k in B if not re.match('battery_(light|charging|giving)', k)} - {'cardan_up', 'fluid_pipe_arm', 'steam_pipe_arm', 'fluid_valve_open', 'electric_cable_arm', 'electric_cable_straight', 'electric_cable_plug', 'heat_conductor_arm', 'steering_rod_arm', 'transformer_up', 'circuit_breaker_closed', 'fuse_box_closed', 'electric_lamp_dim', 'electric_lamp_bright', 'wing_upright', 'control_surface_upright'}): emit(f"{ROOT}/models/item/{n.removesuffix('_side').replace('_pipe_core', '_pipe').replace('_cable_core', '_cable').replace('_conductor_core', '_conductor').replace('_rod_core', '_rod')}.json", *merged(n + '_0' if n + '_0' in B else n), DISPLAY.get(n))
+    for n in sorted({re.sub('_(on|alarm|\\d)$', '', k) for k in B if not re.match('battery_(light|charging|giving)|modular_chassis_|.*_bent$', k)} - {'cardan_up', 'fluid_pipe_arm', 'steam_pipe_arm', 'fluid_valve_open', 'electric_cable_arm', 'electric_cable_straight', 'electric_cable_plug', 'heat_conductor_arm', 'steering_rod_arm', 'transformer_up', 'circuit_breaker_closed', 'fuse_box_closed', 'electric_lamp_dim', 'electric_lamp_bright', 'wing_upright', 'control_surface_upright'}): emit(f"{ROOT}/models/item/{n.removesuffix('_side').replace('_pipe_core', '_pipe').replace('_cable_core', '_cable').replace('_conductor_core', '_conductor').replace('_rod_core', '_rod')}.json", *merged(n + '_0' if n + '_0' in B else n), DISPLAY.get(n))
     for tier in ('basic', 'advanced', 'industrial', 'crystal'):  # na mochila, as barras seguem a carga
         name = tier + '_battery'; f = f'{ROOT}/models/item/{name}.json'; m = json.load(open(f))
         m['overrides'] = [{'predicate': {'mechanica:charge': k}, 'model': f'mechanica:item/{name}_{k}'} for k in range(1, 5)]; json.dump(m, open(f, 'w'), separators=(',', ':'))
@@ -88,6 +88,13 @@ if __name__ == '__main__':
         emit(f, *merged(f'{name}_0'), DISPLAY.get(name)); m = json.load(open(f))
         m['overrides'] = [{'predicate': {'mechanica:parts': k}, 'model': f'mechanica:item/{name}_{q}'} for k, q in looks]; json.dump(m, open(f, 'w'), separators=(',', ':'))
         for k, q in looks: emit(f'{ROOT}/models/item/{name}_{q}.json', *merged(f'{name}_{q}'), DISPLAY.get(name))
+    t, els, p = B['modular_chassis_core_0']; arm = B['modular_chassis_arm_0']; far = json.loads(json.dumps(arm[1]))  # na mochila, um pedaco de viga
+    for e in far: e['from'][2], e['to'][2] = 16 - e['to'][2], 16 - e['from'][2]
+    both = json.loads(json.dumps(els + arm[1])) + far; [f.pop('cullface', None) for e in both for f in e['faces'].values()]
+    emit(f'{ROOT}/models/item/modular_chassis.json', dict(t), both, p, .8)
+    for n, (q, k) in TIRES.items():
+        json.dump({'parent': f'mechanica:block/part/{q}', 'display': {'gui': {'rotation': [15, 205, 0], 'scale': [k] * 3}, 'ground': {'translation': [0, 3, 0], 'scale': [k * .5] * 3}, 'fixed': {'scale': [k] * 3}, 'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 2.5, 0], 'scale': [k * .6] * 3},
+            'firstperson_righthand': {'rotation': [0, 45, 0], 'scale': [k * .7] * 3}, 'firstperson_lefthand': {'rotation': [0, 225, 0], 'scale': [k * .7] * 3}}}, open(f'{ROOT}/models/item/{n}.json', 'w'), separators=(',', ':'))
     for n, t in ITEMS.items():
         t.im.save(f'{ROOT}/textures/item/{n}.png'); json.dump({'parent': 'minecraft:item/generated', 'textures': {'layer0': f'mechanica:item/{n}'}}, open(f'{ROOT}/models/item/{n}.json', 'w'))
     particles.save(ROOT)

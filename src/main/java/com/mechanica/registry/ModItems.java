@@ -7,6 +7,8 @@ import com.mechanica.industrial.minecraft.DriveshaftItem;
 import com.mechanica.mechanical.grid.BeltKind;
 import com.mechanica.progression.manual.ManualItem;
 import com.mechanica.structures.minecraft.StrongGlueItem;
+import com.mechanica.structures.minecraft.TireItem;
+import com.mechanica.structures.vehicle.Tire;
 import com.mechanica.world.delivery.FreightCrateItem;
 import com.mechanica.world.delivery.HeavyLoad;
 import com.mechanica.world.delivery.WaybillItem;
@@ -73,6 +75,19 @@ public final class ModItems {
     public static final DeferredItem<Item> BEARING = REGISTER.registerSimpleItem("bearing");
     public static final DeferredItem<Item> VALVE = REGISTER.registerSimpleItem("valve");
     public static final DeferredItem<Item> COPPER_COIL = REGISTER.registerSimpleItem("copper_coil");
+    /** Borracha: algas e po de carvao. */
+    public static final DeferredItem<Item> RUBBER = REGISTER.registerSimpleItem("rubber");
+    /** Um por modelo, menos as rodas simples. */
+    public static final Map<Tire, DeferredItem<TireItem>> TIRES = new EnumMap<>(Tire.class);
+
+    static {
+        for (Tire tire : Tire.values()) {
+            if (!tire.isPlain()) {
+                TIRES.put(tire, REGISTER.registerItem(tire.id(), p -> new TireItem(tire, p)));
+            }
+        }
+    }
+
     public static final DeferredItem<Item> RADIATOR = REGISTER.registerSimpleItem("radiator");
     /** Pecas de motor: ver {@code EnginePlan}. */
     public static final DeferredItem<Item> CRANKSHAFT = REGISTER.registerSimpleItem("crankshaft");
@@ -135,6 +150,11 @@ public final class ModItems {
         REGISTER.registerSimpleBlockItem(ModBlocks.COCKPIT);
         REGISTER.registerSimpleBlockItem(ModBlocks.VEHICLE_SEAT);
         REGISTER.registerSimpleBlockItem(ModBlocks.VEHICLE_FRAME);
+        REGISTER.registerSimpleBlockItem(ModBlocks.MEDIUM_CHASSIS);
+        REGISTER.registerSimpleBlockItem(ModBlocks.HEAVY_CHASSIS);
+        REGISTER.registerSimpleBlockItem(ModBlocks.REINFORCED_CHASSIS);
+        REGISTER.registerSimpleBlockItem(ModBlocks.INDUSTRIAL_CHASSIS);
+        REGISTER.registerSimpleBlockItem(ModBlocks.MODULAR_CHASSIS);
         REGISTER.registerSimpleBlockItem(ModBlocks.ENGINE_BLOCK);
         REGISTER.registerSimpleBlockItem(ModBlocks.V_ENGINE_BLOCK);
         REGISTER.registerSimpleBlockItem(ModBlocks.INDUSTRIAL_ENGINE_BLOCK);

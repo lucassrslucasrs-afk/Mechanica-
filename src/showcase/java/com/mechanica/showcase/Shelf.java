@@ -2,7 +2,10 @@ package com.mechanica.showcase;
 
 import com.mechanica.registry.ModBlocks;
 import com.mechanica.structures.minecraft.AssembledEngineBlock;
+import com.mechanica.structures.minecraft.ChassisBlock;
+import com.mechanica.structures.minecraft.ModularChassisBlock;
 import com.mechanica.structures.minecraft.WheelBlock;
+import com.mechanica.structures.vehicle.Tire;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -15,12 +18,39 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 final class Shelf {
     static final int X = -74;
     static final int Z = 90;
+    static final int PARTS_X = -150;
     private static final int GROUND = -60;
 
     private Shelf() {}
 
     private static void put(ServerLevel level, int x, int up, int z, BlockState state) {
         level.setBlock(new BlockPos(X + x, GROUND + up, Z + z), state, Block.UPDATE_ALL);
+    }
+
+    /** Todos os pneus em duas fileiras, e os chassis, inteiros e tortos. */
+    static void parts(ServerLevel level) {
+        int i = 0;
+        for (Tire t : Tire.values()) {
+            if (!t.isPlain()) {
+                level.setBlock(new BlockPos(PARTS_X + 5 * (i % 8), GROUND + 2 + 5 * (i / 8), Z), ModBlocks.VEHICLE_WHEEL.get().defaultBlockState()
+                        .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH).setValue(WheelBlock.TIRE, t.ordinal()), Block.UPDATE_ALL);
+                i++;
+            }
+        }
+        int x = 0;
+        for (Block b : new Block[] {ModBlocks.VEHICLE_FRAME.get(), ModBlocks.MEDIUM_CHASSIS.get(), ModBlocks.HEAVY_CHASSIS.get(), ModBlocks.REINFORCED_CHASSIS.get(), ModBlocks.INDUSTRIAL_CHASSIS.get()}) {
+            for (int bent = 0; bent < 2; bent++) {
+                level.setBlock(new BlockPos(PARTS_X + x, GROUND + 2 * bent, Z - 20), b.defaultBlockState().setValue(ChassisBlock.BENT, bent == 1), Block.UPDATE_ALL);
+            }
+            x += 2;
+        }
+        for (int plates = 0; plates < 3; plates++) {
+            for (int[] at : new int[][] {{0, 0}, {1, 0}, {2, 0}, {2, 1}, {0, 1}, {0, 2}, {1, 2}, {2, 2}}) {
+                BlockPos pos = new BlockPos(PARTS_X + x + at[0], GROUND + at[1], Z - 20);
+                level.setBlock(pos, Block.updateFromNeighbourShapes(ModBlocks.MODULAR_CHASSIS.get().defaultBlockState().setValue(ModularChassisBlock.PLATES, plates), level, pos), Block.UPDATE_ALL);
+            }
+            x += 4;
+        }
     }
 
     static void build(ServerLevel level) {

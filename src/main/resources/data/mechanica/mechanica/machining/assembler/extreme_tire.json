@@ -1,0 +1,29 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:rubber",
+      "count": 32
+    },
+    {
+      "item": "mechanica:steel_rod",
+      "count": 8
+    },
+    {
+      "item": "mechanica:steel_plate",
+      "count": 8
+    },
+    {
+      "item": "mechanica:hardened_steel_ingot",
+      "count": 2
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:extreme_tire",
+      "count": 1
+    }
+  ],
+  "energy_j": 85000.0,
+  "tolerance_mm": 0.2
+}

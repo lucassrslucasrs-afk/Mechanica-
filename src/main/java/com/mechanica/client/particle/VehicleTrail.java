@@ -86,7 +86,7 @@ public final class VehicleTrail {
             if (!(b.state().getBlock() instanceof WheelBlock)) {
                 continue;
             }
-            double radius = WheelBlock.spec(b.state()).size().radius();
+            double radius = WheelBlock.spec(b.state()).tire().radius();
             double speed = Math.abs(vehicle.motions().latest(b.part())) * radius; // zero no ar
             if (speed < DUST_SPEED || level.random.nextDouble() > DUST_RATE * speed / FULL_DUST_SPEED) {
                 continue;

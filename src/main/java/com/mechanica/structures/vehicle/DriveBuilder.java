@@ -71,7 +71,7 @@ final class DriveBuilder {
     }
 
     private double radius(GridPos wheel) {
-        return blocks.get(wheel).wheel().size().radius();
+        return blocks.get(wheel).wheel().tire().radius();
     }
 
     /** Os motores de cada grupo repartem a potencia entre as helices dele. */

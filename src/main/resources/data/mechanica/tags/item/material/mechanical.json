@@ -4,6 +4,21 @@
     "mechanica:steel_gear",
     "mechanica:bearing",
     "mechanica:valve",
-    "mechanica:machine_frame"
+    "mechanica:machine_frame",
+    "mechanica:metal_tire",
+    "mechanica:solid_rubber_tire",
+    "mechanica:reinforced_tire",
+    "mechanica:forklift_tire",
+    "mechanica:road_tire",
+    "mechanica:sport_tire",
+    "mechanica:high_speed_tire",
+    "mechanica:off_road_tire",
+    "mechanica:farm_narrow_tire",
+    "mechanica:farm_wide_tire",
+    "mechanica:deep_tread_tire",
+    "mechanica:heavy_farm_tire",
+    "mechanica:quarry_tire",
+    "mechanica:armored_tire",
+    "mechanica:extreme_tire"
   ]
 }

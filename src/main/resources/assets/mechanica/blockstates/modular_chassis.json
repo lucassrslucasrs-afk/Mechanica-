@@ -1,0 +1,448 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "plates": "0",
+        "bent": "false"
+      },
+      "apply": {
+        "model": "mechanica:block/modular_chassis_core_0"
+      }
+    },
+    {
+      "when": {
+        "plates": "0",
+        "bent": "false",
+        "north": "true"
+      },
+      "apply": {
+        "model": "mechanica:block/modular_chassis_arm_0"
+      }
+    },
+    {
+      "when": {
+        "plates": "0",
+        "bent": "false",
+        "east": "true"
+      },
+      "apply": {
+        "model": "mechanica:block/modular_chassis_arm_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "plates": "0",
+        "bent": "false",
+        "south": "true"
+      },
+      "apply": {
+        "model": "mechanica:block/modular_chassis_arm_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "plates": "0",
+        "bent": "false",
+        "west": "true"
+      },
+      "apply": {
+        "model": "mechanica:block/modular_chassis_arm_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "plates": "0",
+        "bent": "false",
+        "up": "true"
+      },
+      "apply": {
+        "model": "mechanica:block/modular_chassis_arm_0",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "plates": "0",
+        "bent": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "mechanica:block/modular_chassis_arm_0",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "plates": "1",
+        "bent": "false"
+      },
+      "apply": {
+        "model": "mechanica:block/modular_chassis_core_1"
+      }
+    },
+    {
+      "when": {
+        "plates": "1",
+        "bent": "false",
+        "north": "true"
+      },
+      "apply": {
+        "model": "mechanica:block/modular_chassis_arm_1"
+      }
+    },
+    {
+      "when": {
+        "plates": "1",
+        "bent": "false",
+        "east": "true"
+      },
+      "apply": {
+        "model": "mechanica:block/modular_chassis_arm_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "plates": "1",
+        "bent": "false",
+        "south": "true"
+      },
+      "apply": {
+        "model": "mechanica:block/modular_chassis_arm_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "plates": "1",
+        "bent": "false",
+        "west": "true"
+      },
+      "apply": {
+        "model": "mechanica:block/modular_chassis_arm_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "plates": "1",
+        "bent": "false",
+        "up": "true"
+      },
+      "apply": {
+        "model": "mechanica:block/modular_chassis_arm_1",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "plates": "1",
+        "bent": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "mechanica:block/modular_chassis_arm_1",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "plates": "2",
+        "bent": "false"
+      },
+      "apply": {
+        "model": "mechanica:block/modular_chassis_core_2"
+      }
+    },
+    {
+      "when": {
+        "plates": "2",
+        "bent": "false",
+        "north": "true"
+      },
+      "apply": {
+        "model": "mechanica:block/modular_chassis_arm_2"
+      }
+    },
+    {
+      "when": {
+        "plates": "2",
+        "bent": "false",
+        "east": "true"
+      },
+      "apply": {
+        "model": "mechanica:block/modular_chassis_arm_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "plates": "2",
+        "bent": "false",
+        "south": "true"
+      },
+      "apply": {
+        "model": "mechanica:block/modular_chassis_arm_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "plates": "2",
+        "bent": "false",
+        "west": "true"
+      },
+      "apply": {
+        "model": "mechanica:block/modular_chassis_arm_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "plates": "2",
+        "bent": "false",
+        "up": "true"
+      },
+      "apply": {
+        "model": "mechanica:block/modular_chassis_arm_2",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "plates": "2",
+        "bent": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "mechanica:block/modular_chassis_arm_2",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "plates": "0",
+        "bent": "true"
+      },
+      "apply": {
+        "model": "mechanica:block/modular_chassis_core_0_bent"
+      }
+    },
+    {
+      "when": {
+        "plates": "0",
+        "bent": "true",
+        "north": "true"
+      },
+      "apply": {
+        "model": "mechanica:block/modular_chassis_arm_0_bent"
+      }
+    },
+    {
+      "when": {
+        "plates": "0",
+        "bent": "true",
+        "east": "true"
+      },
+      "apply": {
+        "model": "mechanica:block/modular_chassis_arm_0_bent",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "plates": "0",
+        "bent": "true",
+        "south": "true"
+      },
+      "apply": {
+        "model": "mechanica:block/modular_chassis_arm_0_bent",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "plates": "0",
+        "bent": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "mechanica:block/modular_chassis_arm_0_bent",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "plates": "0",
+        "bent": "true",
+        "up": "true"
+      },
+      "apply": {
+        "model": "mechanica:block/modular_chassis_arm_0_bent",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "plates": "0",
+        "bent": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "mechanica:block/modular_chassis_arm_0_bent",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "plates": "1",
+        "bent": "true"
+      },
+      "apply": {
+        "model": "mechanica:block/modular_chassis_core_1_bent"
+      }
+    },
+    {
+      "when": {
+        "plates": "1",
+        "bent": "true",
+        "north": "true"
+      },
+      "apply": {
+        "model": "mechanica:block/modular_chassis_arm_1_bent"
+      }
+    },
+    {
+      "when": {
+        "plates": "1",
+        "bent": "true",
+        "east": "true"
+      },
+      "apply": {
+        "model": "mechanica:block/modular_chassis_arm_1_bent",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "plates": "1",
+        "bent": "true",
+        "south": "true"
+      },
+      "apply": {
+        "model": "mechanica:block/modular_chassis_arm_1_bent",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "plates": "1",
+        "bent": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "mechanica:block/modular_chassis_arm_1_bent",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "plates": "1",
+        "bent": "true",
+        "up": "true"
+      },
+      "apply": {
+        "model": "mechanica:block/modular_chassis_arm_1_bent",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "plates": "1",
+        "bent": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "mechanica:block/modular_chassis_arm_1_bent",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "plates": "2",
+        "bent": "true"
+      },
+      "apply": {
+        "model": "mechanica:block/modular_chassis_core_2_bent"
+      }
+    },
+    {
+      "when": {
+        "plates": "2",
+        "bent": "true",
+        "north": "true"
+      },
+      "apply": {
+        "model": "mechanica:block/modular_chassis_arm_2_bent"
+      }
+    },
+    {
+      "when": {
+        "plates": "2",
+        "bent": "true",
+        "east": "true"
+      },
+      "apply": {
+        "model": "mechanica:block/modular_chassis_arm_2_bent",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "plates": "2",
+        "bent": "true",
+        "south": "true"
+      },
+      "apply": {
+        "model": "mechanica:block/modular_chassis_arm_2_bent",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "plates": "2",
+        "bent": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "mechanica:block/modular_chassis_arm_2_bent",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "plates": "2",
+        "bent": "true",
+        "up": "true"
+      },
+      "apply": {
+        "model": "mechanica:block/modular_chassis_arm_2_bent",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "plates": "2",
+        "bent": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "mechanica:block/modular_chassis_arm_2_bent",
+        "x": 90
+      }
+    }
+  ]
+}

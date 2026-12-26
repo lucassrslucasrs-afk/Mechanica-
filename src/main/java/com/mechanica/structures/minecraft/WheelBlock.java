@@ -1,18 +1,25 @@
 package com.mechanica.structures.minecraft;
 
+import com.mechanica.registry.ModItems;
 import com.mechanica.registry.ModSounds;
 import com.mechanica.structures.vehicle.Suspension;
 import com.mechanica.structures.vehicle.VehicleBlock;
+import com.mechanica.structures.vehicle.Tire;
 import com.mechanica.structures.vehicle.WheelSize;
 import com.mechanica.structures.vehicle.WheelSpec;
 import com.mechanica.world.effect.Effects;
 import com.mojang.serialization.MapCodec;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -24,6 +31,8 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -31,11 +40,11 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * Roda com suspensao. O eixo aponta para {@code facing}, de lado em relacao a frente do veiculo. Um clique com a mao vazia troca a
- * suspensao, e agachado, o tamanho. O trem de pouso e uma roda pequena numa perna que se recolhe para dentro do bloco.
+ * suspensao, e com um pneu, o encaixa. Agachado, tira o pneu ou, na roda simples, troca o tamanho. O trem de pouso e uma roda pequena numa perna que se recolhe para dentro do bloco.
  */
 public final class WheelBlock extends HorizontalDirectionalBlock implements VehiclePart, EntityBlock {
-    /** Indice em {@link WheelSize}. */
-    public static final IntegerProperty TIRE = IntegerProperty.create("tire", 0, WheelSize.values().length - 1);
+    /** Indice em {@link Tire}. */
+    public static final IntegerProperty TIRE = IntegerProperty.create("tire", 0, Tire.values().length - 1);
     /** Indice em {@link Suspension}. */
     public static final IntegerProperty SPRING = IntegerProperty.create("spring", 0, Suspension.values().length - 1);
     private static final double LEG_KG = 35.0;
@@ -55,7 +64,7 @@ public final class WheelBlock extends HorizontalDirectionalBlock implements Vehi
     }
 
     public static WheelSpec spec(BlockState state) {
-        return new WheelSpec(WheelSize.values()[state.getValue(TIRE)], Suspension.values()[state.getValue(SPRING)], folds(state));
+        return new WheelSpec(Tire.values()[state.getValue(TIRE)], Suspension.values()[state.getValue(SPRING)], folds(state));
     }
 
     /** E um trem de pouso. */
@@ -83,19 +92,75 @@ public final class WheelBlock extends HorizontalDirectionalBlock implements Vehi
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide) {
-            BlockState now = state.cycle(player.isShiftKeyDown() && !folds ? TIRE : SPRING);
+            Tire tire = spec(state).tire();
+            boolean lower = player.isShiftKeyDown() && !folds;
+            if (lower && !tire.isPlain()) {
+                give(player, tire, level, pos);
+            }
+            BlockState now = !lower ? state.cycle(SPRING) : state.setValue(TIRE, tire.isPlain() ? (state.getValue(TIRE) + 1) % WheelSize.values().length : 0);
             level.setBlock(pos, now, Block.UPDATE_ALL);
             Effects.play(level, pos, ModSounds.ADJUST, 0.6F, player.isShiftKeyDown() ? 0.8F : 1.0F);
             WheelSpec spec = spec(now);
-            player.displayClientMessage(Component.translatable("vehicle.mechanica.wheel", spec.size().diameter(),
-                    Component.translatable("vehicle.mechanica.suspension." + spec.suspension().name().toLowerCase(Locale.ROOT))), true);
+            Component spring = Component.translatable("vehicle.mechanica.suspension." + spec.suspension().name().toLowerCase(Locale.ROOT));
+            player.displayClientMessage(spec.tire().isPlain() ? Component.translatable("vehicle.mechanica.wheel", spec.tire().diameter(), spring)
+                    : Component.translatable("vehicle.mechanica.wheel.fitted", name(spec.tire()), Math.round(100.0 * wear(level, pos)), spring), true);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
+    private static Component name(Tire tire) {
+        return ModItems.TIRES.get(tire).get().getDescription();
+    }
+
+    private static double wear(Level level, BlockPos pos) {
+        return level.getBlockEntity(pos) instanceof VehiclePartBlockEntity b ? b.wear() : 0.0;
+    }
+
+    /** Devolve o pneu, com o desgaste dele, e deixa a roda sem nenhum. */
+    private static void give(Player player, Tire tire, Level level, BlockPos pos) {
+        player.getInventory().placeItemBackInInventory(TireItem.stack(tire, wear(level, pos)));
+        if (level.getBlockEntity(pos) instanceof VehiclePartBlockEntity b) {
+            b.setWear(0.0);
+        }
+    }
+
+    /** Encaixa um pneu no lugar do que estiver ali. */
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (folds || !(stack.getItem() instanceof TireItem item)) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        if (!level.isClientSide) {
+            Tire old = spec(state).tire();
+            double wear = TireItem.wear(stack);
+            stack.consume(1, player);
+            if (!old.isPlain() && !player.hasInfiniteMaterials()) {
+                give(player, old, level, pos);
+            }
+            level.setBlock(pos, state.setValue(TIRE, item.tire().ordinal()), Block.UPDATE_ALL);
+            if (level.getBlockEntity(pos) instanceof VehiclePartBlockEntity b) {
+                b.setWear(wear);
+            }
+            Effects.play(level, pos, ModSounds.HOLD, 0.7F, 0.8F);
+            player.displayClientMessage(Component.translatable("vehicle.mechanica.tire.fitted", name(item.tire())), true);
+        }
+        return ItemInteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    /** A roda, e o pneu que estiver nela. */
+    @Override
+    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+        List<ItemStack> out = new ArrayList<>(super.getDrops(state, params));
+        Tire tire = spec(state).tire();
+        if (!tire.isPlain() && !out.isEmpty()) {
+            out.add(TireItem.stack(tire, params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof VehiclePartBlockEntity b ? b.wear() : 0.0));
+        }
+        return out;
+    }
+
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return folds ? Shapes.block() : state.getValue(TIRE) == 0 ? SOLID : HIGH;
+        return folds ? Shapes.block() : spec(state).tire().diameter() == 1 ? SOLID : HIGH;
     }
 
     @Override
@@ -110,6 +175,6 @@ public final class WheelBlock extends HorizontalDirectionalBlock implements Vehi
 
     @Override
     public double massKg(BlockState state) {
-        return spec(state).size().massKg() + (folds ? LEG_KG : 0.0);
+        return spec(state).tire().massKg() + (folds ? LEG_KG : 0.0);
     }
 }

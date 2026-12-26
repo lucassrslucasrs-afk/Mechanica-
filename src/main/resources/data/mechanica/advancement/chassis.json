@@ -1,0 +1,65 @@
+{
+  "parent": "mechanica:machining",
+  "display": {
+    "icon": {
+      "id": "mechanica:heavy_chassis"
+    },
+    "title": {
+      "translate": "technology.mechanica.chassis"
+    },
+    "description": {
+      "translate": "technology.mechanica.chassis.about"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "medium_chassis": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:machining": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:medium_chassis"
+          }
+        ]
+      }
+    },
+    "heavy_chassis": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:machining": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:heavy_chassis"
+          }
+        ]
+      }
+    }
+  }
+}
