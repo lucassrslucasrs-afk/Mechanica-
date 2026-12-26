@@ -63,9 +63,9 @@ final class Glide {
         return hold == 0.0 || density == 0.0 ? Double.POSITIVE_INFINITY : Math.sqrt(2.0 * body.massKg() * Constants.STANDARD_GRAVITY / (density * hold));
     }
 
-    /** Quantas vezes mais firme ele controla a descida, e mais ainda perto do chao. */
-    static double firmness(double throttle, double height) {
-        return throttle >= LOW_THROTTLE ? 1.0 : height < FLARE_HEIGHT ? 4.0 : 2.0;
+    /** Quantas vezes mais firme ele controla a descida. Mais que isto, ele balanca perto do chao. */
+    static double firmness(double throttle) {
+        return throttle >= LOW_THROTTLE ? 1.0 : 2.0;
     }
 
     /** Quanto o motor da sozinho, de 0 a 1, para manter a velocidade segura numa descida. */

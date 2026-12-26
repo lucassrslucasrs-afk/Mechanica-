@@ -883,6 +883,129 @@ final class Garage {
         y.put(facing("landing_gear", Direction.EAST), 1, 0, 1);
     }
 
+    /** Jato do manual, com os motores e o tanque cheios. O painel fica em (1, 0, 3). */
+    static void jet(Yard y) {
+        for (int back = 0; back <= 12; back++) {
+            for (int left = -1; left <= 1; left++) {
+                for (int up = 2; up <= Math.min(back == 12 ? 4 : 5, back + 3); up++) {
+                    if (left == 0 && up == 2) {
+                        y.put("steering_rod", back, left, up);
+                    } else if (up == back + 3) {
+                        y.put(paint(facing(back == 1 ? "windshield" : "car_slope", Direction.SOUTH), DyeColor.WHITE), back, left, up);
+                    } else if (back == 11 && up == 5 || back == 12 && up == 4) {
+                        y.put(paint(facing("car_slope", Direction.NORTH), DyeColor.WHITE), back, left, up);
+                    } else if (left != 0 || up == 5 || back == 12) {
+                        boolean window = left != 0 && up == 4 && (back == 3 || back == 5 || back == 7);
+                        y.put(paint(facing(window ? "hull_window" : "car_body", Direction.SOUTH), up == 3 ? DyeColor.BLUE : DyeColor.WHITE), back, left, up);
+                    }
+                }
+            }
+        }
+        y.put(facing("cockpit", Direction.NORTH), 1, 0, 3);
+        for (int back = 2; back <= 8; back += 2) {
+            y.put(facing("vehicle_seat", Direction.SOUTH), back, 0, 3);
+        }
+        for (int back = 13; back <= 15; back++) {
+            y.put("steering_rod", back, 0, 2);
+        }
+        for (int side : new int[] {-1, 1}) {
+            y.put("steering_rod", 10, side, 2);
+            for (int i = 2; i <= 9; i++) {
+                for (int back = 6 + i / 3; back <= 9; back++) {
+                    y.foil("wing", false, back, side * i, 2);
+                }
+                y.foil("control_surface", false, 10, side * i, 2);
+            }
+            for (int i = 1; i <= 4; i++) {
+                y.foil("wing", false, 14, side * i, 2);
+                y.foil("control_surface", false, 15, side * i, 2);
+            }
+            jetEngine(y, "jet_engine_block", 11, 2 * side, 4);
+            y.put(facing("landing_gear", side < 0 ? Direction.WEST : Direction.EAST), 9, 3 * side, 1);
+        }
+        for (int up = 3; up <= 5; up++) {
+            y.foil("wing", true, 14, 0, up);
+            y.foil("control_surface", true, 15, 0, up);
+        }
+        y.put(facing("landing_gear", Direction.EAST), 1, 0, 1);
+        y.put("fuel_tank", 10, 0, 3);
+        coal(y, 10, 0, 3);
+    }
+
+    /** Cargueiro: fuselagem de 5 x 5 x 30, asa alta de 37 blocos, quatro turbofans e oito armazens cheios de pedra. O painel fica em (3, 0, 4). */
+    static void freighter(Yard y) {
+        for (int back = 0; back < 30; back++) {
+            int top = 2 + Math.min(4, back + 1);
+            for (int left = -2; left <= 2; left++) {
+                for (int up = 2; up <= top; up++) {
+                    if (Math.abs(left) != 2 && up != 2 && up != top && back != 29) {
+                        continue;
+                    }
+                    if (left == 0 && up == top && back >= 3) {
+                        y.put("steering_rod", back, left, up);
+                    } else if (up == top && back <= 3) {
+                        y.put(paint(facing(back == 2 ? "windshield" : "car_slope", Direction.SOUTH), DyeColor.WHITE), back, left, up);
+                    } else {
+                        y.put(paint(facing("car_body", Direction.SOUTH), up == 2 ? DyeColor.GRAY : up == 4 ? DyeColor.ORANGE : DyeColor.WHITE), back, left, up);
+                    }
+                }
+            }
+        }
+        y.put(facing("cockpit", Direction.NORTH), 3, 0, 4);
+        y.put("steering_rod", 3, 0, 5);
+        y.put(facing("vehicle_seat", Direction.SOUTH), 4, 0, 4);
+        for (int i = 0; i < 8; i++) {
+            y.put(facing("storage_bin", Direction.NORTH), 11 + i / 2, i % 2 == 0 ? -1 : 1, 3);
+            fill(y, new ItemStack(Items.COBBLESTONE, 64), 11 + i / 2, i % 2 == 0 ? -1 : 1, 3);
+        }
+        for (int side : new int[] {-1, 1}) {
+            y.put("steering_rod", 17, side, 6);
+            y.put("steering_rod", 17, 2 * side, 6);
+            for (int i = 3; i <= 18; i++) {
+                for (int back = 12 + i / 6; back <= 16; back++) {
+                    y.foil("wing", false, back, side * i, 6);
+                }
+                y.foil("control_surface", false, 17, side * i, 6);
+            }
+            for (int i : new int[] {6, 11}) {
+                y.put("vehicle_frame", 13 + i / 6, side * i, 5);
+                jetEngine(y, "turbofan_engine_block", 13 + i / 6, side * i, 4);
+            }
+            for (int back : new int[] {15, 17}) {
+                y.put(facing("landing_gear", side < 0 ? Direction.WEST : Direction.EAST), back, 2 * side, 1);
+            }
+            for (int i = 1; i <= 7; i++) {
+                y.foil("wing", false, 31, side * i, 6);
+                y.foil("control_surface", false, 32, side * i, 6);
+                y.foil("control_surface", false, 33, side * i, 6);
+            }
+        }
+        for (int back = 30; back <= 33; back++) {
+            y.put("steering_rod", back, 0, 6);
+        }
+        for (int up = 7; up <= 11; up++) {
+            for (int back = 30; back <= 32; back++) {
+                y.foil("wing", true, back, 0, up);
+            }
+            y.foil("control_surface", true, 33, 0, up);
+        }
+        y.put(facing("landing_gear", Direction.EAST), 2, 0, 1);
+    }
+
+    private static void jetEngine(Yard y, String id, int back, int left, int up) {
+        assembled(y, id, Direction.SOUTH, back, left, up);
+        coal(y, back, left, up);
+    }
+
+    /** Enche de carvao. */
+    private static void coal(Yard y, int back, int left, int up) {
+        if (y.level().getBlockEntity(y.at(back, left, up)) instanceof Operable tank) {
+            for (int i = 0; i < 5; i++) {
+                tank.useItem(new ItemStack(Items.COAL_BLOCK, 64), y.player());
+            }
+        }
+    }
+
     static void airship(Yard y) {
         y.cabin();
         y.put("vehicle_frame", 0, 0, 1);

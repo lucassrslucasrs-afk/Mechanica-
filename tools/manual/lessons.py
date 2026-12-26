@@ -357,6 +357,32 @@ twin = dict(id='twin', yaw=215, icon='landing_gear', items=['landing_gear'], tit
     dict(turn={p: FAST for p in (*motors16, *props16)}, text=('No ar, K recolhe o trem e o avião corre mais. Para pousar, baixe o trem, alinhe com a pista e segure Ctrl: ele desce devagar, arredonda e freia sozinho.', 'In the air, K folds the gear and the plane goes faster. To land, lower it, line up with the runway and hold Ctrl: it comes down gently, flares and brakes by itself.')),
 ])
 
+def cabinjet():
+    out = {}
+    for b in range(0, 13):
+        for l in (-1, 0, 1):
+            for u in range(2, 6):
+                if u - 2 > b + 1 or b == 12 and u == 5: continue
+                if l == 0 and u == 2: out[at(b, l, u)] = 'steering_rod'
+                elif u == 3 + b and b < 3: out[at(b, l, u)] = skin('windshield' if b == 1 else 'car_slope', 'white')
+                elif (b, u) in ((11, 5), (12, 4)): out[at(b, l, u)] = skin('car_slope', 'white').replace('south', 'north')
+                elif l and u == 4 and b in (3, 5, 7): out[at(b, l, u)] = skin('hull_window', 'white')
+                elif l or u == 5 or b == 12: out[at(b, l, u)] = skin('car_body', 'blue' if u == 3 else 'white')
+    out.update({at(1, 0, 3): 'cockpit[facing=north]', **{at(b, 0, 3): 'vehicle_seat[facing=south]' for b in (2, 4, 6, 8)}, **{at(10, l, 2): 'steering_rod' for l in (-1, 1)}, **{at(b, 0, 2): 'steering_rod' for b in (13, 14, 15)}})
+    return out
+wingsj = {**{at(b, s * i, 2): foil('wing', False) for s in (-1, 1) for i in range(2, 10) for b in range(6 + i // 3, 10)}, **{at(10, s * i, 2): foil('control_surface', False) for s in (-1, 1) for i in range(2, 10)},
+          **{at(14, s * i, 2): foil('wing', False) for s in (-1, 1) for i in range(1, 5)}, **{at(15, s * i, 2): foil('control_surface', False) for s in (-1, 1) for i in range(1, 5)},
+          **{at(14, 0, u): foil('wing', True) for u in (3, 4, 5)}, **{at(15, 0, u): foil('control_surface', True) for u in (3, 4, 5)}}
+gearj = {at(1, 0, 1): 'landing_gear[facing=east,spring=0,tire=0]', at(9, -3, 1): 'landing_gear[facing=west,spring=0,tire=0]', at(9, 3, 1): 'landing_gear[facing=east,spring=0,tire=0]'}
+JETS = [at(11, s * 2, 4) for s in (-1, 1)]; tankj = {at(10, 0, 3): 'fuel_tank'}
+jet = dict(id='jet', yaw=35, icon='jet_engine_block', items=['jet_engine_block', 'turbofan_engine_block', 'fuel_tank', 'jet_fan', 'jet_compressor', 'jet_combustor', 'jet_turbine'], title=('Um jato', 'A jet'), steps=[
+    dict(add={**cabinjet(), **gearj, **wingsj}, text=('A fuselagem e o trem são como os do bimotor. A asa fica mais atrás, porque os motores também vão atrás. Bico e cauda inclinados deixam o ar escorregar.', 'The body and gear are like the twin. The wing sits further back, because the engines go at the back too. A sloped nose and tail let the air slip past.')),
+    dict(add={p: 'jet_engine_block[facing=south,parts=0]' for p in JETS}, mark=JETS, text=('Ponha o motor a jato vazio olhando para a frente do avião: a entrada de ar fica para lá. Ele empurra sozinho: não leva eixo, engrenagem nem hélice.', 'Place the empty jet engine while facing the front of the plane: its intake goes that way. It pushes by itself: no shaft, gears or propeller.')),
+    dict(yaw=215, add={p: 'jet_engine_block[facing=south,parts=3]' for p in JETS}, mark=JETS, turn={p: SLOW for p in JETS}, text=('Clique com cada peça, na ordem: ventoinha, compressor, câmara de combustão, turbina, alimentador e ignição.', 'Click with each part, in order: fan, compressor, combustion chamber, turbine, fuel feeder and igniter.')),
+    dict(yaw=35, add={**{p: 'jet_engine_block[facing=south,parts=6]' for p in JETS}, **tankj}, mark=[*JETS, *tankj], turn={p: FAST for p in JETS}, text=('Jatos gastam muito carvão. Abasteça cada motor e ponha um tanque de combustível: ele serve a todos os motores do veículo.', 'Jets burn a lot of coal. Fill each engine and add a fuel tank: it feeds every engine on the vehicle.')),
+    dict(yaw=215, turn={p: FAST for p in JETS}, text=('Use uma pista comprida: espere passar de 120 km/h para subir. No pouso, Ctrl na pista também inverte o jato para frear. Para aviões enormes, use o turbofan, de 3 blocos.', 'Use a long runway: wait for more than 120 km/h before you climb. When landing, Ctrl on the runway also reverses the jets to brake. For huge planes, use the turbofan, 3 blocks wide.')),
+])
+
 # ---------- 15 entregas ----------
 hauling = {**seat, **drive, **back, **front, **rods}; BOARD = (4, 0, 0); load = {at(2, 0, 2): 'freight_crate[load=0]', at(3, -1, 2): 'freight_crate[load=0]'}
 deliveries = dict(id='deliveries', icon='contract_board', items=['contract_board', 'freight_crate', 'waybill', 'coal_lode', 'copper_lode', 'iron_lode'], title=('Entregas e jazidas', 'Deliveries and lodes'), steps=[
@@ -375,4 +401,4 @@ trouble = dict(id='trouble', icon='minecraft:iron_ingot', items=['machine_contro
     dict(remove=[(3, 0, 1)], turn=turning((E, S1, S2, P), FAST), mark=[P], text=('Máquinas se gastam. Clique com um lingote de ferro para consertar. Num veículo, o painel avisa peça solta, engrenagem travada e falta de força.', 'Machines wear out. Click with an iron ingot to repair. In a vehicle, the panel warns about loose parts, jammed gears and lack of power.')),
 ])
 
-LESSONS = [power, free, gears, cardan, line, metal, machining, engine, engines, electricity, emotors, steam, core, bearing, piston, car, ecar, roadster, pickup, truck, hybrid, boat, ship, submarine, wheels, helicopter, airplane, twin, deliveries, trouble]
+LESSONS = [power, free, gears, cardan, line, metal, machining, engine, engines, electricity, emotors, steam, core, bearing, piston, car, ecar, roadster, pickup, truck, hybrid, boat, ship, submarine, wheels, helicopter, airplane, twin, jet, deliveries, trouble]

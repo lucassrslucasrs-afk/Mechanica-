@@ -59,6 +59,7 @@ class VehicleBuilderTest {
         Vehicle vehicle;
         RigidBody body;
         CollisionWorld world;
+        final Set<GridPos> sloped = new HashSet<>();
         BodyDrag drag;
         MassProperties mass;
         int id;
@@ -69,6 +70,18 @@ class VehicleBuilderTest {
             masses.put(p, kg);
             cells.put(p, CellShape.FULL);
             return this;
+        }
+
+        Craft remove(int x, int y, int z) {
+            masses.remove(new GridPos(x, y, z));
+            cells.remove(new GridPos(x, y, z));
+            return this;
+        }
+
+        /** Carroceria inclinada: o vento escorrega. */
+        Craft slope(int x, int y, int z) {
+            sloped.add(new GridPos(x, y, z));
+            return plain(10, x, y, z);
         }
 
         Craft frame(int x, int y, int z) {
@@ -173,7 +186,7 @@ class VehicleBuilderTest {
                     windy.remove(p);
                 }
             });
-            drag = new BodyDrag(windy);
+            drag = new BodyDrag(windy, sloped);
             world = new CollisionWorld(terrain);
             id = world.add(body, new BodyShape(cells));
             vehicle.setRunning(true);

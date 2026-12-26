@@ -507,7 +507,7 @@ public final class Vehicle {
                     holdAltitude = Double.isNaN(holdAltitude) ? high + LEVEL_LEAD * body.velocity().y() : holdAltitude;
                     off -= Math.clamp(LEVEL_GAIN * (holdAltitude - high), -LEVEL_SPEED, LEVEL_SPEED);
                 }
-                off *= Glide.firmness(throttle, flight.height());
+                off *= Glide.firmness(throttle);
                 trim = Math.clamp(trim - TRIM_PER_CLIMB * off * seconds, -MAX_TRIM, MAX_TRIM);
                 assisted = new PilotInput(Math.clamp(assisted.pitch() + trim - PITCH_PER_CLIMB * off + TURN_PITCH * (1.0 / Math.max(0.5, Math.cos(now.roll())) - 1.0), -1.0, 1.0),
                         assisted.roll(), assisted.yaw());

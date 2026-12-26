@@ -18,18 +18,8 @@ class AirplaneTest {
      */
     static VehicleBuilderTest.Craft twin(boolean right, double cargo, int main) {
         VehicleBuilderTest.Craft c = new VehicleBuilderTest.Craft();
-        for (int z = 0; z <= 12; z++) {
-            for (int x = -1; x <= 1; x++) {
-                for (int y = 1; y <= (z == 0 ? 2 : z == 1 ? 3 : 4); y++) { // o nariz sobe em degraus
-                    if (x == 0 && y == 1) {
-                        c.rod(x, y, z);
-                    } else if (x != 0 || y == 4 || z == 0 || z == 1 && y == 3 || z == 12) {
-                        c.plain(y == 3 && x != 0 && (z == 3 || z == 5 || z == 7) ? 30 : 10, x, y, z);
-                    }
-                }
-            }
-        }
-        c.put(VehicleBlock.of(Kind.COCKPIT), 40, 0, 2, 1).plain(15, 0, 2, 2).plain(15, 0, 2, 4).plain(15, 0, 2, 6).plain(15, 0, 2, 8).plain(cargo, 0, 2, 5);
+        cabin(c);
+        c.plain(cargo, 0, 2, 5);
         for (int side : new int[] {-1, 1}) {
             c.rod(side, 1, 8);
             for (int i = 2; i <= 9; i++) {
@@ -42,16 +32,39 @@ class AirplaneTest {
                 c.engineAlong(5 * side, 2, 5).propeller(Face.NORTH, PropellerSize.MEDIUM, 5 * side, 2, 4);
             }
             c.gear(3 * side, 0, main);
-            for (int i = 1; i <= 3; i++) {
-                c.wing(Kind.WING, false, side * i, 1, 14).wing(Kind.CONTROL_SURFACE, false, side * i, 1, 15);
+        }
+        tail(c, 3);
+        c.gear(0, 0, 1);
+        return c.ready(new GridPos(0, 2, 2), 0);
+    }
+
+    /** Fuselagem de 3 x 4 x 13 com quatro lugares; o nariz sobe em degraus. */
+    private static void cabin(VehicleBuilderTest.Craft c) {
+        for (int z = 0; z <= 12; z++) {
+            for (int x = -1; x <= 1; x++) {
+                for (int y = 1; y <= (z == 0 ? 2 : z == 1 ? 3 : 4); y++) { // o nariz sobe em degraus
+                    if (x == 0 && y == 1) {
+                        c.rod(x, y, z);
+                    } else if (x != 0 || y == 4 || z == 0 || z == 1 && y == 3 || z == 12) {
+                        c.plain(y == 3 && x != 0 && (z == 3 || z == 5 || z == 7) ? 30 : 10, x, y, z);
+                    }
+                }
             }
         }
+        c.put(VehicleBlock.of(Kind.COCKPIT), 40, 0, 2, 1).plain(15, 0, 2, 2).plain(15, 0, 2, 4).plain(15, 0, 2, 6).plain(15, 0, 2, 8);
+    }
+
+    /** @param half blocos de cada lado da cauda */
+    private static void tail(VehicleBuilderTest.Craft c, int half) {
         c.rod(0, 1, 13).rod(0, 1, 14).rod(0, 1, 15);
+        for (int i = -half; i <= half; i++) {
+            if (i != 0) {
+                c.wing(Kind.WING, false, i, 1, 14).wing(Kind.CONTROL_SURFACE, false, i, 1, 15);
+            }
+        }
         for (int y = 2; y <= 4; y++) {
             c.wing(Kind.WING, true, 0, y, 14).wing(Kind.CONTROL_SURFACE, true, 0, y, 15);
         }
-        c.gear(0, 0, 1);
-        return c.ready(new GridPos(0, 2, 2), 0);
     }
 
     /** Corre, sobe, recolhe o trem, da uma volta, baixa trem e flapes, corta o motor e deixa ele pousar. */
@@ -145,31 +158,26 @@ class AirplaneTest {
     /** Jato pequeno: fuselagem de 1 x 2 x 13, asa de 11 blocos e um motor na cauda. */
     static VehicleBuilderTest.Craft jet(Face intake) {
         VehicleBuilderTest.Craft c = new VehicleBuilderTest.Craft();
-        for (int z = 0; z <= 13; z++) {
-            c.rod(0, 1, z);
+        cabin(c);
+        for (int x = -1; x <= 1; x++) { // bico e cauda inclinados
+            c.slope(x, 2, 0).slope(x, 3, 1).slope(x, 4, 2).slope(x, 4, 11).slope(x, 3, 12);
+            c.remove(x, 4, 12);
         }
-        c.put(VehicleBlock.of(Kind.COCKPIT), 40, 0, 2, 2).plain(15, 0, 2, 3).plain(8, 0, 2, 1);
-        for (int z = 4; z <= 11; z++) {
-            c.plain(10, 0, 2, z);
-        }
-        c.put(VehicleBlock.jet(EngineSize.JET, intake), 420, 0, 2, 8);
+        c.plain(90, 0, 2, 10); // tanque
         for (int side : new int[] {-1, 1}) {
-            for (int i = 1; i <= 5; i++) {
-                for (int z = 6 + i / 3; z <= 8; z++) {
+            c.rod(side, 1, 10);
+            for (int i = 2; i <= 9; i++) {
+                for (int z = 6 + i / 3; z <= 9; z++) {
                     c.wing(Kind.WING, false, side * i, 1, z);
                 }
-                c.wing(Kind.CONTROL_SURFACE, false, side * i, 1, 9);
+                c.wing(Kind.CONTROL_SURFACE, false, side * i, 1, 10);
             }
-            c.gear(side * 2, 0, 8);
-            for (int i = 1; i <= 2; i++) {
-                c.wing(Kind.WING, false, side * i, 1, 12).wing(Kind.CONTROL_SURFACE, false, side * i, 1, 13);
-            }
+            c.put(VehicleBlock.jet(EngineSize.JET, intake), 420, side * 2, 3, 11);
+            c.gear(3 * side, 0, 9);
         }
-        for (int y = 2; y <= 3; y++) {
-            c.wing(Kind.WING, true, 0, y, 12).wing(Kind.CONTROL_SURFACE, true, 0, y, 13);
-        }
+        tail(c, 4);
         c.gear(0, 0, 1);
-        return c.ready(new GridPos(0, 2, 3), 0);
+        return c.ready(new GridPos(0, 2, 2), 0);
     }
 
     /**
@@ -229,13 +237,13 @@ class AirplaneTest {
         return c.ready(new GridPos(0, 3, 4), 0);
     }
 
-    /** O jato pequeno passa dos 200 km/h, segura a altura, vira e pousa; virado para tras, o jogo avisa ao montar. */
+    /** O jato pequeno passa dos 180 km/h, segura a altura, vira e pousa; virado para tras, o jogo avisa ao montar. */
     @Test
     void theSmallJetFlies() {
         VehicleBuilderTest.Craft c = jet(Face.NORTH);
         assertEquals(VehicleBuilder.Advice.NONE, VehicleBuilder.advice(c.vehicle, c.mass, c.drag));
         assertEquals(VehicleBuilder.Advice.JET_BACKWARDS, VehicleBuilder.advice(jet(Face.SOUTH).vehicle, c.mass, c.drag));
-        fly(c, 10, 5, 55);
+        fly(c, 14, 4, 50);
     }
 
     /** O cargueiro de 22 toneladas, com quatro turbofans, faz o mesmo voo a mais de 250 km/h. */
