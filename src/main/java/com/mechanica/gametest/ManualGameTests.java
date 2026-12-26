@@ -31,6 +31,10 @@ import com.mechanica.electrical.minecraft.PackedBattery;
 import com.mechanica.registry.ModDataComponents;
 import com.mechanica.structures.selection.GridPos;
 import net.minecraft.server.level.ServerPlayer;
+import com.mechanica.structures.entity.StructureEntity;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.GameType;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -318,6 +322,7 @@ public final class ManualGameTests {
         BlockPos local = scene.entrySet().stream().filter(e -> e.getValue().is(ModBlocks.COCKPIT.get())).findFirst().orElseThrow().getKey();
         GridPos hatch = LevelStructureView.toGridPos(scene.entrySet().stream().filter(e -> e.getValue().is(ModBlocks.HATCH.get())).findFirst().orElseThrow().getKey().subtract(local));
         BlockPos cockpit = origin.offset(local);
+        Player pilot = helper.makeMockPlayer(GameType.SURVIVAL);
         ServerPlayer player = new net.neoforged.neoforge.common.util.FakePlayer(level, new com.mojang.authlib.GameProfile(UUID.randomUUID(), "mergulhador")) {
             @Override
             public void teleportTo(double x, double y, double z) {
@@ -331,21 +336,17 @@ public final class ManualGameTests {
         double[] y = new double[4];
         List<String> seen = new ArrayList<>();
         helper.onEachTick(() -> {
-            if (player.isPassenger()) {
+            if (pilot.isPassenger()) {
                 manager.control(id, new PilotKeys(0, 0, keys[0]), PilotActions.NONE);
             }
         });
         helper.startSequence().thenIdle(100).thenExecute(() -> {
-            var at = manager.records().get(id).state().position();
-            player.setPos(at.x(), at.y(), at.z());
-            level.getEntitiesOfClass(com.mechanica.structures.entity.StructureEntity.class, new net.minecraft.world.phys.AABB(cockpit).inflate(12.0)).stream().filter(e -> id.equals(e.structureId())).forEach(e -> {
+            level.getEntitiesOfClass(StructureEntity.class, new AABB(cockpit).inflate(12.0)).stream().filter(e -> id.equals(e.structureId())).forEach(e -> {
                 org.joml.Vector3d seat = e.cabin().seatPoint(e.cabin().pilot(), e.replica().current());
-                double away = seat.distance(new org.joml.Vector3d(player.getX(), player.getY(), player.getZ()));
-                player.setPos(seat.x, seat.y, seat.z);
-                boolean sat = e.sit(player, e.cabin().pilot());
-                com.mojang.logging.LogUtils.getLogger().info("[teste] sentou {}, estava a {}, {}, {}, {}", sat, away, player.isSpectator(), player.isPassenger(), e.pilot());
+                pilot.setPos(seat.x, seat.y, seat.z);
+                e.sit(pilot, e.cabin().pilot());
             });
-            seen.add("sentado " + player.isPassenger() + ", " + manager.advice(id));
+            seen.add("sentado " + pilot.isPassenger() + ", " + manager.advice(id));
             y[0] = manager.records().get(id).state().position().y();
             manager.control(id, PilotKeys.NONE, new PilotActions(true, 0, false));
             keys[0] = -1;
@@ -356,8 +357,8 @@ public final class ManualGameTests {
             seen.add(manager.panel(id).toString());
         }).thenIdle(100).thenExecute(() -> {
             y[2] = manager.records().get(id).state().position().y();
-            seen.add("olhos na agua " + player.isEyeInFluid(net.minecraft.tags.FluidTags.WATER));
-            player.stopRiding();
+            seen.add("olhos na agua " + pilot.isEyeInFluid(net.minecraft.tags.FluidTags.WATER));
+            pilot.stopRiding();
             var at = manager.records().get(id).state().position();
             player.moveTo(at.x(), at.y(), at.z());
             double before = player.getY();
