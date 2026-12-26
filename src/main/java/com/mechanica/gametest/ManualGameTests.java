@@ -339,8 +339,11 @@ public final class ManualGameTests {
             var at = manager.records().get(id).state().position();
             player.setPos(at.x(), at.y(), at.z());
             level.getEntitiesOfClass(com.mechanica.structures.entity.StructureEntity.class, new net.minecraft.world.phys.AABB(cockpit).inflate(12.0)).stream().filter(e -> id.equals(e.structureId())).forEach(e -> {
+                org.joml.Vector3d seat = e.cabin().seatPoint(e.cabin().pilot(), e.replica().current());
+                double away = seat.distance(new org.joml.Vector3d(player.getX(), player.getY(), player.getZ()));
+                player.setPos(seat.x, seat.y, seat.z);
                 boolean sat = e.sit(player, e.cabin().pilot());
-                com.mojang.logging.LogUtils.getLogger().info("[teste] sentou {}, {}, {}, {}", sat, player.isSpectator(), player.isPassenger(), e.pilot());
+                com.mojang.logging.LogUtils.getLogger().info("[teste] sentou {}, estava a {}, {}, {}, {}", sat, away, player.isSpectator(), player.isPassenger(), e.pilot());
             });
             seen.add("sentado " + player.isPassenger() + ", " + manager.advice(id));
             y[0] = manager.records().get(id).state().position().y();
