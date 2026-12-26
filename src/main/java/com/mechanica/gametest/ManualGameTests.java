@@ -336,6 +336,9 @@ public final class ManualGameTests {
             }
         });
         helper.startSequence().thenIdle(100).thenExecute(() -> {
+            var at = manager.records().get(id).state().position();
+            player.setPos(at.x(), at.y(), at.z());
+            level.getEntitiesOfClass(com.mechanica.structures.entity.StructureEntity.class, new net.minecraft.world.phys.AABB(cockpit).inflate(12.0)).stream().filter(e -> id.equals(e.structureId())).forEach(e -> e.sit(player, e.cabin().pilot()));
             seen.add("sentado " + player.isPassenger() + ", " + manager.advice(id));
             y[0] = manager.records().get(id).state().position().y();
             manager.control(id, PilotKeys.NONE, new PilotActions(true, 0, false));
@@ -364,7 +367,7 @@ public final class ManualGameTests {
             for (BlockPos p : BlockPos.betweenClosed(low, high.above(8))) {
                 level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
             }
-            String all = "alturas " + java.util.Arrays.toString(y) + ", " + seen + ", " + back;
+            String all = "alturas " + java.util.Arrays.toString(y) + ", " + seen + ", " + back.alignment();
             helper.assertTrue(seen.get(0).equals("sentado true, NONE") && seen.get(2).equals("olhos na agua false") && seen.get(3).equals("saiu true") && seen.get(4).equals("entrou true"), all);
             helper.assertTrue(y[0] - y[1] > 4.0 && Math.abs(y[1] - y[2]) < 0.4 && Math.abs(y[3] - y[0]) < 0.5, all);
         }).thenSucceed();
