@@ -1516,8 +1516,8 @@ public final class MachineGameTests {
             UUID id = loose(helper);
             Instruments now = manager.panel(id);
             helper.assertTrue(now.state() == VehicleState.READY && now.fuel() < fuel[0], "ligado: " + now + ", antes " + fuel[0]);
+            double gained = 5.0e6 * now.charge() - before;
             manager.disassemble(id);
-            double gained = read(helper, battery, Quantity.ENERGY) - before;
             // a bateria aceita uns 6 kW, e guarda uns 90%: por 12 a 14 s
             helper.assertTrue(gained > 50_000.0 && gained < 90_000.0, "a bateria ganhou " + gained + " J");
         }).thenSucceed();

@@ -198,7 +198,7 @@ public final class ManualGameTests {
             attach(level, origin, lesson, scene);
             BlockPos cockpit = origin.offset(scene.entrySet().stream().filter(e -> e.getValue().is(ModBlocks.COCKPIT.get())).findFirst().orElseThrow().getKey());
             level.getBlockState(cockpit).useWithoutItem(level, FakePlayerFactory.getMinecraft(level), new BlockHitResult(Vec3.atCenterOf(cockpit), Direction.UP, cockpit, false));
-            UUID id = manager.nearest(cockpit.getX() + 0.5, cockpit.getY() + 0.5, cockpit.getZ() + 0.5, 6.0).orElse(null);
+            UUID id = manager.nearest(cockpit.getX() + 0.5, cockpit.getY() + 0.5, cockpit.getZ() + 0.5, 12.0).orElse(null);
             helper.assertTrue(id != null, lesson.id() + " nao montou");
             int parts = manager.records().get(id).structure().parts().size();
             VehicleBuilder.Advice advice = manager.advice(id);

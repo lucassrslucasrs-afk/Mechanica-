@@ -50,6 +50,9 @@ final class VehicleAssembly {
         // o que esta encaixado num motor, numa roda ou numa helice vai junto, ate o fim da linha
         DriveBlocks.Linked shafts = DriveBlocks.links(level, StructureSelector.select(manager.view(), request).blocks().keySet(), limits.maxBlocks());
         request = request.withLinks(shafts.joints()).withAlong(shafts.blocks());
+        Set<GridPos> along = new HashSet<>(shafts.blocks());
+        along.addAll(VehicleWiring.inside(level, StructureSelector.select(manager.view(), request).blocks().keySet()));
+        request = request.withAlong(along);
         StructureSelection selection = StructureSelector.select(manager.view(), request);
         for (SelectionIssue issue : selection.issues()) {
             if (issue.kind().blocking()) {

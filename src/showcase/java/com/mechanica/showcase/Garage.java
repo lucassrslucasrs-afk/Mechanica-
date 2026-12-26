@@ -398,10 +398,8 @@ final class Garage {
             y.wheel(0, left, 0);
             y.wheel(6, left, 0);
         }
-        for (int pass = 0; pass < 2; pass++) { // longe do jogador o jogo nao avisa os vizinhos: a segunda vez os ajusta
-            for (int[] at : new int[][] {{3, 1, 1}, {4, 0, 1}, {4, 1, 1}, {5, 1, 1}, {5, 1, 2}, {6, 1, 2}}) {
-                y.put("electric_cable", at[0], at[1], at[2]);
-            }
+        for (int[] at : new int[][] {{3, 1, 1}, {4, 0, 1}, {4, 1, 1}, {5, 1, 1}, {5, 1, 2}, {6, 1, 2}}) {
+            y.put("electric_cable", at[0], at[1], at[2]);
         }
     }
 
