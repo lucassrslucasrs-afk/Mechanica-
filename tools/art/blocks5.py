@@ -8,9 +8,6 @@ def thin(name, body, core, r, ring=None):
     if ring: els.append(box((a - .4, a - .4, 1), (b + .4, b + .4, 2), '#r'))
     model(name + '_arm', {'a': body, 'r': ring or body}, els, core)
     PARTS_OF[name + '_core'] = []
-rubber = Tex(fill=DARK[1]).grain(DARK, 121, .15)
-for y in range(0, 16, 4): rubber.rect(0, y, 15, y, DARK[2])
-rubber = tex('cable_rubber', rubber)
 # cabo: capa de borracha com um filete de cobre em cada lado, por onde os pulsos correm; caixa so nas curvas e pontas; plugue so nos aparelhos
 def sheath(across):
     t = Tex(fill=DARK[2])

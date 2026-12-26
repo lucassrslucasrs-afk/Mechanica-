@@ -1,6 +1,6 @@
 # Mudanças
 
-## Em desenvolvimento
+## 0.12.0-beta.1
 - **Progressão até as naves:** nove tecnologias novas na tela de progressos: motores por peças, tração elétrica, veículos pesados, navegação, submarinos, aviação, jatos, plasma e propulsão avançada.
 - **Veículos mais leves para o servidor:** com 50 carros andando, o servidor de teste gasta 43% menos tempo por tick. Um avião ou nave no ar não pesa mais nos outros veículos, e veículo parado e desligado quase não custa.
 - **Naves:** propulsores de plasma, elétricos, em dois tamanhos (1 e 3 blocos). Com alguns empurrando para cima, o veículo vira uma nave: sobe reto, para no ar sozinha e pousa devagar. Vale de naves pequenas a cargueiras de 100 toneladas.

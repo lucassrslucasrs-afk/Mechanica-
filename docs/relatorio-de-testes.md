@@ -1,4 +1,4 @@
-# Relatório de testes — 0.11.0-beta.1
+# Relatório de testes — 0.12.0-beta.1
 
 | Verificação | Resultado |
 |---|---|

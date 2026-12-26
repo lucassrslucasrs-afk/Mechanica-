@@ -1,7 +1,7 @@
 # Limitações conhecidas
 
 ## Antes de tudo
-**O mod não está completo.** Ele compila com o NeoForge 21.1.265 e o servidor liga sem erros, e o cliente já abriu num teste automático que fotografa os blocos e as máquinas trabalhando. Telas ainda não foram vistas funcionando, e ninguém jogou.
+**O mod não está completo.** Ele compila com o NeoForge 21.1.265 e o servidor liga sem erros, e o cliente já abriu num teste automático que fotografa os blocos e as máquinas trabalhando. Ainda foi pouco jogado por pessoas.
 
 ## Anunciado no plano e ainda não disponível ao jogador
 - Eletricidade não dá choque nem curto na água, e não conversa com a energia (FE) de outros mods.
@@ -42,7 +42,7 @@
 - Entregas não pagam nada: só fazem os próximos pedidos crescerem.
 - Sinal de redstone solta o corpo, mas não o prende de volta.
 - O JEI não mostra o que vai ao cadinho nem as ligas; use `/mechanica recipe`. O EMI não foi testado.
-- No modo Pacífico não há varas de blaze, então não há motor grande.
+- No modo Pacífico não há varas de blaze, então não há motor grande nem plasma.
 - A montadora tem mais de 100 opções trocadas uma a uma; clicar com a peça pronta escolhe direto.
 - Areia no moedor pequeno é lenta.
 - As mensagens dos blocos usam sempre Celsius.
