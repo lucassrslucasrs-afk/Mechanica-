@@ -1452,6 +1452,77 @@ public final class MachineGameTests {
         }).thenSucceed();
     }
 
+    /** O que esta nos depositos pesa: baus do jogo, contêiner, caixa a granel e reservatorio; o porta-malas nao. */
+    @GameTest(template = ContentGameTests.ROOM)
+    public static void cargoWeighsOnTheVehicle(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        StructureManager manager = StructureManager.get(level);
+        BlockPos cockpit = at(3).above();
+        List<Block> stores = List.of(Blocks.CHEST, ModBlocks.STORAGES.get(StorageKind.CONTAINER).get(), ModBlocks.STORAGES.get(StorageKind.BIN).get(), ModBlocks.STORAGES.get(StorageKind.TANK).get(), ModBlocks.CAR_TRUNK.get());
+        helper.setBlock(cockpit, ModBlocks.COCKPIT.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
+        helper.setBlock(cockpit.east(), ModBlocks.VEHICLE_SEAT.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
+        for (int i = 0; i < stores.size(); i++) {
+            helper.setBlock(at(i + 2), ModBlocks.VEHICLE_FRAME.get());
+            helper.setBlock(at(i + 2).north(), stores.get(i));
+        }
+        helper.useBlock(cockpit, FakePlayerFactory.getMinecraft(level));
+        double empty = manager.records().get(loose(helper)).structure().massKg();
+        int size = manager.records().get(loose(helper)).structure().parts().size();
+        helper.assertTrue(size == 12, "montou com " + size);
+        manager.disassemble(loose(helper));
+        ((Container) helper.getBlockEntity(at(2).north())).setItem(0, new ItemStack(Items.IRON_INGOT, 32));
+        ((Container) helper.getBlockEntity(at(6).north())).setItem(0, new ItemStack(Items.IRON_INGOT, 64));
+        put(helper, at(3).north(), new ItemStack(Items.COBBLESTONE, 64));
+        put(helper, at(4).north(), new ItemStack(Items.COBBLESTONE, 64));
+        put(helper, at(4).north(), new ItemStack(Items.COBBLESTONE, 64));
+        level.getCapability(Capabilities.FluidHandler.BLOCK, helper.absolutePos(at(5).north()), null).fill(new FluidStack(Fluids.WATER, 4000), IFluidHandler.FluidAction.EXECUTE);
+        helper.useBlock(cockpit, FakePlayerFactory.getMinecraft(level));
+        double full = manager.records().get(loose(helper)).structure().massKg();
+        manager.disassemble(loose(helper));
+        double liquid = 4.0 * Fluids.WATER.getFluidType().getDensity() * MechanicaConfig.serverSettings().structureWeightPercent() / 100.0;
+        helper.assertTrue(Math.abs(full - empty - (32 + 64 + 128 + liquid)) < 1.0e-6, "a carga pesou " + (full - empty) + " kg");
+        helper.succeed();
+    }
+
+    /** Um motor a carvao que so gira um motor eletrico vira gerador: carrega a bateria a bordo e gasta carvao; sem bateria, liga e nao avisa de carga. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 500)
+    public static void anEngineOnBoardMakesPower(GameTestHelper helper) {
+        BlockPos engine = at(3).above();
+        BlockPos dynamo = at(4).above();
+        BlockPos cable = dynamo.above();
+        BlockPos battery = at(5).above(2);
+        for (int x = 3; x <= 7; x++) {
+            helper.setBlock(at(x), ModBlocks.VEHICLE_FRAME.get());
+        }
+        helper.setBlock(at(5).above(), ModBlocks.VEHICLE_FRAME.get());
+        helper.setBlock(at(6).above(), ModBlocks.COCKPIT.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
+        helper.setBlock(at(7).above(), ModBlocks.VEHICLE_SEAT.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
+        helper.setBlock(engine, ModBlocks.VEHICLE_ENGINE.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
+        helper.assertTrue(click(helper, engine, helper.makeMockPlayer(GameType.SURVIVAL), Items.COAL) == 0, "o motor recusou carvao");
+        helper.setBlock(dynamo, rotary(ModBlocks.MOTOR_HOUSING.get(), Direction.EAST).setValue(AssembledMotorBlock.PARTS, 4).setValue(AssembledMotorBlock.ROTOR, AssembledMotorBlock.Fitted.MAGNET));
+        helper.setBlock(cable, cable(Direction.DOWN, Direction.EAST));
+        helper.setBlock(battery, ModBlocks.BATTERIES.get(BatteryTier.ADVANCED).get().defaultBlockState().setValue(BatteryBlock.TERMINALS, Direction.WEST));
+        ItemStack charged = new ItemStack(ModBlocks.BATTERIES.get(BatteryTier.ADVANCED).get());
+        charged.set(ModDataComponents.BATTERY.get(), new PackedBattery(1.0e6, 1.0, 0.0));
+        helper.getBlockEntity(battery).applyComponentsFromItemStack(charged);
+        double before = read(helper, battery, Quantity.ENERGY);
+        StructureManager manager = StructureManager.get(helper.getLevel());
+        PilotActions key = new PilotActions(true, 0, false);
+        helper.useBlock(at(6).above(), FakePlayerFactory.getMinecraft(helper.getLevel()));
+        double[] fuel = new double[1];
+        helper.startSequence().thenExecute(() -> {
+            manager.control(loose(helper), PilotKeys.NONE, key);
+        }).thenIdle(100).thenExecute(() -> fuel[0] = manager.panel(loose(helper)).fuel()).thenIdle(200).thenExecute(() -> {
+            UUID id = loose(helper);
+            Instruments now = manager.panel(id);
+            helper.assertTrue(now.state() == VehicleState.READY && now.fuel() < fuel[0], "ligado: " + now + ", antes " + fuel[0]);
+            manager.disassemble(id);
+            double gained = read(helper, battery, Quantity.ENERGY) - before;
+            // a bateria aceita uns 6 kW, e guarda uns 90%: por 12 a 14 s
+            helper.assertTrue(gained > 50_000.0 && gained < 90_000.0, "a bateria ganhou " + gained + " J");
+        }).thenSucceed();
+    }
+
     private static boolean shining(StructureManager manager, UUID id) {
         return manager.records().get(id).structure().parts().values().stream().map(p -> p.block().state()).anyMatch(s -> s.getBlock() instanceof HeadlightBlock && s.getValue(BlockStateProperties.LIT));
     }

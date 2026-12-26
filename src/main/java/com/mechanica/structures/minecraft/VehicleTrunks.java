@@ -4,7 +4,7 @@ import com.mechanica.structures.assembly.AssembledStructure;
 import com.mechanica.structures.selection.GridPos;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.function.Predicate;
+import java.util.function.BiPredicate;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
@@ -21,10 +21,10 @@ final class VehicleTrunks {
     private final AssembledStructure<BlockSnapshot> structure;
     private final HolderLookup.Provider registries;
     /** Se o jogador ainda pode mexer: o corpo existe e esta perto. Desmontado, quem estava com a tela aberta a perde. */
-    private final Predicate<Player> reachable;
+    private final BiPredicate<Player, GridPos> reachable;
     private final Map<GridPos, Trunk> open = new HashMap<>();
 
-    VehicleTrunks(AssembledStructure<BlockSnapshot> structure, HolderLookup.Provider registries, Predicate<Player> reachable) {
+    VehicleTrunks(AssembledStructure<BlockSnapshot> structure, HolderLookup.Provider registries, BiPredicate<Player, GridPos> reachable) {
         this.structure = structure;
         this.registries = registries;
         this.reachable = reachable;
@@ -70,7 +70,7 @@ final class VehicleTrunks {
 
         @Override
         public boolean stillValid(Player player) {
-            return reachable.test(player);
+            return reachable.test(player, pos);
         }
     }
 }

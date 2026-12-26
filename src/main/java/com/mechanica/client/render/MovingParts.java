@@ -108,6 +108,7 @@ final class MovingParts {
             Map.entry("control_surface", List.of(part("flap", WORK, spin(X, 8, 8, 9, 1.0)))),
             Map.entry("control_surface_upright", List.of(part("flap_upright", WORK, spin(Y, 8, 8, 9, -1.0)))),
             Map.entry("clutch", List.of(part("clutch_in", SHAFT, spin(Z, 8, 8, 8, SLOW)), part("clutch_out", OUTPUT, spin(Z, 8, 8, 8, SLOW)))),
+            Map.entry("heavy_gearbox", List.of(part("heavy_gear_in", SHAFT, spin(Z, 8, 8, 8, SLOW)), part("heavy_gear_out", OUTPUT, spin(Z, 8, 8, 8, SLOW)))),
             Map.entry("speed_controller", List.of(part("speed_in", SHAFT, spin(Z, 8, 8, 8, SLOW)), part("speed_out", OUTPUT, spin(Z, 8, 8, 8, SLOW)))),
             Map.entry("fuel_engine", List.of(STUB, part("flywheel", SHAFT, spin(X, 8, 8, 8, SLOW)), part("piston", SHAFT, slide(Z, 2 * SLOW, 1.2)))),
             Map.entry("engine_core", List.of(STUB)),

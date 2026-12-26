@@ -222,8 +222,10 @@ public final class ModBlocks {
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1.0F, 3.0F).sound(SoundType.METAL).noOcclusion());
     public static final DeferredBlock<ClutchBlock> CLUTCH = REGISTER.registerBlock("clutch", ClutchBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.5F, 6.0F).sound(SoundType.METAL).noOcclusion());
-    public static final DeferredBlock<SpeedControllerBlock> SPEED_CONTROLLER = REGISTER.registerBlock("speed_controller", SpeedControllerBlock::new,
+    public static final DeferredBlock<SpeedControllerBlock> SPEED_CONTROLLER = REGISTER.registerBlock("speed_controller", p -> new SpeedControllerBlock(false, p),
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.5F, 6.0F).sound(SoundType.METAL).noOcclusion());
+    public static final DeferredBlock<SpeedControllerBlock> HEAVY_GEARBOX = REGISTER.registerBlock("heavy_gearbox", p -> new SpeedControllerBlock(true, p),
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F, 6.0F).sound(SoundType.METAL).noOcclusion());
     public static final DeferredBlock<MachineControllerBlock> MACHINE_CONTROLLER = REGISTER.registerBlock("machine_controller", MachineControllerBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1.0F, 3.0F).sound(SoundType.METAL).noOcclusion());
     public static final DeferredBlock<LogicModuleBlock> LOGIC_MODULE = REGISTER.registerBlock("logic_module", LogicModuleBlock::new,

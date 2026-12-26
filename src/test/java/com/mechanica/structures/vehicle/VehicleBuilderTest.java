@@ -47,11 +47,12 @@ class VehicleBuilderTest {
         }
     };
 
-    private static final class Craft {
+    static final class Craft {
         final TreeMap<GridPos, VehicleBlock> blocks = new TreeMap<>();
         final Map<GridPos, DriveTrace.Node> nodes = new HashMap<>();
         final Map<GridPos, Face> clutches = new HashMap<>();
         final Map<GridPos, Face> gearboxes = new HashMap<>();
+        final Set<GridPos> heavy = new HashSet<>();
         final Map<GridPos, Double> masses = new HashMap<>();
         final Map<GridPos, CellShape> cells = new HashMap<>();
         VehicleBuilder.Built built;
@@ -156,7 +157,7 @@ class VehicleBuilderTest {
             masses.forEach((p, kg) -> sum.addBlock(kg, p.x() + 0.5, p.y() + 0.5, p.z() + 0.5));
             mass = sum.build();
             var axes = new Cabin(List.of(new Seat(seat, Face.NORTH)), 0).axes();
-            built = VehicleBuilder.build(blocks, new Drivetrain(nodes, clutches, gearboxes), cells.keySet(), mass, axes, gas);
+            built = VehicleBuilder.build(blocks, new Drivetrain(nodes, clutches, gearboxes, heavy), cells.keySet(), mass, axes, gas);
             vehicle = new Vehicle(built.parts(), axes);
             int low = cells.keySet().stream().mapToInt(GridPos::y).min().orElseThrow();
             body = new RigidBody(mass, new BodyState(new Vector3d(mass.center()).sub(0, low, 0), new Quaterniond(), new Vector3d(), new Vector3d()));
@@ -354,6 +355,78 @@ class VehicleBuilderTest {
         assertTrue(new Gearbox(c.built.parts().drive()).reading().automatic());
         c.run(0, 0, 0, 0.1);
         assertTrue(c.vehicle.instruments().gears().automatic());
+    }
+
+    /** A caixa pesada tem sete marchas; a primeira empurra quase o dobro, e a ultima corre mais. */
+    @Test
+    void theHeavyGearboxGoesFurther() {
+        Craft light = commanded(true, 25);
+        Craft heavy = chassis().cog(Cog.Size.SMALL, 0, 0, 3).cog(Cog.Size.SMALL, 0, 1, 3).shaft(1, 1, 3).engine(2, 1, 3).rod(0, 0, 0).rod(0, 1, 0);
+        heavy.gearboxes.put(new GridPos(1, 1, 3), Face.WEST);
+        heavy.heavy.add(new GridPos(1, 1, 3));
+        finished(heavy.plain(25, 0, 1, 1).plain(200, -2, 1, 3));
+        List<DriveSet.State> few = light.built.parts().drive().gears();
+        List<DriveSet.State> many = heavy.built.parts().drive().gears();
+        assertEquals(7, many.size());
+        assertTrue(many.get(0).lines().get(0).maxForce() > 1.8 * few.get(0).lines().get(0).maxForce());
+        assertTrue(many.get(6).lines().get(0).maxSpeed() > few.get(4).lines().get(0).maxSpeed());
+        for (int i = 0; i < 9; i++) {
+            heavy.vehicle.shift(1);
+        }
+        heavy.run(1, 0, 0, 1);
+        assertEquals(new GearReading(7, false, false), heavy.vehicle.instruments().gears());
+    }
+
+    /** Caminhao do tamanho maximo, 64 blocos, com seis eixos e 30 toneladas: anda, faz curva e para sem virar. */
+    @Test
+    void theLongestTruckDrives() {
+        Craft c = longTruck(3);
+        assertEquals(VehicleBuilder.Advice.NONE, advice(c));
+        List<Double> steer = c.built.parts().wheels().stream().map(Wheel::steer).distinct().sorted().toList();
+        assertEquals(5, steer.size());
+        assertEquals(0.0, steer.get(0), 0.0);
+        assertEquals(1.0, steer.get(4), 1e-9);
+        assertEquals(18.0 / 54.0, steer.get(1), 1e-9);
+        c.run(1, 0, 0, 20);
+        assertTrue(c.speed() > 8, "" + c.speed());
+        double h = c.vehicle.instruments().headingDegrees();
+        c.run(1, 1, 0, 8);
+        double turned = Math.abs(Math.IEEEremainder(c.vehicle.instruments().headingDegrees() - h, 360));
+        assertTrue(turned > 8 && Math.abs(c.vehicle.instruments().rollDegrees()) < 10, turned + ", " + c.vehicle.instruments().rollDegrees());
+        c.run(0, 0, 1, 12);
+        assertTrue(c.body.velocity().length() < 0.2, "" + c.body.velocity());
+    }
+
+    /** @param high camadas de carga; a 11 ele chega a uns 2048 blocos */
+    static Craft longTruck(int high) {
+        Craft c = new Craft();
+        c.put(VehicleBlock.of(Kind.COCKPIT), 40, 0, 2, 0).plain(15, 0, 2, 1).rod(0, 1, 0);
+        for (int x = -1; x <= 1; x++) {
+            for (int z : new int[] {0, 12, 24, 36}) {
+                c.rod(x, 0, z);
+            }
+            for (int z = 0; z < 64; z++) {
+                if (x == 0 && z <= 36) { // as barras seguem por dentro do chassi ate o quarto eixo
+                    c.rod(x, 1, z);
+                } else {
+                    c.frame(x, 1, z);
+                }
+                for (int y = 2; y < 2 + high && z > 3; y++) {
+                    c.plain(30_000.0 / (3 * 60 * high), x, y, z);
+                }
+            }
+        }
+        for (int z : new int[] {0, 12, 24, 36, 48, 60}) {
+            for (int x : new int[] {-2, 2}) {
+                c.wheel(x, 0, z);
+            }
+            if (z >= 48) { // dois eixos de tras com motor
+                for (int x = -1; x <= 1; x++) {
+                    c.engine(x, 0, z);
+                }
+            }
+        }
+        return c.ready(new GridPos(0, 2, 1), 0);
     }
 
     /** Um caminhao pesado arranca bem melhor com marchas do que com o motor ligado direto, e chega a mesma velocidade. */

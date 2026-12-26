@@ -8,8 +8,10 @@ import com.mechanica.structures.vehicle.EngineCooling;
 import com.mechanica.structures.vehicle.EngineHealth;
 import com.mechanica.structures.vehicle.EngineSize;
 import com.mechanica.structures.vehicle.VehicleState;
+import java.util.Collection;
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -29,6 +31,8 @@ final class VehicleStores {
     /** Quanto o ritmo mostrado segue o de agora, por segundo. */
     static final double SMOOTHING = 0.5;
     static final double MINUTE = 60.0;
+    /** Giro de um grupo gerador com toda a forca (rad/s). */
+    private static final double GENERATOR_OMEGA = 40.0;
 
     private final AssembledStructure<BlockSnapshot> structure;
     private final Map<GridPos, Double> tanks;
@@ -39,6 +43,12 @@ final class VehicleStores {
     private final Map<GridPos, EngineHealth> health = new LinkedHashMap<>();
     /** W/K que os radiadores a bordo levam de cada motor. */
     private final Map<GridPos, Double> cooling;
+    /** Motores a carvao que so giram geradores. */
+    private final List<GeneratorSet> sets;
+    /** Os que nao movem rodas nem helices, inclusive os de cima. */
+    private final Set<GridPos> idle;
+    /** Quanto cada grupo gerador trabalha, de 0 a 1; negativo parado. */
+    private final Map<GeneratorSet, Double> generating = new IdentityHashMap<>();
     /** Gasto medio dos ultimos segundos (W); zero com os motores parados. */
     private double rate;
 
@@ -58,7 +68,12 @@ final class VehicleStores {
                 radiators.put(pos, RadiatorBlock.cooling(p.block().state()));
             }
         });
-        this.electric = new VehicleBatteries(structure, motors);
+        GeneratorSet.Found found = GeneratorSet.find(structure, engines, motors);
+        this.sets = found.sets();
+        this.idle = found.loose();
+        Map<GridPos, EngineSize> generators = new LinkedHashMap<>();
+        sets.forEach(s -> s.generators().forEach(p -> generators.put(p, motors.remove(p))));
+        this.electric = new VehicleBatteries(structure, motors, generators, this::shaftWatts);
         this.cooling = EngineCooling.share(engines, radiators);
         this.tanks = read(VehicleEngineBlockEntity.FUEL, VehicleEngineBlockEntity::capacity);
         this.reserves = read(CockpitBlockEntity.GAS, state -> CockpitBlockEntity.CAPACITY);
@@ -91,7 +106,29 @@ final class VehicleStores {
 
     /** Quentes ou gastos, dao menos (W). */
     private double coalWatts() {
-        return !hasFuel() ? 0.0 : engines.entrySet().stream().mapToDouble(e -> e.getValue().watts() * health.get(e.getKey()).power()).sum();
+        return watts(engines.keySet().stream().filter(p -> !idle.contains(p)).toList());
+    }
+
+    private double watts(Collection<GridPos> some) {
+        return !hasFuel() ? 0.0 : some.stream().mapToDouble(p -> engines.get(p).watts() * health.get(p).power()).sum();
+    }
+
+    /** O que chega ao eixo deste gerador (W): os do mesmo grupo repartem conforme o tamanho. */
+    private double shaftWatts(GridPos generator) {
+        for (GeneratorSet s : sets) {
+            if (s.generators().contains(generator)) {
+                double all = s.generators().stream().mapToDouble(p -> VehicleBlocks.engine(structure.parts().get(p).block().state()).watts()).sum();
+                return watts(s.engines()) * VehicleBlocks.engine(structure.parts().get(generator).block().state()).watts() / all;
+            }
+        }
+        return 0.0;
+    }
+
+    /** Giro das pecas dos grupos geradores (rad/s), para desenhar. */
+    Map<GridPos, Double> generatorShafts() {
+        Map<GridPos, Double> out = new HashMap<>();
+        generating.forEach((set, load) -> set.turns().forEach((p, turn) -> out.put(p, load < 0.0 ? 0.0 : GENERATOR_OMEGA * (0.5 + 0.5 * load) * turn)));
+        return out;
     }
 
     /** Temperatura do motor mais quente (°C); NaN se nenhum esquenta. */
@@ -153,8 +190,7 @@ final class VehicleStores {
 
     /** Motores desligados nao gastam, e esfriam. */
     void rest(double seconds) {
-        rate = 0.0;
-        health.forEach((pos, h) -> h.step(-1.0, cooling.get(pos), ambient(), seconds));
+        cool(seconds);
         electric.rest(ambient(), seconds);
     }
 
@@ -167,21 +203,35 @@ final class VehicleStores {
         double coal = coalWatts();
         double both = availableWatts(seconds);
         double share = both > 0.0 ? coal / both : 0.0;
-        if (coal > 0.0) {
-            burn(shaftWatts * share, seconds);
-        } else {
-            rate = 0.0;
-            health.forEach((pos, h) -> h.step(-1.0, cooling.get(pos), ambient(), seconds));
+        Map<GridPos, Double> taken = electric.run(shaftWatts * (1.0 - share), brakingWatts, ambient(), seconds);
+        if (!hasFuel()) {
+            cool(seconds);
+            return;
         }
-        electric.run(shaftWatts * (1.0 - share), brakingWatts, ambient(), seconds);
+        double installed = engines.entrySet().stream().filter(e -> !idle.contains(e.getKey())).mapToDouble(e -> e.getValue().watts()).sum();
+        double load = installed > 0.0 ? Math.min(1.0, shaftWatts * share / installed) : 0.0;
+        Map<GridPos, Double> loads = new HashMap<>();
+        engines.keySet().forEach(p -> loads.put(p, idle.contains(p) ? 0.0 : load));
+        for (GeneratorSet s : sets) {
+            double most = s.engines().stream().mapToDouble(p -> engines.get(p).watts()).sum();
+            double part = Math.min(1.0, s.generators().stream().mapToDouble(p -> taken.getOrDefault(p, 0.0)).sum() / most);
+            s.engines().forEach(p -> loads.put(p, part));
+            generating.put(s, part);
+        }
+        burn(loads, seconds);
     }
 
-    /** Queima um tanque depois do outro. Todos os motores a carvao repartem o esforco por igual. */
-    private void burn(double shaftWatts, double seconds) {
-        double installed = engines.values().stream().mapToDouble(EngineSize::watts).sum();
-        double load = installed > 0.0 ? Math.min(1.0, shaftWatts / installed) : 0.0;
-        double wanted = health.values().stream().mapToDouble(h -> h.fuelWatts(load)).sum();
-        health.forEach((pos, h) -> h.step(load, cooling.get(pos), ambient(), seconds));
+    /** Motores a carvao parados. */
+    private void cool(double seconds) {
+        rate = 0.0;
+        health.forEach((pos, h) -> h.step(-1.0, cooling.get(pos), ambient(), seconds));
+        sets.forEach(s -> generating.put(s, -1.0));
+    }
+
+    /** Queima um tanque depois do outro. @param loads esforco de cada motor, de 0 a 1 */
+    private void burn(Map<GridPos, Double> loads, double seconds) {
+        double wanted = health.entrySet().stream().mapToDouble(e -> e.getValue().fuelWatts(loads.get(e.getKey()))).sum();
+        health.forEach((pos, h) -> h.step(loads.get(pos), cooling.get(pos), ambient(), seconds));
         rate = rate == 0.0 ? wanted : rate + (wanted - rate) * Math.min(1.0, SMOOTHING * seconds);
         double left = wanted * seconds;
         for (Map.Entry<GridPos, Double> e : tanks.entrySet()) {

@@ -10,6 +10,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.ToDoubleFunction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -22,13 +23,23 @@ final class VehicleBatteries {
 
     private final AssembledStructure<BlockSnapshot> structure;
     private final Map<GridPos, EngineSize> motors;
+    /** Motores que um motor a carvao gira. */
+    private final Map<GridPos, EngineSize> generators;
+    /** Forca que o eixo de um deles recebe agora (W). */
+    private final ToDoubleFunction<GridPos> shaft;
     private final Map<GridPos, MountedBattery> batteries = new LinkedHashMap<>();
     private final List<VehicleWiring.Circuit> circuits;
     /** Gasto medio dos ultimos segundos (W). */
     private double rate;
 
-    /** @param motors so os eletricos */
-    VehicleBatteries(AssembledStructure<BlockSnapshot> structure, Map<GridPos, EngineSize> motors) {
+    /**
+     * @param motors eletricos que movem o veiculo
+     * @param generators eletricos que so geram
+     * @param shaft forca disponivel no eixo de um gerador (W)
+     */
+    VehicleBatteries(AssembledStructure<BlockSnapshot> structure, Map<GridPos, EngineSize> motors, Map<GridPos, EngineSize> generators, ToDoubleFunction<GridPos> shaft) {
+        this.generators = generators;
+        this.shaft = shaft;
         this.structure = structure;
         this.motors = motors;
         structure.parts().forEach((pos, p) -> {
@@ -37,7 +48,7 @@ final class VehicleBatteries {
                 batteries.put(pos, b);
             }
         });
-        this.circuits = motors.isEmpty() || batteries.isEmpty() ? List.of() : VehicleWiring.trace(structure, batteries::containsKey, motors::containsKey);
+        this.circuits = motors.isEmpty() && generators.isEmpty() ? List.of() : VehicleWiring.trace(structure, batteries::containsKey, p -> motors.containsKey(p) || generators.containsKey(p));
     }
 
     boolean hasMotors() {
@@ -50,12 +61,30 @@ final class VehicleBatteries {
         double wanted = 0.0; // o que os motores puxariam para isso
         for (Map.Entry<GridPos, Integer> e : c.motors().entrySet()) {
             EngineSize motor = motors.get(e.getKey());
-            double most = Math.min(motor.watts(), MotorGovernor.AMPERES_PER_CABLE * e.getValue() * TRACTION_VOLTS * motor.efficiency());
+            if (motor == null) {
+                continue;
+            }
+            double most = Math.min(motor.watts(), wire(e.getValue()) * motor.efficiency());
             shaft += most;
             wanted += most / motor.efficiency() + motor.fuelWatts(0.0);
         }
-        double given = c.batteries().stream().mapToDouble(p -> batteries.get(p).mostOut(seconds)).sum();
-        return shaft * Math.min(1.0, given / wanted);
+        double given = made(c) + c.batteries().stream().mapToDouble(p -> batteries.get(p).mostOut(seconds)).sum();
+        return shaft == 0.0 ? 0.0 : shaft * Math.min(1.0, given / wanted);
+    }
+
+    /** O que passa por estes cabos (W). */
+    private static double wire(int cables) {
+        return MotorGovernor.AMPERES_PER_CABLE * cables * TRACTION_VOLTS;
+    }
+
+    /** O que os geradores de um circuito conseguem dar agora (W). */
+    private double made(VehicleWiring.Circuit c) {
+        return c.motors().keySet().stream().filter(generators::containsKey).mapToDouble(p -> made(c, p)).sum();
+    }
+
+    private double made(VehicleWiring.Circuit c, GridPos p) {
+        EngineSize g = generators.get(p);
+        return Math.min(Math.min(g.watts(), shaft.applyAsDouble(p)) * g.efficiency(), wire(c.motors().get(p)));
     }
 
     double availableWatts(double seconds) {
@@ -67,20 +96,31 @@ final class VehicleBatteries {
      *
      * @param shaftWatts o que eles fizeram
      * @param brakingWatts energia que os freios estao tirando do veiculo
+     * @return forca que cada gerador tirou do eixo dele (W)
      */
-    void run(double shaftWatts, double brakingWatts, double ambientKelvin, double seconds) {
+    Map<GridPos, Double> run(double shaftWatts, double brakingWatts, double ambientKelvin, double seconds) {
         double total = availableWatts(seconds);
         Map<GridPos, Double> asked = new HashMap<>();
         double drawn = 0.0;
+        Map<GridPos, Double> taken = new HashMap<>();
         for (VehicleWiring.Circuit c : circuits) {
-            double installed = c.motors().keySet().stream().mapToDouble(p -> motors.get(p).watts()).sum();
-            double load = total > 0.0 ? shaftWatts * available(c, seconds) / total / installed : 0.0;
+            double installed = c.motors().keySet().stream().filter(motors::containsKey).mapToDouble(p -> motors.get(p).watts()).sum();
+            double load = total > 0.0 && installed > 0.0 ? shaftWatts * available(c, seconds) / total / installed : 0.0;
             double back = Math.min(installed, brakingWatts / circuits.size()) * RECOVERY;
             double watts = 0.0;
             for (GridPos p : c.motors().keySet()) {
                 EngineSize motor = motors.get(p);
-                watts += motor.fuelWatts(load) - back * motor.watts() / installed * motor.efficiency();
+                watts += motor == null ? 0.0 : motor.fuelWatts(load) - back * motor.watts() / installed * motor.efficiency();
             }
+            // os geradores fazem o que os motores gastam e o que cabe nas baterias
+            double most = made(c);
+            double making = Math.clamp(watts + c.batteries().stream().mapToDouble(p -> batteries.get(p).mostIn()).sum(), 0.0, most);
+            for (GridPos p : c.motors().keySet()) {
+                if (generators.containsKey(p) && most > 0.0) {
+                    taken.merge(p, making * made(c, p) / most / generators.get(p).efficiency(), Double::sum);
+                }
+            }
+            watts -= making;
             boolean gives = watts > 0.0;
             double room = c.batteries().stream().mapToDouble(p -> most(batteries.get(p), gives, seconds)).sum();
             for (GridPos p : c.batteries()) {
@@ -90,6 +130,7 @@ final class VehicleBatteries {
         }
         batteries.forEach((pos, b) -> b.step(asked.getOrDefault(pos, 0.0), ambientKelvin, seconds));
         rate = rate == 0.0 ? drawn : rate + (drawn - rate) * Math.min(1.0, VehicleStores.SMOOTHING * seconds);
+        return taken;
     }
 
     private static double most(MountedBattery b, boolean out, double seconds) {
@@ -112,7 +153,7 @@ final class VehicleBatteries {
                 room += batteries.get(p).capacityJoules();
             }
         }
-        return room > 0.0 ? stored / room : hasMotors() ? 0.0 : Double.NaN;
+        return room > 0.0 ? stored / room : hasMotors() && circuits.stream().allMatch(c -> made(c) == 0.0) ? 0.0 : Double.NaN;
     }
 
     /** Quanto a carga dura neste ritmo (min); NaN parado ou recuperando. */

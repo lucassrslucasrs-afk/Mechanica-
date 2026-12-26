@@ -110,8 +110,8 @@ final class VehicleMotions {
         return new PartMotions(spins);
     }
 
-    /** O que cada peca faz agora: ver {@link PartMotions}. O sentido e o do lado positivo do eixo da grade. */
-    float[] read(VehicleBuilder.Built built, Vehicle vehicle, RigidBody body) {
+    /** O que cada peca faz agora: ver {@link PartMotions}. O sentido e o do lado positivo do eixo da grade. @param generators giro do que so produz energia (rad/s) */
+    float[] read(VehicleBuilder.Built built, Vehicle vehicle, RigidBody body, Map<GridPos, Double> generators) {
         float[] out = new float[size()];
         if (built == null) {
             return out;
@@ -127,6 +127,7 @@ final class VehicleMotions {
             line.turns().forEach((pos, turn) -> shafts.put(pos, speed * turn));
         }
         shafts.putAll(built.shafts());
+        shafts.putAll(generators);
         for (int i = 0; i < moving.size(); i++) {
             GridPos pos = moving.get(i);
             VehicleBlock.Kind kind = blocks.containsKey(pos) ? blocks.get(pos).kind() : null;

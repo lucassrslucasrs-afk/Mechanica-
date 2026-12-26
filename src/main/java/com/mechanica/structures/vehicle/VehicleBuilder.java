@@ -29,6 +29,7 @@ import com.mechanica.physics.propulsion.RotorMount;
 import com.mechanica.physics.propulsion.WheelTraction;
 import com.mechanica.structures.selection.GridPos;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -58,6 +59,8 @@ public final class VehicleBuilder {
     private static final double MAX_DEFLECTION = 0.4;
     private static final double DEFLECTION_RATE = 2.0;
     private static final double HINGE_TORQUE = 1.0e6;
+    /** Rodas mais perto que isto do ponto de giro (m) estao no mesmo eixo que ele. */
+    private static final double SAME_AXLE = 0.1;
     private static final FluidProperties HYDROGEN = new FluidProperties(FluidPhase.GAS, 0, 0.002016, 8.8e-6, 14_300, 80, 3000);
 
     private final SortedMap<GridPos, VehicleBlock> blocks;
@@ -134,8 +137,10 @@ public final class VehicleBuilder {
     private DriveSet driveSet(DriveBuilder direct, List<GridPos> wheels, List<GridPos> propellers) {
         DriveSet.State plain = state(direct, wheels);
         List<DriveSet.State> gears = new ArrayList<>();
-        if (!drivetrain.gearboxes().isEmpty()) {
-            Drivetrain.RATIOS.forEach(ratio -> gears.add(state(drive(drivetrain.with(ratio, true)), wheels)));
+        for (int gear = 0; gear < drivetrain.gears(); gear++) {
+            gears.add(state(drive(drivetrain.inGear(gear)), wheels));
+        }
+        if (!gears.isEmpty()) {
             // com a caixa virada ao contrario a relacao se inverte: a primeira e sempre a mais forte
             gears.sort(Comparator.comparingDouble((DriveSet.State s) -> strength(s)).reversed());
         }
@@ -143,7 +148,7 @@ public final class VehicleBuilder {
             gears.clear();
             gears.add(plain);
         }
-        DriveBuilder open = drivetrain.clutches().isEmpty() ? direct : drive(drivetrain.with(1.0, false));
+        DriveBuilder open = drivetrain.clutches().isEmpty() ? direct : drive(drivetrain.released());
         Set<GridPos> reached = new HashSet<>();
         open.propellers().stream().filter(l -> !l.jammed()).forEach(l -> reached.addAll(l.propellers()));
         Set<Integer> cut = new HashSet<>();
@@ -352,14 +357,20 @@ public final class VehicleBuilder {
 
     // ---------- rodas ----------
 
-    /** Ligadas ao painel, as da frente do centro de massa viram para onde o volante aponta, e as de tras, ao contrario. */
+    /**
+     * O veiculo vira em torno das rodas que nao viram, ou do meio se todas viram. Cada roda ligada ao painel vira conforme a distancia
+     * ate ali: num caminhao de varios eixos o da ponta vira tudo, os seguintes menos, e os de tras desse ponto, ao contrario.
+     */
     private List<Wheel> wheels(List<GridPos> found, Set<GridPos> linked) {
+        double[] along = found.stream().mapToDouble(p -> center(p).dot(axes.forward())).toArray();
+        double[] fixed = found.stream().filter(p -> !linked.contains(p)).mapToDouble(p -> center(p).dot(axes.forward())).toArray();
+        double pivot = Arrays.stream(fixed).average().orElseGet(() -> (Arrays.stream(along).max().orElse(0.0) + Arrays.stream(along).min().orElse(0.0)) / 2.0);
+        double longest = found.stream().filter(linked::contains).mapToDouble(p -> Math.abs(center(p).dot(axes.forward()) - pivot)).max().orElse(0.0);
         List<Wheel> out = new ArrayList<>();
-        for (GridPos pos : found) {
-            Vector3d at = center(pos);
-            boolean front = new Vector3d(at).sub(mass.center()).dot(axes.forward()) > 0.0;
-            double steer = !linked.contains(pos) ? 0.0 : front ? 1.0 : -1.0;
-            out.add(Wheel.of(blocks.get(pos).wheel(), at.fma(0.5, axes.up()), steer));
+        for (int i = 0; i < found.size(); i++) {
+            GridPos pos = found.get(i);
+            double steer = !linked.contains(pos) ? 0.0 : longest < SAME_AXLE ? 1.0 : (along[i] - pivot) / longest;
+            out.add(Wheel.of(blocks.get(pos).wheel(), center(pos).fma(0.5, axes.up()), steer));
         }
         return out;
     }

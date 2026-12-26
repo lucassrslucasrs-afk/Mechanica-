@@ -131,6 +131,14 @@ trunk = tex('trunk_side', (lambda t: t.rect(0, 5, 15, 5, SLATE[0]).rect(0, 6, 15
 model('car_trunk', {'a': trunk, 't': tex('trunk_lid', panel(SLATE, 273)), 'b': s_brass, 'h': hide}, [box((0, 0, 0), (16, 15, 16), '#a', up='#t', down='#t'), box((1, 15, 1), (15, 16, 15), '#t'), box((6, 9, -.8), (10, 12, 0), '#b'), box((2.4, 0, -.4), (4, 15.4, 0), '#h'), box((12, 0, -.4), (13.6, 15.4, 0), '#h')], trunk)
 for n in ('car_body', 'car_slope', 'windshield', 'headlight', 'car_horn', 'car_trunk'): PARTS_OF[n] = []
 
+# caixa de marchas pesada (norte = saida): carcaca de ferro fundido, com aletas, e uma janela em cima com quatro engrenagens
+cast = tex('heavy_gearbox', (lambda t: t.rect(0, 7, 15, 7, SLATE[0]).rect(0, 8, 15, 8, SLATE[4]))(panel(SLATE, 311)))
+model('heavy_gearbox', {'a': cast, 's': s_dark, 'g': s_brass, 'r': red}, [box((0, 0, 0), (16, 2, 16), '#s'), box((1, 2, 1), (15, 15, 3), '#a'), box((1, 2, 13), (15, 15, 15), '#a'), box((1, 2, 3), (3, 15, 13), '#a'), box((13, 2, 3), (15, 15, 13), '#a')]
+    + [box((x, 3, z), (x + 1, 14, z + 1.4), '#s') for x in (0, 15) for z in (3.4, 6, 8.6, 11.2)] + [box((3, 13, 7.2), (13, 15, 8.8), '#a'), box((7, 15, 7), (9, 16, 9), '#r')], cast)
+part('heavy_gear_in', {'a': shaft_x, 'e': steel, 'g': s_brass, 'h': s_steel}, [box((6, 6, 8), (10, 10, 16), '#a', south='#e')] + wheel('z', (8, 8, 11.6), 4.6, 1.6, '#g', teeth=8, tooth=.8) + wheel('z', (8, 8, 9.4), 3.4, 1.6, '#h', teeth=8, tooth=.8))
+part('heavy_gear_out', {'a': shaft_x, 'e': steel, 'g': s_copper, 'h': s_steel}, [box((6, 6, 0), (10, 10, 7), '#a', north='#e')] + wheel('z', (8, 8, 6.2), 4.6, 1.6, '#g', teeth=8, tooth=.8) + wheel('z', (8, 8, 4), 3.4, 1.6, '#h', teeth=8, tooth=.8))
+PARTS_OF['heavy_gearbox'] = ['heavy_gear_in', 'heavy_gear_out']
+
 fin = Tex(fill=STEEL[1])
 for y in range(16): fin.rect(0, y, 15, y, STEEL[[3, 0][y % 2]])
 fin = tex('cylinder_fins', fin)

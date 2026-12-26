@@ -90,7 +90,7 @@ public final class StructureManager {
     private static final int STORES_INTERVAL = 20;
     private static final int STEAM_TICKS = 8;
     private static final int HORN_TICKS = 12;
-    private static final double TRUNK_REACH = 16.0;
+    private static final double TRUNK_REACH = 10.0;
     /** O kit de teste nao gasta nada (W). */
     private static final double KIT_SUPPLY = 1.0e12;
     private static final Map<ServerLevel, StructureManager> MANAGERS = new WeakHashMap<>();
@@ -560,8 +560,8 @@ public final class StructureManager {
             return false;
         }
         if (a.trunks == null) {
-            a.trunks = new VehicleTrunks(a.structure, level.registryAccess(), who -> active.get(id) == a && who.level() == level
-                    && who.position().distanceTo(new Vec3(a.body.position().x(), a.body.position().y(), a.body.position().z())) < TRUNK_REACH);
+            a.trunks = new VehicleTrunks(a.structure, level.registryAccess(), (who, at) -> active.get(id) == a && who.level() == level
+                    && a.body.toWorld(new Vector3d(at.x() + 0.5, at.y() + 0.5, at.z() + 0.5), new Vector3d()).distance(who.getX(), who.getY(), who.getZ()) < TRUNK_REACH);
         }
         return a.trunks.open(pos, player);
     }
@@ -663,7 +663,7 @@ public final class StructureManager {
                     StructureNetwork.sendPanel(a.entity, panel(a.structure.id()));
                 }
                 if (time % PANEL_INTERVAL == 0 && !a.moving.isEmpty()) {
-                    float[] now = a.moving.read(a.built, a.vehicle, a.body);
+                    float[] now = a.moving.read(a.built, a.vehicle, a.body, a.stores.generatorShafts());
                     if (time % MOTION_REFRESH == 0 || !Arrays.equals(now, a.motions)) {
                         a.motions = now;
                         StructureNetwork.sendMotions(a.entity, now);

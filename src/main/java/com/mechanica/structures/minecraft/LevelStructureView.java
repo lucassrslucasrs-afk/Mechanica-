@@ -48,7 +48,7 @@ public final class LevelStructureView implements StructureView {
             return BlockTraits.AIR;
         }
         Mobility mobility = mobility(level, pos, state);
-        double kg = mobility == Mobility.MOVABLE || mobility == Mobility.TERRAIN ? mass.applyAsDouble(state) : 0.0;
+        double kg = mobility == Mobility.MOVABLE || mobility == Mobility.TERRAIN ? mass.applyAsDouble(state) + (state.hasBlockEntity() ? CargoMass.of(level, pos) : 0.0) : 0.0;
         boolean water = state.hasProperty(BlockStateProperties.WATERLOGGED) && state.getValue(BlockStateProperties.WATERLOGGED);
         Direction partner = partner(state);
         Direction support = support(state);

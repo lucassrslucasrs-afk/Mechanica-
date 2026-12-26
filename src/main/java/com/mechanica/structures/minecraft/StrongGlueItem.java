@@ -34,7 +34,9 @@ import net.minecraft.world.level.block.entity.BlockEntity;
  */
 public final class StrongGlueItem extends Item {
     /** Maior lado da caixa (blocos). */
-    public static final int MAX_BOX = 24;
+    private static final int MAX_BOX = 64;
+    /** Maior volume (blocos). */
+    private static final int MAX_VOLUME = 24 * 24 * 24;
     private static final Face[] FORWARD = {Face.UP, Face.SOUTH, Face.EAST};
     private static final String KEY = "glue.mechanica.";
     /** Primeiro canto de cada jogador; some quando ele sai. */
@@ -42,6 +44,12 @@ public final class StrongGlueItem extends Item {
 
     public StrongGlueItem(Item.Properties properties) {
         super(properties);
+    }
+
+    /** Comprida o bastante para um caminhao, sem deixar a conta crescer demais. */
+    public static boolean fits(GridBox box) {
+        long volume = (box.max().x() - box.min().x() + 1L) * (box.max().y() - box.min().y() + 1L) * (box.max().z() - box.min().z() + 1L);
+        return box.extent() <= MAX_BOX && volume <= MAX_VOLUME;
     }
 
     /** Canto ja marcado neste mundo, ou nulo. */
@@ -78,8 +86,8 @@ public final class StrongGlueItem extends Item {
             return Component.translatable(KEY + "corner");
         }
         GridBox box = GridBox.between(LevelStructureView.toGridPos(first), LevelStructureView.toGridPos(pos));
-        if (box.extent() > MAX_BOX) {
-            return Component.translatable(KEY + "too_large", MAX_BOX);
+        if (!fits(box)) {
+            return Component.translatable(KEY + "too_large", MAX_BOX, MAX_VOLUME);
         }
         CORNERS.remove(player);
         int count = GlueData.get(level).add(bonds(level, player, box));

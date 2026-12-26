@@ -166,7 +166,7 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ClutchBlockEntity>> CLUTCH = REGISTER.register("clutch",
             () -> BlockEntityType.Builder.of(ClutchBlockEntity::new, ModBlocks.CLUTCH.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SpeedControllerBlockEntity>> SPEED_CONTROLLER = REGISTER.register("speed_controller",
-            () -> BlockEntityType.Builder.of(SpeedControllerBlockEntity::new, ModBlocks.SPEED_CONTROLLER.get()).build(null));
+            () -> BlockEntityType.Builder.of(SpeedControllerBlockEntity::new, ModBlocks.SPEED_CONTROLLER.get(), ModBlocks.HEAVY_GEARBOX.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MachineControllerBlockEntity>> MACHINE_CONTROLLER = REGISTER.register("machine_controller",
             () -> BlockEntityType.Builder.of(MachineControllerBlockEntity::new, ModBlocks.MACHINE_CONTROLLER.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LogicModuleBlockEntity>> LOGIC_MODULE = REGISTER.register("logic_module",

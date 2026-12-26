@@ -14,7 +14,7 @@ final class MachineNoises {
             shaft("generator", Noise.ELECTRIC), shaft("electric_motor", Noise.ELECTRIC), shaft("motor_housing", Noise.ELECTRIC), shaft("industrial_motor_housing", Noise.ELECTRIC),
             shaft("fluid_pump", Noise.PUMP),
             shaft("cogwheel", Noise.GEARS), shaft("large_cogwheel", Noise.GEARS), shaft("reverser", Noise.GEARS), shaft("cardan", Noise.GEARS),
-            shaft("speed_controller", Noise.GEARS), shaft("screw_piston", Noise.GEARS),
+            shaft("speed_controller", Noise.GEARS), shaft("heavy_gearbox", Noise.GEARS), shaft("screw_piston", Noise.GEARS),
             work("crusher", Noise.CRUSHING), work("shredder", Noise.CRUSHING), work("grinder", Noise.CRUSHING), work("processor_core", Noise.CRUSHING),
             work("saw", Noise.CUTTING), work("lathe", Noise.CUTTING), work("drill", Noise.CUTTING), work("mill", Noise.CUTTING),
             work("mixer", Noise.MIXING), work("separator", Noise.MIXING),

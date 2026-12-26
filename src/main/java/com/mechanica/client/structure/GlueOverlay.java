@@ -43,7 +43,7 @@ public final class GlueOverlay {
         GlueNetwork.shown().corner().ifPresent(corner -> {
             BlockPos end = mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK ? hit.getBlockPos() : corner;
             GridBox box = GridBox.between(LevelStructureView.toGridPos(corner), LevelStructureView.toGridPos(end));
-            boolean fits = box.extent() <= StrongGlueItem.MAX_BOX;
+            boolean fits = StrongGlueItem.fits(box);
             LevelRenderer.renderLineBox(poses, lines, AABB.encapsulatingFullBlocks(corner, end).inflate(2.0 * GAP), 1.0F, fits ? 0.85F : 0.2F, 0.2F, 1.0F);
         });
         poses.popPose();

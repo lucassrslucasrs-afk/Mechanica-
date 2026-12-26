@@ -20,7 +20,7 @@ final class VehicleWiring {
     /**
      * Tudo que esta no mesmo pedaco de fio.
      *
-     * @param motors quantos cabos chegam em cada motor
+     * @param motors quantos cabos chegam em cada motor, inclusive nos que geram
      */
     record Circuit(Set<GridPos> batteries, Map<GridPos, Integer> motors) {}
 
@@ -54,7 +54,7 @@ final class VehicleWiring {
                     }
                 }
             }
-            if (!circuit.batteries().isEmpty() && !circuit.motors().isEmpty()) {
+            if (!circuit.motors().isEmpty() && circuit.batteries().size() + circuit.motors().size() > 1) {
                 out.add(circuit);
             }
         });

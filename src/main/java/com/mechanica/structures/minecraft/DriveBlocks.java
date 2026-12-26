@@ -3,6 +3,7 @@ package com.mechanica.structures.minecraft;
 import com.mechanica.api.network.Face;
 import com.mechanica.automation.minecraft.ClutchBlock;
 import com.mechanica.automation.minecraft.ShaftActuatorBlock;
+import com.mechanica.automation.minecraft.SpeedControllerBlock;
 import com.mechanica.electrical.minecraft.AssembledMotorBlock;
 import com.mechanica.industrial.minecraft.ShaftParts;
 import com.mechanica.mechanical.grid.DriveTrace;
@@ -69,17 +70,21 @@ public final class DriveBlocks {
         Map<GridPos, DriveTrace.Node> out = new HashMap<>();
         Map<GridPos, Face> clutches = new HashMap<>();
         Map<GridPos, Face> gearboxes = new HashMap<>();
+        Set<GridPos> heavy = new HashSet<>();
         structure.parts().forEach((pos, part) -> {
             BlockState state = part.block().state();
             if (state.getBlock() instanceof ShaftActuatorBlock) {
                 (state.getBlock() instanceof ClutchBlock ? clutches : gearboxes).put(pos, output(state));
+                if (state.getBlock() instanceof SpeedControllerBlock box && box.heavy()) {
+                    heavy.add(pos);
+                }
             }
             DriveTrace.Node n = node(state, part.block().data(), pos);
             if (n != null) {
                 out.put(pos, n);
             }
         });
-        return new Drivetrain(out, clutches, gearboxes);
+        return new Drivetrain(out, clutches, gearboxes, heavy);
     }
 
     /**

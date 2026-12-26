@@ -152,6 +152,7 @@ public final class ModItems {
         REGISTER.registerSimpleBlockItem(ModBlocks.SENSOR);
         REGISTER.registerSimpleBlockItem(ModBlocks.CLUTCH);
         REGISTER.registerSimpleBlockItem(ModBlocks.SPEED_CONTROLLER);
+        REGISTER.registerSimpleBlockItem(ModBlocks.HEAVY_GEARBOX);
         REGISTER.registerSimpleBlockItem(ModBlocks.MACHINE_CONTROLLER);
         REGISTER.registerSimpleBlockItem(ModBlocks.LOGIC_MODULE);
         REGISTER.registerSimpleBlockItem(ModBlocks.CONTROLLER);

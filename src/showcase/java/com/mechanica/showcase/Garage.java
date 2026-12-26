@@ -30,6 +30,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 /** Monta os veiculos com blocos, como um jogador. A frente e o sul. Sem nada do cliente: serve tambem ao servidor de dois jogadores. */
 final class Garage {
@@ -268,6 +271,150 @@ final class Garage {
             } else {
                 y.put(facing("car_trunk", Direction.NORTH), 3, left, 3);
             }
+        }
+    }
+
+    /** Caminhao de tres eixos: motor em V na frente, caixa pesada, carda ate os dois eixos de tras e seis contêineres cheios. */
+    static void truck(Yard y) {
+        BlockState skin = paint(facing("car_body", Direction.SOUTH), DyeColor.ORANGE);
+        y.put(facing("cockpit", Direction.NORTH), 0, 0, 3);
+        y.put(facing("vehicle_seat", Direction.SOUTH), 1, 0, 3);
+        y.put("steering_rod", 0, 0, 2);
+        for (int left = -1; left <= 1; left++) {
+            y.put("steering_rod", 0, left, 1);
+        }
+        assembled(y, "v_engine_block", Direction.NORTH, 2, 0, 2);
+        y.put(state("heavy_gearbox").setValue(BlockStateProperties.FACING, Direction.NORTH), 3, 0, 2);
+        y.put(state("drive_joint").setValue(BlockStateProperties.FACING, Direction.NORTH), 4, 0, 2);
+        y.put(state("drive_joint").setValue(BlockStateProperties.FACING, Direction.SOUTH), 9, 1, 1);
+        y.joint(Direction.SOUTH, Direction.WEST, 10, 1, 1);
+        for (int back = 10; back <= 13; back++) {
+            y.across("cogwheel", back, 0, 1);
+        }
+        for (int side : new int[] {-1, 1}) {
+            tire(y, 1, 0, 2 * side, 1);
+            y.put(facing("engine_radiator", Direction.EAST), 2, side, 2);
+            y.put("vehicle_frame", 0, side, 2);
+            y.put("vehicle_frame", 1, side, 2);
+            for (int back : new int[] {11, 13}) {
+                y.across("shaft", back, side, 1);
+                tire(y, 1, back, 2 * side, 1);
+            }
+        }
+        y.put("vehicle_frame", 1, 0, 2);
+        for (int back = 3; back <= 14; back++) {
+            y.put("vehicle_frame", back, -1, 2);
+        }
+        for (int left = -2; left <= 2; left++) {
+            boolean side = Math.abs(left) == 2;
+            y.put(side ? facing("headlight", Direction.SOUTH) : skin, -1, left, 2);
+            y.put(paint(facing("windshield", Direction.SOUTH), DyeColor.ORANGE), -1, left, 3);
+            y.put(skin, 2, left, 3);
+            y.put(skin, 2, left, 4);
+            if (side) {
+                for (int back = 0; back <= 1; back++) {
+                    y.put(skin, back, left, 2);
+                    y.put(skin, back, left, 3);
+                }
+            }
+            for (int back = 3; back <= 14; back++) {
+                y.put(paint(facing("car_body", Direction.SOUTH), DyeColor.GRAY), back, left, 3);
+            }
+        }
+        y.put(facing("car_horn", Direction.SOUTH), 1, 1, 3);
+        for (int back = 6; back <= 8; back++) {
+            for (int side : new int[] {-1, 1}) {
+                y.put(facing("container", side < 0 ? Direction.WEST : Direction.EAST), back, side, 4);
+                fill(y, new ItemStack(Items.IRON_INGOT, 64), back, side, 4);
+            }
+        }
+        belt(y.level(), y.player(), y.at(4, 0, 2), y.at(9, 1, 1), "mechanica:reinforced_driveshaft");
+    }
+
+    /** Caminhao de mina: rodas de 3 blocos, motor industrial, caixa pesada, reducao por engrenagens e onze caixas a granel cheias. @param cooled com os radiadores que ele pede */
+    static void mining(Yard y, boolean cooled) {
+        BlockState skin = paint(facing("car_body", Direction.SOUTH), DyeColor.YELLOW);
+        y.put(facing("cockpit", Direction.NORTH), 0, 0, 3);
+        y.put(facing("vehicle_seat", Direction.SOUTH), 1, 0, 3);
+        y.put("steering_rod", 0, 0, 2);
+        for (int left = -3; left <= 3; left++) {
+            y.put("steering_rod", 0, left, 1);
+            y.across(left == 0 ? "large_cogwheel" : "shaft", 8, left, 1);
+            for (int back = 0; back <= 9; back++) {
+                if (Math.abs(left) == 2 && back < 7) {
+                    y.put("vehicle_frame", back, left, 2);
+                }
+                if (back >= 2 && (back < 6 || left != 2 && left != 1)) {
+                    y.put("vehicle_frame", back, left, 3);
+                }
+            }
+            y.put(Math.abs(left) == 3 ? facing("headlight", Direction.SOUTH) : skin, -1, left, 2);
+            y.put(paint(facing("windshield", Direction.SOUTH), DyeColor.YELLOW), -1, left, 3);
+        }
+        for (int left = -1; left <= 1; left++) {
+            y.put("vehicle_frame", 1, left, 2);
+        }
+        for (int side : new int[] {-1, 1}) {
+            tire(y, 2, 0, 4 * side, 1);
+            tire(y, 2, 8, 4 * side, 1);
+            for (int back = 0; back <= 1; back++) {
+                y.put(skin, back, 3 * side, 2);
+                y.put(skin, back, 3 * side, 3);
+                y.put("vehicle_frame", back, 2 * side, 3);
+            }
+        }
+        y.across("cogwheel", 7, 0, 2);
+        y.put(state("heavy_gearbox").setValue(BlockStateProperties.FACING, Direction.WEST), 7, 1, 2);
+        assembled(y, "industrial_engine_block", Direction.EAST, 7, 2, 2);
+        if (cooled) {
+            y.put(facing("industrial_radiator", Direction.EAST), 7, 2, 3);
+            y.put(facing("industrial_radiator", Direction.EAST), 6, 2, 3);
+        }
+        for (int back = 3; back <= 6; back++) {
+            for (int left = -1; left <= 1; left++) {
+                if (back < 6 || left < 1) {
+                    y.put(facing("storage_bin", Direction.NORTH), back, left, 4);
+                    fill(y, new ItemStack(Items.COBBLESTONE, 64), back, left, 4);
+                }
+            }
+        }
+    }
+
+    /** Carro sem bateria: um motor em V so gira um motor eletrico, que vira gerador e alimenta por cabos o das rodas. */
+    static void generator(Yard y) {
+        y.cabin();
+        y.put("steering_rod", 0, 0, 0);
+        y.put("steering_rod", 0, 0, 1);
+        y.across("cogwheel", 6, 0, 0);
+        y.across("cogwheel", 6, 0, 1);
+        assembled(y, "v_engine_block", Direction.EAST, 3, -1, 1);
+        y.put(facing("engine_radiator", Direction.NORTH), 2, -1, 1);
+        magnetMotor(y, 3, 0, 1);
+        magnetMotor(y, 6, 1, 1);
+        for (int[] at : new int[][] {{0, -1}, {0, 1}, {1, 0}, {1, -1}, {2, 0}, {2, 1}, {4, -1}, {5, -1}, {6, -1}}) {
+            y.put("vehicle_frame", at[0], at[1], 1);
+        }
+        for (int left : new int[] {-1, 1}) {
+            y.wheel(0, left, 0);
+            y.wheel(6, left, 0);
+        }
+        for (int[] at : new int[][] {{3, 1, 1}, {4, 0, 1}, {4, 1, 1}, {5, 1, 1}, {5, 1, 2}, {6, 1, 2}}) {
+            y.put("electric_cable", at[0], at[1], at[2]);
+        }
+    }
+
+    private static void magnetMotor(Yard y, int back, int left, int up) {
+        y.put(facing("industrial_motor_housing", Direction.EAST).setValue(AssembledMotorBlock.PARTS, 4).setValue(AssembledMotorBlock.ROTOR, AssembledMotorBlock.Fitted.MAGNET), back, left, up);
+    }
+
+    private static void tire(Yard y, int size, int back, int left, int up) {
+        y.put(facing("vehicle_wheel", left < 0 ? Direction.WEST : Direction.EAST).setValue(WheelBlock.TIRE, size), back, left, up);
+    }
+
+    /** Enche um deposito. */
+    private static void fill(Yard y, ItemStack stack, int back, int left, int up) {
+        IItemHandler inside = y.level().getCapability(Capabilities.ItemHandler.BLOCK, y.at(back, left, up), null);
+        while (ItemHandlerHelper.insertItem(inside, stack.copy(), false).isEmpty()) {
         }
     }
 
