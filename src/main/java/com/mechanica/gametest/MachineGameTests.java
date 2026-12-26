@@ -46,6 +46,8 @@ import com.mechanica.structures.minecraft.ScrewPistonBlock;
 import com.mechanica.structures.minecraft.StructureManager;
 import com.mechanica.structures.minecraft.SwivelBearingBlock;
 import com.mechanica.structures.minecraft.ChassisBlock;
+import com.mechanica.structures.minecraft.CockpitBlock;
+import com.mechanica.structures.minecraft.ModularChassisBlock;
 import com.mechanica.structures.minecraft.WheelBlock;
 import com.mechanica.structures.selection.GridPos;
 import com.mechanica.structures.selection.SelectionMode;
@@ -1569,9 +1571,12 @@ public final class MachineGameTests {
         helper.assertTrue(Math.abs(saved(helper, wheel).getDouble("tire_wear") - 0.4) < 1.0e-9, "perdeu o desgaste");
         List<ItemStack> drops = Block.getDrops(helper.getBlockState(wheel), helper.getLevel(), helper.absolutePos(wheel), helper.getBlockEntity(wheel));
         helper.assertTrue(drops.size() == 2 && drops.get(1).is(ModItems.TIRES.get(Tire.OFF_ROAD).get()) && drops.get(1).getDamageValue() == 400, "caiu " + drops);
-        helper.assertTrue(click(helper, wheel, player, ModItems.TIRES.get(Tire.EXTREME).get()) == 0, "nao trocou");
+        player.getInventory().setItem(player.getInventory().selected, new ItemStack(ModItems.TIRES.get(Tire.EXTREME).get()));
+        helper.useBlock(wheel, player);
+        helper.assertTrue(WheelBlock.spec(helper.getBlockState(wheel)).tire() == Tire.EXTREME, "nao trocou");
         helper.assertTrue(player.getInventory().items.stream().anyMatch(s -> s.is(ModItems.TIRES.get(Tire.OFF_ROAD).get()) && s.getDamageValue() == 400), "o pneu velho nao voltou");
         helper.assertTrue(saved(helper, wheel).getDouble("tire_wear") == 0.0, "o novo veio gasto");
+        player.getInventory().clearContent();
         player.setShiftKeyDown(true);
         helper.useBlock(wheel, player);
         player.setShiftKeyDown(false);
@@ -1591,7 +1596,9 @@ public final class MachineGameTests {
         helper.assertBlockProperty(beam, BlockStateProperties.EAST, true);
         helper.assertBlockProperty(beam, BlockStateProperties.DOWN, false);
         helper.assertTrue(click(helper, beam, player, ModItems.IRON_PLATE.get()) == 0 && click(helper, beam, player, ModItems.IRON_PLATE.get()) == 1, "chapa de ferro");
-        helper.assertTrue(click(helper, beam, player, ModItems.STEEL_PLATE.get()) == 0, "chapa de aco");
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.STEEL_PLATE.get()));
+        helper.useBlock(beam, player);
+        helper.assertBlockProperty(beam, ModularChassisBlock.PLATES, 2);
         helper.assertTrue(player.getInventory().countItem(ModItems.IRON_PLATE.get()) == 1, "a chapa de ferro nao voltou");
         List<ItemStack> drops = Block.getDrops(helper.getBlockState(beam), helper.getLevel(), helper.absolutePos(beam), null);
         helper.assertTrue(drops.size() == 2 && drops.stream().anyMatch(s -> s.is(ModItems.STEEL_PLATE.get())), "caiu " + drops);
@@ -1629,14 +1636,16 @@ public final class MachineGameTests {
             helper.assertTrue(Math.abs(panel.tread() - 0.25) < 0.001 && panel.strain() > 0.001 && panel.strain() < 0.3, panel.toString());
             StructureManager.Disassembly back = manager.disassemble(id);
             helper.assertTrue(back.result() != null && back.result().status() == DisassemblyResult.Status.PLACED, "nao desmontou");
-            helper.assertTrue(Math.abs(saved(helper, at(7).north()).getDouble("tire_wear") - 0.25) < 0.001, "o desgaste se perdeu");
+            List<BlockPos> wheels = back.result().positions().stream().map(LevelStructureView::toBlockPos).filter(p -> helper.getLevel().getBlockState(p).getBlock() instanceof WheelBlock).toList();
+            helper.assertTrue(wheels.size() == 4 && wheels.stream().allMatch(p -> Math.abs(helper.getLevel().getBlockEntity(p).saveWithoutMetadata(helper.getLevel().registryAccess()).getDouble("tire_wear") - 0.25) < 0.001), "o desgaste se perdeu: " + wheels);
+            BlockPos moved = helper.relativePos(back.result().positions().stream().map(LevelStructureView::toBlockPos).filter(p -> helper.getLevel().getBlockState(p).getBlock() instanceof CockpitBlock).findFirst().orElseThrow());
             Player player = FakePlayerFactory.getMinecraft(helper.getLevel());
             for (int x = 4; x <= 6; x++) {
                 for (int up = 1; up <= 2; up++) {
-                    helper.setBlock(at(x).above(up), ModBlocks.INDUSTRIAL_ENGINE_BLOCK.get()); // pesado, e nao segura quase nada
+                    helper.setBlock(moved.offset(x - 2, up - 1, 0), ModBlocks.INDUSTRIAL_ENGINE_BLOCK.get()); // pesado, e nao segura quase nada
                 }
             }
-            helper.useBlock(cockpit, player);
+            helper.useBlock(moved, player);
             UUID heavy = loose(helper);
             helper.assertTrue(manager.records().get(heavy).structure().parts().size() == 18, "faltou carga");
             LogUtils.getLogger().info("[mechanica] teste do chassi: {} kg", manager.records().get(heavy).structure().massKg());
