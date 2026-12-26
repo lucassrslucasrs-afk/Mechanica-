@@ -17,6 +17,7 @@
 | Calor | aquecedor elétrico, condutor de calor |
 | Física | núcleo de física e cola forte: soltam no mundo qualquer conjunto de blocos; pegar, erguer e empurrar corpos com a mão; mancal giratório e pistão de rosca: giram ou empurram o que estiver colado, movidos por eixo |
 | Veículos | carro com motor, eixos, engrenagens e direção ligados peça por peça; helicóptero, avião e dirigível com hélices ligadas ao motor por eixo e asas móveis ligadas ao painel por barras |
+| Barcos | casco que boia pelo que desloca, enche e afunda se passar da borda; hélice, leme e eixo vedado: `veiculos.md` |
 | Caminhões | até 64 blocos de comprimento, caixa de 7 marchas, vários eixos, carga que pesa e gerador a bordo: `veiculos.md` |
 | Carroceria | lataria pintada com corante, para-brisa, faróis que iluminam o caminho, buzina e porta-malas que abre com o veículo montado: `veiculos.md` |
 | Logística | esteira, elevador, calha, classificador, desvio, carregador, expedidor, posto |
@@ -26,9 +27,9 @@
 | Mundo | peças em 15 tipos de baú, 8 trocas com aldeões |
 | Multijogador | carona, corpos pesados erguidos por duas pessoas, permissões por dono ou equipe, também nos veículos: `jogar-junto.md` |
 | Outros mods | receitas no JEI; respeita terrenos protegidos |
-| Aprender | manual com 26 lições em 3D, no livro ou na tecla `H`: `manual.md` |
+| Aprender | manual com 27 lições em 3D, no livro ou na tecla `H`: `manual.md` |
 | Entregas | quadro de contratos, pedidos de aldeões, caixotes de 300 a 2600 kg e jazidas de carvão, cobre e ferro: `entregas.md` |
-| Sons e efeitos | 31 sons próprios, fumaça, vapor, faíscas, lascas e terra levantada, que seguem o trabalho das máquinas: `sons-e-efeitos.md` |
+| Sons e efeitos | 32 sons próprios, fumaça, vapor, faíscas, lascas e terra levantada, que seguem o trabalho das máquinas: `sons-e-efeitos.md` |
 | Consulta | `/mechanica recipe [item]` |
 
 ## Só para teste, por comando de administrador

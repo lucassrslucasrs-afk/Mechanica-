@@ -1,6 +1,12 @@
 # Mudanças
 
 ## Em desenvolvimento
+- **Barcos:** um casco sem furos boia pelo que desloca de água. Pesado demais, a água passa da borda, ele enche e afunda.
+- **Peças novas:** casco e proa de barco, que se pintam com corante; eixo vedado, que atravessa o casco; hélice de barco em dois tamanhos; e leme, ligado ao painel por barras.
+- **Tudo que é montado agora sente a água:** madeira boia, pedra afunda.
+- A água não aparece dentro do casco. Ao montar, ela volta na hora para onde o barco estava; ao desmontar na água, o porão fica seco.
+- **Avisos novos:** barco sem leme, casco que não aguenta o peso, hélice fora da água e água no casco.
+- **Lição nova no manual:** um barco.
 - **Caixa de marchas pesada:** 7 marchas; a primeira puxa quase o dobro da caixa comum.
 - **A carga pesa:** baú, contêiner, caixa a granel e reservatório contam o que levam ao montar o veículo.
 - **Gerador a bordo:** um motor a carvão que só gira um motor elétrico gera energia, carrega as baterias e alimenta outro motor nas rodas, até sem bateria.

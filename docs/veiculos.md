@@ -15,6 +15,8 @@ Construa com blocos, clique no **painel de comando** e pilote. A frente do veíc
 - **Farol:** ilumina para onde ele olha. No chão, um clique o acende; pilotando, `J` acende ou apaga todos.
 - **Buzina:** clique no chão, ou `N` pilotando.
 - **Porta-malas** (20 kg): um baú de 27 espaços que abre com um clique mesmo montado e andando. O que está dentro não pesa.
+- **Casco de barco** e **proa de barco** (14 e 10 kg): seguram a água e se pintam com corante. A proa avança por cima da água. **Eixo vedado:** eixo que atravessa o casco sem furá-lo.
+- **Hélice de barco:** 1 bloco (até 200 kW); clique agachado passa para 3 blocos (até 1500 kW). **Leme de barco:** vira com o volante. Ver [Barcos](#barcos).
 - **Envelope de balão:** feche uma caixa oca com ele. **Cilindro de hidrogênio** (5 kg): use no painel; só entra o que equilibra o peso.
 
 ## Motores
@@ -168,6 +170,7 @@ A [cola forte](nucleo-de-fisica.md) também prende blocos ao veículo.
 | Helicóptero | anda | vira | sobe / desce |
 | Avião | abaixa / levanta o nariz | inclina | mais / menos aceleração |
 | Dirigível | anda / ré | vira | sobe / desce |
+| Barco | anda / ré | leme | freio (pular) |
 
 `R` dá a partida e desliga. `V` e `Z` trocam a marcha, e `B` solta ou prende a embreagem; as três podem ser mudadas nos controles do jogo. `J` acende os faróis e `N` buzina. `G`, parado, desmonta onde o veículo está; tombado, `G` o desvira primeiro. Agachar levanta.
 
@@ -185,6 +188,16 @@ A [cola forte](nucleo-de-fisica.md) também prende blocos ao veículo.
 - Um veículo pode ter até **64 blocos** de lado, **2048 blocos** e 10 mil toneladas. O administrador pode mudar em `mechanica-server.toml`.
 - Baú, contêiner, caixa a granel e reservatório **pesam o que levam**: 64 kg por pilha cheia, e 100 kg por balde de água. O peso é contado ao montar. O porta-malas não conta.
 - Com vários eixos, ligue por barras também os do meio. Cada um vira conforme a distância até as rodas que não viram.
+
+### Barcos
+- **O que boia:** cada bloco fechado desloca 100 kg de água, e o vazio dentro do casco também. É a mesma redução do peso dos blocos: por isso madeira boia e pedra afunda. Um casco de 5 × 9 com bordas de um bloco aguenta umas 7 toneladas.
+- **Casco sem furos:** fundo e lados de casco, lataria ou blocos inteiros comuns, estes com cola. Armação, assento, motor e barra de direção deixam a água passar. O eixo atravessa a parede só pelo eixo vedado; as barras passam por cima da borda.
+- **Hélice:** só empurra dentro da água. Ponha-a abaixo do fundo, com duas juntas e um eixo em pé atrás da popa.
+- **Leme:** logo atrás da hélice ele também vira com o barco parado. Na proa, funciona ao contrário sozinho.
+- **Proa inclinada:** o mesmo barco com a frente reta anda bem mais devagar.
+- **Água no casco:** entra pela borda se ela afundar. Com a borda de novo fora da água, uma bomba esvazia o porão em cerca de meio minuto.
+- **Onde montar:** já em cima da água. `G`, parado, desmonta ali mesmo.
+- **Lancha** (lição do manual): casco de 5 × 9, motor montado por peças, quatro lugares. Chegou a 50 km/h.
 
 ### Outros
 - **Helicóptero:** motor, Eixo de Curva para cima, um eixo e dois rotores de 9 blocos, em cima do meio do peso. Se o peso estiver longe do rotor, o jogo avisa ao montar.

@@ -7,6 +7,7 @@ Todos os sons são do mod, feitos por cálculo, sem gravação de outros jogos. 
 |---|---|---|
 | Motores de veículo | um para cada tamanho; o pesado é mais grave | força e rotação |
 | Hélices | sopro das pás | velocidade da ponta das pás |
+| Hélice de barco | água batida, com bolhas e espuma | rotação |
 | Rodas | pneu rolando | velocidade; no ar, silêncio |
 | Motor a combustível, turbina, gerador, motor elétrico, bomba | próprio de cada um | rotação do eixo |
 | Engrenagens, Eixo de Curva, inversor, variador, pistão de rosca | dentes batendo, baixinho | rotação do eixo |

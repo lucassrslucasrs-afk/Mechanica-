@@ -10,6 +10,9 @@
 - A caldeira não explode: o fogo se regula, falta de água o apaga e uma válvula solta o excesso.
 - Num veículo montado, as máquinas não trabalham e os baús comuns não abrem: use o porta-malas. Funis não o alcançam enquanto montado, e o que ele leva não pesa.
 - Toda pilha cheia pesa 64 kg, seja de lã ou de ferro. A carga não muda de peso com o veículo montado.
+- Barcos: não há ondas nem correnteza, e a água do mundo não se mexe com eles. Água no casco não aparece desenhada, e some se o mundo for salvo e aberto de novo.
+- De pé num porão abaixo do nível da água, o jogo ainda acha que você está nadando. Sentado acima dela, não.
+- Escadas, lajes e portas não vedam um casco. Quebrar blocos de um barco montado não é possível, então ele não fura.
 - Não há reboque nem articulação: o caminhão é um corpo só.
 - A luz dos faróis só é desenhada: não impede monstros de nascer. Ela não gasta energia, e a de veículos a mais de 64 blocos não aparece.
 - A lataria inclinada não tem peça de canto, e o para-brisa é aberto dos lados.
@@ -34,7 +37,7 @@
 - Sinal de redstone solta o corpo, mas não o prende de volta.
 - O JEI não mostra o que vai ao cadinho nem as ligas; use `/mechanica recipe`. O EMI não foi testado.
 - No modo Pacífico não há varas de blaze, então não há motor grande.
-- A montadora tem 77 opções trocadas uma a uma; clicar com a peça pronta escolhe direto.
+- A montadora tem 82 opções trocadas uma a uma; clicar com a peça pronta escolhe direto.
 - Areia no moedor pequeno é lenta.
 - As mensagens dos blocos usam sempre Celsius.
 
