@@ -167,7 +167,8 @@ final class TestDrive {
                 ServerPlayer player = game.getSingleplayerServer().getPlayerList().getPlayers().get(0);
                 player.stopRiding();
                 player.setGameMode(GameType.CREATIVE);
-                player.connection.teleport(r.x() + 0.5, GROUND, parkZ + 3.5, 180.0F, 0.0F);
+                boolean deck = r.height() > 5; // num navio ele ja chega no conves, atras do painel
+                player.connection.teleport(r.x() + 0.5, GROUND + (deck ? r.height() : 0), deck ? parkZ - 1.5 : parkZ + 3.5, 180.0F, 0.0F);
             });
         } else if (tick == 2 * BOARD) {
             game.getSingleplayerServer().execute(() -> {
