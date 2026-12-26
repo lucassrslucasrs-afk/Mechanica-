@@ -1,0 +1,205 @@
+{
+ "order": 19,
+ "icon": "mechanica:heavy_gearbox",
+ "items": [
+  "mechanica:heavy_gearbox"
+ ],
+ "steps": [
+  {
+   "yaw": 215,
+   "add": {
+    "-2 1 -13": "mechanica:vehicle_wheel[facing=west,spring=0,tire=1]",
+    "-2 1 -11": "mechanica:vehicle_wheel[facing=west,spring=0,tire=1]",
+    "-2 1 0": "mechanica:vehicle_wheel[facing=west,spring=0,tire=1]",
+    "-1 1 0": "mechanica:steering_rod[down=false,east=true,north=false,south=false,up=false,west=true]",
+    "-1 2 -14": "mechanica:vehicle_frame",
+    "-1 2 -13": "mechanica:vehicle_frame",
+    "-1 2 -12": "mechanica:vehicle_frame",
+    "-1 2 -11": "mechanica:vehicle_frame",
+    "-1 2 -10": "mechanica:vehicle_frame",
+    "-1 2 -9": "mechanica:vehicle_frame",
+    "-1 2 -8": "mechanica:vehicle_frame",
+    "-1 2 -7": "mechanica:vehicle_frame",
+    "-1 2 -6": "mechanica:vehicle_frame",
+    "-1 2 -5": "mechanica:vehicle_frame",
+    "-1 2 -4": "mechanica:vehicle_frame",
+    "-1 2 -3": "mechanica:vehicle_frame",
+    "-1 2 -1": "mechanica:vehicle_frame",
+    "-1 2 0": "mechanica:vehicle_frame",
+    "0 1 0": "mechanica:steering_rod[down=false,east=true,north=false,south=false,up=true,west=true]",
+    "0 2 -1": "mechanica:vehicle_frame",
+    "0 2 0": "mechanica:steering_rod[down=true,east=false,north=false,south=false,up=true,west=false]",
+    "0 3 -1": "mechanica:vehicle_seat[facing=south]",
+    "0 3 0": "mechanica:cockpit[facing=north]",
+    "1 1 0": "mechanica:steering_rod[down=false,east=true,north=false,south=false,up=false,west=true]",
+    "1 2 -1": "mechanica:vehicle_frame",
+    "1 2 0": "mechanica:vehicle_frame",
+    "2 1 -13": "mechanica:vehicle_wheel[facing=east,spring=0,tire=1]",
+    "2 1 -11": "mechanica:vehicle_wheel[facing=east,spring=0,tire=1]",
+    "2 1 0": "mechanica:vehicle_wheel[facing=east,spring=0,tire=1]"
+   },
+   "mark": [
+    "-2 1 0",
+    "2 1 0",
+    "-2 1 -11",
+    "2 1 -11",
+    "-2 1 -13",
+    "2 1 -13"
+   ]
+  },
+  {
+   "yaw": 215,
+   "add": {
+    "-1 1 -13": "mechanica:shaft[axis=x]",
+    "-1 1 -11": "mechanica:shaft[axis=x]",
+    "-1 2 -2": "mechanica:engine_radiator[facing=east]",
+    "0 1 -13": "mechanica:cogwheel[axis=x]",
+    "0 1 -12": "mechanica:cogwheel[axis=x]",
+    "0 1 -11": "mechanica:cogwheel[axis=x]",
+    "0 1 -10": "mechanica:cogwheel[axis=x]",
+    "0 2 -4": "mechanica:drive_joint[facing=north]",
+    "0 2 -3": "mechanica:heavy_gearbox[facing=north]",
+    "0 2 -2": "mechanica:v_engine_block[facing=north,parts=6]",
+    "1 1 -13": "mechanica:shaft[axis=x]",
+    "1 1 -11": "mechanica:shaft[axis=x]",
+    "1 1 -10": "mechanica:cardan[facing=south,turn=side]",
+    "1 1 -9": "mechanica:drive_joint[facing=south]",
+    "1 2 -2": "mechanica:engine_radiator[facing=east]"
+   },
+   "mark": [
+    "0 2 -3"
+   ],
+   "belts": [
+    [
+     "0 2 -4",
+     "1 1 -9"
+    ]
+   ]
+  },
+  {
+   "yaw": 215,
+   "add": {
+    "-2 3 -14": "mechanica:car_body[color=gray,facing=south]",
+    "-2 3 -13": "mechanica:car_body[color=gray,facing=south]",
+    "-2 3 -12": "mechanica:car_body[color=gray,facing=south]",
+    "-2 3 -11": "mechanica:car_body[color=gray,facing=south]",
+    "-2 3 -10": "mechanica:car_body[color=gray,facing=south]",
+    "-2 3 -9": "mechanica:car_body[color=gray,facing=south]",
+    "-2 3 -8": "mechanica:car_body[color=gray,facing=south]",
+    "-2 3 -7": "mechanica:car_body[color=gray,facing=south]",
+    "-2 3 -6": "mechanica:car_body[color=gray,facing=south]",
+    "-2 3 -5": "mechanica:car_body[color=gray,facing=south]",
+    "-2 3 -4": "mechanica:car_body[color=gray,facing=south]",
+    "-2 3 -3": "mechanica:car_body[color=gray,facing=south]",
+    "-1 3 -14": "mechanica:car_body[color=gray,facing=south]",
+    "-1 3 -13": "mechanica:car_body[color=gray,facing=south]",
+    "-1 3 -12": "mechanica:car_body[color=gray,facing=south]",
+    "-1 3 -11": "mechanica:car_body[color=gray,facing=south]",
+    "-1 3 -10": "mechanica:car_body[color=gray,facing=south]",
+    "-1 3 -9": "mechanica:car_body[color=gray,facing=south]",
+    "-1 3 -8": "mechanica:car_body[color=gray,facing=south]",
+    "-1 3 -7": "mechanica:car_body[color=gray,facing=south]",
+    "-1 3 -6": "mechanica:car_body[color=gray,facing=south]",
+    "-1 3 -5": "mechanica:car_body[color=gray,facing=south]",
+    "-1 3 -4": "mechanica:car_body[color=gray,facing=south]",
+    "-1 3 -3": "mechanica:car_body[color=gray,facing=south]",
+    "-1 4 -8": "mechanica:container[facing=west,fill=8]",
+    "-1 4 -7": "mechanica:container[facing=west,fill=8]",
+    "-1 4 -6": "mechanica:container[facing=west,fill=8]",
+    "0 3 -14": "mechanica:car_body[color=gray,facing=south]",
+    "0 3 -13": "mechanica:car_body[color=gray,facing=south]",
+    "0 3 -12": "mechanica:car_body[color=gray,facing=south]",
+    "0 3 -11": "mechanica:car_body[color=gray,facing=south]",
+    "0 3 -10": "mechanica:car_body[color=gray,facing=south]",
+    "0 3 -9": "mechanica:car_body[color=gray,facing=south]",
+    "0 3 -8": "mechanica:car_body[color=gray,facing=south]",
+    "0 3 -7": "mechanica:car_body[color=gray,facing=south]",
+    "0 3 -6": "mechanica:car_body[color=gray,facing=south]",
+    "0 3 -5": "mechanica:car_body[color=gray,facing=south]",
+    "0 3 -4": "mechanica:car_body[color=gray,facing=south]",
+    "0 3 -3": "mechanica:car_body[color=gray,facing=south]",
+    "1 3 -14": "mechanica:car_body[color=gray,facing=south]",
+    "1 3 -13": "mechanica:car_body[color=gray,facing=south]",
+    "1 3 -12": "mechanica:car_body[color=gray,facing=south]",
+    "1 3 -11": "mechanica:car_body[color=gray,facing=south]",
+    "1 3 -10": "mechanica:car_body[color=gray,facing=south]",
+    "1 3 -9": "mechanica:car_body[color=gray,facing=south]",
+    "1 3 -8": "mechanica:car_body[color=gray,facing=south]",
+    "1 3 -7": "mechanica:car_body[color=gray,facing=south]",
+    "1 3 -6": "mechanica:car_body[color=gray,facing=south]",
+    "1 3 -5": "mechanica:car_body[color=gray,facing=south]",
+    "1 3 -4": "mechanica:car_body[color=gray,facing=south]",
+    "1 3 -3": "mechanica:car_body[color=gray,facing=south]",
+    "1 4 -8": "mechanica:container[facing=east,fill=8]",
+    "1 4 -7": "mechanica:container[facing=east,fill=8]",
+    "1 4 -6": "mechanica:container[facing=east,fill=8]",
+    "2 3 -14": "mechanica:car_body[color=gray,facing=south]",
+    "2 3 -13": "mechanica:car_body[color=gray,facing=south]",
+    "2 3 -12": "mechanica:car_body[color=gray,facing=south]",
+    "2 3 -11": "mechanica:car_body[color=gray,facing=south]",
+    "2 3 -10": "mechanica:car_body[color=gray,facing=south]",
+    "2 3 -9": "mechanica:car_body[color=gray,facing=south]",
+    "2 3 -8": "mechanica:car_body[color=gray,facing=south]",
+    "2 3 -7": "mechanica:car_body[color=gray,facing=south]",
+    "2 3 -6": "mechanica:car_body[color=gray,facing=south]",
+    "2 3 -5": "mechanica:car_body[color=gray,facing=south]",
+    "2 3 -4": "mechanica:car_body[color=gray,facing=south]",
+    "2 3 -3": "mechanica:car_body[color=gray,facing=south]"
+   },
+   "mark": [
+    "-1 4 -6",
+    "1 4 -6",
+    "-1 4 -7",
+    "1 4 -7",
+    "-1 4 -8",
+    "1 4 -8"
+   ],
+   "belts": [
+    [
+     "0 2 -4",
+     "1 1 -9"
+    ]
+   ]
+  },
+  {
+   "yaw": 215,
+   "add": {
+    "-2 2 -1": "mechanica:car_body[color=orange,facing=south]",
+    "-2 2 0": "mechanica:car_body[color=orange,facing=south]",
+    "-2 2 1": "mechanica:headlight[facing=south,lit=true]",
+    "-2 3 -2": "mechanica:car_body[color=orange,facing=south]",
+    "-2 3 -1": "mechanica:car_body[color=orange,facing=south]",
+    "-2 3 0": "mechanica:car_body[color=orange,facing=south]",
+    "-2 3 1": "mechanica:windshield[color=orange,facing=south]",
+    "-2 4 -2": "mechanica:car_body[color=orange,facing=south]",
+    "-1 2 1": "mechanica:car_body[color=orange,facing=south]",
+    "-1 3 -2": "mechanica:car_body[color=orange,facing=south]",
+    "-1 3 1": "mechanica:windshield[color=orange,facing=south]",
+    "-1 4 -2": "mechanica:car_body[color=orange,facing=south]",
+    "0 2 1": "mechanica:car_body[color=orange,facing=south]",
+    "0 3 -2": "mechanica:car_body[color=orange,facing=south]",
+    "0 3 1": "mechanica:windshield[color=orange,facing=south]",
+    "0 4 -2": "mechanica:car_body[color=orange,facing=south]",
+    "1 2 1": "mechanica:car_body[color=orange,facing=south]",
+    "1 3 -2": "mechanica:car_body[color=orange,facing=south]",
+    "1 3 -1": "mechanica:car_horn[facing=south]",
+    "1 3 1": "mechanica:windshield[color=orange,facing=south]",
+    "1 4 -2": "mechanica:car_body[color=orange,facing=south]",
+    "2 2 -1": "mechanica:car_body[color=orange,facing=south]",
+    "2 2 0": "mechanica:car_body[color=orange,facing=south]",
+    "2 2 1": "mechanica:headlight[facing=south,lit=true]",
+    "2 3 -2": "mechanica:car_body[color=orange,facing=south]",
+    "2 3 -1": "mechanica:car_body[color=orange,facing=south]",
+    "2 3 0": "mechanica:car_body[color=orange,facing=south]",
+    "2 3 1": "mechanica:windshield[color=orange,facing=south]",
+    "2 4 -2": "mechanica:car_body[color=orange,facing=south]"
+   },
+   "belts": [
+    [
+     "0 2 -4",
+     "1 1 -9"
+    ]
+   ]
+  }
+ ]
+}

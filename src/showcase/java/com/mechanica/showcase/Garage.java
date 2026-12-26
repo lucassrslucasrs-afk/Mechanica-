@@ -398,8 +398,10 @@ final class Garage {
             y.wheel(0, left, 0);
             y.wheel(6, left, 0);
         }
-        for (int[] at : new int[][] {{3, 1, 1}, {4, 0, 1}, {4, 1, 1}, {5, 1, 1}, {5, 1, 2}, {6, 1, 2}}) {
-            y.put("electric_cable", at[0], at[1], at[2]);
+        for (int pass = 0; pass < 2; pass++) { // longe do jogador o jogo nao avisa os vizinhos: a segunda vez os ajusta
+            for (int[] at : new int[][] {{3, 1, 1}, {4, 0, 1}, {4, 1, 1}, {5, 1, 1}, {5, 1, 2}, {6, 1, 2}}) {
+                y.put("electric_cable", at[0], at[1], at[2]);
+            }
         }
     }
 
@@ -428,9 +430,10 @@ final class Garage {
 
     /** Motor de combustao com todas as pecas e um pack de carvao, no lugar do que estiver ali. */
     private static void assembled(Yard y, String id, Direction facing, int back, int left, int up) {
+        int parts = id.startsWith("industrial") ? 7 : 6;
         y.level().removeBlockEntity(y.at(back, left, up)); // sem derrubar o carvao no chao
         y.put(Blocks.AIR.defaultBlockState(), back, left, up);
-        y.put(facing(id, facing).setValue(AssembledEngineBlock.PARTS, 6), back, left, up);
+        y.put(facing(id, facing).setValue(AssembledEngineBlock.PARTS, parts), back, left, up);
         if (y.level().getBlockEntity(y.at(back, left, up)) instanceof Operable tank) {
             tank.useItem(new ItemStack(Items.COAL, 64), y.player());
         }

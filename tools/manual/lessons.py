@@ -205,6 +205,33 @@ pickup = dict(id='pickup', yaw=215, icon='car_trunk', items=[], title=('Uma cami
     dict(add=bed, mark=[at(3, l, 3) for l in ROWS], belts=[(JA, JB)], text=('Cabine e caçamba de lataria. Ponha a carga entre os eixos: atrás das rodas ela levanta a frente e o carro não vira.', 'A cab and a bed of body panels. Keep the load between the axles: behind the wheels it lifts the front and the car stops steering.')),
 ])
 
+# ---------- caminhao e carro com gerador (os mesmos da vitrine) ----------
+def big(b, l, size): return f"vehicle_wheel[facing={'west' if l < 0 else 'east'},spring=0,tire={size}]"
+cab11 = {at(0, 0, 3): 'cockpit[facing=north]', at(1, 0, 3): 'vehicle_seat[facing=south]', at(0, 0, 2): 'steering_rod', **{at(0, l, 1): 'steering_rod' for l in ROWS}, at(1, 0, 2): 'vehicle_frame', **{at(b, l, 2): 'vehicle_frame' for b in (0, 1) for l in (-1, 1)},
+         **{at(b, -1, 2): 'vehicle_frame' for b in range(3, 15)}, **{at(b, l, 1): big(b, l, 1) for b in (0, 11, 13) for l in SIDES}}
+TA, TB, HG = at(4, 0, 2), at(9, 1, 1), at(3, 0, 2)
+line11 = {at(2, 0, 2): 'v_engine_block[facing=north,parts=6]', **{at(2, l, 2): 'engine_radiator[facing=east]' for l in (-1, 1)}, HG: 'heavy_gearbox[facing=north]', TA: 'drive_joint[facing=north]', TB: 'drive_joint[facing=south]', at(10, 1, 1): 'cardan[facing=south,turn=side]',
+          **{at(b, 0, 1): 'cogwheel[axis=x]' for b in range(10, 14)}, **{at(b, l, 1): 'shaft[axis=x]' for b in (11, 13) for l in (-1, 1)}}
+orange = skin('car_body', 'orange')
+load11 = {**{at(b, l, 3): skin('car_body', 'gray') for b in range(3, 15) for l in WIDE}, **{at(b, l, 4): f"container[facing={'west' if l < 0 else 'east'},fill=8]" for b in (6, 7, 8) for l in (-1, 1)}}
+shell11 = {**{at(-1, l, 2): orange for l in ROWS}, **{at(-1, l, 2): 'headlight[facing=south,lit=true]' for l in SIDES}, **{at(-1, l, 3): skin('windshield', 'orange') for l in WIDE}, **{at(2, l, u): orange for l in WIDE for u in (3, 4)}, **{at(b, l, u): orange for b in (0, 1) for l in SIDES for u in (2, 3)}, at(1, 1, 3): 'car_horn[facing=south]'}
+truck = dict(id='truck', yaw=215, icon='heavy_gearbox', items=['heavy_gearbox'], title=('Um caminhão', 'A truck'), steps=[
+    dict(add=cab11, mark=[at(b, l, 1) for b in (0, 11, 13) for l in SIDES], text=('Três eixos com rodas de 2 blocos. Um veículo pode ter até 64 blocos de comprimento. Ligue por barras também os eixos do meio: cada um vira só o que precisa.', 'Three axles with 2-block wheels. A vehicle can be up to 64 blocks long. Link middle axles with rods too: each one steers only as much as it needs.')),
+    dict(add=line11, mark=[HG], belts=[(TA, TB)], text=('A caixa pesada tem 7 marchas, e a primeira puxa quase o dobro da comum. Quatro engrenagens em fila levam a força aos dois eixos de trás no mesmo sentido.', 'The heavy gearbox has 7 gears, and the first pulls almost twice as hard. Four cogwheels in a row drive both rear axles the same way.')),
+    dict(add=load11, mark=[at(b, l, 4) for b in (6, 7, 8) for l in (-1, 1)], belts=[(TA, TB)], text=('Contêiner, caixa a granel, reservatório e baú pesam o que levam: 64 kg por pilha cheia. Encha antes de montar e ponha a carga entre os eixos.', 'Containers, bins, tanks and chests weigh what they carry: 64 kg per full stack. Fill them before assembling and keep the load between the axles.')),
+    dict(add=shell11, belts=[(TA, TB)], text=('Feche a cabine. Subida longa com carga esquenta o motor: olhe a temperatura no painel e acrescente radiadores se ele passar de 110 °C.', 'Close the cab. A long climb with a load heats the engine: watch the temperature on the panel and add radiators if it passes 110 °C.')),
+])
+
+GEN, DRV = at(3, 0, 1), at(6, 1, 1)
+body12 = {at(0, 0, 2): 'cockpit[facing=north]', at(1, 0, 2): 'vehicle_seat[facing=south]', **{at(b, l, 1): 'vehicle_frame' for b, l in ((0, -1), (0, 1), (1, 0), (1, -1), (2, 0), (2, 1), (4, -1), (5, -1), (6, -1))}, **rods, **front, **{at(6, l, 0): tire(6, l) for l in (-1, 1)}}
+genset = {at(3, -1, 1): 'v_engine_block[facing=east,parts=6]', at(2, -1, 1): 'engine_radiator[facing=north]', GEN: 'industrial_motor_housing[facing=east,parts=4,rotor=magnet]'}
+wheelset = {DRV: 'industrial_motor_housing[facing=east,parts=4,rotor=magnet]', at(6, 0, 0): 'cogwheel[axis=x]', at(6, 0, 1): 'cogwheel[axis=x]'}; wires = {at(*p): 'electric_cable' for p in ((3, 1, 1), (4, 0, 1), (4, 1, 1), (5, 1, 1), (5, 1, 2), (6, 1, 2))}
+hybrid = dict(id='hybrid', yaw=215, icon='generator', items=[], title=('Gerador a bordo', 'Generator on board'), steps=[
+    dict(add={**body12, **genset}, mark=list(genset), turn={at(3, -1, 1): FAST, GEN: FAST}, text=('Num veículo, um motor a carvão que só gira um motor elétrico, longe das rodas, faz dele um gerador.', 'In a vehicle, a coal engine that only turns an electric motor, away from the wheels, makes it a generator.')),
+    dict(add={**wheelset, **wires}, mark=[DRV, *wires], turn={at(3, -1, 1): FAST, GEN: FAST, DRV: FAST, at(6, 0, 1): FAST, at(6, 0, 0): -FAST}, text=('Leve a energia por cabos a outro motor elétrico, nas rodas: não precisa de eixo nem de caixa de marchas. Cada cabo passa uns 65 kW, então use mais de um.', 'Wire the power to another electric motor at the wheels: no driveshaft or gearbox needed. Each cable carries about 65 kW, so use more than one.')),
+    dict(turn={at(3, -1, 1): FAST, GEN: FAST, DRV: FAST, at(6, 0, 1): FAST, at(6, 0, 0): -FAST}, text=('Anda até sem bateria. Com uma no mesmo cabo, ela se carrega com o motor ligado, mesmo parado, e recebe a energia das freadas.', 'It runs even without a battery. With one on the same cable, it charges while the engine runs, even at rest, and takes the energy from braking.')),
+])
+
 # ---------- 12 rodas ----------
 def wheel(size, spring): return f'vehicle_wheel[facing=south,spring={spring},tire={size}]'
 sizes = {(0, 1, 0): wheel(0, 0), (3, 1, 0): wheel(1, 0), (7, 1, 0): wheel(2, 0)}; motors = {(1, 0, 4): 'compact_engine[facing=south]', (3, 0, 4): 'vehicle_engine[facing=south]', (5, 0, 4): 'heavy_engine[facing=south]'}
@@ -237,9 +264,9 @@ airplane = dict(id='airplane', icon='wing', items=['wing', 'control_surface', 'e
 ])
 
 # ---------- 15 entregas ----------
-truck = {**seat, **drive, **back, **front, **rods}; BOARD = (4, 0, 0); load = {at(2, 0, 2): 'freight_crate[load=0]', at(3, -1, 2): 'freight_crate[load=0]'}
+hauling = {**seat, **drive, **back, **front, **rods}; BOARD = (4, 0, 0); load = {at(2, 0, 2): 'freight_crate[load=0]', at(3, -1, 2): 'freight_crate[load=0]'}
 deliveries = dict(id='deliveries', icon='contract_board', items=['contract_board', 'freight_crate', 'waybill', 'coal_lode', 'copper_lode', 'iron_lode'], title=('Entregas e jazidas', 'Deliveries and lodes'), steps=[
-    dict(add={**truck, BOARD: 'contract_board[facing=south]'}, mark=[BOARD], text=('O quadro de contratos mostra pedidos de vilas e de minério. Aldeões também pedem: agache e clique num deles com a mão vazia, duas vezes para aceitar.', 'The contract board shows orders from villages and for ore. Villagers ask too: sneak and click one with an empty hand, twice to accept.')),
+    dict(add={**hauling, BOARD: 'contract_board[facing=south]'}, mark=[BOARD], text=('O quadro de contratos mostra pedidos de vilas e de minério. Aldeões também pedem: agache e clique num deles com a mão vazia, duas vezes para aceitar.', 'The contract board shows orders from villages and for ore. Villagers ask too: sneak and click one with an empty hand, twice to accept.')),
     dict(add={(4, 0, -2): 'freight_crate[load=0]', (4, 0, -3): 'freight_crate[load=0]'}, mark=[(4, 0, -2), (4, 0, -3)], text=('Com os itens na mochila, use a guia: ela arruma um caixote pesado. Só vale a pelo menos 300 blocos do destino. Com ele nas mãos você anda devagar e não monta em nada.', 'With the items in your inventory, use the waybill: it packs a heavy crate. It must be at least 300 blocks from the destination. Holding one you walk slowly and cannot ride.')),
     dict(yaw=215, remove=[(4, 0, -2), (4, 0, -3)], add=load, mark=list(load), text=('Ponha os caixotes no veículo, encostados na armação, antes de montar. O peso conta: distribua bem e use o motor certo.', 'Put the crates on the vehicle, touching the frame, before you assemble it. Weight matters: spread it out and use the right engine.')),
     dict(turn=rolling, text=('Na vila, desmonte o veículo, pegue o caixote e clique num aldeão ou no sino. A cada poucas entregas você sobe de nível, e os pedidos ficam maiores.', 'At the village, take the vehicle apart, pick up the crate and click a villager or the bell. Every few deliveries you level up and the orders grow.')),
@@ -254,4 +281,4 @@ trouble = dict(id='trouble', icon='minecraft:iron_ingot', items=['machine_contro
     dict(remove=[(3, 0, 1)], turn=turning((E, S1, S2, P), FAST), mark=[P], text=('Máquinas se gastam. Clique com um lingote de ferro para consertar. Num veículo, o painel avisa peça solta, engrenagem travada e falta de força.', 'Machines wear out. Click with an iron ingot to repair. In a vehicle, the panel warns about loose parts, jammed gears and lack of power.')),
 ])
 
-LESSONS = [power, free, gears, cardan, line, metal, machining, engine, engines, electricity, emotors, steam, core, bearing, piston, car, ecar, roadster, pickup, wheels, helicopter, airplane, deliveries, trouble]
+LESSONS = [power, free, gears, cardan, line, metal, machining, engine, engines, electricity, emotors, steam, core, bearing, piston, car, ecar, roadster, pickup, truck, hybrid, wheels, helicopter, airplane, deliveries, trouble]

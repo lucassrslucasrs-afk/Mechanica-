@@ -99,9 +99,10 @@ final class VehicleStores {
         return coal ? engines.values().stream().mapToDouble(EngineSize::watts).sum() : 0.0;
     }
 
-    /** Potencia que os motores conseguem dar agora (W). */
+    /** Potencia que os motores conseguem dar agora (W). Um grupo gerador liga mesmo sem ter o que mover. */
     double availableWatts(double seconds) {
-        return coalWatts() + electric.availableWatts(seconds);
+        double turning = sets.stream().anyMatch(s -> watts(s.engines()) > 0.0) ? 1.0 : 0.0;
+        return Math.max(turning, coalWatts() + electric.availableWatts(seconds));
     }
 
     /** Quentes ou gastos, dao menos (W). */

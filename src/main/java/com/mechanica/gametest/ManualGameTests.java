@@ -5,14 +5,19 @@ import com.google.gson.JsonParser;
 import com.mechanica.core.MechanicaConstants;
 import com.mechanica.industrial.minecraft.Operable;
 import com.mechanica.industrial.minecraft.ShaftNodeBlockEntity;
+import com.mechanica.mechanical.grid.BeltKind;
 import com.mechanica.progression.manual.Lesson;
 import com.mechanica.registry.Ids;
-import com.mechanica.mechanical.grid.BeltKind;
 import com.mechanica.registry.ModBlocks;
 import com.mechanica.registry.ModItems;
 import com.mechanica.structures.hand.HandGrip;
+import com.mechanica.structures.minecraft.LevelStructureView;
 import com.mechanica.structures.minecraft.StructureManager;
+import com.mechanica.structures.vehicle.Instruments;
+import com.mechanica.structures.vehicle.PilotActions;
+import com.mechanica.structures.vehicle.PilotKeys;
 import com.mechanica.structures.vehicle.VehicleBuilder;
+import com.mechanica.structures.vehicle.VehicleState;
 import com.mojang.authlib.GameProfile;
 import java.io.IOException;
 import java.io.Reader;
@@ -89,7 +94,7 @@ public final class ManualGameTests {
     private static void attach(ServerLevel level, BlockPos origin, Lesson lesson, Map<BlockPos, BlockState> scene) {
         FakePlayer player = FakePlayerFactory.getMinecraft(level);
         for (Lesson.Belt b : lesson.steps().get(lesson.steps().size() - 1).belts()) {
-            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(scene.get(b.from()).is(ModBlocks.DRIVE_JOINT.get()) ? ModItems.DRIVESHAFTS.get(BeltKind.BAR).get() : ModItems.DRIVE_BELT.get(), 16));
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(scene.get(b.from()).is(ModBlocks.DRIVE_JOINT.get()) ? ModItems.DRIVESHAFTS.get(b.from().distSqr(b.to()) > 25.0 ? BeltKind.REINFORCED_BAR : BeltKind.BAR).get() : ModItems.DRIVE_BELT.get(), 16));
             for (BlockPos p : List.of(origin.offset(b.from()), origin.offset(b.to()))) {
                 level.getBlockState(p).useItemOn(player.getMainHandItem(), level, player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(p), Direction.UP, p, false));
             }
@@ -185,7 +190,7 @@ public final class ManualGameTests {
     public static void vehiclesInTheManualAssemble(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         StructureManager manager = StructureManager.get(level);
-        List<String> names = List.of("car", "helicopter", "airplane", "ecar", "roadster", "pickup");
+        List<String> names = List.of("car", "helicopter", "airplane", "ecar", "roadster", "pickup", "truck", "hybrid");
         for (int i = 0; i < names.size(); i++) {
             Lesson lesson = lesson(names.get(i));
             BlockPos origin = helper.absolutePos(new BlockPos(4, ABOVE + FLOOR_HEIGHT * (i + 9), 4));
@@ -202,6 +207,35 @@ public final class ManualGameTests {
             clear(level, origin, scene);
         }
         helper.succeed();
+    }
+
+    /** O carro com gerador do manual, sem bateria: com carvao pega e tem forca nas rodas; sem carvao, nao pega. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 300)
+    public static void theGeneratorCarRunsWithoutABattery(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        StructureManager manager = StructureManager.get(level);
+        Lesson lesson = lesson("hybrid");
+        BlockPos origin = helper.absolutePos(new BlockPos(4, ABOVE, 4));
+        Map<BlockPos, BlockState> scene = place(level, origin, lesson, lesson.steps().size() - 1);
+        BlockPos engine = scene.entrySet().stream().filter(e -> e.getValue().is(ModBlocks.V_ENGINE_BLOCK.get())).findFirst().orElseThrow().getKey();
+        BlockPos cockpit = scene.entrySet().stream().filter(e -> e.getValue().is(ModBlocks.COCKPIT.get())).findFirst().orElseThrow().getKey();
+        level.getBlockState(origin.offset(cockpit)).useWithoutItem(level, FakePlayerFactory.getMinecraft(level), new BlockHitResult(Vec3.atCenterOf(origin.offset(cockpit)), Direction.UP, origin.offset(cockpit), false));
+        Vec3 near = Vec3.atCenterOf(origin.offset(cockpit));
+        UUID id = manager.nearest(near.x, near.y, near.z, 6.0).orElseThrow();
+        PilotActions key = new PilotActions(true, 0, false);
+        helper.startSequence().thenExecute(() -> manager.control(id, PilotKeys.NONE, key)).thenIdle(60).thenExecute(() -> {
+            helper.assertTrue(manager.panel(id).state() == VehicleState.OFF, "pegou sem carvao: " + manager.panel(id));
+            ItemStack coal = new ItemStack(Items.COAL, 64);
+            manager.refuel(id, LevelStructureView.toGridPos(engine.subtract(cockpit)), coal, FakePlayerFactory.getMinecraft(level));
+            helper.assertTrue(coal.isEmpty(), "sobrou carvao");
+            manager.control(id, PilotKeys.NONE, key);
+        }).thenIdle(100).thenExecute(() -> {
+            Instruments now = manager.panel(id);
+            boolean ready = now.state() == VehicleState.READY && Double.isNaN(now.charge()) && !now.warnings().contains(VehicleState.Warning.NO_FUEL) && !now.warnings().contains(VehicleState.Warning.NO_CHARGE);
+            manager.disassemble(id);
+            clear(level, origin, scene);
+            helper.assertTrue(ready, now.toString());
+        }).thenSucceed();
     }
 
     /** Uma pessoa pega uma caixa solta e anda para tras: a caixa vai atras, e largada fica. Com algo na mao, nada acontece. */

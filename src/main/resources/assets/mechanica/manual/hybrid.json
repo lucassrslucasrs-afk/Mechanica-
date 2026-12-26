@@ -1,0 +1,117 @@
+{
+ "order": 20,
+ "icon": "mechanica:generator",
+ "items": [],
+ "steps": [
+  {
+   "yaw": 215,
+   "add": {
+    "-1 0 -6": "mechanica:vehicle_wheel[facing=west,spring=0,tire=0]",
+    "-1 0 0": "mechanica:vehicle_wheel[facing=west,spring=0,tire=0]",
+    "-1 1 -6": "mechanica:vehicle_frame",
+    "-1 1 -5": "mechanica:vehicle_frame",
+    "-1 1 -4": "mechanica:vehicle_frame",
+    "-1 1 -3": "mechanica:v_engine_block[facing=east,parts=6]",
+    "-1 1 -2": "mechanica:engine_radiator[facing=north]",
+    "-1 1 -1": "mechanica:vehicle_frame",
+    "-1 1 0": "mechanica:vehicle_frame",
+    "0 0 0": "mechanica:steering_rod[down=false,east=true,north=false,south=false,up=true,west=true]",
+    "0 1 -3": "mechanica:industrial_motor_housing[facing=east,parts=4,rotor=magnet]",
+    "0 1 -2": "mechanica:vehicle_frame",
+    "0 1 -1": "mechanica:vehicle_frame",
+    "0 1 0": "mechanica:steering_rod[down=true,east=false,north=false,south=false,up=true,west=false]",
+    "0 2 -1": "mechanica:vehicle_seat[facing=south]",
+    "0 2 0": "mechanica:cockpit[facing=north]",
+    "1 0 -6": "mechanica:vehicle_wheel[facing=east,spring=0,tire=0]",
+    "1 0 0": "mechanica:vehicle_wheel[facing=east,spring=0,tire=0]",
+    "1 1 -2": "mechanica:vehicle_frame",
+    "1 1 0": "mechanica:vehicle_frame"
+   },
+   "turn": {
+    "-1 1 -3": [
+     20.0,
+     0
+    ],
+    "0 1 -3": [
+     20.0,
+     0
+    ]
+   },
+   "mark": [
+    "-1 1 -3",
+    "-1 1 -2",
+    "0 1 -3"
+   ]
+  },
+  {
+   "yaw": 215,
+   "add": {
+    "0 0 -6": "mechanica:cogwheel[axis=x]",
+    "0 1 -6": "mechanica:cogwheel[axis=x]",
+    "0 1 -4": "mechanica:electric_cable[down=false,east=true,north=false,south=plug,up=false,west=false]",
+    "1 1 -6": "mechanica:industrial_motor_housing[facing=east,parts=4,rotor=magnet]",
+    "1 1 -5": "mechanica:electric_cable[down=false,east=false,north=plug,south=true,up=true,west=false]",
+    "1 1 -4": "mechanica:electric_cable[down=false,east=false,north=true,south=true,up=false,west=true]",
+    "1 1 -3": "mechanica:electric_cable[down=false,east=false,north=true,south=false,up=false,west=plug]",
+    "1 2 -6": "mechanica:electric_cable[down=plug,east=false,north=false,south=true,up=false,west=false]",
+    "1 2 -5": "mechanica:electric_cable[down=true,east=false,north=true,south=false,up=false,west=false]"
+   },
+   "turn": {
+    "-1 1 -3": [
+     20.0,
+     0
+    ],
+    "0 0 -6": [
+     -20.0,
+     0
+    ],
+    "0 1 -6": [
+     20.0,
+     0
+    ],
+    "0 1 -3": [
+     20.0,
+     0
+    ],
+    "1 1 -6": [
+     20.0,
+     0
+    ]
+   },
+   "mark": [
+    "1 1 -6",
+    "1 1 -3",
+    "0 1 -4",
+    "1 1 -4",
+    "1 1 -5",
+    "1 2 -5",
+    "1 2 -6"
+   ]
+  },
+  {
+   "yaw": 215,
+   "turn": {
+    "-1 1 -3": [
+     20.0,
+     0
+    ],
+    "0 0 -6": [
+     -20.0,
+     0
+    ],
+    "0 1 -6": [
+     20.0,
+     0
+    ],
+    "0 1 -3": [
+     20.0,
+     0
+    ],
+    "1 1 -6": [
+     20.0,
+     0
+    ]
+   }
+  }
+ ]
+}
