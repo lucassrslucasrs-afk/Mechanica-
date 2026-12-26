@@ -489,7 +489,7 @@ final class Garage {
                 int start = 5 - up;
                 int half = Math.min(5, 1 + z - start);
                 for (int left = -half; left <= half && z >= start; left++) {
-                    boolean wall = Math.abs(left) == half || z == 43 || z == start || z == 14 || z == 29;
+                    boolean wall = Math.abs(left) == half || Math.abs(left) == half - 1 && half < 5 || z == 43 || z == start || z == 14 || z == 29;
                     boolean hatch = up == 5 && Math.abs(left) <= 1 && z % 15 >= 7 && z % 15 <= 9;
                     if (hatch || !wall && up != 0 && up != 5) {
                         continue;

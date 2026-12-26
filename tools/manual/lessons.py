@@ -254,7 +254,7 @@ def shiphull():
             start = 4 - u; half = min(3, 1 + z - start)
             if z < start: continue
             for l in range(-half, half + 1):
-                wall = abs(l) == half or z in (start, 12, 23)
+                wall = abs(l) == half or abs(l) == half - 1 and half < 3 or z in (start, 12, 23)  # na proa a parede e dupla, para as pecas se encostarem
                 if u == 4 and abs(l) <= 1 and z in (7, 8, 14, 15) or not wall and u not in (0, 4): continue
                 p = at(z - 14, l, 1 + u)
                 if z == 23 and u == 1 and abs(l) == 2: out[p] = 'stern_tube[axis=z]'; continue
