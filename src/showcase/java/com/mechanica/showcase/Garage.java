@@ -754,7 +754,7 @@ final class Garage {
         }
     }
 
-    /** Prancha de treze blocos em duas fileiras de chassi leve, com seis blocos de ouro no meio do vao. */
+    /** Prancha de treze blocos em duas fileiras de chassi modular sem chapas, com nove blocos de ouro no meio do vao. */
     static void sagging(Yard y) {
         y.cabin();
         y.put("steering_rod", 0, 0, 1);
@@ -763,12 +763,15 @@ final class Garage {
         y.across("cogwheel", 12, 0, 1);
         y.engine(Direction.EAST, 12, 1, 1);
         for (int back = 0; back <= 11; back++) {
-            y.put("vehicle_frame", back, -1, 1);
-            y.put("vehicle_frame", back, 1, 1);
+            y.put("modular_chassis", back, -1, 1);
+            y.put("modular_chassis", back, 1, 1);
         }
-        y.put("vehicle_frame", 12, -1, 1);
-        y.put("vehicle_frame", 2, 0, 1);
-        y.put("vehicle_frame", 10, 0, 1);
+        y.put("modular_chassis", 12, -1, 1);
+        y.put("modular_chassis", 2, 0, 1);
+        y.put("modular_chassis", 10, 0, 1);
+        for (int back = 5; back <= 7; back++) {
+            y.put(Blocks.GOLD_BLOCK.defaultBlockState(), back, 0, 2);
+        }
         for (int side : new int[] {-1, 1}) {
             fitted(y, Tire.SOLID_RUBBER, 0, side, 0);
             fitted(y, Tire.SOLID_RUBBER, 12, side, 0);

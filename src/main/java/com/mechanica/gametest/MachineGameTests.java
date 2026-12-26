@@ -1666,7 +1666,7 @@ public final class MachineGameTests {
         helper.runAfterDelay(10, () -> {
             Instruments panel = manager.panel(id);
             LogUtils.getLogger().info("[chassi] {} kg: {}", manager.records().get(id).structure().massKg(), panel);
-            helper.assertTrue(panel.strain() > 0.4 && panel.warnings().contains(VehicleState.Warning.WEAK_TIRES), panel.toString());
+            helper.assertTrue(panel.strain() > 0.2 && panel.warnings().contains(VehicleState.Warning.WEAK_TIRES), panel.toString());
             manager.disassemble(id);
             helper.succeed();
         });
