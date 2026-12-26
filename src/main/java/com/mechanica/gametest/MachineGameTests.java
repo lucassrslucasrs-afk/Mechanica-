@@ -549,7 +549,7 @@ public final class MachineGameTests {
         helper.setBlock(spring, Blocks.WATER);
         helper.runAtTickTime(ONE_MINUTE / 4, () -> {
             helper.assertTrue(omega(helper, wheel) > 15.0, "a roda gira a " + omega(helper, wheel) + " rad/s");
-            helper.assertTrue(helper.getBlockState(lamp).getValue(ElectricLampBlock.LEVEL) > 0, "nao acendeu");
+            helper.assertTrue(helper.getBlockState(lamp).getValue(ElectricLampBlock.LEVEL) > 0, "nao acendeu: roda " + omega(helper, wheel) + " rad/s, gerador " + omega(helper, at(3)) + " rad/s e " + read(helper, at(3), Quantity.VOLTAGE) + " V, lampada " + read(helper, lamp, Quantity.VOLTAGE) + " V");
             helper.setBlock(wheel.north(), Blocks.STONE);
         });
         helper.runAtTickTime(ONE_MINUTE / 2, () -> {
@@ -1554,5 +1554,14 @@ public final class MachineGameTests {
         helper.assertTrue(back.result() != null && back.result().status() == DisassemblyResult.Status.PLACED, "desmontagem falhou");
         blocks.forEach(p -> helper.assertBlockPresent(Blocks.OAK_PLANKS, p));
         helper.succeed();
+    }
+
+    @net.minecraft.gametest.framework.GameTestGenerator
+    public static java.util.Collection<net.minecraft.gametest.framework.TestFunction> manyWheels() {
+        List<net.minecraft.gametest.framework.TestFunction> all = new java.util.ArrayList<>();
+        for (int i = 0; i < 40; i++) {
+            all.add(new net.minecraft.gametest.framework.TestFunction("defaultBatch", "roda" + i, ContentGameTests.ROOM, 1800, 0L, true, MachineGameTests::waterfallTurnsAWheel));
+        }
+        return all;
     }
 }
