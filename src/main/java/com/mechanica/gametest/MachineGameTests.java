@@ -46,7 +46,6 @@ import com.mechanica.structures.minecraft.ScrewPistonBlock;
 import com.mechanica.structures.minecraft.StructureManager;
 import com.mechanica.structures.minecraft.SwivelBearingBlock;
 import com.mechanica.structures.minecraft.ChassisBlock;
-import com.mechanica.structures.minecraft.CockpitBlock;
 import com.mechanica.structures.minecraft.ModularChassisBlock;
 import com.mechanica.structures.minecraft.WheelBlock;
 import com.mechanica.structures.selection.GridPos;
@@ -1609,9 +1608,8 @@ public final class MachineGameTests {
         helper.succeed();
     }
 
-    /** O desgaste vai e volta com o veiculo montado, e um vao com ferro demais avisa que o chassi nao aguenta. */
-    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 200)
-    public static void wearAndWeightGoWithTheVehicle(GameTestHelper helper) {
+    /** Prancha de chassi leve com quatro pneus um quarto gastos, ja montada. @param load blocos pesados no meio do vao */
+    private static UUID flatbed(GameTestHelper helper, boolean load) {
         BlockPos cockpit = at(2).above();
         for (int x = 2; x <= 7; x++) {
             helper.setBlock(at(x), ModBlocks.VEHICLE_FRAME.get());
@@ -1627,34 +1625,45 @@ public final class MachineGameTests {
                 helper.getBlockEntity(pos).loadWithComponents(worn, helper.getLevel().registryAccess());
             }
         }
-        StructureManager manager = StructureManager.get(helper.getLevel());
+        for (int x = 4; x <= 6 && load; x++) {
+            for (int up = 1; up <= 2; up++) {
+                helper.setBlock(at(x).above(up), ModBlocks.INDUSTRIAL_ENGINE_BLOCK.get()); // pesado, e nao segura quase nada
+            }
+        }
         helper.useBlock(cockpit, FakePlayerFactory.getMinecraft(helper.getLevel()));
         UUID id = loose(helper);
-        helper.assertTrue(id != null, "nao montou");
-        helper.startSequence().thenIdle(10).thenExecute(() -> {
+        helper.assertTrue(id != null && StructureManager.get(helper.getLevel()).records().get(id).structure().parts().size() == (load ? 18 : 12), "nao montou inteiro");
+        return id;
+    }
+
+    /** O desgaste vai com o veiculo montado e volta para as rodas. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 200)
+    public static void wearGoesWithTheVehicle(GameTestHelper helper) {
+        StructureManager manager = StructureManager.get(helper.getLevel());
+        UUID id = flatbed(helper, false);
+        helper.runAfterDelay(10, () -> {
             Instruments panel = manager.panel(id);
             helper.assertTrue(Math.abs(panel.tread() - 0.25) < 0.001 && panel.strain() > 0.001 && panel.strain() < 0.3, panel.toString());
             StructureManager.Disassembly back = manager.disassemble(id);
             helper.assertTrue(back.result() != null && back.result().status() == DisassemblyResult.Status.PLACED, "nao desmontou");
             List<BlockPos> wheels = back.result().positions().stream().map(LevelStructureView::toBlockPos).filter(p -> helper.getLevel().getBlockState(p).getBlock() instanceof WheelBlock).toList();
             helper.assertTrue(wheels.size() == 4 && wheels.stream().allMatch(p -> Math.abs(helper.getLevel().getBlockEntity(p).saveWithoutMetadata(helper.getLevel().registryAccess()).getDouble("tire_wear") - 0.25) < 0.001), "o desgaste se perdeu: " + wheels);
-            BlockPos moved = helper.relativePos(back.result().positions().stream().map(LevelStructureView::toBlockPos).filter(p -> helper.getLevel().getBlockState(p).getBlock() instanceof CockpitBlock).findFirst().orElseThrow());
-            Player player = FakePlayerFactory.getMinecraft(helper.getLevel());
-            for (int x = 4; x <= 6; x++) {
-                for (int up = 1; up <= 2; up++) {
-                    helper.setBlock(moved.offset(x - 2, up - 1, 0), ModBlocks.INDUSTRIAL_ENGINE_BLOCK.get()); // pesado, e nao segura quase nada
-                }
-            }
-            helper.useBlock(moved, player);
-            UUID heavy = loose(helper);
-            helper.assertTrue(manager.records().get(heavy).structure().parts().size() == 18, "faltou carga");
-            LogUtils.getLogger().info("[mechanica] teste do chassi: {} kg", manager.records().get(heavy).structure().massKg());
-        }).thenIdle(10).thenExecute(() -> {
-            UUID heavy = loose(helper);
-            Instruments panel = manager.panel(heavy);
-            helper.assertTrue(panel.strain() > 0.3, panel.toString());
-            manager.disassemble(heavy);
-        }).thenSucceed();
+            helper.succeed();
+        });
+    }
+
+    /** Seis motores industriais no meio do vao: o painel mostra o chassi e os pneus alem do que aguentam. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 200)
+    public static void tooMuchWeightShowsOnThePanel(GameTestHelper helper) {
+        StructureManager manager = StructureManager.get(helper.getLevel());
+        UUID id = flatbed(helper, true);
+        helper.runAfterDelay(10, () -> {
+            Instruments panel = manager.panel(id);
+            LogUtils.getLogger().info("[chassi] {} kg: {}", manager.records().get(id).structure().massKg(), panel);
+            helper.assertTrue(panel.strain() > 1.0 && panel.warnings().containsAll(List.of(VehicleState.Warning.WEAK_FRAME, VehicleState.Warning.WEAK_TIRES)), panel.toString());
+            manager.disassemble(id);
+            helper.succeed();
+        });
     }
 
     /** Clica com um item; retorna quantos sobraram na mao. */
