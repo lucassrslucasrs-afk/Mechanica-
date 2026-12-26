@@ -26,6 +26,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.CalculateDetachedCameraDistanceEvent;
+import net.neoforged.neoforge.client.event.ClientChatReceivedEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import org.joml.Vector3d;
 import org.lwjgl.glfw.GLFW;
@@ -111,6 +112,7 @@ final class TestDrive {
         this.parkZ = parkZ;
         this.camera = camera;
         NeoForge.EVENT_BUS.addListener(this::onCamera);
+        NeoForge.EVENT_BUS.addListener((ClientChatReceivedEvent.System event) -> LogUtils.getLogger().info("[vitrine] aviso: {}", event.getMessage().getString()));
     }
 
     private void onCamera(CalculateDetachedCameraDistanceEvent event) {

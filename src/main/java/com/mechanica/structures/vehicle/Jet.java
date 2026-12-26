@@ -55,6 +55,7 @@ public final class Jet {
     /** @param demand de -1 a 1; negativo com o reversor aberto @param running ligado e com carvao */
     void step(RigidBody body, double demand, boolean running, AirState air, double seconds) {
         on = running;
+        level = demand >= 0.0 ? Math.max(0.0, level) : level; // o reversor fecha na hora: parado, ele empurraria o veiculo para tras
         level += ((running ? demand : 0.0) - level) * Math.min(1.0, seconds / SPOOL_SECONDS);
         Vector3d push = body.orientation().transform(axis, new Vector3d());
         double speed = Math.max(0.0, new Vector3d(body.velocity()).sub(air.wind()).dot(push));

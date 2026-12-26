@@ -374,7 +374,7 @@ wingsj = {**{at(b, s * i, 2): foil('wing', False) for s in (-1, 1) for i in rang
           **{at(14, s * i, 2): foil('wing', False) for s in (-1, 1) for i in range(1, 5)}, **{at(15, s * i, 2): foil('control_surface', False) for s in (-1, 1) for i in range(1, 5)},
           **{at(14, 0, u): foil('wing', True) for u in (3, 4, 5)}, **{at(15, 0, u): foil('control_surface', True) for u in (3, 4, 5)}}
 gearj = {at(1, 0, 1): 'landing_gear[facing=east,spring=0,tire=0]', at(9, -3, 1): 'landing_gear[facing=west,spring=0,tire=0]', at(9, 3, 1): 'landing_gear[facing=east,spring=0,tire=0]'}
-JETS = [at(11, s * 2, 4) for s in (-1, 1)]; tankj = {at(10, 0, 3): 'fuel_tank'}
+JETS = [at(11, s * 2, 4) for s in (-1, 1)]; tankj = {at(5, 0, 3): 'fuel_tank'}
 jet = dict(id='jet', yaw=35, icon='jet_engine_block', items=['jet_engine_block', 'turbofan_engine_block', 'fuel_tank', 'jet_fan', 'jet_compressor', 'jet_combustor', 'jet_turbine'], title=('Um jato', 'A jet'), steps=[
     dict(add={**cabinjet(), **gearj, **wingsj}, text=('A fuselagem e o trem são como os do bimotor. A asa fica mais atrás, porque os motores também vão atrás. Bico e cauda inclinados deixam o ar escorregar.', 'The body and gear are like the twin. The wing sits further back, because the engines go at the back too. A sloped nose and tail let the air slip past.')),
     dict(add={p: 'jet_engine_block[facing=south,parts=0]' for p in JETS}, mark=JETS, text=('Ponha o motor a jato vazio olhando para a frente do avião: a entrada de ar fica para lá. Ele empurra sozinho: não leva eixo, engrenagem nem hélice.', 'Place the empty jet engine while facing the front of the plane: its intake goes that way. It pushes by itself: no shaft, gears or propeller.')),

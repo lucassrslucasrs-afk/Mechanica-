@@ -94,6 +94,8 @@ class AirplaneTest {
         c.vehicle.nextFlaps();
         c.vehicle.toggleGear();
         land(c);
+        c.run(0, 0, -1, 4);
+        assertTrue(Math.abs(c.vehicle.instruments().pitchDegrees()) < 3, "sentou na cauda: " + c.vehicle.instruments());
     }
 
     /** Solta o manche, corta o motor e confere o toque na pista. */
@@ -163,7 +165,7 @@ class AirplaneTest {
             c.slope(x, 2, 0).slope(x, 3, 1).slope(x, 4, 2).slope(x, 4, 11).slope(x, 3, 12);
             c.remove(x, 4, 12);
         }
-        c.plain(90, 0, 2, 10); // tanque
+        c.plain(90, 0, 2, 5); // tanque
         for (int side : new int[] {-1, 1}) {
             c.rod(side, 1, 10);
             for (int i = 2; i <= 9; i++) {

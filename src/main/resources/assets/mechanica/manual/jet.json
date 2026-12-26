@@ -254,7 +254,7 @@
    "yaw": 35,
    "add": {
     "-2 4 -11": "mechanica:jet_engine_block[facing=south,parts=6]",
-    "0 3 -10": "mechanica:fuel_tank",
+    "0 3 -5": "mechanica:fuel_tank",
     "2 4 -11": "mechanica:jet_engine_block[facing=south,parts=6]"
    },
    "turn": {
@@ -270,7 +270,7 @@
    "mark": [
     "-2 4 -11",
     "2 4 -11",
-    "0 3 -10"
+    "0 3 -5"
    ]
   },
   {

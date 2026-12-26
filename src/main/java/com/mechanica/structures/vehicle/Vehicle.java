@@ -118,6 +118,8 @@ public final class Vehicle {
     private double effort;
     private boolean pushed;
     private double water = 1000.0;
+    /** So avisa que falta forca se faltar mais que isto: um motor quente ja perde um tiquinho. */
+    private static final double ENOUGH = 1.02;
     /** Reversor dos jatos: parte do empuxo, e ate que velocidade trabalha (m/s). */
     private static final double REVERSE = 0.4;
     private static final double REVERSE_SPEED = 8.0;
@@ -386,7 +388,7 @@ public final class Vehicle {
         }
         wanted += Math.abs(blast) * spool * jets.stream().mapToDouble(Jet::maxWatts).sum();
         double share = !running() ? 0.0 : wanted > supply ? supply / wanted : 1.0;
-        if (running() && wanted > supply) {
+        if (running() && wanted > ENOUGH * supply) {
             warnings.add(VehicleState.Warning.LOW_POWER);
         }
         Vector3d tilt = kind == VehicleKind.HELICOPTER ? cyclicMoment(body, keys, now) : null;

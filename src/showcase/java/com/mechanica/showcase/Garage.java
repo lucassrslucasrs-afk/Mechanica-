@@ -928,11 +928,11 @@ final class Garage {
             y.foil("control_surface", true, 15, 0, up);
         }
         y.put(facing("landing_gear", Direction.EAST), 1, 0, 1);
-        y.put("fuel_tank", 10, 0, 3);
-        coal(y, 10, 0, 3);
+        y.put("fuel_tank", 5, 0, 3);
+        coal(y, 5, 0, 3);
     }
 
-    /** Cargueiro: fuselagem de 5 x 5 x 30, asa alta de 37 blocos, quatro turbofans e oito armazens cheios de pedra. O painel fica em (3, 0, 4). */
+    /** Cargueiro: fuselagem de 5 x 5 x 30, asa alta de 37 blocos, quatro turbofans e dois armazens cheios de pedra. O painel fica em (3, 0, 4). */
     static void freighter(Yard y) {
         for (int back = 0; back < 30; back++) {
             int top = 2 + Math.min(4, back + 1);
@@ -954,9 +954,9 @@ final class Garage {
         y.put(facing("cockpit", Direction.NORTH), 3, 0, 4);
         y.put("steering_rod", 3, 0, 5);
         y.put(facing("vehicle_seat", Direction.SOUTH), 4, 0, 4);
-        for (int i = 0; i < 8; i++) {
-            y.put(facing("storage_bin", Direction.NORTH), 11 + i / 2, i % 2 == 0 ? -1 : 1, 3);
-            fill(y, new ItemStack(Items.COBBLESTONE, 64), 11 + i / 2, i % 2 == 0 ? -1 : 1, 3);
+        for (int side : new int[] {-1, 1}) {
+            y.put(facing("storage_bin", Direction.NORTH), 12, side, 3);
+            fill(y, new ItemStack(Items.COBBLESTONE, 64), 12, side, 3);
         }
         for (int side : new int[] {-1, 1}) {
             y.put("steering_rod", 17, side, 6);
