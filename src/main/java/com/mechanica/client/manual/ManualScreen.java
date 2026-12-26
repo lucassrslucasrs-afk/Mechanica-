@@ -19,7 +19,7 @@ public final class ManualScreen extends PanelScreen {
     private static final int MARGIN = 6;
     private static final int RULE = 21;
     private static final int CELL = 18;
-    private static final int COLUMNS = 2;
+    private static final int COLUMNS = 3;
     private static final int SIDEBAR = COLUMNS * CELL + 6;
     private static final int TEXT_LINES = 4;
     private static final int TEXT_LINE = 10;

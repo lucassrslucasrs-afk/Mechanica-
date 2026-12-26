@@ -169,9 +169,9 @@ A [cola forte](nucleo-de-fisica.md) também prende blocos ao veículo.
 
 ## Receitas que funcionam
 - **Carro:** rodas de trás com o motor atravessado entre elas, uma ponta para cada roda; barra de direção entre as da frente, subindo até o painel; armação e assento.
-- **Carrinho utilitário:** o mesmo carro, com um motor elétrico comum, duas baterias avançadas entre os eixos e porta-malas em cima do eixo de trás. Chegou a 37 km/h.
-- **Carro de passeio** (lição do manual): motor montado por peças, caixa de marchas e tração atrás; barras de direção na frente; quatro assentos, lataria, faróis, buzina e porta-malas. Passou dos 70 km/h.
-- **Caminhonete** (lição do manual): motor em V na frente com um radiador, cardã por baixo e tração atrás. KMH.
+- **Carrinho utilitário:** o mesmo carro, com um motor elétrico comum, duas baterias avançadas entre os eixos e porta-malas em cima do eixo de trás. Chegou a 36 km/h.
+- **Carro de passeio** (lição do manual): motor montado por peças, caixa de marchas e tração atrás; barras de direção na frente; quatro assentos, lataria, faróis, buzina e porta-malas. Chegou a 70 km/h.
+- **Caminhonete** (lição do manual): motor em V na frente com um radiador, cardã por baixo e tração atrás. Chegou a 78 km/h com a caçamba vazia.
 - **Fora de estrada:** rodas de 3 blocos com mola macia e dois motores pesados numa engrenagem grande; sobe degraus de 1 bloco.
 - **Helicóptero:** motor, Eixo de Curva para cima, um eixo e dois rotores de 9 blocos, em cima do meio do peso. Se o peso estiver longe do rotor, o jogo avisa ao montar.
 - **Avião:** motor no nariz com a hélice de 5 blocos encostada na ponta, asa de 5 blocos para cada lado, superfícies nas pontas e na cauda, uma em pé atrás, todas ligadas ao painel por barras, 2 rodas sob a asa e 1 na cauda. Acelere na pista por uns 6 segundos e segure para trás. Se a asa estiver na frente demais, o jogo avisa ao montar.
