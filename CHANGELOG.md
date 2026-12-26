@@ -1,6 +1,8 @@
 # Mudanças
 
 ## Em desenvolvimento
+- **Progressão até as naves:** nove tecnologias novas na tela de progressos: motores por peças, tração elétrica, veículos pesados, navegação, submarinos, aviação, jatos, plasma e propulsão avançada.
+- **Veículos mais leves para o servidor:** o cálculo das rodas ficou uns 70% mais rápido, um avião ou nave depressa no ar não pesa mais nos outros veículos, e veículo parado e desligado não custa quase nada.
 - **Naves:** propulsores de plasma, elétricos, em dois tamanhos (1 e 3 blocos). Com alguns empurrando para cima, o veículo vira uma nave: sobe reto, para no ar sozinha e pousa devagar. Vale de naves pequenas a cargueiras de 100 toneladas.
 - **Giroscópio:** vira a nave e a mantém nivelada, mesmo com a carga fora do meio.
 - **Reator de plasma:** pó ou vara de blaze vira eletricidade, sem eixo. Num veículo alimenta os propulsores e carrega as baterias; no chão, acende a rede.

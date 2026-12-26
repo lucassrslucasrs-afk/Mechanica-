@@ -50,6 +50,8 @@ public final class CollisionWorld {
         final double radius;
         Activity activity = Activity.ACTIVE;
         double stillFor;
+        /** Neste passo ninguem calculou as forcas dele: continua dormindo. */
+        boolean left;
         double frozenMargin;
         final Vector3d restForce = new Vector3d();
         final Vector3d restTorque = new Vector3d();
@@ -162,6 +164,17 @@ public final class CollisionWorld {
         wake(require(id));
     }
 
+    /**
+     * Para nao calcular as forcas de quem dorme: o proximo passo o deixa quieto, sem compara-las com as de quando ele parou.
+     *
+     * @return falso se ele esta acordado, e as forcas sao necessarias
+     */
+    public boolean leaveAsleep(int id) {
+        Entry e = require(id);
+        e.left = e.activity == Activity.SLEEPING && e.maxPointSpeed() <= SLEEP_SPEED;
+        return e.left;
+    }
+
     /** Contatos usados no ultimo passo, ja reduzidos (diagnostico). */
     public int contactCount() {
         return contactCount;
@@ -235,6 +248,11 @@ public final class CollisionWorld {
                 e.activity = e.maxPointSpeed() > 0.0 ? Activity.ACTIVE : Activity.SLEEPING;
                 continue;
             }
+            boolean left = e.left;
+            e.left = false;
+            if (left && e.activity == Activity.SLEEPING) {
+                continue;
+            }
             if (e.activity == Activity.SLEEPING && (changed(e.body.force(), e.restForce, e.body.massKg())
                     || changed(e.body.torque(), e.restTorque, e.body.massKg()) || e.maxPointSpeed() > SLEEP_SPEED)) {
                 wake(e);
@@ -248,9 +266,11 @@ public final class CollisionWorld {
         }
         if (entries.values().stream().anyMatch(e -> e.activity == Activity.ACTIVE)) {
             double speed = 0.0;
+            boolean several = entries.values().stream().filter(e -> e.activity == Activity.ACTIVE).count() > 1; // sozinho, nao ha a quem poupar
             for (Entry e : entries.values()) {
                 if (e.activity == Activity.ACTIVE) {
-                    speed = Math.max(speed, e.maxPointSpeed() + dt * e.body.force().length() / e.body.massKg());
+                    double own = e.maxPointSpeed() + dt * e.body.force().length() / e.body.massKg();
+                    speed = own <= speed || several && own * dt > MAX_MOTION && alone(e, dt) ? speed : own;
                 }
             }
             int detections = (int) Math.clamp(Math.ceil(speed * dt / MAX_MOTION), 1, MAX_DETECTIONS);
@@ -267,6 +287,23 @@ public final class CollisionWorld {
             }
             e.body.clearForces();
         }
+    }
+
+    /** Nada no caminho dele neste passo, nem terreno nem outro corpo: um aviao no ar nao obriga os carros a passos menores. */
+    private boolean alone(Entry e, double dt) {
+        bounds(e, margin(e, dt) + 1.0);
+        if (!terrain.isOpen(new GridPos(floor(e.min.x), floor(e.min.y), floor(e.min.z)), new GridPos(floor(e.max.x), floor(e.max.y), floor(e.max.z)))) {
+            return false;
+        }
+        for (Entry other : entries.values()) {
+            if (other != e) {
+                bounds(other, margin(other, dt));
+                if (overlap(e, other)) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     private static boolean changed(Vector3dc now, Vector3dc then, double mass) {
@@ -375,8 +412,8 @@ public final class CollisionWorld {
     }
 
     private void rest(Entry e, double dt) {
-        if (e.maxPointSpeed() > SLEEP_SPEED || previous.keySet().stream().noneMatch(p -> p.a == e.id || p.b == e.id)) {
-            e.stillFor = 0.0; // em movimento, ou parado no ar por acaso (topo de um salto)
+        if (e.maxPointSpeed() > SLEEP_SPEED) {
+            e.stillFor = 0.0; // no topo de um salto ele fica parado por muito menos que o tempo de adormecer
             return;
         }
         e.stillFor += dt;

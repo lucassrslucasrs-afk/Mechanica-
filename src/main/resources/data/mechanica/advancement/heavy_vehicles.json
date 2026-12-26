@@ -1,0 +1,41 @@
+{
+  "parent": "mechanica:control",
+  "display": {
+    "icon": {
+      "id": "mechanica:heavy_gearbox"
+    },
+    "title": {
+      "translate": "technology.mechanica.heavy_vehicles"
+    },
+    "description": {
+      "translate": "technology.mechanica.heavy_vehicles.about"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "heavy_gearbox": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:control": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:heavy_gearbox"
+          }
+        ]
+      }
+    }
+  }
+}

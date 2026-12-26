@@ -1,0 +1,92 @@
+{
+  "parent": "mechanica:machining",
+  "display": {
+    "icon": {
+      "id": "mechanica:propeller"
+    },
+    "title": {
+      "translate": "technology.mechanica.aviation"
+    },
+    "description": {
+      "translate": "technology.mechanica.aviation.about"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "propeller": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:cutting": true,
+                  "mechanica:machining": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:propeller"
+          }
+        ]
+      }
+    },
+    "wing": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:cutting": true,
+                  "mechanica:machining": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:wing"
+          }
+        ]
+      }
+    },
+    "control_surface": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:cutting": true,
+                  "mechanica:machining": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:control_surface"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -29,6 +29,19 @@
 | 8 | **Alto desempenho** | Motores modulares, Precisão | módulos de turbina e de acionamento |
 | 8 | **Produção em massa** | Motores modulares, Precisão, Corte | núcleo de processamento |
 
+### Acrescentadas na expansão dos veículos
+| Nível | Tecnologia | Precisa de | Prova |
+|---|---|---|---|
+| 7 | Motores por peças | Usinagem | bloco de motor, virabrequim, alimentador |
+| 7 | Tração elétrica | Corte, Usinagem | carcaça, estator, controlador |
+| 7 | Navegação | Usinagem | casco e hélice de barco |
+| 7 | Aviação | Corte, Usinagem | hélice, asa, superfície de controle |
+| 8 | Submarinos | Navegação | tanque de lastro, escotilha |
+| 8 | Jatos | Precisão | bloco e turbina de jato |
+| 8 | Veículos pesados | Controle industrial | caixa de marchas pesada |
+| 8 | Plasma | Tração elétrica | núcleo de plasma |
+| 9 | **Propulsão avançada** | Jatos, Plasma | propulsor, reator, giroscópio |
+
 *(Corrigida no Módulo 52: a usinagem depende do tratamento térmico, porque só uma ferramenta temperada corta aço.)*
 
 ## No jogo

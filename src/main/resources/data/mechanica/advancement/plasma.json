@@ -1,0 +1,41 @@
+{
+  "parent": "mechanica:electric_drive",
+  "display": {
+    "icon": {
+      "id": "mechanica:plasma_core"
+    },
+    "title": {
+      "translate": "technology.mechanica.plasma"
+    },
+    "description": {
+      "translate": "technology.mechanica.plasma.about"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "plasma_core": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:electric_drive": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:plasma_core"
+          }
+        ]
+      }
+    }
+  }
+}

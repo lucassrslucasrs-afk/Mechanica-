@@ -201,4 +201,46 @@ class OptimizationTest {
         }
         assertTrue(runs.get(0).get(299).position().y < 8);
     }
+
+    /** Um corpo parado e deixado em paz sem ninguem calcular o peso dele, e acorda se o chao sai de baixo. */
+    @Test
+    void aSleeperIsLeftAloneUntilTheGroundGoes() {
+        boolean[] floor = {true};
+        TerrainView ground = new TerrainView() {
+            @Override
+            public boolean isLoaded(GridPos p) {
+                return true;
+            }
+
+            @Override
+            public CellShape shape(GridPos p) {
+                return p.y() < 0 && floor[0] ? CellShape.FULL : CellShape.EMPTY;
+            }
+        };
+        MassProperties.Accumulator mass = new MassProperties.Accumulator();
+        mass.addBlock(700, 0.5, 0.5, 0.5);
+        RigidBody body = new RigidBody(mass.build(), new BodyState(new Vector3d(0.5, 0.5, 0.5), new Quaterniond(), new Vector3d(), new Vector3d()));
+        CollisionWorld world = new CollisionWorld(ground);
+        int id = world.add(body, new BodyShape(Map.of(new GridPos(0, 0, 0), CellShape.solid(Surface.DEFAULT))));
+        int asleep = 0;
+        for (int t = 0; t < 200; t++) {
+            if (world.leaveAsleep(id)) {
+                asleep++;
+            } else {
+                body.applyGravity(1);
+            }
+            world.step(DT);
+        }
+        assertTrue(asleep > 150, "dormiu " + asleep);
+        assertEquals(0.5, body.position().y(), 0.02);
+        floor[0] = false;
+        world.onTerrainChanged(new GridPos(0, -1, 0));
+        for (int t = 0; t < 60; t++) {
+            if (!world.leaveAsleep(id)) {
+                body.applyGravity(1);
+            }
+            world.step(DT);
+        }
+        assertTrue(body.position().y() < -2.0, "" + body.position());
+    }
 }

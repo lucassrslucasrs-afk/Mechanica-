@@ -154,6 +154,10 @@ public final class StructureManager {
         /** Velocidade no passo anterior (m/s). */
         double lastSpeed;
         long lastHorn;
+        /** Havia piloto no ultimo passo calculado. */
+        boolean manned;
+        /** Parado, desligado e fora das contas neste tick. */
+        boolean asleep;
         /** Velocidades guardadas enquanto espera o mundo carregar a frente; nulo se nao espera. */
         Vector3d[] waiting;
         /** Nulo ate alguem abrir um. */
@@ -581,6 +585,9 @@ public final class StructureManager {
         }
         a.keys = keys;
         a.keysAge = 0;
+        if (!keys.equals(PilotKeys.NONE) || !actions.equals(PilotActions.NONE)) {
+            collisions.wake(a.bodyId);
+        }
         if (actions.engine()) {
             a.vehicle.turnKey(a.built == null ? a.vehicle.parts().installedWatts() : a.stores.crankWatts());
         }
@@ -750,6 +757,14 @@ public final class StructureManager {
                 if (!clear(a)) {
                     continue;
                 }
+                if (parked(a) && collisions.leaveAsleep(a.bodyId)) {
+                    a.asleep = true;
+                    if (a.vehicle != null) {
+                        a.stores.rest(TICK_SECONDS); // o motor ainda esfria
+                    }
+                    continue;
+                }
+                a.asleep = false;
                 AirState air = AirState.still(a.body.position().y() - level.getSeaLevel(), 1.0);
                 if (a.vehicle == null) {
                     a.body.applyGravity(1.0);
@@ -794,7 +809,7 @@ public final class StructureManager {
                 if (time % PANEL_INTERVAL == 0 && a.vehicle != null && a.vehicle.instruments() != null) {
                     StructureNetwork.sendPanel(a.entity, panel(a.structure.id()));
                 }
-                if (time % PANEL_INTERVAL == 0 && !a.moving.isEmpty()) {
+                if (time % (a.asleep ? MOTION_REFRESH : PANEL_INTERVAL) == 0 && !a.moving.isEmpty()) {
                     float[] now = a.moving.read(a.built, a.vehicle, a.body, a.stores.generatorShafts());
                     if (time % MOTION_REFRESH == 0 || !Arrays.equals(now, a.motions)) {
                         a.motions = now;
@@ -851,8 +866,22 @@ public final class StructureManager {
         collisions.wake(a.bodyId);
     }
 
+    /** Nada nele muda sozinho: desligado, no seco, e ninguem mexe nos comandos nem o empurra. */
+    private boolean parked(Active a) {
+        if (a.hull.afloat() || a.hull.flooded() > 0.0 || hands.hold(a.structure.id())) {
+            return false;
+        }
+        return a.vehicle == null || !a.vehicle.running() && !a.vehicle.cranking() && a.keys.equals(PilotKeys.NONE) && a.vehicle.parts().aerostat() == null && a.vehicle.instruments() != null
+                && a.manned == manned(a);
+    }
+
+    private static boolean manned(Active a) {
+        return a.entity != null && !a.entity.isRemoved() && a.entity.pilot() != null;
+    }
+
     private void drive(Active a, AirState air) {
-        boolean manned = a.entity != null && !a.entity.isRemoved() && a.entity.pilot() != null;
+        boolean manned = manned(a);
+        a.manned = manned;
         if (!manned || ++a.keysAge > KEYS_TIMEOUT) {
             a.keys = PilotKeys.NONE;
         }

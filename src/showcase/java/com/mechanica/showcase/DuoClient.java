@@ -252,6 +252,18 @@ final class DuoClient {
                     photo(game, step);
                 }
             }
+            case "nave_sobe", "nave_anda", "nave_auto" -> {
+                game.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                if (ana()) {
+                    if (tick == 1 && !step.equals("nave_anda")) {
+                        KeyMapping.click(InputConstants.getKey(step.equals("nave_sobe") ? GLFW.GLFW_KEY_R : GLFW.GLFW_KEY_O, 0));
+                    }
+                    keys(game, step.equals("nave_anda") ? 1 : 0, 0, step.equals("nave_sobe") && tick > 50 && tick < 110);
+                }
+                if (tick % 60 == 50) {
+                    photo(game, step);
+                }
+            }
             default -> {
                 if (step.startsWith("muitos") || step.equals("vazio")) {
                     game.options.setCameraType(CameraType.FIRST_PERSON);

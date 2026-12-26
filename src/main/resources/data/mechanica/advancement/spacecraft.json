@@ -1,0 +1,92 @@
+{
+  "parent": "mechanica:plasma",
+  "display": {
+    "icon": {
+      "id": "mechanica:plasma_thruster"
+    },
+    "title": {
+      "translate": "technology.mechanica.spacecraft"
+    },
+    "description": {
+      "translate": "technology.mechanica.spacecraft.about"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "plasma_thruster": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:jets": true,
+                  "mechanica:plasma": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:plasma_thruster"
+          }
+        ]
+      }
+    },
+    "plasma_reactor": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:jets": true,
+                  "mechanica:plasma": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:plasma_reactor"
+          }
+        ]
+      }
+    },
+    "gyroscope": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:jets": true,
+                  "mechanica:plasma": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:gyroscope"
+          }
+        ]
+      }
+    }
+  }
+}

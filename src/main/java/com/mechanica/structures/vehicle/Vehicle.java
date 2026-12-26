@@ -677,15 +677,23 @@ public final class Vehicle {
         double even = body.massKg() / parts.wheels().size();
         double stable = stableSink(body);
         double[] rest = WheelLoads.of(parts.wheels(), body.mass(), axes);
+        Wheel.Touch[] touches = new Wheel.Touch[push.length];
+        for (int i = 0; i < touches.length; i++) {
+            Wheel w = parts.wheels().get(i);
+            touches[i] = w.folds() && folded > 0.0 ? null : w.touch(body, terrain, axes, steering);
+            grounded |= touches[i] != null;
+            axles[i] = touches[i] == null ? w.travelMeters() : axles[i];
+        }
         // amortecedor e pneu sao fortes demais para um passo direto em veiculos leves
-        ImplicitLoad.apply(body, b -> {
-            for (int i = 0; i < push.length; i++) {
-                double axle = parts.wheels().get(i).folds() && folded > 0.0 ? Double.NaN : parts.wheels().get(i).apply(b, terrain, axes, even, rest[i], stable, Constants.STANDARD_GRAVITY, push[i], brakes[i], steering);
-                boolean touching = !Double.isNaN(axle);
-                grounded |= touching;
-                axles[i] = touching ? axle : parts.wheels().get(i).travelMeters();
-            }
-        }, seconds);
+        if (grounded) {
+            ImplicitLoad.apply(body, b -> {
+                for (int i = 0; i < push.length; i++) {
+                    if (touches[i] != null) {
+                        axles[i] = parts.wheels().get(i).apply(b, touches[i], even, rest[i], stable, Constants.STANDARD_GRAVITY, push[i], brakes[i]);
+                    }
+                }
+            }, seconds);
+        }
         if (car) {
             steady(body, seconds);
         }

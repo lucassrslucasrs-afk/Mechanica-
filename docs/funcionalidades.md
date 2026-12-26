@@ -23,7 +23,7 @@
 | Logística | esteira, elevador, calha, classificador, desvio, carregador, expedidor, posto |
 | Armazenamento | contêiner, caixa a granel, reservatório, central de armazém |
 | Gestão | mesa de produção com gargalos e estoque |
-| Progressão | 22 tecnologias |
+| Progressão | 31 tecnologias, da força mecânica às naves |
 | Mundo | peças em 15 tipos de baú, 8 trocas com aldeões |
 | Multijogador | carona, corpos pesados erguidos por duas pessoas, permissões por dono ou equipe, também nos veículos: `jogar-junto.md` |
 | Outros mods | receitas no JEI; respeita terrenos protegidos |

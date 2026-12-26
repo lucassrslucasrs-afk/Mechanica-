@@ -60,6 +60,7 @@ public final class DuoServer {
     private static final int CAR_Z = 0;
     private static final int RAFT_X = 20;
     private static final int STONE_X = -20;
+    private static final int CRAFT_X = 60;
     private static final int COLUMNS = 20;
     private static final int CROWD_X = -58;
     private static final int CROWD_Z = 40;
@@ -77,6 +78,7 @@ public final class DuoServer {
     private static final List<Step> STEPS = List.of(new Step("monta", 160), new Step("ocupado", 60), new Step("senta", 80), new Step("dirige", 180), new Step("para", 80),
             new Step("rede_ruim", 60), new Step("dirige_ruim", 180), new Step("para_ruim", 80), new Step("rede_boa", 60), new Step("sai", 200), new Step("volta", 500), new Step("so_a_dona", 60), new Step("aberto", 80),
             new Step("pedra", 100), new Step("pedra_uma", 80), new Step("pedra_duas", 120), new Step("sobe", 100), new Step("em_cima", 160), new Step("em_cima_para", 60),
+            new Step("nave", 120), new Step("nave_sobe", 180), new Step("nave_anda", 160), new Step("nave_auto", 700),
             new Step("vazio", 100), new Step("muitos_10", 160, 10), new Step("muitos_25", 160, 25), new Step("muitos_50", 160, 50), new Step("muitos_100", 200, 100),
             new Step("muitos_parados", 200, -1), new Step("receitas", 160), new Step("fim", 60));
 
@@ -156,6 +158,13 @@ public final class DuoServer {
             click(level, bia, new BlockPos(STONE_X, GROUND + 2, CAR_Z));
         } else if (tick == 30 && s.name().equals("sobe")) {
             click(level, ana, new BlockPos(RAFT_X, GROUND + 2, CAR_Z));
+        } else if (tick == 30 && s.name().equals("nave")) {
+            click(level, ana, new BlockPos(CRAFT_X, GROUND + 3, CAR_Z - 2));
+        } else if (tick == 60 && s.name().equals("nave") && ana.getVehicle() instanceof StructureEntity craft) {
+            int free = 1 - craft.cabin().pilot();
+            Vector3d seat = craft.cabin().seatPoint(free, craft.replica().current());
+            bia.connection.teleport(seat.x, seat.y, seat.z, 0.0F, 10.0F);
+            LogUtils.getLogger().info("[duo] Bia no banco da nave: {}", craft.sit(bia, free));
         } else if (tick == 70 && s.name().equals("sobe")) {
             bia.connection.teleport(RAFT_X + 0.5, GROUND + 4.0, CAR_Z - 2.0, 0.0F, 10.0F);
         }
@@ -257,6 +266,14 @@ public final class DuoServer {
                 raft.glue(raft.at(2, -1, 1), raft.at(4, 1, 2));
                 walk(ana, RAFT_X + 0.5, CAR_Z + 3.5, 180.0F);
                 bia.connection.teleport(RAFT_X + 6.5, GROUND, CAR_Z + 0.5, 90.0F, 10.0F);
+            }
+            case "nave" -> {
+                Garage.craft(new Garage.Yard(level, ana, CRAFT_X, CAR_Z), new BlockPos(CRAFT_X + 150, GROUND, CAR_Z + 350));
+                for (ServerPlayer p : List.of(ana, bia)) {
+                    p.stopRiding();
+                }
+                walk(ana, CRAFT_X + 0.5, CAR_Z + 2.5, 180.0F);
+                walk(bia, CRAFT_X + 4.5, CAR_Z - 2.5, 90.0F);
             }
             case "vazio" -> {
                 for (ServerPlayer p : List.of(ana, bia)) {

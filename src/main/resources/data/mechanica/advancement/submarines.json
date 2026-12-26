@@ -1,0 +1,65 @@
+{
+  "parent": "mechanica:naval",
+  "display": {
+    "icon": {
+      "id": "mechanica:ballast_tank"
+    },
+    "title": {
+      "translate": "technology.mechanica.submarines"
+    },
+    "description": {
+      "translate": "technology.mechanica.submarines.about"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "ballast_tank": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:naval": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:ballast_tank"
+          }
+        ]
+      }
+    },
+    "hatch": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:naval": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:hatch"
+          }
+        ]
+      }
+    }
+  }
+}

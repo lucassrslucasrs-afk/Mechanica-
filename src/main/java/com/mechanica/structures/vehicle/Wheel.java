@@ -53,34 +53,40 @@ public record Wheel(Vector3dc mount, WheelTraction traction, double travelMeters
     /** @param distance do topo da suspensao ate o chao, como se ele fosse plano na altura em que o pneu encosta */
     private record Ground(double distance, double friction) {}
 
+    /** Onde a roda encosta: so depende da pose do veiculo, e nao da velocidade, entao vale para o passo todo. */
+    record Touch(Vector3dc top, Vector3dc up, Vector3dc heading, Ground ground) {}
+
     /** @param mount topo do bloco da roda */
     static Wheel of(WheelSpec spec, Vector3dc mount, double steer) {
         return new Wheel(mount, new WheelTraction(spec.size().radius(), spec.size().rolling()), AXLE_DROP + (spec.folds() ? LEG : 0.0) + spec.suspension().sink(), steer, spec.suspension(), spec.folds());
     }
 
+    /** @param steerRad volante; positivo = direita @return nulo no ar */
+    Touch touch(RigidBody body, TerrainView terrain, FlightAxes axes, double steerRad) {
+        Vector3d top = body.toWorld(mount, new Vector3d());
+        Vector3d up = body.orientation().transform(axes.up(), new Vector3d());
+        Vector3d heading = heading(axes, steerRad);
+        body.orientation().transform(heading);
+        Ground ground = tread(terrain, top, new Vector3d(up).negate(), heading, travelMeters + traction.radiusMeters());
+        return ground == null ? null : new Touch(top, up, heading, ground);
+    }
+
     /**
+     * @param touch de {@link #touch}, nesta mesma pose
      * @param shareKg massa do veiculo dividida pelas rodas: da a dureza da mola
      * @param stable o maximo que a mola pode ceder (m) sem o veiculo tombar sozinho: um alto e estreito fica mais duro
      * @param restKg massa que esta roda sustenta com o veiculo parado: a mola ja vem apertada para ela, e ele fica nivelado
      * @param driveNewtons forca pedida ao motor, para a frente
      * @param brake de 0 a 1
-     * @param steerRad volante; positivo = direita
-     * @return do topo da suspensao ate o eixo (m), como a mola esta agora; NaN no ar
+     * @return do topo da suspensao ate o eixo (m), como a mola esta agora
      */
-    double apply(RigidBody body, TerrainView terrain, FlightAxes axes, double shareKg, double restKg, double stable, double gravity, double driveNewtons, double brake,
-                  double steerRad) {
-        Vector3d top = body.toWorld(mount, new Vector3d());
-        Vector3d up = body.orientation().transform(axes.up(), new Vector3d());
+    double apply(RigidBody body, Touch touch, double shareKg, double restKg, double stable, double gravity, double driveNewtons, double brake) {
+        Ground ground = touch.ground;
+        Vector3dc up = touch.up;
         double length = travelMeters + traction.radiusMeters();
-        Vector3d heading = heading(axes, steerRad);
-        body.orientation().transform(heading);
-        Ground ground = tread(terrain, top, new Vector3d(up).negate(), heading, length);
-        if (ground == null) {
-            return Double.NaN;
-        }
-        Vector3d point = new Vector3d(top).fma(-ground.distance, up);
+        Vector3d point = new Vector3d(touch.top).fma(-ground.distance, up);
         // o chao de blocos e plano: ele empurra para cima, e nao para onde a carroceria inclinou, senao ela puxaria para o lado
-        Vector3d normal = up.y > UPRIGHT ? new Vector3d(0.0, 1.0, 0.0) : up;
+        Vector3dc normal = up.y() > UPRIGHT ? new Vector3d(0.0, 1.0, 0.0) : up;
         Vector3d v = body.velocityAt(point, new Vector3d());
         double weight = shareKg * gravity;
         double stiffness = weight / Math.min(stable, suspension.sink());
@@ -93,7 +99,7 @@ public record Wheel(Vector3dc mount, WheelTraction traction, double travelMeters
         // o que passa do peso ergue o veiculo so ate certa velocidade: um degrau o levanta sem arremessar
         double extra = Math.max(0.0, load - restKg * gravity);
         load -= extra * Math.clamp(v.dot(normal) / RISE_SPEED, 0.0, 1.0);
-        Vector3d forward = heading;
+        Vector3d forward = new Vector3d(touch.heading);
         forward.fma(-forward.dot(normal), normal).normalize();
         Vector3d side = forward.cross(normal, new Vector3d());
         double along = v.dot(forward);
@@ -139,12 +145,17 @@ public record Wheel(Vector3dc mount, WheelTraction traction, double travelMeters
         Ground best = null;
         GridPos last = null;
         for (double d = 0.0; d <= length + RAY_STEP; d += RAY_STEP) {
-            GridPos p = new GridPos((int) Math.floor(from.x() + d * dir.x()), (int) Math.floor(from.y() + d * dir.y()),
-                    (int) Math.floor(from.z() + d * dir.z()));
-            if (p.equals(last) || !terrain.isLoaded(p)) {
+            int x = (int) Math.floor(from.x() + d * dir.x());
+            int y = (int) Math.floor(from.y() + d * dir.y());
+            int z = (int) Math.floor(from.z() + d * dir.z());
+            if (last != null && last.x() == x && last.y() == y && last.z() == z) {
                 continue;
             }
+            GridPos p = new GridPos(x, y, z);
             last = p;
+            if (!terrain.isLoaded(p)) {
+                continue;
+            }
             CellShape shape = terrain.shape(p);
             for (CellBox b : shape.boxes()) {
                 double hit = Ray.enter(from, dir, p.x() + b.minX(), p.y() + b.minY(), p.z() + b.minZ(),

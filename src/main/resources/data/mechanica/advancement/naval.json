@@ -1,0 +1,65 @@
+{
+  "parent": "mechanica:machining",
+  "display": {
+    "icon": {
+      "id": "mechanica:boat_screw"
+    },
+    "title": {
+      "translate": "technology.mechanica.naval"
+    },
+    "description": {
+      "translate": "technology.mechanica.naval.about"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "boat_hull": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:machining": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:boat_hull"
+          }
+        ]
+      }
+    },
+    "boat_screw": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:machining": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:boat_screw"
+          }
+        ]
+      }
+    }
+  }
+}
