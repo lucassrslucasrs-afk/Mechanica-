@@ -1013,7 +1013,7 @@ final class Garage {
     }
 
     /** Nave cargueira de 13 x 7 x 41: doze propulsores grandes, seis reatores, seis baterias e 15 armazens de pedra. O painel fica em (2, 0, 1). */
-    static void hauler(Yard y) {
+    static void freightCraft(Yard y) {
         for (int back = 0; back < 40; back++) {
             for (int left = -4; left <= 4; left++) {
                 for (int up = 0; up <= 5; up++) {

@@ -316,7 +316,7 @@ final class TestDrive {
         Garage.jet(new Garage.Yard(level, player, RIDES.get(24).x(), parkZ + 1));
         Garage.freighter(new Garage.Yard(level, player, RIDES.get(25).x(), parkZ + 3));
         Garage.craft(new Garage.Yard(level, player, RIDES.get(26).x(), parkZ + 2), new BlockPos(RIDES.get(26).x() + 300, GROUND, parkZ + 900));
-        Garage.hauler(new Garage.Yard(level, player, RIDES.get(27).x(), parkZ + 2));
+        Garage.freightCraft(new Garage.Yard(level, player, RIDES.get(27).x(), parkZ + 2));
         Shelf.build(level);
     }
 }

@@ -177,9 +177,17 @@ final class Hover {
     /** Volta para a altura em que o piloto soltou o comando. */
     private double holding(RigidBody body, double seconds) {
         double y = body.position().y();
-        hold = Double.isNaN(hold) ? y + 0.5 * body.velocity().y() : hold;
-        lost = Math.clamp(lost + SETTLE * (hold - y) * seconds, -MAX_LOST, MAX_LOST); // o vento em baixo do casco levanta ou afunda
+        hold = Double.isNaN(hold) ? y + stopping(body.velocity().y()) : hold;
+        boolean near = Math.abs(hold - y) < 1.0 && Math.abs(body.velocity().y()) < 1.0; // antes disso, acumularia a propria chegada
+        lost = !near ? lost : Math.clamp(lost + SETTLE * (hold - y) * seconds, -MAX_LOST, MAX_LOST); // o vento em baixo do casco levanta ou afunda
         return Math.clamp(HOLD_GAIN * (hold - y) + lost, -CLIMB, CLIMB);
+    }
+
+    /** Quanto ela ainda sobe ou desce ate parar (m): primeiro com o freio todo, depois cada vez mais suave. */
+    private static double stopping(double speed) {
+        double soft = MAX_CLIMB_ACCELERATION / CLIMB_GAIN;
+        double v = Math.abs(speed);
+        return Math.signum(speed) * (v <= soft ? v / CLIMB_GAIN : soft / CLIMB_GAIN + (v * v - soft * soft) / (2.0 * MAX_CLIMB_ACCELERATION));
     }
 
     private static double sink(double height) {
