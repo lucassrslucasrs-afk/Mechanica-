@@ -24,9 +24,12 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Lataria: chapa leve que segura o veiculo como a armacao e se pinta com corante. A frente das inclinadas e o lado baixo. */
+/**
+ * Lataria e casco de barco: chapas leves que seguram o veiculo como a armacao e se pintam com corante. A frente da lataria inclinada e o
+ * lado baixo; a do casco inclinado e a proa, que avanca por cima da agua.
+ */
 public final class BodyPanelBlock extends HorizontalDirectionalBlock implements FixedMass {
-    public enum Form { FULL, SLOPE, WINDSHIELD }
+    public enum Form { FULL, SLOPE, WINDSHIELD, BOW }
 
     public static final EnumProperty<DyeColor> COLOR = EnumProperty.create("color", DyeColor.class);
     private static final int STEPS = 4;
@@ -56,6 +59,15 @@ public final class BodyPanelBlock extends HorizontalDirectionalBlock implements 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+    }
+
+    /** Nao deixa a agua passar. */
+    boolean sealed() {
+        return form != Form.WINDSHIELD;
+    }
+
+    boolean sloped() {
+        return form == Form.SLOPE || form == Form.BOW;
     }
 
     /** Um corante pinta uma peca. */
@@ -91,12 +103,13 @@ public final class BodyPanelBlock extends HorizontalDirectionalBlock implements 
         for (int i = 0; i < STEPS; i++) { // sobe da frente para tras
             double a = 16.0 * i / STEPS;
             double b = 16.0 * (i + 1) / STEPS;
-            double low = form == Form.SLOPE ? 0.0 : a;
+            double low = form == Form.SLOPE ? 0.0 : form == Form.BOW ? 16.0 - b : a;
+            double high = form == Form.BOW ? 16.0 : b;
             out = Shapes.or(out, switch (state.getValue(FACING)) {
-                case SOUTH -> Block.box(0, low, 16 - b, 16, b, 16 - a);
-                case WEST -> Block.box(a, low, 0, b, b, 16);
-                case EAST -> Block.box(16 - b, low, 0, 16 - a, b, 16);
-                default -> Block.box(0, low, a, 16, b, b);
+                case SOUTH -> Block.box(0, low, 16 - b, 16, high, 16 - a);
+                case WEST -> Block.box(a, low, 0, b, high, 16);
+                case EAST -> Block.box(16 - b, low, 0, 16 - a, high, 16);
+                default -> Block.box(0, low, a, 16, high, b);
             });
         }
         return out;

@@ -80,7 +80,7 @@ public final class MechanicaClient {
     }
 
     private static Block[] painted() {
-        return new Block[] {ModBlocks.CAR_BODY.get(), ModBlocks.CAR_SLOPE.get(), ModBlocks.WINDSHIELD.get()};
+        return new Block[] {ModBlocks.CAR_BODY.get(), ModBlocks.CAR_SLOPE.get(), ModBlocks.WINDSHIELD.get(), ModBlocks.BOAT_HULL.get(), ModBlocks.BOAT_BOW.get()};
     }
 
     private static void blockColors(RegisterColorHandlersEvent.Block event) {

@@ -9,6 +9,7 @@ import com.mechanica.physics.body.BodyState;
 import com.mechanica.physics.body.MassProperties;
 import com.mechanica.physics.body.RigidBody;
 import com.mechanica.physics.buoyancy.GasCell;
+import com.mechanica.physics.buoyancy.Hull;
 import com.mechanica.physics.collision.BodyShape;
 import com.mechanica.physics.collision.CollisionWorld;
 import com.mechanica.physics.propulsion.AirState;
@@ -43,6 +44,7 @@ import com.mechanica.structures.vehicle.Vehicle;
 import com.mechanica.structures.vehicle.VehicleBlock;
 import com.mechanica.structures.vehicle.VehicleBuilder;
 import com.mechanica.structures.vehicle.VehicleKind;
+import com.mechanica.structures.vehicle.VehicleState;
 import com.mechanica.world.effect.Effects;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -90,6 +92,7 @@ public final class StructureManager {
     private static final int STORES_INTERVAL = 20;
     private static final int STEAM_TICKS = 8;
     private static final int HORN_TICKS = 12;
+    private static final double SHOWN_FLOOD = 0.02;
     private static final double TRUNK_REACH = 10.0;
     /** O kit de teste nao gasta nada (W). */
     private static final double KIT_SUPPLY = 1.0e12;
@@ -108,6 +111,7 @@ public final class StructureManager {
         final VehicleStores stores;
         final SortedMap<GridPos, VehicleBlock> blocks;
         final VehicleMotions moving;
+        final Hull hull;
         /** Nulo se esta solta. */
         MountedBody held;
         /** Ultimos valores enviados, um por peca de {@link #moving}. */
@@ -142,6 +146,7 @@ public final class StructureManager {
             this.motions = new float[moving.size()];
             this.mass = body.mass();
             this.cabin = VehicleBlocks.cabinOf(structure);
+            this.hull = Hulls.of(structure, cabin.hasPilotSeat() ? cabin.axes() : null);
             this.held = mount == null ? null : new MountedBody(mount, body, bodyId, structure.parts().size());
             if (held == null && cabin.hasPilotSeat()) { // presa num mancal ou pistao, ninguem a pilota
                 this.built = VehicleBuilder.build(blocks, DriveBlocks.of(structure), structure.parts().keySet(), mass, cabin.axes(), stores.gasKg());
@@ -332,7 +337,14 @@ public final class StructureManager {
                     StructureRecord.Exchange.TAKEN, request.seed(), QuarterTurn.NONE, StructureRecord.SAVES_TO_CONFIRM), mount);
             data.records.put(s.id(), r);
             flush();
-            activate(r);
+            Hull hull = activate(r).hull;
+            if (mount == null) {
+                List<GridPos> left = new ArrayList<>();
+                for (Set<GridPos> some : List.of(s.parts().keySet(), hull.dry())) {
+                    some.forEach(p -> left.add(new GridPos(p.x() + request.seed().x(), p.y() + request.seed().y(), p.z() + request.seed().z())));
+                }
+                Hulls.fill(level, left);
+            }
         }
         return result;
     }
@@ -373,6 +385,10 @@ public final class StructureManager {
                 if (holder != null) {
                     holder.settled(a.held.mount());
                 }
+                Hulls.drain(level, a.hull.dry(), p -> {
+                    GridPos q = fit.turn().rotate(p);
+                    return new GridPos(q.x() + fit.origin().x(), q.y() + fit.origin().y(), q.z() + fit.origin().z());
+                });
                 deactivate(id);
                 data.records.put(id, new StructureRecord<>(copy, a.body.state(), new StructureRecord.Pending(
                         StructureRecord.Exchange.PLACED, fit.origin(), fit.turn(), StructureRecord.SAVES_TO_CONFIRM), mountOf(a)));
@@ -474,6 +490,9 @@ public final class StructureManager {
 
     public VehicleBuilder.Advice advice(UUID id) {
         Active a = active.get(id);
+        if (a.vehicle != null && a.vehicle.kind() == VehicleKind.BOAT && a.mass.massKg() > a.hull.capacity() * Hulls.water()) {
+            return VehicleBuilder.Advice.SINKS;
+        }
         return a.vehicle == null ? VehicleBuilder.Advice.NONE : VehicleBuilder.advice(a.vehicle, a.mass, a.drag);
     }
 
@@ -499,7 +518,11 @@ public final class StructureManager {
     /** O que o painel do piloto mostra agora. */
     public Instruments panel(UUID id) {
         Active a = active.get(id);
-        return a.vehicle.instruments().withEngine(a.stores.fuelFraction(), a.stores.fuelMinutes(), a.stores.hottestCelsius(), a.stores.electric().charge(), a.stores.electric().minutes(), a.stores.warnings());
+        Set<VehicleState.Warning> more = a.stores.warnings();
+        if (a.hull.flooded() > SHOWN_FLOOD) {
+            more.add(VehicleState.Warning.FLOODED);
+        }
+        return a.vehicle.instruments().withEngine(a.stores.fuelFraction(), a.stores.fuelMinutes(), a.stores.hottestCelsius(), a.stores.electric().charge(), a.stores.electric().minutes(), more);
     }
 
     /** Falso so se ha motor e nenhum tem com que girar. */
@@ -634,6 +657,7 @@ public final class StructureManager {
                     drive(a, air);
                 }
                 a.drag.apply(a.body, air);
+                a.hull.tick(a.body, terrain, Hulls.water(), TICK_SECONDS);
             }
             hands.pull();
             collisions.step(TICK_SECONDS);
@@ -699,6 +723,7 @@ public final class StructureManager {
         if (!manned || ++a.keysAge > KEYS_TIMEOUT) {
             a.keys = PilotKeys.NONE;
         }
+        a.vehicle.setWater(Hulls.water());
         a.vehicle.setPushed(hands.hold(a.structure.id()));
         double supply = a.built == null ? KIT_SUPPLY : a.stores.availableWatts(TICK_SECONDS);
         a.vehicle.tick(a.body, manned ? a.keys : null, supply, air, level.getSeaLevel(), collisions.terrain(), TICK_SECONDS);

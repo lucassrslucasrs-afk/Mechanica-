@@ -19,11 +19,13 @@ public record VehicleBlock(Kind kind, Face facing, boolean upright, PartSpec spe
         ENVELOPE,
         COCKPIT,
         /** Leva o volante ate as rodas. */
-        STEERING_ROD;
+        STEERING_ROD,
+        /** Leme de barco. */
+        RUDDER;
 
         /** Verdadeiro se tem uma peca que se mexe enquanto o veiculo anda. */
         public boolean moves() {
-            return this == PROPELLER || this == CONTROL_SURFACE || this == WHEEL || this == ENGINE;
+            return this == PROPELLER || this == CONTROL_SURFACE || this == WHEEL || this == ENGINE || this == RUDDER;
         }
 
         /** Verdadeiro se acompanha o volante. */
@@ -33,7 +35,7 @@ public record VehicleBlock(Kind kind, Face facing, boolean upright, PartSpec spe
 
         /** Verdadeiro se nao pega vento como um bloco inteiro: a conta da peca ja inclui, ou, na barra, e quase nada. */
         public boolean hasOwnDrag() {
-            return this == PROPELLER || this == WING || this == CONTROL_SURFACE || this == STEERING_ROD;
+            return this == PROPELLER || this == WING || this == CONTROL_SURFACE || this == STEERING_ROD || this == RUDDER;
         }
     }
 

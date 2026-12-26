@@ -21,6 +21,8 @@ def engine_heavy(): return pulses(2, 16, [(48, 1.1, .06), (96, .8, .035), (190, 
 def propeller():
     blade = noise(2, 41, 70, 900, -.5) * wave(2, 13, .85) + .5 * noise(2, 42, 500, 2600, -.5) * wave(2, 13, .9, .7)
     return blade + .5 * tone(2, 52, (1, .6, .35))
+# agua batida pela helice: borbulha grave e espuma
+def wake(): return noise(2, 57, 60, 700, -.7) * wave(2, 9, .5) + .5 * noise(2, 58, 700, 4200, -.6) * wave(2, 5, .35, .4)
 def rolling(): return noise(2, 51, 45, 420, -.8) * wave(2, 3, .25) + .18 * noise(2, 52, 500, 1800, -.6) * wave(2, 7, .4)
 
 # ---------- maquinas ----------
@@ -48,7 +50,7 @@ def belt():
     slat = [burst(.05, 140 + i, 260, 1700, .009, slope=-.4) for i in range(4)]
     return .8 * scatter(2, slat, every(2, 7, 8, .05), (1, .7)) + .28 * noise(2, 145, 90, 620, -.6)
 
-LOOPS = {'engine_compact': .16, 'engine': .17, 'engine_heavy': .19, 'engine_electric': .1, 'propeller': .17, 'rolling': .14, 'fuel_engine': .13, 'gears': .07, 'turbine': .12, 'electric': .09, 'pump': .12,
+LOOPS = {'engine_compact': .16, 'engine': .17, 'engine_heavy': .19, 'engine_electric': .1, 'propeller': .17, 'rolling': .14, 'wake': .15, 'fuel_engine': .13, 'gears': .07, 'turbine': .12, 'electric': .09, 'pump': .12,
          'crushing': .14, 'cutting': .12, 'mixing': .12, 'belt': .09}
 
 # ---------- uma vez so ----------

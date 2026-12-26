@@ -1,0 +1,25 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:copper_plate",
+      "count": 4
+    },
+    {
+      "item": "mechanica:steel_rod",
+      "count": 1
+    },
+    {
+      "item": "mechanica:bearing",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:boat_screw",
+      "count": 1
+    }
+  ],
+  "energy_j": 40000.0,
+  "tolerance_mm": 0.2
+}

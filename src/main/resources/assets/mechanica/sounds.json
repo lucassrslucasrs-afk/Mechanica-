@@ -53,6 +53,15 @@
       }
     ]
   },
+  "wake": {
+    "subtitle": "subtitles.mechanica.wake",
+    "sounds": [
+      {
+        "name": "mechanica:wake",
+        "attenuation_distance": 40
+      }
+    ]
+  },
   "fuel_engine": {
     "subtitle": "subtitles.mechanica.fuel_engine",
     "sounds": [

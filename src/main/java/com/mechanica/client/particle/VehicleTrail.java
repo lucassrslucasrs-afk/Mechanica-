@@ -4,6 +4,7 @@ import com.mechanica.client.ClientConfig;
 import com.mechanica.physics.body.RigidBody;
 import com.mechanica.registry.ModParticles;
 import com.mechanica.structures.entity.StructureEntity;
+import com.mechanica.structures.minecraft.ScrewBlock;
 import com.mechanica.structures.minecraft.WheelBlock;
 import com.mechanica.structures.selection.GridPos;
 import com.mechanica.world.effect.Effects;
@@ -13,6 +14,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -32,6 +34,10 @@ public final class VehicleTrail {
     /** Velocidade (m/s) que levanta o maximo. */
     private static final double FULL_DUST_SPEED = 25.0;
     private static final double DUST_RATE = 0.8;
+    /** Mais devagar que isto (rad/s) a helice nao faz espuma. */
+    private static final double MIN_TURN = 4.0;
+    /** Mais fundo que isto (blocos) a espuma nao chega em cima. */
+    private static final int SURFACE_REACH = 4;
     /** Altura do eixo no bloco da roda. */
     private static final double AXLE = 7.0 / 16.0;
 
@@ -51,6 +57,7 @@ public final class VehicleTrail {
             if (entity instanceof StructureEntity vehicle && vehicle.replica() != null && vehicle.motions() != null && vehicle.position().closerThan(eye, RANGE)) {
                 smoke(game.level, vehicle);
                 dust(game.level, vehicle);
+                wake(game.level, vehicle);
             }
         }
     }
@@ -86,6 +93,39 @@ public final class VehicleTrail {
                 level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, ground), at.x, at.y + 0.1, at.z, 0.0, 0.1, 0.0);
             }
         }
+    }
+
+    /** Bolhas e espuma atras das helices de barco que giram na agua. */
+    private static void wake(ClientLevel level, StructureEntity vehicle) {
+        double speed = new Vector3d(vehicle.replica().current().position()).distance(vehicle.replica().previous().position()) * 20.0;
+        for (StructureEntity.VisibleBlock b : vehicle.visibleBlocks()) {
+            if (!(b.state().getBlock() instanceof ScrewBlock) || Math.abs(vehicle.motions().latest(b.part())) < MIN_TURN) {
+                continue;
+            }
+            Vector3d at = world(vehicle.replica().current(), b.pos(), new Vec3(0.5, 0.5, 0.5));
+            BlockPos cell = BlockPos.containing(at.x, at.y, at.z);
+            if (!level.getFluidState(cell).is(FluidTags.WATER)) {
+                continue;
+            }
+            int top = cell.getY();
+            while (top < cell.getY() + SURFACE_REACH && level.getFluidState(cell.atY(top + 1)).is(FluidTags.WATER)) {
+                top++;
+            }
+            double surface = top + level.getFluidState(cell.atY(top)).getHeight(level, cell.atY(top));
+            int size = ScrewBlock.size(b.state()).diameter();
+            for (int i = 0; i < size + 1; i++) {
+                level.addParticle(ParticleTypes.BUBBLE, spread(level, at.x, size), Math.min(surface - 0.1, spread(level, at.y, size)), spread(level, at.z, size), 0.0, 0.05, 0.0);
+            }
+            if (surface - at.y < SURFACE_REACH && speed > 1.0) {
+                for (int i = 0; i < size + speed / 6.0; i++) {
+                    level.addParticle(ParticleTypes.SPLASH, spread(level, at.x, size + 1.0), surface + 0.05, spread(level, at.z, size + 1.0), 0.0, 0.1 + 0.01 * speed, 0.0);
+                }
+            }
+        }
+    }
+
+    private static double spread(ClientLevel level, double middle, double width) {
+        return middle + (level.random.nextDouble() - 0.5) * width;
     }
 
     private static Vector3d world(RigidBody body, GridPos pos, Vec3 in) {

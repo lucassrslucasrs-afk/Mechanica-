@@ -44,6 +44,7 @@ import com.mechanica.industrial.minecraft.RotorModuleBlock;
 import com.mechanica.industrial.minecraft.ShaftBlock;
 import com.mechanica.industrial.minecraft.SteamPipeBlock;
 import com.mechanica.industrial.minecraft.SteamTurbineBlock;
+import com.mechanica.industrial.minecraft.SternTubeBlock;
 import com.mechanica.industrial.minecraft.WaterWheelBlock;
 import com.mechanica.industrial.modular.ModuleKind;
 import com.mechanica.industrial.processing.ProcessKind;
@@ -70,6 +71,8 @@ import com.mechanica.structures.minecraft.HornBlock;
 import com.mechanica.structures.minecraft.PhysicsCoreBlock;
 import com.mechanica.structures.minecraft.PropellerBlock;
 import com.mechanica.structures.minecraft.RadiatorBlock;
+import com.mechanica.structures.minecraft.RudderBlock;
+import com.mechanica.structures.minecraft.ScrewBlock;
 import com.mechanica.structures.minecraft.ScrewPistonBlock;
 import com.mechanica.structures.minecraft.SeatBlock;
 import com.mechanica.structures.minecraft.SteeringRodBlock;
@@ -184,6 +187,16 @@ public final class ModBlocks {
             vehicle());
     public static final DeferredBlock<BodyPanelBlock> WINDSHIELD = REGISTER.registerBlock("windshield", p -> new BodyPanelBlock(BodyPanelBlock.Form.WINDSHIELD, 8.0, p),
             vehicle());
+    public static final DeferredBlock<BodyPanelBlock> BOAT_HULL = REGISTER.registerBlock("boat_hull", p -> new BodyPanelBlock(BodyPanelBlock.Form.FULL, 14.0, p),
+            vehicle());
+    public static final DeferredBlock<BodyPanelBlock> BOAT_BOW = REGISTER.registerBlock("boat_bow", p -> new BodyPanelBlock(BodyPanelBlock.Form.BOW, 10.0, p),
+            vehicle());
+    public static final DeferredBlock<SternTubeBlock> STERN_TUBE = REGISTER.registerBlock("stern_tube", SternTubeBlock::new,
+            vehicle());
+    public static final DeferredBlock<ScrewBlock> BOAT_SCREW = REGISTER.registerBlock("boat_screw", ScrewBlock::new,
+            vehicle().forceSolidOn());
+    public static final DeferredBlock<RudderBlock> BOAT_RUDDER = REGISTER.registerBlock("boat_rudder", RudderBlock::new,
+            vehicle().forceSolidOn());
     public static final DeferredBlock<HeadlightBlock> HEADLIGHT = REGISTER.registerBlock("headlight", HeadlightBlock::new,
             vehicle().lightLevel(state -> state.getValue(HeadlightBlock.LIT) ? 15 : 0));
     public static final DeferredBlock<HornBlock> CAR_HORN = REGISTER.registerBlock("car_horn", HornBlock::new,

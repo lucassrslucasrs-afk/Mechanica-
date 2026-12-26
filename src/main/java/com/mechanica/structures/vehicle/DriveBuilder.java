@@ -141,7 +141,7 @@ final class DriveBuilder {
     }
 
     /**
-     * Rodas e superficies de controle ligadas a um painel por barras de direcao. Na roda, a barra pode chegar por qualquer lado, menos o
+     * Rodas, lemes e superficies de controle ligadas a um painel por barras de direcao. Na roda, a barra pode chegar por qualquer lado, menos o
      * de fora. Superficies encostadas e na mesma posicao sao uma peca so: basta ligar uma.
      */
     Set<GridPos> steered() {
@@ -159,7 +159,7 @@ final class DriveBuilder {
                 }
                 if (b.kind() == VehicleBlock.Kind.STEERING_ROD && seen.add(to)) {
                     open.add(to);
-                } else if (rod && b.kind() == VehicleBlock.Kind.WHEEL && !outside(to, f.opposite())) {
+                } else if (rod && (b.kind() == VehicleBlock.Kind.WHEEL && !outside(to, f.opposite()) || b.kind() == VehicleBlock.Kind.RUDDER)) {
                     out.add(to);
                 } else if (rod && b.kind() == VehicleBlock.Kind.CONTROL_SURFACE) {
                     addPanel(to, out);

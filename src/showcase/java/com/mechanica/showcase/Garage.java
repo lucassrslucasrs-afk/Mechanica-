@@ -403,6 +403,66 @@ final class Garage {
         }
     }
 
+    /** Lancha de quatro lugares num lago: casco de cinco por nove, motor montado por pecas, eixo vedado na popa, helice e leme embaixo dela. */
+    static void boat(Yard y, boolean lake) {
+        if (lake) {
+            for (int left = -34; left <= 34; left++) {
+                for (int back = 16; back >= -230; back--) {
+                    boolean edge = Math.abs(left) == 34 || back == 16 || back == -230;
+                    for (int up = 0; up <= 2; up++) {
+                        y.level().setBlock(y.at(back, left, up), (edge ? Blocks.SMOOTH_STONE : Blocks.WATER).defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                    }
+                }
+            }
+        }
+        DyeColor side = DyeColor.WHITE;
+        for (int left = -2; left <= 2; left++) {
+            y.put(paint(facing("boat_bow", Direction.SOUTH), DyeColor.RED), -2, left, 2);
+            y.put(paint(facing("boat_bow", Direction.SOUTH), side), -3, left, 3);
+            for (int back = -1; back <= 6; back++) {
+                y.put(paint(facing("boat_hull", Direction.SOUTH), DyeColor.RED), back, left, 2);
+            }
+            if (left != 0) {
+                y.put(paint(facing("boat_hull", Direction.SOUTH), side), 6, left, 3);
+            }
+        }
+        for (int back = -2; back <= 5; back++) {
+            y.put(paint(facing("boat_hull", Direction.SOUTH), side), back, -2, 3);
+            y.put(paint(facing("boat_hull", Direction.SOUTH), side), back, 2, 3);
+        }
+        y.put(facing("cockpit", Direction.NORTH), 0, 0, 3);
+        for (int[] at : new int[][] {{1, 0}, {1, 1}, {2, 0}, {2, 1}}) {
+            y.put(facing("vehicle_seat", Direction.SOUTH), at[0], at[1], 3);
+        }
+        assembled(y, "engine_block", Direction.NORTH, 3, 0, 3);
+        y.along("shaft", Direction.Axis.Z, 4, 0, 3);
+        y.along("shaft", Direction.Axis.Z, 5, 0, 3);
+        y.along("stern_tube", Direction.Axis.Z, 6, 0, 3);
+        y.joint(Direction.SOUTH, Direction.DOWN, 7, 0, 3);
+        y.along("shaft", Direction.Axis.Y, 7, 0, 2);
+        y.joint(Direction.NORTH, Direction.UP, 7, 0, 1);
+        y.put(state("boat_screw").setValue(BlockStateProperties.FACING, Direction.NORTH), 8, 0, 1);
+        y.put(facing("boat_rudder", Direction.SOUTH), 9, 0, 1);
+        for (int[] at : new int[][] {{0, -1, 3}, {1, -1, 3}, {2, -1, 3}, {3, -1, 3}, {4, -1, 3}, {5, -1, 3}, {5, -1, 4}, {6, -1, 4}, {7, -1, 4}, {8, -1, 4}, {9, -1, 4}, {9, 0, 4}, {9, 0, 3}, {9, 0, 2}}) {
+            y.put("steering_rod", at[0], at[1], at[2]);
+        }
+        y.put(facing("headlight", Direction.SOUTH), -4, -1, 3);
+        y.put(facing("headlight", Direction.SOUTH), -4, 1, 3);
+    }
+
+    /** A mesma lancha com quatro caixas a granel cheias: passa do que o casco aguenta. */
+    static void overloaded(Yard y) {
+        boat(y, false);
+        for (int back = 1; back <= 2; back++) {
+            y.put(facing("storage_bin", Direction.NORTH), back, 1, 3);
+            fill(y, new ItemStack(Items.COBBLESTONE, 64), back, 1, 3);
+        }
+        for (int side : new int[] {-1, 1}) {
+            y.put(facing("storage_bin", Direction.NORTH), -1, side, 3);
+            fill(y, new ItemStack(Items.COBBLESTONE, 64), -1, side, 3);
+        }
+    }
+
     private static void magnetMotor(Yard y, int back, int left, int up) {
         y.put(facing("industrial_motor_housing", Direction.EAST).setValue(AssembledMotorBlock.PARTS, 4).setValue(AssembledMotorBlock.ROTOR, AssembledMotorBlock.Fitted.MAGNET), back, left, up);
     }

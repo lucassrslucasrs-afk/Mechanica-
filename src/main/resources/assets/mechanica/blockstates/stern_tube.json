@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "mechanica:block/stern_tube"
+    },
+    "axis=z": {
+      "model": "mechanica:block/stern_tube",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "mechanica:block/stern_tube",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

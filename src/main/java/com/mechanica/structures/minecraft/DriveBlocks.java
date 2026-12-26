@@ -48,6 +48,10 @@ public final class DriveBlocks {
             Face front = LevelStructureView.toFace(state.getValue(PropellerBlock.FACING));
             return DriveTrace.Node.of(Map.of(front, Transmission.DIRECT, front.opposite(), Transmission.DIRECT));
         }
+        if (state.getBlock() instanceof ScrewBlock) {
+            Face front = LevelStructureView.toFace(state.getValue(ScrewBlock.FACING));
+            return DriveTrace.Node.of(Map.of(front, Transmission.DIRECT, front.opposite(), Transmission.DIRECT));
+        }
         if (state.getBlock() instanceof ShaftActuatorBlock) { // num veiculo quem manda e o piloto: no mundo ela pode estar solta
             Face out = output(state);
             return DriveTrace.Node.of(Map.of(out, Transmission.DIRECT, out.opposite(), Transmission.DIRECT));

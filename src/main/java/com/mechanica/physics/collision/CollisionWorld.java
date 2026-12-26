@@ -104,6 +104,11 @@ public final class CollisionWorld {
         public boolean isOpen(GridPos min, GridPos max) {
             return terrain.isOpen(min, max);
         }
+
+        @Override
+        public double waterTop(GridPos pos) {
+            return terrain.waterTop(pos);
+        }
     };
     private final TerrainWindow window = new TerrainWindow(this::terrainAt);
     private final Map<Pair, List<Contact>> previous = new HashMap<>();

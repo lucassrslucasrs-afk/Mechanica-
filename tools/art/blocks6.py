@@ -139,6 +139,21 @@ part('heavy_gear_in', {'a': shaft_x, 'e': steel, 'g': s_brass, 'h': s_steel}, [b
 part('heavy_gear_out', {'a': shaft_x, 'e': steel, 'g': s_copper, 'h': s_steel}, [box((6, 6, 0), (10, 10, 7), '#a', north='#e')] + wheel('z', (8, 8, 6.2), 4.6, 1.6, '#g', teeth=8, tooth=.8) + wheel('z', (8, 8, 4), 3.4, 1.6, '#h', teeth=8, tooth=.8))
 PARTS_OF['heavy_gearbox'] = ['heavy_gear_in', 'heavy_gear_out']
 
+# barco: tabuas largas de casco, com cor de corante, e a proa que avanca por cima
+plank = Tex(fill=GREY[2]).grain(GREY, 321, .16)
+for y in (0, 5, 10, 15): plank.rect(0, y, 15, y, GREY[0])
+for y, x in ((1, 5), (6, 11), (11, 3)): plank.rect(x, y, x, y + 3, GREY[1]).px(x - 1, y + 1, GREY[0]).px(x + 1, y + 1, GREY[0])
+plank = tex('boat_hull', plank)
+model('boat_hull', {'a': plank}, dye([box((0, 0, 0), (16, 16, 16), '#a')]), plank)
+model('boat_bow', {'a': plank}, dye([box((0, 8.1, -3.3), (16, 9.1, 19.3), "#a", rot=("x", 45, (8, 8, 8)), uv=(0, 0, 16, 16))] + [box((.05, 14 - 2 * k, 2 * k + 2), (15.95, 16 - 2 * k, 16), '#a', skip=('down', 'north') + (() if k == 0 else ('up',))) for k in range(7)]), plank)
+model('stern_tube', {'a': tex('stern_tube', panel(WOOD, 322)), 'b': s_brass, 'd': s_dark}, [box((0, 0, 0), (16, 16, 16), '#a')] + [e for y in (-.6, 15) for e in wheel('y', (8, y + .8, 8), 4.6, .8, '#b') + wheel('y', (8, y + .8, 8), 3.2, .95, '#d')])
+def fan(a): return box((6, 9.2, 5.4), (10, 15.4, 6.4), '#a', rot=('y', 22.5, (8, 8, 6))) if a == 0 else box((6, .6, 5.4), (10, 6.8, 6.4), '#a', rot=('y', -22.5, (8, 8, 6))) if a == 1 else box((9.2, 6, 5.4), (15.4, 10, 6.4), '#a', rot=('x', -22.5, (8, 8, 6))) if a == 2 else box((.6, 6, 5.4), (6.8, 10, 6.4), '#a', rot=('x', 22.5, (8, 8, 6)))
+part('screw_blades', {'a': s_brass, 'h': brass}, [fan(k) for k in range(4)] + wheel('z', (8, 8, 6.2), 2, 2.2, '#h') + [box((7.2, 7.2, 2.4), (8.8, 8.8, 4.2), '#h')])
+model('boat_screw', {'d': s_dark, 's': s_steel}, [box((6, 6, 11), (10, 10, 16), '#d'), box((6.6, 6.6, 8.2), (9.4, 9.4, 11), '#s')], s_dark)
+part('rudder_blade', {'w': timber, 'b': s_brass}, [box((7.2, .4, 6), (8.8, 14, 16), '#w'), box((7, 2, 5), (9, 3.4, 16), '#b'), box((7, 10.6, 5), (9, 12, 16), '#b')])
+model('boat_rudder', {'b': s_brass, 'd': s_dark}, [box((7, 0, 7), (9, 16, 9), '#b'), box((6.4, 14.2, 0), (9.6, 15.8, 9.4), '#d'), box((6.4, .1, 0), (9.6, 1.5, 9.4), '#d')], s_brass)
+PARTS_OF.update(boat_hull=[], boat_bow=[], stern_tube=['shaft'], boat_screw=['screw_blades'], boat_rudder=['rudder_blade'])
+
 fin = Tex(fill=STEEL[1])
 for y in range(16): fin.rect(0, y, 15, y, STEEL[[3, 0][y % 2]])
 fin = tex('cylinder_fins', fin)

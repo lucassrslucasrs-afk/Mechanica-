@@ -14,18 +14,22 @@ import java.util.Set;
  * @param controls superficies moveis, ou nulo
  * @param aerostat envelopes de gas, ou nulo
  * @param extraDrag resistencia do ar de pecas que nao sao blocos da estrutura, ou nulo
+ * @param screws helices de barco
+ * @param rudders lemes de barco
  * @param drive motores ligados a rodas, em cada marcha
  * @param faults avisos que nao mudam enquanto o veiculo esta montado, como uma helice solta
  * @param installedWatts potencia de todos os motores, ligados ou nao
  */
 public record VehicleParts(List<Engine> engines, List<LiftingSurface> wings, FlightControls controls, Aerostat aerostat,
-                           BodyDrag extraDrag, List<Wheel> wheels, DriveSet drive, Set<VehicleState.Warning> faults, double installedWatts) {
-    public static final VehicleParts NONE = new VehicleParts(List.of(), List.of(), null, null, null, List.of(), DriveSet.fixed(List.of()), Set.of(), 0.0);
+                           BodyDrag extraDrag, List<Wheel> wheels, List<Screw> screws, List<Rudder> rudders, DriveSet drive, Set<VehicleState.Warning> faults, double installedWatts) {
+    public static final VehicleParts NONE = new VehicleParts(List.of(), List.of(), null, null, null, List.of(), List.of(), List.of(), DriveSet.fixed(List.of()), Set.of(), 0.0);
 
     public VehicleParts {
         engines = List.copyOf(engines);
         wings = List.copyOf(wings);
         wheels = List.copyOf(wheels);
+        screws = List.copyOf(screws);
+        rudders = List.copyOf(rudders);
         faults = Set.copyOf(faults);
         if (!(installedWatts >= 0.0) || !Double.isFinite(installedWatts)) {
             throw new IllegalArgumentException("Potencia instalada invalida: " + installedWatts);
@@ -35,7 +39,7 @@ public record VehicleParts(List<Engine> engines, List<LiftingSurface> wings, Fli
     /** Sem embreagem nem marchas. */
     VehicleParts(List<Engine> engines, List<LiftingSurface> wings, FlightControls controls, Aerostat aerostat, BodyDrag extraDrag, List<Wheel> wheels,
                  List<DriveLine> lines, Set<VehicleState.Warning> faults, double installedWatts) {
-        this(engines, wings, controls, aerostat, extraDrag, wheels, DriveSet.fixed(lines), faults, installedWatts);
+        this(engines, wings, controls, aerostat, extraDrag, wheels, List.of(), List.of(), DriveSet.fixed(lines), faults, installedWatts);
     }
 
     /** Motores ligados a rodas na marcha mais forte; as ligacoes sao as mesmas em todas. */

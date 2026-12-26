@@ -35,7 +35,11 @@ public enum VehicleState {
         /** Pistoes gastos: menos forca e mais carvao. */
         WORN_ENGINE,
         /** So ha motores eletricos, e nenhuma bateria carregada ligada a eles por cabo. */
-        NO_CHARGE
+        NO_CHARGE,
+        /** Nenhuma helice de barco esta dentro d'agua. */
+        DRY_SCREW,
+        /** Agua passando pela borda do casco. */
+        FLOODED
     }
 
     public String translationKey() {

@@ -4,6 +4,7 @@ import com.mechanica.client.render.ClientMotion;
 import com.mechanica.core.MechanicaConstants;
 import com.mechanica.structures.entity.StructureEntity;
 import com.mechanica.structures.minecraft.PropellerBlock;
+import com.mechanica.structures.minecraft.ScrewBlock;
 import com.mechanica.structures.minecraft.WheelBlock;
 import com.mechanica.structures.selection.GridPos;
 import com.mechanica.structures.vehicle.EngineSize;
@@ -112,6 +113,8 @@ public final class Soundscape {
             double rate = Math.abs(vehicle.motions().latest(b.part()));
             if (b.state().getBlock() instanceof PropellerBlock) {
                 add(vehicle, Noise.PROPELLER, b.pos(), 0.5 * PropellerBlock.size(b.state()).diameter() * rate, ear, out);
+            } else if (b.state().getBlock() instanceof ScrewBlock) {
+                add(vehicle, Noise.WAKE, b.pos(), rate, ear, out);
             } else if (b.state().getBlock() instanceof WheelBlock && rate * WheelBlock.spec(b.state()).size().radius() > speed) {
                 speed = rate * WheelBlock.spec(b.state()).size().radius();
                 fastest = b;

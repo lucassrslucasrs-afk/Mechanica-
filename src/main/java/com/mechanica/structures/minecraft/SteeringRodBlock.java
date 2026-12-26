@@ -21,7 +21,7 @@ public final class SteeringRodBlock extends ConnectedPipeBlock implements Vehicl
     protected boolean connects(LevelAccessor level, BlockPos pos, Direction side) {
         BlockState neighbor = level.getBlockState(pos.relative(side));
         return neighbor.getBlock() instanceof SteeringRodBlock || neighbor.getBlock() instanceof CockpitBlock
-                || neighbor.getBlock() instanceof VehiclePart part && part.vehicleBlock(neighbor).kind() == VehicleBlock.Kind.CONTROL_SURFACE
+                || neighbor.getBlock() instanceof VehiclePart part && (part.vehicleBlock(neighbor) != null && (part.vehicleBlock(neighbor).kind() == VehicleBlock.Kind.CONTROL_SURFACE || part.vehicleBlock(neighbor).kind() == VehicleBlock.Kind.RUDDER))
                 || neighbor.getBlock() instanceof WheelBlock && neighbor.getValue(WheelBlock.FACING) != side.getOpposite(); // menos pelo lado de fora
     }
 

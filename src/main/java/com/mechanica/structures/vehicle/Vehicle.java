@@ -9,6 +9,7 @@ import com.mechanica.physics.body.BodyState;
 import com.mechanica.physics.body.ImplicitLoad;
 import com.mechanica.physics.body.RigidBody;
 import com.mechanica.physics.buoyancy.Atmosphere;
+import com.mechanica.physics.buoyancy.WaterSurface;
 import com.mechanica.physics.collision.TerrainView;
 import com.mechanica.physics.propulsion.AirState;
 import java.util.Arrays;
@@ -53,6 +54,12 @@ public final class Vehicle {
     private static final double ATTITUDE_LEAD_SECONDS = 0.5;
     // chao
     private static final double MAX_STEER = 0.5;
+    /** Quanto o leme vira por segundo (rad). */
+    private static final double HELM_RATE = 1.0;
+    /** Velocidade em que o leme ja vira so a metade (m/s): depressa, a agua o empurra muito mais. */
+    private static final double HELM_SPEED = 20.0;
+    /** Acima disto (m/s) o barco freia com toda a re. */
+    private static final double STOPPING_SPEED = 2.0;
     /** Velocidade em que o volante ja vira a metade (m/s). */
     private static final double STEER_SPEED = 10.0;
     /** Parte da forca de lado que faria capotar. */
@@ -103,6 +110,7 @@ public final class Vehicle {
     private Instruments instruments;
     private double effort;
     private boolean pushed;
+    private double water = 1000.0;
     private final Gearbox gearbox;
 
     public Vehicle(VehicleParts parts, FlightAxes axes) {
@@ -135,6 +143,11 @@ public final class Vehicle {
         return axes;
     }
 
+    /** Quanto o leme deste lugar esta virado (rad); positivo leva a ponta de tras para a direita. */
+    public double helm(double x, double y, double z) {
+        return parts.rudders().stream().filter(r -> new Vector3d(x, y, z).distance(r.position()) < 0.1).mapToDouble(r -> r.side() * steering / MAX_STEER * Rudder.MAX_ANGLE).findFirst().orElse(0.0);
+    }
+
     public boolean running() {
         return ignition.running();
     }
@@ -162,6 +175,11 @@ public final class Vehicle {
     /** Liga ou desliga na hora, sem partida. */
     public void setRunning(boolean on) {
         ignition.force(on);
+    }
+
+    /** kg por m3 da agua, na escala de peso dos blocos. */
+    public void setWater(double density) {
+        water = density;
     }
 
     /** Alguem o empurra com a mao: um carro parado ou desligado solta o freio. */
@@ -253,6 +271,7 @@ public final class Vehicle {
         double dryWeight = Constants.STANDARD_GRAVITY * (parts.aerostat() == null ? body.massKg() : parts.aerostat().dryMass().massKg());
         double watts = runEngines(body, keys, now, dryWeight - lift, supplyWatts, air, altitude, warnings, seconds);
         watts += roll(body, keys, pilot != null, supplyWatts, dryWeight, terrain, warnings, seconds);
+        watts += sail(body, keys, pilot != null, supplyWatts - watts, terrain, warnings, seconds);
         if (fly(body, keys, now, air, seconds) && !grounded) {
             warnings.add(VehicleState.Warning.STALL);
         }
@@ -414,6 +433,50 @@ public final class Vehicle {
         }
     }
 
+    // ---------- barco ----------
+
+    /** @return potencia usada (W) */
+    private double sail(RigidBody body, PilotKeys keys, boolean manned, double supply, TerrainView terrain, EnumSet<VehicleState.Warning> warnings, double seconds) {
+        List<Screw> screws = parts.screws();
+        if (screws.isEmpty() && parts.rudders().isEmpty()) {
+            return 0.0;
+        }
+        double ahead = body.orientation().transformInverse(body.velocity(), new Vector3d()).dot(axes.forward());
+        boolean stopping = keys.vertical() > 0;
+        double pedal = !manned || !running() ? 0.0 : (stopping ? Math.clamp(-ahead / STOPPING_SPEED, -1.0, 1.0) : keys.forward()) * spool;
+        if (kind == VehicleKind.BOAT) {
+            throttle = stopping ? 0.0 : pedal;
+        }
+        double wanted = Math.abs(pedal) * screws.stream().mapToDouble(Screw::maxWatts).sum();
+        double share = wanted > 0.0 ? Math.clamp(supply / wanted, 0.0, 1.0) : 1.0;
+        double watts = 0.0;
+        for (int i = 0; i < screws.size(); i++) {
+            screws.get(i).step(body, terrain, gearbox.cuts(parts.engines().size() + i) ? 0.0 : pedal, share, water, seconds);
+            watts += screws.get(i).watts();
+        }
+        if (pedal != 0.0 && !screws.isEmpty() && screws.stream().noneMatch(Screw::wet) && !grounded) {
+            warnings.add(VehicleState.Warning.DRY_SCREW);
+        }
+        if (parts.wheels().isEmpty()) {
+            double target = MAX_STEER * keys.side() / (1.0 + Math.abs(ahead) / HELM_SPEED);
+            steering += Math.clamp(target - steering, -HELM_RATE * seconds, HELM_RATE * seconds);
+        }
+        List<Rudder> wet = parts.rudders().stream().filter(r -> {
+            Vector3d at = body.toWorld(r.position(), new Vector3d());
+            return WaterSurface.share(terrain, at.x, at.y, at.z, 0.5) > 0.0;
+        }).toList();
+        if (!wet.isEmpty()) {
+            double[] wash = wet.stream().mapToDouble(r -> screws.stream().mapToDouble(s -> r.wash(s, axes)).max().orElse(0.0)).toArray();
+            double angle = steering / MAX_STEER * Rudder.MAX_ANGLE;
+            ImplicitLoad.apply(body, b -> {
+                for (int i = 0; i < wash.length; i++) {
+                    wet.get(i).apply(b, axes, angle, wash[i], water);
+                }
+            }, seconds);
+        }
+        return watts;
+    }
+
     // ---------- rodas ----------
 
     private double roll(RigidBody body, PilotKeys keys, boolean manned, double supply, double weight, TerrainView terrain,
@@ -423,12 +486,12 @@ public final class Vehicle {
             return 0.0;
         }
         double speed = body.orientation().transformInverse(body.velocity(), new Vector3d()).dot(axes.forward());
-        boolean car = kind == VehicleKind.GROUND;
+        boolean car = kind.drives();
         double pedal = car && manned && running() ? keys.forward() * spool : 0.0;
         if (car) {
             throttle = pedal;
             List<DriveLine> lines = gearbox.state().lines();
-            if (running() && lines.stream().noneMatch(l -> !l.jammed()) && !(lines.isEmpty() && gearbox.released())) {
+            if (kind == VehicleKind.GROUND && running() && lines.stream().noneMatch(l -> !l.jammed()) && !(lines.isEmpty() && gearbox.released())) {
                 warnings.add(lines.isEmpty() ? VehicleState.Warning.NO_DRIVE : VehicleState.Warning.JAMMED);
             }
         }
@@ -615,12 +678,15 @@ public final class Vehicle {
 
     /** Giro do motor de um carro: preso as rodas, segue a velocidade; solto ou parado, o acelerador. */
     private double revs(RigidBody body) {
-        if (kind != VehicleKind.GROUND) {
+        if (!kind.drives()) {
             return Double.NaN;
         }
         double speed = Math.abs(body.orientation().transformInverse(body.velocity(), new Vector3d()).dot(axes.forward()));
         List<DriveLine> lines = gearbox.state().lines();
         double wheels = lines.stream().filter(l -> !l.jammed()).mapToDouble(l -> speed / l.maxSpeed()).max().orElse(Math.abs(throttle));
+        if (!parts.screws().isEmpty()) {
+            wheels = Math.max(wheels, parts.screws().stream().mapToDouble(Screw::effort).max().orElse(0.0));
+        }
         return spool * Math.clamp(wheels, IDLE_REVS, 1.0);
     }
 }

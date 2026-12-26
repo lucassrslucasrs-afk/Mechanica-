@@ -21,7 +21,7 @@ def reach(state, side):
     if n in ('cockpit', 'vehicle_wheel'): return True
     return False
 JOINS = {'electric_cable': {'circuit_breaker', 'fuse_box', 'transformer', 'electric_lamp', 'electric_motor', 'motor_housing', 'industrial_motor_housing', 'generator', 'basic_battery', 'industrial_battery', 'electric_heater'}, 'steam_pipe': {'boiler', 'steam_turbine'},
-         'fluid_pipe': {'boiler', 'fluid_valve', 'storage_tank', 'condenser', 'fluid_pump'}, 'steering_rod': {'cockpit', 'vehicle_wheel', 'control_surface'}}
+         'fluid_pipe': {'boiler', 'fluid_valve', 'storage_tank', 'condenser', 'fluid_pump'}, 'steering_rod': {'cockpit', 'vehicle_wheel', 'control_surface', 'boat_rudder'}}
 
 def joined(cells):
     """Preenche as pontas de canos, cabos e barras conforme os vizinhos."""

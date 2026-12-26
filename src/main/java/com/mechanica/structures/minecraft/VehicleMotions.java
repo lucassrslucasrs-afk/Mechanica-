@@ -11,6 +11,7 @@ import com.mechanica.structures.sync.PartMotions;
 import com.mechanica.structures.vehicle.DriveLine;
 import com.mechanica.structures.vehicle.DriveSet;
 import com.mechanica.structures.vehicle.Engine;
+import com.mechanica.structures.vehicle.Screw;
 import com.mechanica.structures.vehicle.Vehicle;
 import com.mechanica.structures.vehicle.VehicleBlock;
 import com.mechanica.structures.vehicle.VehicleBuilder;
@@ -104,7 +105,7 @@ final class VehicleMotions {
         boolean[] spins = new boolean[size()];
         for (int i = 0; i < moving.size(); i++) {
             VehicleBlock b = blocks.get(moving.get(i));
-            spins[i] = b == null || b.kind() != VehicleBlock.Kind.CONTROL_SURFACE;
+            spins[i] = b == null || b.kind() != VehicleBlock.Kind.CONTROL_SURFACE && b.kind() != VehicleBlock.Kind.RUDDER;
         }
         Arrays.fill(spins, moving.size() + turning.size(), firstSpring(), true);
         return new PartMotions(spins);
@@ -132,7 +133,7 @@ final class VehicleMotions {
             GridPos pos = moving.get(i);
             VehicleBlock.Kind kind = blocks.containsKey(pos) ? blocks.get(pos).kind() : null;
             out[i] = (float) (kind == VehicleBlock.Kind.WHEEL ? rolling / blocks.get(pos).wheel().size().radius() : kind == VehicleBlock.Kind.PROPELLER ? propeller(built, pos)
-                    : kind == VehicleBlock.Kind.CONTROL_SURFACE ? flap(built, flaps, pos) : shafts.getOrDefault(pos, 0.0));
+                    : kind == VehicleBlock.Kind.RUDDER ? vehicle.helm(pos.x() + 0.5, pos.y() + 0.5, pos.z() + 0.5) : kind == VehicleBlock.Kind.CONTROL_SURFACE ? flap(built, flaps, pos) : shafts.getOrDefault(pos, 0.0));
         }
         int next = 0;
         for (int i = 0; i < turning.size(); i++) {
@@ -161,6 +162,10 @@ final class VehicleMotions {
         int n = built.propellers().indexOf(pos);
         if (n < 0) {
             return 0.0;
+        }
+        if (n >= built.parts().engines().size()) {
+            Screw s = built.parts().screws().get(n - built.parts().engines().size());
+            return s.omega() * along(s.axis());
         }
         Engine e = built.parts().engines().get(n);
         return e.omega() * along(e.mount().axis()) * (e.mount().leftHanded() ? -1.0 : 1.0);

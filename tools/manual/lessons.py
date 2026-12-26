@@ -232,6 +232,20 @@ hybrid = dict(id='hybrid', yaw=215, icon='generator', items=[], title=('Gerador 
     dict(turn={at(3, -1, 1): FAST, GEN: FAST, DRV: FAST, at(6, 0, 1): FAST, at(6, 0, 0): -FAST}, text=('Anda até sem bateria. Com uma no mesmo cabo, ela se carrega com o motor ligado, mesmo parado, e recebe a energia das freadas.', 'It runs even without a battery. With one on the same cable, it charges while the engine runs, even at rest, and takes the energy from braking.')),
 ])
 
+# ---------- lancha (a mesma da vitrine) ----------
+hullred, hullwhite, bowred, bowwhite = (skin(k, c) for k in ('boat_hull', 'boat_bow') for c in ('red', 'white'))
+shell13 = {**{at(-2, l, 2): bowred for l in WIDE}, **{at(-3, l, 3): bowwhite for l in WIDE}, **{at(b, l, 2): hullred for b in range(-1, 7) for l in WIDE}, **{at(6, l, 3): hullwhite for l in WIDE if l}, **{at(b, l, 3): hullwhite for b in range(-2, 6) for l in SIDES}}
+cab13 = {at(0, 0, 3): 'cockpit[facing=north]', **{at(b, l, 3): 'vehicle_seat[facing=south]' for b in (1, 2) for l in (0, 1)}}
+SCREW, HELM, TUBE = at(8, 0, 1), at(9, 0, 1), at(6, 0, 3)
+line13 = {at(3, 0, 3): 'engine_block[facing=north,parts=6]', at(4, 0, 3): 'shaft[axis=z]', at(5, 0, 3): 'shaft[axis=z]', TUBE: 'stern_tube[axis=z]', at(7, 0, 3): 'cardan[facing=south,turn=down]', at(7, 0, 2): 'shaft[axis=y]', at(7, 0, 1): 'cardan[facing=north,turn=up]', SCREW: 'boat_screw[facing=north,size=0]'}
+helm13 = {HELM: 'boat_rudder[facing=south]', **{at(*p): 'steering_rod' for p in ((0, -1, 3), (1, -1, 3), (2, -1, 3), (3, -1, 3), (4, -1, 3), (5, -1, 3), (5, -1, 4), (6, -1, 4), (7, -1, 4), (8, -1, 4), (9, -1, 4), (9, 0, 4), (9, 0, 3), (9, 0, 2))}}
+boat = dict(id='boat', yaw=215, icon='boat_screw', items=['boat_hull', 'boat_bow', 'stern_tube', 'boat_screw', 'boat_rudder'], title=('Um barco', 'A boat'), steps=[
+    dict(yaw=35, add={**shell13, **cab13}, mark=[at(-2, l, 2) for l in WIDE], text=('Faça um casco sem furos, com fundo e bordas. O vazio de dentro é o que o faz boiar. A proa inclinada corta a água e o deixa bem mais rápido.', 'Build a hull with no holes, with a bottom and sides. The empty space inside is what makes it float. The sloped bow cuts the water and makes it much faster.')),
+    dict(add=line13, mark=[TUBE, SCREW], text=('O eixo vedado atravessa o casco sem deixar a água entrar. Desça a força até a hélice: ela só empurra dentro da água, então fica abaixo do fundo.', 'The stern tube takes the shaft through the hull without letting water in. Bring the power down to the screw: it only pushes underwater, so keep it below the bottom.')),
+    dict(add=helm13, mark=[HELM], text=('O leme vai logo atrás da hélice, ligado ao painel por barras de direção. Sem barra, o barco não vira.', 'The rudder goes right behind the screw, linked to the cockpit by steering rods. Without a rod the boat does not turn.')),
+    dict(text=('Monte o barco já em cima da água. W e S andam, A e D viram, espaço freia com a hélice. Se a água passar da borda, ele enche e afunda: alivie a carga.', 'Assemble it on the water. W and S move, A and D steer, space brakes with the screw. If water comes over the side, it floods and sinks: lighten the load.')),
+])
+
 # ---------- 12 rodas ----------
 def wheel(size, spring): return f'vehicle_wheel[facing=south,spring={spring},tire={size}]'
 sizes = {(0, 1, 0): wheel(0, 0), (3, 1, 0): wheel(1, 0), (7, 1, 0): wheel(2, 0)}; motors = {(1, 0, 4): 'compact_engine[facing=south]', (3, 0, 4): 'vehicle_engine[facing=south]', (5, 0, 4): 'heavy_engine[facing=south]'}
@@ -281,4 +295,4 @@ trouble = dict(id='trouble', icon='minecraft:iron_ingot', items=['machine_contro
     dict(remove=[(3, 0, 1)], turn=turning((E, S1, S2, P), FAST), mark=[P], text=('Máquinas se gastam. Clique com um lingote de ferro para consertar. Num veículo, o painel avisa peça solta, engrenagem travada e falta de força.', 'Machines wear out. Click with an iron ingot to repair. In a vehicle, the panel warns about loose parts, jammed gears and lack of power.')),
 ])
 
-LESSONS = [power, free, gears, cardan, line, metal, machining, engine, engines, electricity, emotors, steam, core, bearing, piston, car, ecar, roadster, pickup, truck, hybrid, wheels, helicopter, airplane, deliveries, trouble]
+LESSONS = [power, free, gears, cardan, line, metal, machining, engine, engines, electricity, emotors, steam, core, bearing, piston, car, ecar, roadster, pickup, truck, hybrid, boat, wheels, helicopter, airplane, deliveries, trouble]

@@ -28,7 +28,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public final class PropellerBlock extends DirectionalBlock implements VehiclePart, EntityBlock {
     public static final MapCodec<PropellerBlock> CODEC = simpleCodec(PropellerBlock::new);
     /** Indice em {@link PropellerSize}. */
-    public static final IntegerProperty SIZE = IntegerProperty.create("size", 0, PropellerSize.values().length - 1);
+    public static final IntegerProperty SIZE = IntegerProperty.create("size", 0, PropellerSize.LARGE.ordinal());
     private static final VoxelShape HUB = Block.box(4, 4, 4, 12, 12, 12);
 
     public PropellerBlock(BlockBehaviour.Properties properties) {

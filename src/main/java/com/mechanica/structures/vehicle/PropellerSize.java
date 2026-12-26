@@ -5,7 +5,10 @@ public enum PropellerSize implements PartSpec {
     SMALL(3, 150_000.0, 20.0),
     MEDIUM(5, 300_000.0, 40.0),
     /** Rotor de helicoptero. */
-    LARGE(9, 900_000.0, 90.0);
+    LARGE(9, 900_000.0, 90.0),
+    /** Helices de barco: so empurram dentro d'agua. */
+    SCREW(1, 200_000.0, 40.0),
+    LARGE_SCREW(3, 1_500_000.0, 350.0);
 
     private final int diameter;
     private final double maxWatts;
@@ -20,6 +23,10 @@ public enum PropellerSize implements PartSpec {
     /** Blocos. */
     public int diameter() {
         return diameter;
+    }
+
+    public boolean marine() {
+        return this == SCREW || this == LARGE_SCREW;
     }
 
     /** O que as pas aguentam. */

@@ -72,6 +72,7 @@ public class StructureEntity extends Entity {
     private UUID structureId;
     private Cabin cabin = Cabin.NONE;
     private List<GridPos> cores = List.of();
+    private List<GridPos> hold = List.of();
     private Instruments instruments;
     private StructureReplica replica;
     private List<VisibleBlock> visible = List.of();
@@ -172,6 +173,15 @@ public class StructureEntity extends Entity {
     }
 
     /** Nucleos de fisica, na grade local. */
+    /** Celulas secas no alto do casco: por elas a agua do mundo nao aparece dentro do barco. */
+    public List<GridPos> hold() {
+        return hold;
+    }
+
+    public void setHold(List<GridPos> found) {
+        hold = List.copyOf(found);
+    }
+
     public List<GridPos> cores() {
         return cores;
     }

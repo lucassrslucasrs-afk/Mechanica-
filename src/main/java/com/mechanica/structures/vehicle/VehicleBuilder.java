@@ -80,7 +80,7 @@ public final class VehicleBuilder {
     /**
      * Pecas prontas e de quais blocos vieram.
      *
-     * @param propellers bloco de cada motor, na ordem de {@link VehicleParts#engines}; cada helice aparece duas vezes
+     * @param propellers bloco de cada motor, na ordem de {@link VehicleParts#engines}, em que cada helice aparece duas vezes, e depois na de {@link VehicleParts#screws}
      * @param lines ligacao dos motores com as helices
      * @param surfaces superficie movel de cada bloco ligado ao painel, pelo indice em {@link FlightControls}
      */
@@ -92,7 +92,7 @@ public final class VehicleBuilder {
                 double effort = 0.0;
                 for (GridPos p : line.propellers()) {
                     int n = propellers.indexOf(p);
-                    effort = n < 0 ? effort : Math.max(effort, parts.engines().get(n).effort());
+                    effort = n < 0 ? effort : Math.max(effort, n < parts.engines().size() ? parts.engines().get(n).effort() : parts.screws().get(n - parts.engines().size()).effort());
                 }
                 double omega = DriveBuilder.RATED_OMEGA * effort; // o cubo tem reducao: o eixo gira na faixa do motor
                 line.ratios().forEach((pos, ratio) -> out.put(pos, omega * ratio));
@@ -115,6 +115,7 @@ public final class VehicleBuilder {
         List<PropellerLine> lines = drive.propellers();
         List<GridPos> propellers = new ArrayList<>();
         List<Engine> engines = engines(lines, propellers);
+        List<Screw> screws = screws(lines, propellers);
         double watts = installedWatts(blocks);
         Map<GridPos, Integer> surfaces = new HashMap<>();
         Set<GridPos> steered = drive.steered();
@@ -124,7 +125,7 @@ public final class VehicleBuilder {
         // sem barra ate o painel, a superficie fica parada, como uma asa sem curvatura
         List<LiftingSurface> wings = Stream.of(wingsOf(VehicleBlock.Kind.WING), loose).flatMap(m -> WingBuilder.build(m, solid).stream()).map(WingStrip::surface).toList();
         List<GridPos> wheels = blocks.keySet().stream().filter(p -> blocks.get(p).kind() == VehicleBlock.Kind.WHEEL).toList();
-        VehicleParts parts = new VehicleParts(engines, wings, controls(movable, loose.keySet(), surfaces), aerostat(gasKg), null, wheels(wheels, steered), driveSet(drive, wheels, propellers),
+        VehicleParts parts = new VehicleParts(engines, wings, controls(movable, loose.keySet(), surfaces), aerostat(gasKg), null, wheels(wheels, steered), screws, rudders(steered), driveSet(drive, wheels, propellers),
                 faults(lines, !loose.isEmpty()), watts);
         return new Built(parts, List.copyOf(propellers), lines, Map.copyOf(surfaces));
     }
@@ -212,6 +213,10 @@ public final class VehicleBuilder {
         LOOSE_PROPELLER,
         /** Ha superficie de controle que o painel nao comanda. */
         LOOSE_SURFACE,
+        /** Barco sem leme ligado ao painel. */
+        NO_RUDDER,
+        /** O casco nao desloca agua que baste: pesado demais, ou com um furo. */
+        SINKS,
         /** O peso esta longe do eixo do rotor: inclinar o disco nao basta para segurar o helicoptero nivelado. */
         ROTOR_OFF_CENTER
     }
@@ -240,6 +245,10 @@ public final class VehicleBuilder {
         }
         if (vehicle.kind() == VehicleKind.GROUND) {
             return ground(vehicle.parts());
+        }
+        if (vehicle.kind() == VehicleKind.BOAT) {
+            boolean steers = vehicle.parts().rudders().stream().anyMatch(r -> r.side() != 0.0) || vehicle.parts().wheels().stream().anyMatch(w -> w.steer() != 0.0);
+            return steers ? Advice.NONE : Advice.NO_RUDDER;
         }
         if (vehicle.kind() == VehicleKind.HELICOPTER) {
             return vehicle.balanced(mass.center(), AirState.SEA_LEVEL_DENSITY) ? Advice.NONE : Advice.ROTOR_OFF_CENTER;
@@ -291,6 +300,9 @@ public final class VehicleBuilder {
         List<Engine> out = new ArrayList<>();
         for (Map.Entry<GridPos, Double> e : shares.entrySet()) {
             VehicleBlock b = blocks.get(e.getKey());
+            if (b.propeller().marine()) {
+                continue;
+            }
             Face push = thrust(b);
             Vector3d axis = vector(push);
             double d = b.propeller().diameter();
@@ -304,6 +316,34 @@ public final class VehicleBuilder {
                 used.add(e.getKey());
             }
         }
+        return out;
+    }
+
+    // ---------- barco ----------
+
+    /** Empurram para a frente do veiculo, para qualquer lado que estejam viradas. */
+    private List<Screw> screws(List<PropellerLine> lines, List<GridPos> used) {
+        List<Screw> out = new ArrayList<>();
+        SortedMap<GridPos, Double> shares = new TreeMap<>();
+        lines.stream().filter(l -> !l.jammed()).forEach(l -> l.propellers().forEach(p -> shares.put(p, l.share())));
+        shares.forEach((pos, share) -> {
+            PropellerSize size = blocks.get(pos).propeller();
+            if (size.marine()) {
+                out.add(new Screw(center(pos), axes.forward(), size.maxWatts() * share, size.diameter()));
+                used.add(pos);
+            }
+        });
+        return out;
+    }
+
+    private List<Rudder> rudders(Set<GridPos> linked) {
+        List<Rudder> out = new ArrayList<>();
+        blocks.forEach((pos, b) -> {
+            if (b.kind() == VehicleBlock.Kind.RUDDER) {
+                boolean stern = center(pos).sub(mass.center()).dot(axes.forward()) < 0.0;
+                out.add(new Rudder(center(pos), !linked.contains(pos) ? 0.0 : stern ? 1.0 : -1.0));
+            }
+        });
         return out;
     }
 

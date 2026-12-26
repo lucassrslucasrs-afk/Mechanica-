@@ -5,7 +5,6 @@ import com.mechanica.registry.ModInstruments;
 import com.mechanica.structures.entity.StructureEntity;
 import com.mechanica.structures.vehicle.GearReading;
 import com.mechanica.structures.vehicle.Instruments;
-import com.mechanica.structures.vehicle.VehicleKind;
 import com.mechanica.structures.vehicle.VehicleState;
 import java.util.ArrayList;
 import java.util.List;
@@ -59,7 +58,7 @@ final class VehicleHud {
                 .append(Component.translatable(i.state().translationKey())), NORMAL));
         out.add(reading(ModInstruments.AIRSPEED.get().translationKey(), "%.0f km/h", 3.6 * i.airspeed()));
         out.add(reading(ModInstruments.COMPASS.get().translationKey(), "%.0f°", i.headingDegrees()));
-        if (i.kind() != VehicleKind.GROUND) {
+        if (!i.kind().drives()) {
             out.add(reading(ModInstruments.ALTIMETER.get().translationKey(), "%.0f m", i.altitude()));
             out.add(reading(ModInstruments.VARIOMETER.get().translationKey(), "%+.1f m/s", i.climb()));
             out.add(new Line(Component.translatable(ModInstruments.HORIZON.get().translationKey())

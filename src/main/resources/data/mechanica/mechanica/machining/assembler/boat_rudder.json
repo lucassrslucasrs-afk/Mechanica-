@@ -1,0 +1,25 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "tag": "minecraft:planks",
+      "count": 2
+    },
+    {
+      "item": "mechanica:copper_plate",
+      "count": 1
+    },
+    {
+      "item": "mechanica:steel_rod",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:boat_rudder",
+      "count": 1
+    }
+  ],
+  "energy_j": 15000.0,
+  "tolerance_mm": 0.2
+}

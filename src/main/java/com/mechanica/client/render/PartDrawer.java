@@ -10,6 +10,7 @@ import com.mechanica.structures.minecraft.AirfoilBlock;
 import com.mechanica.structures.minecraft.AssembledEngineBlock;
 import com.mechanica.structures.minecraft.CockpitBlock;
 import com.mechanica.structures.minecraft.PropellerBlock;
+import com.mechanica.structures.minecraft.ScrewBlock;
 import com.mechanica.structures.minecraft.VehicleEngineBlock;
 import com.mechanica.structures.minecraft.WheelBlock;
 import com.mechanica.structures.vehicle.PropellerSize;
@@ -212,6 +213,11 @@ public final class PartDrawer {
     private static void resize(PoseStack poses, BlockState state) {
         if (state.getBlock() instanceof PropellerBlock) {
             float scale = (float) PropellerBlock.size(state).diameter() / PropellerSize.SMALL.diameter();
+            poses.translate(0.5F, 0.5F, 0.0F);
+            poses.scale(scale, scale, 1.0F);
+            poses.translate(-0.5F, -0.5F, 0.0F);
+        } else if (state.getBlock() instanceof ScrewBlock) {
+            float scale = ScrewBlock.size(state).diameter();
             poses.translate(0.5F, 0.5F, 0.0F);
             poses.scale(scale, scale, 1.0F);
             poses.translate(-0.5F, -0.5F, 0.0F);

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mechanica:block/boat_rudder"
+    },
+    "facing=east": {
+      "model": "mechanica:block/boat_rudder",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mechanica:block/boat_rudder",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanica:block/boat_rudder",
+      "y": 270
+    }
+  }
+}

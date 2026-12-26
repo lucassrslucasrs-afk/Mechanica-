@@ -58,6 +58,6 @@ record GeneratorSet(List<GridPos> engines, List<GridPos> generators, Map<GridPos
     private static boolean moves(AssembledStructure<BlockSnapshot> structure, GridPos p) {
         AssembledStructure.Part<BlockSnapshot> part = structure.parts().get(p);
         Block block = part == null ? null : part.block().state().getBlock();
-        return block instanceof WheelBlock || block instanceof PropellerBlock;
+        return block instanceof WheelBlock || block instanceof PropellerBlock || block instanceof ScrewBlock;
     }
 }

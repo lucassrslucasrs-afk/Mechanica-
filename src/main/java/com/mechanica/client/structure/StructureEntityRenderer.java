@@ -4,11 +4,15 @@ import com.mechanica.client.render.LinkDrawer;
 import com.mechanica.client.render.PartDrawer;
 import com.mechanica.physics.body.BodyState;
 import com.mechanica.structures.entity.StructureEntity;
+import com.mechanica.structures.selection.GridPos;
 import com.mechanica.structures.sync.StructureReplica;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -21,6 +25,9 @@ import org.joml.Vector3dc;
 
 /** Desenha os blocos visiveis de uma estrutura com os modelos do proprio jogo, na pose suavizada. */
 public final class StructureEntityRenderer extends EntityRenderer<StructureEntity> {
+    /** Altura da tampa na celula. */
+    private static final double LID = 0.95;
+
     private final Map<StructureEntity, StructureMesh> meshes = new WeakHashMap<>();
 
     public StructureEntityRenderer(EntityRendererProvider.Context context) {
@@ -61,8 +68,27 @@ public final class StructureEntityRenderer extends EntityRenderer<StructureEntit
             LinkDrawer.draw(b.kind(), b.state(), b.other(), to, entity.motions().angle(b.part(), partialTick), poses, buffers, light, light, OverlayTexture.NO_OVERLAY);
             poses.popPose();
         }
+        hold(entity.hold(), center, poses, buffers);
         poses.popPose();
         super.render(entity, yaw, partialTick, poses, buffers, light);
+    }
+
+    /** Tampa invisivel na boca do casco: o jogo desenha a agua depois, e ela nao passa por onde a tampa esta. O mesmo truque do bote. */
+    private static void hold(List<GridPos> cells, Vector3dc center, PoseStack poses, MultiBufferSource buffers) {
+        if (cells.isEmpty()) {
+            return;
+        }
+        VertexConsumer out = buffers.getBuffer(RenderType.waterMask());
+        PoseStack.Pose pose = poses.last();
+        for (GridPos p : cells) {
+            float x = (float) (p.x() - center.x());
+            float y = (float) (p.y() + LID - center.y());
+            float z = (float) (p.z() - center.z());
+            out.addVertex(pose, x, y, z);
+            out.addVertex(pose, x, y, z + 1.0F);
+            out.addVertex(pose, x + 1.0F, y, z + 1.0F);
+            out.addVertex(pose, x + 1.0F, y, z);
+        }
     }
 
     @Override

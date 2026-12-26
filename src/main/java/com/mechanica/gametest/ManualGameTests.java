@@ -10,6 +10,7 @@ import com.mechanica.progression.manual.Lesson;
 import com.mechanica.registry.Ids;
 import com.mechanica.registry.ModBlocks;
 import com.mechanica.registry.ModItems;
+import com.mechanica.structures.assembly.DisassemblyResult;
 import com.mechanica.structures.hand.HandGrip;
 import com.mechanica.structures.minecraft.LevelStructureView;
 import com.mechanica.structures.minecraft.StructureManager;
@@ -17,6 +18,7 @@ import com.mechanica.structures.vehicle.Instruments;
 import com.mechanica.structures.vehicle.PilotActions;
 import com.mechanica.structures.vehicle.PilotKeys;
 import com.mechanica.structures.vehicle.VehicleBuilder;
+import com.mechanica.structures.vehicle.VehicleKind;
 import com.mechanica.structures.vehicle.VehicleState;
 import com.mojang.authlib.GameProfile;
 import java.io.IOException;
@@ -61,6 +63,8 @@ public final class ManualGameTests {
     /** As cenas nao cabem na sala: ficam no ar, cada teste numa altura. */
     private static final int ABOVE = 30;
     private static final int FLOOR_HEIGHT = 20;
+    /** Altura do tanque do barco: acima de tudo que os outros testes montam. */
+    private static final int TANK_HEIGHT = 300;
     private static final int SPIN_UP = 300;
     private static final double SAME = 0.02;
 
@@ -190,7 +194,7 @@ public final class ManualGameTests {
     public static void vehiclesInTheManualAssemble(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         StructureManager manager = StructureManager.get(level);
-        List<String> names = List.of("car", "helicopter", "airplane", "ecar", "roadster", "pickup", "truck", "hybrid");
+        List<String> names = List.of("car", "helicopter", "airplane", "ecar", "roadster", "pickup", "truck", "hybrid", "boat");
         for (int i = 0; i < names.size(); i++) {
             Lesson lesson = lesson(names.get(i));
             BlockPos origin = helper.absolutePos(new BlockPos(4, ABOVE + FLOOR_HEIGHT * (i + 9), 4));
@@ -235,6 +239,46 @@ public final class ManualGameTests {
             manager.disassemble(id);
             clear(level, origin, scene);
             helper.assertTrue(ready, now.toString());
+        }).thenSucceed();
+    }
+
+    /** O barco do manual montado num tanque: boia nivelado, a agua volta para onde ele estava, anda, e desmontado continua seco por dentro. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 500)
+    public static void theBoatInTheManualFloats(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        StructureManager manager = StructureManager.get(level);
+        Lesson lesson = lesson("boat");
+        BlockPos room = helper.absolutePos(new BlockPos(4, 0, 4));
+        BlockPos origin = new BlockPos(room.getX(), TANK_HEIGHT, room.getZ()); // acima dos outros testes
+        List<BlockPos> tank = new ArrayList<>();
+        BlockPos.betweenClosed(origin.offset(-6, -1, -14), origin.offset(6, 2, 8)).forEach(p -> tank.add(p.immutable()));
+        for (BlockPos p : tank) {
+            boolean wall = p.getY() == origin.getY() - 1 || Math.abs(p.getX() - origin.getX()) == 6 || p.getZ() == origin.getZ() - 14 || p.getZ() == origin.getZ() + 8;
+            level.setBlock(p, (wall ? Blocks.STONE : Blocks.WATER).defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        }
+        Map<BlockPos, BlockState> scene = place(level, origin, lesson, lesson.steps().size() - 1);
+        BlockPos cockpit = origin.offset(scene.entrySet().stream().filter(e -> e.getValue().is(ModBlocks.COCKPIT.get())).findFirst().orElseThrow().getKey());
+        BlockPos bottom = cockpit.below();
+        level.getBlockState(cockpit).useWithoutItem(level, FakePlayerFactory.getMinecraft(level), new BlockHitResult(Vec3.atCenterOf(cockpit), Direction.UP, cockpit, false));
+        UUID id = manager.nearest(cockpit.getX() + 0.5, cockpit.getY() + 0.5, cockpit.getZ() + 0.5, 8.0).orElseThrow();
+        helper.assertTrue(level.getFluidState(bottom).isSource(), "ficou um buraco na agua onde o barco estava");
+        helper.startSequence().thenIdle(200).thenExecute(() -> {
+            Instruments now = manager.panel(id);
+            double speed = manager.records().get(id).state().velocity().length();
+            helper.assertTrue(now.kind() == VehicleKind.BOAT && Math.abs(now.rollDegrees()) < 3 && Math.abs(now.pitchDegrees()) < 8 && speed < 0.1, "parado: " + now + ", " + speed);
+            helper.assertTrue(!now.warnings().contains(VehicleState.Warning.FLOODED), "entrou agua");
+            double height = manager.records().get(id).state().position().y();
+            helper.assertTrue(height > cockpit.getY() - 1.0 && height < cockpit.getY() + 1.5, "altura " + (height - cockpit.getY()));
+            StructureManager.Disassembly back = manager.disassemble(id);
+            helper.assertTrue(back.result() != null && back.result().status() == DisassemblyResult.Status.PLACED, "nao desmontou: " + back);
+        }).thenIdle(40).thenExecute(() -> {
+            BlockPos found = tank.stream().map(p -> p.above(1)).filter(p -> level.getBlockState(p).is(ModBlocks.COCKPIT.get())).findFirst().orElse(null);
+            helper.assertTrue(found != null, "o painel sumiu");
+            boolean dry = level.getFluidState(found.north(1)).isEmpty() && level.getFluidState(found.above()).isEmpty();
+            for (BlockPos p : BlockPos.betweenClosed(origin.offset(-6, -1, -14), origin.offset(6, 8, 8))) {
+                level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            }
+            helper.assertTrue(dry, "agua dentro do casco depois de desmontar");
         }).thenSucceed();
     }
 

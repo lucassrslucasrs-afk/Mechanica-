@@ -11,7 +11,9 @@ public enum VehicleKind {
     /** Frente/tras: acelera e da re. Lados: volante. Subir: freio. */
     GROUND,
     /** Sem motor, asa nem roda. */
-    INERT;
+    INERT,
+    /** Frente/tras: helices na agua, e rodas se houver. Lados: leme. Subir: freia com a helice. */
+    BOAT;
 
     static VehicleKind of(VehicleParts p) {
         if (p.aerostat() != null) {
@@ -20,10 +22,18 @@ public enum VehicleKind {
         if (p.engines().stream().anyMatch(e -> e.duty() == Engine.Duty.LIFT)) {
             return HELICOPTER;
         }
+        if (!p.screws().isEmpty()) {
+            return BOAT;
+        }
         if (p.controls() != null) {
             return AIRPLANE;
         }
         return p.wheels().isEmpty() ? INERT : GROUND;
+    }
+
+    /** Verdadeiro se acelera e vira como um carro. */
+    public boolean drives() {
+        return this == GROUND || this == BOAT;
     }
 
     boolean holdsAltitude() {

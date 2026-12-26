@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.Level;
@@ -20,6 +21,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -52,6 +54,14 @@ public final class LevelTerrainView implements TerrainView {
         return state.getBlock().hasDynamicShape() ? shape(state, level, pos) : SHAPES.computeIfAbsent(state, s -> shape(s, EmptyBlockGetter.INSTANCE, BlockPos.ZERO));
     }
 
+    /** So agua: lava e outros liquidos nao seguram um barco. */
+    @Override
+    public double waterTop(GridPos p) {
+        BlockPos pos = LevelStructureView.toBlockPos(p);
+        FluidState fluid = level.getFluidState(pos);
+        return !fluid.is(FluidTags.WATER) ? 0.0 : fluid.getHeight(level, pos);
+    }
+
     /** Olha so se cada secao de 16 blocos e toda de ar. */
     @Override
     public boolean isOpen(GridPos min, GridPos max) {
@@ -78,6 +88,11 @@ public final class LevelTerrainView implements TerrainView {
         Map<GridPos, CellShape> cells = new HashMap<>();
         structure.parts().forEach((pos, part) -> cells.put(pos, shape(part.block().state(), EmptyBlockGetter.INSTANCE, BlockPos.ZERO)));
         return new BodyShape(cells);
+    }
+
+    /** Forma de um bloco fora do mundo. */
+    static CellShape shape(BlockState state) {
+        return shape(state, EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
     }
 
     private static CellShape shape(BlockState state, BlockGetter getter, BlockPos pos) {
