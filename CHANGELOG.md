@@ -6,8 +6,11 @@
 - **Desgaste dos pneus,** com aviso no painel. Borracha na bigorna conserta.
 - **Chassis:** médio, pesado, reforçado, industrial e modular, que se liga aos vizinhos e aceita chapas. A armação agora se chama **chassi leve** e continua igual.
 - **O peso dobra o veículo:** o painel mostra quanto do limite está em uso. Acima dele, o chassi entorta; uma haste de aço o endireita.
+- **Suspensão por peças:** oito tipos de roda (rígida, independente, dianteira, traseira, feixe de molas, barra de torção, a ar e articulada), sete molas e cinco amortecedores, encaixados com um clique. Cada peça tem peso, limite e desgaste próprios.
+- **Suspensão a ar:** com um compressor a bordo, `Y` levanta e abaixa o veículo.
+- **A lista do manual agora rola**, porque passou de 33 lições. Duas lições novas.
 - **Borracha:** algas secas e pó de carvão no misturador.
-- **Duas tecnologias novas:** chassis e pneus. **Lição nova no manual.**
+- **Três tecnologias novas:** chassis, pneus e suspensão.
 
 ## 0.12.0-beta.1
 - **Progressão até as naves:** nove tecnologias novas na tela de progressos: motores por peças, tração elétrica, veículos pesados, navegação, submarinos, aviação, jatos, plasma e propulsão avançada.

@@ -19,12 +19,13 @@
 | Veículos | carro com motor, eixos, engrenagens e direção ligados peça por peça; helicóptero, avião e dirigível com hélices ligadas ao motor por eixo e asas móveis ligadas ao painel por barras |
 | Barcos e navios | casco que boia pelo que desloca, enche e afunda se passar da borda; porão seco para andar; hélice, leme e eixo vedado: `veiculos.md` |
 | Chassis e pneus | 6 chassis com limite de carga, que entortam se passar dele; 15 pneus com aderência por terreno, limites e desgaste: `veiculos.md` |
+| Suspensão | 8 arquiteturas, 7 molas, 5 amortecedores e suspensão a ar com compressor: `veiculos.md` |
 | Caminhões | até 64 blocos de comprimento, caixa de 7 marchas, vários eixos, carga que pesa e gerador a bordo: `veiculos.md` |
 | Carroceria | lataria pintada com corante, para-brisa, faróis que iluminam o caminho, buzina e porta-malas que abre com o veículo montado: `veiculos.md` |
 | Logística | esteira, elevador, calha, classificador, desvio, carregador, expedidor, posto |
 | Armazenamento | contêiner, caixa a granel, reservatório, central de armazém |
 | Gestão | mesa de produção com gargalos e estoque |
-| Progressão | 33 tecnologias, da força mecânica às naves |
+| Progressão | 34 tecnologias, da força mecânica às naves |
 | Mundo | peças em 15 tipos de baú, 8 trocas com aldeões |
 | Multijogador | carona, corpos pesados erguidos por duas pessoas, permissões por dono ou equipe, também nos veículos: `jogar-junto.md` |
 | Outros mods | receitas no JEI; respeita terrenos protegidos |

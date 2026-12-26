@@ -14,6 +14,7 @@ Construa com blocos, clique no **painel de comando** e pilote. A frente do veíc
 - **Lataria**, **lataria inclinada** e **para-brisa:** 10, 8 e 8 kg. Seguram o veículo como o chassi. Clique com um corante para pintar a peça; a cor vai com o bloco quebrado.
 - **Trem de pouso** (60 kg): ponha o bloco um acima do chão; a perna desce dele. Clique com a mão vazia troca a mola. Ver [Aviões](#aviões).
 - **Farol:** ilumina para onde ele olha. No chão, um clique o acende; pilotando, `J` acende ou apaga todos.
+- **Suspensões por peças** e **compressor de ar:** ver [Suspensão por peças](#suspensão-por-peças).
 - **Buzina:** clique no chão, ou `N` pilotando.
 - **Porta-malas** (20 kg): um baú de 27 espaços que abre com um clique mesmo montado e andando. O que está dentro não pesa.
 - **Casco de barco** e **proa de barco** (14 e 10 kg): seguram a água e se pintam com corante. A proa avança por cima da água. **Eixo vedado:** eixo que atravessa o casco sem furá-lo.
@@ -109,6 +110,44 @@ Clique na roda com a mão vazia:
 - Rodas grandes empurram menos: use motor maior, marchas ou engrenagens.
 - **Rodas ligadas ao mesmo eixo precisam ser do mesmo tamanho**, ou a transmissão trava. Pequenas na frente e grandes atrás, como num trator, funciona se só um dos pares tiver motor.
 - Num carro alto e estreito a mola fica mais dura sozinha, para ele não tombar. O jogo também segura a arrancada, o freio, o volante e o balanço quando ele empinaria ou capotaria. Rodas mais afastadas e peso mais baixo liberam mais.
+
+### Suspensão por peças
+A roda simples ajusta a mola sozinha ao peso. Nas rodas abaixo você escolhe tudo: clique nelas com uma **mola**, um **amortecedor** e um **pneu**. Agachado e de mão vazia, sai uma peça por vez. De mão vazia, o jogo diz o que está encaixado.
+
+| Suspensão | Leva | Aguenta, em relação à mola | Curso | Vantagem | Desvantagem |
+|---|---|---|---|---|---|
+| Rígida | mola | 160% | 70% | a mais forte por mola | perde até 35% da aderência se um lado sobe e o outro não |
+| Independente | mola | 100% | 120% | agarra em chão irregular | perde um pouco quando o veículo inclina |
+| Dianteira independente | mola | 90% | 120% | vira 30% mais | aguenta menos |
+| Traseira independente | mola | 140% | 100% | leva mais peso | não vira |
+| Feixe de molas | feixe de molas | 100% | 100% | amortece um pouco sozinha | eixo rígido |
+| Barra de torção | barra de torção | 100% | 80% | leve, e deixa o veículo 15 cm mais baixo | uma só mola serve |
+| A ar | nada | 14 t por roda | 24 cm | mesma altura com qualquer carga; sobe e desce | precisa de compressor |
+| Articulada | mola | 150% | 160% | duas rodas repartem o peso e passam por pedras | trabalha aos pares, até 4 blocos uma da outra |
+
+| Mola | Aguenta por roda | Curso | Rigidez |
+|---|---|---|---|
+| Leve | 0,7 t | 22 cm | 31 kN/m |
+| Reforçada | 2,2 t | 20 cm | 108 kN/m |
+| Progressiva | 1,8 t, e até 3,6 t endurecendo | 24 cm | 74 kN/m |
+| Alta resistência | 5,5 t | 18 cm | 300 kN/m |
+| Industrial pesada | 16 t | 14 cm | 1121 kN/m |
+| Feixe de molas | 9 t | 16 cm | 552 kN/m |
+| Barra de torção | 3,5 t | 16 cm | 215 kN/m |
+
+| Amortecedor | Amortece | Até, por roda |
+|---|---|---|
+| Convencional | 45% | 1,5 t |
+| Reforçado | 60% | 4,5 t |
+| Hidráulico (a óleo, fechado) | 80% | 6 t |
+| Industrial | 70% | 24 t |
+| Ajustável | 30, 60 ou 96%, com um clique | 3,5 t |
+
+- **Escolha pela carga:** peso do veículo dividido pelas rodas. Mola forte demais sacode; fraca demais bate no fundo, e o veículo anda baixo. O painel mostra a mais apertada a partir de 30%.
+- **Sem amortecedor**, o veículo continua pulando depois de cada buraco. Com um pequeno para o peso, também.
+- **Desgaste:** cresce com o balanço e, muito mais, com peso demais. Mola no fim segura a metade; amortecedor no fim quase não segura. Aço na bigorna conserta.
+- **A ar:** ponha um **compressor de ar** (120 kg) em qualquer lugar do veículo. Com o motor ligado, ele enche em uns 4 segundos por roda, usando 5 kW. `Y` passa entre normal, alta (+20 cm) e baixa (−20 cm). A pressão fica guardada no compressor.
+- A suspensão hidráulica e a de esteiras chegam nos módulos 6 e 4.
 
 ## Pneus
 Clique numa roda com o pneu na mão. O que estava nela volta para a mochila, com o desgaste dele. O veículo precisa estar desmontado, e o trem de pouso não aceita pneu.
@@ -226,7 +265,7 @@ A [cola forte](nucleo-de-fisica.md) também prende blocos ao veículo.
 | Barco | anda / ré | leme | freio (pular) |
 | Submarino | anda / ré | leme | sobe / desce |
 
-`R` dá a partida e desliga. `V` e `Z` trocam a marcha, e `B` solta ou prende a embreagem; as três podem ser mudadas nos controles do jogo. `J` acende os faróis e `N` buzina. `G`, parado, desmonta onde o veículo está; tombado, `G` o desvira primeiro. Agachar levanta.
+`R` dá a partida e desliga. `V` e `Z` trocam a marcha, e `B` solta ou prende a embreagem; as três podem ser mudadas nos controles do jogo. `J` acende os faróis e `N` buzina. `Y` muda a altura da suspensão a ar. `G`, parado, desmonta onde o veículo está; tombado, `G` o desvira primeiro. Agachar levanta.
 
 ## Receitas que funcionam
 - **Carro:** rodas de trás com o motor atravessado entre elas, uma ponta para cada roda; barra de direção entre as da frente, subindo até o painel; armação e assento.

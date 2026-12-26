@@ -43,6 +43,7 @@
 | 9 | **Propulsão avançada** | Jatos, Plasma | propulsor, reator, giroscópio |
 | 7 | Chassis | Usinagem | chassi médio e chassi pesado |
 | 7 | Pneus | Usinagem | pneu convencional e pneu off-road |
+| 7 | Suspensão | Usinagem | mola reforçada e amortecedor convencional |
 
 *(Corrigida no Módulo 52: a usinagem depende do tratamento térmico, porque só uma ferramenta temperada corta aço.)*
 
