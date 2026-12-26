@@ -291,7 +291,7 @@ top = {p: k for p, k in sub.items() if p[1] >= 4 or p[1] == 3 and 'window' not i
 low = {p: k for p, k in sub.items() if p not in top}
 SM, SS = at(8, 0, 2), at(12, 0, 2)
 cells = {**{at(b, l, 2): f"industrial_battery[terminals={'west' if l > 0 else 'east'},charge=4,light=giving]" for b in (5, 6) for l in (-1, 1)}, **{at(7, l, 2): 'industrial_battery[terminals=south,charge=4,light=giving]' for l in (-1, 1)}}
-power15 = {at(0, 0, 2): 'cockpit[facing=north]', at(1, 0, 2): 'vehicle_seat[facing=south]', SM: 'industrial_motor_housing[facing=north,parts=4,rotor=magnet]', at(9, 0, 2): 'shaft[axis=z]', at(10, 0, 2): 'shaft[axis=z]', SS: 'boat_screw[facing=north,size=1]', **cells,
+power15 = {at(0, 0, 2): 'cockpit[facing=north]', at(1, 0, 2): 'vehicle_seat[facing=south]', SM: 'industrial_motor_housing[facing=south,parts=4,rotor=magnet]', at(9, 0, 2): 'shaft[axis=z]', at(10, 0, 2): 'shaft[axis=z]', SS: 'boat_screw[facing=north,size=1]', **cells,
            **{at(*p): 'electric_cable' for p in ((5, 0, 2), (6, 0, 2), (7, 0, 2), (7, 0, 3), (8, 0, 3), (8, -1, 2), (8, 1, 2))}}
 helm15 = {**{at(*p): 'steering_rod' for p in ((0, -1, 2), (0, -1, 3), (12, -1, 4), (13, -1, 4), (13, 0, 4))}, **{at(b, -1, 4): 'steering_rod' for b in range(11)}, **{at(13, 0, u): 'boat_rudder[facing=south]' for u in (1, 2, 3)}}
 submarine = dict(id='submarine', yaw=215, icon='ballast_tank', items=['ballast_tank', 'hatch', 'hull_window', 'sealed_rod'], title=('Um submarino', 'A submarine'), steps=[

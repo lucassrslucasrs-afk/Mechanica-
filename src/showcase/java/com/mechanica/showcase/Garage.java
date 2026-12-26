@@ -574,7 +574,7 @@ final class Garage {
         y.put(facing("headlight", Direction.SOUTH).setValue(HeadlightBlock.LIT, true), -2, 0, base + 6);
         y.put(facing("cockpit", Direction.NORTH), 0, 0, base + 2);
         y.put(facing("vehicle_seat", Direction.SOUTH), 1, 0, base + 2);
-        y.put(facing("industrial_motor_housing", Direction.NORTH).setValue(AssembledMotorBlock.PARTS, 4).setValue(AssembledMotorBlock.ROTOR, AssembledMotorBlock.Fitted.MAGNET), 8, 0, base + 2);
+        y.put(facing("industrial_motor_housing", Direction.SOUTH).setValue(AssembledMotorBlock.PARTS, 4).setValue(AssembledMotorBlock.ROTOR, AssembledMotorBlock.Fitted.MAGNET), 8, 0, base + 2);
         y.along("shaft", Direction.Axis.Z, 9, 0, base + 2);
         y.along("shaft", Direction.Axis.Z, 10, 0, base + 2);
         y.put(state("boat_screw").setValue(BlockStateProperties.FACING, Direction.NORTH).setValue(ScrewBlock.SIZE, 1), 12, 0, base + 2);

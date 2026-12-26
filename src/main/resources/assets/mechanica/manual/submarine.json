@@ -179,7 +179,7 @@
     "0 2 -12": "mechanica:boat_screw[facing=north,size=1]",
     "0 2 -10": "mechanica:shaft[axis=z]",
     "0 2 -9": "mechanica:shaft[axis=z]",
-    "0 2 -8": "mechanica:industrial_motor_housing[facing=north,parts=4,rotor=magnet]",
+    "0 2 -8": "mechanica:industrial_motor_housing[facing=south,parts=4,rotor=magnet]",
     "0 2 -7": "mechanica:electric_cable[down=false,east=false,north=plug,south=true,up=true,west=false]",
     "0 2 -6": "mechanica:electric_cable[down=false,east=plug,north=true,south=true,up=false,west=plug]",
     "0 2 -5": "mechanica:electric_cable[down=false,east=plug,north=true,south=false,up=false,west=plug]",
