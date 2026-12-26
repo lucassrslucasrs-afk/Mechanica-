@@ -1,5 +1,7 @@
 package com.mechanica.structures.minecraft;
 
+import net.minecraft.world.level.levelgen.Heightmap;
+import java.util.Objects;
 import java.util.Comparator;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.world.level.ChunkPos;
@@ -112,6 +114,9 @@ public final class StructureManager {
     /** Sem o mundo carregado a tantos segundos daqui, ele espera. */
     private static final double MARGIN_SECONDS = 0.3;
     private static final TicketType<ChunkPos> AHEAD = TicketType.create("mechanica_path", Comparator.comparingLong(ChunkPos::toLong), 60);
+    /** O piloto automatico olha o terreno ate onde chega em tantos segundos, de tantos em tantos ticks. */
+    private static final double FLOOR_SECONDS = 5.0;
+    private static final int FLOOR_TICKS = 5;
     /** O kit de teste nao gasta nada (W). */
     private static final double KIT_SUPPLY = 1.0e12;
     private static final Map<ServerLevel, StructureManager> MANAGERS = new WeakHashMap<>();
@@ -589,6 +594,9 @@ public final class StructureManager {
         if (actions.flaps()) {
             a.vehicle.nextFlaps();
         }
+        if (actions.autopilot() && a.entity != null && a.entity.pilot() instanceof ServerPlayer pilot) {
+            pilot.displayClientMessage(autopilot(a), true);
+        }
         if (actions.lights()) {
             switchLights(a);
         }
@@ -596,6 +604,45 @@ public final class StructureManager {
             a.lastHorn = level.getGameTime();
             Effects.play(level, new Vec3(a.body.position().x(), a.body.position().y(), a.body.position().z()), ModSounds.HORN, 1.0F, 1.0F);
         }
+    }
+
+    /** Liga o piloto automatico para o destino do computador de navegacao a bordo, ou desliga. @return o que dizer ao piloto */
+    private Component autopilot(Active a) {
+        if (a.vehicle.course() != null) {
+            a.vehicle.setCourse(null);
+            return Component.translatable("vehicle.mechanica.autopilot.stopped");
+        }
+        if (a.vehicle.kind() != VehicleKind.CRAFT) {
+            return Component.translatable("vehicle.mechanica.autopilot.only_craft");
+        }
+        BlockPos target = a.structure.parts().values().stream().map(p -> NavigatorBlockEntity.target(p.block().state(), p.block().data(), level)).filter(Objects::nonNull).findFirst().orElse(null);
+        if (target == null) {
+            return Component.translatable("vehicle.mechanica.autopilot.no_target");
+        }
+        if (!a.vehicle.setCourse(new Vector3d(target.getX() + 0.5, target.getY(), target.getZ() + 0.5))) {
+            return Component.translatable("vehicle.mechanica.warning.engine_off", Component.keybind("key.mechanica.engine"));
+        }
+        return Component.translatable("vehicle.mechanica.autopilot.started", target.getX(), target.getZ());
+    }
+
+    /** Ponto mais alto do chao entre a nave e o lugar aonde ela chega em alguns segundos; NaN se nada ali esta carregado. */
+    private double floor(Active a) {
+        double top = Double.NaN;
+        Vector3dc p = a.body.position();
+        Vector3dc v = a.body.velocity();
+        double wide = 0.5 * Math.max(a.shape.bounds().max().x() - a.shape.bounds().min().x(), a.shape.bounds().max().z() - a.shape.bounds().min().z()) + 1.0;
+        for (double t = 0.0; t <= FLOOR_SECONDS; t += 0.5) {
+            for (int side = -1; side <= 1; side++) {
+                double speed = Math.max(1.0, Math.hypot(v.x(), v.z()));
+                int x = (int) Math.floor(p.x() + v.x() * t - v.z() / speed * side * wide);
+                int z = (int) Math.floor(p.z() + v.z() * t + v.x() / speed * side * wide);
+                if (level.hasChunk(x >> 4, z >> 4)) {
+                    double y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+                    top = Double.isNaN(top) ? y : Math.max(top, y);
+                }
+            }
+        }
+        return top;
     }
 
     /** Todos juntos: se algum esta aceso, apagam. */
@@ -813,6 +860,9 @@ public final class StructureManager {
         a.vehicle.setAround(new Ballast.Water(a.hull.lift(), a.hull.middle(), a.hull.submerged()));
         a.stores.setAir(!a.hull.submerged());
         a.vehicle.setPushed(hands.hold(a.structure.id()));
+        if (a.vehicle.course() != null && level.getGameTime() % FLOOR_TICKS == 0) {
+            a.vehicle.setFloor(floor(a));
+        }
         double supply = a.built == null ? KIT_SUPPLY : a.stores.availableWatts(TICK_SECONDS);
         a.vehicle.tick(a.body, manned ? a.keys : null, supply, air, level.getSeaLevel(), collisions.terrain(), TICK_SECONDS);
         a.cues.listen(level, a.body.position(), a.vehicle, a.built != null && a.built.parts().installedWatts() > 0.0, supply > 0.0, a.stores.crankWatts() == 0.0 && a.stores.electric().hasMotors());

@@ -33,10 +33,10 @@ class SurvivalTest {
                 Source.SURFACE, "#planks #logs #wool #leaves wheat_seeds stick chest gravel sand dirt sandstone snow_block sugar_cane paper clay_ball brick bricks",
                 Source.MINING, "raw_iron raw_copper raw_gold iron_ingot copper_ingot gold_ingot iron_nugget iron_block copper_block coal redstone diamond stone cobblestone "
                         + "cobbled_deepslate deepslate andesite diorite granite smooth_stone furnace blast_furnace bucket hopper piston lever iron_bars iron_pickaxe shears "
-                        + "glass glass_pane",
-                Source.ANIMALS, "leather bone slime_ball book",
-                Source.NETHER, "quartz comparator soul_sand blackstone",
-                Source.FORTRESS, "blaze_rod");
+                        + "glass glass_pane amethyst_shard obsidian compass",
+                Source.ANIMALS, "leather bone slime_ball book ender_pearl",
+                Source.NETHER, "quartz comparator soul_sand blackstone netherite_scrap",
+                Source.FORTRESS, "blaze_rod blaze_powder");
         Map<String, Source> out = new HashMap<>();
         lists.forEach((source, items) -> {
             for (String i : items.split(" ")) {

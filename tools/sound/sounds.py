@@ -53,7 +53,10 @@ def belt():
 # jato: rugido grave de ar, com o assobio da ventoinha por cima
 def jet(): return .9 * noise(2, 97, 50, 900, -.5) + .35 * noise(2, 98, 900, 6500, -.35) * wave(2, 6, .1) + .16 * tone(2, 620, (1, .4, .3)) + .12 * tone(2, 930, (1, .3))
 
-LOOPS = {'jet': .19, 'engine_compact': .16, 'engine': .17, 'engine_heavy': .19, 'engine_electric': .1, 'propeller': .17, 'rolling': .14, 'wake': .15, 'fuel_engine': .13, 'gears': .07, 'turbine': .12, 'electric': .09, 'pump': .12,
+# plasma: zumbido eletrico grosso com um sopro fino por cima
+def plasma(): return .45 * tone(2, 55, (1, .7, .5, .35, .2)) * wave(2, 4, .12) + .22 * tone(2, 220, (1, .3, .5, .1, .2)) + .5 * noise(2, 99, 300, 2600, -.5) * wave(2, 8, .2) + .12 * noise(2, 100, 3000, 9000, -.3)
+
+LOOPS = {'plasma': .17, 'jet': .19, 'engine_compact': .16, 'engine': .17, 'engine_heavy': .19, 'engine_electric': .1, 'propeller': .17, 'rolling': .14, 'wake': .15, 'fuel_engine': .13, 'gears': .07, 'turbine': .12, 'electric': .09, 'pump': .12,
          'crushing': .14, 'cutting': .12, 'mixing': .12, 'belt': .09}
 
 # ---------- uma vez so ----------

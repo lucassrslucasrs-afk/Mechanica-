@@ -1,5 +1,7 @@
 package com.mechanica.client.structure;
 
+import com.mechanica.electrical.minecraft.ReactorBlockEntity;
+import com.mechanica.electrical.minecraft.ReactorBlock;
 import com.mechanica.api.network.Face;
 import com.mechanica.physics.body.RigidBody;
 import com.mechanica.registry.Ids;
@@ -57,6 +59,8 @@ public final class VehicleInput {
     static final KeyMapping LANDING_GEAR = new KeyMapping("key.mechanica.landing_gear", GLFW.GLFW_KEY_K, "key.categories.mechanica");
     static final KeyMapping FLAPS = new KeyMapping("key.mechanica.flaps", GLFW.GLFW_KEY_U, "key.categories.mechanica");
 
+    static final KeyMapping AUTOPILOT = new KeyMapping("key.mechanica.autopilot", GLFW.GLFW_KEY_O, "key.categories.mechanica");
+
     private static PilotKeys sent = PilotKeys.NONE;
     private static int sinceSent;
 
@@ -80,6 +84,7 @@ public final class VehicleInput {
         event.register(HORN);
         event.register(LANDING_GEAR);
         event.register(FLAPS);
+        event.register(AUTOPILOT);
     }
 
     private static void onRegisterLayers(RegisterGuiLayersEvent event) {
@@ -95,7 +100,7 @@ public final class VehicleInput {
 
     private static void onTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
-        PilotActions actions = new PilotActions(clicks(ENGINE) % 2 != 0, clicks(GEAR_UP) - clicks(GEAR_DOWN), clicks(CLUTCH) % 2 != 0, clicks(LIGHTS) % 2 != 0, clicks(HORN) > 0, clicks(LANDING_GEAR) % 2 != 0, clicks(FLAPS) > 0);
+        PilotActions actions = new PilotActions(clicks(ENGINE) % 2 != 0, clicks(GEAR_UP) - clicks(GEAR_DOWN), clicks(CLUTCH) % 2 != 0, clicks(LIGHTS) % 2 != 0, clicks(HORN) > 0, clicks(LANDING_GEAR) % 2 != 0, clicks(FLAPS) > 0, clicks(AUTOPILOT) % 2 != 0);
         boolean dock = clicks(DOCK) > 0;
         LocalPlayer player = mc.player;
         if (player == null || mc.isPaused() || !(player.getVehicle() instanceof StructureEntity entity) || entity.replica() == null) {
@@ -143,7 +148,7 @@ public final class VehicleInput {
         if (HandInput.holding() || !event.isUseItem() || event.getHand() != InteractionHand.MAIN_HAND || player == null || player.isShiftKeyDown()) {
             return;
         }
-        boolean coal = VehicleEngineBlockEntity.isFuel(player.getMainHandItem());
+        boolean coal = VehicleEngineBlockEntity.isFuel(player.getMainHandItem()) || ReactorBlockEntity.energy(player.getMainHandItem()) > 0.0;
         if (player.isPassenger() && !coal) {
             return;
         }
@@ -200,7 +205,7 @@ public final class VehicleInput {
     }
 
     private static boolean holdsFuel(StructureEntity.VisibleBlock b) {
-        return b.state().getBlock() instanceof VehicleEngineBlock || b.state().getBlock() instanceof FuelTankBlock;
+        return b.state().getBlock() instanceof VehicleEngineBlock || b.state().getBlock() instanceof FuelTankBlock || b.state().getBlock() instanceof ReactorBlock;
     }
 
     /** Carvao na mira de um motor ou tanque. @param aboard quem esta no veiculo alcanca o motor por cima dos outros blocos */

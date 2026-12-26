@@ -1,0 +1,29 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:plasma_core",
+      "count": 6
+    },
+    {
+      "item": "mechanica:magnet",
+      "count": 16
+    },
+    {
+      "item": "mechanica:hardened_steel_ingot",
+      "count": 24
+    },
+    {
+      "item": "minecraft:netherite_scrap",
+      "count": 2
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:large_plasma_thruster",
+      "count": 1
+    }
+  ],
+  "energy_j": 90000.0,
+  "tolerance_mm": 0.2
+}

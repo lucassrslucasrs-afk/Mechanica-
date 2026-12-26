@@ -555,7 +555,7 @@ class VehicleBuilderTest {
     @Test
     void enginesComeInSizes() {
         double[] force = new double[EngineSize.values().length];
-        List<EngineSize> turning = java.util.Arrays.stream(EngineSize.values()).filter(e -> !e.jet()).toList();
+        List<EngineSize> turning = java.util.Arrays.stream(EngineSize.values()).filter(e -> e.thrust() == 0.0 && e != EngineSize.REACTOR).toList();
         for (EngineSize e : turning) {
             Craft c = geared(spec(WheelSize.SMALL));
             c.blocks.put(new GridPos(1, 1, 3), VehicleBlock.engine(e));

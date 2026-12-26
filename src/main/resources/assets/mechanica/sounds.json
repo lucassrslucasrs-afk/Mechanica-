@@ -1,4 +1,13 @@
 {
+  "plasma": {
+    "subtitle": "subtitles.mechanica.plasma",
+    "sounds": [
+      {
+        "name": "mechanica:plasma",
+        "attenuation_distance": 64
+      }
+    ]
+  },
   "jet": {
     "subtitle": "subtitles.mechanica.jet",
     "sounds": [

@@ -15,9 +15,14 @@ public enum VehicleKind {
     /** Frente/tras: helices na agua, e rodas se houver. Lados: leme. Subir: freia com a helice. */
     BOAT,
     /** Como um barco; subir/descer: lastro, que segura a profundidade ao soltar. */
-    SUBMARINE;
+    SUBMARINE,
+    /** Nave. Frente/tras: anda e para ao soltar. Lados: vira. Subir/descer: altitude, que se mantem ao soltar. */
+    CRAFT;
 
     static VehicleKind of(VehicleParts p) {
+        if (p.thrusters().stream().anyMatch(t -> t.axis().y() > 0.5)) {
+            return CRAFT;
+        }
         if (p.aerostat() != null) {
             return AIRSHIP;
         }

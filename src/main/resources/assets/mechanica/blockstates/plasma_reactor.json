@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "mechanica:block/plasma_reactor"
+    },
+    "lit=true": {
+      "model": "mechanica:block/plasma_reactor_on"
+    }
+  }
+}

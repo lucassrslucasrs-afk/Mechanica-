@@ -1,0 +1,29 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "minecraft:compass",
+      "count": 1
+    },
+    {
+      "item": "minecraft:redstone",
+      "count": 8
+    },
+    {
+      "item": "mechanica:logic_module",
+      "count": 1
+    },
+    {
+      "item": "minecraft:quartz",
+      "count": 4
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:navigation_computer",
+      "count": 1
+    }
+  ],
+  "energy_j": 60000.0,
+  "tolerance_mm": 0.2
+}

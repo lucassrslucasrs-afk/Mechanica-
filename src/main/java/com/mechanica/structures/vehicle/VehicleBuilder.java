@@ -131,7 +131,7 @@ public final class VehicleBuilder {
         // sem barra ate o painel, a superficie fica parada, como uma asa sem curvatura
         List<LiftingSurface> wings = Stream.of(wingsOf(VehicleBlock.Kind.WING), loose).flatMap(m -> WingBuilder.build(m, solid).stream()).map(WingStrip::surface).map(this::tailplane).toList();
         List<GridPos> wheels = blocks.keySet().stream().filter(p -> blocks.get(p).kind() == VehicleBlock.Kind.WHEEL).toList();
-        VehicleParts parts = new VehicleParts(engines, jets(), wings, controls(movable, loose.keySet(), surfaces), aerostat(gasKg), null, wheels(wheels, steered), screws, rudders(steered), ballast(), driveSet(drive, wheels, propellers),
+        VehicleParts parts = new VehicleParts(engines, jets(), thrusters(), (int) blocks.values().stream().filter(b -> b.kind() == VehicleBlock.Kind.GYRO).count(), wings, controls(movable, loose.keySet(), surfaces), aerostat(gasKg), null, wheels(wheels, steered), screws, rudders(steered), ballast(), driveSet(drive, wheels, propellers),
                 faults(lines, !loose.isEmpty()), watts);
         return new Built(parts, List.copyOf(propellers), lines, Map.copyOf(surfaces));
     }
@@ -232,11 +232,17 @@ public final class VehicleBuilder {
         /** Submarino que boia mesmo com os tanques cheios. */
         TOO_LIGHT,
         /** O peso esta longe do eixo do rotor: inclinar o disco nao basta para segurar o helicoptero nivelado. */
-        ROTOR_OFF_CENTER
+        ROTOR_OFF_CENTER,
+        /** Nave que nao se ergue: faltam propulsores para cima. */
+        WEAK_LIFT,
+        /** Nave sem giroscopio: nao vira nem se equilibra direito. */
+        NO_GYRO,
+        /** Os propulsores de cima estao longe do meio do peso: a nave tomba. */
+        LIFT_OFF_CENTER
     }
 
     private static Advice ground(VehicleParts parts) {
-        if (parts.lines().isEmpty() && parts.jets().isEmpty()) {
+        if (parts.lines().isEmpty() && parts.jets().isEmpty() && parts.thrusters().isEmpty()) {
             return Advice.NO_DRIVE;
         }
         if (parts.lines().stream().anyMatch(DriveLine::jammed)) {
@@ -269,6 +275,10 @@ public final class VehicleBuilder {
             }
             boolean steers = vehicle.parts().rudders().stream().anyMatch(r -> r.side() != 0.0) || vehicle.parts().wheels().stream().anyMatch(w -> w.steer() != 0.0);
             return steers ? Advice.NONE : Advice.NO_RUDDER;
+        }
+        if (vehicle.kind() == VehicleKind.CRAFT) {
+            Hover hover = new Hover(vehicle.parts().thrusters(), vehicle.parts().gyros(), vehicle.axes());
+            return !hover.lifts(mass) ? Advice.WEAK_LIFT : vehicle.parts().gyros() == 0 ? Advice.NO_GYRO : hover.balanced(mass) ? Advice.NONE : Advice.LIFT_OFF_CENTER;
         }
         if (vehicle.kind() == VehicleKind.HELICOPTER) {
             return vehicle.balanced(mass.center(), AirState.SEA_LEVEL_DENSITY) ? Advice.NONE : Advice.ROTOR_OFF_CENTER;
@@ -379,6 +389,11 @@ public final class VehicleBuilder {
     private List<Jet> jets() {
         return blocks.entrySet().stream().filter(e -> e.getValue().spec() instanceof EngineSize size && size.jet())
                 .map(e -> new Jet(center(e.getKey()), vector(e.getValue().facing()), (EngineSize) e.getValue().spec())).toList();
+    }
+
+    private List<Thruster> thrusters() {
+        return blocks.entrySet().stream().filter(e -> e.getValue().spec() instanceof EngineSize size && size.plasma())
+                .map(e -> new Thruster(center(e.getKey()), vector(e.getValue().facing()), (EngineSize) e.getValue().spec())).toList();
     }
 
     private List<Vector3dc> ballast() {

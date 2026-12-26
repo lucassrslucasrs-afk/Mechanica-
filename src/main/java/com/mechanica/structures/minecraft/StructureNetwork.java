@@ -55,7 +55,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 /** Pacotes das estruturas. O cliente nunca informa estado: so pede para sentar e diz que teclas o piloto aperta. */
 public final class StructureNetwork {
     private static final double FUEL_REACH = 8.0;
-    private static final String VERSION = "12";
+    private static final String VERSION = "13";
     /** Limite de memoria ao ler o NBT recebido. */
     private static final long MAX_NBT_BYTES = 64L * 1024 * 1024;
 
@@ -154,9 +154,10 @@ public final class StructureNetwork {
                     buf.writeBoolean(p.actions.horn());
                     buf.writeBoolean(p.actions.gear());
                     buf.writeBoolean(p.actions.flaps());
+                    buf.writeBoolean(p.actions.autopilot());
                 },
                 buf -> new KeysPayload(new PilotKeys(buf.readByte(), buf.readByte(), buf.readByte()),
-                        new PilotActions(buf.readBoolean(), buf.readByte(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean())));
+                        new PilotActions(buf.readBoolean(), buf.readByte(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean())));
 
         @Override
         public Type<KeysPayload> type() {
@@ -485,10 +486,14 @@ public final class StructureNetwork {
         s.parts().forEach((pos, part) -> {
             EngineSize size = VehicleBlocks.engine(part.block().state());
             if (size != null) {
-                out.add(new StructureEntity.EngineSpot(pos, size, part.block().state().getValue(BlockStateProperties.HORIZONTAL_FACING), spins.getOrDefault(pos, -1)));
+                out.add(new StructureEntity.EngineSpot(pos, size, front(part.block().state()), spins.getOrDefault(pos, -1)));
             }
         });
         return out;
+    }
+
+    private static Direction front(BlockState state) {
+        return state.getValue(state.hasProperty(BlockStateProperties.FACING) ? BlockStateProperties.FACING : BlockStateProperties.HORIZONTAL_FACING);
     }
 
     /** Cada correia ou barra uma vez, a partir da ponta de posicao menor. */

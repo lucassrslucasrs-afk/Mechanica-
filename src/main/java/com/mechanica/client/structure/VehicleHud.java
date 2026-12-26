@@ -31,6 +31,7 @@ final class VehicleHud {
     private static final double SLOW = 1.1;
     /** Mais alto que isto o painel nao mede (m). */
     private static final double FAR = 35.0;
+    private static final int ACTIVE = 0x7FE0A0;
     private static final double RED_LINE = 0.95;
 
     private record Line(Component text, int color) {}
@@ -86,6 +87,10 @@ final class VehicleHud {
             out.add(reading("vehicle.mechanica.depth", "%.1f m", depth));
             out.add(reading(ModInstruments.VARIOMETER.get().translationKey(), "%+.1f m/s", i.climb()));
             out.add(reading("vehicle.mechanica.ballast", "%.0f%%", 100.0 * i.ballast()));
+        }
+        if (i.kind() == VehicleKind.CRAFT) {
+            out.add(Double.isNaN(i.course()) ? new Line(Component.translatable("vehicle.mechanica.autopilot.off", VehicleInput.AUTOPILOT.getTranslatedKeyMessage()), NORMAL)
+                    : new Line(Component.translatable("vehicle.mechanica.autopilot.on", Math.round(i.course())), ACTIVE));
         }
         out.add(reading(ModInstruments.THROTTLE.get().translationKey(), "%.0f%%", 100.0 * i.throttle()));
         out.add(reading(ModInstruments.POWER.get().translationKey(), "%.0f kW", i.powerKilowatts()));

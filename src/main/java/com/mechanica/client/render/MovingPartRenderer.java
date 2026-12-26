@@ -30,7 +30,7 @@ public final class MovingPartRenderer<T extends BlockEntity> implements BlockEnt
     public AABB getRenderBoundingBox(T block) {
         AABB cube = new AABB(block.getBlockPos());
         BlockState state = block.getBlockState();
-        return state.is(ModBlocks.TURBOFAN_ENGINE_BLOCK.get()) ? cube.inflate(1.0) : state.getBlock() instanceof PropellerBlock ? cube.inflate(0.5 * PropellerBlock.size(state).diameter())
+        return state.is(ModBlocks.TURBOFAN_ENGINE_BLOCK.get()) || state.is(ModBlocks.LARGE_PLASMA_THRUSTER.get()) ? cube.inflate(1.0) : state.getBlock() instanceof PropellerBlock ? cube.inflate(0.5 * PropellerBlock.size(state).diameter())
                 : state.getBlock() instanceof WheelBlock ? cube.inflate(WheelBlock.spec(state).size().radius() + (WheelBlock.folds(state) ? Wheel.LEG : 0.0)) :
                 state.getBlock() instanceof WaterWheelBlock wheel ? cube.inflate(wheel.size().radius()) : cube;
     }

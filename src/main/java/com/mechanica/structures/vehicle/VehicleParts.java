@@ -12,6 +12,8 @@ import org.joml.Vector3dc;
  * Pecas que fazem uma estrutura andar. Qualquer combinacao vale.
  *
  * @param jets motores a jato
+ * @param thrusters propulsores de plasma
+ * @param gyros quantos giroscopios
  * @param wings asas fixas
  * @param controls superficies moveis, ou nulo
  * @param aerostat envelopes de gas, ou nulo
@@ -23,13 +25,14 @@ import org.joml.Vector3dc;
  * @param faults avisos que nao mudam enquanto o veiculo esta montado, como uma helice solta
  * @param installedWatts potencia de todos os motores, ligados ou nao
  */
-public record VehicleParts(List<Engine> engines, List<Jet> jets, List<LiftingSurface> wings, FlightControls controls, Aerostat aerostat,
+public record VehicleParts(List<Engine> engines, List<Jet> jets, List<Thruster> thrusters, int gyros, List<LiftingSurface> wings, FlightControls controls, Aerostat aerostat,
                            BodyDrag extraDrag, List<Wheel> wheels, List<Screw> screws, List<Rudder> rudders, List<Vector3dc> ballast, DriveSet drive, Set<VehicleState.Warning> faults, double installedWatts) {
-    public static final VehicleParts NONE = new VehicleParts(List.of(), List.of(), List.of(), null, null, null, List.of(), List.of(), List.of(), List.of(), DriveSet.fixed(List.of()), Set.of(), 0.0);
+    public static final VehicleParts NONE = new VehicleParts(List.of(), List.of(), List.of(), 0, List.of(), null, null, null, List.of(), List.of(), List.of(), List.of(), DriveSet.fixed(List.of()), Set.of(), 0.0);
 
     public VehicleParts {
         engines = List.copyOf(engines);
         jets = List.copyOf(jets);
+        thrusters = List.copyOf(thrusters);
         wings = List.copyOf(wings);
         wheels = List.copyOf(wheels);
         screws = List.copyOf(screws);
@@ -44,7 +47,7 @@ public record VehicleParts(List<Engine> engines, List<Jet> jets, List<LiftingSur
     /** Sem embreagem nem marchas. */
     VehicleParts(List<Engine> engines, List<LiftingSurface> wings, FlightControls controls, Aerostat aerostat, BodyDrag extraDrag, List<Wheel> wheels,
                  List<DriveLine> lines, Set<VehicleState.Warning> faults, double installedWatts) {
-        this(engines, List.of(), wings, controls, aerostat, extraDrag, wheels, List.of(), List.of(), List.of(), DriveSet.fixed(lines), faults, installedWatts);
+        this(engines, List.of(), List.of(), 0, wings, controls, aerostat, extraDrag, wheels, List.of(), List.of(), List.of(), DriveSet.fixed(lines), faults, installedWatts);
     }
 
     /** Motores ligados a rodas na marcha mais forte; as ligacoes sao as mesmas em todas. */

@@ -1,5 +1,6 @@
 package com.mechanica.structures.minecraft;
 
+import com.mechanica.structures.vehicle.Thruster;
 import com.mechanica.api.network.Face;
 import com.mechanica.automation.minecraft.ShaftActuatorBlock;
 import com.mechanica.industrial.minecraft.ShaftParts;
@@ -34,6 +35,8 @@ import org.joml.Vector3dc;
  * acompanham o volante, as saidas das embreagens e caixas de marchas, as molas das rodas (m) e, por ultimo, quanto os motores trabalham.
  */
 final class VehicleMotions {
+    private static final double GYRO_SPIN = 12.0;
+
     private final SortedMap<GridPos, VehicleBlock> blocks;
     private final List<GridPos> moving = new ArrayList<>();
     private final List<GridPos> turning = new ArrayList<>();
@@ -133,11 +136,14 @@ final class VehicleMotions {
         for (Jet j : built.parts().jets()) {
             shafts.put(new GridPos((int) Math.floor(j.position().x()), (int) Math.floor(j.position().y()), (int) Math.floor(j.position().z())), j.omega() * along(j.axis()));
         }
+        for (Thruster t : built.parts().thrusters()) {
+            shafts.put(new GridPos((int) Math.floor(t.position().x()), (int) Math.floor(t.position().y()), (int) Math.floor(t.position().z())), ThrusterBlock.FULL_SPIN * t.level() * along(t.axis()));
+        }
         for (int i = 0; i < moving.size(); i++) {
             GridPos pos = moving.get(i);
             VehicleBlock.Kind kind = blocks.containsKey(pos) ? blocks.get(pos).kind() : null;
             out[i] = (float) (kind == VehicleBlock.Kind.WHEEL ? rolling / blocks.get(pos).wheel().size().radius() : kind == VehicleBlock.Kind.PROPELLER ? propeller(built, pos)
-                    : kind == VehicleBlock.Kind.RUDDER ? vehicle.helm(pos.x() + 0.5, pos.y() + 0.5, pos.z() + 0.5) : kind == VehicleBlock.Kind.CONTROL_SURFACE ? flap(built, flaps, pos) : shafts.getOrDefault(pos, 0.0));
+                    : kind == VehicleBlock.Kind.RUDDER ? vehicle.helm(pos.x() + 0.5, pos.y() + 0.5, pos.z() + 0.5) : kind == VehicleBlock.Kind.CONTROL_SURFACE ? flap(built, flaps, pos) : kind == VehicleBlock.Kind.GYRO ? vehicle.running() ? GYRO_SPIN : 0.0 : shafts.getOrDefault(pos, 0.0));
         }
         int next = 0;
         for (int i = 0; i < turning.size(); i++) {

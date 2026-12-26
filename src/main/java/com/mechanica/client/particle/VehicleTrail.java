@@ -1,5 +1,9 @@
 package com.mechanica.client.particle;
 
+import net.minecraft.world.level.block.DirectionalBlock;
+import net.minecraft.core.Vec3i;
+import com.mechanica.structures.vehicle.EngineSize;
+import com.mechanica.structures.minecraft.ThrusterBlock;
 import com.mechanica.client.ClientConfig;
 import com.mechanica.physics.body.RigidBody;
 import com.mechanica.registry.ModParticles;
@@ -58,6 +62,7 @@ public final class VehicleTrail {
                 smoke(game.level, vehicle);
                 dust(game.level, vehicle);
                 wake(game.level, vehicle);
+                plasma(game.level, vehicle);
             }
         }
     }
@@ -91,6 +96,27 @@ public final class VehicleTrail {
             BlockState ground = level.getBlockState(BlockPos.containing(at.x, at.y - 0.2, at.z));
             if (!ground.isAir() && ground.getFluidState().isEmpty()) {
                 level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, ground), at.x, at.y + 0.1, at.z, 0.0, 0.1, 0.0);
+            }
+        }
+    }
+
+    /** Chama azul que sai do bocal, mais comprida quanto mais ele empurra. */
+    private static void plasma(ClientLevel level, StructureEntity vehicle) {
+        for (StructureEntity.VisibleBlock b : vehicle.visibleBlocks()) {
+            if (!(b.state().getBlock() instanceof ThrusterBlock thruster)) {
+                continue;
+            }
+            double power = Math.abs(vehicle.motions().latest(b.part())) / ThrusterBlock.FULL_SPIN;
+            boolean large = thruster.size() == EngineSize.LARGE_THRUSTER;
+            Vec3i push = b.state().getValue(DirectionalBlock.FACING).getNormal();
+            Vector3d out = vehicle.replica().current().orientation().transform(new Vector3d(-push.getX(), -push.getY(), -push.getZ()));
+            double nozzle = large ? 2.0 : 0.6;
+            Vector3d moved = new Vector3d(vehicle.replica().current().position()).sub(vehicle.replica().previous().position());
+            for (double left = power < 0.02 ? 0.0 : (large ? 5.0 : 1.5) * (0.3 + power); left > level.random.nextDouble(); left--) {
+                Vector3d at = world(vehicle.replica().current(), b.pos(), new Vec3(0.5, 0.5, 0.5)).fma(nozzle, out);
+                double speed = 0.15 + 0.35 * power;
+                double wide = large ? 1.6 : 0.5;
+                level.addParticle(ParticleTypes.SOUL_FIRE_FLAME, spread(level, at.x, wide), spread(level, at.y, wide), spread(level, at.z, wide), moved.x + speed * out.x, moved.y + speed * out.y, moved.z + speed * out.z);
             }
         }
     }

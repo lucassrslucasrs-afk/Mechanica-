@@ -90,6 +90,7 @@ public final class BatteryBlock extends OperableBlock implements WireEnd, FixedM
             case BASIC -> 40.0;
             case ADVANCED -> 110.0;
             case INDUSTRIAL -> 280.0;
+            case CRYSTAL -> 300.0;
         };
     }
 

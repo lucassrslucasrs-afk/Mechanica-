@@ -87,6 +87,8 @@ public final class ModItems {
     public static final DeferredItem<Item> JET_COMPRESSOR = REGISTER.registerSimpleItem("jet_compressor");
     public static final DeferredItem<Item> JET_COMBUSTOR = REGISTER.registerSimpleItem("jet_combustor");
     public static final DeferredItem<Item> JET_TURBINE = REGISTER.registerSimpleItem("jet_turbine");
+    /** Vai em tudo que usa plasma. */
+    public static final DeferredItem<Item> PLASMA_CORE = REGISTER.registerSimpleItem("plasma_core");
     /** Pecas de motor eletrico: ver {@code AssembledMotorBlock}. */
     public static final DeferredItem<Item> MAGNET = REGISTER.registerSimpleItem("magnet");
     public static final DeferredItem<Item> STATOR = REGISTER.registerSimpleItem("stator");
@@ -139,6 +141,11 @@ public final class ModItems {
         REGISTER.registerSimpleBlockItem(ModBlocks.JET_ENGINE_BLOCK);
         REGISTER.registerSimpleBlockItem(ModBlocks.TURBOFAN_ENGINE_BLOCK);
         REGISTER.registerSimpleBlockItem(ModBlocks.FUEL_TANK);
+        REGISTER.registerSimpleBlockItem(ModBlocks.PLASMA_THRUSTER);
+        REGISTER.registerSimpleBlockItem(ModBlocks.LARGE_PLASMA_THRUSTER);
+        REGISTER.registerSimpleBlockItem(ModBlocks.GYROSCOPE);
+        REGISTER.registerSimpleBlockItem(ModBlocks.NAVIGATION_COMPUTER);
+        REGISTER.registerSimpleBlockItem(ModBlocks.PLASMA_REACTOR);
         REGISTER.registerSimpleBlockItem(ModBlocks.ENGINE_RADIATOR);
         REGISTER.registerSimpleBlockItem(ModBlocks.INDUSTRIAL_RADIATOR);
         REGISTER.registerSimpleBlockItem(ModBlocks.COMPACT_ENGINE);

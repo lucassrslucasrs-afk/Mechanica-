@@ -61,7 +61,7 @@ part('motor_fan', {'a': s_steel, 'h': s_dark}, [box((7.2, 7.2, .5), (12.6, 8.8, 
 
 # os terminais apontam para cima; o jogo vira o modelo para os outros lados
 clamp_t = tex('battery_clamp', Tex(fill=COPPER[2]).frame(5, 5, 10, 10, COPPER[4], COPPER[1]).rect(7, 7, 8, 8, DARK[0]).frame(6, 6, 9, 9, COPPER[1], COPPER[3]))
-for tier, r, frame, seed in (('basic', CREAM, copper, 131), ('advanced', TEAL, steel, 132), ('industrial', PURPLE, brass, 133)):
+for tier, r, frame, seed in (('basic', CREAM, copper, 131), ('advanced', TEAL, steel, 132), ('industrial', PURPLE, brass, 133), ('crystal', WATER, steel, 134)):
     back = panel(r, seed); back.rect(3, 6, 12, 9, r[1]); back.art(6, 5, ['..R.', '.RR.', 'RRRR', '.RR.', '.R..'], {'R': YELLOW[3]}); back = tex(tier + '_battery_back', back)
     for n in range(5):
         f = panel(r, seed); f.rect(5, 2, 10, 14, DARK[0]).frame(4, 1, 11, 15, r[4], r[0])

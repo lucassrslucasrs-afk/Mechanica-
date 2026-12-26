@@ -23,11 +23,13 @@ public record VehicleBlock(Kind kind, Face facing, boolean upright, PartSpec spe
         /** Leme de barco. */
         RUDDER,
         /** Tanque de lastro de submarino. */
-        BALLAST;
+        BALLAST,
+        /** Giroscopio: gira a nave sem empurrar nada. */
+        GYRO;
 
         /** Verdadeiro se tem uma peca que se mexe enquanto o veiculo anda. */
         public boolean moves() {
-            return this == PROPELLER || this == CONTROL_SURFACE || this == WHEEL || this == ENGINE || this == RUDDER;
+            return this == PROPELLER || this == CONTROL_SURFACE || this == WHEEL || this == ENGINE || this == RUDDER || this == GYRO;
         }
 
         /** Verdadeiro se acompanha o volante. */
@@ -43,7 +45,7 @@ public record VehicleBlock(Kind kind, Face facing, boolean upright, PartSpec spe
 
     public VehicleBlock {
         boolean measured = kind == Kind.PROPELLER ? spec instanceof PropellerSize && facing != null
-                : kind == Kind.WHEEL ? spec instanceof WheelSpec : kind == Kind.ENGINE ? spec instanceof EngineSize size && (!size.jet() || facing != null) : spec == null;
+                : kind == Kind.WHEEL ? spec instanceof WheelSpec : kind == Kind.ENGINE ? spec instanceof EngineSize size && (size.thrust() == 0.0 || facing != null) : spec == null;
         if (kind == null || !measured) {
             throw new IllegalArgumentException("Peca invalida: " + kind + ", " + facing + ", " + spec);
         }
@@ -65,6 +67,11 @@ public record VehicleBlock(Kind kind, Face facing, boolean upright, PartSpec spe
     /** @param facing para onde a entrada de ar aponta */
     public static VehicleBlock jet(EngineSize size, Face facing) {
         return new VehicleBlock(Kind.ENGINE, facing, false, size);
+    }
+
+    /** @param push para onde empurra */
+    public static VehicleBlock thruster(EngineSize size, Face push) {
+        return new VehicleBlock(Kind.ENGINE, push, false, size);
     }
 
     /** So para helices. */

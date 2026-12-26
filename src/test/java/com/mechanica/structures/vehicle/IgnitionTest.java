@@ -100,7 +100,7 @@ class IgnitionTest {
         // o mesmo esforco custa mais num motor maior que o necessario
         assertTrue(EngineSize.HEAVY.fuelWatts(80_000 / 900_000.0) > 1.5 * EngineSize.COMPACT.fuelWatts(0.8));
         for (EngineSize s : EngineSize.values()) {
-            assertTrue(s.fuelWatts(0) > 0 && s.fuelWatts(0) < 0.1 * s.fuelWatts(1));
+            assertTrue(s == EngineSize.REACTOR || s.fuelWatts(0) > 0 && s.fuelWatts(0) < 0.1 * s.fuelWatts(1));
         }
     }
 }

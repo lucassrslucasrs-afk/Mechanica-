@@ -1,5 +1,9 @@
 package com.mechanica.registry;
 
+import com.mechanica.electrical.minecraft.ReactorBlock;
+import com.mechanica.structures.minecraft.NavigatorBlock;
+import com.mechanica.structures.minecraft.GyroscopeBlock;
+import com.mechanica.structures.minecraft.ThrusterBlock;
 import com.mechanica.structures.minecraft.FuelTankBlock;
 import com.mechanica.automation.minecraft.ClutchBlock;
 import com.mechanica.automation.minecraft.ControllerBlock;
@@ -187,6 +191,16 @@ public final class ModBlocks {
             vehicle());
     public static final DeferredBlock<FuelTankBlock> FUEL_TANK = REGISTER.registerBlock("fuel_tank", FuelTankBlock::new,
             vehicle());
+    public static final DeferredBlock<ThrusterBlock> PLASMA_THRUSTER = REGISTER.registerBlock("plasma_thruster", p -> new ThrusterBlock(EngineSize.THRUSTER, p),
+            vehicle());
+    public static final DeferredBlock<ThrusterBlock> LARGE_PLASMA_THRUSTER = REGISTER.registerBlock("large_plasma_thruster", p -> new ThrusterBlock(EngineSize.LARGE_THRUSTER, p),
+            vehicle());
+    public static final DeferredBlock<GyroscopeBlock> GYROSCOPE = REGISTER.registerBlock("gyroscope", GyroscopeBlock::new,
+            vehicle());
+    public static final DeferredBlock<NavigatorBlock> NAVIGATION_COMPUTER = REGISTER.registerBlock("navigation_computer", NavigatorBlock::new,
+            vehicle());
+    public static final DeferredBlock<ReactorBlock> PLASMA_REACTOR = REGISTER.registerBlock("plasma_reactor", ReactorBlock::new,
+            vehicle().lightLevel(s -> s.getValue(ReactorBlock.LIT) ? 9 : 0));
     public static final DeferredBlock<RadiatorBlock> ENGINE_RADIATOR = REGISTER.registerBlock("engine_radiator", p -> new RadiatorBlock(2_200.0, 30.0, 6.0, p),
             vehicle());
     public static final DeferredBlock<RadiatorBlock> INDUSTRIAL_RADIATOR = REGISTER.registerBlock("industrial_radiator", p -> new RadiatorBlock(6_500.0, 90.0, 12.0, p),

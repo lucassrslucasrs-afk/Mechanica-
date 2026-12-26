@@ -143,6 +143,7 @@ public final class Soundscape {
             case STANDARD, V_BLOCK -> Noise.ENGINE;
             case HEAVY, INDUSTRIAL -> Noise.ENGINE_HEAVY;
             case JET, TURBOFAN -> Noise.JET;
+            case THRUSTER, LARGE_THRUSTER, REACTOR -> Noise.PLASMA;
         };
     }
 

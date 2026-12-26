@@ -23,7 +23,12 @@ public enum EngineSize implements PartSpec {
     LARGE_ELECTRIC_MAGNET(new MotorDesign(MotorDesign.Casing.INDUSTRIAL, MotorDesign.Rotor.MAGNET), 360.0),
     /** A jato, montados por pecas: empurram sozinhos, sem eixo nem helice, e o vento os esfria. */
     JET(3_000_000.0, 420.0, 1_024, 0.30, 0.10, 40_000.0, 15_000.0),
-    TURBOFAN(9_000_000.0, 1_500.0, 2_560, 0.36, 0.08, 100_000.0, 60_000.0);
+    TURBOFAN(9_000_000.0, 1_500.0, 2_560, 0.36, 0.08, 100_000.0, 60_000.0),
+    /** Propulsores de plasma: eletricos, empurram para um lado, tambem sem ar. */
+    THRUSTER(600_000.0, 180.0, 0, 0.90, 0.005, 0.0, 30_000.0),
+    LARGE_THRUSTER(6_000_000.0, 1_600.0, 0, 0.92, 0.005, 0.0, 300_000.0),
+    /** Reator de plasma: so produz eletricidade, para os cabos. */
+    REACTOR(5_000_000.0, 800.0, 0, 1.0, 0.0, 0.0);
 
     /** Parte do combustivel que vira calor no proprio motor; o resto sai pelo escape. */
     private static final double HEAT_SHARE = 0.25;
@@ -78,7 +83,17 @@ public enum EngineSize implements PartSpec {
 
     /** A jato. */
     public boolean jet() {
-        return thrust > 0.0;
+        return thrust > 0.0 && tank > 0;
+    }
+
+    /** Propulsor de plasma. */
+    public boolean plasma() {
+        return thrust > 0.0 && tank == 0;
+    }
+
+    /** Tensao em que os cabos o alimentam (V): os de plasma pedem um barramento de alta tensao. */
+    public double volts() {
+        return motor == null ? 48_000.0 : 480.0;
     }
 
     /** Empuxo parado (N). */
@@ -88,7 +103,7 @@ public enum EngineSize implements PartSpec {
 
     /** Gasta das baterias, e nao de um tanque. */
     public boolean electric() {
-        return motor != null;
+        return tank == 0;
     }
 
     /** Forca na arrancada, em relacao a um motor comum da mesma potencia. */

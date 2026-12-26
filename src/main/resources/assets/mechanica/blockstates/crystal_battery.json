@@ -1,0 +1,1106 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "terminals": "up",
+        "charge": "0"
+      },
+      "apply": {
+        "model": "mechanica:block/crystal_battery_0"
+      }
+    },
+    {
+      "when": {
+        "terminals": "up",
+        "charge": "1"
+      },
+      "apply": {
+        "model": "mechanica:block/crystal_battery_1"
+      }
+    },
+    {
+      "when": {
+        "terminals": "up",
+        "charge": "2"
+      },
+      "apply": {
+        "model": "mechanica:block/crystal_battery_2"
+      }
+    },
+    {
+      "when": {
+        "terminals": "up",
+        "charge": "3"
+      },
+      "apply": {
+        "model": "mechanica:block/crystal_battery_3"
+      }
+    },
+    {
+      "when": {
+        "terminals": "up",
+        "charge": "4"
+      },
+      "apply": {
+        "model": "mechanica:block/crystal_battery_4"
+      }
+    },
+    {
+      "when": {
+        "terminals": "up",
+        "light": "idle"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_light_idle"
+      }
+    },
+    {
+      "when": {
+        "terminals": "up",
+        "light": "charging"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_light_charging"
+      }
+    },
+    {
+      "when": {
+        "terminals": "up",
+        "light": "giving"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_light_giving"
+      }
+    },
+    {
+      "when": {
+        "terminals": "up",
+        "light": "fault"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_light_fault"
+      }
+    },
+    {
+      "when": {
+        "terminals": "up",
+        "charge": "1",
+        "light": "charging"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_charging_bar_1"
+      }
+    },
+    {
+      "when": {
+        "terminals": "up",
+        "charge": "2",
+        "light": "charging"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_charging_bar_2"
+      }
+    },
+    {
+      "when": {
+        "terminals": "up",
+        "charge": "3",
+        "light": "charging"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_charging_bar_3"
+      }
+    },
+    {
+      "when": {
+        "terminals": "up",
+        "charge": "4",
+        "light": "charging"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_charging_bar_4"
+      }
+    },
+    {
+      "when": {
+        "terminals": "up",
+        "charge": "1",
+        "light": "giving"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_giving_bar_1"
+      }
+    },
+    {
+      "when": {
+        "terminals": "up",
+        "charge": "2",
+        "light": "giving"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_giving_bar_2"
+      }
+    },
+    {
+      "when": {
+        "terminals": "up",
+        "charge": "3",
+        "light": "giving"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_giving_bar_3"
+      }
+    },
+    {
+      "when": {
+        "terminals": "up",
+        "charge": "4",
+        "light": "giving"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_giving_bar_4"
+      }
+    },
+    {
+      "when": {
+        "terminals": "down",
+        "charge": "0"
+      },
+      "apply": {
+        "model": "mechanica:block/crystal_battery_0",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "terminals": "down",
+        "charge": "1"
+      },
+      "apply": {
+        "model": "mechanica:block/crystal_battery_1",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "terminals": "down",
+        "charge": "2"
+      },
+      "apply": {
+        "model": "mechanica:block/crystal_battery_2",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "terminals": "down",
+        "charge": "3"
+      },
+      "apply": {
+        "model": "mechanica:block/crystal_battery_3",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "terminals": "down",
+        "charge": "4"
+      },
+      "apply": {
+        "model": "mechanica:block/crystal_battery_4",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "terminals": "down",
+        "light": "idle"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_light_idle",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "terminals": "down",
+        "light": "charging"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_light_charging",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "terminals": "down",
+        "light": "giving"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_light_giving",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "terminals": "down",
+        "light": "fault"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_light_fault",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "terminals": "down",
+        "charge": "1",
+        "light": "charging"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_charging_bar_1",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "terminals": "down",
+        "charge": "2",
+        "light": "charging"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_charging_bar_2",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "terminals": "down",
+        "charge": "3",
+        "light": "charging"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_charging_bar_3",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "terminals": "down",
+        "charge": "4",
+        "light": "charging"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_charging_bar_4",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "terminals": "down",
+        "charge": "1",
+        "light": "giving"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_giving_bar_1",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "terminals": "down",
+        "charge": "2",
+        "light": "giving"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_giving_bar_2",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "terminals": "down",
+        "charge": "3",
+        "light": "giving"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_giving_bar_3",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "terminals": "down",
+        "charge": "4",
+        "light": "giving"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_giving_bar_4",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "terminals": "north",
+        "charge": "0"
+      },
+      "apply": {
+        "model": "mechanica:block/crystal_battery_0",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "terminals": "north",
+        "charge": "1"
+      },
+      "apply": {
+        "model": "mechanica:block/crystal_battery_1",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "terminals": "north",
+        "charge": "2"
+      },
+      "apply": {
+        "model": "mechanica:block/crystal_battery_2",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "terminals": "north",
+        "charge": "3"
+      },
+      "apply": {
+        "model": "mechanica:block/crystal_battery_3",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "terminals": "north",
+        "charge": "4"
+      },
+      "apply": {
+        "model": "mechanica:block/crystal_battery_4",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "terminals": "north",
+        "light": "idle"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_light_idle",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "terminals": "north",
+        "light": "charging"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_light_charging",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "terminals": "north",
+        "light": "giving"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_light_giving",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "terminals": "north",
+        "light": "fault"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_light_fault",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "terminals": "north",
+        "charge": "1",
+        "light": "charging"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_charging_bar_1",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "terminals": "north",
+        "charge": "2",
+        "light": "charging"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_charging_bar_2",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "terminals": "north",
+        "charge": "3",
+        "light": "charging"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_charging_bar_3",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "terminals": "north",
+        "charge": "4",
+        "light": "charging"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_charging_bar_4",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "terminals": "north",
+        "charge": "1",
+        "light": "giving"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_giving_bar_1",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "terminals": "north",
+        "charge": "2",
+        "light": "giving"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_giving_bar_2",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "terminals": "north",
+        "charge": "3",
+        "light": "giving"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_giving_bar_3",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "terminals": "north",
+        "charge": "4",
+        "light": "giving"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_giving_bar_4",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "terminals": "east",
+        "charge": "0"
+      },
+      "apply": {
+        "model": "mechanica:block/crystal_battery_0",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "terminals": "east",
+        "charge": "1"
+      },
+      "apply": {
+        "model": "mechanica:block/crystal_battery_1",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "terminals": "east",
+        "charge": "2"
+      },
+      "apply": {
+        "model": "mechanica:block/crystal_battery_2",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "terminals": "east",
+        "charge": "3"
+      },
+      "apply": {
+        "model": "mechanica:block/crystal_battery_3",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "terminals": "east",
+        "charge": "4"
+      },
+      "apply": {
+        "model": "mechanica:block/crystal_battery_4",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "terminals": "east",
+        "light": "idle"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_light_idle",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "terminals": "east",
+        "light": "charging"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_light_charging",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "terminals": "east",
+        "light": "giving"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_light_giving",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "terminals": "east",
+        "light": "fault"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_light_fault",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "terminals": "east",
+        "charge": "1",
+        "light": "charging"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_charging_bar_1",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "terminals": "east",
+        "charge": "2",
+        "light": "charging"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_charging_bar_2",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "terminals": "east",
+        "charge": "3",
+        "light": "charging"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_charging_bar_3",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "terminals": "east",
+        "charge": "4",
+        "light": "charging"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_charging_bar_4",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "terminals": "east",
+        "charge": "1",
+        "light": "giving"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_giving_bar_1",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "terminals": "east",
+        "charge": "2",
+        "light": "giving"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_giving_bar_2",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "terminals": "east",
+        "charge": "3",
+        "light": "giving"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_giving_bar_3",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "terminals": "east",
+        "charge": "4",
+        "light": "giving"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_giving_bar_4",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "terminals": "south",
+        "charge": "0"
+      },
+      "apply": {
+        "model": "mechanica:block/crystal_battery_0",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "terminals": "south",
+        "charge": "1"
+      },
+      "apply": {
+        "model": "mechanica:block/crystal_battery_1",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "terminals": "south",
+        "charge": "2"
+      },
+      "apply": {
+        "model": "mechanica:block/crystal_battery_2",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "terminals": "south",
+        "charge": "3"
+      },
+      "apply": {
+        "model": "mechanica:block/crystal_battery_3",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "terminals": "south",
+        "charge": "4"
+      },
+      "apply": {
+        "model": "mechanica:block/crystal_battery_4",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "terminals": "south",
+        "light": "idle"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_light_idle",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "terminals": "south",
+        "light": "charging"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_light_charging",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "terminals": "south",
+        "light": "giving"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_light_giving",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "terminals": "south",
+        "light": "fault"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_light_fault",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "terminals": "south",
+        "charge": "1",
+        "light": "charging"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_charging_bar_1",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "terminals": "south",
+        "charge": "2",
+        "light": "charging"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_charging_bar_2",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "terminals": "south",
+        "charge": "3",
+        "light": "charging"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_charging_bar_3",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "terminals": "south",
+        "charge": "4",
+        "light": "charging"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_charging_bar_4",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "terminals": "south",
+        "charge": "1",
+        "light": "giving"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_giving_bar_1",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "terminals": "south",
+        "charge": "2",
+        "light": "giving"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_giving_bar_2",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "terminals": "south",
+        "charge": "3",
+        "light": "giving"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_giving_bar_3",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "terminals": "south",
+        "charge": "4",
+        "light": "giving"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_giving_bar_4",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "terminals": "west",
+        "charge": "0"
+      },
+      "apply": {
+        "model": "mechanica:block/crystal_battery_0",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "terminals": "west",
+        "charge": "1"
+      },
+      "apply": {
+        "model": "mechanica:block/crystal_battery_1",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "terminals": "west",
+        "charge": "2"
+      },
+      "apply": {
+        "model": "mechanica:block/crystal_battery_2",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "terminals": "west",
+        "charge": "3"
+      },
+      "apply": {
+        "model": "mechanica:block/crystal_battery_3",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "terminals": "west",
+        "charge": "4"
+      },
+      "apply": {
+        "model": "mechanica:block/crystal_battery_4",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "terminals": "west",
+        "light": "idle"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_light_idle",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "terminals": "west",
+        "light": "charging"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_light_charging",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "terminals": "west",
+        "light": "giving"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_light_giving",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "terminals": "west",
+        "light": "fault"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_light_fault",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "terminals": "west",
+        "charge": "1",
+        "light": "charging"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_charging_bar_1",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "terminals": "west",
+        "charge": "2",
+        "light": "charging"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_charging_bar_2",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "terminals": "west",
+        "charge": "3",
+        "light": "charging"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_charging_bar_3",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "terminals": "west",
+        "charge": "4",
+        "light": "charging"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_charging_bar_4",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "terminals": "west",
+        "charge": "1",
+        "light": "giving"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_giving_bar_1",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "terminals": "west",
+        "charge": "2",
+        "light": "giving"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_giving_bar_2",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "terminals": "west",
+        "charge": "3",
+        "light": "giving"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_giving_bar_3",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "terminals": "west",
+        "charge": "4",
+        "light": "giving"
+      },
+      "apply": {
+        "model": "mechanica:block/battery_giving_bar_4",
+        "x": 90,
+        "y": 270
+      }
+    }
+  ]
+}

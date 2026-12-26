@@ -1,6 +1,7 @@
 {
   "values": [
     "mechanica:precision_gear",
-    "mechanica:turbine_blade"
+    "mechanica:turbine_blade",
+    "mechanica:plasma_core"
   ]
 }

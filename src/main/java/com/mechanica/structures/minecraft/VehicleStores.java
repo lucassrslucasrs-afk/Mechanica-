@@ -1,5 +1,7 @@
 package com.mechanica.structures.minecraft;
 
+import com.mechanica.electrical.minecraft.ReactorBlockEntity;
+import com.mechanica.electrical.minecraft.ReactorBlock;
 import com.mechanica.config.MechanicaConfig;
 import com.mechanica.physics.units.Temperature;
 import com.mechanica.structures.assembly.AssembledStructure;
@@ -37,6 +39,8 @@ final class VehicleStores {
     private final AssembledStructure<BlockSnapshot> structure;
     private final Map<GridPos, Double> tanks;
     private final Map<GridPos, Double> reserves;
+    /** Combustivel de cada reator de plasma (J). */
+    private final Map<GridPos, Double> reactors;
     private final VehicleBatteries electric;
     /** So os a carvao. */
     private final Map<GridPos, EngineSize> engines = new LinkedHashMap<>();
@@ -77,6 +81,8 @@ final class VehicleStores {
         this.idle = found.loose();
         Map<GridPos, EngineSize> generators = new LinkedHashMap<>();
         sets.forEach(s -> s.generators().forEach(p -> generators.put(p, motors.remove(p))));
+        this.reactors = read(ReactorBlockEntity.FUEL, state -> state.getBlock() instanceof ReactorBlock ? ReactorBlockEntity.CAPACITY : -1.0);
+        reactors.keySet().forEach(p -> generators.put(p, EngineSize.REACTOR));
         this.electric = new VehicleBatteries(structure, motors, generators, this::shaftWatts);
         this.cooling = EngineCooling.share(engines, radiators);
         this.tanks = read(VehicleEngineBlockEntity.FUEL, VehicleEngineBlockEntity::capacity);
@@ -120,6 +126,9 @@ final class VehicleStores {
 
     /** O que chega ao eixo deste gerador (W): os do mesmo grupo repartem conforme o tamanho. */
     private double shaftWatts(GridPos generator) {
+        if (reactors.containsKey(generator)) {
+            return reactors.get(generator) > 0.0 ? EngineSize.REACTOR.watts() : 0.0;
+        }
         for (GeneratorSet s : sets) {
             if (s.generators().contains(generator)) {
                 double all = s.generators().stream().mapToDouble(p -> VehicleBlocks.engine(structure.parts().get(p).block().state()).watts()).sum();
@@ -189,7 +198,7 @@ final class VehicleStores {
 
     /** De 0 a 1; NaN sem tanque. */
     double fuelFraction() {
-        return tanks.isEmpty() ? Double.NaN : sum(tanks) / tanks.keySet().stream().mapToDouble(p -> VehicleEngineBlockEntity.capacity(structure.parts().get(p).block().state())).sum();
+        return tanks.isEmpty() ? reactors.isEmpty() ? Double.NaN : sum(reactors) / (reactors.size() * ReactorBlockEntity.CAPACITY) : sum(tanks) / tanks.keySet().stream().mapToDouble(p -> VehicleEngineBlockEntity.capacity(structure.parts().get(p).block().state())).sum();
     }
 
     double gasKg() {
@@ -198,7 +207,7 @@ final class VehicleStores {
 
     /** Quanto o tanque dura neste ritmo (min); NaN parado. */
     double fuelMinutes() {
-        return rate > 0.0 ? sum(tanks) / rate / MINUTE : Double.NaN;
+        return rate > 0.0 ? sum(tanks.isEmpty() ? reactors : tanks) / rate / MINUTE : Double.NaN;
     }
 
     /** Motores desligados nao gastam, e esfriam. */
@@ -217,8 +226,16 @@ final class VehicleStores {
         double both = availableWatts(seconds);
         double share = both > 0.0 ? coal / both : 0.0;
         Map<GridPos, Double> taken = electric.run(shaftWatts * (1.0 - share), brakingWatts, ambient(), seconds);
+        double drawn = 0.0;
+        for (Map.Entry<GridPos, Double> e : reactors.entrySet()) {
+            double used = taken.getOrDefault(e.getKey(), 0.0);
+            drawn += used;
+            e.setValue(Math.max(0.0, e.getValue() - used * seconds));
+        }
         if (!hasFuel()) {
+            double before = rate;
             cool(seconds);
+            rate = drawn == 0.0 || !tanks.isEmpty() ? 0.0 : before == 0.0 ? drawn : before + (drawn - before) * Math.min(1.0, SMOOTHING * seconds);
             return;
         }
         double installed = engines.entrySet().stream().filter(e -> !idle.contains(e.getKey())).mapToDouble(e -> e.getValue().watts()).sum();
@@ -255,11 +272,20 @@ final class VehicleStores {
     }
 
     /**
-     * Abastece um motor com o carvao da mao.
+     * Abastece um motor ou reator com o que esta na mao.
      *
      * @return falso se ali nao ha tanque ou o item nao serve
      */
     boolean refuel(GridPos pos, ItemStack stack, Player player) {
+        if (reactors.containsKey(pos)) {
+            double got = ReactorBlockEntity.pour(reactors.get(pos), stack, player);
+            if (Double.isNaN(got)) {
+                return false;
+            }
+            reactors.merge(pos, got, Double::sum);
+            write(ReactorBlockEntity.FUEL, reactors);
+            return true;
+        }
         Double now = tanks.get(pos);
         if (now == null || VehicleEngineBlockEntity.capacity(structure.parts().get(pos).block().state()) == 0.0) {
             return false;
@@ -275,6 +301,9 @@ final class VehicleStores {
 
     /** De 0 a 1, de um motor so. */
     double fuelFraction(GridPos pos) {
+        if (reactors.containsKey(pos)) {
+            return reactors.get(pos) / ReactorBlockEntity.CAPACITY;
+        }
         return tanks.getOrDefault(pos, 0.0) / VehicleEngineBlockEntity.capacity(structure.parts().get(pos).block().state());
     }
 
@@ -286,6 +315,7 @@ final class VehicleStores {
      */
     List<GridPos> save(double gasKg) {
         write(VehicleEngineBlockEntity.FUEL, tanks);
+        write(ReactorBlockEntity.FUEL, reactors);
         Map<GridPos, Double> kelvin = new HashMap<>();
         Map<GridPos, Double> wear = new HashMap<>();
         engines.forEach((pos, size) -> {

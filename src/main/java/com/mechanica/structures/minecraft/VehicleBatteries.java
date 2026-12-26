@@ -16,14 +16,12 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** A parte eletrica de um veiculo montado: motores, baterias e o que passa de um para o outro. */
 final class VehicleBatteries {
-    /** Num veiculo o controlador trabalha em alta tensao: um cabo passa quatro vezes mais. */
-    private static final double TRACTION_VOLTS = 480.0;
     /** Parte da energia da freada que volta para o motor; o resto vira calor nos freios. */
     private static final double RECOVERY = 0.5;
 
     private final AssembledStructure<BlockSnapshot> structure;
     private final Map<GridPos, EngineSize> motors;
-    /** Motores que um motor a carvao gira. */
+    /** Motores que um motor a carvao gira, e reatores. */
     private final Map<GridPos, EngineSize> generators;
     /** Forca que o eixo de um deles recebe agora (W). */
     private final ToDoubleFunction<GridPos> shaft;
@@ -64,7 +62,7 @@ final class VehicleBatteries {
             if (motor == null) {
                 continue;
             }
-            double most = Math.min(motor.watts(), wire(e.getValue()) * motor.efficiency());
+            double most = Math.min(motor.watts(), wire(motor, e.getValue()) * motor.efficiency());
             shaft += most;
             wanted += most / motor.efficiency() + motor.fuelWatts(0.0);
         }
@@ -72,9 +70,9 @@ final class VehicleBatteries {
         return shaft == 0.0 ? 0.0 : shaft * Math.min(1.0, given / wanted);
     }
 
-    /** O que passa por estes cabos (W). */
-    private static double wire(int cables) {
-        return MotorGovernor.AMPERES_PER_CABLE * cables * TRACTION_VOLTS;
+    /** O que passa por estes cabos (W). Num veiculo a tensao e alta: um cabo passa mais que numa fabrica. */
+    private static double wire(EngineSize motor, int cables) {
+        return MotorGovernor.AMPERES_PER_CABLE * cables * motor.volts();
     }
 
     /** O que os geradores de um circuito conseguem dar agora (W). */
@@ -84,7 +82,7 @@ final class VehicleBatteries {
 
     private double made(VehicleWiring.Circuit c, GridPos p) {
         EngineSize g = generators.get(p);
-        return Math.min(Math.min(g.watts(), shaft.applyAsDouble(p)) * g.efficiency(), wire(c.motors().get(p)));
+        return Math.min(Math.min(g.watts(), shaft.applyAsDouble(p)) * g.efficiency(), wire(g, c.motors().get(p)));
     }
 
     double availableWatts(double seconds) {

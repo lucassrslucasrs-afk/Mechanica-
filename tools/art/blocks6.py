@@ -267,6 +267,29 @@ for i in range(7):
 DISPLAY['turbofan_engine_block'] = .22
 ftank = tex('fuel_tank', (lambda t: t.rect(0, 6, 15, 9, DARK[1]).rect(1, 7, 14, 8, YELLOW[2]))(panel(RED, 353)))
 model('fuel_tank', {'a': ftank, 't': tex('fuel_tank_top', (lambda t: t.disc(7.5, 7.5, 3.6, DARK[1]).ring(7.5, 7.5, 2.6, 3.8, STEEL))(panel(RED, 354)))}, [box((0, 0, 0), (16, 16, 16), '#a', up='#t', down='#t')], ftank); PARTS_OF['fuel_tank'] = []
+# plasma (norte = para onde empurra): corpo escuro, bobinas de cobre e o bocal azul atras. O grande e o mesmo, tres vezes maior
+pglow = tex('plasma_glow', frames(lambda k: Tex(fill=WATER[2]).disc(7.5, 7.5, [6, 5, 4, 5][k], WATER[3]).disc(7.5, 7.5, [3, 4, 3, 2][k], WATER[4]), 4)); ANIM['plasma_glow'] = 3
+pbody = tex('plasma_body', (lambda t: t.rect(0, 7, 15, 8, WATER[2]).rect(0, 7, 15, 7, WATER[4]))(panel(SLATE, 361))); pcap = tex('plasma_cap', (lambda t: t.disc(7.5, 7.5, 4, DARK[1]).ring(7.5, 7.5, 3, 4.2, BRASS))(panel(SLATE, 362)))
+PB = {'a': pbody, 'c': pcap, 'n': hotc, 'g': pglow, 'k': s_copper, 'd': s_dark, 's': s_steel}
+def shine(b): return dict(b, neoforge_data={'block_light': 15, 'sky_light': 15})
+def pthruster(): return [box((2, 2, 0), (14, 14, 6), '#a', north='#c', south='#d')] + wheel('z', (8, 8, 7.4), 6.2, 1.4, '#k') + rim_z(8, 8, 12.2, 5, 6.6, 7.4, '#n') + [shine(b) for b in wheel('z', (8, 8, 9.6), 4.9, .8, '#g')] + [box((x, y, 5.5), (x + 1.6, y + 1.6, 13), '#d') for x, y in ((1.2, 1.2), (13.2, 1.2), (1.2, 13.2), (13.2, 13.2))]
+def pring(): return [box((7.2, 3.6, 10.2), (8.8, 12.4, 11 - .05 * k), '#s', rot=('z', r, (8, 8, 10.6))) for k, r in enumerate((0, 45, -45))] + [box((3.6, 7.2, 10.2), (12.4, 8.8, 10.84), '#s')] + wheel('z', (8, 8, 10.8), 1.5, 2, '#k')
+model('plasma_thruster', PB, pthruster(), pbody); model('large_plasma_thruster', PB, triple(json.loads(json.dumps(pthruster()))), pbody); part('thruster_ring', PB, pring()); part('large_thruster_ring', PB, triple(json.loads(json.dumps(pring()))))
+PARTS_OF.update(plasma_thruster=['thruster_ring'], large_plasma_thruster=['large_thruster_ring'], gyroscope=['gyro_rotor', 'gyro_ring'], navigation_computer=[], plasma_reactor=[]); DISPLAY['large_plasma_thruster'] = .22
+# giroscopio: gaiola aberta com um disco de latao num aro
+gframe = tex('gyro_frame', panel(SLATE, 363))
+model('gyroscope', {'a': gframe, 'b': s_brass}, [box((0, 0, 0), (16, 1.6, 16), '#a'), box((0, 14.4, 0), (16, 16, 16), '#a')] + [box((x, 1.6, z), (x + 1.6, 14.4, z + 1.6), '#a') for x in (0, 14.4) for z in (0, 14.4)] + [box((x, 7.2, 7.2), (x + 1.7, 8.8, 8.8), '#b') for x in (0, 14.3)], gframe)
+part('gyro_rotor', {'b': s_brass, 's': s_steel}, wheel('y', (8, 8, 8), 4.4, 1.6, '#b') + [box((7.4, 3.6, 7.4), (8.6, 12.4, 8.6), '#s')])
+part('gyro_ring', {'k': s_copper}, [box((2, 7.4, 2), (3.2, 8.6, 14), '#k'), box((12.8, 7.4, 2), (14, 8.6, 14), '#k'), box((3.2, 7.4, 2), (12.8, 8.6, 3.2), '#k'), box((3.2, 7.4, 12.8), (12.8, 8.6, 14), '#k')])
+# computador de navegacao: tela com um mapa e uma rota (o norte e a frente)
+nscreen = tex('navigation_screen', frames(lambda k: Tex(fill=DARK[0]).frame(0, 0, 15, 15, SLATE[3], SLATE[1]).rect(2, 9, 6, 12, GLOW[1]).rect(8, 3, 13, 6, GLOW[1]).px(4, 10, GLOW[3]).px(5, 9, GLOW[3]).px(6, 8, GLOW[3]).px(8, 6, GLOW[3]).px(9, 5, GLOW[3]).rect(10, 4, 11, 5, [FIRE[3], FIRE[1]][k]), 2)); ANIM['navigation_screen'] = 10
+nbody = tex('navigation_body', panel(TEAL, 364))
+model('navigation_computer', {'a': nbody, 's': nscreen, 'd': s_dark, 'b': s_brass}, [box((1, 0, 3), (15, 9, 15), '#a'), box((0, 9, 4), (16, 16, 14), '#a'), shine(box((1.4, 9.6, 3.6), (14.6, 15.4, 4.1), '#d', north='#s')), box((2, 6.6, 1), (14, 7.8, 3), '#d'), box((3, 7.8, 1.4), (5, 8.4, 2.6), '#b'), box((7, 7.8, 1.4), (9, 8.4, 2.6), '#b'), box((11, 7.8, 1.4), (13, 8.4, 2.6), '#b')], nbody)
+# reator: nucleo claro entre quatro colunas
+rframe = tex('reactor_frame', panel(PURPLE, 365)); roff = tex('reactor_core_cold', Tex(fill=DARK[1]).rect(3, 0, 12, 15, DARK[2]).rect(6, 0, 9, 15, DARK[3]))
+ron = tex('reactor_core_hot', frames(lambda k: (lambda t: [t.rect(0, (y + 2 * k) % 16, 15, (y + 2 * k) % 16, WATER[4]) for y in range(0, 16, 4)] and t)(Tex(fill=WATER[3])), 4)); ANIM['reactor_core_hot'] = 3
+for n, core in (('plasma_reactor', roff), ('plasma_reactor_on', ron)):
+    mid = wheel('y', (8, 8, 8), 4.6, 9.6, '#g'); model(n, {'a': rframe, 'g': core, 'k': s_copper, 'd': s_dark}, [box((0, 0, 0), (16, 3.2, 16), '#a'), box((0, 12.8, 0), (16, 16, 16), '#a')] + [box((x, 3.2, z), (x + 2.6, 12.8, z + 2.6), '#d') for x in (.4, 13) for z in (.4, 13)] + ([shine(b) for b in mid] if n.endswith('on') else mid) + wheel('y', (8, 8, 8), 5.8, 1.2, '#k'), rframe)
 # radiadores
 core = Tex(fill=COPPER[1])
 for y in range(16):
@@ -364,6 +387,8 @@ def round_part(seed, rim, blade, hub, n):
     return t.disc(7.5, 7.5, 1.8, hub[2]).px(7, 7, hub[4])
 ITEMS['jet_fan'] = round_part(1, STEEL, STEEL, BRASS, 10); ITEMS['jet_compressor'] = round_part(2, SLATE, BLUE, STEEL, 14); ITEMS['jet_turbine'] = round_part(3, COPPER, BRASS, STEEL, 12)
 i = Tex(); i.disc(7.5, 7.5, 7, COPPER[1]).ring(7.5, 7.5, 5.8, 7.2, COPPER).disc(7.5, 7.5, 5.8, DARK[1]).ring(7.5, 7.5, 3, 5, FIRE).disc(7.5, 7.5, 2, STEEL[1]); [i.px(x, y, BRASS[4]) for x, y in ((7, 1), (13, 7), (7, 14), (1, 7))]; ITEMS['jet_combustor'] = i
+i = Tex()  # nucleo de plasma: bolha azul numa gaiola de cobre
+i.disc(7.5, 7.5, 6.4, COPPER[1]).ring(7.5, 7.5, 5.6, 6.6, COPPER).disc(7.5, 7.5, 5, DARK[0]).disc(7.5, 7.5, 4.2, WATER[2]).disc(7.5, 7.5, 3, WATER[3]).disc(7, 7, 1.4, WATER[4]).rect(7, 0, 8, 2, BRASS[3]).rect(7, 13, 8, 15, BRASS[1]).rect(0, 7, 2, 8, BRASS[3]).rect(13, 7, 15, 8, BRASS[1]); ITEMS['plasma_core'] = i
 for n, sd, holes in (('v_engine_mold', 239, ((5, 5), (10, 5), (5, 10), (10, 10))), ('industrial_engine_mold', 240, tuple((x, y) for x in (5, 10) for y in (4, 6, 9, 11)))):
     i = bricks(BRICK, sd); i.rect(2, 2, 13, 13, BRICK[0]).rect(3, 3, 12, 12, DARK[1])
     for x, y in holes: i.rect(x - 1, y, x + 1, y + (1 if len(holes) == 4 else 0), BRICK[3]).px(x - 1, y, BRICK[4])

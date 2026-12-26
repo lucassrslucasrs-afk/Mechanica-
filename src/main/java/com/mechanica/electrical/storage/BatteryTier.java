@@ -14,7 +14,10 @@ public enum BatteryTier {
             new TemperatureWindow(233.15, 273.15, 323.15, 348.15), 1.0e-4, 0.70)),
     /** 20 MJ; descarga ate 25 kW. */
     INDUSTRIAL(new BatterySpec(2.0e7, 20_000.0, 25_000.0, 0.94, 0.96, 96.0, 0.01, 5.0e-8, 400_000.0, 120.0,
-            new TemperatureWindow(233.15, 273.15, 328.15, 353.15), 5.0e-5, 0.70));
+            new TemperatureWindow(233.15, 273.15, 328.15, 353.15), 5.0e-5, 0.70)),
+    /** 400 MJ; descarga ate 3 MW: para naves. */
+    CRYSTAL(new BatterySpec(4.0e8, 1.5e6, 3.0e6, 0.97, 0.98, 480.0, 0.001, 1.0e-8, 8.0e6, 6_000.0,
+            new TemperatureWindow(233.15, 273.15, 328.15, 353.15), 2.0e-5, 0.70));
 
     private final BatterySpec spec;
 

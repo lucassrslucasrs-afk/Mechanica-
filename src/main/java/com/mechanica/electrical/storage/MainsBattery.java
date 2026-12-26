@@ -11,6 +11,8 @@ public final class MainsBattery {
     private static final double BANK_VOLTS = 115.0;
     /** Queda de tensao a plena potencia, em relacao a nominal. */
     private static final double SAG = 0.05;
+    /** Na rede comum a tensao baixa limita o que passa por ela (W). */
+    private static final double MAX_WATTS = 100_000.0;
     private static final double MARGIN = 0.5;
     /** Quanto a resistencia se corrige por passo quando a corrente passa do limite. */
     private static final double RELIEF = 0.5;
@@ -30,10 +32,10 @@ public final class MainsBattery {
         this.ohms = ownOhms;
     }
 
-    /** A mesma energia e a mesma potencia, na tensao da rede. */
+    /** A mesma energia, na tensao da rede. */
     public static BatterySpec bank(BatterySpec s) {
-        return new BatterySpec(s.capacityJoules(), s.maxChargePowerWatts(), s.maxDischargePowerWatts(), s.chargeEfficiency(), s.dischargeEfficiency(),
-                BANK_VOLTS, SAG * BANK_VOLTS * BANK_VOLTS / s.maxDischargePowerWatts(), s.selfDischargePerSecond(), s.thermalMassJPerK(),
+        return new BatterySpec(s.capacityJoules(), Math.min(MAX_WATTS, s.maxChargePowerWatts()), Math.min(MAX_WATTS, s.maxDischargePowerWatts()), s.chargeEfficiency(), s.dischargeEfficiency(),
+                BANK_VOLTS, SAG * BANK_VOLTS * BANK_VOLTS / Math.min(MAX_WATTS, s.maxDischargePowerWatts()), s.selfDischargePerSecond(), s.thermalMassJPerK(),
                 s.coolingWattsPerKelvin(), s.window(), s.fadePerEquivalentCycle(), s.endOfLifeHealth());
     }
 

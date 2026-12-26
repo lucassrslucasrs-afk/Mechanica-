@@ -141,6 +141,8 @@ public final class Vehicle {
     private int flapStage;
     private FlightReading flight = FlightReading.NONE;
     private final Ballast ballast;
+    /** Nulo se nao e uma nave. */
+    private final Hover hover;
     private Ballast.Water around = Ballast.Water.NONE;
 
     public Vehicle(VehicleParts parts, FlightAxes axes) {
@@ -149,6 +151,7 @@ public final class Vehicle {
         this.kind = VehicleKind.of(parts);
         this.gearbox = new Gearbox(parts.drive());
         this.retractable = parts.wheels().stream().anyMatch(Wheel::folds);
+        this.hover = kind == VehicleKind.CRAFT ? new Hover(parts.thrusters(), parts.gyros(), axes) : null;
         this.ballast = new Ballast(parts.ballast(), axes);
         this.axles = parts.wheels().stream().mapToDouble(w -> w.travelMeters() - w.suspension().sink()).toArray();
     }
@@ -217,6 +220,27 @@ public final class Vehicle {
     /** O que a agua fez com o casco no passo anterior; so submarinos usam. */
     public void setAround(Ballast.Water now) {
         around = now;
+    }
+
+    /** Piloto automatico de uma nave. @param target para onde ir, ou nulo para desligar @return falso se nao e uma nave ligada */
+    public boolean setCourse(Vector3dc target) {
+        if (hover == null || target != null && !running()) {
+            return false;
+        }
+        hover.setCourse(target);
+        return true;
+    }
+
+    /** Destino do piloto automatico, ou nulo. */
+    public Vector3dc course() {
+        return hover == null ? null : hover.course();
+    }
+
+    /** Ponto mais alto do terreno no caminho (m no mundo). */
+    public void setFloor(double height) {
+        if (hover != null) {
+            hover.setFloor(height);
+        }
     }
 
     /** Alguem o empurra com a mao: um carro parado ou desligado solta o freio. */
@@ -326,6 +350,18 @@ public final class Vehicle {
             warnings.add(VehicleState.Warning.GEAR_UP);
         }
         double watts = runEngines(body, keys, now, dryWeight - lift, supplyWatts, air, altitude, warnings, seconds);
+        if (hover != null) {
+            throttle = parts.thrusters().stream().mapToDouble(Thruster::level).average().orElse(0.0);
+            if (!hover.step(body, keys, pilot != null, running() && spool == 1.0, now, Glide.height(terrain, new Vector3d(body.position())), Math.max(0.0, supplyWatts - watts), seconds)) {
+                warnings.add(VehicleState.Warning.LOW_POWER);
+            }
+            if (running() && !hover.lifts(body.mass())) {
+                warnings.add(VehicleState.Warning.OVERWEIGHT);
+            }
+            watts += hover.watts();
+        } else {
+            watts += boost(body, supplyWatts - watts, seconds);
+        }
         watts += roll(body, keys, pilot != null, supplyWatts, dryWeight, terrain, warnings, seconds);
         watts += sail(body, keys, pilot != null, supplyWatts - watts, terrain, warnings, seconds);
         watts += kind == VehicleKind.SUBMARINE ? ballast.tick(body, keys.vertical(), running() && supplyWatts > 0.0, around, seconds) : 0.0;
@@ -348,6 +384,7 @@ public final class Vehicle {
                               EnumSet<VehicleState.Warning> warnings, double seconds) {
         List<Engine> engines = parts.engines();
         List<Jet> jets = parts.jets();
+        double ahead = Math.max(0.0, keys.forward());
         if (engines.isEmpty() && jets.isEmpty() || air.density() == 0.0) {
             return 0.0;
         }
@@ -356,7 +393,7 @@ public final class Vehicle {
             case AIRSHIP -> throttle = keys.forward() * steadiness(now);
             default -> throttle = 0.0;
         };
-        double blast = kind.drives() ? Math.max(0.0, keys.forward()) : thrust;
+        double blast = kind.drives() || kind == VehicleKind.CRAFT ? ahead : thrust;
         if (kind == VehicleKind.AIRPLANE && running() && !grounded) {
             blast = thrust = Math.max(thrust, Glide.idle(throttle, new Vector3d(body.velocity()).sub(air.wind()).length(), flight.stall(), flight.height()));
         }
@@ -402,6 +439,18 @@ public final class Vehicle {
         for (Jet j : jets) {
             j.step(body, blast * spool * share, running() && supply > 0.0, air, seconds);
             watts += running() ? j.watts() : 0.0;
+        }
+        return watts;
+    }
+
+    /** Propulsores virados para a frente num veiculo que nao e nave: seguem o acelerador. */
+    private double boost(RigidBody body, double supply, double seconds) {
+        double wanted = Math.max(0.0, throttle) * spool * parts.thrusters().stream().filter(t -> t.axis().dot(axes.forward()) > 0.5).mapToDouble(Thruster::maxWatts).sum();
+        double share = wanted > supply ? Math.max(0.0, supply / wanted) : 1.0;
+        double watts = 0.0;
+        for (Thruster t : parts.thrusters()) {
+            t.step(body, running() && t.axis().dot(axes.forward()) > 0.5 ? Math.max(0.0, throttle) * spool * share : 0.0, seconds);
+            watts += t.watts();
         }
         return watts;
     }
@@ -603,12 +652,12 @@ public final class Vehicle {
         if (car) {
             throttle = pedal;
             List<DriveLine> lines = gearbox.state().lines();
-            if (kind == VehicleKind.GROUND && running() && parts.jets().isEmpty() && lines.stream().noneMatch(l -> !l.jammed()) && !(lines.isEmpty() && gearbox.released())) {
+            if (kind == VehicleKind.GROUND && running() && parts.jets().isEmpty() && parts.thrusters().isEmpty() && lines.stream().noneMatch(l -> !l.jammed()) && !(lines.isEmpty() && gearbox.released())) {
                 warnings.add(lines.isEmpty() ? VehicleState.Warning.NO_DRIVE : VehicleState.Warning.JAMMED);
             }
         }
         boolean opposing = pedal * speed < 0.0 && Math.abs(speed) > 1.0; // tras em movimento freia antes de dar re
-        boolean braking = opposing || (car ? !pushed && (!manned || !running()) || keys.vertical() > 0 : !manned || throttle == 0.0 && keys.vertical() < 0);
+        boolean braking = opposing || (car ? !pushed && (!manned || !running()) || keys.vertical() > 0 : hover != null || !manned || throttle == 0.0 && keys.vertical() < 0);
         slowing = braking && running();
         double pull = pedal;
         double cap = car && rearing(body, Math.signum(pedal)) ? 0.0 : Math.min(MAX_DRIVE, tipping(body, pedal) * (keys.side() == 0 ? 1.0 : TURNING_SHARE)) * weight;
@@ -785,7 +834,7 @@ public final class Vehicle {
         VehicleState state = cranking() ? VehicleState.STARTING : !running() ? VehicleState.OFF : spool < 1.0 ? VehicleState.STARTING
                 : body.velocity().length() < MOVING_SPEED ? VehicleState.READY : VehicleState.OPERATING;
         instruments = new Instruments(kind, state, warnings, speed, altitude, body.velocity().y(), heading < 0.0 ? heading + 360.0 : heading,
-                Math.toDegrees(now.pitch()), Math.toDegrees(now.roll()), throttle, watts / 1000.0, Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN, revs(body), kind == VehicleKind.SUBMARINE ? ballast.level() : Double.NaN, flight, gearbox.reading());
+                Math.toDegrees(now.pitch()), Math.toDegrees(now.roll()), throttle, watts / 1000.0, Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN, revs(body), kind == VehicleKind.SUBMARINE ? ballast.level() : Double.NaN, course() == null ? Double.NaN : Math.hypot(course().x() - body.position().x(), course().z() - body.position().z()), flight, gearbox.reading());
     }
 
     /** Giro do motor de um carro: preso as rodas, segue a velocidade; solto ou parado, o acelerador. */
