@@ -12,4 +12,9 @@ public interface WireEnd {
         return state.getBlock() instanceof ElectricCableBlock
                 || (state.getBlock() instanceof CircuitBreakerBlock || state.getBlock() instanceof FuseBoxBlock) && state.getValue(InlineBlock.ENABLED);
     }
+
+    /** Cabo, ou peca que se poe no meio dele, ligada ou nao. */
+    static boolean inline(BlockState state) {
+        return state.getBlock() instanceof ElectricCableBlock || state.getBlock() instanceof InlineBlock;
+    }
 }

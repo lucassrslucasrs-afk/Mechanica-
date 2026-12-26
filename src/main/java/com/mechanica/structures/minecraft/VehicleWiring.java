@@ -1,7 +1,5 @@
 package com.mechanica.structures.minecraft;
 
-import com.mechanica.electrical.minecraft.ElectricCableBlock;
-import com.mechanica.electrical.minecraft.InlineBlock;
 import com.mechanica.electrical.minecraft.WireEnd;
 import com.mechanica.structures.assembly.AssembledStructure;
 import com.mechanica.structures.selection.GridPos;
@@ -76,7 +74,7 @@ final class VehicleWiring {
         Set<GridPos> out = new HashSet<>();
         Set<GridPos> seen = new HashSet<>();
         for (GridPos start : chosen) {
-            if (!wire(level.getBlockState(LevelStructureView.toBlockPos(start))) || !seen.add(start)) {
+            if (!WireEnd.inline(level.getBlockState(LevelStructureView.toBlockPos(start))) || !seen.add(start)) {
                 continue;
             }
             Set<GridPos> line = new HashSet<>(Set.of(start));
@@ -95,7 +93,7 @@ final class VehicleWiring {
                     if (!(here.getBlock() instanceof WireEnd a && a.hasWireEnd(here, d) && there.getBlock() instanceof WireEnd b && b.hasWireEnd(there, d.getOpposite()))) {
                         continue;
                     }
-                    if (!wire(there)) {
+                    if (!WireEnd.inline(there)) {
                         closed &= chosen.contains(next);
                     } else if (line.add(next)) {
                         open.add(next);
@@ -109,11 +107,6 @@ final class VehicleWiring {
             }
         }
         return out;
-    }
-
-    /** Cabo, disjuntor ou fusivel, ligado ou nao. */
-    private static boolean wire(BlockState state) {
-        return state.getBlock() instanceof ElectricCableBlock || state.getBlock() instanceof InlineBlock;
     }
 
     /** O bloco vizinho, se os dois tem contato um para o outro; nulo se nao. */
