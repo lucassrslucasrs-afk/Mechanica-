@@ -116,7 +116,7 @@ public final class VehicleTrail {
                 Vector3d at = world(vehicle.replica().current(), b.pos(), new Vec3(0.5, 0.5, 0.5)).fma(nozzle, out);
                 double speed = 0.15 + 0.35 * power;
                 double wide = large ? 1.6 : 0.5;
-                level.addParticle(ParticleTypes.SOUL_FIRE_FLAME, spread(level, at.x, wide), spread(level, at.y, wide), spread(level, at.z, wide), moved.x + speed * out.x, moved.y + speed * out.y, moved.z + speed * out.z);
+                level.addParticle(ParticleTypes.SOUL_FIRE_FLAME, large, spread(level, at.x, wide), spread(level, at.y, wide), spread(level, at.z, wide), moved.x + speed * out.x, moved.y + speed * out.y, moved.z + speed * out.z);
             }
         }
     }

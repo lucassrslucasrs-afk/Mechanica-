@@ -247,6 +247,26 @@ A [cola forte](nucleo-de-fisica.md) também prende blocos ao veículo.
 - **Jato do manual:** quatro lugares, dois motores a jato e um tanque. Passou de 190 km/h.
 - **Avião de carga:** fuselagem de 5 × 5 × 30, asa de 37 blocos, quatro turbofans, 8 toneladas de carga, 22 ao todo. Chegou a 318 km/h.
 
+### Naves
+- **Subir:** propulsores de plasma olhando para cima, em volta do meio do peso. A força deles precisa passar do peso com 10% de folga: 1 kN segura uns 100 kg. Ao montar, o jogo avisa se falta força.
+- **Andar:** pelo menos um propulsor olhando para a frente. Sem nenhum, ela anda devagar, inclinada.
+- **Lado:** ele empurra para onde você olha ao colocá-lo. O bocal fica do outro lado, e o cabo entra por qualquer lado menos o bocal.
+- **Giroscópio:** um basta numa nave pequena. Numa de 100 toneladas, use uns seis. Não leva cabo.
+- **Energia:** reator, baterias de cristal ou os dois, ligados a cada propulsor por cabo. Um cabo passa até 6,5 MW.
+
+| Peça | Força ou energia | Peso |
+|---|---|---|
+| Propulsor de plasma | 30 kN com 600 kW | 180 kg |
+| Propulsor grande (3 × 3, só o do meio ocupa lugar) | 300 kN com 6 MW | 1600 kg |
+| Reator de plasma | até 5 MW; 256 pós de blaze, 100 MJ cada | 800 kg |
+| Bateria de cristal | 400 MJ, até 3 MW | 300 kg |
+
+- **Pilotar:** espaço sobe, `Ctrl` desce e pousa, `W` e `S` andam, `A` e `D` viram. Solte tudo e ela para no ar e segura altura e rumo. Pousada, não gasta nada.
+- **Piloto automático:** no computador de navegação, clique com uma bússola ligada a uma magnetita. Ligada a nave, `O` a leva até lá, uns 25 blocos acima do terreno, e pousa. Qualquer comando desliga.
+- **Sem piloto** no assento, ela pousa. Desligada ou sem energia no ar, cai.
+- **Nave do manual:** dois lugares, 3,8 toneladas. Passou de 160 km/h, e o reator cheio dura mais de 2 horas.
+- **Nave cargueira:** 13 × 7 × 41, 99 toneladas com a carga, doze propulsores grandes, seis reatores e seis baterias. Chegou a 240 km/h.
+
 ### Outros
 - **Helicóptero:** motor, Eixo de Curva para cima, um eixo e dois rotores de 9 blocos, em cima do meio do peso. Se o peso estiver longe do rotor, o jogo avisa ao montar.
 - **Avião:** motor no nariz com a hélice de 5 blocos encostada na ponta, asa de 5 blocos para cada lado, superfícies nas pontas e na cauda, uma em pé atrás, todas ligadas ao painel por barras, 2 rodas sob a asa e 1 na cauda. Acelere na pista por uns 6 segundos e segure para trás. Se a asa estiver na frente demais, o jogo avisa ao montar.

@@ -1021,7 +1021,8 @@ final class Garage {
                         continue;
                     }
                     boolean glass = back == 0 && up >= 1 && up <= 3 && Math.abs(left) < 4;
-                    y.put(paint(facing(glass ? "windshield" : "car_body", Direction.SOUTH), up == 0 ? DyeColor.BLACK : up == 3 ? DyeColor.ORANGE : DyeColor.LIGHT_GRAY), back, left, up);
+                    boolean edge = up == 5 && (back == 0 || back == 39);
+                    y.put(paint(facing(glass ? "windshield" : edge ? "car_slope" : "car_body", edge && back == 39 ? Direction.NORTH : Direction.SOUTH), up == 0 ? DyeColor.BLACK : up == 3 ? DyeColor.ORANGE : DyeColor.LIGHT_GRAY), back, left, up);
                 }
             }
         }

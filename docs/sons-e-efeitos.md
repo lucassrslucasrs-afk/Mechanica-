@@ -8,6 +8,7 @@ Todos os sons são do mod, feitos por cálculo, sem gravação de outros jogos. 
 | Motores de veículo | um para cada tamanho; o pesado é mais grave | força e rotação |
 | Hélices | sopro das pás | velocidade da ponta das pás |
 | Motor a jato | rugido com assobio, e fumaça na saída | força do motor |
+| Propulsor de plasma | zumbido, com chama azul no bocal | força |
 | Hélice de barco | água batida, com bolhas e espuma | rotação |
 | Rodas | pneu rolando | velocidade; no ar, silêncio |
 | Motor a combustível, turbina, gerador, motor elétrico, bomba | próprio de cada um | rotação do eixo |

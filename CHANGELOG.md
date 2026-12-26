@@ -1,6 +1,13 @@
 # Mudanças
 
 ## Em desenvolvimento
+- **Naves:** propulsores de plasma, elétricos, em dois tamanhos (1 e 3 blocos). Com alguns empurrando para cima, o veículo vira uma nave: sobe reto, para no ar sozinha e pousa devagar. Vale de naves pequenas a cargueiras de 100 toneladas.
+- **Giroscópio:** vira a nave e a mantém nivelada, mesmo com a carga fora do meio.
+- **Reator de plasma:** pó ou vara de blaze vira eletricidade, sem eixo. Num veículo alimenta os propulsores e carrega as baterias; no chão, acende a rede.
+- **Bateria de cristal:** guarda 400 MJ, vinte vezes a industrial.
+- **Computador de navegação e piloto automático:** clique nele com uma bússola ligada a uma magnetita. Com `O`, a nave sobe, passa por cima dos morros, vai até lá e pousa.
+- **Propulsor em outros veículos:** num carro, virado para a frente, ele empurra como um foguete.
+- **Lição nova no manual:** uma nave.
 - **Motores a jato:** motor a jato (1 bloco) e turbofan (3 blocos de largura), montados peça por peça. Empurram sozinhos, sem eixo nem hélice, e valem em qualquer veículo.
 - **Peças novas:** ventoinha, compressor, câmara de combustão e turbina de jato, feitas na montadora.
 - **Tanque de combustível:** guarda 2304 carvões e serve a todos os motores do veículo.

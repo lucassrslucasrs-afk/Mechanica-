@@ -15,6 +15,9 @@
 - Aviões: os motores não falham um de cada vez, e bater no chão não quebra nada. O pouso com ajuda não procura a pista nem desvia de morros. Se o mundo for aberto de novo com ele no ar, o trem volta baixado e o motor, desligado.
 - Submarino: não há profundidade máxima, a pressão não amassa o casco, e o ar de dentro não acaba. A água dos tanques não fica salva: ao abrir o mundo de novo, ele sobe.
 - Jatos: vão melhor com terreno já gerado. Em mundo novo, o veículo pode parar no ar por instantes enquanto o mundo aparece. O sopro não empurra nem queima nada, e o turbofan só colide no bloco do meio.
+- Naves: não há espaço nem outros planetas; elas voam nos mundos do jogo. Bater não quebra nada, e a chama não queima ninguém. O propulsor grande só colide no bloco do meio.
+- Piloto automático: vê o terreno uns 5 segundos à frente. Não desvia de outras naves, e no Nether ele não funciona direito, porque o teto conta como chão. Fechar o mundo o desliga.
+- Reator no chão: dá até 60 kW numa rede comum. Funis não o abastecem.
 - Navio: tem 64 blocos de comprimento no máximo, e a carga posta com ele já montado não entra no peso.
 - Não há reboque nem articulação: o caminhão é um corpo só.
 - A luz dos faróis só é desenhada: não impede monstros de nascer. Ela não gasta energia, e a de veículos a mais de 64 blocos não aparece.
