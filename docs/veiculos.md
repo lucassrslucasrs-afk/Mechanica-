@@ -74,6 +74,7 @@ Junte na mão a quantidade toda da etapa antes de clicar.
 - **Rotor de ímãs:** o dobro da força na arrancada.
 - `R` liga na hora. Frear devolve até metade da energia da freada.
 - **Carregar:** desmonte com `G` e ligue um gerador ao cabo do carro. Tire esse cabo antes de montar.
+- **Gerador a bordo:** encoste um motor elétrico num motor a carvão, sem nenhuma roda ou hélice nesse eixo. Ele gera até 60 kW (comum) ou 240 kW (industrial), carrega as baterias do mesmo cabo, mesmo parado, e alimenta os motores das rodas. Use mais de um cabo para passar de 65 kW.
 
 Baterias e motores elétricos seguram o veículo como a armação. Um motor a carvão e um elétrico no mesmo veículo repartem o trabalho.
 
@@ -129,6 +130,9 @@ Ponha um **variador de velocidade** no caminho entre o motor e as rodas: num ve�
 | 4 | 0,6× | 184 km/h |
 | 5 | 0,36× | 302 km/h, se houver potência |
 
+
+A **caixa de marchas pesada** (180 kg) tem 7 marchas: a primeira puxa 5,6×, e a última corre um pouco mais que a quinta da comum. No chão ela funciona como o variador. Com as duas no mesmo veículo, a tecla troca as duas juntas.
+
 - Começa no **automático**, que escolhe a marcha sozinho.
 - `V` sobe e `Z` desce, e aí a troca fica por sua conta. Descer da primeira volta ao automático.
 - Cada troca corta a força por um instante.
@@ -172,7 +176,17 @@ A [cola forte](nucleo-de-fisica.md) também prende blocos ao veículo.
 - **Carrinho utilitário:** o mesmo carro, com um motor elétrico comum, duas baterias avançadas entre os eixos e porta-malas em cima do eixo de trás. Chegou a 36 km/h.
 - **Carro de passeio** (lição do manual): motor montado por peças, caixa de marchas e tração atrás; barras de direção na frente; quatro assentos, lataria, faróis, buzina e porta-malas. Chegou a 70 km/h.
 - **Caminhonete** (lição do manual): motor em V na frente com um radiador, cardã por baixo e tração atrás. Chegou a 78 km/h com a caçamba vazia.
+- **Caminhão** (lição do manual): três eixos com rodas de 2 blocos, motor em V, caixa pesada, cardã e os dois eixos de trás puxando. Com 20 toneladas chegou a 59 km/h.
+- **Caminhão de mina:** rodas de 3 blocos, motor industrial com dois radiadores industriais, caixa pesada e uma engrenagem pequena numa grande. Com 45 toneladas passou dos 110 km/h.
+- **Carro com gerador** (lição do manual): motor em V, um motor industrial de gerador e outro nas rodas, sem bateria. Chegou a 90 km/h.
 - **Fora de estrada:** rodas de 3 blocos com mola macia e dois motores pesados numa engrenagem grande; sobe degraus de 1 bloco.
+
+### Tamanho e carga
+- Um veículo pode ter até **64 blocos** de lado, **2048 blocos** e 10 mil toneladas. O administrador pode mudar em `mechanica-server.toml`.
+- Baú, contêiner, caixa a granel e reservatório **pesam o que levam**: 64 kg por pilha cheia, e 100 kg por balde de água. O peso é contado ao montar. O porta-malas não conta.
+- Com vários eixos, ligue por barras também os do meio. Cada um vira conforme a distância até as rodas que não viram.
+
+### Outros
 - **Helicóptero:** motor, Eixo de Curva para cima, um eixo e dois rotores de 9 blocos, em cima do meio do peso. Se o peso estiver longe do rotor, o jogo avisa ao montar.
 - **Avião:** motor no nariz com a hélice de 5 blocos encostada na ponta, asa de 5 blocos para cada lado, superfícies nas pontas e na cauda, uma em pé atrás, todas ligadas ao painel por barras, 2 rodas sob a asa e 1 na cauda. Acelere na pista por uns 6 segundos e segure para trás. Se a asa estiver na frente demais, o jogo avisa ao montar.
 - **Dirigível:** caixa de 9 × 9 × 16, 11 cilindros, uma hélice para cima e uma de cada lado, ligadas ao mesmo motor por juntas e engrenagens.

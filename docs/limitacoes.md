@@ -9,6 +9,8 @@
 - A bomba puxa água ou lava do mundo sem gastar o bloco.
 - A caldeira não explode: o fogo se regula, falta de água o apaga e uma válvula solta o excesso.
 - Num veículo montado, as máquinas não trabalham e os baús comuns não abrem: use o porta-malas. Funis não o alcançam enquanto montado, e o que ele leva não pesa.
+- Toda pilha cheia pesa 64 kg, seja de lã ou de ferro. A carga não muda de peso com o veículo montado.
+- Não há reboque nem articulação: o caminhão é um corpo só.
 - A luz dos faróis só é desenhada: não impede monstros de nascer. Ela não gasta energia, e a de veículos a mais de 64 blocos não aparece.
 - A lataria inclinada não tem peça de canto, e o para-brisa é aberto dos lados.
 - A relação das engrenagens não muda o empuxo das hélices. O rotor do helicóptero e as hélices laterais do dirigível obedecem ao painel sem barra.
@@ -17,7 +19,7 @@
 - As pás das hélices atravessam blocos e não machucam ninguém.
 - A roda pequena sobe só meia laje; as de 2 e 3 blocos sobem 1 bloco por vez.
 - Só carvão e carvão vegetal servem no motor de veículo e no montado por peças; funis não os abastecem, e redstone não liga o motor montado.
-- O motor elétrico não esquenta nem se gasta. Um motor a carvão a bordo não carrega as baterias, e o gerador não funciona com o veículo montado.
+- O motor elétrico não esquenta nem se gasta. Num veículo, quem gera é um motor elétrico girado por um a carvão; o bloco gerador não funciona montado.
 - Baterias muito frias ou quentes demais param, também no veículo.
 - O motor elétrico industrial só chega a 120 kW com muita energia: um gerador dá uns 17 kW, e um transformador passa 30 kW.
 - O vento da estrada não ajuda a esfriar o motor, e os radiadores não pedem água. O calor do motor não esquenta os blocos em volta.
@@ -32,7 +34,7 @@
 - Sinal de redstone solta o corpo, mas não o prende de volta.
 - O JEI não mostra o que vai ao cadinho nem as ligas; use `/mechanica recipe`. O EMI não foi testado.
 - No modo Pacífico não há varas de blaze, então não há motor grande.
-- A montadora tem 76 opções trocadas uma a uma; clicar com a peça pronta escolhe direto.
+- A montadora tem 77 opções trocadas uma a uma; clicar com a peça pronta escolhe direto.
 - Areia no moedor pequeno é lenta.
 - As mensagens dos blocos usam sempre Celsius.
 

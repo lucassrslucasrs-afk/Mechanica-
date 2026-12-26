@@ -1,6 +1,13 @@
 # Mudanças
 
 ## Em desenvolvimento
+- **Caixa de marchas pesada:** 7 marchas; a primeira puxa quase o dobro da caixa comum.
+- **A carga pesa:** baú, contêiner, caixa a granel e reservatório contam o que levam ao montar o veículo.
+- **Gerador a bordo:** um motor a carvão que só gira um motor elétrico gera energia, carrega as baterias e alimenta outro motor nas rodas, até sem bateria.
+- **Caminhões de vários eixos viram direito:** cada eixo ligado ao painel vira só o que precisa.
+- **Cola forte:** a caixa agora chega a 64 blocos de comprimento.
+- **Corrigido:** cabos no meio do veículo, sem encostar em nenhuma peça dele, ficavam para trás ao montar e cortavam a energia.
+- **Duas lições novas no manual:** um caminhão e o gerador a bordo.
 - **Lataria:** inteira, inclinada e para-brisa. Segura o veículo sem cola, é leve, e um corante pinta cada peça.
 - **Faróis:** a tecla `J` acende todos, e eles iluminam o caminho com o veículo andando.
 - **Buzina:** tecla `N`.

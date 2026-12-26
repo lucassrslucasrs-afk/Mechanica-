@@ -4,7 +4,7 @@ Cole blocos num **núcleo de física**, ative-o, e tudo que está colado vira um
 
 ## Como usar
 1. Ponha o núcleo encostado na construção.
-2. Com a **cola forte** na mão, clique em dois cantos. Tudo que se encosta dentro dessa caixa fica colado, até 24 blocos de lado. Linhas verdes mostram o que está colado.
+2. Com a **cola forte** na mão, clique em dois cantos. Tudo que se encosta dentro dessa caixa fica colado, até 64 blocos de lado e 13.824 no total. Linhas verdes mostram o que está colado.
 3. Clique no núcleo com a mão vazia, ou dê um sinal de **redstone**. Só vai junto o que está colado.
 4. Clique no núcleo solto para devolver os blocos ao mundo, no encaixe mais próximo. Se ele tombou, o primeiro clique o põe de pé.
 
