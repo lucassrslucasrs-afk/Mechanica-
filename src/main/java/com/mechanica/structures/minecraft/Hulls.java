@@ -1,7 +1,6 @@
 package com.mechanica.structures.minecraft;
 
 import com.mechanica.config.MechanicaConfig;
-import com.mechanica.industrial.minecraft.SternTubeBlock;
 import com.mechanica.physics.aero.FlightAxes;
 import com.mechanica.physics.buoyancy.Hull;
 import com.mechanica.physics.collision.CellBox;
@@ -49,7 +48,7 @@ final class Hulls {
             BlockState state = part.block().state();
             CellShape cell = LevelTerrainView.shape(state);
             BodyPanelBlock panel = state.getBlock() instanceof BodyPanelBlock p && p.sealed() ? p : null;
-            if (panel != null || state.getBlock() instanceof SternTubeBlock || !(state.getBlock() instanceof FixedMass) && cell.full()) {
+            if (panel != null || state.getBlock() instanceof Watertight || !(state.getBlock() instanceof FixedMass) && cell.full()) {
                 sealed.add(pos);
                 boolean slope = panel != null && panel.sloped();
                 volumes.put(pos, slope ? 0.5 : 1.0);

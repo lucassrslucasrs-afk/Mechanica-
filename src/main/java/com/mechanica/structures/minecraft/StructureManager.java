@@ -35,6 +35,7 @@ import com.mechanica.structures.selection.StructureView;
 import com.mechanica.structures.sync.PoseSender;
 import com.mechanica.structures.sync.StepThrottle;
 import com.mechanica.structures.sync.StructureReplica;
+import com.mechanica.structures.vehicle.Ballast;
 import com.mechanica.structures.vehicle.Cabin;
 import com.mechanica.structures.vehicle.Instruments;
 import com.mechanica.structures.vehicle.PilotActions;
@@ -69,6 +70,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.storage.LevelResource;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3d;
 import org.joml.Vector3dc;
@@ -97,6 +99,8 @@ public final class StructureManager {
     private static final double SWAMPED = 0.5;
     /** Borda mais perto da agua que isto (m): aviso no painel. */
     private static final double LOW_RIM = 0.25;
+    /** Peso com os tanques cheios, em relacao ao que o casco desloca, para um submarino descer com folga. */
+    private static final double DIVING_MARGIN = 1.02;
     private static final double TRUNK_REACH = 10.0;
     /** O kit de teste nao gasta nada (W). */
     private static final double KIT_SUPPLY = 1.0e12;
@@ -494,8 +498,17 @@ public final class StructureManager {
 
     public VehicleBuilder.Advice advice(UUID id) {
         Active a = active.get(id);
-        if (a.vehicle != null && a.vehicle.kind() == VehicleKind.BOAT && a.mass.massKg() > a.hull.capacity() * Hulls.water()) {
+        double floats = a.hull.capacity() * Hulls.water();
+        if (a.vehicle != null && a.vehicle.kind().floats() && a.mass.massKg() > floats) {
             return VehicleBuilder.Advice.SINKS;
+        }
+        if (a.vehicle != null && a.vehicle.kind() == VehicleKind.SUBMARINE) {
+            if (!a.hull.enclosed()) {
+                return VehicleBuilder.Advice.OPEN_HULL;
+            }
+            if (a.mass.massKg() + Ballast.CAPACITY * a.vehicle.parts().ballast().size() < DIVING_MARGIN * floats) {
+                return VehicleBuilder.Advice.TOO_LIGHT;
+            }
         }
         return a.vehicle == null ? VehicleBuilder.Advice.NONE : VehicleBuilder.advice(a.vehicle, a.mass, a.drag);
     }
@@ -593,6 +606,19 @@ public final class StructureManager {
                     && a.body.toWorld(new Vector3d(at.x() + 0.5, at.y() + 0.5, at.z() + 0.5), new Vector3d()).distance(who.getX(), who.getY(), who.getZ()) < TRUNK_REACH);
         }
         return a.trunks.open(pos, player);
+    }
+
+    /** Leva o jogador para o outro lado de uma escotilha montada; quem chama ja conferiu alcance e dono. Falso se ali nao ha uma. */
+    public boolean passHatch(UUID id, GridPos pos, ServerPlayer player) {
+        Active a = active.get(id);
+        BlockState state = a == null ? null : a.structure.parts().get(pos).block().state();
+        if (state == null || !(state.getBlock() instanceof HatchBlock)) {
+            return false;
+        }
+        Vector3d from = a.body.toLocal(new Vector3d(player.getX(), player.getY() + 0.5 * player.getBbHeight(), player.getZ()), new Vector3d());
+        HatchBlock.pass(player, state, pos, from, cell -> !a.structure.parts().containsKey(cell) || LevelTerrainView.shape(a.structure.parts().get(cell).block().state()).boxes().isEmpty(),
+                p -> a.body.toWorld(new Vector3d(p), p));
+        return true;
     }
 
     /** Estrutura mais proxima do ponto, ate {@code range} metros do centro dela. */
@@ -733,6 +759,8 @@ public final class StructureManager {
             a.keys = PilotKeys.NONE;
         }
         a.vehicle.setWater(Hulls.water());
+        a.vehicle.setAround(new Ballast.Water(a.hull.lift(), a.hull.middle(), a.hull.submerged()));
+        a.stores.setAir(!a.hull.submerged());
         a.vehicle.setPushed(hands.hold(a.structure.id()));
         double supply = a.built == null ? KIT_SUPPLY : a.stores.availableWatts(TICK_SECONDS);
         a.vehicle.tick(a.body, manned ? a.keys : null, supply, air, level.getSeaLevel(), collisions.terrain(), TICK_SECONDS);

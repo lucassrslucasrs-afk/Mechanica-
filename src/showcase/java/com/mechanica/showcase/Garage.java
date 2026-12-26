@@ -11,6 +11,7 @@ import com.mechanica.structures.minecraft.AirfoilBlock;
 import com.mechanica.structures.minecraft.AssembledEngineBlock;
 import com.mechanica.structures.minecraft.BodyPanelBlock;
 import com.mechanica.structures.minecraft.PropellerBlock;
+import com.mechanica.structures.minecraft.HeadlightBlock;
 import com.mechanica.structures.minecraft.ScrewBlock;
 import com.mechanica.structures.minecraft.WheelBlock;
 import java.util.List;
@@ -544,6 +545,54 @@ final class Garage {
             y.along("shaft", Direction.Axis.Z, 9, left, keel + 1);
             y.along("shaft", Direction.Axis.Z, 10, left, keel + 1);
             y.put(state("boat_screw").setValue(BlockStateProperties.FACING, Direction.NORTH).setValue(ScrewBlock.SIZE, 1), 12, left, keel + 1);
+        }
+    }
+
+    /** Submarino fechado de 5 por 5 por 14: 36 tanques de lastro no fundo, janelas, escotilha, motor eletrico e seis baterias. O painel fica em (0, 0, 16). */
+    static void submarine(Yard y) {
+        lake(y, 24, 20, -130, 16);
+        int base = 14;
+        for (int back = -2; back <= 11; back++) {
+            for (int left = -2; left <= 2; left++) {
+                for (int up = 1; up <= 5; up++) {
+                    boolean rim = Math.abs(left) == 2 || up == 1 || up == 5;
+                    boolean end = back == -2 || back == 11;
+                    if (!rim && !end) {
+                        y.put(Blocks.AIR.defaultBlockState(), back, left, base + up);
+                        continue;
+                    }
+                    DyeColor color = up > 2 ? DyeColor.YELLOW : DyeColor.BLACK;
+                    boolean window = back == -2 && !rim || Math.abs(left) == 2 && up == 3 && (back == 0 || back == 1 || back == 3);
+                    BlockState piece = up == 1 && Math.abs(left) < 2 && !end ? state("ballast_tank") : paint(facing(window ? "hull_window" : back == -2 ? "boat_bow" : "boat_hull", Direction.SOUTH), color);
+                    y.put(piece, back, left, base + up);
+                }
+            }
+        }
+        y.along("stern_tube", Direction.Axis.Z, 11, 0, base + 2);
+        y.put("sealed_rod", 11, -1, base + 4);
+        y.put(state("hatch"), 3, 0, base + 5);
+        y.put(facing("headlight", Direction.SOUTH).setValue(HeadlightBlock.LIT, true), -2, 0, base + 6);
+        y.put(facing("cockpit", Direction.NORTH), 0, 0, base + 2);
+        y.put(facing("vehicle_seat", Direction.SOUTH), 1, 0, base + 2);
+        y.put(facing("industrial_motor_housing", Direction.NORTH).setValue(AssembledMotorBlock.PARTS, 4).setValue(AssembledMotorBlock.ROTOR, AssembledMotorBlock.Fitted.MAGNET), 8, 0, base + 2);
+        y.along("shaft", Direction.Axis.Z, 9, 0, base + 2);
+        y.along("shaft", Direction.Axis.Z, 10, 0, base + 2);
+        y.put(state("boat_screw").setValue(BlockStateProperties.FACING, Direction.NORTH).setValue(ScrewBlock.SIZE, 1), 12, 0, base + 2);
+        for (int side : new int[] {-1, 1}) {
+            Direction inward = side > 0 ? Direction.WEST : Direction.EAST;
+            battery(y, inward, 5, side, base + 2);
+            battery(y, inward, 6, side, base + 2);
+            battery(y, Direction.SOUTH, 7, side, base + 2);
+            y.put(state("electric_cable"), 8, side, base + 2);
+        }
+        for (int[] at : new int[][] {{5, 0, 2}, {6, 0, 2}, {7, 0, 2}, {7, 0, 3}, {8, 0, 3}}) {
+            y.put(state("electric_cable"), at[0], at[1], base + at[2]);
+        }
+        for (int[] at : new int[][] {{0, -1, 2}, {0, -1, 3}, {0, -1, 4}, {1, -1, 4}, {2, -1, 4}, {3, -1, 4}, {4, -1, 4}, {5, -1, 4}, {6, -1, 4}, {7, -1, 4}, {8, -1, 4}, {9, -1, 4}, {10, -1, 4}, {12, -1, 4}, {13, -1, 4}, {13, 0, 4}}) {
+            y.put("steering_rod", at[0], at[1], base + at[2]);
+        }
+        for (int up = 1; up <= 3; up++) {
+            y.put(facing("boat_rudder", Direction.SOUTH), 13, 0, base + up);
         }
     }
 

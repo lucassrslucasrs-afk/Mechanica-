@@ -1,0 +1,25 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:boat_hull",
+      "count": 1
+    },
+    {
+      "item": "mechanica:steel_rod",
+      "count": 2
+    },
+    {
+      "item": "mechanica:iron_plate",
+      "count": 2
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:hatch",
+      "count": 1
+    }
+  ],
+  "energy_j": 20000.0,
+  "tolerance_mm": 0.2
+}

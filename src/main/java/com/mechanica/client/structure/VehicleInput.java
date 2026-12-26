@@ -6,6 +6,7 @@ import com.mechanica.registry.Ids;
 import com.mechanica.structures.entity.StructureEntity;
 import com.mechanica.structures.entity.StructureTracker;
 import com.mechanica.structures.minecraft.GlueNetwork;
+import com.mechanica.structures.minecraft.HatchBlock;
 import com.mechanica.structures.minecraft.StructureNetwork;
 import com.mechanica.structures.minecraft.TrunkBlock;
 import com.mechanica.structures.minecraft.VehicleEngineBlock;
@@ -181,11 +182,11 @@ public final class VehicleInput {
         }
     }
 
-    /** Porta-malas na mira, sem nada do veiculo na frente dele. */
+    /** Porta-malas ou escotilha na mira, sem nada do veiculo na frente dele. */
     private static boolean trunk(StructureEntity structure, RigidBody body, Vector3d from, Vector3d dir, double reach) {
         List<StructureEntity.VisibleBlock> blocks = structure.visibleBlocks();
         Ray.Hit hit = Ray.pick(blocks.stream().map(StructureEntity.VisibleBlock::pos).toList(), body, from, dir, reach);
-        if (hit == null || !(blocks.get(hit.index()).state().getBlock() instanceof TrunkBlock)) {
+        if (hit == null || !(blocks.get(hit.index()).state().getBlock() instanceof TrunkBlock || blocks.get(hit.index()).state().getBlock() instanceof HatchBlock)) {
             return false;
         }
         PacketDistributor.sendToServer(new StructureNetwork.FuelPayload(structure.getId(), blocks.get(hit.index()).pos()));

@@ -46,6 +46,8 @@ final class TestDrive {
     /** Em vez de uma tecla: mirar no motor com carvao e clicar. */
     private static final int REFUEL = -1;
     private static final int HOLD = -2;
+    private static final int WINDOW = -3;
+    private static final int HATCH = -4;
     private static final int FRAME_TICKS = 2;
     private static final List<Ride> RIDES = List.of(
             new Ride("carro", -8, 2, 5.0F, 150.0F, List.of(new Leg(60, 0, 0, 0, 0), new Leg(30, 1, 0, 0, 15), new Leg(56, 1, 1, 0, 28), new Leg(56, 1, -1, 0, 28), new Leg(60, 1, 0, 0, 0), new Leg(120, 0, 0, 1, 0))),
@@ -78,7 +80,10 @@ final class TestDrive {
             new Ride("lancha", 300, 3, 9.0F, 130.0F, List.of(new Leg(80, 0, 0, 0, 10), new Leg(120, 1, 0, 0, 50), new Leg(60, 1, 1, 0, 30), new Leg(60, 1, -1, 0, 30), new Leg(100, 0, 0, 1, 0), new Leg(80, -1, 0, 0, 20), new Leg(60, 0, 0, 1, 0))),
             new Ride("afunda", 318, 3, 11.0F, 60.0F, List.of(new Leg(160, 0, 0, 0, 60))),
             // por ultimo o piloto desce ao porao, com a agua do mundo acima dos pes dele
-            new Ride("navio", 420, 10, 42.0F, 60.0F, List.of(new Leg(100, 0, 0, 0, 5), new Leg(400, 1, 0, 0, 50), new Leg(100, 1, 1, 0, 50), new Leg(400, 0, 0, 1, 10), new Leg(80, 0, 0, 0, 10, HOLD))));
+            new Ride("navio", 420, 10, 42.0F, 60.0F, List.of(new Leg(100, 0, 0, 0, 5), new Leg(400, 1, 0, 0, 50), new Leg(100, 1, 1, 0, 50), new Leg(400, 0, 0, 1, 10), new Leg(80, 0, 0, 0, 10, HOLD))),
+            // desce, anda e vira no fundo, olha pela janela, volta a superficie e passa pela escotilha com um clique
+            new Ride("submarino", 520, 16, 19.0F, 60.0F, List.of(new Leg(80, 0, 0, 0, 5), new Leg(160, 0, 0, -1, 50), new Leg(200, 0, 0, 0, 5), new Leg(300, 1, 0, 0, 40), new Leg(120, 1, 1, 0, 40), new Leg(80, 1, 0, 0, 20, WINDOW),
+                    new Leg(300, 0, 0, 1, 50), new Leg(100, 0, 0, 0, 5), new Leg(140, 0, 0, 0, 20, HATCH))));
     /** Roda so estes, se alguem pediu: a mensagem do envio tem [so:nome,nome]. */
     private static final Set<String> ONLY = only(System.getenv("VITRINE_MSG"));
 
@@ -131,16 +136,25 @@ final class TestDrive {
         Leg l = r.legs().get(leg);
         hold(game, l);
         look(game, r);
-        game.options.hideGui = !r.name().equals("marchas") && !r.name().equals("seco") && !r.name().equals("montado") && !r.name().equals("eletrico") && !r.name().equals("fervendo") && !r.name().equals("gerador"); // nestas, para ver o painel
+        game.options.hideGui = !r.name().equals("marchas") && !r.name().equals("seco") && !r.name().equals("montado") && !r.name().equals("eletrico") && !r.name().equals("fervendo") && !r.name().equals("gerador") && !r.name().equals("submarino"); // nestas, para ver o painel
         if (l.tap() == REFUEL) {
             refuel(game, tick);
         } else if (l.tap() == HOLD) {
             descend(game, tick);
+        } else if (l.tap() == HATCH) {
+            hatch(game, tick);
+        } else if (l.tap() == WINDOW && game.player.getVehicle() instanceof StructureEntity craft) {
+            game.options.setCameraType(CameraType.FIRST_PERSON);
+            game.player.setYRot((float) Cabin.yawDegrees(craft.replica().current(), Face.SOUTH) + 180.0F);
+            game.player.setXRot(4.0F);
         } else if (tick == 1 && l.tap() != 0) {
             KeyMapping.click(InputConstants.getKey(l.tap(), 0));
             if (l.tap() == GLFW.GLFW_KEY_J) {
                 game.getSingleplayerServer().execute(() -> game.getSingleplayerServer().overworld().setDayTime(leg == 4 ? 14500L : 5000L));
             }
+        }
+        if (l.tap() != WINDOW && l.tap() != HATCH && l.tap() != HOLD && game.player.getVehicle() instanceof StructureEntity) {
+            game.options.setCameraType(CameraType.THIRD_PERSON_BACK);
         }
         int first = l.ticks() - l.photos() * FRAME_TICKS;
         if (tick > first && (tick - first) % FRAME_TICKS == 0 && l.photos() > 0) {
@@ -168,7 +182,7 @@ final class TestDrive {
                 player.stopRiding();
                 player.setGameMode(GameType.CREATIVE);
                 boolean deck = r.height() > 5; // num navio ele ja chega no conves, atras do painel
-                player.connection.teleport(r.x() + 0.5, GROUND + (deck ? r.height() : 0), deck ? parkZ - 1.5 : parkZ + 3.5, 180.0F, 0.0F);
+                player.connection.teleport(r.x() + 0.5, GROUND + (deck ? r.height() : 0), r.name().equals("submarino") ? parkZ + 2.5 : deck ? parkZ - 1.5 : parkZ + 3.5, 180.0F, 0.0F);
             });
         } else if (tick == 2 * BOARD) {
             game.getSingleplayerServer().execute(() -> {
@@ -214,6 +228,26 @@ final class TestDrive {
         } else if (tick == 40 || tick == 75) {
             LogUtils.getLogger().info("[vitrine] porao: na agua {}, olhos na agua {}, altura {}, ar {}", game.player.isInWater(), game.player.isUnderWater(), game.player.getY(), game.player.getAirSupply());
             game.player.setXRot(tick == 40 ? -20.0F : 5.0F);
+        }
+    }
+
+    /** Levanta, fica embaixo da escotilha, clica nela para sair, e de novo, la de cima, para entrar. */
+    private static void hatch(Minecraft game, int tick) {
+        if (tick == 1 && game.player.getVehicle() instanceof StructureEntity craft) {
+            Vector3d at = craft.replica().current().toWorld(new Vector3d(0.5, 0.02, 3.5), new Vector3d());
+            game.options.setCameraType(CameraType.FIRST_PERSON);
+            game.getSingleplayerServer().execute(() -> {
+                ServerPlayer player = game.getSingleplayerServer().getPlayerList().getPlayers().get(0);
+                player.stopRiding();
+                player.setGameMode(GameType.SURVIVAL);
+                player.connection.teleport(at.x, at.y, at.z, 180.0F, -89.0F);
+            });
+        } else if (tick == 30 || tick == 80) {
+            game.player.setXRot(tick == 30 ? -89.0F : 89.0F);
+            KeyMapping.click(game.options.keyUse.getKey());
+        } else if (tick == 28 || tick == 50 || tick == 78 || tick == 110) {
+            LogUtils.getLogger().info("[vitrine] escotilha {}: altura {}, na agua {}, no chao {}", tick, game.player.getY(), game.player.isInWater(), game.player.onGround());
+            game.player.setXRot(20.0F);
         }
     }
 
@@ -263,6 +297,7 @@ final class TestDrive {
         Garage.boat(new Garage.Yard(level, player, RIDES.get(19).x(), parkZ), true);
         Garage.overloaded(new Garage.Yard(level, player, RIDES.get(20).x(), parkZ));
         Garage.ship(new Garage.Yard(level, player, RIDES.get(21).x(), parkZ));
+        Garage.submarine(new Garage.Yard(level, player, RIDES.get(22).x(), parkZ));
         Shelf.build(level);
     }
 }

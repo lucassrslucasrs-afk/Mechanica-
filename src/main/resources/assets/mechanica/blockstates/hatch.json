@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "mechanica:block/hatch"
+    },
+    "axis=z": {
+      "model": "mechanica:block/hatch",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "mechanica:block/hatch",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

@@ -51,6 +51,8 @@ final class VehicleStores {
     private final Map<GeneratorSet, Double> generating = new IdentityHashMap<>();
     /** Gasto medio dos ultimos segundos (W); zero com os motores parados. */
     private double rate;
+    /** Falso com o veiculo todo debaixo da agua: carvao nao queima. */
+    private boolean air = true;
 
     VehicleStores(AssembledStructure<BlockSnapshot> structure) {
         this.structure = structure;
@@ -139,6 +141,9 @@ final class VehicleStores {
 
     Set<VehicleState.Warning> warnings() {
         EnumSet<VehicleState.Warning> out = EnumSet.noneOf(VehicleState.Warning.class);
+        if (!air && !engines.isEmpty()) {
+            out.add(VehicleState.Warning.NO_AIR);
+        }
         if (health.values().stream().anyMatch(EngineHealth::hot)) {
             out.add(VehicleState.Warning.HOT_ENGINE);
         }
@@ -171,8 +176,13 @@ final class VehicleStores {
         return stores.values().stream().mapToDouble(Double::doubleValue).sum();
     }
 
+    void setAir(boolean now) {
+        air = now;
+    }
+
+    /** Tem carvao e ar para queima-lo. */
     boolean hasFuel() {
-        return sum(tanks) > 0.0;
+        return air && sum(tanks) > 0.0;
     }
 
     /** De 0 a 1; NaN sem tanque. */

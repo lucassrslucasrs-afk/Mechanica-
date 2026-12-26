@@ -26,6 +26,12 @@ import java.io.Reader;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import com.mechanica.electrical.minecraft.BatteryBlock;
+import com.mechanica.electrical.storage.PackedBattery;
+import com.mechanica.registry.ModDataComponents;
+import com.mechanica.structures.selection.GridPos;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.GameType;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -69,6 +75,7 @@ public final class ManualGameTests {
     private static final int FLOOR_HEIGHT = 20;
     /** Altura do tanque do barco: acima de tudo que os outros testes montam. */
     private static final int TANK_HEIGHT = 300;
+    private static final int DEEP_TANK = 270;
     private static final int SPIN_UP = 300;
     private static final double SAME = 0.02;
 
@@ -198,7 +205,7 @@ public final class ManualGameTests {
     public static void vehiclesInTheManualAssemble(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         StructureManager manager = StructureManager.get(level);
-        List<String> names = List.of("car", "helicopter", "airplane", "ecar", "roadster", "pickup", "truck", "hybrid", "boat", "ship");
+        List<String> names = List.of("car", "helicopter", "airplane", "ecar", "roadster", "pickup", "truck", "hybrid", "boat", "ship", "submarine");
         for (int i = 0; i < names.size(); i++) {
             Lesson lesson = lesson(names.get(i));
             BlockPos origin = helper.absolutePos(new BlockPos(4, ABOVE + FLOOR_HEIGHT * (i % 8 + 9), 4));
@@ -284,6 +291,81 @@ public final class ManualGameTests {
                 level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
             }
             helper.assertTrue(dry, "agua dentro do casco depois de desmontar");
+        }).thenSucceed();
+    }
+
+    /** O submarino do manual num tanque fundo, com alguem no assento: boia, desce, segura a profundidade, a escotilha leva para fora e para dentro, e desligado volta a tona. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 1200)
+    public static void theSubmarineInTheManualDives(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        StructureManager manager = StructureManager.get(level);
+        Lesson lesson = lesson("submarine");
+        BlockPos room = helper.absolutePos(new BlockPos(4, 0, 4));
+        BlockPos origin = new BlockPos(room.getX(), DEEP_TANK, room.getZ());
+        BlockPos low = origin.offset(-7, -14, -8);
+        BlockPos high = origin.offset(7, 2, 19);
+        for (BlockPos p : BlockPos.betweenClosed(low, high)) {
+            boolean wall = p.getY() == low.getY() || p.getX() == low.getX() || p.getX() == high.getX() || p.getZ() == low.getZ() || p.getZ() == high.getZ();
+            level.setBlock(p, (wall ? Blocks.STONE : Blocks.WATER).defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        }
+        Map<BlockPos, BlockState> scene = place(level, origin, lesson, lesson.steps().size() - 1);
+        scene.forEach((p, state) -> {
+            if (state.getBlock() instanceof BatteryBlock) {
+                ItemStack charged = new ItemStack(state.getBlock());
+                charged.set(ModDataComponents.BATTERY.get(), new PackedBattery(1.2e7, 1.0, 0.0));
+                level.getBlockEntity(origin.offset(p)).applyComponentsFromItemStack(charged);
+            }
+        });
+        BlockPos local = scene.entrySet().stream().filter(e -> e.getValue().is(ModBlocks.COCKPIT.get())).findFirst().orElseThrow().getKey();
+        GridPos hatch = LevelStructureView.toGridPos(scene.entrySet().stream().filter(e -> e.getValue().is(ModBlocks.HATCH.get())).findFirst().orElseThrow().getKey().subtract(local));
+        BlockPos cockpit = origin.offset(local);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        player.moveTo(cockpit.getX() + 0.5, cockpit.getY(), cockpit.getZ() + 2.5);
+        level.getBlockState(cockpit).useWithoutItem(level, player, new BlockHitResult(Vec3.atCenterOf(cockpit), Direction.UP, cockpit, false));
+        UUID id = manager.nearest(cockpit.getX() + 0.5, cockpit.getY() + 0.5, cockpit.getZ() + 0.5, 10.0).orElseThrow();
+        int[] keys = new int[1];
+        double[] y = new double[4];
+        List<String> seen = new ArrayList<>();
+        helper.onEachTick(() -> {
+            if (player.isPassenger()) {
+                manager.control(id, new PilotKeys(0, 0, keys[0]), PilotActions.NONE);
+            }
+        });
+        helper.startSequence().thenIdle(100).thenExecute(() -> {
+            seen.add("sentado " + player.isPassenger() + ", " + manager.advice(id));
+            y[0] = manager.records().get(id).state().position().y();
+            manager.control(id, PilotKeys.NONE, new PilotActions(true, 0, false));
+            keys[0] = -1;
+        }).thenIdle(200).thenExecute(() -> {
+            keys[0] = 0;
+        }).thenIdle(80).thenExecute(() -> {
+            y[1] = manager.records().get(id).state().position().y();
+            seen.add(manager.panel(id).toString());
+        }).thenIdle(100).thenExecute(() -> {
+            y[2] = manager.records().get(id).state().position().y();
+            seen.add("olhos na agua " + player.isEyeInFluid(net.minecraft.tags.FluidTags.WATER));
+            player.stopRiding();
+            var at = manager.records().get(id).state().position();
+            player.moveTo(at.x(), at.y(), at.z());
+            double before = player.getY();
+            manager.passHatch(id, hatch, player);
+            seen.add("saiu " + (player.getY() - before > 1.5));
+            before = player.getY();
+            manager.passHatch(id, hatch, player);
+            seen.add("entrou " + (player.getY() - before < -2.5));
+            manager.control(id, PilotKeys.NONE, new PilotActions(true, 0, false)); // desliga
+        }).thenIdle(300).thenExecute(() -> {
+            y[3] = manager.records().get(id).state().position().y();
+            player.connection.disconnect(net.minecraft.network.chat.Component.empty());
+            level.getServer().getPlayerList().remove(player);
+            StructureManager.Disassembly back = manager.disassemble(id);
+            for (BlockPos p : BlockPos.betweenClosed(low, high.above(8))) {
+                level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            }
+            String all = "alturas " + java.util.Arrays.toString(y) + ", " + seen + ", " + back;
+            helper.assertTrue(seen.get(0).equals("sentado true, NONE") && seen.get(2).equals("olhos na agua false") && seen.get(3).equals("saiu true") && seen.get(4).equals("entrou true"), all);
+            helper.assertTrue(y[0] - y[1] > 4.0 && Math.abs(y[1] - y[2]) < 0.4 && Math.abs(y[3] - y[0]) < 0.5, all);
         }).thenSucceed();
     }
 

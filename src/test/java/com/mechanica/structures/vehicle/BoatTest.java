@@ -35,7 +35,7 @@ class BoatTest {
         }
     };
 
-    private static final class Boat {
+    static final class Boat {
         final VehicleBuilderTest.Craft craft = new VehicleBuilderTest.Craft();
         final Set<GridPos> sealed = new HashSet<>();
         final Set<GridPos> sloped = new HashSet<>();

@@ -55,7 +55,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 /** Pacotes das estruturas. O cliente nunca informa estado: so pede para sentar e diz que teclas o piloto aperta. */
 public final class StructureNetwork {
     private static final double FUEL_REACH = 8.0;
-    private static final String VERSION = "10";
+    private static final String VERSION = "11";
     /** Limite de memoria ao ler o NBT recebido. */
     private static final long MAX_NBT_BYTES = 64L * 1024 * 1024;
 
@@ -357,7 +357,7 @@ public final class StructureNetwork {
             player.displayClientMessage(Component.translatable("vehicle.mechanica.not_yours"), true);
             return;
         }
-        if (manager.openTrunk(entity.structureId(), p.engine, player)) {
+        if (manager.passHatch(entity.structureId(), p.engine, player) || manager.openTrunk(entity.structureId(), p.engine, player)) {
             return;
         }
         Component answer = manager.refuel(entity.structureId(), p.engine, player.getMainHandItem(), player);

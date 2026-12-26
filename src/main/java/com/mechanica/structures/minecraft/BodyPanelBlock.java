@@ -29,7 +29,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * lado baixo; a do casco inclinado e a proa, que avanca por cima da agua.
  */
 public final class BodyPanelBlock extends HorizontalDirectionalBlock implements FixedMass {
-    public enum Form { FULL, SLOPE, WINDSHIELD, BOW }
+    public enum Form { FULL, SLOPE, WINDSHIELD, BOW, WINDOW }
 
     public static final EnumProperty<DyeColor> COLOR = EnumProperty.create("color", DyeColor.class);
     private static final int STEPS = 4;
@@ -59,6 +59,12 @@ public final class BodyPanelBlock extends HorizontalDirectionalBlock implements 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+    }
+
+    /** Entre duas janelas nao ha vidro. */
+    @Override
+    protected boolean skipRendering(BlockState state, BlockState neighbor, net.minecraft.core.Direction side) {
+        return form == Form.WINDOW && neighbor.is(this) || super.skipRendering(state, neighbor, side);
     }
 
     /** Nao deixa a agua passar. */
@@ -96,7 +102,7 @@ public final class BodyPanelBlock extends HorizontalDirectionalBlock implements 
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        if (form == Form.FULL) {
+        if (form == Form.FULL || form == Form.WINDOW) {
             return Shapes.block();
         }
         VoxelShape out = Shapes.empty();

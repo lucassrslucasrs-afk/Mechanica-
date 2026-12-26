@@ -41,7 +41,11 @@ public enum VehicleState {
         /** Agua passando pela borda do casco. */
         FLOODED,
         /** A borda do casco esta quase na agua. */
-        LOW_RIM
+        LOW_RIM,
+        /** Motor a carvao debaixo da agua: sem ar ele nao queima nada. */
+        NO_AIR,
+        /** Tanques de lastro cheios, e ele ainda boia. */
+        TOO_LIGHT
     }
 
     public String translationKey() {

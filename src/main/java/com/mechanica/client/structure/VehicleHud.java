@@ -5,6 +5,7 @@ import com.mechanica.registry.ModInstruments;
 import com.mechanica.structures.entity.StructureEntity;
 import com.mechanica.structures.vehicle.GearReading;
 import com.mechanica.structures.vehicle.Instruments;
+import com.mechanica.structures.vehicle.VehicleKind;
 import com.mechanica.structures.vehicle.VehicleState;
 import java.util.ArrayList;
 import java.util.List;
@@ -37,7 +38,7 @@ final class VehicleHud {
                 || entity.instruments() == null) {
             return;
         }
-        List<Line> lines = lines(entity.instruments());
+        List<Line> lines = lines(entity.instruments(), Math.max(0.0, entity.waterLevel() - entity.getBoundingBox().maxY));
         int width = lines.stream().mapToInt(line -> mc.font.width(line.text)).max().orElse(0);
         graphics.fill(MARGIN - PAD, MARGIN - PAD, MARGIN + width + PAD, MARGIN + lines.size() * LINE + PAD - 1, background());
         int y = MARGIN;
@@ -52,7 +53,7 @@ final class VehicleHud {
         return (int) Math.round(OPAQUE * ClientConfig.HUD_OPACITY.getAsDouble()) << ALPHA_SHIFT | GLASS;
     }
 
-    private static List<Line> lines(Instruments i) {
+    private static List<Line> lines(Instruments i, double depth) {
         List<Line> out = new ArrayList<>();
         out.add(new Line(Component.translatable("vehicle.mechanica.kind." + i.kind().name().toLowerCase(Locale.ROOT)).append(": ")
                 .append(Component.translatable(i.state().translationKey())), NORMAL));
@@ -63,6 +64,11 @@ final class VehicleHud {
             out.add(reading(ModInstruments.VARIOMETER.get().translationKey(), "%+.1f m/s", i.climb()));
             out.add(new Line(Component.translatable(ModInstruments.HORIZON.get().translationKey())
                     .append(String.format(Locale.ROOT, ": %+.0f° / %+.0f°", i.pitchDegrees(), i.rollDegrees())), NORMAL));
+        }
+        if (i.kind() == VehicleKind.SUBMARINE) {
+            out.add(reading("vehicle.mechanica.depth", "%.1f m", depth));
+            out.add(reading(ModInstruments.VARIOMETER.get().translationKey(), "%+.1f m/s", i.climb()));
+            out.add(reading("vehicle.mechanica.ballast", "%.0f%%", 100.0 * i.ballast()));
         }
         out.add(reading(ModInstruments.THROTTLE.get().translationKey(), "%.0f%%", 100.0 * i.throttle()));
         out.add(reading(ModInstruments.POWER.get().translationKey(), "%.0f kW", i.powerKilowatts()));

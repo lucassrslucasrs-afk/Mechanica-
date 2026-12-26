@@ -177,12 +177,16 @@ class VehicleBuilderTest {
         com.mechanica.physics.buoyancy.Hull hull;
 
         void run(int forward, int side, int vertical, double seconds) {
-            double watts = VehicleBuilder.installedWatts(blocks);
+            run(forward, side, vertical, seconds, VehicleBuilder.installedWatts(blocks));
+        }
+
+        void run(int forward, int side, int vertical, double seconds, double watts) {
             for (int i = 0; i < seconds / DT; i++) {
                 AirState air = AirState.still(body.position().y(), 1);
                 vehicle.tick(body, new PilotKeys(forward, side, vertical), watts, air, 0, terrain, DT);
                 drag.apply(body, air);
                 if (hull != null) {
+                    vehicle.setAround(new Ballast.Water(hull.lift(), hull.middle(), hull.submerged()));
                     hull.tick(body, terrain, 100, DT);
                 }
                 world.wake(id);

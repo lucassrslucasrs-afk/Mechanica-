@@ -145,6 +145,10 @@ public final class ModItems {
         REGISTER.registerSimpleBlockItem(ModBlocks.STERN_TUBE);
         REGISTER.registerSimpleBlockItem(ModBlocks.BOAT_SCREW);
         REGISTER.registerSimpleBlockItem(ModBlocks.BOAT_RUDDER);
+        REGISTER.registerSimpleBlockItem(ModBlocks.HULL_WINDOW);
+        REGISTER.registerSimpleBlockItem(ModBlocks.HATCH);
+        REGISTER.registerSimpleBlockItem(ModBlocks.BALLAST_TANK);
+        REGISTER.registerSimpleBlockItem(ModBlocks.SEALED_ROD);
         REGISTER.registerSimpleBlockItem(ModBlocks.HEADLIGHT);
         REGISTER.registerSimpleBlockItem(ModBlocks.CAR_HORN);
         REGISTER.registerSimpleBlockItem(ModBlocks.CAR_TRUNK);

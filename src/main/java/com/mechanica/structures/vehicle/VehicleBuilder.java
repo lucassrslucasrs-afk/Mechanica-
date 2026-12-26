@@ -41,6 +41,7 @@ import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.stream.Stream;
 import org.joml.Vector3d;
+import org.joml.Vector3dc;
 
 /** Le os blocos de um veiculo e monta motores, asas, rodas e envelopes. A frente e para onde o piloto olha. */
 public final class VehicleBuilder {
@@ -125,7 +126,7 @@ public final class VehicleBuilder {
         // sem barra ate o painel, a superficie fica parada, como uma asa sem curvatura
         List<LiftingSurface> wings = Stream.of(wingsOf(VehicleBlock.Kind.WING), loose).flatMap(m -> WingBuilder.build(m, solid).stream()).map(WingStrip::surface).toList();
         List<GridPos> wheels = blocks.keySet().stream().filter(p -> blocks.get(p).kind() == VehicleBlock.Kind.WHEEL).toList();
-        VehicleParts parts = new VehicleParts(engines, wings, controls(movable, loose.keySet(), surfaces), aerostat(gasKg), null, wheels(wheels, steered), screws, rudders(steered), driveSet(drive, wheels, propellers),
+        VehicleParts parts = new VehicleParts(engines, wings, controls(movable, loose.keySet(), surfaces), aerostat(gasKg), null, wheels(wheels, steered), screws, rudders(steered), ballast(), driveSet(drive, wheels, propellers),
                 faults(lines, !loose.isEmpty()), watts);
         return new Built(parts, List.copyOf(propellers), lines, Map.copyOf(surfaces));
     }
@@ -217,6 +218,10 @@ public final class VehicleBuilder {
         NO_RUDDER,
         /** O casco nao desloca agua que baste: pesado demais, ou com um furo. */
         SINKS,
+        /** Submarino com o casco aberto: enche assim que mergulhar. */
+        OPEN_HULL,
+        /** Submarino que boia mesmo com os tanques cheios. */
+        TOO_LIGHT,
         /** O peso esta longe do eixo do rotor: inclinar o disco nao basta para segurar o helicoptero nivelado. */
         ROTOR_OFF_CENTER
     }
@@ -246,7 +251,10 @@ public final class VehicleBuilder {
         if (vehicle.kind() == VehicleKind.GROUND) {
             return ground(vehicle.parts());
         }
-        if (vehicle.kind() == VehicleKind.BOAT) {
+        if (vehicle.kind().floats()) {
+            if (vehicle.parts().screws().isEmpty()) {
+                return Advice.NONE; // sino de mergulho: so sobe e desce
+            }
             boolean steers = vehicle.parts().rudders().stream().anyMatch(r -> r.side() != 0.0) || vehicle.parts().wheels().stream().anyMatch(w -> w.steer() != 0.0);
             return steers ? Advice.NONE : Advice.NO_RUDDER;
         }
@@ -345,6 +353,10 @@ public final class VehicleBuilder {
             }
         });
         return out;
+    }
+
+    private List<Vector3dc> ballast() {
+        return blocks.entrySet().stream().filter(e -> e.getValue().kind() == VehicleBlock.Kind.BALLAST).<Vector3dc>map(e -> center(e.getKey())).toList();
     }
 
     private static PropellerSpec spec(double diameter, double pitch, double inertia) {

@@ -154,6 +154,17 @@ part('rudder_blade', {'w': timber, 'b': s_brass}, [box((7.2, .4, 6), (8.8, 14, 1
 model('boat_rudder', {'b': s_brass, 'd': s_dark}, [box((7, 0, 7), (9, 16, 9), '#b'), box((6.4, 14.2, 0), (9.6, 15.8, 9.4), '#d'), box((6.4, .1, 0), (9.6, 1.5, 9.4), '#d')], s_brass)
 PARTS_OF.update(boat_hull=[], boat_bow=[], stern_tube=['shaft'], boat_screw=['screw_blades'], boat_rudder=['rudder_blade'])
 
+# submarino: vidro grosso com moldura rebitada, escotilha de volante, tanque com faixa e registro, e a barra que atravessa a parede
+glass = Tex(); glass.rect(0, 0, 15, 15, (150, 200, 220, 46)); [glass.px(4 + k, 10 - k, (240, 250, 255, 150)).px(5 + k, 10 - k, (240, 250, 255, 100)) for k in range(6)]; glass = tex('hull_glass', glass)
+model('hull_window', {'g': glass, 'a': paint, 'b': s_brass}, [box((0, 0, 0), (16, 16, 16), '#g')] + dye([box(p, q, '#a') for p, q in (((0, 0, -.1), (16, 1.6, 16.1)), ((0, 14.4, -.1), (16, 16, 16.1)))]) + [box((x, y, -.4), (x + 1, y + 1, -.1), '#b') for x in (1.5, 7.5, 13.5) for y in (.3, 14.7)], paint)
+hatch_side = tex('hatch', panel(SLATE, 331)); lid = Tex(fill=SLATE[1]).grain(SLATE, 332, .15); lid.ring(7.5, 7.5, 5.6, 7.4, STEEL).disc(7.5, 7.5, 5.6, RED[2]); lid.rect(3, 7, 12, 8, RED[1]).rect(7, 3, 8, 12, RED[1]); lid = tex('hatch_lid', lid)
+model('hatch', {'a': hatch_side, 'l': lid, 'b': s_brass, 'd': s_dark}, [box((0, 0, 0), (16, 16, 16), '#a', up='#l', down='#l')] + [b for y0, y1 in ((16, 17.4), (-1.4, 0)) for b in (box((7.3, y0, 7.3), (8.7, y1, 8.7), '#d'), box((4, (y0 + y1) / 2 - .4, 7.4), (12, (y0 + y1) / 2 + .4, 8.6), '#b'), box((7.4, (y0 + y1) / 2 - .39, 4), (8.6, (y0 + y1) / 2 + .39, 12), '#b'))], hatch_side)
+tank = tex('ballast_tank', (lambda t: t.rect(0, 4, 15, 5, BLUE[2]).rect(0, 6, 15, 6, BLUE[0]).rect(0, 10, 15, 11, BLUE[2]).rect(0, 12, 15, 12, BLUE[0]))(panel(STEEL, 333)))
+model('ballast_tank', {'a': tank, 't': tex('ballast_tank_top', (lambda t: t.ring(7.5, 7.5, 3.4, 5, BLUE).disc(7.5, 7.5, 3.4, SLATE[0]))(panel(STEEL, 334)))}, [box((0, 0, 0), (16, 16, 16), '#a', up='#t', down='#t')], tank)
+rodt = tex('sealed_rod', (lambda t: t.ring(7.5, 7.5, 3, 5, YELLOW).disc(7.5, 7.5, 3, DARK[1]))(panel(WOOD, 335)))
+model('sealed_rod', {'a': rodt}, [box((0, 0, 0), (16, 16, 16), '#a')], rodt)
+PARTS_OF.update(hull_window=[], hatch=[], ballast_tank=[], sealed_rod=[])
+
 fin = Tex(fill=STEEL[1])
 for y in range(16): fin.rect(0, y, 15, y, STEEL[[3, 0][y % 2]])
 fin = tex('cylinder_fins', fin)

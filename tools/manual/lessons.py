@@ -273,6 +273,34 @@ ship = dict(id='ship', yaw=215, icon='boat_bow', items=[], title=('Um navio', 'A
     dict(text=('Um casco aguenta 100 kg por bloco de espaço, contando o vazio. O painel avisa se a borda chegar perto da água. Dentro do porão seco você anda e respira.', 'A hull carries 100 kg per block of space, including the empty part. The panel warns if the rim gets close to the water. In the dry hold you can walk and breathe.')),
 ])
 
+# ---------- submarino (o mesmo da vitrine): 5 por 5 por 14, fechado ----------
+def subhull():
+    out = {}
+    for b in range(-2, 12):
+        for l in range(-2, 3):
+            for u in range(1, 6):
+                rim = abs(l) == 2 or u in (1, 5)
+                if not rim and b not in (-2, 11): continue
+                color = 'yellow' if u > 2 else 'black'
+                kind = 'hull_window' if b == -2 and not rim or abs(l) == 2 and u == 3 and b in (0, 1, 3) else 'boat_bow' if b == -2 else 'boat_hull'
+                out[at(b, l, u)] = 'ballast_tank' if u == 1 and abs(l) < 2 and -2 < b < 11 else skin(kind, color)
+    out[at(11, 0, 2)] = 'stern_tube[axis=z]'; out[at(11, -1, 4)] = 'sealed_rod'; out[at(3, 0, 5)] = 'hatch[axis=y]'
+    return out
+sub = subhull(); TANKS = [p for p, k in sub.items() if k == 'ballast_tank']; HATCH = at(3, 0, 5); ROD = at(11, -1, 4)
+top = {p: k for p, k in sub.items() if p[1] >= 4 or p[1] == 3 and 'window' not in k and p[0] in (-2, 2)}
+low = {p: k for p, k in sub.items() if p not in top}
+SM, SS = at(8, 0, 2), at(12, 0, 2)
+cells = {**{at(b, l, 2): f"industrial_battery[terminals={'west' if l > 0 else 'east'},charge=4,light=giving]" for b in (5, 6) for l in (-1, 1)}, **{at(7, l, 2): 'industrial_battery[terminals=south,charge=4,light=giving]' for l in (-1, 1)}}
+power15 = {at(0, 0, 2): 'cockpit[facing=north]', at(1, 0, 2): 'vehicle_seat[facing=south]', SM: 'industrial_motor_housing[facing=north,parts=4,rotor=magnet]', at(9, 0, 2): 'shaft[axis=z]', at(10, 0, 2): 'shaft[axis=z]', SS: 'boat_screw[facing=north,size=1]', **cells,
+           **{at(*p): 'electric_cable' for p in ((5, 0, 2), (6, 0, 2), (7, 0, 2), (7, 0, 3), (8, 0, 3), (8, -1, 2), (8, 1, 2))}}
+helm15 = {**{at(*p): 'steering_rod' for p in ((0, -1, 2), (0, -1, 3), (12, -1, 4), (13, -1, 4), (13, 0, 4))}, **{at(b, -1, 4): 'steering_rod' for b in range(11)}, **{at(13, 0, u): 'boat_rudder[facing=south]' for u in (1, 2, 3)}}
+submarine = dict(id='submarine', yaw=215, icon='ballast_tank', items=['ballast_tank', 'hatch', 'hull_window', 'sealed_rod'], title=('Um submarino', 'A submarine'), steps=[
+    dict(add={**low, at(0, 0, 2): power15[at(0, 0, 2)], at(1, 0, 2): power15[at(1, 0, 2)]}, mark=TANKS, text=('Os tanques de lastro se enchem para descer. Ponha um para cada 10 blocos de volume do casco, espalhados pelo fundo: eles também servem de piso.', 'Ballast tanks fill up to dive. Place one for every 10 blocks of hull volume, spread along the bottom: they also work as the floor.')),
+    dict(add=power15, mark=[SM, *cells], turn={SM: FAST, SS: FAST}, text=('Debaixo da água não há ar: motor a carvão apaga. Use um motor elétrico e baterias, com mais de um cabo.', 'There is no air underwater: coal engines go out. Use an electric motor and batteries, with more than one cable.')),
+    dict(add={**top, **helm15}, mark=[HATCH, ROD], turn={SM: FAST, SS: FAST}, text=('Feche tudo. A escotilha leva você para dentro ou para fora com um clique, até no fundo. A barra vedada passa a direção pela parede.', 'Close every side. A click on the hatch takes you in or out, even at the bottom. The sealed rod carries the steering through the wall.')),
+    dict(turn={SM: FAST, SS: FAST}, text=('Ctrl desce e espaço sobe; solte e ele segura a profundidade. W, S, A e D andam e viram. Desligado ou sem bateria, ele esvazia os tanques e volta à superfície.', 'Ctrl dives and space rises; let go and it holds its depth. W, S, A and D move and turn. Switched off or out of battery, it empties the tanks and comes back up.')),
+])
+
 # ---------- 12 rodas ----------
 def wheel(size, spring): return f'vehicle_wheel[facing=south,spring={spring},tire={size}]'
 sizes = {(0, 1, 0): wheel(0, 0), (3, 1, 0): wheel(1, 0), (7, 1, 0): wheel(2, 0)}; motors = {(1, 0, 4): 'compact_engine[facing=south]', (3, 0, 4): 'vehicle_engine[facing=south]', (5, 0, 4): 'heavy_engine[facing=south]'}
@@ -322,4 +350,4 @@ trouble = dict(id='trouble', icon='minecraft:iron_ingot', items=['machine_contro
     dict(remove=[(3, 0, 1)], turn=turning((E, S1, S2, P), FAST), mark=[P], text=('Máquinas se gastam. Clique com um lingote de ferro para consertar. Num veículo, o painel avisa peça solta, engrenagem travada e falta de força.', 'Machines wear out. Click with an iron ingot to repair. In a vehicle, the panel warns about loose parts, jammed gears and lack of power.')),
 ])
 
-LESSONS = [power, free, gears, cardan, line, metal, machining, engine, engines, electricity, emotors, steam, core, bearing, piston, car, ecar, roadster, pickup, truck, hybrid, boat, ship, wheels, helicopter, airplane, deliveries, trouble]
+LESSONS = [power, free, gears, cardan, line, metal, machining, engine, engines, electricity, emotors, steam, core, bearing, piston, car, ecar, roadster, pickup, truck, hybrid, boat, ship, submarine, wheels, helicopter, airplane, deliveries, trouble]

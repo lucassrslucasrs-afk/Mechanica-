@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "mechanica:block/sealed_rod"
+    }
+  }
+}

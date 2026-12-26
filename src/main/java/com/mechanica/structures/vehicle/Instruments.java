@@ -20,15 +20,18 @@ import java.util.Set;
  * @param charge das baterias ligadas aos motores, de 0 a 1; NaN sem motor eletrico
  * @param chargeMinutes quanto a carga dura neste ritmo; NaN desligado ou recuperando
  * @param revs giro do motor de um carro, de 0 a 1 do maximo; NaN nos outros
+ * @param ballast agua nos tanques de lastro, de 0 a 1; NaN sem eles
  * @param gears marcha e embreagem
  */
 public record Instruments(VehicleKind kind, VehicleState state, Set<VehicleState.Warning> warnings, double airspeed, double altitude,
                           double climb, double headingDegrees, double pitchDegrees, double rollDegrees, double throttle,
-                          double powerKilowatts, double fuel, double fuelMinutes, double engineCelsius, double charge, double chargeMinutes, double revs, GearReading gears) {
+                          double powerKilowatts, double fuel, double fuelMinutes, double engineCelsius, double charge, double chargeMinutes, double revs, double ballast, GearReading gears) {
     /** Giro no maximo (RPM). */
     public static final double MAX_RPM = DriveBuilder.MAX_OMEGA * 30.0 / Math.PI;
     /** Quantidade de numeros de {@link #values}. */
-    public static final int VALUES = 14;
+    public static final int VALUES = 15;
+    private static final int STATE_SHIFT = 4;
+    private static final int WARNING_SHIFT = 6;
     private static final int GEAR_SHIFT = 24;
 
     public Instruments {
@@ -44,21 +47,21 @@ public record Instruments(VehicleKind kind, VehicleState state, Set<VehicleState
             all.remove(VehicleState.Warning.NO_FUEL);
             all.add(VehicleState.Warning.NO_CHARGE);
         }
-        return new Instruments(kind, state, all, airspeed, altitude, climb, headingDegrees, pitchDegrees, rollDegrees, throttle, powerKilowatts, fraction, minutes, celsius, charged, chargedMinutes, revs, gears);
+        return new Instruments(kind, state, all, airspeed, altitude, climb, headingDegrees, pitchDegrees, rollDegrees, throttle, powerKilowatts, fraction, minutes, celsius, charged, chargedMinutes, revs, ballast, gears);
     }
 
     // ---------- rede ----------
 
     public float[] values() {
         return new float[] {(float) airspeed, (float) altitude, (float) climb, (float) headingDegrees, (float) pitchDegrees,
-                (float) rollDegrees, (float) throttle, (float) powerKilowatts, (float) fuel, (float) fuelMinutes, (float) engineCelsius, (float) charge, (float) chargeMinutes, (float) revs};
+                (float) rollDegrees, (float) throttle, (float) powerKilowatts, (float) fuel, (float) fuelMinutes, (float) engineCelsius, (float) charge, (float) chargeMinutes, (float) revs, (float) ballast};
     }
 
     /** Tipo, estado, avisos e marcha num inteiro. */
     public int flags() {
-        int bits = kind.ordinal() | state.ordinal() << 4 | gears.bits() << GEAR_SHIFT;
+        int bits = kind.ordinal() | state.ordinal() << STATE_SHIFT | gears.bits() << GEAR_SHIFT;
         for (VehicleState.Warning w : warnings) {
-            bits |= 1 << 8 + w.ordinal();
+            bits |= 1 << WARNING_SHIFT + w.ordinal();
         }
         return bits;
     }
@@ -66,17 +69,17 @@ public record Instruments(VehicleKind kind, VehicleState state, Set<VehicleState
     /** Desfaz {@link #values} e {@link #flags}; recusa valores que nao existem. */
     public static Instruments read(int flags, float[] v) {
         int kind = flags & 15;
-        int state = flags >> 4 & 15;
+        int state = flags >> STATE_SHIFT & 3;
         if (v.length != VALUES || kind >= VehicleKind.values().length || state >= VehicleState.values().length) {
             throw new IllegalArgumentException("Painel invalido");
         }
         EnumSet<VehicleState.Warning> warnings = EnumSet.noneOf(VehicleState.Warning.class);
         for (VehicleState.Warning w : VehicleState.Warning.values()) {
-            if ((flags >> 8 + w.ordinal() & 1) != 0) {
+            if ((flags >> WARNING_SHIFT + w.ordinal() & 1) != 0) {
                 warnings.add(w);
             }
         }
-        return new Instruments(VehicleKind.values()[kind], VehicleState.values()[state], warnings, v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8], v[9], v[10], v[11], v[12], v[13],
+        return new Instruments(VehicleKind.values()[kind], VehicleState.values()[state], warnings, v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8], v[9], v[10], v[11], v[12], v[13], v[14],
                 GearReading.of(flags >> GEAR_SHIFT));
     }
 }

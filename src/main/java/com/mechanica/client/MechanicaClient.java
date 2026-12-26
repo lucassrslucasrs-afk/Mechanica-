@@ -23,6 +23,7 @@ import com.mechanica.client.storage.TransportRenderer;
 import com.mechanica.client.structure.GlueOverlay;
 import com.mechanica.client.structure.HandInput;
 import com.mechanica.client.structure.Headlights;
+import com.mechanica.client.structure.SeaView;
 import com.mechanica.client.structure.StructureEntityRenderer;
 import com.mechanica.client.structure.VehicleInput;
 import com.mechanica.core.MechanicaConstants;
@@ -67,6 +68,7 @@ public final class MechanicaClient {
         Soundscape.register();
         VehicleTrail.register();
         Headlights.register();
+        SeaView.register();
         modEventBus.addListener(MechanicaClient::blockColors);
         modEventBus.addListener(MechanicaClient::itemColors);
         VehicleInput.register(modEventBus);
@@ -80,7 +82,7 @@ public final class MechanicaClient {
     }
 
     private static Block[] painted() {
-        return new Block[] {ModBlocks.CAR_BODY.get(), ModBlocks.CAR_SLOPE.get(), ModBlocks.WINDSHIELD.get(), ModBlocks.BOAT_HULL.get(), ModBlocks.BOAT_BOW.get()};
+        return new Block[] {ModBlocks.CAR_BODY.get(), ModBlocks.CAR_SLOPE.get(), ModBlocks.WINDSHIELD.get(), ModBlocks.BOAT_HULL.get(), ModBlocks.BOAT_BOW.get(), ModBlocks.HULL_WINDOW.get()};
     }
 
     private static void blockColors(RegisterColorHandlersEvent.Block event) {

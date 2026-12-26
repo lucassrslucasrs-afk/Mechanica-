@@ -91,6 +91,8 @@ public final class Vehicle {
     public static final double IDLE_EFFORT = 0.2;
     /** Mais devagar que isto (m/s), um carro sem forca nas rodas nao sai rolando sozinho. */
     private static final double PARKED_SPEED = 0.5;
+    /** Mais devagar que isto (m/s) um submarino que desce ja parou de descer. */
+    private static final double SETTLED_SPEED = 0.05;
     /** Abaixo disso (m/s) a asa nao trabalha e o aviso de estol nao faz sentido. */
     private static final double MIN_AIRSPEED = 5.0;
 
@@ -112,12 +114,15 @@ public final class Vehicle {
     private boolean pushed;
     private double water = 1000.0;
     private final Gearbox gearbox;
+    private final Ballast ballast;
+    private Ballast.Water around = Ballast.Water.NONE;
 
     public Vehicle(VehicleParts parts, FlightAxes axes) {
         this.parts = parts;
         this.axes = axes;
         this.kind = VehicleKind.of(parts);
         this.gearbox = new Gearbox(parts.drive());
+        this.ballast = new Ballast(parts.ballast(), axes);
         this.axles = parts.wheels().stream().mapToDouble(w -> w.travelMeters() - w.suspension().sink()).toArray();
     }
 
@@ -180,6 +185,11 @@ public final class Vehicle {
     /** kg por m3 da agua, na escala de peso dos blocos. */
     public void setWater(double density) {
         water = density;
+    }
+
+    /** O que a agua fez com o casco no passo anterior; so submarinos usam. */
+    public void setAround(Ballast.Water now) {
+        around = now;
     }
 
     /** Alguem o empurra com a mao: um carro parado ou desligado solta o freio. */
@@ -272,6 +282,10 @@ public final class Vehicle {
         double watts = runEngines(body, keys, now, dryWeight - lift, supplyWatts, air, altitude, warnings, seconds);
         watts += roll(body, keys, pilot != null, supplyWatts, dryWeight, terrain, warnings, seconds);
         watts += sail(body, keys, pilot != null, supplyWatts - watts, terrain, warnings, seconds);
+        watts += kind == VehicleKind.SUBMARINE ? ballast.tick(body, keys.vertical(), running() && supplyWatts > 0.0, around, seconds) : 0.0;
+        if (kind == VehicleKind.SUBMARINE && ballast.level() == 1.0 && !around.submerged() && Math.abs(body.velocity().y()) < SETTLED_SPEED) {
+            warnings.add(VehicleState.Warning.TOO_LIGHT);
+        }
         if (fly(body, keys, now, air, seconds) && !grounded) {
             warnings.add(VehicleState.Warning.STALL);
         }
@@ -442,9 +456,9 @@ public final class Vehicle {
             return 0.0;
         }
         double ahead = body.orientation().transformInverse(body.velocity(), new Vector3d()).dot(axes.forward());
-        boolean stopping = keys.vertical() > 0;
+        boolean stopping = kind == VehicleKind.BOAT && keys.vertical() > 0;
         double pedal = !manned || !running() ? 0.0 : (stopping ? Math.clamp(-ahead / STOPPING_SPEED, -1.0, 1.0) : keys.forward()) * spool;
-        if (kind == VehicleKind.BOAT) {
+        if (kind.floats()) {
             throttle = stopping ? 0.0 : pedal;
         }
         double wanted = Math.abs(pedal) * screws.stream().mapToDouble(Screw::maxWatts).sum();
@@ -673,7 +687,7 @@ public final class Vehicle {
         VehicleState state = cranking() ? VehicleState.STARTING : !running() ? VehicleState.OFF : spool < 1.0 ? VehicleState.STARTING
                 : body.velocity().length() < MOVING_SPEED ? VehicleState.READY : VehicleState.OPERATING;
         instruments = new Instruments(kind, state, warnings, speed, altitude, body.velocity().y(), heading < 0.0 ? heading + 360.0 : heading,
-                Math.toDegrees(now.pitch()), Math.toDegrees(now.roll()), throttle, watts / 1000.0, Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN, revs(body), gearbox.reading());
+                Math.toDegrees(now.pitch()), Math.toDegrees(now.roll()), throttle, watts / 1000.0, Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN, revs(body), kind == VehicleKind.SUBMARINE ? ballast.level() : Double.NaN, gearbox.reading());
     }
 
     /** Giro do motor de um carro: preso as rodas, segue a velocidade; solto ou parado, o acelerador. */

@@ -1,0 +1,21 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "minecraft:glass",
+      "count": 4
+    },
+    {
+      "item": "mechanica:steel_plate",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:hull_window",
+      "count": 4
+    }
+  ],
+  "energy_j": 20000.0,
+  "tolerance_mm": 0.2
+}

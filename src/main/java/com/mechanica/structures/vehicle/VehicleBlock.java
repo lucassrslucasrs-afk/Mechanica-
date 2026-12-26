@@ -21,7 +21,9 @@ public record VehicleBlock(Kind kind, Face facing, boolean upright, PartSpec spe
         /** Leva o volante ate as rodas. */
         STEERING_ROD,
         /** Leme de barco. */
-        RUDDER;
+        RUDDER,
+        /** Tanque de lastro de submarino. */
+        BALLAST;
 
         /** Verdadeiro se tem uma peca que se mexe enquanto o veiculo anda. */
         public boolean moves() {

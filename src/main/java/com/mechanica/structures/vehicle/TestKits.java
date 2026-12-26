@@ -54,7 +54,7 @@ public final class TestKits {
             case HELICOPTER -> helicopter(mass, bounds, axes);
             case GROUND -> new VehicleParts(List.of(), List.of(), null, null, null, wheels(mass, bounds, axes),
                     List.of(DriveLine.direct(20.0 * mass.massKg(), List.of(0, 1, 2, 3))), Set.of(), 20.0 * mass.massKg());
-            case INERT, BOAT -> VehicleParts.NONE;
+            case INERT, BOAT, SUBMARINE -> VehicleParts.NONE;
         };
     }
 

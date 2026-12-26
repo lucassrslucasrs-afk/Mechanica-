@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.joml.Vector3d;
+import org.joml.Vector3dc;
 
 /**
  * O que a agua faz com um corpo de blocos: empurra para cima o volume que ele ocupa, inclusive o vazio dentro de um casco sem furos, e
@@ -33,6 +34,8 @@ public final class Hull {
     private static final double SLOW_FORWARD = 0.05;
     private static final double SLOW_SIDEWAYS = 0.5;
     private static final double SLOW_VERTICAL = 4.0;
+    /** O mesmo para um corpo todo no fundo, que nao gasta forca fazendo ondas. */
+    private static final double SLOW_DEEP = 0.4;
     /** Pontos da borda de um casco aberto que procuram a agua. */
     private static final int RIM_POINTS = 12;
     /** Agua entrando pela borda: velocidade maxima (m/s) e quanto dela passa. */
@@ -90,6 +93,9 @@ public final class Hull {
     private final double capacity;
     private boolean afloat;
     private double freeboard;
+    private boolean submerged;
+    private double lift;
+    private final Vector3d middle = new Vector3d();
 
     /**
      * @param volumes quanto cada bloco desloca (m3)
@@ -201,6 +207,25 @@ public final class Hull {
         return freeboard;
     }
 
+    /** Ha um espaco fechado por todos os lados, que nao enche nem no fundo. */
+    public boolean enclosed() {
+        return holds.stream().anyMatch(h -> h.rim.isEmpty());
+    }
+
+    /** Nada ficou para fora da agua no ultimo passo. */
+    public boolean submerged() {
+        return submerged;
+    }
+
+    /** O que a agua empurrou para cima no ultimo passo (N), e em que ponto, na grade local. */
+    public double lift() {
+        return lift;
+    }
+
+    public Vector3dc middle() {
+        return middle;
+    }
+
     /** Parte dos poroes cheia de agua, de 0 a 1. */
     public double flooded() {
         double all = holds.stream().mapToDouble(h -> h.volume).sum();
@@ -214,6 +239,9 @@ public final class Hull {
      */
     public void tick(RigidBody body, TerrainView terrain, double density, double seconds) {
         afloat = false;
+        submerged = true;
+        lift = 0.0;
+        middle.zero();
         freeboard = Double.POSITIVE_INFINITY;
         Vector3d up = body.orientation().transformInverse(new Vector3d(0.0, 1.0, 0.0), new Vector3d());
         for (Hold h : holds) {
@@ -225,14 +253,18 @@ public final class Hull {
             body.toWorld(l.center, l.at);
             double surface = WaterSurface.height(terrain, l.at.x, l.at.y, l.at.z, reach);
             double under = surface == WaterSurface.NONE ? 0.0 : Math.clamp((surface - l.at.y + reach) / (2.0 * reach), 0.0, 1.0);
+            submerged &= under == 1.0;
             l.wet = l.volume * under * (l.hold < 0 ? 1.0 : 1.0 - holds.get(l.hold).flooded);
             if (l.wet > 0.0) {
                 afloat = true;
+                lift += weight * l.wet;
+                middle.fma(weight * l.wet, l.center);
                 l.at.y -= reach * (1.0 - under); // o empuxo age no meio da parte molhada
                 body.applyForce(new Vector3d(0.0, weight * l.wet, 0.0), l.at);
             }
         }
         if (afloat) {
+            middle.div(lift);
             ImplicitLoad.apply(body, b -> drag(b, density), seconds);
         }
     }
@@ -248,6 +280,7 @@ public final class Hull {
             forward.normalize();
         }
         Vector3d right = forward.cross(up, new Vector3d());
+        double whole = submerged ? new Vector3d(body.velocity()).dot(up) : 0.0;
         for (Lump l : lumps) {
             if (l.wet == 0.0) {
                 continue;
@@ -260,7 +293,7 @@ public final class Hull {
             // a area de frente de cada pedaco e o volume molhado dele dividido pelo comprimento do casco, e assim por diante
             double f = -mass * ahead * (SLOW_FORWARD + 0.5 * bow * Math.abs(ahead) / length);
             double s = -mass * aside * (SLOW_SIDEWAYS + 0.5 * SIDEWAYS * Math.abs(aside) / beam);
-            double u = -mass * rise * (SLOW_VERTICAL + 0.5 * VERTICAL * Math.abs(rise) / height);
+            double u = mass * whole * (SLOW_VERTICAL - SLOW_DEEP) - mass * rise * (SLOW_VERTICAL + 0.5 * VERTICAL * Math.abs(rise) / height);
             Vector3d force = new Vector3d(forward).mul(f).fma(s, right).fma(u, up);
             body.applyForce(force, l.at);
         }
