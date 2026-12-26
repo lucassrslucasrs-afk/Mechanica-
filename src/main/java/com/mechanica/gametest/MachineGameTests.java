@@ -1556,12 +1556,204 @@ public final class MachineGameTests {
         helper.succeed();
     }
 
-    @net.minecraft.gametest.framework.GameTestGenerator
-    public static java.util.Collection<net.minecraft.gametest.framework.TestFunction> manyWheels() {
-        List<net.minecraft.gametest.framework.TestFunction> all = new java.util.ArrayList<>();
-        for (int i = 0; i < 40; i++) {
-            all.add(new net.minecraft.gametest.framework.TestFunction("defaultBatch", "roda" + i, ContentGameTests.ROOM, 1800, 0L, true, MachineGameTests::waterfallTurnsAWheel));
-        }
-        return all;
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void roda0(GameTestHelper helper) {
+        waterfallTurnsAWheel(helper);
     }
+
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void roda1(GameTestHelper helper) {
+        waterfallTurnsAWheel(helper);
+    }
+
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void roda2(GameTestHelper helper) {
+        waterfallTurnsAWheel(helper);
+    }
+
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void roda3(GameTestHelper helper) {
+        waterfallTurnsAWheel(helper);
+    }
+
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void roda4(GameTestHelper helper) {
+        waterfallTurnsAWheel(helper);
+    }
+
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void roda5(GameTestHelper helper) {
+        waterfallTurnsAWheel(helper);
+    }
+
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void roda6(GameTestHelper helper) {
+        waterfallTurnsAWheel(helper);
+    }
+
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void roda7(GameTestHelper helper) {
+        waterfallTurnsAWheel(helper);
+    }
+
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void roda8(GameTestHelper helper) {
+        waterfallTurnsAWheel(helper);
+    }
+
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void roda9(GameTestHelper helper) {
+        waterfallTurnsAWheel(helper);
+    }
+
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void roda10(GameTestHelper helper) {
+        waterfallTurnsAWheel(helper);
+    }
+
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void roda11(GameTestHelper helper) {
+        waterfallTurnsAWheel(helper);
+    }
+
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void roda12(GameTestHelper helper) {
+        waterfallTurnsAWheel(helper);
+    }
+
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void roda13(GameTestHelper helper) {
+        waterfallTurnsAWheel(helper);
+    }
+
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void roda14(GameTestHelper helper) {
+        waterfallTurnsAWheel(helper);
+    }
+
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void roda15(GameTestHelper helper) {
+        waterfallTurnsAWheel(helper);
+    }
+
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void roda16(GameTestHelper helper) {
+        waterfallTurnsAWheel(helper);
+    }
+
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void roda17(GameTestHelper helper) {
+        waterfallTurnsAWheel(helper);
+    }
+
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void roda18(GameTestHelper helper) {
+        waterfallTurnsAWheel(helper);
+    }
+
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void roda19(GameTestHelper helper) {
+        waterfallTurnsAWheel(helper);
+    }
+
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void roda20(GameTestHelper helper) {
+        waterfallTurnsAWheel(helper);
+    }
+
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void roda21(GameTestHelper helper) {
+        waterfallTurnsAWheel(helper);
+    }
+
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void roda22(GameTestHelper helper) {
+        waterfallTurnsAWheel(helper);
+    }
+
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void roda23(GameTestHelper helper) {
+        waterfallTurnsAWheel(helper);
+    }
+
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void roda24(GameTestHelper helper) {
+        waterfallTurnsAWheel(helper);
+    }
+
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void roda25(GameTestHelper helper) {
+        waterfallTurnsAWheel(helper);
+    }
+
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void roda26(GameTestHelper helper) {
+        waterfallTurnsAWheel(helper);
+    }
+
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void roda27(GameTestHelper helper) {
+        waterfallTurnsAWheel(helper);
+    }
+
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void roda28(GameTestHelper helper) {
+        waterfallTurnsAWheel(helper);
+    }
+
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void roda29(GameTestHelper helper) {
+        waterfallTurnsAWheel(helper);
+    }
+
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void roda30(GameTestHelper helper) {
+        waterfallTurnsAWheel(helper);
+    }
+
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void roda31(GameTestHelper helper) {
+        waterfallTurnsAWheel(helper);
+    }
+
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void roda32(GameTestHelper helper) {
+        waterfallTurnsAWheel(helper);
+    }
+
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void roda33(GameTestHelper helper) {
+        waterfallTurnsAWheel(helper);
+    }
+
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void roda34(GameTestHelper helper) {
+        waterfallTurnsAWheel(helper);
+    }
+
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void roda35(GameTestHelper helper) {
+        waterfallTurnsAWheel(helper);
+    }
+
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void roda36(GameTestHelper helper) {
+        waterfallTurnsAWheel(helper);
+    }
+
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void roda37(GameTestHelper helper) {
+        waterfallTurnsAWheel(helper);
+    }
+
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void roda38(GameTestHelper helper) {
+        waterfallTurnsAWheel(helper);
+    }
+
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void roda39(GameTestHelper helper) {
+        waterfallTurnsAWheel(helper);
+    }
+
 }
