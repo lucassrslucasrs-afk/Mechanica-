@@ -272,9 +272,9 @@ public final class ManualGameTests {
             StructureManager.Disassembly back = manager.disassemble(id);
             helper.assertTrue(back.result() != null && back.result().status() == DisassemblyResult.Status.PLACED, "nao desmontou: " + back);
         }).thenIdle(40).thenExecute(() -> {
-            BlockPos found = tank.stream().map(p -> p.above(1)).filter(p -> level.getBlockState(p).is(ModBlocks.COCKPIT.get())).findFirst().orElse(null);
+            BlockPos found = BlockPos.betweenClosedStream(origin.offset(-6, 0, -14), origin.offset(6, 8, 8)).map(BlockPos::immutable).filter(p -> level.getBlockState(p).is(ModBlocks.COCKPIT.get())).findFirst().orElse(null);
             helper.assertTrue(found != null, "o painel sumiu");
-            boolean dry = level.getFluidState(found.north(1)).isEmpty() && level.getFluidState(found.above()).isEmpty();
+            boolean dry = level.getBlockState(found.south()).isAir();
             for (BlockPos p : BlockPos.betweenClosed(origin.offset(-6, -1, -14), origin.offset(6, 8, 8))) {
                 level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
             }

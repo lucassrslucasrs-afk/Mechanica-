@@ -71,7 +71,7 @@ final class TestDrive {
             // sem radiadores: esquenta, solta vapor e perde forca
             new Ride("fervendo", 220, 3, 15.0F, -130.0F, List.of(new Leg(60, 0, 0, 0, 0), new Leg(300, 1, 0, 0, 0), new Leg(400, 1, 0, 0, 0), new Leg(300, 1, 0, 0, 30), new Leg(300, 0, 0, 1, 0))),
             new Ride("gerador", 240, 2, 6.0F, 120.0F, List.of(new Leg(60, 0, 0, 0, 20), new Leg(100, 1, 0, 0, 50), new Leg(60, 1, 1, 0, 0), new Leg(80, 0, 0, 1, 0))),
-            new Ride("lancha", 300, 3, 9.0F, 50.0F, List.of(new Leg(80, 0, 0, 0, 10), new Leg(120, 1, 0, 0, 50), new Leg(60, 1, 1, 0, 30), new Leg(60, 1, -1, 0, 30), new Leg(100, 0, 0, 1, 0), new Leg(80, -1, 0, 0, 20), new Leg(60, 0, 0, 1, 0))),
+            new Ride("lancha", 300, 3, 9.0F, 130.0F, List.of(new Leg(80, 0, 0, 0, 10), new Leg(120, 1, 0, 0, 50), new Leg(60, 1, 1, 0, 30), new Leg(60, 1, -1, 0, 30), new Leg(100, 0, 0, 1, 0), new Leg(80, -1, 0, 0, 20), new Leg(60, 0, 0, 1, 0))),
             new Ride("afunda", 318, 3, 11.0F, 60.0F, List.of(new Leg(160, 0, 0, 0, 60))));
 
     private final int parkZ;

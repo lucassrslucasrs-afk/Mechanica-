@@ -446,8 +446,8 @@ final class Garage {
         for (int[] at : new int[][] {{0, -1, 3}, {1, -1, 3}, {2, -1, 3}, {3, -1, 3}, {4, -1, 3}, {5, -1, 3}, {5, -1, 4}, {6, -1, 4}, {7, -1, 4}, {8, -1, 4}, {9, -1, 4}, {9, 0, 4}, {9, 0, 3}, {9, 0, 2}}) {
             y.put("steering_rod", at[0], at[1], at[2]);
         }
-        y.put(facing("headlight", Direction.SOUTH), -4, -1, 3);
-        y.put(facing("headlight", Direction.SOUTH), -4, 1, 3);
+        y.put(facing("headlight", Direction.SOUTH), -3, -1, 4);
+        y.put(facing("headlight", Direction.SOUTH), -3, 1, 4);
     }
 
     /** A mesma lancha com quatro caixas a granel cheias: passa do que o casco aguenta. */
