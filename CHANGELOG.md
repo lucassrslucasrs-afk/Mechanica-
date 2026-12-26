@@ -6,6 +6,7 @@
 - **Lemes empilhados** viram juntos. Um navio grande precisa de vários.
 - **Aviso novo:** borda quase na água.
 - **Lição nova no manual:** um navio.
+- **Corrigido:** pôr ou tirar qualquer peça elétrica apagava por um instante todas as lâmpadas e motores elétricos do mundo.
 - **Barcos:** um casco sem furos boia pelo que desloca de água. Pesado demais, a água passa da borda, ele enche e afunda.
 - **Peças novas:** casco e proa de barco, que se pintam com corante; eixo vedado, que atravessa o casco; hélice de barco em dois tamanhos; e leme, ligado ao painel por barras.
 - **Tudo que é montado agora sente a água:** madeira boia, pedra afunda.

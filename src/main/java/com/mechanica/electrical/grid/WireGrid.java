@@ -178,11 +178,12 @@ public final class WireGrid {
     }
 
     // ---------- leitura ----------
+    // Entre por ou tirar uma peca e o proximo passo vale a ultima conta: sem isso, tudo piscaria no mundo inteiro.
 
     /** Tensao do bloco; em pecas com dois lados, a da entrada. */
     public double volts(GridPos pos) {
         Entry e = entries.get(pos);
-        if (e == null || dirty) {
+        if (e == null) {
             return 0.0;
         }
         return e.in != 0 ? network.lastState(e.in).voltageVolts() : e.stretch == null || e.stretch.a == 0 ? 0.0 : network.lastState(e.stretch.a).voltageVolts();
@@ -190,20 +191,20 @@ public final class WireGrid {
 
     public double outputVolts(GridPos pos) {
         Entry e = entries.get(pos);
-        return e == null || dirty || e.out == 0 ? 0.0 : network.lastState(e.out).voltageVolts();
+        return e == null || e.out == 0 ? 0.0 : network.lastState(e.out).voltageVolts();
     }
 
     /** Corrente (A): a que passa por cabos e contatos, ou a que a fonte ou a carga troca com a rede. Fontes que absorvem dao negativo. */
     public double amperes(GridPos pos) {
         Entry e = entries.get(pos);
-        if (e == null || dirty) {
+        if (e == null) {
             return 0.0;
         }
         if (e.stretch != null) {
             return current(e.stretch);
         }
         if (e.part.kind() == WirePart.Kind.GATE) {
-            return network.lastCurrent(e.in, e.out);
+            return e.in == 0 ? 0.0 : network.lastCurrent(e.in, e.out);
         }
         if (e.in == 0) {
             return 0.0;
@@ -215,7 +216,7 @@ public final class WireGrid {
     /** Potencia que chegou a carga do aparelho (W). */
     public double loadWatts(GridPos pos) {
         Entry e = entries.get(pos);
-        return e == null || dirty || e.in == 0 ? 0.0 : network.lastState(e.in).loadPowerWatts();
+        return e == null || e.in == 0 ? 0.0 : network.lastState(e.in).loadPowerWatts();
     }
 
     /** Potencia que sai do transformador (W). */
@@ -255,7 +256,7 @@ public final class WireGrid {
 
     private void leaving(Entry e, double[] out) {
         for (int side = 0; side < out.length; side++) {
-            out[side] = dirty || e.exits == null || e.exits[side] == null ? 0.0 : signed(e.exits[side]);
+            out[side] = e.exits == null || e.exits[side] == null ? 0.0 : signed(e.exits[side]);
         }
     }
 

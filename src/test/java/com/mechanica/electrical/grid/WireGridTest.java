@@ -69,6 +69,28 @@ class WireGridTest {
         assertEquals(120.0, grid.volts(at(2, 0)), 1.0e-6);
     }
 
+    /** Uma peca posta ou tirada em outro canto do mundo nao pisca as luzes daqui. */
+    @Test
+    void workElsewhereDoesNotBlinkTheLamps() {
+        source(at(0, 0), 120);
+        cables(1, 3, 0);
+        load(at(4, 0), ElectricalLoad.resistive(144.0));
+        grid.advance(TICK);
+        double volts = grid.volts(at(4, 0));
+        double amperes = grid.amperes(at(2, 0));
+        double watts = grid.loadWatts(at(4, 0));
+        assertTrue(volts > 119.0 && amperes > 0.8 && watts > 98.0, volts + " V, " + amperes + " A, " + watts + " W");
+        for (Runnable work : List.<Runnable>of(() -> grid.add(at(50, 9), WirePart.cable(ROW)), () -> grid.remove(at(50, 9)))) {
+            work.run();
+            assertEquals(volts, grid.volts(at(4, 0)));
+            assertEquals(amperes, grid.amperes(at(2, 0)));
+            assertEquals(watts, grid.loadWatts(at(4, 0)));
+            assertEquals(0.0, grid.volts(at(50, 9)), "a peca nova ainda nao tem conta");
+            grid.advance(TICK);
+            assertEquals(volts, grid.volts(at(4, 0)), 1.0e-9);
+        }
+    }
+
     /** Dez cabos valem um so dez vezes mais comprido. */
     @Test
     void rowOfCablesIsOneLongCable() {
