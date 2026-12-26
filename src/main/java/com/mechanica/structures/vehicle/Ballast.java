@@ -87,7 +87,8 @@ public final class Ballast {
         double acceleration = SPEED_GAIN * (climb - body.velocity().y());
         double floats = water.lift() / Constants.STANDARD_GRAVITY; // kg que a agua segura
         double kilograms = floats - body.massKg() - floats * acceleration / Constants.STANDARD_GRAVITY; // a agua em volta anda junto: conta o que ele desloca
-        double each = Math.clamp(kilograms / (CAPACITY * fill.length), 0.0, 1.0);
+        // na superficie as ondas seguram a descida: enche tudo de uma vez ate ele sumir
+        double each = vertical < 0 && !water.submerged() ? 1.0 : Math.clamp(kilograms / (CAPACITY * fill.length), 0.0, 1.0);
         double[] out = new double[fill.length];
         Arrays.fill(out, each);
         Vector3d arm = new Vector3d(water.middle()).sub(body.mass().center());

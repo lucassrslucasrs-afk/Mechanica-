@@ -301,8 +301,8 @@ public final class ManualGameTests {
         Lesson lesson = lesson("submarine");
         BlockPos room = helper.absolutePos(new BlockPos(4, 0, 4));
         BlockPos origin = new BlockPos(room.getX(), DEEP_TANK, room.getZ());
-        BlockPos low = origin.offset(-7, -14, -8);
-        BlockPos high = origin.offset(7, 2, 19);
+        BlockPos low = origin.offset(-7, -14, -19);
+        BlockPos high = origin.offset(7, 2, 8);
         for (BlockPos p : BlockPos.betweenClosed(low, high)) {
             boolean wall = p.getY() == low.getY() || p.getX() == low.getX() || p.getX() == high.getX() || p.getZ() == low.getZ() || p.getZ() == high.getZ();
             level.setBlock(p, (wall ? Blocks.STONE : Blocks.WATER).defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
@@ -324,7 +324,7 @@ public final class ManualGameTests {
                 setPos(x, y, z); // sem conexao, ninguem confirma o teleporte
             }
         };
-        player.moveTo(cockpit.getX() + 0.5, cockpit.getY(), cockpit.getZ() + 2.5);
+        player.moveTo(cockpit.getX() + 0.5, cockpit.getY(), cockpit.getZ() - 1.5);
         level.getBlockState(cockpit).useWithoutItem(level, player, new BlockHitResult(Vec3.atCenterOf(cockpit), Direction.UP, cockpit, false));
         UUID id = manager.nearest(cockpit.getX() + 0.5, cockpit.getY() + 0.5, cockpit.getZ() + 0.5, 10.0).orElseThrow();
         int[] keys = new int[1];
@@ -338,7 +338,10 @@ public final class ManualGameTests {
         helper.startSequence().thenIdle(100).thenExecute(() -> {
             var at = manager.records().get(id).state().position();
             player.setPos(at.x(), at.y(), at.z());
-            level.getEntitiesOfClass(com.mechanica.structures.entity.StructureEntity.class, new net.minecraft.world.phys.AABB(cockpit).inflate(12.0)).stream().filter(e -> id.equals(e.structureId())).forEach(e -> e.sit(player, e.cabin().pilot()));
+            level.getEntitiesOfClass(com.mechanica.structures.entity.StructureEntity.class, new net.minecraft.world.phys.AABB(cockpit).inflate(12.0)).stream().filter(e -> id.equals(e.structureId())).forEach(e -> {
+                boolean sat = e.sit(player, e.cabin().pilot());
+                com.mojang.logging.LogUtils.getLogger().info("[teste] sentou {}, {}, {}, {}", sat, player.isSpectator(), player.isPassenger(), e.pilot());
+            });
             seen.add("sentado " + player.isPassenger() + ", " + manager.advice(id));
             y[0] = manager.records().get(id).state().position().y();
             manager.control(id, PilotKeys.NONE, new PilotActions(true, 0, false));

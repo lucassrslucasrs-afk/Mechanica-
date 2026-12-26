@@ -145,7 +145,7 @@ final class TestDrive {
             hatch(game, tick);
         } else if (l.tap() == WINDOW && game.player.getVehicle() instanceof StructureEntity craft) {
             game.options.setCameraType(CameraType.FIRST_PERSON);
-            game.player.setYRot((float) Cabin.yawDegrees(craft.replica().current(), Face.SOUTH) + 180.0F);
+            game.player.setYRot((float) Cabin.yawDegrees(craft.replica().current(), Face.SOUTH));
             game.player.setXRot(4.0F);
         } else if (tick == 1 && l.tap() != 0) {
             KeyMapping.click(InputConstants.getKey(l.tap(), 0));
@@ -182,7 +182,7 @@ final class TestDrive {
                 player.stopRiding();
                 player.setGameMode(GameType.CREATIVE);
                 boolean deck = r.height() > 5; // num navio ele ja chega no conves, atras do painel
-                player.connection.teleport(r.x() + 0.5, GROUND + (deck ? r.height() : 0), r.name().equals("submarino") ? parkZ + 2.5 : deck ? parkZ - 1.5 : parkZ + 3.5, 180.0F, 0.0F);
+                player.connection.teleport(r.x() + 0.5, GROUND + (deck ? r.height() : 0), deck ? parkZ - 1.5 : parkZ + 3.5, 180.0F, 0.0F);
             });
         } else if (tick == 2 * BOARD) {
             game.getSingleplayerServer().execute(() -> {
@@ -234,7 +234,7 @@ final class TestDrive {
     /** Levanta, fica embaixo da escotilha, clica nela para sair, e de novo, la de cima, para entrar. */
     private static void hatch(Minecraft game, int tick) {
         if (tick == 1 && game.player.getVehicle() instanceof StructureEntity craft) {
-            Vector3d at = craft.replica().current().toWorld(new Vector3d(0.5, 0.02, 3.5), new Vector3d());
+            Vector3d at = craft.replica().current().toWorld(new Vector3d(0.5, 0.02, -2.5), new Vector3d());
             game.options.setCameraType(CameraType.FIRST_PERSON);
             game.getSingleplayerServer().execute(() -> {
                 ServerPlayer player = game.getSingleplayerServer().getPlayerList().getPlayers().get(0);
