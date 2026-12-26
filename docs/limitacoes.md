@@ -14,6 +14,7 @@
 - Escadas, lajes e portas não vedam um casco. Quebrar blocos de um barco montado não é possível, então ele não fura.
 - Aviões: os motores não falham um de cada vez, e bater no chão não quebra nada. O pouso com ajuda não procura a pista nem desvia de morros. Se o mundo for aberto de novo com ele no ar, o trem volta baixado e o motor, desligado.
 - Submarino: não há profundidade máxima, a pressão não amassa o casco, e o ar de dentro não acaba. A água dos tanques não fica salva: ao abrir o mundo de novo, ele sobe.
+- Jatos: vão melhor com terreno já gerado. Em mundo novo, o veículo pode parar no ar por instantes enquanto o mundo aparece. O sopro não empurra nem queima nada, e o turbofan só colide no bloco do meio.
 - Navio: tem 64 blocos de comprimento no máximo, e a carga posta com ele já montado não entra no peso.
 - Não há reboque nem articulação: o caminhão é um corpo só.
 - A luz dos faróis só é desenhada: não impede monstros de nascer. Ela não gasta energia, e a de veículos a mais de 64 blocos não aparece.

@@ -240,12 +240,12 @@ A [cola forte](nucleo-de-fisica.md) também prende blocos ao veículo.
 | A jato | 1 bloco | 15 kN | 420 kg | 1024 carvões |
 | Turbofan | 3 × 3 de frente, só o do meio ocupa lugar | 60 kN | 1500 kg | 2560 carvões |
 
-- **Autonomia:** na força toda, o motor a jato esvazia o próprio tanque em uns 7 minutos, e o turbofan em uns 7. O tanque de combustível leva mais 2304 carvões, divididos entre todos.
+- **Autonomia:** na força toda, o motor a jato esvazia o próprio tanque em uns 7 minutos, e o turbofan também. O tanque de combustível leva mais 2304 carvões, divididos entre todos.
 - **Pista:** bem mais comprida que a do bimotor, uns 400 blocos para subir com folga.
 - **Frear:** `Ctrl` na pista freia e inverte o jato, até ele ficar devagar.
 - **Peso:** motores na cauda puxam o peso para trás. Leve a asa e as rodas de trás junto, ou ele senta na cauda.
 - **Jato do manual:** quatro lugares, dois motores a jato e um tanque. Passou de 190 km/h.
-- **Avião de carga:** fuselagem de 5 × 5 × 30, asa de 37 blocos, quatro turbofans, 8 toneladas de carga, 22 ao todo. CARGA_RESULTADO
+- **Avião de carga:** fuselagem de 5 × 5 × 30, asa de 37 blocos, quatro turbofans, 8 toneladas de carga, 22 ao todo. Chegou a 318 km/h.
 
 ### Outros
 - **Helicóptero:** motor, Eixo de Curva para cima, um eixo e dois rotores de 9 blocos, em cima do meio do peso. Se o peso estiver longe do rotor, o jogo avisa ao montar.
