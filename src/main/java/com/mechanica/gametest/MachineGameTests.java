@@ -1627,7 +1627,7 @@ public final class MachineGameTests {
         }
         for (int x = 4; x <= 6 && load; x++) {
             for (int up = 1; up <= 2; up++) {
-                helper.setBlock(at(x).above(up), ModBlocks.INDUSTRIAL_ENGINE_BLOCK.get()); // pesado, e nao segura quase nada
+                helper.setBlock(at(x).above(up), ModBlocks.INDUSTRIAL_ENGINE_BLOCK.get().defaultBlockState().setValue(AssembledEngineBlock.PARTS, 7)); // pesado, e nao segura quase nada
             }
         }
         helper.useBlock(cockpit, FakePlayerFactory.getMinecraft(helper.getLevel()));

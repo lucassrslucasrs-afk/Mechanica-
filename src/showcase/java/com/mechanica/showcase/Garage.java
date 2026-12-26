@@ -754,7 +754,7 @@ final class Garage {
         }
     }
 
-    /** Prancha de treze blocos em duas fileiras de chassi leve, com seis blocos de ferro no meio do vao. */
+    /** Prancha de treze blocos em duas fileiras de chassi leve, com seis motores industriais, de 3,5 t cada, no meio do vao. */
     static void sagging(Yard y) {
         y.cabin();
         y.put("steering_rod", 0, 0, 1);
@@ -773,10 +773,9 @@ final class Garage {
             fitted(y, Tire.SOLID_RUBBER, 0, side, 0);
             fitted(y, Tire.SOLID_RUBBER, 12, side, 0);
             for (int back = 5; back <= 7; back++) {
-                y.put(Blocks.IRON_BLOCK.defaultBlockState(), back, side, 2);
+                y.put(facing("industrial_engine_block", Direction.EAST).setValue(AssembledEngineBlock.PARTS, 7), back, side, 2);
             }
         }
-        y.glue(y.at(5, -1, 1), y.at(7, 1, 2));
     }
 
     /** Roda com um pneu encaixado. */

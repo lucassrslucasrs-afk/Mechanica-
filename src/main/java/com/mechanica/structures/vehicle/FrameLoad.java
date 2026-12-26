@@ -23,7 +23,7 @@ public record FrameLoad(double ratio, Set<GridPos> weakest, double toughness) {
     /** Quanto um bloco acima ou abaixo do meio do corte vale a mais, por metro. */
     private static final double LEVERAGE = 2.0;
     /** Cortes sem nenhum bloco inteiro passando, como uma correia: aguentam so isto (N m). */
-    private static final double THREAD = 10_000.0;
+    private static final double THREAD = 30_000.0;
     private static final double GRAVITY = Constants.STANDARD_GRAVITY;
 
     /**

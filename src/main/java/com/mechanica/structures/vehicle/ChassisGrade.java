@@ -2,16 +2,16 @@ package com.mechanica.structures.vehicle;
 
 /** Tipos de chassi: quanto pesam, que carga aguentam e quanto demoram para entortar. */
 public enum ChassisGrade {
-    LIGHT(25, 40_000, 1.0),
-    MEDIUM(60, 110_000, 1.0),
-    HEAVY(140, 300_000, 1.5),
+    LIGHT(25, 140_000, 1.0),
+    MEDIUM(60, 320_000, 1.0),
+    HEAVY(140, 850_000, 1.5),
     /** Nem tao forte quanto pesa, mas aguenta pancada: quase nao entorta. */
-    REINFORCED(180, 400_000, 6.0),
-    INDUSTRIAL(450, 1_200_000, 2.0),
+    REINFORCED(180, 1_100_000, 6.0),
+    INDUSTRIAL(450, 3_600_000, 2.0),
     /** Viga que se liga aos vizinhos; chapas a reforcam. */
-    MODULAR(18, 30_000, 1.0),
-    MODULAR_IRON(45, 90_000, 1.0),
-    MODULAR_STEEL(110, 240_000, 1.5);
+    MODULAR(18, 100_000, 1.0),
+    MODULAR_IRON(45, 260_000, 1.0),
+    MODULAR_STEEL(110, 700_000, 1.5);
 
     /** Forca que sobra depois de entortar. */
     private static final double BENT = 0.35;

@@ -12,10 +12,10 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** Quanto cada bloco de um veiculo segura de peso, e quais sao chassi. */
 final class FrameStrength {
-    /** N m por ponto de dureza do bloco: tabuas seguram 16 mil, um bloco de ferro, 40 mil. */
-    private static final double PER_HARDNESS = 8000.0;
-    private static final double LEAST = 3000.0;
-    private static final double MOST = 60_000.0;
+    /** N m por ponto de dureza do bloco: tabuas seguram 32 mil, um bloco de ferro, 80 mil. */
+    private static final double PER_HARDNESS = 16_000.0;
+    private static final double LEAST = 6000.0;
+    private static final double MOST = 120_000.0;
 
     private FrameStrength() {}
 

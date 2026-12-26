@@ -226,7 +226,7 @@ class TireTest {
     @Test
     void strongerTallerAndMoreAxlesHoldMore() {
         double light = beam(ChassisGrade.LIGHT, 13, 400, 1, 0, 12).ratio();
-        assertEquals(light * 40 / 300, beam(ChassisGrade.HEAVY, 13, 400, 1, 0, 12).ratio(), 1.0e-9);
+        assertEquals(light * ChassisGrade.LIGHT.strengthNm(false) / ChassisGrade.HEAVY.strengthNm(false), beam(ChassisGrade.HEAVY, 13, 400, 1, 0, 12).ratio(), 1.0e-9);
         assertTrue(beam(ChassisGrade.LIGHT, 13, 400, 2, 0, 12).ratio() < 0.3 * light);
         assertTrue(beam(ChassisGrade.LIGHT, 13, 400, 1, 0, 6, 12).ratio() < 0.6 * light);
         assertEquals(FrameLoad.NONE, beam(ChassisGrade.LIGHT, 1, 400, 1, 0));

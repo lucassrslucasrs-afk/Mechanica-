@@ -99,8 +99,8 @@ final class TestDrive {
                     new Leg(160, 0, 0, -1, 40))),
             // pneus agricolas num campo de lama, com sulcos de terra
             new Ride("trator", 980, 2, 8.0F, 130.0F, List.of(new Leg(60, 0, 0, 0, 10), new Leg(120, 1, 0, 0, 50), new Leg(60, 1, 1, 0, 30), new Leg(60, 1, -1, 0, 0), new Leg(80, 0, 0, 1, 0))),
-            // ferro demais num chassi leve e comprido: arrasta e entorta
-            new Ride("verga", 1010, 2, 16.0F, 110.0F, List.of(new Leg(60, 0, 0, 0, 5), new Leg(200, 1, 0, 0, 40), new Leg(300, 1, 0, 0, 40), new Leg(80, 0, 0, 1, 20))));
+            // peso demais num chassi leve e comprido: arrasta e entorta
+            new Ride("verga", 1010, 2, 11.0F, 95.0F, List.of(new Leg(60, 0, 0, 0, 5), new Leg(200, 1, 0, 0, 40), new Leg(300, 1, 0, 0, 40), new Leg(80, 0, 0, 1, 20))));
     /** Roda so estes, se alguem pediu: a mensagem do envio tem [so:nome,nome]. */
     private static final Set<String> ONLY = only(System.getenv("VITRINE_MSG"));
 
