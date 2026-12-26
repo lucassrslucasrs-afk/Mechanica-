@@ -121,7 +121,7 @@ model('car_body', {'a': paint}, dye([box((0, 0, 0), (16, 16, 16), '#a')]), paint
 part('gear_strut', {'s': steel, 'd': s_dark, 'b': s_brass}, [box((6.8, -7, 11.6), (9.2, 8, 13.4), '#s'), box((6.2, 5, 11.2), (9.8, 14, 13.8), '#d'), box((5.8, 4.2, 11), (10.2, 5.4, 14), '#b')])
 bay = tex('landing_gear', panel(SLATE, 341)); hatch_w = tex('landing_gear_side', (lambda t: t.rect(2, 11, 13, 11, SLATE[0]).rect(2, 12, 13, 13, YELLOW[2]))(panel(SLATE, 342)))
 model('landing_gear', {'a': hatch_w, 't': bay, 'd': s_dark}, [box((0, 15, 0), (16, 16, 16), '#t'), box((0, 1, 0), (16, 15, 1.6), '#a'), box((0, 1, 14.4), (16, 15, 16), '#a'), box((5, 14, 11), (11, 15, 14.4), '#d')], bay)
-PARTS_OF['landing_gear'] = [('wheel_tire', (0, -16, 0)), ('wheel_knuckle', (0, -16, 0)), 'gear_strut']; DISPLAY['landing_gear'] = .42
+PARTS_OF['landing_gear'] = [('wheel_tire', (0, -15, 0)), ('wheel_knuckle', (0, -15, 0)), 'gear_strut']; DISPLAY['landing_gear'] = .42
 sheet = lambda y0, y1, t, x0=0, x1=16: box((x0, y0, -3.3), (x1, y1, 19.3), t, rot=('x', -45, (8, 8, 8)), uv=(x0, 0, x1, 16))
 fill = [box((.05, 2 * k, 2 * k + 2), (15.95, 2 * k + 2, 16), '#a', skip=('up', 'north') + (() if k == 0 else ('down',))) for k in range(7)]
 model('car_slope', {'a': paint}, dye([sheet(6.9, 7.9, '#a')] + fill), paint)

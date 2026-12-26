@@ -1,6 +1,14 @@
 # Mudanças
 
 ## Em desenvolvimento
+- **Trem de pouso:** roda numa perna de um bloco que se recolhe com `K`. Recolhido, o avião corre mais. No chão ele não se recolhe, e o painel avisa se você descer com ele recolhido.
+- **Flapes:** `U` baixa as superfícies da asa, metade e tudo, e o avião voa mais devagar sem cair.
+- **Pousar ficou possível:** com o acelerador no zero o avião desce devagar, na velocidade segura, arredonda perto do chão e toca a pista sozinho. Sem carvão, ele abaixa o nariz e plana.
+- **Voo reto segura a altura** em que você soltou o manche, e a curva não inclina além do que a asa aguenta.
+- **Painel de avião:** velocidade em que ele estola, altura do chão, flapes e trem.
+- **Nariz inclinado corta o vento:** lataria inclinada, proa e para-brisa seguram menos o ar, em qualquer veículo.
+- **Aviso novo ao montar:** avião com o peso fora do apoio das rodas.
+- **Lição nova no manual:** um bimotor.
 - **Submarinos:** um casco fechado com tanques de lastro desce, segura a profundidade em que você soltou a tecla e volta à superfície. Desligado ou sem bateria, ele sobe sozinho.
 - **Peças novas:** tanque de lastro; janela de casco; barra vedada, que leva a direção através da parede; e escotilha, que leva você para dentro ou para fora com um clique, até debaixo da água.
 - **Motor a carvão precisa de ar:** com o veículo todo debaixo da água ele apaga. Motor elétrico não.

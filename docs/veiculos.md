@@ -12,6 +12,7 @@ Construa com blocos, clique no **painel de comando** e pilote. A frente do veíc
 - **Roda:** o eixo entra pelo lado de dentro. Clique no fim de um eixo, ou na lateral do carro, para colocá-la. Vem em três tamanhos; ver [Rodas e suspensão](#rodas-e-suspensão).
 - **Barra de direção:** leva os comandos do painel até as rodas e as superfícies de controle. Liga-se sozinha ao que encosta.
 - **Lataria**, **lataria inclinada** e **para-brisa:** 10, 8 e 8 kg. Seguram o veículo como a armação. Clique com um corante para pintar a peça; a cor vai com o bloco quebrado.
+- **Trem de pouso** (60 kg): ponha o bloco um acima do chão; a perna desce dele. Clique com a mão vazia troca a mola. Ver [Aviões](#aviões).
 - **Farol:** ilumina para onde ele olha. No chão, um clique o acende; pilotando, `J` acende ou apaga todos.
 - **Buzina:** clique no chão, ou `N` pilotando.
 - **Porta-malas** (20 kg): um baú de 27 espaços que abre com um clique mesmo montado e andando. O que está dentro não pesa.
@@ -219,6 +220,16 @@ A [cola forte](nucleo-de-fisica.md) também prende blocos ao veículo.
 - **Escotilha:** um clique, em pé, leva você para o outro lado. Deixe 2 blocos livres embaixo dela. Ela nunca fica aberta.
 - **Barra vedada:** no lugar de um bloco da parede, liga as barras de dentro às de fora, até o leme.
 - **Submarino do manual:** 5 × 5 × 14, 36 tanques, seis baterias industriais. Fez 13 km/h mergulhado; a carga cheia dura uns 13 minutos na força toda.
+
+### Aviões
+- **Peso:** um pouco à frente do meio das asas. Rodas na frente e atrás dele, com as de trás logo depois do peso, para o nariz levantar fácil.
+- **Decolar:** espaço até 100%, corra em linha reta e puxe com `S` quando passar bem da velocidade em que ele estola, que o painel mostra.
+- **Voar:** solte tudo e ele segura a altura. `A` e `D` inclinam e viram.
+- **Trem de pouso:** `K` recolhe e baixa, em 2,5 segundos.
+- **Flapes:** `U` passa por recolhidos, metade e tudo. São as superfícies de controle da asa, ligadas ao painel; as da cauda não baixam.
+- **Pousar:** baixe trem e flapes, alinhe com uma pista de uns 200 blocos e segure `Ctrl`. Ele desce uns 3,5 m por segundo, arredonda perto do chão e freia. Aponte para o começo da pista: ele não a procura.
+- **Bimotor:** um motor em cada asa, à mesma distância do meio. Cada um leva o próprio carvão.
+- **Bimotor do manual:** quatro lugares, asa de 19 blocos, dois motores de 300 kW.
 
 ### Outros
 - **Helicóptero:** motor, Eixo de Curva para cima, um eixo e dois rotores de 9 blocos, em cima do meio do peso. Se o peso estiver longe do rotor, o jogo avisa ao montar.
