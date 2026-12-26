@@ -13,36 +13,46 @@ import org.junit.jupiter.api.Test;
 class CraftTest {
     private static final GridPos SEAT = new GridPos(0, 1, 3);
 
-    /** Nave pequena: 5 x 4 x 9, quatro propulsores embaixo e dois atras. */
+    /** A nave do manual: 5 x 6 x 9, quatro propulsores para cima e dois para a frente. O chao dela fica em y = 0. */
     static VehicleBuilderTest.Craft shuttle(int gyros, double cargo) {
         VehicleBuilderTest.Craft c = new VehicleBuilderTest.Craft();
         for (int z = 0; z <= 8; z++) {
             for (int x = -1; x <= 1; x++) {
                 c.plain(10, x, 0, z);
-                if (z > 1) {
+                if (z == 0) {
+                    c.slope(x, 1, z);
+                } else if (z == 1) {
+                    c.slope(x, 2, z);
+                } else if (z == 2 || z == 8) {
+                    c.slope(x, 3, z);
+                } else {
                     c.plain(10, x, 3, z);
                 }
-                if (Math.abs(x) == 1 || z == 0 || z == 8) {
+                if (z > 0 && (x != 0 || z == 8)) {
                     c.plain(10, x, 1, z);
-                    if (z > 0) {
-                        c.plain(10, x, 2, z);
-                    }
+                }
+                if (z > 1 && (x != 0 || z == 8)) {
+                    c.plain(10, x, 2, z);
                 }
             }
-            c.slope(0, 1, 0);
         }
-        c.put(VehicleBlock.of(Kind.COCKPIT), 40, 0, 1, 2).plain(15, 0, 1, 3).plain(300, 0, 1, 5).plain(800, 0, 1, 6).plain(cargo, 0, 1, 7);
+        c.put(VehicleBlock.of(Kind.COCKPIT), 40, 0, 1, 2).plain(15, 0, 1, 3).plain(15, 0, 1, 4).plain(800, 0, 1, 5).plain(300, 0, 1, 6).plain(40, 0, 1, 1).plain(cargo, 0, 1, 7);
         for (int i = 0; i < gyros; i++) {
             c.put(VehicleBlock.of(Kind.GYRO), 250, 0, 2, 5 + i);
         }
         for (int side : new int[] {-1, 1}) {
+            c.slope(2 * side, 0, 1).slope(2 * side, 0, 8).slope(2 * side, 1, 6);
+            for (int z = 3; z <= 6; z++) {
+                c.plain(10, 2 * side, 0, z);
+            }
             c.put(VehicleBlock.thruster(EngineSize.THRUSTER, Face.UP), 180, 2 * side, 0, 2).put(VehicleBlock.thruster(EngineSize.THRUSTER, Face.UP), 180, 2 * side, 0, 7);
             c.put(VehicleBlock.thruster(EngineSize.THRUSTER, Face.NORTH), 180, 2 * side, 1, 7);
+            c.gear(side, -1, 1).gear(side, -1, 8);
         }
         return c.ready(SEAT, 0);
     }
 
-    /** Nave cargueira de 11 x 6 x 40: oito propulsores grandes para cima e quatro para a frente. */
+    /** Nave cargueira de 13 x 7 x 41: oito propulsores grandes para cima e quatro para a frente. */
     static VehicleBuilderTest.Craft hauler(double cargo) {
         VehicleBuilderTest.Craft c = new VehicleBuilderTest.Craft();
         for (int z = 0; z < 40; z++) {
@@ -56,14 +66,16 @@ class CraftTest {
         }
         c.put(VehicleBlock.of(Kind.COCKPIT), 40, 0, 2, 2).plain(15, 0, 2, 3);
         for (int i = 0; i < 6; i++) {
-            c.put(VehicleBlock.of(Kind.GYRO), 250, 0, 2, 16 + i).plain(800, 1, 2, 16 + i).plain(cargo / 6, -1, 2, 16 + i);
+            c.put(VehicleBlock.of(Kind.GYRO), 250, 0, 3, 16 + i).plain(800, 1, 2, 16 + i).plain(300, -1, 2, 16 + i).plain(cargo / 12, -2, 2, 16 + i).plain(cargo / 12, 2, 2, 16 + i);
         }
         for (int side : new int[] {-1, 1}) {
             for (int z : new int[] {4, 14, 24, 34}) {
-                c.put(VehicleBlock.thruster(EngineSize.LARGE_THRUSTER, Face.UP), 1600, 6 * side, 2, z).plain(25, 5 * side, 2, z);
+                c.put(VehicleBlock.thruster(EngineSize.LARGE_THRUSTER, Face.UP), 1600, 6 * side, 2, z).frame(5 * side, 3, z).frame(6 * side, 3, z);
             }
-            c.put(VehicleBlock.thruster(EngineSize.LARGE_THRUSTER, Face.NORTH), 1600, 3 * side, 3, 40).put(VehicleBlock.thruster(EngineSize.LARGE_THRUSTER, Face.NORTH), 1600, 7 * side, 5, 34);
-            c.plain(25, 5 * side, 5, 34);
+            for (int y : new int[] {3, 6}) {
+                c.put(VehicleBlock.thruster(EngineSize.LARGE_THRUSTER, Face.NORTH), 1600, 3 * side, y, 40);
+            }
+            c.frame(3 * side, 4, 40).frame(3 * side, 5, 40);
         }
         return c.ready(new GridPos(0, 2, 3), 0);
     }

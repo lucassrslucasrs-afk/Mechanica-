@@ -9,7 +9,7 @@ def name(state): return state.split('[')[0]
 def reach(state, side):
     """Se um cano, cabo ou barra vizinho se liga a este bloco por este lado (visto daqui)."""
     n = name(state); props = dict(p.split('=') for p in state[len(n) + 1:-1].split(',')) if '[' in state else {}
-    f = props.get('facing'); back = {'north': 'south', 'south': 'north', 'east': 'west', 'west': 'east'}.get(f)
+    f = props.get('facing'); back_of = {'north': 'south', 'south': 'north', 'east': 'west', 'west': 'east'}; back = back_of.get(f)
     if n == 'fluid_valve': return SIDES[side][' xyz'.index(props['axis']) - 1] != 0
     if n in ('circuit_breaker', 'fuse_box', 'transformer'): return side in (f, back)
     if n.endswith('_battery'): return side == props.get('terminals', 'up')
@@ -18,9 +18,11 @@ def reach(state, side):
     if n == 'steam_turbine': return side == 'up'
     if n in ('storage_tank', 'condenser'): return True
     if n == 'fluid_pump': return side in (f, back)
+    if n == 'plasma_reactor': return True
+    if n.endswith('plasma_thruster'): return side != {**back_of, 'up': 'down', 'down': 'up'}[f]
     if n in ('cockpit', 'vehicle_wheel', 'landing_gear'): return True
     return False
-JOINS = {'electric_cable': {'circuit_breaker', 'fuse_box', 'transformer', 'electric_lamp', 'electric_motor', 'motor_housing', 'industrial_motor_housing', 'generator', 'basic_battery', 'industrial_battery', 'electric_heater'}, 'steam_pipe': {'boiler', 'steam_turbine'},
+JOINS = {'electric_cable': {'circuit_breaker', 'fuse_box', 'transformer', 'electric_lamp', 'electric_motor', 'motor_housing', 'industrial_motor_housing', 'generator', 'basic_battery', 'industrial_battery', 'crystal_battery', 'plasma_reactor', 'plasma_thruster', 'large_plasma_thruster', 'electric_heater'}, 'steam_pipe': {'boiler', 'steam_turbine'},
          'fluid_pipe': {'boiler', 'fluid_valve', 'storage_tank', 'condenser', 'fluid_pump'}, 'steering_rod': {'cockpit', 'vehicle_wheel', 'landing_gear', 'control_surface', 'boat_rudder', 'sealed_rod'}}
 
 def joined(cells):

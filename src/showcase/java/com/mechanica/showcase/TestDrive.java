@@ -91,7 +91,12 @@ final class TestDrive {
             new Ride("jato", 640, 3, 22.0F, 40.0F, List.of(new Leg(40, 0, 0, 0, 5), new Leg(280, 0, 0, 1, 40), new Leg(80, -1, 0, 1, 40), new Leg(80, 0, 0, 0, 20, GLFW.GLFW_KEY_K), new Leg(140, 0, 0, 0, 20), new Leg(60, 0, 1, 0, 25), new Leg(160, 0, 0, 0, 10),
                     new Leg(60, 0, 0, 0, 0, GLFW.GLFW_KEY_U), new Leg(60, 0, 0, 0, 20, GLFW.GLFW_KEY_K), new Leg(20, 0, 0, 0, 0, GLFW.GLFW_KEY_U), new Leg(200, 0, 0, -1, 10), new Leg(200, 0, 0, -1, 40), new Leg(200, 0, 0, -1, 40), new Leg(200, 0, 0, -1, 40), new Leg(200, 0, 0, -1, 20))),
             new Ride("cargueiro", 720, 4, 44.0F, 40.0F, List.of(new Leg(40, 0, 0, 0, 5), new Leg(300, 0, 0, 1, 40), new Leg(100, -1, 0, 1, 40), new Leg(80, 0, 0, 0, 20, GLFW.GLFW_KEY_K), new Leg(140, 0, 0, 0, 20), new Leg(60, 0, 1, 0, 25), new Leg(160, 0, 0, 0, 10),
-                    new Leg(60, 0, 0, 0, 0, GLFW.GLFW_KEY_U), new Leg(60, 0, 0, 0, 20, GLFW.GLFW_KEY_K), new Leg(20, 0, 0, 0, 0, GLFW.GLFW_KEY_U), new Leg(200, 0, 0, -1, 10), new Leg(200, 0, 0, -1, 40), new Leg(200, 0, 0, -1, 40), new Leg(200, 0, 0, -1, 40), new Leg(200, 0, 0, -1, 20))));
+                    new Leg(60, 0, 0, 0, 0, GLFW.GLFW_KEY_U), new Leg(60, 0, 0, 0, 20, GLFW.GLFW_KEY_K), new Leg(20, 0, 0, 0, 0, GLFW.GLFW_KEY_U), new Leg(200, 0, 0, -1, 10), new Leg(200, 0, 0, -1, 40), new Leg(200, 0, 0, -1, 40), new Leg(200, 0, 0, -1, 40), new Leg(200, 0, 0, -1, 20))),
+            // sobe, para no ar sozinha, anda, vira, para, e o piloto automatico a leva ao destino e pousa
+            new Ride("nave", 800, 3, 16.0F, 40.0F, List.of(new Leg(60, 0, 0, 0, 10), new Leg(80, 0, 0, 1, 40), new Leg(120, 0, 0, 0, 10, GLFW.GLFW_KEY_K), new Leg(120, 1, 0, 0, 40), new Leg(60, 1, 1, 0, 30), new Leg(160, 0, 0, 0, 20),
+                    new Leg(20, 0, 0, 0, 0, GLFW.GLFW_KEY_K), new Leg(120, 0, 0, 0, 40, GLFW.GLFW_KEY_O), new Leg(300, 0, 0, 0, 20), new Leg(300, 0, 0, 0, 20), new Leg(300, 0, 0, 0, 60))),
+            new Ride("cargueira", 880, 1, 46.0F, 40.0F, List.of(new Leg(60, 0, 0, 0, 5), new Leg(120, 0, 0, 1, 50), new Leg(160, 0, 0, 0, 10), new Leg(240, 1, 0, 0, 50), new Leg(80, 1, 1, 0, 30), new Leg(400, 0, 0, 0, 20), new Leg(160, 0, 0, -1, 10),
+                    new Leg(160, 0, 0, -1, 40))));
     /** Roda so estes, se alguem pediu: a mensagem do envio tem [so:nome,nome]. */
     private static final Set<String> ONLY = only(System.getenv("VITRINE_MSG"));
 
@@ -145,7 +150,7 @@ final class TestDrive {
         Leg l = r.legs().get(leg);
         hold(game, l);
         look(game, r);
-        game.options.hideGui = !r.name().equals("marchas") && !r.name().equals("seco") && !r.name().equals("montado") && !r.name().equals("eletrico") && !r.name().equals("fervendo") && !r.name().equals("gerador") && !r.name().equals("submarino") && !r.name().equals("bimotor") && !r.name().equals("jato"); // nestas, para ver o painel
+        game.options.hideGui = !r.name().equals("marchas") && !r.name().equals("seco") && !r.name().equals("montado") && !r.name().equals("eletrico") && !r.name().equals("fervendo") && !r.name().equals("gerador") && !r.name().equals("submarino") && !r.name().equals("bimotor") && !r.name().equals("jato") && !r.name().equals("nave"); // nestas, para ver o painel
         if (l.tap() == REFUEL) {
             refuel(game, tick);
         } else if (l.tap() == HOLD) {
@@ -310,6 +315,8 @@ final class TestDrive {
         Garage.twin(new Garage.Yard(level, player, RIDES.get(23).x(), parkZ + 1));
         Garage.jet(new Garage.Yard(level, player, RIDES.get(24).x(), parkZ + 1));
         Garage.freighter(new Garage.Yard(level, player, RIDES.get(25).x(), parkZ + 3));
+        Garage.craft(new Garage.Yard(level, player, RIDES.get(26).x(), parkZ + 2), new BlockPos(RIDES.get(26).x() + 300, GROUND, parkZ + 900));
+        Garage.hauler(new Garage.Yard(level, player, RIDES.get(27).x(), parkZ + 2));
         Shelf.build(level);
     }
 }

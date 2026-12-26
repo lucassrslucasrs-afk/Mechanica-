@@ -487,6 +487,32 @@ public final class MachineGameTests {
         });
     }
 
+    /** Reator de plasma no chao: com po de blaze acende a lampada e carrega uma bateria; vazio, apaga; quebrado, devolve o po. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = ONE_MINUTE)
+    public static void aReactorPowersTheGrid(GameTestHelper helper) {
+        BlockPos reactor = at(2);
+        BlockPos battery = at(3).above();
+        BlockPos lamp = at(4);
+        helper.setBlock(reactor, ModBlocks.PLASMA_REACTOR.get());
+        helper.setBlock(at(3), cable(Direction.WEST, Direction.EAST, Direction.UP));
+        helper.setBlock(battery, battery(Direction.DOWN));
+        helper.setBlock(lamp, ModBlocks.ELECTRIC_LAMP.get());
+        ItemStack powder = new ItemStack(Items.BLAZE_POWDER, 3);
+        helper.runAfterDelay(40, () -> {
+            helper.assertTrue(helper.getBlockState(lamp).getValue(ElectricLampBlock.LEVEL) == 0, "acesa sem combustivel");
+            ((Operable) helper.getLevel().getBlockEntity(helper.absolutePos(reactor))).useItem(powder, helper.makeMockPlayer(GameType.SURVIVAL));
+        });
+        helper.runAfterDelay(300, () -> {
+            helper.assertTrue(powder.isEmpty() && helper.getBlockState(lamp).getValue(ElectricLampBlock.LEVEL) >= 12, "lampada a " + read(helper, lamp, Quantity.VOLTAGE) + " V");
+            helper.assertTrue(read(helper, battery, Quantity.ENERGY) > 10_000.0, "a bateria so guardou " + read(helper, battery, Quantity.ENERGY));
+            helper.getLevel().destroyBlock(helper.absolutePos(reactor), true);
+        });
+        helper.runAfterDelay(310, () -> {
+            helper.assertItemEntityCountIs(Items.BLAZE_POWDER, reactor, 3.0, 2);
+            helper.succeed();
+        });
+    }
+
     private static void crank(GameTestHelper helper, BlockPos at, boolean back) {
         ((HandCrankBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(at))).turn(back);
     }

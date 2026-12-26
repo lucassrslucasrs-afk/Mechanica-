@@ -14,7 +14,13 @@ import com.mechanica.structures.minecraft.PropellerBlock;
 import com.mechanica.structures.minecraft.HeadlightBlock;
 import com.mechanica.structures.minecraft.ScrewBlock;
 import com.mechanica.structures.minecraft.WheelBlock;
+import com.mechanica.gametest.ManualGameTests;
+import com.mechanica.progression.manual.Lesson;
 import java.util.List;
+import java.util.Optional;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.LodestoneTracker;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -990,6 +996,81 @@ final class Garage {
             y.foil("control_surface", true, 33, 0, up);
         }
         y.put(facing("landing_gear", Direction.EAST), 2, 0, 1);
+    }
+
+    /** Nave do manual, com o reator cheio. O painel fica em (2, 0, 3). @param target destino do computador de navegacao */
+    static void craft(Yard y, BlockPos target) {
+        Lesson lesson = ManualGameTests.lesson("craft");
+        lesson.scene(lesson.steps().size() - 1).forEach((p, state) -> y.put(state, -p.getZ(), p.getX(), p.getY()));
+        y.put(state("plasma_reactor"), 5, 0, 3);
+        blaze(y, 5, 0, 3);
+        battery(y, "crystal_battery", 1.0e8, Direction.DOWN, 6, 0, 3);
+        ItemStack compass = new ItemStack(Items.COMPASS);
+        compass.set(DataComponents.LODESTONE_TRACKER, new LodestoneTracker(Optional.of(GlobalPos.of(y.level().dimension(), target)), false));
+        if (y.level().getBlockEntity(y.at(1, 0, 3)) instanceof Operable navigator) {
+            navigator.useItem(compass, y.player());
+        }
+    }
+
+    /** Nave cargueira de 13 x 7 x 41: doze propulsores grandes, seis reatores, seis baterias e 15 armazens de pedra. O painel fica em (2, 0, 1). */
+    static void hauler(Yard y) {
+        for (int back = 0; back < 40; back++) {
+            for (int left = -4; left <= 4; left++) {
+                for (int up = 0; up <= 5; up++) {
+                    if (Math.abs(left) != 4 && up != 0 && up != 5 && back != 0 && back != 39) {
+                        continue;
+                    }
+                    boolean glass = back == 0 && up >= 1 && up <= 3 && Math.abs(left) < 4;
+                    y.put(paint(facing(glass ? "windshield" : "car_body", Direction.SOUTH), up == 0 ? DyeColor.BLACK : up == 3 ? DyeColor.ORANGE : DyeColor.LIGHT_GRAY), back, left, up);
+                }
+            }
+        }
+        y.put(facing("cockpit", Direction.NORTH), 2, 0, 1);
+        y.put(facing("vehicle_seat", Direction.SOUTH), 3, 0, 1);
+        for (int back = 4; back <= 38; back++) {
+            y.put("electric_cable", back, 0, 1);
+        }
+        for (int i = 16; i <= 21; i++) {
+            y.put("gyroscope", i, 0, 2);
+            y.put("plasma_reactor", i, 1, 1);
+            blaze(y, i, 1, 1);
+            battery(y, "crystal_battery", 3.0e8, Direction.EAST, i, -1, 1);
+        }
+        for (int i = 0; i < 14; i++) {
+            int back = 10 + 2 * (i / 2) + (i > 3 ? 1 : 0);
+            y.put(facing("storage_bin", Direction.NORTH), back, i % 2 == 0 ? -2 : 2, 1);
+            fill(y, new ItemStack(Items.COBBLESTONE, 64), back, i % 2 == 0 ? -2 : 2, 1);
+        }
+        for (int side : new int[] {-1, 1}) {
+            for (int back : new int[] {4, 14, 24, 34}) {
+                for (int i = 1; i <= 5; i++) {
+                    y.put("electric_cable", back, i * side, 1);
+                }
+                y.put("vehicle_frame", back, 5 * side, 2);
+                y.put("vehicle_frame", back, 6 * side, 2);
+                y.put(state("large_plasma_thruster").setValue(BlockStateProperties.FACING, Direction.UP), back, 6 * side, 1);
+            }
+            for (int i = 1; i <= 3; i++) {
+                y.put("electric_cable", 38, i * side, 1);
+            }
+            for (int up = 2; up <= 5; up++) {
+                y.put("electric_cable", 38, 3 * side, up);
+            }
+            for (int up : new int[] {2, 5}) {
+                y.put("electric_cable", 39, 3 * side, up);
+                y.put(state("large_plasma_thruster").setValue(BlockStateProperties.FACING, Direction.SOUTH), 40, 3 * side, up);
+            }
+            y.put("vehicle_frame", 40, 3 * side, 3);
+            y.put("vehicle_frame", 40, 3 * side, 4);
+        }
+    }
+
+    private static void blaze(Yard y, int back, int left, int up) {
+        if (y.level().getBlockEntity(y.at(back, left, up)) instanceof Operable reactor) {
+            for (int i = 0; i < 4; i++) {
+                reactor.useItem(new ItemStack(Items.BLAZE_POWDER, 64), y.player());
+            }
+        }
     }
 
     private static void jetEngine(Yard y, String id, int back, int left, int up) {

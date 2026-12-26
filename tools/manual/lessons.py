@@ -383,6 +383,33 @@ jet = dict(id='jet', yaw=35, icon='jet_engine_block', items=['jet_engine_block',
     dict(yaw=215, turn={p: FAST for p in JETS}, text=('Use uma pista comprida: espere passar de 120 km/h para subir. No pouso, Ctrl na pista também inverte o jato para frear. Para aviões enormes, use o turbofan, de 3 blocos.', 'Use a long runway: wait for more than 120 km/h before you climb. When landing, Ctrl on the runway also reverses the jets to brake. For huge planes, use the turbofan, 3 blocks wide.')),
 ])
 
+# nave: casco de 3 x 4 x 9, saias dos lados e o chao cheio de cabos
+def hullc():
+    out = {}
+    for b in range(9):
+        for l in (-1, 0, 1):
+            out[at(b, l, 2)] = skin('car_body', 'black')
+            if b == 0: out[at(b, l, 3)] = skin('car_slope', 'white')
+            elif b == 1: out[at(b, l, 4)] = skin('windshield', 'white')
+            else: out[at(b, l, 5)] = skin('car_slope' if b in (2, 8) else 'car_body', 'white', 'north' if b == 8 else 'south')
+            if b and (l or b == 8): out[at(b, l, 3)] = skin('car_body', 'light_blue')
+            if b > 1 and (l or b == 8): out[at(b, l, 4)] = skin('hull_window' if l and b in (3, 5) else 'car_body', 'white')
+    for l in (-2, 2): out.update({at(1, l, 2): skin('car_slope', 'white'), at(8, l, 2): skin('car_slope', 'white', 'north'), **{at(b, l, 2): skin('car_body', 'white') for b in (3, 4, 5, 6)}, at(6, l, 3): skin('car_slope', 'white')})
+    out.update({at(2, 0, 3): 'cockpit[facing=north]', at(3, 0, 3): 'vehicle_seat[facing=south]', at(4, 0, 3): 'vehicle_seat[facing=south]'})
+    return out
+gearc = {at(b, l, 1): f"landing_gear[facing={'west' if l < 0 else 'east'},spring=0,tire=0]" for b in (1, 8) for l in (-1, 1)}
+liftc = {at(b, l, 2): 'plasma_thruster[facing=up]' for b in (2, 7) for l in (-2, 2)}; pushc = {at(7, l, 3): 'plasma_thruster[facing=south]' for l in (-2, 2)}
+wirec = [at(b, 0, 2) for b in range(2, 8)] + [at(b, l, 2) for b in (2, 7) for l in (-1, 1)] + [at(7, l, 3) for l in (-1, 1)]
+powerc = {at(5, 0, 3): 'plasma_reactor[lit=true]', at(6, 0, 3): 'crystal_battery[terminals=down,charge=4,light=charging]'}; gyroc = {at(5, 0, 4): 'gyroscope'}; navc = {at(1, 0, 3): 'navigation_computer[facing=north]'}
+FAN = 6.0; SLOWG = 3.0
+craft = dict(id='craft', yaw=35, icon='plasma_thruster', items=['plasma_thruster', 'large_plasma_thruster', 'gyroscope', 'navigation_computer', 'plasma_reactor', 'crystal_battery', 'plasma_core'], title=('Uma nave', 'A spacecraft'), steps=[
+    dict(add={**{p: s for p, s in hullc().items() if p[1] < 4}, **gearc, **liftc}, mark=list(liftc), text=('O propulsor de plasma empurra para onde você olha ao colocá-lo. Olhe para cima e ponha quatro, em volta do meio do peso. Eles precisam segurar a nave toda.', 'A plasma thruster pushes the way you look when placing it. Look up and place four around the middle of the weight. They must hold the whole craft.')),
+    dict(add=pushc, mark=list(pushc), text=('Mais dois, olhando para a frente, para andar. Freios não precisa: ela se inclina para trás e para sozinha.', 'Two more, looking forward, to move. It needs no brakes: it leans back and stops by itself.')),
+    dict(yaw=215, add={**powerc, **{p: 'electric_cable' for p in wirec}}, mark=[*powerc, *wirec], text=('Tudo é elétrico. O reator queima pó de blaze e carrega a bateria de cristal. Ligue os dois a todos os propulsores com cabos: no bocal eles não encostam.', 'Everything is electric. The reactor burns blaze powder and charges the crystal battery. Wire both to every thruster: cables do not join at the nozzle.')),
+    dict(add={**gyroc, **navc}, mark=[*gyroc, *navc], turn={p: SLOWG for p in gyroc}, text=('O giroscópio vira a nave e a mantém nivelada. O computador de navegação guarda um destino: clique nele com uma bússola ligada a uma magnetita.', 'The gyroscope turns the craft and keeps it level. The navigation computer stores a destination: click it with a compass bound to a lodestone.')),
+    dict(yaw=35, add={p: s for p, s in hullc().items() if p[1] >= 4}, turn={**{p: FAN for p in (*liftc, *pushc)}, **{p: SLOWG for p in gyroc}}, text=('R liga. Espaço sobe, Ctrl desce e pousa, W e S andam, A e D viram. Solte tudo e ela para no ar. O liga o piloto automático: ela sobe, desvia dos morros, vai e pousa lá.', 'R starts it. Space climbs, Ctrl descends and lands, W and S move, A and D turn. Let go and it stops in the air. O starts the autopilot: it climbs, clears the hills, goes there and lands.')),
+])
+
 # ---------- 15 entregas ----------
 hauling = {**seat, **drive, **back, **front, **rods}; BOARD = (4, 0, 0); load = {at(2, 0, 2): 'freight_crate[load=0]', at(3, -1, 2): 'freight_crate[load=0]'}
 deliveries = dict(id='deliveries', icon='contract_board', items=['contract_board', 'freight_crate', 'waybill', 'coal_lode', 'copper_lode', 'iron_lode'], title=('Entregas e jazidas', 'Deliveries and lodes'), steps=[
@@ -401,4 +428,4 @@ trouble = dict(id='trouble', icon='minecraft:iron_ingot', items=['machine_contro
     dict(remove=[(3, 0, 1)], turn=turning((E, S1, S2, P), FAST), mark=[P], text=('Máquinas se gastam. Clique com um lingote de ferro para consertar. Num veículo, o painel avisa peça solta, engrenagem travada e falta de força.', 'Machines wear out. Click with an iron ingot to repair. In a vehicle, the panel warns about loose parts, jammed gears and lack of power.')),
 ])
 
-LESSONS = [power, free, gears, cardan, line, metal, machining, engine, engines, electricity, emotors, steam, core, bearing, piston, car, ecar, roadster, pickup, truck, hybrid, boat, ship, submarine, wheels, helicopter, airplane, twin, jet, deliveries, trouble]
+LESSONS = [power, free, gears, cardan, line, metal, machining, engine, engines, electricity, emotors, steam, core, bearing, piston, car, ecar, roadster, pickup, truck, hybrid, boat, ship, submarine, wheels, helicopter, airplane, twin, jet, craft, deliveries, trouble]

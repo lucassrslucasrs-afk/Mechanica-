@@ -80,6 +80,8 @@ public final class ManualGameTests {
     /** Altura do tanque do barco: acima de tudo que os outros testes montam. */
     private static final int TANK_HEIGHT = 300;
     private static final int DEEP_TANK = 270;
+    /** Pista da nave, acima de todos os outros. */
+    private static final int PAD_HEIGHT = 285;
     private static final int SPIN_UP = 300;
     private static final double SAME = 0.02;
 
@@ -98,12 +100,13 @@ public final class ManualGameTests {
         }
     }
 
-    private static Lesson lesson(String name) {
+    /** Tambem usada pela vitrine. */
+    public static Lesson lesson(String name) {
         return read(folder().resolve(name + ".json"));
     }
 
     /** Poe a cena do ultimo passo, sem avisar os vizinhos. */
-    private static Map<BlockPos, BlockState> place(ServerLevel level, BlockPos origin, Lesson lesson, int step) {
+    public static Map<BlockPos, BlockState> place(ServerLevel level, BlockPos origin, Lesson lesson, int step) {
         Map<BlockPos, BlockState> scene = lesson.scene(step);
         scene.forEach((p, s) -> level.setBlock(origin.offset(p), s, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE));
         return scene;
@@ -209,7 +212,7 @@ public final class ManualGameTests {
     public static void vehiclesInTheManualAssemble(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         StructureManager manager = StructureManager.get(level);
-        List<String> names = List.of("car", "helicopter", "airplane", "ecar", "roadster", "pickup", "truck", "hybrid", "boat", "ship", "submarine", "twin", "jet");
+        List<String> names = List.of("car", "helicopter", "airplane", "ecar", "roadster", "pickup", "truck", "hybrid", "boat", "ship", "submarine", "twin", "jet", "craft");
         for (int i = 0; i < names.size(); i++) {
             Lesson lesson = lesson(names.get(i));
             BlockPos origin = helper.absolutePos(new BlockPos(4, ABOVE + FLOOR_HEIGHT * (i % 8 + 9), 4));
@@ -295,6 +298,70 @@ public final class ManualGameTests {
                 level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
             }
             helper.assertTrue(dry, "agua dentro do casco depois de desmontar");
+        }).thenSucceed();
+    }
+
+    /** A nave do manual: sem combustivel nao liga; com po de blaze no reator sobe, para no ar sem ninguem segurar tecla, carrega a bateria e, sem piloto, pousa. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 1200)
+    public static void theCraftInTheManualHovers(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        StructureManager manager = StructureManager.get(level);
+        Lesson lesson = lesson("craft");
+        BlockPos room = helper.absolutePos(new BlockPos(4, 0, 4));
+        BlockPos origin = new BlockPos(room.getX(), PAD_HEIGHT, room.getZ());
+        BlockPos.betweenClosed(origin.offset(-6, 0, -14), origin.offset(6, 0, 6)).forEach(p -> level.setBlock(p, Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE));
+        Map<BlockPos, BlockState> scene = place(level, origin, lesson, lesson.steps().size() - 1);
+        BlockPos local = scene.entrySet().stream().filter(e -> e.getValue().is(ModBlocks.COCKPIT.get())).findFirst().orElseThrow().getKey();
+        GridPos reactor = LevelStructureView.toGridPos(scene.entrySet().stream().filter(e -> e.getValue().is(ModBlocks.PLASMA_REACTOR.get())).findFirst().orElseThrow().getKey().subtract(local));
+        BlockPos cockpit = origin.offset(local);
+        FakePlayer hands = FakePlayerFactory.getMinecraft(level);
+        level.getBlockState(cockpit).useWithoutItem(level, hands, new BlockHitResult(Vec3.atCenterOf(cockpit), Direction.UP, cockpit, false));
+        UUID id = manager.nearest(cockpit.getX() + 0.5, cockpit.getY() + 0.5, cockpit.getZ() + 0.5, 10.0).orElseThrow();
+        Player pilot = helper.makeMockPlayer(GameType.SURVIVAL);
+        PilotActions key = new PilotActions(true, 0, false);
+        int[] up = new int[1];
+        double[] y = new double[4];
+        double[] charge = new double[2];
+        List<String> seen = new ArrayList<>();
+        helper.onEachTick(() -> {
+            if (pilot.isPassenger()) {
+                manager.control(id, new PilotKeys(0, 0, up[0]), PilotActions.NONE);
+            }
+        });
+        helper.startSequence().thenIdle(60).thenExecute(() -> {
+            level.getEntitiesOfClass(StructureEntity.class, new AABB(cockpit).inflate(12.0)).stream().filter(e -> id.equals(e.structureId())).forEach(e -> {
+                org.joml.Vector3d seat = e.cabin().seatPoint(e.cabin().pilot(), e.replica().current());
+                pilot.setPos(seat.x, seat.y, seat.z);
+                e.sit(pilot, e.cabin().pilot());
+            });
+            seen.add(manager.advice(id) + " " + pilot.isPassenger());
+            manager.control(id, PilotKeys.NONE, key);
+        }).thenIdle(40).thenExecute(() -> {
+            seen.add("vazia " + manager.panel(id).state());
+            ItemStack powder = new ItemStack(Items.BLAZE_POWDER, 64);
+            manager.refuel(id, reactor, powder, hands);
+            seen.add("sobrou " + powder.getCount());
+            y[0] = manager.records().get(id).state().position().y();
+            charge[0] = manager.panel(id).charge();
+            manager.control(id, PilotKeys.NONE, key);
+        }).thenIdle(60).thenExecute(() -> up[0] = 1).thenIdle(60).thenExecute(() -> up[0] = 0).thenIdle(160).thenExecute(() -> {
+            y[1] = manager.records().get(id).state().position().y();
+        }).thenIdle(100).thenExecute(() -> {
+            y[2] = manager.records().get(id).state().position().y();
+            Instruments now = manager.panel(id);
+            charge[1] = now.charge();
+            seen.add(now.kind() + " " + now.warnings() + " " + (Math.abs(now.pitchDegrees()) < 1.0 && Math.abs(now.rollDegrees()) < 1.0));
+            pilot.stopRiding();
+        }).thenIdle(400).thenExecute(() -> {
+            y[3] = manager.records().get(id).state().position().y();
+            double watts = manager.panel(id).powerKilowatts();
+            StructureManager.Disassembly back = manager.disassemble(id);
+            for (BlockPos p : BlockPos.betweenClosed(origin.offset(-7, 0, -15), origin.offset(7, 10, 7))) {
+                level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            }
+            String all = "alturas " + java.util.Arrays.toString(y) + ", carga " + java.util.Arrays.toString(charge) + ", " + seen + ", " + watts + " kW, " + back.alignment();
+            helper.assertTrue(seen.equals(List.of("NONE true", "vazia OFF", "sobrou 0", "CRAFT [] true")), all);
+            helper.assertTrue(y[1] - y[0] > 8.0 && Math.abs(y[2] - y[1]) < 0.5 && Math.abs(y[3] - y[0]) < 0.5 && watts == 0.0 && charge[1] > charge[0] + 0.02, all);
         }).thenSucceed();
     }
 
