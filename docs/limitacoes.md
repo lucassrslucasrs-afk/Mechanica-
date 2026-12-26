@@ -10,9 +10,9 @@
 - A caldeira não explode: o fogo se regula, falta de água o apaga e uma válvula solta o excesso.
 - Num veículo montado, as máquinas não trabalham e os baús comuns não abrem: use o porta-malas. Funis não o alcançam enquanto montado, e o que ele leva não pesa.
 - Toda pilha cheia pesa 64 kg, seja de lã ou de ferro. A carga não muda de peso com o veículo montado.
-- Barcos: não há ondas nem correnteza, e a água do mundo não se mexe com eles. Água no casco não aparece desenhada, e some se o mundo for salvo e aberto de novo.
-- De pé num porão abaixo do nível da água, o jogo ainda acha que você está nadando. Sentado acima dela, não.
+- Barcos: não há ondas nem correnteza, e a água do mundo não se mexe com eles. A água no casco some se o mundo for salvo e aberto de novo.
 - Escadas, lajes e portas não vedam um casco. Quebrar blocos de um barco montado não é possível, então ele não fura.
+- Navio: tem 64 blocos de comprimento no máximo, e a carga posta com ele já montado não entra no peso.
 - Não há reboque nem articulação: o caminhão é um corpo só.
 - A luz dos faróis só é desenhada: não impede monstros de nascer. Ela não gasta energia, e a de veículos a mais de 64 blocos não aparece.
 - A lataria inclinada não tem peça de canto, e o para-brisa é aberto dos lados.

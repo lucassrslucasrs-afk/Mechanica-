@@ -78,7 +78,7 @@ final class TestDrive {
             new Ride("lancha", 300, 3, 9.0F, 130.0F, List.of(new Leg(80, 0, 0, 0, 10), new Leg(120, 1, 0, 0, 50), new Leg(60, 1, 1, 0, 30), new Leg(60, 1, -1, 0, 30), new Leg(100, 0, 0, 1, 0), new Leg(80, -1, 0, 0, 20), new Leg(60, 0, 0, 1, 0))),
             new Ride("afunda", 318, 3, 11.0F, 60.0F, List.of(new Leg(160, 0, 0, 0, 60))),
             // por ultimo o piloto desce ao porao, com a agua do mundo acima dos pes dele
-            new Ride("navio", 420, 10, 42.0F, 60.0F, List.of(new Leg(100, 0, 0, 0, 5), new Leg(400, 1, 0, 0, 50), new Leg(200, 1, 1, 0, 50), new Leg(400, 0, 0, 1, 10), new Leg(80, 0, 0, 0, 10, HOLD))));
+            new Ride("navio", 420, 10, 42.0F, 60.0F, List.of(new Leg(100, 0, 0, 0, 5), new Leg(400, 1, 0, 0, 50), new Leg(100, 1, 1, 0, 50), new Leg(400, 0, 0, 1, 10), new Leg(80, 0, 0, 0, 10, HOLD))));
     /** Roda so estes, se alguem pediu: a mensagem do envio tem [so:nome,nome]. */
     private static final Set<String> ONLY = only(System.getenv("VITRINE_MSG"));
 

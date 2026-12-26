@@ -185,7 +185,7 @@ A [cola forte](nucleo-de-fisica.md) também prende blocos ao veículo.
 - **Fora de estrada:** rodas de 3 blocos com mola macia e dois motores pesados numa engrenagem grande; sobe degraus de 1 bloco.
 
 ### Tamanho e carga
-- Um veículo pode ter até **64 blocos** de lado, **2048 blocos** e 10 mil toneladas. O administrador pode mudar em `mechanica-server.toml`.
+- Um veículo pode ter até **64 blocos** de lado, **4096 blocos** e 10 mil toneladas. O administrador pode mudar em `mechanica-server.toml`; um mundo criado antes guarda o limite antigo, 2048, até alguém mudar.
 - Baú, contêiner, caixa a granel e reservatório **pesam o que levam**: 64 kg por pilha cheia, e 100 kg por balde de água. O peso é contado ao montar. O porta-malas não conta.
 - Com vários eixos, ligue por barras também os do meio. Cada um vira conforme a distância até as rodas que não viram.
 
@@ -198,6 +198,15 @@ A [cola forte](nucleo-de-fisica.md) também prende blocos ao veículo.
 - **Água no casco:** entra pela borda se ela afundar. Com a borda de novo fora da água, uma bomba esvazia o porão em cerca de meio minuto.
 - **Onde montar:** já em cima da água. `G`, parado, desmonta ali mesmo.
 - **Lancha** (lição do manual): casco de 5 × 9, motor montado por peças, quatro lugares. Chegou a 50 km/h.
+
+### Navios
+- **Porões:** paredes de casco de lado a lado separam o porão em partes. Todas somam na flutuação.
+- **Andar no porão:** com o casco sem furos você anda e respira lá dentro, mesmo abaixo da linha da água. Com o porão meio cheio, a água volta a valer.
+- **Vários motores:** cada um com o seu eixo vedado e a sua hélice, um de cada lado. O mesmo painel comanda todos.
+- **Leme:** empilhe vários, um em cima do outro, atrás de cada hélice. Basta ligar um deles ao painel.
+- **Carga:** encha os baús antes de montar. "Borda quase na água" quer dizer que falta pouco para ele encher.
+- **Navio pequeno** (lição do manual): 7 × 24, dois porões.
+- **Navio de carga:** 11 × 44, três porões carregados, dois motores industriais, 99 toneladas ao todo, hélices de 3 blocos e quatro lemes de cada lado. Chegou a 32 km/h.
 
 ### Outros
 - **Helicóptero:** motor, Eixo de Curva para cima, um eixo e dois rotores de 9 blocos, em cima do meio do peso. Se o peso estiver longe do rotor, o jogo avisa ao montar.

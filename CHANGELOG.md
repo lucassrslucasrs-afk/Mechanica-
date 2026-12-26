@@ -1,6 +1,11 @@
 # Mudanças
 
 ## Em desenvolvimento
+- **Navios:** um veículo agora pode ter até 4096 blocos, o dobro de antes.
+- **Porão seco de verdade:** dentro de um casco abaixo da linha da água dá para andar e respirar, e a tela não fica azul. Se o porão encher até a metade, a água volta a valer e a aparecer lá dentro.
+- **Lemes empilhados** viram juntos. Um navio grande precisa de vários.
+- **Aviso novo:** borda quase na água.
+- **Lição nova no manual:** um navio.
 - **Barcos:** um casco sem furos boia pelo que desloca de água. Pesado demais, a água passa da borda, ele enche e afunda.
 - **Peças novas:** casco e proa de barco, que se pintam com corante; eixo vedado, que atravessa o casco; hélice de barco em dois tamanhos; e leme, ligado ao painel por barras.
 - **Tudo que é montado agora sente a água:** madeira boia, pedra afunda.

@@ -330,8 +330,8 @@ public final class ManualGameTests {
             }
         }).thenIdle(40).thenExecute(() -> {
             double water = floor.getY() + 5 + 8.0 / 9.0;
-            String seen = "dentro a " + (water - pigs[0].getY()) + " m, na agua " + pigs[0].isInWater() + "; fora na agua " + pigs[1].isInWater() + "; painel " + manager.panel(id).warnings();
-            boolean ok = water - pigs[0].getY() > 0.3 && !pigs[0].isInWater() && !pigs[0].isUnderWater() && pigs[1].isInWater();
+            String seen = "dentro a " + (water - pigs[0].getY()) + " m, na agua " + pigs[0].isInWater() + ", olhos " + pigs[0].isEyeInFluid(net.minecraft.tags.FluidTags.WATER) + "; fora na agua " + pigs[1].isInWater() + "; painel " + manager.panel(id).warnings();
+            boolean ok = water - pigs[0].getY() > 0.3 && !pigs[0].isInWater() && water > pigs[0].getEyeY() && !pigs[0].isEyeInFluid(net.minecraft.tags.FluidTags.WATER) && pigs[1].isInWater();
             pigs[0].discard();
             pigs[1].discard();
             manager.disassemble(id);
