@@ -96,8 +96,27 @@ public final class VehicleBuilder {
      * @param propellers bloco de cada motor, na ordem de {@link VehicleParts#engines}, em que cada helice aparece duas vezes, e depois na de {@link VehicleParts#screws}
      * @param lines ligacao dos motores com as helices
      * @param surfaces superficie movel de cada bloco ligado ao painel, pelo indice em {@link FlightControls}
+     * @param wired articulacoes ligadas ao painel
+     * @param powered articulacoes ligadas a um motor
      */
-    public record Built(VehicleParts parts, List<GridPos> propellers, List<PropellerLine> lines, Map<GridPos, Integer> surfaces) {
+    public record Built(VehicleParts parts, List<GridPos> propellers, List<PropellerLine> lines, Map<GridPos, Integer> surfaces, Set<GridPos> wired, Set<GridPos> powered) {
+        /** Um braco leva comando e forca de uma junta dele para as outras; a de chassi precisa da propria barra. */
+        public Set<Joint> reached(Limbs limbs, boolean force) {
+            Set<Joint> out = new HashSet<>();
+            Set<GridPos> direct = force ? powered : wired;
+            limbs.joints().stream().filter(j -> j.blocks().stream().anyMatch(direct::contains)).forEach(out::add);
+            boolean more = true;
+            while (more) {
+                more = false;
+                for (Joint j : limbs.joints()) {
+                    if (!j.kind().steered() && !out.contains(j) && out.stream().anyMatch(o -> !o.kind().steered() && (o.child() == j.parent() || o.parent() == j.child() || o.parent() == j.parent()))) {
+                        more = out.add(j);
+                    }
+                }
+            }
+            return out;
+        }
+
         /** Rotacao de cada eixo que leva forca as helices (rad/s), pelo lado positivo do eixo da grade. */
         public Map<GridPos, Double> shafts() {
             Map<GridPos, Double> out = new HashMap<>();
@@ -141,7 +160,7 @@ public final class VehicleBuilder {
         List<GridPos> wheels = blocks.keySet().stream().filter(p -> blocks.get(p).kind() == VehicleBlock.Kind.WHEEL).toList();
         VehicleParts parts = new VehicleParts(engines, jets(), thrusters(), count(VehicleBlock.Kind.GYRO), count(VehicleBlock.Kind.COMPRESSOR), wings, controls(movable, loose.keySet(), surfaces), aerostat(gasKg), null, wheels(wheels, steered, drive.geared(), drive.tied(steered)), screws, rudders(steered), ballast(), driveSet(drive, wheels, propellers), tracks(wheels, steered, drive.crossed()),
                 faults(lines, !loose.isEmpty()), watts);
-        return new Built(parts, List.copyOf(propellers), lines, Map.copyOf(surfaces));
+        return new Built(parts, List.copyOf(propellers), lines, Map.copyOf(surfaces), drive.wired(), drive.powered());
     }
 
     private int count(VehicleBlock.Kind kind) {
@@ -277,7 +296,15 @@ public final class VehicleBuilder {
         /** As duas esteiras giram presas uma na outra. */
         STIFF_TRACKS,
         /** Esteira sem tensor. */
-        LOOSE_TRACK
+        LOOSE_TRACK,
+        /** Os dois lados de uma articulacao se tocam por outro caminho: ela nao dobra. */
+        STUCK_JOINT,
+        /** Articulacao sem barra ate o painel. */
+        NO_JOINT_CONTROL,
+        /** Braco sem eixo do motor. */
+        NO_JOINT_POWER,
+        /** Braco que nao ergue o proprio peso. */
+        HEAVY_ARM
     }
 
     private static Advice ground(Vehicle vehicle) {
@@ -291,10 +318,27 @@ public final class VehicleBuilder {
         if (parts.lines().stream().anyMatch(DriveLine::jammed)) {
             return Advice.JAMMED;
         }
-        if (parts.wheels().stream().anyMatch(w -> w.steer() != 0.0)) {
+        if (vehicle.bends() || parts.wheels().stream().anyMatch(w -> w.steer() != 0.0)) {
             return Advice.NONE;
         }
         return vehicle.trackSteering() != TrackRow.Steering.NONE ? Advice.NONE : parts.tracks().stream().anyMatch(TrackRow::linked) ? Advice.STIFF_TRACKS : Advice.NO_STEERING;
+    }
+
+    /** O que falta numa articulacao; {@code NONE} se nada. @param moving nulo se nenhuma dobra */
+    public static Advice joints(Built built, Limbs limbs, Articulation moving) {
+        if (limbs == null) {
+            return Advice.NONE;
+        }
+        if (!limbs.stuck().isEmpty()) {
+            return Advice.STUCK_JOINT;
+        }
+        if (!built.reached(limbs, false).containsAll(limbs.joints())) {
+            return Advice.NO_JOINT_CONTROL;
+        }
+        if (!built.reached(limbs, true).containsAll(limbs.joints().stream().filter(j -> !j.kind().steered()).toList())) {
+            return Advice.NO_JOINT_POWER;
+        }
+        return moving != null && moving.load() > 1.0 ? Advice.HEAVY_ARM : Advice.NONE;
     }
 
     /** Confere as ligacoes, o peso embaixo do rotor de um helicoptero e o equilibrio de um aviao na velocidade de cruzeiro. */

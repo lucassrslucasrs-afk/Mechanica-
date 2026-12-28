@@ -23,7 +23,7 @@ class MovingPartsTest {
     private static final Set<String> RIGS = Stream.of(Stream.concat(Stream.of("air_bag", "damper_rod"), Stream.of(com.mechanica.structures.vehicle.Brake.values()).map(com.mechanica.structures.vehicle.Brake::id)), Stream.of(Spring.values()).map(Spring::id),
             Stream.of(SuspensionKind.values()).map(k -> "arm_" + k.name().toLowerCase(java.util.Locale.ROOT))).flatMap(s -> s).collect(java.util.stream.Collectors.toSet());
     /** Esteiras: rodas, bracos e um elo por tipo. */
-    private static final Set<String> TRACKS = Stream.concat(Stream.of("track_spring", "track_arm", "track_sprocket_wheel", "track_idler_wheel", "track_tensioner_wheel", "track_roller_wheel", "track_carrier_wheel"),
+    private static final Set<String> TRACKS = Stream.concat(Stream.of("track_spring", "track_arm", "track_sprocket_wheel", "track_idler_wheel", "track_tensioner_wheel", "track_roller_wheel", "track_carrier_wheel", "articulated_joint_front", "arm_joint_front", "turntable_front"),
             com.mechanica.structures.vehicle.Tire.TRACKS.stream().map(t -> "link_" + t.id())).collect(java.util.stream.Collectors.toSet());
     /** Desenhadas pelo pistao, que precisa saber onde a estrutura esta. */
     private static final Set<String> PISTON = Set.of("screw_head", "screw_rod", "cable_pulse", "cable_ring", "cable_stub", "bar_yoke", "bar_tube");

@@ -8,6 +8,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 import org.joml.Vector3d;
 import org.joml.Vector3dc;
 
@@ -59,7 +60,11 @@ public final class CollisionWorld {
         final Vector3d min = new Vector3d();
         final Vector3d max = new Vector3d();
 
-        Entry(int id, RigidBody body, BodyShape shape) {
+        /** O corpo inteiro, se este e uma parte dele. */
+        final Entry whole;
+
+        Entry(int id, RigidBody body, BodyShape shape, Entry whole) {
+            this.whole = whole;
             this.id = id;
             this.body = body;
             this.shape = shape;
@@ -69,6 +74,15 @@ public final class CollisionWorld {
             double y = Math.max(c.y() - b.min().y(), b.max().y() + 1 - c.y());
             double z = Math.max(c.z() - b.min().z(), b.max().z() + 1 - c.z());
             this.radius = Math.sqrt(x * x + y * y + z * z);
+        }
+
+        /** Velocidade que o peso e as outras forcas somam por segundo. */
+        double pull() {
+            return whole == null ? body.force().length() / body.massKg() : whole.pull();
+        }
+
+        boolean sameBody(Entry other) {
+            return (whole == null ? this : whole) == (other.whole == null ? other : other.whole);
         }
 
         double maxPointSpeed() {
@@ -134,8 +148,30 @@ public final class CollisionWorld {
             throw new IllegalArgumentException("body e shape obrigatorios");
         }
         int id = nextId++;
-        entries.put(id, new Entry(id, body, shape));
+        entries.put(id, new Entry(id, body, shape, null));
         return id;
+    }
+
+    /** Parte de um corpo que ja esta aqui: dorme e acorda com ele, e os dois nao se empurram. Retirar antes dele. */
+    public int add(RigidBody body, BodyShape shape, int whole) {
+        int id = nextId++;
+        entries.put(id, new Entry(id, body, shape, require(whole)));
+        return id;
+    }
+
+    /** Quanto uma parte entra em outra (m). @param ignored pontos do mundo que nao contam */
+    public double depth(int one, int other, Predicate<Vector3dc> ignored) {
+        Entry a = require(one);
+        Entry b = require(other);
+        bounds(a, 0.0);
+        bounds(b, 0.0);
+        double depth = 0.0;
+        if (overlap(a, b)) {
+            for (Contact c : touching(a, b, 0.0)) {
+                depth = ignored.test(c.point) ? depth : Math.max(depth, -c.separation);
+            }
+        }
+        return depth;
     }
 
     /** Retira o corpo; quem estava apoiado nele acorda. */
@@ -230,6 +266,9 @@ public final class CollisionWorld {
     }
 
     private static void wake(Entry e) {
+        if (e.whole != null) {
+            wake(e.whole);
+        }
         if (e.activity == Activity.SLEEPING) {
             e.activity = Activity.ACTIVE;
         }
@@ -244,6 +283,10 @@ public final class CollisionWorld {
         }
         contactCount = 0;
         for (Entry e : entries.values()) {
+            if (e.whole != null) {
+                e.activity = e.whole.activity; // ele veio antes na lista
+                continue;
+            }
             if (e.body.driven()) {
                 e.activity = e.maxPointSpeed() > 0.0 ? Activity.ACTIVE : Activity.SLEEPING;
                 continue;
@@ -269,7 +312,7 @@ public final class CollisionWorld {
             boolean several = entries.values().stream().filter(e -> e.activity == Activity.ACTIVE).count() > 1; // sozinho, nao ha a quem poupar
             for (Entry e : entries.values()) {
                 if (e.activity == Activity.ACTIVE) {
-                    double own = e.maxPointSpeed() + dt * e.body.force().length() / e.body.massKg();
+                    double own = e.maxPointSpeed() + dt * e.pull();
                     speed = own <= speed || several && own * dt > MAX_MOTION && alone(e, dt) ? speed : own;
                 }
             }
@@ -282,7 +325,7 @@ public final class CollisionWorld {
             }
         }
         for (Entry e : entries.values()) {
-            if (e.activity == Activity.ACTIVE && !e.body.driven()) {
+            if (e.activity == Activity.ACTIVE && !e.body.driven() && e.whole == null) {
                 rest(e, dt);
             }
             e.body.clearForces();
@@ -296,7 +339,7 @@ public final class CollisionWorld {
             return false;
         }
         for (Entry other : entries.values()) {
-            if (other != e) {
+            if (!other.sameBody(e)) {
                 bounds(other, margin(other, dt));
                 if (overlap(e, other)) {
                     return false;
@@ -316,10 +359,12 @@ public final class CollisionWorld {
         for (Entry e : all) {
             bounds(e, margin(e, dt));
             if (e.activity == Activity.ACTIVE && !e.body.driven() && touchesUnloaded(e)) {
-                e.frozenMargin = margin(e, dt);
-                freeze(e);
+                Entry inteiro = e.whole == null ? e : e.whole;
+                inteiro.frozenMargin = margin(e, dt);
+                freeze(inteiro);
             }
         }
+        all.stream().filter(e -> e.whole != null).forEach(e -> e.activity = e.whole.activity);
         Map<Pair, List<Contact>> found = new LinkedHashMap<>();
         for (Entry e : all) {
             if (e.activity == Activity.ACTIVE && !e.body.driven()) {
@@ -333,7 +378,7 @@ public final class CollisionWorld {
             for (int j = i + 1; j < all.size(); j++) {
                 Entry a = all.get(i);
                 Entry b = all.get(j);
-                if ((yields(a) || yields(b)) && (a.activity == Activity.ACTIVE || b.activity == Activity.ACTIVE) && overlap(a, b)) {
+                if (!a.sameBody(b) && (yields(a) || yields(b)) && (a.activity == Activity.ACTIVE || b.activity == Activity.ACTIVE) && overlap(a, b)) {
                     List<Contact> contacts = between(a, b, margin(a, dt) + margin(b, dt));
                     if (!contacts.isEmpty()) {
                         found.put(new Pair(a.id, b.id), contacts);
@@ -441,7 +486,7 @@ public final class CollisionWorld {
         if (e.activity != Activity.ACTIVE) {
             return BASE_MARGIN;
         }
-        double fall = dt * e.body.force().length() / e.body.massKg();
+        double fall = dt * e.pull();
         return BASE_MARGIN + dt * (e.maxPointSpeed() + fall);
     }
 
@@ -548,13 +593,17 @@ public final class CollisionWorld {
             }
         }
         // depressa, a folga alcanca o chao por baixo de um carro que so passa por cima dele: fica o que pode mesmo encostar neste passo
-        double fall = dt * e.body.force().length() / e.body.massKg();
+        double fall = dt * e.pull();
         Vector3d v = new Vector3d();
         out.removeIf(c -> c.separation > BASE_MARGIN + dt * (fall + Math.max(0.0, -e.body.velocityAt(c.point, v).dot(c.normal))));
         return ContactReducer.reduce(out);
     }
 
     private List<Contact> between(Entry a, Entry b, double margin) {
+        return ContactReducer.reduce(touching(a, b, margin));
+    }
+
+    private List<Contact> touching(Entry a, Entry b, double margin) {
         List<Contact> out = new ArrayList<>();
         boolean swap = a.shape.colliderCount() < b.shape.colliderCount();
         Entry big = swap ? b : a;
@@ -585,7 +634,7 @@ public final class CollisionWorld {
                 }
             }
         }
-        return ContactReducer.reduce(out);
+        return out;
     }
 
     private static final org.joml.Quaterniondc IDENTITY = new org.joml.Quaterniond();

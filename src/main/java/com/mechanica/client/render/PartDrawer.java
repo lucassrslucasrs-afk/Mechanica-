@@ -13,7 +13,13 @@ import com.mechanica.structures.minecraft.PropellerBlock;
 import com.mechanica.structures.minecraft.ScrewBlock;
 import com.mechanica.structures.minecraft.VehicleEngineBlock;
 import com.mechanica.structures.minecraft.SuspensionBlock;
+import com.mechanica.structures.minecraft.JointBlock;
+import com.mechanica.structures.minecraft.LevelStructureView;
 import com.mechanica.structures.minecraft.TrackBlock;
+import com.mechanica.structures.vehicle.JointKind;
+import com.mechanica.structures.vehicle.JointSpec;
+import com.mechanica.structures.vehicle.Limbs;
+import org.joml.Vector3d;
 import com.mechanica.structures.minecraft.WheelBlock;
 import com.mechanica.structures.vehicle.PropellerSize;
 import com.mechanica.structures.minecraft.VehiclePartBlockEntity;
@@ -110,6 +116,10 @@ public final class PartDrawer {
     /** Pecas de um bloco do mundo, como estao agora. */
     static void draw(BlockState state, int brakes, BlockPos pos, float partialTick, PoseStack poses, MultiBufferSource buffers, int light, int overlay) {
         double distance = poses.last().pose().getTranslation(new Vector3f()).length(); // no mundo, a camera e a origem
+        if (state.getBlock() instanceof JointBlock) {
+            joint(state, 0.0, poses, buffers, light, overlay, distance);
+            return;
+        }
         if (state.getBlock() instanceof TrackBlock) {
             track(state, 0.0, TrackDrawer.Drop.NONE, brakes, poses, buffers, light, overlay, distance);
             return;
@@ -142,6 +152,10 @@ public final class PartDrawer {
             draw(state, odd, angle / MovingParts.SLOW, steer / MovingParts.SLOW, poses, buffers, light, overlay, distance);
             return;
         }
+        if (state.getBlock() instanceof JointBlock) { // aqui o segundo angulo e quanto ela dobrou
+            joint(state, steer, poses, buffers, light, overlay, distance);
+            return;
+        }
         double drop = sag.here();
         if (state.getBlock() instanceof TrackBlock) {
             track(state, angle, sag, brakes, poses, buffers, light, overlay, distance);
@@ -162,7 +176,7 @@ public final class PartDrawer {
     /** Verdadeiro se o bloco tem alguma peca desenhada por aqui. */
     public static boolean moves(BlockState state) {
         ResourceLocation id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
-        return state.getBlock() instanceof WheelBlock || id.getNamespace().equals(MechanicaConstants.MOD_ID) && !MovingParts.of(shape(id.getPath(), state)).isEmpty();
+        return state.getBlock() instanceof WheelBlock || state.getBlock() instanceof JointBlock || id.getNamespace().equals(MechanicaConstants.MOD_ID) && !MovingParts.of(shape(id.getPath(), state)).isEmpty();
     }
 
     /** Giro de um eixo como aparece na tela: ver {@link MovingParts#SLOW}. */
@@ -177,6 +191,10 @@ public final class PartDrawer {
      * @param work caminho da ferramenta ou da esteira; juntas e inversores o calculam sozinhos
      */
     public static void drawModel(BlockState state, boolean odd, double shaft, double work, PoseStack poses, MultiBufferSource buffers, int light, int overlay) {
+        if (state.getBlock() instanceof JointBlock) {
+            joint(state, 0.0, poses, buffers, light, overlay, EVERY_FACE);
+            return;
+        }
         if (state.getBlock() instanceof TrackBlock) {
             track(state, shaft / MovingParts.SLOW, TrackDrawer.Drop.NONE, 0, poses, buffers, light, overlay, EVERY_FACE);
             return;
@@ -248,6 +266,24 @@ public final class PartDrawer {
         poses.popPose();
     }
 
+    /** O lado de uma articulacao que se mexe. @param angle em volta do eixo do bloco: ver {@link Limbs#own} */
+    private static void joint(BlockState state, double angle, PoseStack poses, MultiBufferSource buffers, int light, int overlay, double distance) {
+        JointSpec spec = JointBlock.spec(state);
+        Quaternionf turned = rotation(state);
+        Vector3f local = spec.kind() == JointKind.TURNTABLE ? new Vector3f(0.0F, 0.0F, -1.0F) : spec.kind() == JointKind.CHASSIS || spec.rolled() ? new Vector3f(0.0F, 1.0F, 0.0F) : new Vector3f(1.0F, 0.0F, 0.0F);
+        Vector3f seen = turned.transform(new Vector3f(local));
+        Vector3d own = Limbs.own(spec, LevelStructureView.toFace(state.getValue(JointBlock.FACING)));
+        float way = seen.x * own.x + seen.y * own.y + seen.z * own.z < 0.0 ? -1.0F : 1.0F;
+        poses.pushPose();
+        around(poses, turned);
+        around(poses, new Quaternionf().rotationAxis(way * (float) angle, local.x, local.y, local.z));
+        if (spec.kind() == JointKind.ARM && spec.rolled()) {
+            around(poses, new Quaternionf().rotationZ(QUARTER));
+        }
+        model(spec.kind().id() + "_front", poses, buffers, 1.0F, 1.0F, 1.0F, light, overlay, distance);
+        poses.popPose();
+    }
+
     /** Roda de esteira e os elos que passam por ela. @param angle giro em volta do lado positivo do eixo do mundo (rad) */
     private static void track(BlockState state, double angle, TrackDrawer.Drop drop, int brakes, PoseStack poses, MultiBufferSource buffers, int light, int overlay, double distance) {
         Quaternionf turned = rotation(state);
@@ -313,6 +349,7 @@ public final class PartDrawer {
         Arrays.stream(SuspensionKind.values()).map(PartDrawer::arm).forEach(out::add);
         Arrays.stream(Brake.values()).map(Brake::id).forEach(out::add);
         out.addAll(TrackDrawer.models());
+        Arrays.stream(JointKind.values()).map(k -> k.id() + "_front").forEach(out::add);
         return out;
     }
 

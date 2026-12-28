@@ -18,6 +18,7 @@ import com.mechanica.structures.sync.PartMotions;
 import com.mechanica.structures.sync.StructureReplica;
 import com.mechanica.structures.vehicle.EngineSize;
 import com.mechanica.structures.vehicle.Instruments;
+import com.mechanica.structures.vehicle.Limbs;
 import com.mechanica.structures.vehicle.PilotActions;
 import com.mechanica.structures.vehicle.PilotKeys;
 import io.netty.handler.codec.DecoderException;
@@ -55,7 +56,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 /** Pacotes das estruturas. O cliente nunca informa estado: so pede para sentar e diz que teclas o piloto aperta. */
 public final class StructureNetwork {
     private static final double FUEL_REACH = 8.0;
-    private static final String VERSION = "17";
+    private static final String VERSION = "18";
     /** Limite de memoria ao ler o NBT recebido. */
     private static final long MAX_NBT_BYTES = 64L * 1024 * 1024;
 
@@ -147,6 +148,7 @@ public final class StructureNetwork {
                     buf.writeByte(p.keys.forward());
                     buf.writeByte(p.keys.side());
                     buf.writeByte(p.keys.vertical());
+                    buf.writeByte(p.keys.arms());
                     buf.writeBoolean(p.actions.engine());
                     buf.writeByte(p.actions.shift());
                     buf.writeBoolean(p.actions.clutch());
@@ -159,7 +161,7 @@ public final class StructureNetwork {
                     buf.writeBoolean(p.actions.lock());
                     buf.writeBoolean(p.actions.park());
                 },
-                buf -> new KeysPayload(new PilotKeys(buf.readByte(), buf.readByte(), buf.readByte()),
+                buf -> new KeysPayload(new PilotKeys(buf.readByte(), buf.readByte(), buf.readByte(), buf.readUnsignedByte()),
                         new PilotActions(buf.readBoolean(), buf.readByte(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean())));
 
         @Override
@@ -356,7 +358,7 @@ public final class StructureNetwork {
         }
         StructureManager manager = StructureManager.get(player.serverLevel());
         StructureRecord<BlockSnapshot> record = manager.record(entity.structureId()).orElse(null);
-        if (record == null || !record.structure().parts().containsKey(p.engine) || !near(player, record.state(), record, p.engine)) {
+        if (record == null || !record.structure().parts().containsKey(p.engine) || !near(player, manager.where(entity.structureId(), p.engine))) {
             return;
         }
         if (!StructureAccess.allowed(player, record, p.engine)) {
@@ -374,10 +376,8 @@ public final class StructureNetwork {
     }
 
     /** Se o bloco esta ao alcance da mao, com a mesma folga que o jogo da. */
-    private static boolean near(ServerPlayer player, BodyState state, StructureRecord<BlockSnapshot> record, GridPos part) {
-        org.joml.Vector3d at = new org.joml.Vector3d(part.x() + 0.5, part.y() + 0.5, part.z() + 0.5).sub(StructureBody.massOf(record.structure()).center());
-        state.orientation().transform(at).add(state.position());
-        return player.getEyePosition().distanceTo(new Vec3(at.x, at.y, at.z)) <= FUEL_REACH;
+    private static boolean near(ServerPlayer player, org.joml.Vector3d at) {
+        return at != null && player.getEyePosition().distanceTo(new Vec3(at.x, at.y, at.z)) <= FUEL_REACH;
     }
 
     private static void receiveKeys(KeysPayload p, IPayloadContext context) {
@@ -485,8 +485,13 @@ public final class StructureNetwork {
             entity.setCabin(VehicleBlocks.cabinOf(s));
             entity.setCores(VehicleBlocks.coresOf(s));
             entity.setHold(Hulls.of(s, null).dry());
+            Limbs limbs = entity.held() ? null : VehicleLimbs.of(s, VehicleBlocks.partsOf(s), entity.cabin());
+            if (limbs != null) {
+                Map<GridPos, Integer> turns = motions.turns();
+                entity.setJoints(limbs.joints().stream().mapToInt(j -> turns.get(j.blocks().get(0))).toArray(), VehicleLimbs.of(s, VehicleBlocks.partsOf(s), entity.cabin()));
+            }
             entity.setReplica(new StructureReplica(shape, StructureBody.massOf(s), BodyState.atRest(
-                    new org.joml.Vector3d(entity.getX(), entity.getY(), entity.getZ()))));
+                    new org.joml.Vector3d(entity.getX(), entity.getY(), entity.getZ())), limbs, limbs == null ? List.of() : VehicleLimbs.shapes(s, limbs)));
         } catch (DataCorruptionException | IOException | RuntimeException e) {
             Mechanica.LOGGER.error("[mechanica] Dados de estrutura invalidos ignorados", e);
         }

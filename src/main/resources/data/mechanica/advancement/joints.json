@@ -1,0 +1,65 @@
+{
+  "parent": "mechanica:machining",
+  "display": {
+    "icon": {
+      "id": "mechanica:arm_joint"
+    },
+    "title": {
+      "translate": "technology.mechanica.joints"
+    },
+    "description": {
+      "translate": "technology.mechanica.joints.about"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "articulated_joint": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:machining": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:articulated_joint"
+          }
+        ]
+      }
+    },
+    "arm_joint": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:machining": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:arm_joint"
+          }
+        ]
+      }
+    }
+  }
+}

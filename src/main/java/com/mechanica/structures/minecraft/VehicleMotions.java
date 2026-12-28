@@ -13,6 +13,7 @@ import com.mechanica.structures.vehicle.DriveLine;
 import com.mechanica.structures.vehicle.DriveSet;
 import com.mechanica.structures.vehicle.Engine;
 import com.mechanica.structures.vehicle.Jet;
+import com.mechanica.structures.vehicle.Limbs;
 import com.mechanica.structures.vehicle.Screw;
 import com.mechanica.structures.vehicle.Vehicle;
 import com.mechanica.structures.vehicle.VehicleBlock;
@@ -32,7 +33,7 @@ import org.joml.Vector3dc;
 
 /**
  * Pecas que se mexem num veiculo, numeradas do mesmo jeito no servidor e no cliente: primeiro as que giram ou inclinam, depois as que
- * acompanham o volante, as saidas das embreagens e caixas de marchas, as molas das rodas (m) e, por ultimo, quanto os motores trabalham.
+ * acompanham o volante, as saidas das embreagens e caixas de marchas, as molas das rodas (m), as articulacoes e, por ultimo, quanto os motores trabalham.
  */
 final class VehicleMotions {
     private static final double GYRO_SPIN = 12.0;
@@ -44,6 +45,7 @@ final class VehicleMotions {
     /** Lado de saida das embreagens e caixas de marchas, que gira diferente da entrada. */
     private final SortedMap<GridPos, Face> outputs = new TreeMap<>();
     private final List<GridPos> springs = new ArrayList<>();
+    private final List<GridPos> joints = new ArrayList<>();
 
     VehicleMotions(AssembledStructure<BlockSnapshot> structure, SortedMap<GridPos, VehicleBlock> blocks) {
         this.blocks = blocks;
@@ -63,11 +65,14 @@ final class VehicleMotions {
             if (b != null && b.kind() == VehicleBlock.Kind.WHEEL) {
                 springs.add(pos);
             }
+            if (b != null && b.kind() == VehicleBlock.Kind.JOINT) {
+                joints.add(pos);
+            }
         });
     }
 
     boolean isEmpty() {
-        return moving.isEmpty() && turning.isEmpty();
+        return moving.isEmpty() && turning.isEmpty() && joints.isEmpty();
     }
 
     int size() {
@@ -76,7 +81,7 @@ final class VehicleMotions {
 
     /** Numero de quanto os motores trabalham, de 0 a 1. */
     int effort() {
-        return firstSpring() + springs.size();
+        return firstSpring() + springs.size() + joints.size();
     }
 
     private int firstSpring() {
@@ -88,10 +93,11 @@ final class VehicleMotions {
         return numbers(moving, 0);
     }
 
-    /** Numero do angulo do volante de cada roda e painel, ou do giro da saida de cada embreagem e caixa de marchas. */
+    /** Numero do angulo do volante de cada roda e painel, do giro da saida de cada embreagem e caixa de marchas, ou de quanto uma articulacao dobrou. */
     Map<GridPos, Integer> turns() {
         Map<GridPos, Integer> out = numbers(turning, moving.size());
         out.putAll(numbers(outputs.keySet(), moving.size() + turning.size()));
+        out.putAll(numbers(joints, firstSpring() + springs.size()));
         return out;
     }
 
@@ -116,8 +122,8 @@ final class VehicleMotions {
         return new PartMotions(spins);
     }
 
-    /** O que cada peca faz agora: ver {@link PartMotions}. O sentido e o do lado positivo do eixo da grade. @param generators giro do que so produz energia (rad/s) */
-    float[] read(VehicleBuilder.Built built, Vehicle vehicle, RigidBody body, Map<GridPos, Double> generators) {
+    /** O que cada peca faz agora: ver {@link PartMotions}. O sentido e o do lado positivo do eixo da grade. @param generators giro do que so produz energia (rad/s) @param limbs nulo se ele nao se dobra */
+    float[] read(VehicleBuilder.Built built, Vehicle vehicle, RigidBody body, Map<GridPos, Double> generators, Limbs limbs) {
         float[] out = new float[size()];
         if (built == null) {
             return out;
@@ -159,6 +165,12 @@ final class VehicleMotions {
         for (int i = 0; i < springs.size(); i++) {
             out[last++] = (float) vehicle.sag(i);
         }
+        for (int j = 0; limbs != null && j < limbs.joints().size(); j++) {
+            for (GridPos p : limbs.joints().get(j).blocks()) {
+                out[last + joints.indexOf(p)] = (float) (limbs.joints().get(j).sense() * limbs.angle(j));
+            }
+        }
+        last += joints.size();
         out[last] = (float) vehicle.effort();
         return out;
     }

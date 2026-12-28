@@ -3,6 +3,8 @@ package com.mechanica.client.structure;
 import com.mechanica.client.ClientConfig;
 import com.mechanica.registry.ModInstruments;
 import com.mechanica.structures.entity.StructureEntity;
+import com.mechanica.structures.vehicle.Joint;
+import com.mechanica.structures.vehicle.Limbs;
 import com.mechanica.structures.vehicle.FlightReading;
 import com.mechanica.structures.vehicle.GearReading;
 import com.mechanica.structures.vehicle.Instruments;
@@ -50,7 +52,7 @@ final class VehicleHud {
                 || entity.instruments() == null) {
             return;
         }
-        List<Line> lines = lines(entity.instruments(), Math.max(0.0, entity.waterLevel() - entity.getBoundingBox().maxY));
+        List<Line> lines = lines(entity.instruments(), Math.max(0.0, entity.waterLevel() - entity.getBoundingBox().maxY), arms(entity));
         int width = lines.stream().mapToInt(line -> mc.font.width(line.text)).max().orElse(0);
         graphics.fill(MARGIN - PAD, MARGIN - PAD, MARGIN + width + PAD, MARGIN + lines.size() * LINE + PAD - 1, background());
         int y = MARGIN;
@@ -65,7 +67,23 @@ final class VehicleHud {
         return (int) Math.round(OPAQUE * ClientConfig.HUD_OPACITY.getAsDouble()) << ALPHA_SHIFT | GLASS;
     }
 
-    private static List<Line> lines(Instruments i, double depth) {
+    /** Que teclas mexem em cada junta, e o angulo dela. */
+    private static List<Line> arms(StructureEntity entity) {
+        Limbs limbs = entity.replica() == null ? null : entity.replica().limbs();
+        if (limbs == null) {
+            return List.of();
+        }
+        List<Line> out = new ArrayList<>();
+        for (int j = 0; j < limbs.joints().size(); j++) {
+            Joint k = limbs.joints().get(j);
+            long degrees = Math.round(Math.toDegrees(Math.IEEEremainder(limbs.angle(j), 2.0 * Math.PI)));
+            out.add(new Line(k.kind().steered() ? Component.translatable("vehicle.mechanica.joint.bend", degrees)
+                    : Component.translatable("vehicle.mechanica.joint.hud." + k.kind().name().toLowerCase(Locale.ROOT), degrees, VehicleInput.ARMS.get(2 * k.channel()).getTranslatedKeyMessage(), VehicleInput.ARMS.get(2 * k.channel() + 1).getTranslatedKeyMessage()), NORMAL));
+        }
+        return out;
+    }
+
+    private static List<Line> lines(Instruments i, double depth, List<Line> arms) {
         List<Line> out = new ArrayList<>();
         out.add(new Line(Component.translatable("vehicle.mechanica.kind." + i.kind().name().toLowerCase(Locale.ROOT)).append(": ")
                 .append(Component.translatable(i.state().translationKey())), NORMAL));
@@ -144,6 +162,7 @@ final class VehicleHud {
         if (i.brakes() > WARM) {
             out.add(new Line(Component.translatable("vehicle.mechanica.brakes", Math.round(100.0 * i.brakes())), i.warnings().contains(VehicleState.Warning.HOT_BRAKES) ? ALERT : NORMAL));
         }
+        out.addAll(arms);
         for (VehicleState.Warning w : VehicleState.Warning.values()) {
             if (i.warnings().contains(w)) {
                 out.add(new Line(Component.translatable("vehicle.mechanica.warning." + w.name().toLowerCase(Locale.ROOT), VehicleInput.ENGINE.getTranslatedKeyMessage()), ALERT));

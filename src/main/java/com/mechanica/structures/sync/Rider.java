@@ -13,6 +13,8 @@ public final class Rider {
 
     private final EntityCollision collision = new EntityCollision();
     private StructureReplica support;
+    /** Parte dela em que pisa. */
+    private int part;
     /** Ponto da estrutura em que a entidade pisava, na grade dela. */
     private final Vector3d foothold = new Vector3d();
 
@@ -24,7 +26,7 @@ public final class Rider {
 
     /** Ponto em que pisa, na grade da estrutura; so vale com {@link #support}. */
     public Vector3d foothold() {
-        return new Vector3d(foothold);
+        return support == null ? new Vector3d(foothold) : support.toMain(part, foothold);
     }
 
     /** Estrutura em que a entidade esta de pe, ou nulo. */
@@ -42,7 +44,8 @@ public final class Rider {
         Vector3d start = new Vector3d(before);
         if (support != null) {
             // acompanha o deslocamento do ponto em que pisava
-            start.add(support.current().toWorld(foothold, new Vector3d())).sub(support.previous().toWorld(foothold, new Vector3d()));
+            StructureReplica.Part under = support.part(part);
+            start.add(under.current().toWorld(foothold, new Vector3d())).sub(under.previous().toWorld(foothold, new Vector3d()));
         }
         Vector3d motion = new Vector3d(after).sub(before);
         StructureReplica standing = null;
@@ -50,12 +53,16 @@ public final class Rider {
             if (!near(s, start, motion, width, height)) {
                 continue;
             }
-            EntityCollision.Result r = collision.move(s.current(), s.shape(), start, width, height, motion);
-            motion = r.motion();
-            if (r.onGround()) {
-                standing = s;
-                // embaixo do centro, e nao do canto que tocou: a entidade nao gira com o conves e escorregaria nas curvas
-                s.current().toLocal(new Vector3d(start.x + motion.x, r.support().y, start.z + motion.z), foothold);
+            for (int i = 0; i < s.parts(); i++) {
+                StructureReplica.Part p = s.part(i);
+                EntityCollision.Result r = collision.move(p.current(), p.shape(), start, width, height, motion);
+                motion = r.motion();
+                if (r.onGround()) {
+                    standing = s;
+                    part = i;
+                    // embaixo do centro, e nao do canto que tocou: a entidade nao gira com o conves e escorregaria nas curvas
+                    p.current().toLocal(new Vector3d(start.x + motion.x, r.support().y, start.z + motion.z), foothold);
+                }
             }
         }
         support = standing;

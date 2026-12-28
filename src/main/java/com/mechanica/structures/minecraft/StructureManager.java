@@ -42,7 +42,9 @@ import com.mechanica.structures.sync.PoseSender;
 import com.mechanica.structures.sync.StepThrottle;
 import com.mechanica.structures.sync.StructureReplica;
 import com.mechanica.structures.vehicle.Ballast;
+import com.mechanica.structures.vehicle.Articulation;
 import com.mechanica.structures.vehicle.Cabin;
+import com.mechanica.structures.vehicle.Limbs;
 import com.mechanica.structures.vehicle.FrameLoad;
 import com.mechanica.structures.vehicle.Instruments;
 import com.mechanica.structures.vehicle.PilotActions;
@@ -68,6 +70,7 @@ import java.util.SortedMap;
 import java.util.TreeSet;
 import java.util.UUID;
 import java.util.WeakHashMap;
+import java.util.stream.IntStream;
 import java.util.function.UnaryOperator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -169,6 +172,10 @@ public final class StructureManager {
         Vector3d[] waiting;
         /** Nulo ate alguem abrir um. */
         VehicleTrunks trunks;
+        /** Partes que se mexem, ou nulo: ver {@link Limbs}. */
+        Limbs limbs;
+        List<BodyShape> limbShapes = List.of();
+        Articulation arms;
 
         Active(AssembledStructure<BlockSnapshot> structure, RigidBody body, BodyShape shape, int bodyId, Mount mount) {
             this.structure = structure;
@@ -201,6 +208,24 @@ public final class StructureManager {
             }
         }
 
+        /** Corpo que leva um bloco. */
+        RigidBody at(GridPos block) {
+            return arms == null ? body : arms.body(limbs.limbOf(block));
+        }
+
+        Vector3d center(GridPos block) {
+            Vector3d local = new Vector3d(block.x() + 0.5, block.y() + 0.5, block.z() + 0.5);
+            return at(block).toWorld(local, local);
+        }
+
+        /** O veiculo se dobra: cada parte vira um corpo preso no principal. */
+        void articulate(CollisionWorld world, Limbs found, List<BodyShape> shapes) {
+            limbs = found;
+            limbShapes = shapes;
+            arms = VehicleLimbs.activate(structure, limbs, shapes, built, body, world, bodyId);
+            vehicle.setLimbs(limbs, wheels.stream().mapToInt(limbs::limbOf).toArray(), limbs.joints().stream().anyMatch(j -> j.kind().steered()));
+        }
+
         /** Quanto o peso dobra o chassi; so de quem anda no chao: um casco e uma asa seguram o proprio peso. */
         void weigh() {
             if (vehicle.kind() == VehicleKind.GROUND) {
@@ -228,6 +253,9 @@ public final class StructureManager {
 
         /** Guarda combustivel e gas nos blocos deles. */
         List<GridPos> saveStores() {
+            if (arms != null) {
+                VehicleLimbs.save(limbs, stores);
+            }
             if (built != null) {
                 Map<GridPos, Double> tires = new LinkedHashMap<>();
                 Map<GridPos, Double> springs = new LinkedHashMap<>();
@@ -254,6 +282,10 @@ public final class StructureManager {
         }
 
         BodyState state() {
+            if (arms != null) { // o registro guarda o corpo como se ele estivesse reto: o meio do peso muda com os bracos
+                Vector3d center = body.toWorld(mass.center(), new Vector3d());
+                return new BodyState(center, body.orientation(), body.velocityAt(center, new Vector3d()), body.angularVelocity());
+            }
             return vehicle == null ? body.state() : vehicle.structureState(body);
         }
     }
@@ -377,13 +409,23 @@ public final class StructureManager {
         MassProperties mass = StructureBody.massOf(r.structure());
         RigidBody body = new RigidBody(mass, r.state());
         BodyShape shape = LevelTerrainView.shapeOf(r.structure());
-        Active a = new Active(r.structure(), body, shape, collisions.add(body, shape), r.mount());
+        Limbs limbs = r.mount() != null ? null : VehicleLimbs.of(r.structure(), VehicleBlocks.partsOf(r.structure()), VehicleBlocks.cabinOf(r.structure()));
+        boolean bends = limbs != null && limbs.size() > 1;
+        List<BodyShape> shapes = bends ? VehicleLimbs.shapes(r.structure(), limbs) : List.of();
+        Active a = new Active(r.structure(), body, shape, collisions.add(body, bends ? shapes.get(0) : shape), r.mount());
+        a.limbs = limbs;
+        if (bends) {
+            a.articulate(collisions, limbs, shapes);
+        }
         active.put(r.structure().id(), a);
         return a;
     }
 
     private void deactivate(UUID id) {
         Active a = active.remove(id);
+        if (a.arms != null) {
+            a.arms.remove();
+        }
         collisions.remove(a.bodyId);
         if (a.entity != null) {
             a.entity.discard();
@@ -446,7 +488,11 @@ public final class StructureManager {
     /** Onde os blocos ficariam se a estrutura fosse desmontada agora. */
     List<BlockPos> landing(UUID id) {
         Active a = active.get(id);
+        double[] bent = a.arms == null ? null : a.arms.straighten();
         StructureBody.Alignment fit = StructureBody.align(a.body);
+        if (bent != null) {
+            a.arms.restore(bent);
+        }
         return a.structure.parts().keySet().stream().map(fit.turn()::rotate)
                 .map(p -> new BlockPos(p.x() + fit.origin().x(), p.y() + fit.origin().y(), p.z() + fit.origin().z())).toList();
     }
@@ -457,8 +503,12 @@ public final class StructureManager {
         if (a == null) {
             throw new IllegalArgumentException("Estrutura inexistente: " + id);
         }
+        double[] bent = a.arms == null ? null : a.arms.straighten(); // so reto ele cabe na grade
         StructureBody.Alignment fit = StructureBody.align(a.body);
         if (fit.tiltRad() > MAX_ALIGN_ANGLE) {
+            if (bent != null) {
+                a.arms.restore(bent);
+            }
             return new Disassembly(fit, null);
         }
         a.saveStores();
@@ -496,7 +546,11 @@ public final class StructureManager {
                 flush();
                 activate(r);
             }
-            default -> { }
+            default -> {
+                if (bent != null) {
+                    a.arms.restore(bent);
+                }
+            }
         }
         return new Disassembly(fit, result);
     }
@@ -551,6 +605,9 @@ public final class StructureManager {
         a.body.setMass(a.mass); // o kit anterior podia ter gas
         a.saveStores();
         a.built = null;
+        if (a.arms != null) { // o kit nao se dobra
+            a.arms.straighten();
+        }
         a.vehicle = new Vehicle(TestKits.of(kind, a.mass, a.shape.bounds(), a.cabin.axes()), a.cabin.axes());
         collisions.wake(a.bodyId);
         return Equip.OK;
@@ -579,6 +636,10 @@ public final class StructureManager {
 
     public VehicleBuilder.Advice advice(UUID id) {
         Active a = active.get(id);
+        VehicleBuilder.Advice joints = a.built == null ? VehicleBuilder.Advice.NONE : VehicleBuilder.joints(a.built, a.limbs, a.arms);
+        if (joints != VehicleBuilder.Advice.NONE) {
+            return joints;
+        }
         double floats = a.hull.capacity() * Hulls.water();
         if (a.vehicle != null && a.vehicle.kind().floats() && a.mass.massKg() > floats) {
             return VehicleBuilder.Advice.SINKS;
@@ -597,6 +658,18 @@ public final class StructureManager {
     /** m/s; vazio se a estrutura nao existe. */
     Optional<Double> speed(UUID id) {
         return Optional.ofNullable(active.get(id)).map(a -> a.body.velocity().length());
+    }
+
+    /** Meio de um bloco montado, no mundo; nulo se ele nao existe. */
+    Vector3d where(UUID id, GridPos block) {
+        Active a = active.get(id);
+        return a == null ? null : a.center(block);
+    }
+
+    /** Angulo de cada articulacao (rad), da raiz para as pontas; vazio se ele nao se dobra. */
+    public double[] bends(UUID id) {
+        Active a = active.get(id);
+        return a == null || a.arms == null ? new double[0] : IntStream.range(0, a.limbs.joints().size()).mapToDouble(a.limbs::angle).toArray();
     }
 
     StructureView view() {
@@ -744,7 +817,7 @@ public final class StructureManager {
         }
         if (a.trunks == null) {
             a.trunks = new VehicleTrunks(a.structure, level.registryAccess(), (who, at) -> active.get(id) == a && who.level() == level
-                    && a.body.toWorld(new Vector3d(at.x() + 0.5, at.y() + 0.5, at.z() + 0.5), new Vector3d()).distance(who.getX(), who.getY(), who.getZ()) < TRUNK_REACH);
+                    && a.center(at).distance(who.getX(), who.getY(), who.getZ()) < TRUNK_REACH);
         }
         return a.trunks.open(pos, player);
     }
@@ -756,9 +829,10 @@ public final class StructureManager {
         if (state == null || !(state.getBlock() instanceof HatchBlock)) {
             return false;
         }
-        Vector3d from = a.body.toLocal(new Vector3d(player.getX(), player.getY() + 0.5 * player.getBbHeight(), player.getZ()), new Vector3d());
+        RigidBody its = a.at(pos);
+        Vector3d from = its.toLocal(new Vector3d(player.getX(), player.getY() + 0.5 * player.getBbHeight(), player.getZ()), new Vector3d());
         HatchBlock.pass(player, state, pos, from, cell -> !a.structure.parts().containsKey(cell) || LevelTerrainView.shape(a.structure.parts().get(cell).block().state()).boxes().isEmpty(),
-                p -> a.body.toWorld(new Vector3d(p), p));
+                p -> its.toWorld(new Vector3d(p), p));
         return true;
     }
 
@@ -878,8 +952,8 @@ public final class StructureManager {
                 if (time % PANEL_INTERVAL == 0 && a.vehicle != null && a.vehicle.instruments() != null) {
                     StructureNetwork.sendPanel(a.entity, panel(a.structure.id()));
                 }
-                if (time % (a.asleep ? MOTION_REFRESH : PANEL_INTERVAL) == 0 && !a.moving.isEmpty()) {
-                    float[] now = a.moving.read(a.built, a.vehicle, a.body, a.stores.generatorShafts());
+                if ((time % (a.asleep ? MOTION_REFRESH : PANEL_INTERVAL) == 0 || a.arms != null && !a.limbs.still()) && !a.moving.isEmpty()) {
+                    float[] now = a.moving.read(a.built, a.vehicle, a.body, a.stores.generatorShafts(), a.arms == null ? null : a.limbs);
                     if (time % MOTION_REFRESH == 0 || !Arrays.equals(now, a.motions)) {
                         a.motions = now;
                         StructureNetwork.sendMotions(a.entity, now);
@@ -940,7 +1014,7 @@ public final class StructureManager {
         if (a.hull.afloat() || a.hull.flooded() > 0.0 || hands.hold(a.structure.id())) {
             return false;
         }
-        return a.vehicle == null || !a.vehicle.running() && !a.vehicle.cranking() && a.keys.equals(PilotKeys.NONE) && a.vehicle.parts().aerostat() == null && a.vehicle.instruments() != null
+        return a.vehicle == null || !a.vehicle.running() && !a.vehicle.cranking() && a.keys.equals(PilotKeys.NONE) && a.vehicle.parts().aerostat() == null && a.vehicle.instruments() != null && (a.arms == null || a.limbs.still())
                 && a.manned == manned(a);
     }
 
@@ -962,6 +1036,11 @@ public final class StructureManager {
             a.vehicle.setFloor(floor(a));
         }
         double supply = a.built == null ? KIT_SUPPLY : a.stores.availableWatts(TICK_SECONDS);
+        if (a.arms != null && a.built != null) {
+            double watts = a.arms.tick(a.keys, a.vehicle.steering(), a.vehicle.running(), supply, TICK_SECONDS);
+            a.vehicle.setArms(watts, a.arms.overloaded(), a.arms.blocked());
+            a.vehicle.pose();
+        }
         a.vehicle.tick(a.body, manned ? a.keys : null, supply, air, level.getSeaLevel(), collisions.terrain(), TICK_SECONDS);
         a.cues.listen(level, a.body.position(), a.vehicle, a.built != null && a.built.parts().installedWatts() > 0.0, supply > 0.0, a.stores.crankWatts() == 0.0 && a.stores.electric().hasMotors());
         if (a.vehicle.running()) {
@@ -993,7 +1072,7 @@ public final class StructureManager {
 
     /** Vapor em cima de um motor quente demais. */
     private void steam(Active a, GridPos engine) {
-        Vector3d at = a.body.toWorld(new Vector3d(engine.x() + 0.5, engine.y() + 1.0, engine.z() + 0.5), new Vector3d());
+        Vector3d at = a.at(engine).toWorld(new Vector3d(engine.x() + 0.5, engine.y() + 1.0, engine.z() + 0.5), new Vector3d());
         Effects.steam(level, new Vec3(at.x, at.y, at.z), 2);
     }
 
@@ -1013,7 +1092,7 @@ public final class StructureManager {
         entity.setCabin(a.cabin);
         entity.setCores(VehicleBlocks.coresOf(a.structure));
         entity.setHold(a.hull.dry());
-        entity.setReplica(new StructureReplica(a.shape, a.mass, a.state()));
+        entity.setReplica(new StructureReplica(a.shape, a.mass, a.state(), a.limbs, a.limbShapes));
         if (level.addFreshEntity(entity)) {
             a.entity = entity;
             if (a.boarding != null && level.getPlayerByUUID(a.boarding) instanceof ServerPlayer pilot) {

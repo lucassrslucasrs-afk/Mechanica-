@@ -86,8 +86,8 @@ public final class Headlights {
     /** Ate bater em algo. */
     private static void beam(StructureEntity vehicle, StructureEntity.VisibleBlock lamp, Map<BlockPos, Integer> wanted) {
         Direction front = lamp.state().getValue(HeadlightBlock.FRONT);
-        Vector3d from = vehicle.replica().current().toWorld(new Vector3d(lamp.pos().x() + 0.5, lamp.pos().y() + 0.5, lamp.pos().z() + 0.5), new Vector3d());
-        Vector3d way = vehicle.replica().current().orientation().transform(new Vector3d(front.getStepX(), front.getStepY() - DROP, front.getStepZ())).normalize();
+        Vector3d from = vehicle.replica().bodyAt(lamp.pos()).toWorld(new Vector3d(lamp.pos().x() + 0.5, lamp.pos().y() + 0.5, lamp.pos().z() + 0.5), new Vector3d());
+        Vector3d way = vehicle.replica().bodyAt(lamp.pos()).orientation().transform(new Vector3d(front.getStepX(), front.getStepY() - DROP, front.getStepZ())).normalize();
         int next = 0;
         for (double d = 1.0; next < AHEAD.length; d += STEP) {
             BlockPos p = BlockPos.containing(from.x + way.x * d, from.y + way.y * d, from.z + way.z * d);

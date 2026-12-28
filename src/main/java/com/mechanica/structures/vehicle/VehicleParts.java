@@ -53,6 +53,10 @@ public record VehicleParts(List<Engine> engines, List<Jet> jets, List<Thruster> 
         this(engines, List.of(), List.of(), 0, 0, wings, controls, aerostat, extraDrag, wheels, List.of(), List.of(), List.of(), DriveSet.fixed(lines), List.of(), faults, installedWatts);
     }
 
+    VehicleParts withWheels(List<Wheel> now) {
+        return new VehicleParts(engines, jets, thrusters, gyros, compressors, wings, controls, aerostat, extraDrag, now, screws, rudders, ballast, drive, tracks, faults, installedWatts);
+    }
+
     /** Motores ligados a rodas na marcha mais forte; as ligacoes sao as mesmas em todas. */
     List<DriveLine> lines() {
         return drive.gears().get(0).lines();

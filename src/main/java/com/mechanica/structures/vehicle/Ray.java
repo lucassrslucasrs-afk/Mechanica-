@@ -3,6 +3,7 @@ package com.mechanica.structures.vehicle;
 import com.mechanica.physics.body.RigidBody;
 import com.mechanica.structures.selection.GridPos;
 import java.util.List;
+import java.util.function.Function;
 import org.joml.Vector3d;
 import org.joml.Vector3dc;
 
@@ -15,12 +16,24 @@ public final class Ray {
 
     /** O bloco mais proximo na mira, entre alguns de uma estrutura; nulo se nenhum. @param look direcao unitaria no mundo */
     public static Hit pick(List<GridPos> blocks, RigidBody body, Vector3dc eye, Vector3dc look, double reach) {
-        Vector3d from = body.toLocal(eye, new Vector3d());
-        Vector3d dir = body.orientation().transformInverse(look, new Vector3d());
+        return pick(blocks, p -> body, eye, look, reach);
+    }
+
+    /** @param bodies corpo que leva cada bloco */
+    public static Hit pick(List<GridPos> blocks, Function<GridPos, RigidBody> bodies, Vector3dc eye, Vector3dc look, double reach) {
+        RigidBody body = null;
+        Vector3d from = new Vector3d();
+        Vector3d dir = new Vector3d();
         Hit best = null;
         double nearest = reach;
         for (int i = 0; i < blocks.size(); i++) {
             GridPos p = blocks.get(i);
+            RigidBody its = bodies.apply(p);
+            if (its != body) {
+                body = its;
+                body.toLocal(eye, from);
+                body.orientation().transformInverse(look, dir);
+            }
             double d = enter(from, dir, p.x(), p.y(), p.z(), p.x() + 1.0, p.y() + 1.0, p.z() + 1.0);
             if (d <= nearest) {
                 nearest = d;

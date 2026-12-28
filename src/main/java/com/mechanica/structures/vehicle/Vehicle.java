@@ -15,7 +15,9 @@ import com.mechanica.physics.collision.TerrainView;
 import com.mechanica.physics.propulsion.AirState;
 import java.util.stream.Stream;
 import com.mechanica.mechanical.grid.Differential;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.function.Consumer;
 import java.util.function.ToDoubleFunction;
 import java.util.EnumSet;
 import java.util.List;
@@ -117,7 +119,14 @@ public final class Vehicle {
     /** Abaixo disso (m/s) a asa nao trabalha e o aviso de estol nao faz sentido. */
     private static final double MIN_AIRSPEED = 5.0;
 
-    private final VehicleParts parts;
+    private VehicleParts parts;
+    /** Partes que se mexem em relacao a das rodas, ou nulo; as rodas como foram montadas, e a parte de cada uma. */
+    private Limbs limbs;
+    private List<Wheel> straight = List.of();
+    private int[] limbOf;
+    private boolean bends;
+    private double extraWatts;
+    private EnumSet<VehicleState.Warning> extraWarnings = EnumSet.noneOf(VehicleState.Warning.class);
     private final FlightAxes axes;
     private final VehicleKind kind;
     private final Ignition ignition = new Ignition();
@@ -242,6 +251,47 @@ public final class Vehicle {
 
     public VehicleParts parts() {
         return parts;
+    }
+
+    /**
+     * O veiculo se dobra.
+     *
+     * @param limbOf parte de cada roda
+     * @param steers o volante o dobra no meio
+     */
+    public void setLimbs(Limbs now, int[] limbOf, boolean steers) {
+        this.limbs = now;
+        this.limbOf = limbOf.clone();
+        this.straight = parts.wheels();
+        this.bends = steers;
+        pose();
+    }
+
+    /** O volante o dobra no meio. */
+    public boolean bends() {
+        return bends;
+    }
+
+    /** Poe as rodas onde cada parte esta agora. */
+    public void pose() {
+        List<Wheel> now = new ArrayList<>();
+        for (int i = 0; i < limbOf.length; i++) {
+            Wheel w = straight.get(i);
+            now.add(limbOf[i] == 0 ? w : w.moved(limbs.place(limbOf[i], w.mount(), new Vector3d()), limbs.turn(limbOf[i])));
+        }
+        parts = parts.withWheels(now);
+    }
+
+    /** O que os bracos gastaram e o que ha para avisar deles, para o proximo passo. */
+    public void setArms(double watts, boolean overloaded, boolean blocked) {
+        extraWatts = watts;
+        extraWarnings.clear();
+        if (overloaded) {
+            extraWarnings.add(VehicleState.Warning.WEAK_ARM);
+        }
+        if (blocked) {
+            extraWarnings.add(VehicleState.Warning.BLOCKED_ARM);
+        }
     }
 
     /** Alguma roda encostou no chao no ultimo passo. */
@@ -566,7 +616,8 @@ public final class Vehicle {
         if (gearUp && flight.height() < GEAR_WARNING && body.velocity().y() < 0.0 && throttle < Glide.LOW_THROTTLE) {
             warnings.add(VehicleState.Warning.GEAR_UP);
         }
-        double watts = runEngines(body, keys, now, dryWeight - lift, supplyWatts, air, altitude, warnings, seconds);
+        warnings.addAll(extraWarnings);
+        double watts = extraWatts + runEngines(body, keys, now, dryWeight - lift, supplyWatts, air, altitude, warnings, seconds);
         if (hover != null) {
             throttle = parts.thrusters().stream().mapToDouble(Thruster::level).average().orElse(0.0);
             if (!hover.step(body, keys, pilot != null, running() && spool == 1.0, now, Glide.height(terrain, new Vector3d(body.position())), Math.max(0.0, supplyWatts - watts), seconds)) {
@@ -579,7 +630,7 @@ public final class Vehicle {
         } else {
             watts += boost(body, supplyWatts - watts, seconds);
         }
-        watts += roll(body, keys, pilot != null, supplyWatts, dryWeight, terrain, warnings, seconds);
+        watts += roll(body, keys, pilot != null, Math.max(0.0, supplyWatts - extraWatts), dryWeight, terrain, warnings, seconds);
         watts += sail(body, keys, pilot != null, supplyWatts - watts, terrain, warnings, seconds);
         watts += breathe(running() && supplyWatts > 0.0, seconds);
         watts += kind == VehicleKind.SUBMARINE ? ballast.tick(body, keys.vertical(), running() && supplyWatts > 0.0, around, seconds) : 0.0;
@@ -912,6 +963,10 @@ public final class Vehicle {
             Wheel w = parts.wheels().get(i);
             touches[i] = w.folds() && folded > 0.0 ? null : w.touch(body, terrain, axes, follow(i));
             grounded |= touches[i] != null;
+            if (limbs != null && limbOf[i] != 0) {
+                Vector3d at = limbs.place(limbOf[i], straight.get(i).mount(), new Vector3d());
+                body.orientation().transform(limbs.velocity(limbOf[i], at, wheels[i].carried));
+            }
             axles[i] = touches[i] == null ? w.travelMeters() : axles[i];
             if (touches[i] == null) {
                 wheels[i].hold = 0.0;
@@ -929,13 +984,18 @@ public final class Vehicle {
             wheels[i].lift = rig != null && rig.air() ? RIDE_STEP * raised * Math.min(1.0, rig.holds(0.0, pressure) / Math.max(1.0, rest[i])) : 0.0;
         }
         if (grounded) {
-            ImplicitLoad.apply(body, b -> {
+            Consumer<RigidBody> contact = b -> {
                 for (int i = 0; i < push.length; i++) {
                     if (touches[i] != null) {
                         axles[i] = parts.wheels().get(i).apply(b, touches[i], even, rest[i], stable, Constants.STANDARD_GRAVITY, push[i], brakes[i], wheels[i]);
                     }
                 }
-            }, seconds);
+            };
+            if (limbs == null) {
+                ImplicitLoad.apply(body, contact, seconds);
+            } else {
+                ImplicitLoad.settle(body, contact, seconds);
+            }
         }
         strain(touches, rest, Math.abs(speed), weight, warnings, seconds);
         if (car) {

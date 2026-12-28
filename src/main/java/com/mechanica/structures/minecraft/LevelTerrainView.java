@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
@@ -89,6 +90,13 @@ public final class LevelTerrainView implements TerrainView {
     public static BodyShape shapeOf(AssembledStructure<BlockSnapshot> structure) {
         Map<GridPos, CellShape> cells = new HashMap<>();
         structure.parts().forEach((pos, part) -> cells.put(pos, shape(part.block().state(), EmptyBlockGetter.INSTANCE, BlockPos.ZERO)));
+        return new BodyShape(cells);
+    }
+
+    /** So destes blocos dela. */
+    static BodyShape shapeOf(AssembledStructure<BlockSnapshot> structure, Set<GridPos> some) {
+        Map<GridPos, CellShape> cells = new HashMap<>();
+        some.forEach(pos -> cells.put(pos, shape(structure.parts().get(pos).block().state(), EmptyBlockGetter.INSTANCE, BlockPos.ZERO)));
         return new BodyShape(cells);
     }
 

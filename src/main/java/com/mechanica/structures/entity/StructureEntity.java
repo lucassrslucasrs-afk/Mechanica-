@@ -11,6 +11,7 @@ import com.mechanica.structures.sync.StructureReplica;
 import com.mechanica.structures.vehicle.Cabin;
 import com.mechanica.structures.vehicle.EngineSize;
 import com.mechanica.structures.vehicle.Instruments;
+import com.mechanica.structures.vehicle.Limbs;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -86,6 +87,8 @@ public class StructureEntity extends Entity {
     private PartMotions motions;
     private List<EngineSpot> engines = List.of();
     private int effortPart = -1;
+    private int[] joints = new int[0];
+    private Limbs drawn;
     private final PoseInterpolator interpolator = new PoseInterpolator();
     private double halfX;
     private double halfY;
@@ -267,7 +270,7 @@ public class StructureEntity extends Entity {
                 || player.isSpectator()) {
             return false;
         }
-        Vector3d at = cabin.seatPoint(seat, replica.current());
+        Vector3d at = cabin.seatPoint(seat, replica.bodyAt(cabin.seats().get(seat).pos()));
         if (at.distance(new Vector3d(player.getX(), player.getY(), player.getZ())) > SIT_REACH) {
             return false;
         }
@@ -309,7 +312,7 @@ public class StructureEntity extends Entity {
         if (replica == null || seat < 0) { // os dados podem chegar depois do passageiro
             return position();
         }
-        Vector3d p = cabin.seatPoint(seat, replica.current());
+        Vector3d p = cabin.seatPoint(seat, replica.bodyAt(cabin.seats().get(seat).pos()));
         return new Vec3(p.x, p.y, p.z);
     }
 
@@ -332,8 +335,33 @@ public class StructureEntity extends Entity {
         }
     }
 
+    /** Cliente: numero de cada articulacao em {@link #motions}, e uma copia das partes para desenhar entre dois ticks. */
+    public void setJoints(int[] parts, Limbs shown) {
+        joints = parts.clone();
+        drawn = shown;
+    }
+
+    /** Cliente: as partes nos angulos deste quadro; nulo se ela nao se dobra. */
+    public Limbs drawn(float partialTick) {
+        if (drawn != null && replica != null && replica.limbs() != null) {
+            bend(drawn, partialTick);
+            return drawn;
+        }
+        return null;
+    }
+
+    private void bend(Limbs which, double partialTick) {
+        for (int j = 0; j < joints.length; j++) {
+            which.set(j, which.joints().get(j).sense() * motions.angle(joints[j], partialTick), 0.0);
+        }
+        which.pose();
+    }
+
     /** Cliente, antes de qualquer entidade andar: quem esta em cima precisa da pose deste tick, e nao da anterior. */
     void advance() {
+        if (replica != null && replica.limbs() != null && motions != null) {
+            bend(replica.limbs(), 1.0);
+        }
         if (replica != null && interpolator.ready()) {
             replica.advance(interpolator.tick());
         }

@@ -191,9 +191,43 @@ class VehicleBuilderTest {
             });
             drag = new BodyDrag(windy, sloped);
             world = new CollisionWorld(terrain);
-            id = world.add(body, new BodyShape(cells));
+            limbs = Limbs.find(cells.keySet(), blocks, seat, axes);
+            boolean bends = limbs != null && limbs.size() > 1;
+            id = world.add(body, bends ? shape(limbs.cells(0)) : new BodyShape(cells));
+            if (bends) {
+                List<BodyShape> shapes = new java.util.ArrayList<>();
+                List<MassProperties> parts = new java.util.ArrayList<>();
+                for (int i = 0; i < limbs.size(); i++) {
+                    shapes.add(shape(limbs.cells(i)));
+                    MassProperties.Accumulator part = new MassProperties.Accumulator();
+                    limbs.cells(i).forEach(p -> part.addBlock(masses.get(p), p.x() + 0.5, p.y() + 0.5, p.z() + 0.5));
+                    parts.add(part.build());
+                }
+                arms = new Articulation(limbs, body, world, id, parts, shapes, built.reached(limbs, false), built.reached(limbs, true));
+                List<GridPos> wheels = blocks.keySet().stream().filter(p -> blocks.get(p).kind() == Kind.WHEEL).toList();
+                vehicle.setLimbs(limbs, wheels.stream().mapToInt(limbs::limbOf).toArray(), limbs.joints().stream().anyMatch(j -> j.kind().steered()));
+            }
             vehicle.setRunning(true);
             return this;
+        }
+
+        private BodyShape shape(Set<GridPos> some) {
+            Map<GridPos, CellShape> out = new HashMap<>(cells);
+            out.keySet().retainAll(some);
+            return new BodyShape(out);
+        }
+
+        Limbs limbs;
+        Articulation arms;
+        int armKeys;
+
+        Craft bend(JointKind kind, boolean rolled, Face facing, int x, int y, int z) {
+            if (kind.passes()) {
+                ends(facing, facing.opposite(), x, y, z);
+            } else {
+                nodes.put(new GridPos(x, y, z), DriveTrace.Node.of(Map.of(facing.opposite(), Transmission.DIRECT)));
+            }
+            return put(VehicleBlock.joint(new JointSpec(kind, rolled, 0), facing), kind.massKg(), x, y, z);
         }
 
         final Map<GridPos, GearboxKind> kinds = new HashMap<>();
@@ -232,7 +266,13 @@ class VehicleBuilderTest {
         void run(int forward, int side, int vertical, double seconds, double watts) {
             for (int i = 0; i < seconds / DT; i++) {
                 AirState air = AirState.still(body.position().y(), 1);
-                vehicle.tick(body, new PilotKeys(forward, side, vertical), watts, air, 0, terrain, DT);
+                PilotKeys keys = new PilotKeys(forward, side, vertical, armKeys);
+                if (arms != null) {
+                    double spent = arms.tick(keys, vehicle.steering(), vehicle.running(), watts, DT);
+                    vehicle.setArms(spent, arms.overloaded(), arms.blocked());
+                    vehicle.pose();
+                }
+                vehicle.tick(body, keys, watts, air, 0, terrain, DT);
                 drag.apply(body, air);
                 if (hull != null) {
                     vehicle.setAround(new Ballast.Water(hull.lift(), hull.middle(), hull.submerged()));

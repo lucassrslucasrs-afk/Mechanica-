@@ -4,6 +4,7 @@ import com.mechanica.api.structure.IPhysicalBody;
 import com.mechanica.physics.math.MathUtil;
 import org.joml.Matrix3d;
 import org.joml.Matrix3dc;
+import org.joml.Quaterniondc;
 import org.joml.Vector3d;
 import org.joml.Vector3dc;
 
@@ -65,6 +66,13 @@ public final class MassProperties implements IPhysicalBody {
     /** Os dois corpos como um so (carga embarcada, bloco acrescentado). */
     public MassProperties plus(MassProperties other) {
         return new Accumulator().add(this, 1.0).add(other, 1.0).build();
+    }
+
+    /** A mesma massa, girada e levada para outro lugar da grade. */
+    public MassProperties moved(Quaterniondc turn, Vector3dc shift) {
+        Matrix3d r = new Matrix3d().set(turn);
+        Matrix3d tensor = new Matrix3d(r).mul(inertia).mul(r.transpose(new Matrix3d()));
+        return new MassProperties(mass, turn.transform(new Vector3d(center)).add(shift), tensor);
     }
 
     /** Desfaz {@link #plus}: retira uma parte que esta no corpo. */

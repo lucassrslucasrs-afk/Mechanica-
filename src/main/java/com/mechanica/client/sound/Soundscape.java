@@ -148,7 +148,7 @@ public final class Soundscape {
     }
 
     private static void add(StructureEntity vehicle, Noise noise, GridPos pos, double rate, Vec3 ear, List<VoicePicker.Source> out) {
-        Vector3d at = vehicle.replica().current().toWorld(new Vector3d(pos.x() + 0.5, pos.y() + 0.5, pos.z() + 0.5), new Vector3d());
+        Vector3d at = vehicle.replica().bodyAt(pos).toWorld(new Vector3d(pos.x() + 0.5, pos.y() + 0.5, pos.z() + 0.5), new Vector3d());
         out.add(new VoicePicker.Source(new OnBoard(vehicle.getId(), noise, noise == Noise.PROPELLER ? pos : null), noise, at.x, at.y, at.z, rate, at.distance(ear.x, ear.y, ear.z)));
     }
 }

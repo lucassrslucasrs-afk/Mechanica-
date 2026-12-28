@@ -298,18 +298,37 @@ final class DriveBuilder {
         return out;
     }
 
+    /** Articulacoes em que uma barra, ou o proprio painel, encosta. */
+    Set<GridPos> wired() {
+        Set<GridPos> out = new HashSet<>();
+        steered(false, new HashSet<>(), out);
+        return out;
+    }
+
+    /** Articulacoes na mesma linha de eixos que um motor. */
+    Set<GridPos> powered() {
+        Set<GridPos> out = new HashSet<>(of(VehicleBlock.Kind.JOINT));
+        out.removeIf(p -> nodes.get(p) == null || DriveTrace.from(p, nodes::get, nodes.size() + 1).turns().keySet().stream().noneMatch(q -> blocks.containsKey(q) && blocks.get(q).kind() == VehicleBlock.Kind.ENGINE));
+        return out;
+    }
+
     private Set<GridPos> steered(boolean direct) {
         return steered(direct, new HashSet<>());
     }
 
     /** @param direct como se nao houvesse caixas de direcao @param cross recebe os diferenciais para esteiras que uma barra toca */
     private Set<GridPos> steered(boolean direct, Set<GridPos> cross) {
+        return steered(direct, cross, new HashSet<>());
+    }
+
+    /** @param wired recebe as articulacoes a que os comandos chegam */
+    private Set<GridPos> steered(boolean direct, Set<GridPos> cross, Set<GridPos> wired) {
         Set<GridPos> out = new HashSet<>();
         Set<GridPos> seen = new HashSet<>(of(VehicleBlock.Kind.COCKPIT));
         ArrayDeque<GridPos> open = new ArrayDeque<>(seen);
         while (!open.isEmpty()) {
             GridPos pos = open.poll();
-            boolean rod = blocks.get(pos).kind().linksSteering();
+            boolean rod = blocks.get(pos).links();
             for (Face f : Face.values()) {
                 GridPos to = pos.relative(f);
                 VehicleBlock b = blocks.get(to);
@@ -319,7 +338,10 @@ final class DriveBuilder {
                 if (b == null || !along(blocks.get(pos), f) || !along(b, f) || direct && b.kind() == VehicleBlock.Kind.STEERING_BOX) {
                     continue;
                 }
-                if (b.kind().linksSteering() && seen.add(to)) {
+                if (b.kind() == VehicleBlock.Kind.JOINT) {
+                    wired.add(to);
+                }
+                if (b.links() && seen.add(to)) {
                     open.add(to);
                 } else if (rod && (b.kind() == VehicleBlock.Kind.WHEEL && !outside(to, f.opposite()) || b.kind() == VehicleBlock.Kind.RUDDER)) {
                     out.add(to);

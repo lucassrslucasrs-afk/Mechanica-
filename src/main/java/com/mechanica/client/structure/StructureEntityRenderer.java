@@ -1,5 +1,9 @@
 package com.mechanica.client.structure;
 
+import org.joml.Quaterniondc;
+import com.mechanica.structures.vehicle.Limbs;
+import java.util.List;
+import java.util.ArrayList;
 import com.mechanica.client.render.LinkDrawer;
 import com.mechanica.client.render.PartDrawer;
 import com.mechanica.client.render.TrackDrawer;
@@ -33,7 +37,35 @@ public final class StructureEntityRenderer extends EntityRenderer<StructureEntit
     /** Cosseno da inclinacao ate onde o casco ainda esconde a agua. */
     private static final double LEAST_UPRIGHT = 0.5;
 
-    private final Map<StructureEntity, StructureMesh> meshes = new WeakHashMap<>();
+    private final Map<StructureEntity, Drawn> meshes = new WeakHashMap<>();
+    private static final Vector3dc CORNER = new Vector3d();
+
+    /** Um desenho por parte que se mexe. @param source os blocos de que ele saiu */
+    private record Drawn(List<StructureEntity.VisibleBlock> source, List<List<StructureEntity.VisibleBlock>> blocks, List<StructureMesh> parts) {
+        static Drawn of(StructureEntity entity, Limbs limbs) {
+            List<StructureEntity.VisibleBlock> all = entity.visibleBlocks();
+            List<List<StructureEntity.VisibleBlock>> blocks = new ArrayList<>();
+            for (int i = 0; i < (limbs == null ? 1 : limbs.size()); i++) {
+                int limb = i;
+                blocks.add(limbs == null ? all : all.stream().filter(b -> limbs.limbOf(b.pos()) == limb).toList());
+            }
+            return new Drawn(all, blocks, blocks.stream().map(StructureMesh::new).toList());
+        }
+
+        boolean fits(StructureEntity entity, Limbs limbs) {
+            return source == entity.visibleBlocks() && parts.size() == (limbs == null ? 1 : limbs.size()) && parts.get(0).fits(blocks.get(0));
+        }
+    }
+
+    /** Da grade da parte principal para a de outra. */
+    private static void bend(PoseStack poses, Limbs limbs, int limb) {
+        if (limb != 0) {
+            Vector3dc shift = limbs.shift(limb);
+            Quaterniondc q = limbs.turn(limb);
+            poses.translate(shift.x(), shift.y(), shift.z());
+            poses.mulPose(new Quaternionf((float) q.x(), (float) q.y(), (float) q.z(), (float) q.w()));
+        }
+    }
 
     public StructureEntityRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -52,30 +84,45 @@ public final class StructureEntityRenderer extends EntityRenderer<StructureEntit
         Vector3dc center = replica.mass().center();
         poses.pushPose();
         poses.mulPose(new Quaternionf((float) q.x, (float) q.y, (float) q.z, (float) q.w));
-        StructureMesh mesh = meshes.get(entity);
-        if (mesh == null || !mesh.fits(entity.visibleBlocks())) {
-            mesh = new StructureMesh(entity.visibleBlocks());
+        Limbs limbs = entity.drawn(partialTick);
+        Drawn mesh = meshes.get(entity);
+        if (mesh == null || !mesh.fits(entity, limbs)) {
+            mesh = Drawn.of(entity, limbs);
             meshes.put(entity, mesh);
         }
         double distance = Math.max(0.0, Math.sqrt(entityRenderDispatcher.distanceToSqr(entity)) - replica.halfExtents().length());
-        mesh.draw(center, poses, buffers, light, distance);
-        for (StructureEntity.VisibleBlock b : mesh.moving()) {
+        poses.pushPose();
+        poses.translate(-center.x(), -center.y(), -center.z());
+        for (int i = 0; i < mesh.parts().size(); i++) {
             poses.pushPose();
-            poses.translate(b.pos().x() - center.x(), b.pos().y() - center.y(), b.pos().z() - center.z());
-            PartDrawer.drawAt(b.state(), (b.pos().x() + b.pos().y() + b.pos().z()) % 2 != 0, entity.motions().angle(b.part(), partialTick),
-                    entity.motions().angle(b.turn(), partialTick), new TrackDrawer.Drop(entity.motions().angle(b.spring(), partialTick), sag(entity, b.left(), b, partialTick), sag(entity, b.right(), b, partialTick)), b.brakes(), poses, buffers, light, OverlayTexture.NO_OVERLAY, distance);
+            bend(poses, limbs, i);
+            draw(entity, mesh.parts().get(i), partialTick, poses, buffers, light, distance);
             poses.popPose();
         }
         for (StructureEntity.VisibleBelt b : entity.belts()) {
             poses.pushPose();
-            poses.translate(b.from().x() - center.x(), b.from().y() - center.y(), b.from().z() - center.z());
+            bend(poses, limbs, limbs == null ? 0 : limbs.limbOf(b.from()));
+            poses.translate(b.from().x(), b.from().y(), b.from().z());
             Vec3i to = new Vec3i(b.to().x() - b.from().x(), b.to().y() - b.from().y(), b.to().z() - b.from().z());
             LinkDrawer.draw(b.kind(), b.state(), b.other(), to, entity.motions().angle(b.part(), partialTick), poses, buffers, light, light, OverlayTexture.NO_OVERLAY);
             poses.popPose();
         }
+        poses.popPose();
         hold(entity, pose, center, poses, buffers);
         poses.popPose();
         super.render(entity, yaw, partialTick, poses, buffers, light);
+    }
+
+    /** Uma parte, com a origem do desenho no canto da grade de blocos. */
+    private static void draw(StructureEntity entity, StructureMesh mesh, float partialTick, PoseStack poses, MultiBufferSource buffers, int light, double distance) {
+        mesh.draw(CORNER, poses, buffers, light, distance);
+        for (StructureEntity.VisibleBlock b : mesh.moving()) {
+            poses.pushPose();
+            poses.translate(b.pos().x(), b.pos().y(), b.pos().z());
+            PartDrawer.drawAt(b.state(), (b.pos().x() + b.pos().y() + b.pos().z()) % 2 != 0, entity.motions().angle(b.part(), partialTick),
+                    entity.motions().angle(b.turn(), partialTick), new TrackDrawer.Drop(entity.motions().angle(b.spring(), partialTick), sag(entity, b.left(), b, partialTick), sag(entity, b.right(), b, partialTick)), b.brakes(), poses, buffers, light, OverlayTexture.NO_OVERLAY, distance);
+            poses.popPose();
+        }
     }
 
     /** Quanto a roda vizinha da esteira desceu; sem vizinha, o mesmo que esta. */

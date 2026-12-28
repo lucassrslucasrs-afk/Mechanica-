@@ -14,12 +14,14 @@ import com.mechanica.structures.minecraft.StructureNetwork;
 import com.mechanica.structures.minecraft.TrunkBlock;
 import com.mechanica.structures.minecraft.VehicleEngineBlock;
 import com.mechanica.structures.minecraft.VehicleEngineBlockEntity;
+import com.mechanica.structures.selection.GridPos;
 import com.mechanica.structures.vehicle.Cabin;
 import com.mechanica.structures.vehicle.PilotActions;
 import com.mechanica.structures.vehicle.PilotKeys;
 import com.mechanica.structures.vehicle.Ray;
 import com.mechanica.structures.vehicle.Seat;
 import java.util.List;
+import java.util.function.Function;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
@@ -66,6 +68,14 @@ public final class VehicleInput {
     static final KeyMapping LOCK = new KeyMapping("key.mechanica.lock", GLFW.GLFW_KEY_I, "key.categories.mechanica");
     static final KeyMapping PARK = new KeyMapping("key.mechanica.park", GLFW.GLFW_KEY_M, "key.categories.mechanica");
 
+    /** Quatro pares para os bracos: o que ergue ou leva para a direita vem primeiro. */
+    static final List<KeyMapping> ARMS = List.of(arm("first_up", GLFW.GLFW_KEY_UP), arm("first_down", GLFW.GLFW_KEY_DOWN), arm("second_up", GLFW.GLFW_KEY_RIGHT), arm("second_down", GLFW.GLFW_KEY_LEFT),
+            arm("third_up", GLFW.GLFW_KEY_PAGE_UP), arm("third_down", GLFW.GLFW_KEY_PAGE_DOWN), arm("fourth_up", GLFW.GLFW_KEY_HOME), arm("fourth_down", GLFW.GLFW_KEY_END));
+
+    private static KeyMapping arm(String name, int key) {
+        return new KeyMapping("key.mechanica.arm_" + name, key, "key.categories.mechanica");
+    }
+
     private static PilotKeys sent = PilotKeys.NONE;
     private static int sinceSent;
 
@@ -93,6 +103,7 @@ public final class VehicleInput {
         event.register(RIDE);
         event.register(LOCK);
         event.register(PARK);
+        ARMS.forEach(event::register);
     }
 
     private static void onRegisterLayers(RegisterGuiLayersEvent event) {
@@ -116,7 +127,9 @@ public final class VehicleInput {
             return;
         }
         // a vista gira junto com o veiculo
-        double turn = Cabin.yawDegrees(entity.replica().current(), Face.SOUTH) - Cabin.yawDegrees(entity.replica().previous(), Face.SOUTH);
+        int seat = entity.seatOf(player);
+        GridPos at = seat < 0 ? new GridPos(0, 0, 0) : entity.cabin().seats().get(seat).pos();
+        double turn = Cabin.yawDegrees(entity.replica().bodyAt(at), Face.SOUTH) - Cabin.yawDegrees(entity.replica().previousAt(at), Face.SOUTH);
         player.setYRot(player.getYRot() + (float) Math.IEEEremainder(turn, 360.0));
         if (entity.pilot() != player) {
             return;
@@ -142,7 +155,7 @@ public final class VehicleInput {
     }
 
     private static PilotKeys read(Options o) {
-        return new PilotKeys(axis(o.keyUp, o.keyDown), axis(o.keyRight, o.keyLeft), axis(o.keyJump, o.keySprint));
+        return new PilotKeys(axis(o.keyUp, o.keyDown), axis(o.keyRight, o.keyLeft), axis(o.keyJump, o.keySprint), PilotKeys.arms(axis(ARMS.get(0), ARMS.get(1)), axis(ARMS.get(2), ARMS.get(3)), axis(ARMS.get(4), ARMS.get(5)), axis(ARMS.get(6), ARMS.get(7))));
     }
 
     private static int axis(KeyMapping positive, KeyMapping negative) {
@@ -170,7 +183,7 @@ public final class VehicleInput {
         Vector3d dir = new Vector3d(look.x, look.y, look.z);
         for (var entity : mc.level.entitiesForRendering()) {
             if (entity instanceof StructureEntity structure && structure.replica() != null) {
-                RigidBody body = structure.replica().current();
+                Function<GridPos, RigidBody> body = structure.replica()::bodyAt;
                 if (coal && refuel(structure, body, from, dir, reach, player.getVehicle() == structure)) {
                     event.setSwingHand(true);
                     event.setCanceled(true);
@@ -202,7 +215,7 @@ public final class VehicleInput {
     }
 
     /** Porta-malas ou escotilha na mira, sem nada do veiculo na frente dele. */
-    private static boolean trunk(StructureEntity structure, RigidBody body, Vector3d from, Vector3d dir, double reach) {
+    private static boolean trunk(StructureEntity structure, Function<GridPos, RigidBody> body, Vector3d from, Vector3d dir, double reach) {
         List<StructureEntity.VisibleBlock> blocks = structure.visibleBlocks();
         Ray.Hit hit = Ray.pick(blocks.stream().map(StructureEntity.VisibleBlock::pos).toList(), body, from, dir, reach);
         if (hit == null || !(blocks.get(hit.index()).state().getBlock() instanceof TrunkBlock || blocks.get(hit.index()).state().getBlock() instanceof HatchBlock)) {
@@ -217,7 +230,7 @@ public final class VehicleInput {
     }
 
     /** Carvao na mira de um motor ou tanque. @param aboard quem esta no veiculo alcanca o motor por cima dos outros blocos */
-    private static boolean refuel(StructureEntity structure, RigidBody body, Vector3d from, Vector3d dir, double reach, boolean aboard) {
+    private static boolean refuel(StructureEntity structure, Function<GridPos, RigidBody> body, Vector3d from, Vector3d dir, double reach, boolean aboard) {
         List<StructureEntity.VisibleBlock> blocks = structure.visibleBlocks().stream()
                 .filter(b -> !aboard || holdsFuel(b)).toList();
         Ray.Hit hit = Ray.pick(blocks.stream().map(StructureEntity.VisibleBlock::pos).toList(), body, from, dir, reach);

@@ -157,6 +157,9 @@
     "mechanica:sprung_track_roller",
     "mechanica:track_carrier",
     "mechanica:track_frame",
-    "mechanica:track_differential"
+    "mechanica:track_differential",
+    "mechanica:articulated_joint",
+    "mechanica:arm_joint",
+    "mechanica:turntable"
   ]
 }

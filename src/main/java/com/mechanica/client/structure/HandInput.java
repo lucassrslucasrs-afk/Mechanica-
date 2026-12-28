@@ -78,7 +78,7 @@ public final class HandInput {
         StructureEntity best = null;
         for (var entity : game.level.entitiesForRendering()) {
             if (entity instanceof StructureEntity structure && structure.replica() != null && !structure.held()) {
-                Ray.Hit hit = Ray.pick(structure.visibleBlocks().stream().map(StructureEntity.VisibleBlock::pos).toList(), structure.replica().current(),
+                Ray.Hit hit = Ray.pick(structure.visibleBlocks().stream().map(StructureEntity.VisibleBlock::pos).toList(), structure.replica()::bodyAt,
                         new Vector3d(eye.x, eye.y, eye.z), new Vector3d(look.x, look.y, look.z), reach);
                 if (hit != null) {
                     best = structure;

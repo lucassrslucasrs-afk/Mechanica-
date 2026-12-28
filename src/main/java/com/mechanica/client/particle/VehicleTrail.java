@@ -75,7 +75,7 @@ public final class VehicleTrail {
             List<Vec3> exhausts = Exhausts.of(e.size());
             for (double left = exhausts.isEmpty() ? 0.0 : effort * SMOKE_RATE; left > random.nextDouble(); left--) { // eletrico nao tem escape
                 Vec3 p = Effects.turned(exhausts.get(random.nextInt(exhausts.size())), e.front());
-                Vector3d at = world(vehicle.replica().current(), e.pos(), p);
+                Vector3d at = world(vehicle.replica().bodyAt(e.pos()), e.pos(), p);
                 level.addParticle(ModParticles.EXHAUST.get(), at.x, at.y, at.z, moved.x, moved.y + 0.02 + 0.04 * effort, moved.z);
             }
         }
@@ -92,7 +92,7 @@ public final class VehicleTrail {
                 continue;
             }
             double drop = vehicle.motions().angle(b.spring(), 1.0);
-            Vector3d at = world(vehicle.replica().current(), b.pos(), new Vec3(0.5, AXLE - drop - radius - (WheelBlock.folds(b.state()) ? 1.0 : 0.0), 0.5));
+            Vector3d at = world(vehicle.replica().bodyAt(b.pos()), b.pos(), new Vec3(0.5, AXLE - drop - radius - (WheelBlock.folds(b.state()) ? 1.0 : 0.0), 0.5));
             BlockState ground = level.getBlockState(BlockPos.containing(at.x, at.y - 0.2, at.z));
             if (!ground.isAir() && ground.getFluidState().isEmpty()) {
                 level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, ground), at.x, at.y + 0.1, at.z, 0.0, 0.1, 0.0);
@@ -113,7 +113,7 @@ public final class VehicleTrail {
             double nozzle = large ? 2.0 : 0.6;
             Vector3d moved = new Vector3d(vehicle.replica().current().position()).sub(vehicle.replica().previous().position());
             for (double left = power < 0.02 ? 0.0 : (large ? 5.0 : 1.5) * (0.3 + power); left > level.random.nextDouble(); left--) {
-                Vector3d at = world(vehicle.replica().current(), b.pos(), new Vec3(0.5, 0.5, 0.5)).fma(nozzle, out);
+                Vector3d at = world(vehicle.replica().bodyAt(b.pos()), b.pos(), new Vec3(0.5, 0.5, 0.5)).fma(nozzle, out);
                 double speed = 0.15 + 0.35 * power;
                 double wide = large ? 1.6 : 0.5;
                 level.addParticle(ParticleTypes.SOUL_FIRE_FLAME, large, spread(level, at.x, wide), spread(level, at.y, wide), spread(level, at.z, wide), moved.x + speed * out.x, moved.y + speed * out.y, moved.z + speed * out.z);
@@ -128,7 +128,7 @@ public final class VehicleTrail {
             if (!(b.state().getBlock() instanceof ScrewBlock) || Math.abs(vehicle.motions().latest(b.part())) < MIN_TURN) {
                 continue;
             }
-            Vector3d at = world(vehicle.replica().current(), b.pos(), new Vec3(0.5, 0.5, 0.5));
+            Vector3d at = world(vehicle.replica().bodyAt(b.pos()), b.pos(), new Vec3(0.5, 0.5, 0.5));
             BlockPos cell = BlockPos.containing(at.x, at.y, at.z);
             if (!level.getFluidState(cell).is(FluidTags.WATER)) {
                 continue;

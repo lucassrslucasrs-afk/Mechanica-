@@ -72,6 +72,10 @@ public enum VehicleState {
         HOT_BRAKES,
         /** Freio quase no fim. */
         WORN_BRAKES,
+        /** Um braco nao ergue o peso que tem. */
+        WEAK_ARM,
+        /** Um braco ou o chassi articulado bateu em algo. */
+        BLOCKED_ARM,
         /** Pecas de esteira sem a esteira. */
         NO_TRACK,
         /** Peso demais numa esteira. */

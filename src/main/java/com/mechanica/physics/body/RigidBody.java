@@ -38,6 +38,12 @@ public final class RigidBody implements IPhysicalBody {
     private final Vector3d torque = new Vector3d();
     private boolean limited;
     private boolean driven;
+    /** Corpo de que este e so uma parte, ou nulo; e o lugar, o giro e o movimento desta parte na grade dele. */
+    private RigidBody carrier;
+    private final Vector3d heldAt = new Vector3d();
+    private final Quaterniond heldTurn = new Quaterniond();
+    private final Vector3d heldVelocity = new Vector3d();
+    private final Vector3d heldSpin = new Vector3d();
 
     // auxiliares, para nao alocar a cada passo
     private final Vector3d arm = new Vector3d();
@@ -77,11 +83,13 @@ public final class RigidBody implements IPhysicalBody {
     }
 
     public Vector3dc velocity() {
+        carried();
         return velocity;
     }
 
     /** Velocidade angular no mundo (rad/s). */
     public Vector3dc angularVelocity() {
+        carried();
         return angularVelocity;
     }
 
@@ -103,6 +111,35 @@ public final class RigidBody implements IPhysicalBody {
         driven = held;
     }
 
+    /** Passa a ser uma parte de outro corpo: vai com ele, e o que a empurra o empurra. A massa daqui ja conta na dele. */
+    public void ride(RigidBody whole) {
+        carrier = whole;
+    }
+
+    /** Onde esta parte fica. @param at centro de massa dela, na grade do outro corpo @param velocity e {@code spin}: em relacao a ele */
+    public void hold(Vector3dc at, Quaterniondc turn, Vector3dc velocity, Vector3dc spin) {
+        heldAt.set(at);
+        heldTurn.set(turn);
+        heldVelocity.set(velocity);
+        heldSpin.set(spin);
+        placeCarried();
+    }
+
+    private void placeCarried() {
+        carrier.toWorld(heldAt, position);
+        orientation.set(carrier.orientation).mul(heldTurn).normalize();
+    }
+
+    /** As velocidades de uma parte sao as do corpo inteiro, mais as dela. */
+    private void carried() {
+        if (carrier == null) {
+            return;
+        }
+        AngularMath.pointVelocity(carrier.velocity, carrier.angularVelocity, middleOmega.set(position).sub(carrier.position), velocity);
+        velocity.add(carrier.orientation.transform(heldVelocity, middleOmega));
+        angularVelocity.set(carrier.angularVelocity).add(carrier.orientation.transform(heldSpin, middleOmega));
+    }
+
     /** Verdadeiro se o ultimo passo precisou cortar a velocidade nos limites de seguranca. */
     public boolean limited() {
         return limited;
@@ -122,6 +159,7 @@ public final class RigidBody implements IPhysicalBody {
 
     /** Velocidade do material do corpo num ponto do mundo. {@code dest} nao pode ser a propria velocidade do corpo. */
     public Vector3d velocityAt(Vector3dc worldPoint, Vector3d dest) {
+        carried();
         Vector3d r = new Vector3d(worldPoint).sub(position);
         return AngularMath.pointVelocity(velocity, angularVelocity, r, dest);
     }
@@ -168,8 +206,18 @@ public final class RigidBody implements IPhysicalBody {
         angularVelocityOf(orientation, angularMomentum, angularVelocity);
     }
 
+    /** Impulso que so gira (N m s, no mundo). */
+    public void applySpin(Vector3dc newtonMeterSeconds) {
+        angularMomentum.add(MathUtil.requireFinite(newtonMeterSeconds, "newtonMeterSeconds"));
+        angularVelocityOf(orientation, angularMomentum, angularVelocity);
+    }
+
     /** Como {@link #applyImpulse}, com o braco ja relativo ao centro de massa e sem validacao (uso do solucionador). */
     public void applyImpulseAt(Vector3dc newtonSeconds, Vector3dc fromCenter) {
+        if (carrier != null) {
+            carrier.applyImpulseAt(newtonSeconds, new Vector3d(fromCenter).add(position).sub(carrier.position));
+            return;
+        }
         if (driven) {
             return;
         }
@@ -235,7 +283,7 @@ public final class RigidBody implements IPhysicalBody {
     /** Aplica as forcas acumuladas as velocidades, sem mover o corpo nem zera-las. */
     public void integrateVelocities(double dt) {
         limited = false;
-        if (driven) {
+        if (driven || carrier != null) {
             return;
         }
         velocity.fma(dt / mass.massKg(), force);
@@ -246,6 +294,10 @@ public final class RigidBody implements IPhysicalBody {
 
     /** Move o corpo com as velocidades atuais. */
     public void integratePose(double dt) {
+        if (carrier != null) { // o corpo inteiro ja andou
+            placeCarried();
+            return;
+        }
         position.fma(dt, velocity);
         if (driven) { // velocidade constante, mesmo fora dos eixos principais
             AngularMath.integrateOrientationWorld(orientation, angularVelocity, dt);
@@ -276,6 +328,9 @@ public final class RigidBody implements IPhysicalBody {
     public double inverseEffectiveMass(Vector3dc direction, Vector3dc arm) {
         if (driven) {
             return 0.0;
+        }
+        if (carrier != null) {
+            return carrier.inverseEffectiveMass(direction, new Vector3d(arm).add(position).sub(carrier.position));
         }
         Vector3d lever = arm.cross(direction, new Vector3d());
         Vector3d spin = new Vector3d();

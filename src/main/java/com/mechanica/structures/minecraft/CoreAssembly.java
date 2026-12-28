@@ -89,7 +89,7 @@ final class CoreAssembly {
         }
         Vector3d eye = new Vector3d(player.getX(), player.getEyeY(), player.getZ());
         for (GridPos p : entity.cores()) {
-            if (entity.replica().current().toWorld(new Vector3d(p.x() + 0.5, p.y() + 0.5, p.z() + 0.5), new Vector3d()).distance(eye) <= REACH) {
+            if (entity.replica().bodyAt(p).toWorld(new Vector3d(p.x() + 0.5, p.y() + 0.5, p.z() + 0.5), new Vector3d()).distance(eye) <= REACH) {
                 return p;
             }
         }

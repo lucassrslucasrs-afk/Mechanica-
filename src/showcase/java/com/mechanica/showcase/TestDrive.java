@@ -1,5 +1,6 @@
 package com.mechanica.showcase;
 
+import com.mechanica.structures.vehicle.PilotKeys;
 import com.mechanica.api.network.Face;
 import com.mechanica.structures.entity.StructureEntity;
 import com.mechanica.structures.minecraft.VehicleEngineBlock;
@@ -35,7 +36,16 @@ import org.lwjgl.glfw.GLFW;
 /** Monta os veiculos com blocos e pilota um de cada vez, como um jogador: cliques no painel e teclas. A frente e o sul. */
 final class TestDrive {
     /** Teclas seguradas por {@code ticks}; {@code photos} quadros gravados no fim; {@code tap} apertada no comeco, ou 0. */
-    private record Leg(int ticks, int forward, int side, int vertical, int photos, int tap) {
+    private record Leg(int ticks, int forward, int side, int vertical, int photos, int tap, int arms) {
+        Leg(int ticks, int forward, int side, int vertical, int photos, int tap) {
+            this(ticks, forward, side, vertical, photos, tap, 0);
+        }
+
+        /** So as teclas dos bracos. */
+        static Leg arm(int ticks, int photos, int first, int second, int third) {
+            return new Leg(ticks, 0, 0, 0, photos, 0, PilotKeys.arms(first, second, third, 0));
+        }
+
         Leg(int ticks, int forward, int side, int vertical, int photos) {
             this(ticks, forward, side, vertical, photos, 0);
         }
@@ -119,9 +129,13 @@ final class TestDrive {
             // gira no lugar, anda, faz a curva andando e gira para o outro lado
             new Ride("esteira", 1330, 2, 6.5F, 60.0F, List.of(new Leg(60, 0, 0, 0, 5), new Leg(80, 0, 1, 0, 40), new Leg(30, 0, 0, 0, 0), new Leg(80, 1, 0, 0, 40), new Leg(60, 1, 1, 0, 30), new Leg(60, 0, 0, 1, 0), new Leg(60, 0, -1, 0, 10))),
             // um motor para cada esteira, na lama e com degraus
-            new Ride("duplo", 1380, 2, 9.0F, 70.0F, List.of(new Leg(60, 0, 0, 0, 5), new Leg(160, 1, 0, 0, 40), new Leg(60, 1, -1, 0, 20), new Leg(60, 0, 0, 1, 0))));
+            new Ride("duplo", 1380, 2, 9.0F, 70.0F, List.of(new Leg(60, 0, 0, 0, 5), new Leg(160, 1, 0, 0, 40), new Leg(60, 1, -1, 0, 20), new Leg(60, 0, 0, 1, 0))),
+            // dobra parada, anda e faz curva para os dois lados
+            new Ride("dobra", 1430, 2, 9.0F, 60.0F, List.of(new Leg(60, 0, 0, 0, 5), new Leg(40, 0, 1, 0, 20), new Leg(40, 0, -1, 0, 20), new Leg(60, 1, 0, 0, 5), new Leg(80, 1, 1, 0, 40), new Leg(80, 1, -1, 0, 20), new Leg(60, 0, 0, 1, 0))),
+            // ergue, gira, dobra a ponta e desce ate encostar
+            new Ride("guindaste", 1480, 4, 11.0F, 60.0F, List.of(new Leg(60, 0, 0, 0, 5), Leg.arm(24, 12, 1, 0, 0), Leg.arm(50, 25, 0, 1, 0), Leg.arm(30, 15, 0, 0, -1), Leg.arm(50, 25, 0, -1, 1), Leg.arm(120, 30, -1, 0, 0))));
     /** Nestes, o painel aparece. */
-    private static final Set<String> PANEL = Set.of("marchas", "seco", "montado", "eletrico", "fervendo", "gerador", "submarino", "bimotor", "jato", "nave", "verga", "trator", "molas", "solto", "balanca", "ar", "atola", "preso", "quatro", "freia", "esteira", "duplo");
+    private static final Set<String> PANEL = Set.of("marchas", "seco", "montado", "eletrico", "fervendo", "gerador", "submarino", "bimotor", "jato", "nave", "verga", "trator", "molas", "solto", "balanca", "ar", "atola", "preso", "quatro", "freia", "esteira", "duplo", "dobra", "guindaste");
     /** Roda so estes, se alguem pediu: a mensagem do envio tem [so:nome,nome]. */
     private static final Set<String> ONLY = only(System.getenv("VITRINE_MSG"));
 
@@ -297,13 +311,17 @@ final class TestDrive {
         game.options.keyLeft.setDown(l.side() < 0);
         game.options.keyJump.setDown(l.vertical() > 0);
         game.options.keySprint.setDown(l.vertical() < 0);
+        int[] keys = {GLFW.GLFW_KEY_UP, GLFW.GLFW_KEY_DOWN, GLFW.GLFW_KEY_RIGHT, GLFW.GLFW_KEY_LEFT, GLFW.GLFW_KEY_PAGE_UP, GLFW.GLFW_KEY_PAGE_DOWN};
+        for (int i = 0; i < keys.length; i++) {
+            KeyMapping.set(InputConstants.Type.KEYSYM.getOrCreate(keys[i]), (l.arms() >> i & 1) != 0);
+        }
     }
 
     /** De frente e de lado, um pouco acima. */
     private void look(Minecraft game, Ride r) {
         if (game.player.getVehicle() instanceof StructureEntity craft && craft.replica() != null) {
             double nose = Cabin.yawDegrees(craft.replica().current(), Face.SOUTH);
-            if (r.name().equals("esteira") && leg < 3) {
+            if (r.name().equals("esteira") && leg < 3 || r.name().equals("guindaste") || r.name().equals("dobra") && leg < 3) {
                 nose = 0.0; // parada, para se ver o veiculo girar
             }
             game.player.setYRot((float) nose + 180.0F + r.yaw());
@@ -357,6 +375,8 @@ final class TestDrive {
         Garage.braked(new Garage.Yard(level, player, RIDES.get(37).x(), parkZ));
         Garage.crawler(new Garage.Yard(level, player, RIDES.get(38).x(), parkZ));
         Garage.twinTracks(new Garage.Yard(level, player, RIDES.get(39).x(), parkZ));
+        Garage.loader(new Garage.Yard(level, player, RIDES.get(40).x(), parkZ));
+        Garage.crane(new Garage.Yard(level, player, RIDES.get(41).x(), parkZ));
         Shelf.build(level);
         Shelf.parts(level, player);
     }

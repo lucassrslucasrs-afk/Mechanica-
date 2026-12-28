@@ -34,6 +34,8 @@ public record VehicleBlock(Kind kind, Face facing, boolean upright, PartSpec spe
         GYRO,
         /** Estrutura de sustentacao de esteira: as rodas encostadas nela aguentam mais. */
         TRACK_FRAME,
+        /** Articulacao: o que esta na frente dela se mexe. */
+        JOINT,
         /** Enche as bolsas da suspensao a ar. */
         COMPRESSOR;
 
@@ -60,7 +62,7 @@ public record VehicleBlock(Kind kind, Face facing, boolean upright, PartSpec spe
 
     public VehicleBlock {
         boolean measured = kind == Kind.PROPELLER ? spec instanceof PropellerSize && facing != null
-                : kind == Kind.WHEEL ? spec instanceof WheelSpec : kind == Kind.ENGINE ? spec instanceof EngineSize size && (size.thrust() == 0.0 || facing != null) : spec == null && (kind != Kind.STEERING_SHAFT || facing != null);
+                : kind == Kind.WHEEL ? spec instanceof WheelSpec : kind == Kind.ENGINE ? spec instanceof EngineSize size && (size.thrust() == 0.0 || facing != null) : kind == Kind.JOINT ? spec instanceof JointSpec && facing != null : spec == null && (kind != Kind.STEERING_SHAFT || facing != null);
         if (kind == null || !measured) {
             throw new IllegalArgumentException("Peca invalida: " + kind + ", " + facing + ", " + spec);
         }
@@ -92,6 +94,16 @@ public record VehicleBlock(Kind kind, Face facing, boolean upright, PartSpec spe
     /** @param along uma das pontas */
     public static VehicleBlock steeringShaft(Face along) {
         return new VehicleBlock(Kind.STEERING_SHAFT, along, false, null);
+    }
+
+    /** @param facing para onde fica a parte que se mexe */
+    public static VehicleBlock joint(JointSpec spec, Face facing) {
+        return new VehicleBlock(Kind.JOINT, facing, false, spec);
+    }
+
+    /** Leva os comandos do painel adiante. */
+    boolean links() {
+        return kind.linksSteering() || spec instanceof JointSpec j && j.kind().passes();
     }
 
     /** So para helices. */

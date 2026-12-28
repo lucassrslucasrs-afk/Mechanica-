@@ -97,7 +97,9 @@ import com.mechanica.structures.minecraft.SwivelBearingBlock;
 import com.mechanica.structures.minecraft.TrunkBlock;
 import com.mechanica.structures.minecraft.VehicleEngineBlock;
 import com.mechanica.structures.minecraft.VehicleFrameBlock;
+import com.mechanica.structures.minecraft.JointBlock;
 import com.mechanica.structures.minecraft.TrackBlock;
+import com.mechanica.structures.vehicle.JointKind;
 import com.mechanica.structures.minecraft.TrackFrameBlock;
 import com.mechanica.structures.minecraft.WheelBlock;
 import com.mechanica.structures.vehicle.TrackRole;
@@ -306,6 +308,15 @@ public final class ModBlocks {
     static {
         for (TrackRole role : TrackRole.values()) {
             TRACK_WHEELS.put(role, REGISTER.registerBlock(role.id(), p -> new TrackBlock(role, p), vehicle()));
+        }
+    }
+
+    /** Articulacoes de veiculo. */
+    public static final Map<JointKind, DeferredBlock<JointBlock>> JOINTS = new EnumMap<>(JointKind.class);
+
+    static {
+        for (JointKind kind : JointKind.values()) {
+            JOINTS.put(kind, REGISTER.registerBlock(kind.id(), p -> new JointBlock(kind, p), vehicle()));
         }
     }
 

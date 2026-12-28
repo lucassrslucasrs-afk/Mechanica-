@@ -1,5 +1,9 @@
 package com.mechanica.gametest;
 
+import net.minecraft.world.entity.animal.Pig;
+import com.mechanica.structures.vehicle.VehicleBuilder;
+import com.mechanica.structures.vehicle.JointKind;
+import com.mechanica.structures.minecraft.JointBlock;
 import com.mechanica.structures.vehicle.TrackRole;
 import com.mechanica.structures.minecraft.TrackBlock;
 import com.mechanica.api.network.Face;
@@ -1949,6 +1953,104 @@ public final class MachineGameTests {
             List<BlockState> wheels = back.result().positions().stream().map(p -> helper.getLevel().getBlockState(LevelStructureView.toBlockPos(p))).filter(b -> b.getBlock() instanceof TrackBlock).toList();
             helper.assertTrue(wheels.size() == 10 && wheels.stream().allMatch(b -> TrackBlock.belt(b) == Tire.STEEL_TRACK) && wheels.stream().filter(b -> !b.getValue(TrackBlock.LEFT)).count() == 2, "voltou " + wheels);
         }).thenSucceed();
+    }
+
+    /** Duas metades presas por uma articulacao: o volante a dobra, o angulo fica guardado, e desmontada ela volta reta e inteira. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 300)
+    public static void anArticulatedVehicleBends(GameTestHelper helper) {
+        BlockPos cockpit = at(2).above();
+        helper.setBlock(cockpit, ModBlocks.COCKPIT.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
+        helper.setBlock(at(3).above(), ModBlocks.VEHICLE_SEAT.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
+        helper.setBlock(at(2), ModBlocks.MEDIUM_CHASSIS.get());
+        helper.setBlock(at(3), ModBlocks.STEERING_ROD.get());
+        helper.setBlock(at(2).above().south(), ModBlocks.STEERING_ROD.get());
+        helper.setBlock(at(3).above().south(), ModBlocks.STEERING_ROD.get());
+        helper.setBlock(at(3).south(), ModBlocks.STEERING_ROD.get());
+        helper.setBlock(at(4), ModBlocks.JOINTS.get(JointKind.CHASSIS).get().defaultBlockState().setValue(BlockStateProperties.FACING, Direction.EAST));
+        helper.setBlock(at(5), ModBlocks.MEDIUM_CHASSIS.get());
+        engine(helper, at(6), Direction.NORTH);
+        for (Direction side : new Direction[] {Direction.NORTH, Direction.SOUTH}) {
+            helper.setBlock(at(2).relative(side), ModBlocks.VEHICLE_WHEEL.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, side));
+            helper.setBlock(at(6).relative(side), ModBlocks.VEHICLE_WHEEL.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, side));
+        }
+        helper.useBlock(cockpit, FakePlayerFactory.getMinecraft(helper.getLevel()));
+        StructureManager manager = StructureManager.get(helper.getLevel());
+        UUID id = loose(helper);
+        helper.assertTrue(id != null && manager.bends(id).length == 1, "nao montou, ou nao dobra: " + manager.advice(id));
+        helper.assertTrue(manager.advice(id) == VehicleBuilder.Advice.NONE, "falta algo: " + manager.advice(id));
+        helper.startSequence().thenIdle(20).thenExecute(() -> {
+            seat(helper, id, cockpit);
+            manager.control(id, PilotKeys.NONE, new PilotActions(true, 0, false));
+        }).thenIdle(60).thenExecuteFor(40, () -> manager.control(id, new PilotKeys(0, 1, 0), PilotActions.NONE)).thenExecute(() -> {
+            double bent = manager.bends(id)[0];
+            helper.assertTrue(bent > 0.4, "dobrou " + bent + ": " + manager.panel(id));
+            double kept = manager.records().get(id).structure().parts().values().stream().filter(p -> p.block().state().getBlock() instanceof JointBlock).findFirst().orElseThrow().block().data().getDouble("joint_angle");
+            helper.assertTrue(Math.abs(kept - bent) < 0.15, "guardou " + kept + " e nao " + bent);
+            StructureManager.Disassembly back = manager.disassemble(id);
+            helper.assertTrue(back.result() != null && back.result().status() == DisassemblyResult.Status.PLACED, "nao desmontou: " + back);
+            List<BlockState> blocks = back.result().positions().stream().map(p -> helper.getLevel().getBlockState(LevelStructureView.toBlockPos(p))).toList();
+            helper.assertTrue(blocks.stream().filter(b -> b.getBlock() instanceof WheelBlock).count() == 4 && blocks.stream().filter(b -> b.getBlock() instanceof JointBlock).count() == 1, "voltou " + blocks);
+        }).thenSucceed();
+    }
+
+    /** Um braco ligado ao motor e ao painel ergue com a tecla dele, segura o peso solto e leva quem esta em cima; sem o eixo, avisa. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 400)
+    public static void anArmLiftsWhatStandsOnIt(GameTestHelper helper) {
+        BlockPos cockpit = at(2).above();
+        helper.setBlock(cockpit, ModBlocks.COCKPIT.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
+        helper.setBlock(at(3).above(), ModBlocks.VEHICLE_SEAT.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
+        for (int x = 2; x <= 5; x++) {
+            helper.setBlock(at(x), ModBlocks.STEERING_ROD.get());
+        }
+        for (int x : new int[] {2, 5}) {
+            for (Direction side : new Direction[] {Direction.NORTH, Direction.SOUTH}) {
+                helper.setBlock(at(x).relative(side), ModBlocks.VEHICLE_WHEEL.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, side));
+            }
+        }
+        engine(helper, at(4).above(), Direction.EAST);
+        BlockPos joint = at(5).above();
+        helper.setBlock(joint, ModBlocks.JOINTS.get(JointKind.ARM).get().defaultBlockState().setValue(BlockStateProperties.FACING, Direction.EAST));
+        helper.setBlock(at(6).above(), ModBlocks.MEDIUM_CHASSIS.get());
+        helper.setBlock(at(7).above(), ModBlocks.MEDIUM_CHASSIS.get());
+        Player hand = helper.makeMockPlayer(GameType.SURVIVAL);
+        helper.useBlock(joint, hand);
+        helper.assertTrue(helper.getBlockState(joint).getValue(JointBlock.KEYS) == 1, "o clique nao escolheu as teclas");
+        helper.useBlock(cockpit, FakePlayerFactory.getMinecraft(helper.getLevel()));
+        StructureManager manager = StructureManager.get(helper.getLevel());
+        UUID id = loose(helper);
+        helper.assertTrue(id != null && manager.bends(id).length == 1, "nao montou, ou nao dobra: " + manager.advice(id));
+        VehicleBuilder.Advice advice = manager.advice(id);
+        helper.assertTrue(advice != VehicleBuilder.Advice.STUCK_JOINT && advice != VehicleBuilder.Advice.NO_JOINT_CONTROL && advice != VehicleBuilder.Advice.NO_JOINT_POWER && advice != VehicleBuilder.Advice.HEAVY_ARM, "falta algo: " + advice);
+        double[] pig = new double[2];
+        Pig[] load = new Pig[1];
+        helper.startSequence().thenIdle(20).thenExecute(() -> {
+            seat(helper, id, cockpit);
+            load[0] = helper.spawnWithNoFreeWill(EntityType.PIG, at(7).above(3));
+            manager.control(id, PilotKeys.NONE, new PilotActions(true, 0, false));
+        }).thenIdle(60).thenExecute(() -> pig[0] = load[0].getY()).thenExecuteFor(12, () -> manager.control(id, new PilotKeys(0, 0, 0, PilotKeys.arms(1, 0, 0, 0)), PilotActions.NONE)).thenIdle(20).thenExecute(() -> {
+            pig[1] = manager.bends(id)[0];
+            helper.assertTrue(pig[1] > 0.15 && pig[1] < 0.6, "ergueu " + pig[1] + ": " + manager.panel(id));
+            helper.assertTrue(load[0].getY() - pig[0] > 0.25, "o porco subiu " + (load[0].getY() - pig[0]));
+        }).thenIdle(40).thenExecute(() -> helper.assertTrue(Math.abs(manager.bends(id)[0] - pig[1]) < 1.0e-6, "o braco caiu sozinho")).thenSucceed();
+    }
+
+    /** Motor com carvao. */
+    private static void engine(GameTestHelper helper, BlockPos pos, Direction facing) {
+        helper.setBlock(pos, ModBlocks.VEHICLE_ENGINE.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, facing));
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.COAL, 64));
+        helper.useBlock(pos, player);
+    }
+
+    /** Poe um piloto no lugar dele. */
+    private static void seat(GameTestHelper helper, UUID id, BlockPos near) {
+        Player pilot = helper.makeMockPlayer(GameType.SURVIVAL);
+        helper.getLevel().getEntitiesOfClass(StructureEntity.class, new AABB(helper.absolutePos(near)).inflate(12.0)).stream().filter(e -> id.equals(e.structureId())).forEach(e -> {
+            Vector3d seat = e.cabin().seatPoint(e.cabin().pilot(), e.replica().current());
+            pilot.setPos(seat.x, seat.y, seat.z);
+            e.sit(pilot, e.cabin().pilot());
+        });
+        helper.assertTrue(pilot.isPassenger(), "nao sentou");
     }
 
     /** Numa fabrica: a redutora divide a rotacao por tres, e o diferencial gira os dois lados na metade. */

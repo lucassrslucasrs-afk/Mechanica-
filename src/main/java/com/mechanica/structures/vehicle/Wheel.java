@@ -10,6 +10,7 @@ import com.mechanica.physics.collision.TerrainView;
 import com.mechanica.physics.propulsion.WheelTraction;
 import com.mechanica.structures.selection.GridPos;
 import org.joml.Quaterniond;
+import org.joml.Quaterniondc;
 import org.joml.Vector3d;
 import org.joml.Vector3dc;
 
@@ -27,9 +28,11 @@ import org.joml.Vector3dc;
  * @param geared o volante chega nela por uma caixa de direcao
  * @param tied presa por um terminal de direcao
  * @param strength carga que ela aguenta em relacao a do pneu ou da esteira
+ * @param turned quanto girou a parte do veiculo em que ela esta
  */
 public record Wheel(Vector3dc mount, WheelTraction traction, double travelMeters, double steer, Suspension suspension, boolean folds, Tire tire, Rig rig,
-                    Brake brake, boolean parking, boolean geared, boolean tied, double strength) {
+                    Brake brake, boolean parking, boolean geared, boolean tied, double strength, Quaterniondc turned) {
+    private static final Quaterniondc STRAIGHT = new Quaterniond();
     /** Do topo da suspensao ate o eixo, com o veiculo parado (m): igual em todas as rodas. */
     public static final double AXLE_DROP = 0.6;
     /** Perna do trem de pouso, alem da de uma roda comum (m). */
@@ -70,17 +73,22 @@ public record Wheel(Vector3dc mount, WheelTraction traction, double travelMeters
 
     /** So com o freio do cubo. */
     Wheel(Vector3dc mount, WheelTraction traction, double travelMeters, double steer, Suspension suspension, boolean folds, Tire tire, Rig rig) {
-        this(mount, traction, travelMeters, steer, suspension, folds, tire, rig, null, false, false, false, 1.0);
+        this(mount, traction, travelMeters, steer, suspension, folds, tire, rig, null, false, false, false, 1.0, STRAIGHT);
     }
 
     /** A mesma roda, comandada por estas pecas de direcao. */
     Wheel linked(boolean box, boolean end) {
-        return new Wheel(mount, traction, travelMeters, steer, suspension, folds, tire, rig, brake, parking, box, end, strength);
+        return new Wheel(mount, traction, travelMeters, steer, suspension, folds, tire, rig, brake, parking, box, end, strength, turned);
     }
 
     /** A mesma roda, aguentando tantas vezes mais. */
     Wheel braced(double times) {
-        return new Wheel(mount, traction, travelMeters, steer, suspension, folds, tire, rig, brake, parking, geared, tied, strength * times);
+        return new Wheel(mount, traction, travelMeters, steer, suspension, folds, tire, rig, brake, parking, geared, tied, strength * times, turned);
+    }
+
+    /** A mesma roda, levada pela parte do veiculo em que esta. */
+    Wheel moved(Vector3dc at, Quaterniondc turn) {
+        return new Wheel(at, traction, travelMeters, steer, suspension, folds, tire, rig, brake, parking, geared, tied, strength, new Quaterniond(turn));
     }
 
     /** Peso que ela aguenta (kg). */
@@ -113,7 +121,7 @@ public record Wheel(Vector3dc mount, WheelTraction traction, double travelMeters
 
     /** @param mount topo do bloco da roda */
     static Wheel of(WheelSpec spec, Vector3dc mount, double steer) {
-        return new Wheel(mount, new WheelTraction(spec.tire().radius(), spec.tire().rolling()), AXLE_DROP + (spec.folds() ? LEG : 0.0) + (spec.rig() == null ? spec.suspension().sink() : spec.rig().droop() + spec.rig().kind().drop()) + spec.tire().squash(), steer, spec.suspension(), spec.folds(), spec.tire(), spec.rig(), spec.brake(), spec.parking(), false, false, spec.role() == null ? 1.0 : spec.role().share());
+        return new Wheel(mount, new WheelTraction(spec.tire().radius(), spec.tire().rolling()), AXLE_DROP + (spec.folds() ? LEG : 0.0) + (spec.rig() == null ? spec.suspension().sink() : spec.rig().droop() + spec.rig().kind().drop()) + spec.tire().squash(), steer, spec.suspension(), spec.folds(), spec.tire(), spec.rig(), spec.brake(), spec.parking(), false, false, spec.role() == null ? 1.0 : spec.role().share(), STRAIGHT);
     }
 
     /** Quanto a roda ainda desce, abaixo do lugar dela com o veiculo parado (m). */
@@ -129,8 +137,8 @@ public record Wheel(Vector3dc mount, WheelTraction traction, double travelMeters
     /** @param steerRad volante; positivo = direita @return nulo no ar */
     Touch touch(RigidBody body, TerrainView terrain, FlightAxes axes, double steerRad) {
         Vector3d top = body.toWorld(mount, new Vector3d());
-        Vector3d up = body.orientation().transform(axes.up(), new Vector3d());
-        Vector3d heading = heading(axes, steerRad);
+        Vector3d up = body.orientation().transform(turned.transform(new Vector3d(axes.up())));
+        Vector3d heading = turned.transform(heading(axes, steerRad));
         body.orientation().transform(heading);
         Ground ground = tread(terrain, top, new Vector3d(up).negate(), heading, travelMeters + traction.radiusMeters());
         return ground == null ? null : new Touch(top, up, heading, ground);
@@ -153,7 +161,7 @@ public record Wheel(Vector3dc mount, WheelTraction traction, double travelMeters
         Vector3d point = new Vector3d(touch.top).fma(-ground.distance, up);
         // o chao de blocos e plano: ele empurra para cima, e nao para onde a carroceria inclinou, senao ela puxaria para o lado
         Vector3dc normal = up.y() > UPRIGHT ? new Vector3d(0.0, 1.0, 0.0) : up;
-        Vector3d v = body.velocityAt(point, new Vector3d());
+        Vector3d v = body.velocityAt(point, new Vector3d()).add(now.carried);
         double weight = shareKg * gravity;
         double stiffness = weight / Math.min(stable, sink());
         double damping = 2.0 * suspension.damping() * Math.sqrt(stiffness * shareKg);

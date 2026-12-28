@@ -1,7 +1,11 @@
 package com.mechanica.structures.vehicle;
 
+import org.joml.Vector3d;
+
 /** O que muda numa roda enquanto o veiculo existe. */
 final class WheelState {
+    /** Velocidade desta parte do veiculo em relacao ao resto, no mundo (m/s). */
+    final Vector3d carried = new Vector3d();
     /** Desgaste do pneu, da mola e do amortecedor, de 0 a 1. */
     double tire;
     double spring;

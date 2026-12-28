@@ -1018,6 +1018,74 @@ final class Garage {
         }
     }
 
+    /** Carregadeira: duas metades, motor atras, eixo atravessando a articulacao ate as rodas da frente. */
+    static void loader(Yard y) {
+        y.cabin();
+        for (int back = 0; back <= 3; back++) {
+            y.put("steering_rod", back, 0, 1);
+        }
+        for (int back : new int[] {1, 5}) {
+            y.put(facing("open_differential", Direction.SOUTH), back, 0, 0);
+            for (int side : new int[] {-1, 1}) {
+                y.across("shaft", back, side, 0);
+                fitted(y, Tire.OFF_ROAD, back, 2 * side, 0);
+            }
+        }
+        y.along("shaft", Direction.Axis.Z, 2, 0, 0);
+        y.along("shaft", Direction.Axis.Z, 4, 0, 0);
+        y.put(state("articulated_joint").setValue(BlockStateProperties.FACING, Direction.NORTH), 3, 0, 0);
+        y.put(state("automatic_gearbox").setValue(BlockStateProperties.FACING, Direction.SOUTH), 6, 0, 0);
+        y.engine(Direction.SOUTH, 7, 0, 0);
+        for (int side : new int[] {-1, 1}) {
+            for (int back : new int[] {0, 1, 2, 5, 6, 7}) {
+                y.put("medium_chassis", back, side, 1);
+            }
+        }
+        for (int back = 5; back <= 7; back++) {
+            y.put("medium_chassis", back, 0, 1);
+            for (int left = -1; left <= 1; left++) {
+                y.put(paint(facing("car_body", Direction.SOUTH), DyeColor.YELLOW), back, left, 2);
+            }
+        }
+        for (int left = -2; left <= 2; left++) {
+            y.put(paint(facing("car_body", Direction.SOUTH), DyeColor.YELLOW), -1, left, 1);
+        }
+    }
+
+    /** Guindaste: base giratoria com contrapeso e um braco de duas juntas. */
+    static void crane(Yard y) {
+        y.cabin();
+        for (int back = 0; back <= 6; back++) {
+            for (int side : new int[] {-1, 1}) {
+                y.put("heavy_chassis", back, side, 1);
+                y.put("heavy_chassis", back, side, 0);
+            }
+            y.put(back < 5 ? "steering_rod" : "heavy_chassis", back, 0, 1);
+        }
+        for (int back : new int[] {0, 3, 6}) {
+            fitted(y, Tire.REINFORCED, back, -2, 0);
+            fitted(y, Tire.REINFORCED, back, 2, 0);
+        }
+        y.engine(Direction.NORTH, 4, 0, 0);
+        y.joint(Direction.SOUTH, Direction.UP, 5, 0, 0);
+        y.along("shaft", Direction.Axis.Y, 5, 0, 1);
+        y.put("steering_rod", 4, 0, 2);
+        y.put(state("turntable").setValue(BlockStateProperties.FACING, Direction.UP), 5, 0, 2);
+        for (int back = 5; back <= 7; back++) {
+            y.put("heavy_chassis", back, 0, 3);
+        }
+        y.put(Blocks.IRON_BLOCK.defaultBlockState(), 8, 0, 3);
+        y.put("heavy_chassis", 5, 0, 4);
+        y.put(state("arm_joint").setValue(BlockStateProperties.FACING, Direction.SOUTH), 4, 0, 4);
+        for (int back = 3; back >= 1; back--) {
+            y.put("vehicle_frame", back, 0, 4);
+        }
+        y.put(state("arm_joint").setValue(BlockStateProperties.FACING, Direction.SOUTH), 0, 0, 4);
+        y.put("vehicle_frame", -1, 0, 4);
+        y.put("vehicle_frame", -2, 0, 4);
+        y.put(paint(facing("car_body", Direction.SOUTH), DyeColor.RED), -2, 0, 3);
+    }
+
     /** Pesado e com freios a disco e de estacionamento nas quatro rodas. */
     static void braked(Yard y) {
         bed(y, 4);

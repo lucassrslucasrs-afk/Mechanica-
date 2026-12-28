@@ -220,6 +220,7 @@ public final class ModItems {
         ModBlocks.SUSPENSIONS.values().forEach(REGISTER::registerSimpleBlockItem);
         ModBlocks.TRACK_WHEELS.values().forEach(REGISTER::registerSimpleBlockItem);
         REGISTER.registerSimpleBlockItem(ModBlocks.TRACK_FRAME);
+        ModBlocks.JOINTS.values().forEach(REGISTER::registerSimpleBlockItem);
         REGISTER.registerSimpleBlockItem(ModBlocks.AIR_COMPRESSOR);
         REGISTER.registerSimpleBlockItem(ModBlocks.STEERING_ROD);
         REGISTER.registerSimpleBlockItem(ModBlocks.TIE_ROD_END);
