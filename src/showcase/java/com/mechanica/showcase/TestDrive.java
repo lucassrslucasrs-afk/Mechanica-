@@ -133,7 +133,7 @@ final class TestDrive {
             // dobra parada, anda e faz curva para os dois lados
             new Ride("dobra", 1430, 2, 9.0F, 60.0F, List.of(new Leg(60, 0, 0, 0, 5), new Leg(40, 0, 1, 0, 20), new Leg(40, 0, -1, 0, 20), new Leg(60, 1, 0, 0, 5), new Leg(80, 1, 1, 0, 40), new Leg(80, 1, -1, 0, 20), new Leg(60, 0, 0, 1, 0))),
             // ergue, gira, dobra a ponta e desce ate encostar
-            new Ride("guindaste", 1480, 4, 11.0F, 60.0F, List.of(new Leg(60, 0, 0, 0, 5), Leg.arm(24, 12, 1, 0, 0), Leg.arm(50, 25, 0, 1, 0), Leg.arm(30, 15, 0, 0, -1), Leg.arm(50, 25, 0, -1, 1), Leg.arm(120, 30, -1, 0, 0))));
+            new Ride("guindaste", 1480, 2, 11.0F, 60.0F, List.of(new Leg(60, 0, 0, 0, 5), Leg.arm(24, 12, 1, 0, 0), Leg.arm(50, 25, 0, 1, 0), Leg.arm(30, 15, 0, 0, -1), Leg.arm(50, 25, 0, -1, 1), Leg.arm(120, 30, -1, 0, 0))));
     /** Nestes, o painel aparece. */
     private static final Set<String> PANEL = Set.of("marchas", "seco", "montado", "eletrico", "fervendo", "gerador", "submarino", "bimotor", "jato", "nave", "verga", "trator", "molas", "solto", "balanca", "ar", "atola", "preso", "quatro", "freia", "esteira", "duplo", "dobra", "guindaste");
     /** Roda so estes, se alguem pediu: a mensagem do envio tem [so:nome,nome]. */
