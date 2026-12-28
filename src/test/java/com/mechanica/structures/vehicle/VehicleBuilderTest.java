@@ -1233,4 +1233,29 @@ class VehicleBuilderTest {
             assertTrue(from - c.body.position().z() > 15.0, mode + ": andou " + (from - c.body.position().z()));
         }
     }
+
+    /** Contra uma parede ela encosta e para, em vez de subir de pe. */
+    @Test
+    void aTrackDoesNotClimbAWall() {
+        for (int high = 2; high <= 6; high += 2) {
+            int tall = high;
+            Craft c = tracked(Differential.TRACK, true, true, true);
+            c.terrain = new TerrainView() {
+                @Override
+                public boolean isLoaded(GridPos pos) {
+                    return true;
+                }
+
+                @Override
+                public CellShape shape(GridPos pos) {
+                    return pos.y() < 0 || pos.y() < tall && pos.z() < -8 ? CellShape.FULL : CellShape.EMPTY;
+                }
+            };
+            c.ready(new GridPos(0, 2, 1), 0);
+            c.run(0, 0, 0, 1);
+            c.run(1, 0, 0, 6);
+            assertEquals(0.0, c.vehicle.instruments().pitchDegrees(), 3.0);
+            assertEquals(0.0, c.speed(), 0.1);
+        }
+    }
 }

@@ -219,11 +219,26 @@ public record Wheel(Vector3dc mount, WheelTraction traction, double travelMeters
             if (g == null || part != 0.0 && g.distance < axle) { // bem mais alto que o eixo: ali e parede, e nao degrau
                 continue;
             }
+            if (part != 0.0 && tire.track() && wall(terrain, new Vector3d(top).fma(part * radius, heading).fma(g.distance + RAY_STEP, down), top.y() + (travelMeters - sink()) * down.y() + TRACK_CLAW)) {
+                continue;
+            }
             if (best == null || g.distance + rise < best.distance) {
                 best = new Ground(g.distance + rise, g.surface);
             }
         }
         return best;
+    }
+
+    /** Se o que esta neste ponto continua ate esta altura: a garra nao alcanca o topo, por mais que o veiculo ja tenha empinado. */
+    private static boolean wall(TerrainView terrain, Vector3dc point, double height) {
+        GridPos p = new GridPos((int) Math.floor(point.x()), (int) Math.floor(height), (int) Math.floor(point.z()));
+        if (point.y() >= height || !terrain.isLoaded(p)) {
+            return false;
+        }
+        double x = point.x() - p.x();
+        double y = height - p.y();
+        double z = point.z() - p.z();
+        return terrain.shape(p).boxes().stream().anyMatch(b -> x >= b.minX() && x <= b.maxX() && y >= b.minY() && y <= b.maxY() && z >= b.minZ() && z <= b.maxZ());
     }
 
     /** Primeira superficie abaixo; nulo se nao ha nada no alcance. */
