@@ -2027,7 +2027,7 @@ public final class MachineGameTests {
             seat(helper, id, cockpit);
             load[0] = helper.spawnWithNoFreeWill(EntityType.PIG, at(7).above(3));
             manager.control(id, PilotKeys.NONE, new PilotActions(true, 0, false));
-        }).thenIdle(60).thenExecute(() -> pig[0] = load[0].getY()).thenExecuteFor(12, () -> manager.control(id, new PilotKeys(0, 0, 0, PilotKeys.arms(1, 0, 0, 0)), PilotActions.NONE)).thenIdle(20).thenExecute(() -> {
+        }).thenIdle(60).thenExecute(() -> pig[0] = load[0].getY()).thenExecuteFor(12, () -> manager.control(id, new PilotKeys(0, 0, 0, PilotKeys.arms(1, 0, 0, 0)), PilotActions.NONE)).thenExecute(() -> manager.control(id, PilotKeys.NONE, PilotActions.NONE)).thenIdle(20).thenExecute(() -> {
             pig[1] = manager.bends(id)[0];
             helper.assertTrue(pig[1] > 0.15 && pig[1] < 0.6, "ergueu " + pig[1] + ": " + manager.panel(id));
             helper.assertTrue(load[0].getY() - pig[0] > 0.25, "o porco subiu " + (load[0].getY() - pig[0]));

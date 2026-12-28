@@ -23,7 +23,7 @@ def reach(state, side):
     if n in ('cockpit', 'vehicle_wheel', 'landing_gear'): return True
     return False
 JOINS = {'electric_cable': {'circuit_breaker', 'fuse_box', 'transformer', 'electric_lamp', 'electric_motor', 'motor_housing', 'industrial_motor_housing', 'generator', 'basic_battery', 'industrial_battery', 'crystal_battery', 'plasma_reactor', 'plasma_thruster', 'large_plasma_thruster', 'electric_heater'}, 'steam_pipe': {'boiler', 'steam_turbine'},
-         'fluid_pipe': {'boiler', 'fluid_valve', 'storage_tank', 'condenser', 'fluid_pump'}, 'steering_rod': {'cockpit', 'vehicle_wheel', 'landing_gear', 'control_surface', 'boat_rudder', 'sealed_rod', 'steering_box', 'steering_shaft', 'tie_rod_end'}}
+         'fluid_pipe': {'boiler', 'fluid_valve', 'storage_tank', 'condenser', 'fluid_pump'}, 'steering_rod': {'cockpit', 'vehicle_wheel', 'landing_gear', 'control_surface', 'boat_rudder', 'sealed_rod', 'steering_box', 'steering_shaft', 'tie_rod_end', 'articulated_joint', 'arm_joint', 'turntable'}}
 JOINS['tie_rod_end'] = JOINS['steering_rod'] | {'steering_rod'}
 
 def joined(cells):

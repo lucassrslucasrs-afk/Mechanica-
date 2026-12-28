@@ -13,7 +13,7 @@
     "-1 0 -2": "mechanica:vehicle_wheel[facing=west,spring=0,tire=0]",
     "-1 0 2": "mechanica:vehicle_wheel[facing=west,spring=0,tire=0]",
     "0 0 -2": "mechanica:shaft[axis=x]",
-    "0 0 -1": "mechanica:steering_rod[down=false,east=false,north=false,south=false,up=false,west=false]",
+    "0 0 -1": "mechanica:steering_rod[down=false,east=false,north=false,south=true,up=false,west=false]",
     "0 0 0": "mechanica:articulated_joint[facing=south]",
     "0 0 1": "mechanica:medium_chassis",
     "0 0 2": "mechanica:vehicle_engine[facing=east]",
@@ -83,7 +83,7 @@
    "add": {
     "0 1 1": "mechanica:steering_rod[down=false,east=false,north=false,south=false,up=true,west=false]",
     "0 2 0": "mechanica:turntable[facing=up]",
-    "0 2 1": "mechanica:steering_rod[down=true,east=false,north=false,south=false,up=false,west=false]",
+    "0 2 1": "mechanica:steering_rod[down=true,east=false,north=true,south=false,up=false,west=false]",
     "0 3 -3": "mechanica:vehicle_frame",
     "0 3 -2": "mechanica:vehicle_frame",
     "0 3 -1": "mechanica:arm_joint[facing=north,rolled=false,keys=0]",
