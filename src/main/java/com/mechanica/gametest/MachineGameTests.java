@@ -2092,12 +2092,13 @@ public final class MachineGameTests {
         helper.assertTrue(id != null && manager.bends(id).length == 1, "nao montou, ou nao dobra: " + manager.advice(id));
         VehicleBuilder.Advice advice = manager.advice(id);
         helper.assertTrue(!Set.of(VehicleBuilder.Advice.NO_PUMP, VehicleBuilder.Advice.LOW_OIL, VehicleBuilder.Advice.NO_JOINT_CONTROL, VehicleBuilder.Advice.NO_JOINT_POWER, VehicleBuilder.Advice.HEAVY_ARM).contains(advice), "falta algo: " + advice);
-        BlockPos rock = at(7).above(3);
-        helper.setBlock(rock, Blocks.STONE);
-        helper.setBlock(at(8), Blocks.CHEST);
+        BlockPos rock = at(7).above(); // ele cai dois blocos ate o chao
+        BlockPos chest = at(8).below(2);
         PilotKeys up = new PilotKeys(0, 0, 0, PilotKeys.arms(1, 0, 0, 0));
         helper.startSequence().thenIdle(20).thenExecute(() -> {
             seat(helper, id, cockpit);
+            helper.setBlock(rock, Blocks.STONE);
+            helper.setBlock(chest, Blocks.CHEST);
             manager.control(id, PilotKeys.NONE, new PilotActions(true, 0, false));
         }).thenIdle(60).thenExecute(() -> {
             OilReading oil = manager.panel(id).oil();
@@ -2107,7 +2108,7 @@ public final class MachineGameTests {
             BlockState now = manager.records().get(id).structure().parts().values().stream().map(p -> p.block().state()).filter(b -> b.getBlock() instanceof BucketBlock).findFirst().orElseThrow();
             helper.assertTrue(now.getValue(BucketBlock.FILLED), "nao se encheu: " + manager.panel(id));
             manager.control(id, PilotKeys.NONE, new PilotActions(false, 0, false, false, false, false, false, false, false, false, false, true));
-        }).thenIdle(5).thenExecute(() -> helper.assertContainerContains(at(8), Items.COBBLESTONE)).thenSucceed();
+        }).thenIdle(5).thenExecute(() -> helper.assertContainerContains(chest, Items.COBBLESTONE)).thenSucceed();
     }
 
     /** Motores hidraulicos nas rodas e um cilindro comandado so pelo distribuidor; desmontado, o oleo continua no reservatorio. */
