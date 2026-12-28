@@ -8,7 +8,7 @@ import java.util.Set;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** Bloco cujo estado diz tudo sobre como ele passa a rotacao. */
-interface Transmitter {
+public interface Transmitter {
     Set<Face> ends(BlockState state);
 
     /** A ponta que nao gira como a outra, se houver. */

@@ -1839,15 +1839,14 @@ public final class MachineGameTests {
     /** Numa fabrica: a redutora divide a rotacao por tres, e o diferencial gira os dois lados na metade. */
     @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 200)
     public static void gearCasesTurnTheFactoryShaft(GameTestHelper helper) {
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        helper.setBlock(at(2), ModBlocks.FUEL_ENGINE.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
+        helper.setBlock(at(2), ModBlocks.FUEL_ENGINE.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.WEST));
         helper.setBlock(at(3), ModBlocks.GEAR_CASES.get(GearCaseBlock.Kind.REDUCTION).get().defaultBlockState().setValue(BlockStateProperties.FACING, Direction.EAST));
         helper.setBlock(at(4), ModBlocks.SHAFT.get().defaultBlockState().setValue(AxisPartBlock.AXIS, Direction.Axis.X));
         helper.setBlock(at(5), ModBlocks.DIFFERENTIALS.get(Differential.OPEN).get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
         for (Direction side : new Direction[] {Direction.NORTH, Direction.SOUTH}) {
             helper.setBlock(at(5).relative(side), ModBlocks.SHAFT.get().defaultBlockState().setValue(AxisPartBlock.AXIS, Direction.Axis.Z));
         }
-        click(helper, at(2), player, Items.COAL_BLOCK);
+        put(helper, at(2), new ItemStack(Items.COAL, 16));
         helper.succeedWhen(() -> {
             double in = rate(helper, at(2));
             double middle = rate(helper, at(4));
