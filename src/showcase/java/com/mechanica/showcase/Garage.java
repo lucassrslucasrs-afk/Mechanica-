@@ -898,7 +898,7 @@ final class Garage {
         y.put(Blocks.IRON_BLOCK.defaultBlockState(), 4, 1, 2); // carga de um lado so: a outra roda fica leve
         y.put(Blocks.IRON_BLOCK.defaultBlockState(), 4, 2, 2);
         y.glue(y.at(4, 1, 1), y.at(4, 2, 2));
-        for (int ahead = 3; ahead < 200; ahead++) {
+        for (int ahead = -8; ahead < 200; ahead++) {
             for (int left = -14; left < 0; left++) {
                 y.put(Blocks.PACKED_ICE.defaultBlockState(), -ahead, left, -1);
             }
