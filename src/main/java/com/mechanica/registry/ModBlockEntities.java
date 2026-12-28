@@ -62,7 +62,6 @@ import com.mechanica.structures.minecraft.SwivelBearingBlockEntity;
 import com.mechanica.structures.minecraft.TrunkBlockEntity;
 import com.mechanica.structures.minecraft.VehicleEngineBlockEntity;
 import com.mechanica.structures.minecraft.VehiclePartBlockEntity;
-import com.mechanica.structures.vehicle.HydraulicPart;
 import com.mechanica.thermal.minecraft.ElectricHeaterBlockEntity;
 import com.mechanica.thermal.minecraft.HeatConductorBlockEntity;
 import com.mechanica.world.delivery.ContractBoardBlockEntity;
@@ -146,9 +145,9 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TrunkBlockEntity>> TRUNK = REGISTER.register("car_trunk",
             () -> BlockEntityType.Builder.of(TrunkBlockEntity::new, ModBlocks.CAR_TRUNK.get(), ModBlocks.DIGGING_BUCKET.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VehiclePartBlockEntity>> VEHICLE_PART = REGISTER.register("vehicle_part",
-            () -> BlockEntityType.Builder.of(VehiclePartBlockEntity::new, Stream.concat(Stream.concat(Stream.concat(ModBlocks.SUSPENSIONS.values().stream(), ModBlocks.JOINTS.values().stream()), ModBlocks.TRACK_WHEELS.values().stream()).map(DeferredBlock::get),
+            () -> BlockEntityType.Builder.of(VehiclePartBlockEntity::new, Stream.concat(Stream.concat(Stream.concat(ModBlocks.SUSPENSIONS.values().stream(), Stream.<DeferredBlock<? extends Block>>concat(ModBlocks.JOINTS.values().stream(), ModBlocks.HYDRAULICS.values().stream())), ModBlocks.TRACK_WHEELS.values().stream()).map(DeferredBlock::get),
                     Stream.<Block>of(ModBlocks.PROPELLER.get(), ModBlocks.CONTROL_SURFACE.get(), ModBlocks.VEHICLE_WHEEL.get(), ModBlocks.LANDING_GEAR.get(), ModBlocks.BOAT_SCREW.get(), ModBlocks.BOAT_RUDDER.get(),
-                    ModBlocks.PLASMA_THRUSTER.get(), ModBlocks.LARGE_PLASMA_THRUSTER.get(), ModBlocks.GYROSCOPE.get(), ModBlocks.AIR_COMPRESSOR.get(), ModBlocks.HYDRAULICS.get(HydraulicPart.PUMP).get(), ModBlocks.HYDRAULICS.get(HydraulicPart.MOTOR).get(), ModBlocks.HYDRAULICS.get(HydraulicPart.RESERVOIR).get())).toArray(Block[]::new)).build(null));
+                    ModBlocks.PLASMA_THRUSTER.get(), ModBlocks.LARGE_PLASMA_THRUSTER.get(), ModBlocks.GYROSCOPE.get(), ModBlocks.AIR_COMPRESSOR.get())).toArray(Block[]::new)).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<NavigatorBlockEntity>> NAVIGATOR = REGISTER.register("navigation_computer",
             () -> BlockEntityType.Builder.of(NavigatorBlockEntity::new, ModBlocks.NAVIGATION_COMPUTER.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ReactorBlockEntity>> PLASMA_REACTOR = REGISTER.register("plasma_reactor",

@@ -2073,11 +2073,11 @@ public final class MachineGameTests {
         axle(helper, at(2), 1);
         axle(helper, at(6), 1);
         engine(helper, at(4).above(), Direction.EAST);
+        helper.setBlock(at(5).above(2), ModBlocks.HYDRAULIC_HOSE.get());
         facing(helper, at(5).above(), ModBlocks.HYDRAULICS.get(HydraulicPart.PUMP).get(), Direction.WEST);
         helper.setBlock(at(4).above(2), ModBlocks.HYDRAULICS.get(HydraulicPart.RESERVOIR).get());
         fill(helper, at(4).above(2), 2);
         helper.setBlock(at(6).above(2), ModBlocks.HYDRAULIC_HOSE.get());
-        helper.setBlock(at(5).above(2), ModBlocks.HYDRAULIC_HOSE.get());
         facing(helper, at(6).above(), ModBlocks.JOINTS.get(JointKind.ARM).get(), Direction.EAST);
         BlockPos bucket = at(7).above();
         facing(helper, bucket, ModBlocks.DIGGING_BUCKET.get(), Direction.EAST);

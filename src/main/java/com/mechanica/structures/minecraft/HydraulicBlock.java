@@ -98,7 +98,7 @@ public final class HydraulicBlock extends Block implements VehiclePart, EntityBl
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return part == HydraulicPart.RESERVOIR || part.turns() ? new VehiclePartBlockEntity(pos, state) : null;
+        return new VehiclePartBlockEntity(pos, state);
     }
 
     /** Litros que cabem de uma lata que esta na mao, ou NaN se ela nao serve. Gasta a lata. */

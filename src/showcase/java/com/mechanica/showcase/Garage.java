@@ -1086,6 +1086,115 @@ final class Garage {
         y.put(paint(facing("car_body", Direction.SOUTH), DyeColor.RED), -2, 0, 3);
     }
 
+    private static BlockState front(String id, Direction front) {
+        return state(id).setValue(BlockStateProperties.FACING, front);
+    }
+
+    /** Reservatorio cheio. */
+    private static void tank(Yard y, int back, int left, int up) {
+        y.put("hydraulic_reservoir", back, left, up);
+        BlockPos pos = y.at(back, left, up);
+        for (int i = 0; i < 4; i++) {
+            y.level().getBlockState(pos).useItemOn(new ItemStack(ModItems.HYDRAULIC_OIL.get()), y.level(), y.player(), InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
+        }
+    }
+
+    /** Escavadeira: tudo a oleo, inclusive as rodas de tras; tres cacambas na ponta, e um monte de terra com pedra embaixo. */
+    static void excavator(Yard y) {
+        y.cabin();
+        for (int back = 0; back <= 6; back++) {
+            for (int side : new int[] {-1, 1}) {
+                y.put("heavy_chassis", back, side, 1);
+                if (back < 6) {
+                    y.put("heavy_chassis", back, side, 0);
+                }
+            }
+            if (back < 4) {
+                y.put("steering_rod", back, 0, 1);
+            }
+        }
+        y.put("hydraulic_distributor", 4, 0, 1);
+        y.put("hydraulic_hose", 5, 0, 1);
+        y.put("hydraulic_filter", 6, 0, 1);
+        y.engine(Direction.NORTH, 4, 0, 0);
+        y.put(front("hydraulic_pump", Direction.SOUTH), 5, 0, 0);
+        tank(y, 6, 0, 0);
+        for (int side : new int[] {-1, 1}) {
+            y.put(front("hydraulic_motor", side < 0 ? Direction.WEST : Direction.EAST), 6, side, 0);
+            for (int back : new int[] {0, 3, 6}) {
+                fitted(y, Tire.REINFORCED, back, 2 * side, 0);
+            }
+        }
+        y.put(front("turntable", Direction.UP), 5, 0, 2);
+        y.put("hydraulic_hose", 5, 0, 3);
+        y.put("hydraulic_hose", 5, 0, 4);
+        for (int side : new int[] {-1, 1}) {
+            y.put(paint(facing("car_body", Direction.SOUTH), DyeColor.YELLOW), 5, side, 3);
+            y.put(paint(facing("car_body", Direction.SOUTH), DyeColor.YELLOW), 6, side, 3);
+        }
+        y.put("heavy_chassis", 6, 0, 3);
+        y.put(Blocks.IRON_BLOCK.defaultBlockState(), 7, 0, 3);
+        y.put(front("arm_joint", Direction.SOUTH), 4, 0, 4);
+        for (int back = 3; back >= 0; back--) {
+            y.put("vehicle_frame", back, 0, 4);
+        }
+        y.put(front("arm_joint", Direction.SOUTH), -1, 0, 4);
+        y.put("vehicle_frame", -2, 0, 4);
+        y.put("vehicle_frame", -3, 0, 4);
+        for (int left = -1; left <= 1; left++) {
+            y.put(front("digging_bucket", Direction.SOUTH), -4, left, 4);
+        }
+        for (int ahead = 4; ahead <= 7; ahead++) {
+            for (int left = -2; left <= 2; left++) {
+                for (int up = 0; up <= 2; up++) {
+                    y.put((up == 0 ? Blocks.STONE : up == 1 ? Blocks.DIRT : Blocks.GRASS_BLOCK).defaultBlockState(), -ahead, left, up);
+                }
+            }
+        }
+    }
+
+    /** Caminhao: suspensao, direcao, rodas de tras e a mesa de carga, tudo a oleo. */
+    static void tipper(Yard y) {
+        y.cabin();
+        y.put("hydraulic_steering", 0, 0, 1);
+        y.put("steering_rod", 0, 0, 0);
+        y.put("hydraulic_distributor", 1, 0, 0);
+        for (int side : new int[] {-1, 1}) {
+            y.put("steering_rod", 0, side, 0);
+            hub(y, SuspensionKind.HYDRAULIC, null, Damper.INDUSTRIAL, Tire.REINFORCED, 0, 2 * side);
+            y.put(front("hydraulic_motor", side < 0 ? Direction.WEST : Direction.EAST), 6, side, 0);
+            hub(y, SuspensionKind.HYDRAULIC, null, Damper.INDUSTRIAL, Tire.REINFORCED, 6, 2 * side);
+            for (int back : new int[] {1, 6}) {
+                y.put("hydraulic_hose", back, side, 1);
+                y.put("hydraulic_hose", back, 2 * side, 1);
+            }
+            y.put("hydraulic_hose", 0, 2 * side, 1);
+            for (int back = 1; back <= 5; back++) {
+                y.put("heavy_chassis", back, side, 0);
+                if (back > 1) {
+                    y.put("heavy_chassis", back, side, 1);
+                }
+            }
+        }
+        for (int back = 1; back <= 6; back++) {
+            y.put(back == 5 ? "hydraulic_filter" : "hydraulic_hose", back, 0, 1);
+        }
+        tank(y, 2, 0, 0);
+        tank(y, 3, 0, 0);
+        y.put(front("hydraulic_pump", Direction.NORTH), 4, 0, 0);
+        y.engine(Direction.NORTH, 5, 0, 0);
+        y.put("hydraulic_hose", 6, 0, 0);
+        y.put(front("hydraulic_cylinder", Direction.UP), 4, 0, 2);
+        for (int back = 3; back <= 5; back++) {
+            for (int left = -1; left <= 1; left++) {
+                y.put("heavy_chassis", back, left, 3);
+                if (left != 0 && back != 4) {
+                    y.put(Blocks.IRON_BLOCK.defaultBlockState(), back, left, 4);
+                }
+            }
+        }
+    }
+
     /** Pesado e com freios a disco e de estacionamento nas quatro rodas. */
     static void braked(Yard y) {
         bed(y, 4);

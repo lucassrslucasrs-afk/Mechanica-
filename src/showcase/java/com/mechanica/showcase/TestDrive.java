@@ -133,9 +133,13 @@ final class TestDrive {
             // dobra parada, anda e faz curva para os dois lados
             new Ride("dobra", 1430, 2, 9.0F, 60.0F, List.of(new Leg(60, 0, 0, 0, 5), new Leg(40, 0, 1, 0, 20), new Leg(40, 0, -1, 0, 20), new Leg(60, 1, 0, 0, 5), new Leg(80, 1, 1, 0, 40), new Leg(80, 1, -1, 0, 20), new Leg(60, 0, 0, 1, 0))),
             // ergue, gira, dobra a ponta e desce ate encostar
-            new Ride("guindaste", 1480, 2, 11.0F, 60.0F, List.of(new Leg(60, 0, 0, 0, 5), Leg.arm(24, 12, 1, 0, 0), Leg.arm(50, 25, 0, 1, 0), Leg.arm(30, 15, 0, 0, -1), Leg.arm(50, 25, 0, -1, 1), Leg.arm(120, 30, -1, 0, 0))));
+            new Ride("guindaste", 1480, 2, 11.0F, 60.0F, List.of(new Leg(60, 0, 0, 0, 5), Leg.arm(24, 12, 1, 0, 0), Leg.arm(50, 25, 0, 1, 0), Leg.arm(30, 15, 0, 0, -1), Leg.arm(50, 25, 0, -1, 1), Leg.arm(120, 30, -1, 0, 0))),
+            // desce a ponta cavando, desce o braco, ergue, gira, despeja e volta; no fim anda com as rodas a oleo
+            new Ride("escavadeira", 1530, 2, 12.0F, 60.0F, List.of(new Leg(60, 0, 0, 0, 5), Leg.arm(60, 30, 0, 0, -1), Leg.arm(60, 30, -1, 0, 0), Leg.arm(40, 20, 1, 0, 0), Leg.arm(50, 25, 0, 1, 0), new Leg(30, 0, 0, 0, 15, GLFW.GLFW_KEY_X), Leg.arm(50, 0, 0, -1, 1), new Leg(60, -1, 0, 0, 10))),
+            // enche a suspensao, sobe, ergue e baixa a mesa, anda e faz curva
+            new Ride("basculante", 1580, 2, 9.0F, 60.0F, List.of(new Leg(120, 0, 0, 0, 5), new Leg(80, 0, 0, 0, 20, GLFW.GLFW_KEY_Y), Leg.arm(80, 40, 1, 0, 0), Leg.arm(80, 10, -1, 0, 0), new Leg(80, 1, 0, 0, 20), new Leg(80, 1, 1, 0, 30), new Leg(60, 0, 0, 1, 0))));
     /** Nestes, o painel aparece. */
-    private static final Set<String> PANEL = Set.of("marchas", "seco", "montado", "eletrico", "fervendo", "gerador", "submarino", "bimotor", "jato", "nave", "verga", "trator", "molas", "solto", "balanca", "ar", "atola", "preso", "quatro", "freia", "esteira", "duplo", "dobra");
+    private static final Set<String> PANEL = Set.of("marchas", "seco", "montado", "eletrico", "fervendo", "gerador", "submarino", "bimotor", "jato", "nave", "verga", "trator", "molas", "solto", "balanca", "ar", "atola", "preso", "quatro", "freia", "esteira", "duplo", "dobra", "escavadeira", "basculante");
     /** Roda so estes, se alguem pediu: a mensagem do envio tem [so:nome,nome]. */
     private static final Set<String> ONLY = only(System.getenv("VITRINE_MSG"));
 
@@ -321,7 +325,7 @@ final class TestDrive {
     private void look(Minecraft game, Ride r) {
         if (game.player.getVehicle() instanceof StructureEntity craft && craft.replica() != null) {
             double nose = Cabin.yawDegrees(craft.replica().current(), Face.SOUTH);
-            if (r.name().equals("esteira") && leg < 3 || r.name().equals("guindaste") || r.name().equals("dobra") && leg < 3) {
+            if (r.name().equals("esteira") && leg < 3 || r.name().equals("guindaste") || r.name().equals("escavadeira") || r.name().equals("dobra") && leg < 3) {
                 nose = 0.0; // parada, para se ver o veiculo girar
             }
             game.player.setYRot((float) nose + 180.0F + r.yaw());
@@ -377,6 +381,8 @@ final class TestDrive {
         Garage.twinTracks(new Garage.Yard(level, player, RIDES.get(39).x(), parkZ));
         Garage.loader(new Garage.Yard(level, player, RIDES.get(40).x(), parkZ));
         Garage.crane(new Garage.Yard(level, player, RIDES.get(41).x(), parkZ));
+        Garage.excavator(new Garage.Yard(level, player, RIDES.get(42).x(), parkZ));
+        Garage.tipper(new Garage.Yard(level, player, RIDES.get(43).x(), parkZ));
         Shelf.build(level);
         Shelf.parts(level, player);
     }
