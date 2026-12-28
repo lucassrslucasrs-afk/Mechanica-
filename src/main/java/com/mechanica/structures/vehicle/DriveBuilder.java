@@ -289,8 +289,21 @@ final class DriveBuilder {
         return out;
     }
 
-    /** @param direct como se nao houvesse caixas de direcao */
+    /** O que gira com um diferencial para esteiras que o painel comanda. */
+    Set<GridPos> crossed() {
+        Set<GridPos> found = new HashSet<>();
+        steered(false, found);
+        Set<GridPos> out = new HashSet<>();
+        found.forEach(p -> out.addAll(DriveTrace.from(p, nodes::get, nodes.size() + 1).turns().keySet()));
+        return out;
+    }
+
     private Set<GridPos> steered(boolean direct) {
+        return steered(direct, new HashSet<>());
+    }
+
+    /** @param direct como se nao houvesse caixas de direcao @param cross recebe os diferenciais para esteiras que uma barra toca */
+    private Set<GridPos> steered(boolean direct, Set<GridPos> cross) {
         Set<GridPos> out = new HashSet<>();
         Set<GridPos> seen = new HashSet<>(of(VehicleBlock.Kind.COCKPIT));
         ArrayDeque<GridPos> open = new ArrayDeque<>(seen);
@@ -300,6 +313,9 @@ final class DriveBuilder {
             for (Face f : Face.values()) {
                 GridPos to = pos.relative(f);
                 VehicleBlock b = blocks.get(to);
+                if (rod && along(blocks.get(pos), f) && parts.dividers().containsKey(to) && parts.dividers().get(to).kind() == Differential.TRACK) {
+                    cross.add(to);
+                }
                 if (b == null || !along(blocks.get(pos), f) || !along(b, f) || direct && b.kind() == VehicleBlock.Kind.STEERING_BOX) {
                     continue;
                 }

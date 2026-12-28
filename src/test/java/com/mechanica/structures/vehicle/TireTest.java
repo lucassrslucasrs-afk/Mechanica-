@@ -78,7 +78,7 @@ class TireTest {
     }
 
     private static Tire best(Terrain t) {
-        return Arrays.stream(Tire.values()).max(Comparator.comparingDouble(x -> x.grip(t))).orElseThrow();
+        return Tire.TIRES.stream().max(Comparator.comparingDouble(x -> x.grip(t))).orElseThrow();
     }
 
     @Test
@@ -87,7 +87,7 @@ class TireTest {
         assertTrue(Set.of(Tire.REINFORCED, Tire.ARMORED).contains(best(Terrain.ROCK)));
         assertEquals(Tire.DEEP_TREAD, best(Terrain.MUD));
         assertEquals(Tire.FARM_WIDE, best(Terrain.SAND));
-        for (Tire t : Tire.values()) { // a ordem esta gravada nos mundos
+        for (Tire t : Tire.TIRES) { // a ordem esta gravada nos mundos
             assertEquals(t.ordinal() < 3, t.isPlain());
         }
     }
@@ -166,8 +166,8 @@ class TireTest {
     /** Nenhum pneu e melhor que outro em tudo: cada um tem para que servir. */
     @Test
     void noTireBeatsAnotherAtEverything() {
-        for (Tire a : Tire.values()) {
-            for (Tire b : Tire.values()) {
+        for (Tire a : Tire.TIRES) {
+            for (Tire b : Tire.TIRES) {
                 if (a == b || a.isPlain() || b.isPlain() || a.diameter() != b.diameter()) {
                     continue;
                 }
@@ -183,7 +183,7 @@ class TireTest {
     /** Todos andam retos e ficam de pe na terra. */
     @Test
     void everyTireRollsStraight() {
-        for (Tire t : Tire.values()) {
+        for (Tire t : Tire.TIRES) {
             Car c = new Car(t, 4 * Math.min(1200, t.capacityKg()) + 4 * t.massKg() * 0.5, Terrain.DIRT).run(1, 0, 8);
             assertTrue(c.speed() > 5 && Math.abs(c.body.position().x()) < 0.2 && Math.abs(c.vehicle.instruments().pitchDegrees()) < 12, t + ": " + c.vehicle.instruments());
         }

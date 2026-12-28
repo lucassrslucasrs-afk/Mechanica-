@@ -49,7 +49,7 @@ public final class TireItem extends WornItem {
     }
 
     /** Os terrenos em que ele agarra melhor, do melhor para o pior. */
-    private static Component grounds(Tire tire) {
+    static Component grounds(Tire tire) {
         double best = Arrays.stream(Terrain.values()).mapToDouble(tire::grip).max().orElse(0.0);
         MutableComponent out = Component.empty();
         Arrays.stream(Terrain.values()).filter(t -> tire.grip(t) >= GOOD * best).sorted(Comparator.comparingDouble(t -> -tire.grip(t)))

@@ -97,7 +97,10 @@ import com.mechanica.structures.minecraft.SwivelBearingBlock;
 import com.mechanica.structures.minecraft.TrunkBlock;
 import com.mechanica.structures.minecraft.VehicleEngineBlock;
 import com.mechanica.structures.minecraft.VehicleFrameBlock;
+import com.mechanica.structures.minecraft.TrackBlock;
+import com.mechanica.structures.minecraft.TrackFrameBlock;
 import com.mechanica.structures.minecraft.WheelBlock;
+import com.mechanica.structures.vehicle.TrackRole;
 import com.mechanica.structures.vehicle.ChassisGrade;
 import com.mechanica.structures.vehicle.EngineSize;
 import com.mechanica.structures.vehicle.SuspensionKind;
@@ -297,6 +300,17 @@ public final class ModBlocks {
         }
     }
 
+    /** Rodas de esteira. */
+    public static final Map<TrackRole, DeferredBlock<TrackBlock>> TRACK_WHEELS = new EnumMap<>(TrackRole.class);
+
+    static {
+        for (TrackRole role : TrackRole.values()) {
+            TRACK_WHEELS.put(role, REGISTER.registerBlock(role.id(), p -> new TrackBlock(role, p), vehicle()));
+        }
+    }
+
+    public static final DeferredBlock<TrackFrameBlock> TRACK_FRAME = REGISTER.registerBlock("track_frame", TrackFrameBlock::new,
+            vehicle());
     public static final DeferredBlock<AirCompressorBlock> AIR_COMPRESSOR = REGISTER.registerBlock("air_compressor", AirCompressorBlock::new,
             vehicle());
     public static final DeferredBlock<SteeringRodBlock> STEERING_ROD = REGISTER.registerBlock("steering_rod", p -> new SteeringRodBlock(false, p),

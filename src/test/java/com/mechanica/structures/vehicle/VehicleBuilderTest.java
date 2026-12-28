@@ -1129,4 +1129,76 @@ class VehicleBuilderTest {
         assertTrue(along.built.parts().wheels().stream().anyMatch(w -> w.steer() > 0));
         assertTrue(across.built.parts().wheels().stream().allMatch(w -> w.steer() == 0));
     }
+
+    // ---------- esteiras ----------
+
+    /** Cinco rodas de cada lado, a motriz atras, um diferencial entre elas e o motor na frente dele. */
+    private static Craft tracked(Differential between, boolean linked, boolean belts, boolean braced) {
+        Craft c = new Craft();
+        for (int x : new int[] {-2, 2}) {
+            for (int z = 0; z < 6; z++) {
+                TrackRole role = z == 5 ? TrackRole.SPROCKET : z == 0 ? TrackRole.TENSIONER : z == 2 ? TrackRole.CARRIER : TrackRole.ROLLER;
+                c.put(VehicleBlock.wheel(new WheelSpec(role, belts ? Tire.STEEL_TRACK : null)), role.massKg() + 160, x, 0, z);
+                if (role == TrackRole.SPROCKET) {
+                    c.nodes.put(new GridPos(x, 0, z), DriveTrace.Node.of(Map.of(x > 0 ? Face.WEST : Face.EAST, Transmission.DIRECT)));
+                } else if (braced) {
+                    c.put(VehicleBlock.of(Kind.TRACK_FRAME), 60, x > 0 ? 1 : -1, 0, z);
+                }
+                c.plain(100, x, 1, z);
+            }
+            c.shaft(x / 2, 0, 5);
+        }
+        for (int x = -1; x <= 1; x++) {
+            for (int z = 0; z < 6; z++) {
+                c.plain(100, x, 1, z);
+            }
+        }
+        c.divider(between, 0.5, 0, 0, 5).engineAlong(0, 0, 4);
+        if (linked) {
+            c.rod(0, 1, 5).rod(0, 2, 5).rod(0, 2, 4).rod(0, 2, 3).rod(0, 2, 2).put(VehicleBlock.of(Kind.COCKPIT), 40, 0, 2, 1);
+        }
+        c.ready(new GridPos(0, 2, 1), 0);
+        return c;
+    }
+
+    @Test
+    void trackPiecesFormRows() {
+        VehicleParts parts = tracked(Differential.TRACK, true, true, false).built.parts();
+        assertEquals(2, parts.tracks().size());
+        for (TrackRow t : parts.tracks()) {
+            assertEquals(6, t.wheels().size());
+            assertTrue(t.tense() && t.carried() && t.linked());
+            double first = parts.wheels().get(t.wheels().get(0)).mount().z();
+            assertTrue(first > parts.wheels().get(t.wheels().get(5)).mount().z(), "de tras para a frente");
+        }
+        assertEquals(2, parts.lines().get(0).wheels().size()); // so as motrizes
+        assertTrue(parts.wheels().stream().allMatch(w -> w.steer() == 0.0));
+        Wheel plain = parts.wheels().get(1);
+        Wheel braced = tracked(Differential.TRACK, true, true, true).built.parts().wheels().get(1);
+        assertEquals(1.25, braced.capacityKg() / plain.capacityKg(), 1.0e-9);
+    }
+
+    /** O jogo diz o que falta: a esteira, a barra ate o diferencial, ou um diferencial que deixe cada lado girar. */
+    @Test
+    void trackAdviceNamesWhatIsMissing() {
+        Craft good = tracked(Differential.TRACK, true, true, false);
+        assertEquals(VehicleBuilder.Advice.NONE, VehicleBuilder.advice(good.vehicle, good.mass, good.drag));
+        assertEquals(TrackRow.Steering.CROSS, good.vehicle.trackSteering());
+        Craft bare = tracked(Differential.TRACK, true, false, false);
+        assertEquals(VehicleBuilder.Advice.NO_TRACK, VehicleBuilder.advice(bare.vehicle, bare.mass, bare.drag));
+        Craft loose = tracked(Differential.TRACK, false, true, false);
+        assertEquals(VehicleBuilder.Advice.NO_STEERING, VehicleBuilder.advice(loose.vehicle, loose.mass, loose.drag));
+    }
+
+    @Test
+    void aTrackedVehicleDrivesAndTurnsOnTheSpot() {
+        Craft c = tracked(Differential.TRACK, true, true, false);
+        c.run(0, 0, 0, 1);
+        double heading = c.vehicle.instruments().headingDegrees();
+        c.run(0, 1, 0, 2);
+        double turned = (c.vehicle.instruments().headingDegrees() - heading + 540) % 360 - 180;
+        assertTrue(turned > 28, "virou " + turned);
+        c.run(1, 0, 0, 3);
+        assertTrue(c.speed() > 2, "" + c.speed());
+    }
 }

@@ -1,0 +1,25 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:steel_plate",
+      "count": 2
+    },
+    {
+      "item": "mechanica:bearing",
+      "count": 1
+    },
+    {
+      "item": "mechanica:steel_rod",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:track_idler",
+      "count": 1
+    }
+  ],
+  "energy_j": 18000.0,
+  "tolerance_mm": 0.2
+}

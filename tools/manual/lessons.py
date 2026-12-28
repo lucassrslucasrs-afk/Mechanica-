@@ -352,6 +352,21 @@ brakes = dict(id='brakes', icon='disc_brake', items=['steering_rod', 'steering_s
     dict(mark=list(WS), text=('O freio de estacionamento encaixa junto de outro. A tecla M prende as rodas: o veículo não anda nem acelerando, e fica parado na ladeira. O hidráulico precisa do motor ligado para fazer toda a força.', 'The parking brake fits beside another one. M holds the wheels: the vehicle does not move even with throttle, and stays put on a slope. The hydraulic one needs the engine running for full force.')),
 ])
 
+# ---------- esteiras ----------
+def track(z, role, belt=0, x=-1, lo=-2, hi=2):
+    west = x < 0; south, north = z < hi, z > lo; left, right = (south, north) if west else (north, south)
+    return f"{role}[facing={'west' if west else 'east'},belt={belt},left={str(bool(belt) and left).lower()},right={str(bool(belt) and right).lower()}]"
+ROLES = {-2: 'track_sprocket', -1: 'track_roller', 0: 'sprung_track_roller', 1: 'track_roller', 2: 'track_tensioner'}
+def side_row(x, belt): return {(x, 0, z): track(z, r, belt, x) for z, r in ROLES.items()}
+CORE = {(0, 0, 0): 'vehicle_engine[facing=north]', (0, 0, -1): 'shaft[axis=z]', (0, 0, -2): 'track_differential[facing=south]'}
+TURN = {(0, 0, 0): FAST, (0, 0, -1): FAST, (0, 0, -2): FAST}
+tracks = dict(id='tracks', yaw=-60, icon='steel_track', items=['track_sprocket', 'track_idler', 'track_tensioner', 'track_roller', 'sprung_track_roller', 'track_carrier', 'track_frame', 'track_differential'] + [t + '_track' for t in ('light_rubber', 'reinforced_rubber', 'steel', 'heavy_steel', 'mining', 'wide', 'narrow', 'modular', 'high_grip')], title=('Esteiras', 'Tracks'), steps=[
+    dict(add=side_row(-1, 0), mark=[(-1, 0, -2), (-1, 0, 2)], text=('Ponha as rodas em fila, viradas para fora. Em cada ponta vai uma roda motriz, uma guia ou um tensor; no meio, roletes. A motriz é a única que recebe a força do motor.', 'Place the wheels in a row, facing out. Each end takes a sprocket, an idler or a tensioner; rollers go between. The sprocket is the only one that takes engine power.')),
+    dict(add=side_row(-1, 3), mark=[(-1, 0, 0)], text=('Clique na fila com uma esteira: ela dá a volta em todas. O tensor a mantém esticada; sem ele, pula nos dentes e gasta mais. Fila com mais de 4 rodas pede um rolete superior a cada 5.', 'Click the row with a track: it wraps around all of them. The tensioner keeps it tight; without one it skips and wears faster. A row longer than 4 wants one carrier roller per 5 wheels.')),
+    dict(add={**CORE, **side_row(1, 3)}, mark=[(0, 0, -2)], turn={**TURN, **{(x, 0, z): .5 * FAST for x in (-1, 1) for z in ROLES}}, text=('Do outro lado vai outra fila, e entre as duas motrizes, um diferencial para esteiras ligado ao motor. Ligue o painel a ele com barras de direção, por cima ou por baixo.', 'The other side gets its own row, and a track differential linked to the engine goes between the two sprockets. Join the cockpit to it with steering rods, on its top or bottom.')),
+    dict(add={}, mark=[(-1, 0, 0), (1, 0, 0)], turn={**TURN, **{(x, 0, z): .5 * FAST * x for x in (-1, 1) for z in ROLES}}, text=('Andando, A e D deixam uma esteira mais lenta e o veículo faz a curva. Parado, elas giram ao contrário e ele roda no lugar. Outra saída é um motor para cada lado.', 'While moving, A and D slow one track and the vehicle turns. Standing still they run opposite ways and it spins on the spot. Another way is one engine per side.')),
+])
+
 # ---------- 13 helicoptero ----------
 hull = {at(0, 0, 2): 'cockpit[facing=north]', at(1, 0, 2): 'vehicle_seat[facing=south]', **{at(b, 0, 1): 'vehicle_frame' for b in range(4)}, **{at(b, l, u): 'vehicle_frame' for b in (0, 3) for l in (-1, 1) for u in (0, 1)}}
 mast = {at(3, 0, 2): 'vehicle_engine[facing=north]', at(2, 0, 2): 'cardan[facing=north,turn=up]', at(2, 0, 3): 'shaft[axis=y]'}; rotor = {at(2, 0, 4): 'propeller[facing=up,size=2]', at(2, 0, 5): 'propeller[facing=up,size=2]'}
@@ -470,4 +485,4 @@ trouble = dict(id='trouble', icon='minecraft:iron_ingot', items=['machine_contro
     dict(remove=[(3, 0, 1)], turn=turning((E, S1, S2, P), FAST), mark=[P], text=('Máquinas se gastam. Clique com um lingote de ferro para consertar. Num veículo, o painel avisa peça solta, engrenagem travada e falta de força.', 'Machines wear out. Click with an iron ingot to repair. In a vehicle, the panel warns about loose parts, jammed gears and lack of power.')),
 ])
 
-LESSONS = [power, free, gears, cardan, line, metal, machining, engine, engines, electricity, emotors, steam, core, bearing, piston, car, ecar, roadster, pickup, truck, hybrid, boat, ship, submarine, wheels, tires, suspension, drivetrain, brakes, helicopter, airplane, twin, jet, craft, deliveries, trouble]
+LESSONS = [power, free, gears, cardan, line, metal, machining, engine, engines, electricity, emotors, steam, core, bearing, piston, car, ecar, roadster, pickup, truck, hybrid, boat, ship, submarine, wheels, tires, suspension, drivetrain, brakes, tracks, helicopter, airplane, twin, jet, craft, deliveries, trouble]

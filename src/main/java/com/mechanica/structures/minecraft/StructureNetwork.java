@@ -55,7 +55,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 /** Pacotes das estruturas. O cliente nunca informa estado: so pede para sentar e diz que teclas o piloto aperta. */
 public final class StructureNetwork {
     private static final double FUEL_REACH = 8.0;
-    private static final String VERSION = "16";
+    private static final String VERSION = "17";
     /** Limite de memoria ao ler o NBT recebido. */
     private static final long MAX_NBT_BYTES = 64L * 1024 * 1024;
 
@@ -431,12 +431,21 @@ public final class StructureNetwork {
         }
     }
 
+    /** Suspensao da roda em que a esteira desta continua, ou -1. */
+    private static int beside(GridPos pos, BlockState state, boolean right, Map<GridPos, Integer> springs) {
+        if (!(state.getBlock() instanceof TrackBlock) || !state.getValue(right ? TrackBlock.RIGHT : TrackBlock.LEFT)) {
+            return -1;
+        }
+        Direction side = right ? state.getValue(TrackBlock.FACING).getClockWise() : state.getValue(TrackBlock.FACING).getCounterClockWise();
+        return springs.getOrDefault(new GridPos(pos.x() + side.getStepX(), pos.y(), pos.z() + side.getStepZ()), -1);
+    }
+
     private static void receiveBlocks(BlocksPayload p, IPayloadContext context) {
         StructureEntity entity = entity(p.entityId, context);
         if (entity != null) {
             entity.setVisibleBlocks(entity.visibleBlocks().stream().map(b -> {
                 Integer id = p.changed.get(b.pos());
-                return id == null ? b : new StructureEntity.VisibleBlock(b.pos(), Block.stateById(id), b.part(), b.turn(), b.spring(), b.covered(), b.brakes());
+                return id == null ? b : new StructureEntity.VisibleBlock(b.pos(), Block.stateById(id), b.part(), b.turn(), b.spring(), b.covered(), b.brakes(), b.left(), b.right());
             }).toList(), entity.motions());
         }
     }
@@ -531,7 +540,7 @@ public final class StructureNetwork {
                 }
             }
             if (open) {
-                out.add(new StructureEntity.VisibleBlock(pos, part.block().state(), spins.getOrDefault(pos, -1), turns.getOrDefault(pos, -1), springs.getOrDefault(pos, -1), covered, VehiclePartBlockEntity.brakes(part.block().data())));
+                out.add(new StructureEntity.VisibleBlock(pos, part.block().state(), spins.getOrDefault(pos, -1), turns.getOrDefault(pos, -1), springs.getOrDefault(pos, -1), covered, VehiclePartBlockEntity.brakes(part.block().data()), beside(pos, part.block().state(), false, springs), beside(pos, part.block().state(), true, springs)));
             }
         });
         return out;

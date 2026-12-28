@@ -32,6 +32,8 @@ public record VehicleBlock(Kind kind, Face facing, boolean upright, PartSpec spe
         BALLAST,
         /** Giroscopio: gira a nave sem empurrar nada. */
         GYRO,
+        /** Estrutura de sustentacao de esteira: as rodas encostadas nela aguentam mais. */
+        TRACK_FRAME,
         /** Enche as bolsas da suspensao a ar. */
         COMPRESSOR;
 

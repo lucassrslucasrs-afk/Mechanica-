@@ -44,7 +44,7 @@ public class StructureEntity extends Entity {
      * @param spring numero de quanto a roda desceu na suspensao (m), ou -1
      * @param covered lados tapados pelos vizinhos: um bit por {@code Direction}
      */
-    public record VisibleBlock(GridPos pos, BlockState state, int part, int turn, int spring, int covered, int brakes) {}
+    public record VisibleBlock(GridPos pos, BlockState state, int part, int turn, int spring, int covered, int brakes, int left, int right) {}
 
     /**
      * Correia ou barra entre dois blocos, na grade local.

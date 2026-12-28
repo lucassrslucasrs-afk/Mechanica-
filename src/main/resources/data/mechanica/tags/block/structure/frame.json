@@ -65,6 +65,13 @@
     "mechanica:air_compressor",
     "mechanica:steering_box",
     "mechanica:steering_shaft",
-    "mechanica:tie_rod_end"
+    "mechanica:tie_rod_end",
+    "mechanica:track_sprocket",
+    "mechanica:track_idler",
+    "mechanica:track_tensioner",
+    "mechanica:track_roller",
+    "mechanica:sprung_track_roller",
+    "mechanica:track_carrier",
+    "mechanica:track_frame"
   ]
 }

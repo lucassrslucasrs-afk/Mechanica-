@@ -69,6 +69,8 @@ public final class VehicleBuilder {
     private static final double SAME_AXLE = 0.1;
     private static final FluidProperties HYDROGEN = new FluidProperties(FluidPhase.GAS, 0, 0.002016, 8.8e-6, 14_300, 80, 3000);
 
+    /** Quanto mais aguenta uma roda de esteira presa numa estrutura de sustentacao. */
+    private static final double BRACED = 1.25;
     /** Torque acima do que uma caixa aguenta a partir do qual vale avisar. */
     static final double OVERLOADED = 1.05;
     /** Freios frios que seguram menos que esta parte do peso sao fracos. */
@@ -137,7 +139,7 @@ public final class VehicleBuilder {
         // sem barra ate o painel, a superficie fica parada, como uma asa sem curvatura
         List<LiftingSurface> wings = Stream.of(wingsOf(VehicleBlock.Kind.WING), loose).flatMap(m -> WingBuilder.build(m, solid).stream()).map(WingStrip::surface).map(this::tailplane).toList();
         List<GridPos> wheels = blocks.keySet().stream().filter(p -> blocks.get(p).kind() == VehicleBlock.Kind.WHEEL).toList();
-        VehicleParts parts = new VehicleParts(engines, jets(), thrusters(), count(VehicleBlock.Kind.GYRO), count(VehicleBlock.Kind.COMPRESSOR), wings, controls(movable, loose.keySet(), surfaces), aerostat(gasKg), null, wheels(wheels, steered, drive.geared(), drive.tied(steered)), screws, rudders(steered), ballast(), driveSet(drive, wheels, propellers),
+        VehicleParts parts = new VehicleParts(engines, jets(), thrusters(), count(VehicleBlock.Kind.GYRO), count(VehicleBlock.Kind.COMPRESSOR), wings, controls(movable, loose.keySet(), surfaces), aerostat(gasKg), null, wheels(wheels, steered, drive.geared(), drive.tied(steered)), screws, rudders(steered), ballast(), driveSet(drive, wheels, propellers), tracks(wheels, steered, drive.crossed()),
                 faults(lines, !loose.isEmpty()), watts);
         return new Built(parts, List.copyOf(propellers), lines, Map.copyOf(surfaces));
     }
@@ -203,6 +205,9 @@ public final class VehicleBuilder {
         if (!loose.isEmpty()) {
             out.add(VehicleState.Warning.LOOSE_PROPELLER);
         }
+        if (blocks.values().stream().anyMatch(b -> b.kind() == VehicleBlock.Kind.WHEEL && b.wheel().bare())) {
+            out.add(VehicleState.Warning.NO_TRACK);
+        }
         if (looseSurface) {
             out.add(VehicleState.Warning.LOOSE_SURFACE);
         }
@@ -264,17 +269,32 @@ public final class VehicleBuilder {
         /** Motor forte demais para uma caixa ou diferencial. */
         WEAK_DRIVE,
         /** Freio fraco demais para o peso. */
-        WEAK_BRAKES
+        WEAK_BRAKES,
+        /** Pecas de esteira sem a esteira. */
+        NO_TRACK,
+        /** Peso demais para uma esteira. */
+        WEAK_TRACK,
+        /** As duas esteiras giram presas uma na outra. */
+        STIFF_TRACKS,
+        /** Esteira sem tensor. */
+        LOOSE_TRACK
     }
 
-    private static Advice ground(VehicleParts parts) {
+    private static Advice ground(Vehicle vehicle) {
+        VehicleParts parts = vehicle.parts();
+        if (parts.faults().contains(VehicleState.Warning.NO_TRACK)) {
+            return Advice.NO_TRACK;
+        }
         if (parts.lines().isEmpty() && parts.jets().isEmpty() && parts.thrusters().isEmpty()) {
             return Advice.NO_DRIVE;
         }
         if (parts.lines().stream().anyMatch(DriveLine::jammed)) {
             return Advice.JAMMED;
         }
-        return parts.wheels().stream().allMatch(w -> w.steer() == 0.0) ? Advice.NO_STEERING : Advice.NONE;
+        if (parts.wheels().stream().anyMatch(w -> w.steer() != 0.0)) {
+            return Advice.NONE;
+        }
+        return vehicle.trackSteering() != TrackRow.Steering.NONE ? Advice.NONE : parts.tracks().stream().anyMatch(TrackRow::linked) ? Advice.STIFF_TRACKS : Advice.NO_STEERING;
     }
 
     /** Confere as ligacoes, o peso embaixo do rotor de um helicoptero e o equilibrio de um aviao na velocidade de cruzeiro. */
@@ -293,8 +313,8 @@ public final class VehicleBuilder {
             return Advice.JET_BACKWARDS;
         }
         if (vehicle.kind() == VehicleKind.GROUND) {
-            Advice links = ground(vehicle.parts());
-            return links != Advice.NONE ? links : vehicle.frame().ratio() > 1.0 ? Advice.WEAK_FRAME : vehicle.tireLoad(mass) > 1.0 ? Advice.WEAK_TIRES : vehicle.suspensionAdvice(mass) != Advice.NONE ? vehicle.suspensionAdvice(mass) : vehicle.overload() > OVERLOADED ? Advice.WEAK_DRIVE : vehicle.stopping(mass) < WEAK_STOP ? Advice.WEAK_BRAKES : Advice.NONE;
+            Advice links = ground(vehicle);
+            return links != Advice.NONE ? links : vehicle.frame().ratio() > 1.0 ? Advice.WEAK_FRAME : vehicle.tireLoad(mass) > 1.0 ? vehicle.parts().tracks().isEmpty() ? Advice.WEAK_TIRES : Advice.WEAK_TRACK : vehicle.parts().tracks().stream().anyMatch(t -> !t.tense()) ? Advice.LOOSE_TRACK : vehicle.suspensionAdvice(mass) != Advice.NONE ? vehicle.suspensionAdvice(mass) : vehicle.overload() > OVERLOADED ? Advice.WEAK_DRIVE : vehicle.stopping(mass) < WEAK_STOP ? Advice.WEAK_BRAKES : Advice.NONE;
         }
         if (vehicle.kind().floats()) {
             if (vehicle.parts().screws().isEmpty()) {
@@ -488,18 +508,56 @@ public final class VehicleBuilder {
      * O veiculo vira em torno das rodas que nao viram, ou do meio se todas viram. Cada roda ligada ao painel vira conforme a distancia
      * ate ali: num caminhao de varios eixos o da ponta vira tudo, os seguintes menos, e os de tras desse ponto, ao contrario.
      */
+    private GridPos next(GridPos pos, Vector3dc way) {
+        return new GridPos(pos.x() + (int) Math.round(way.x()), pos.y() + (int) Math.round(way.y()), pos.z() + (int) Math.round(way.z()));
+    }
+
+    private boolean sameTrack(GridPos a, GridPos b) {
+        VehicleBlock one = blocks.get(a);
+        VehicleBlock other = blocks.get(b);
+        return one != null && other != null && one.kind() == VehicleBlock.Kind.WHEEL && other.kind() == VehicleBlock.Kind.WHEEL && one.wheel().tire().track()
+                && one.wheel().tire() == other.wheel().tire() && one.facing() == other.facing();
+    }
+
+    /** Junta as pecas de esteira que estao em fila. @param linked rodas que uma barra toca @param crossed o que gira com um diferencial para esteiras comandado */
+    private List<TrackRow> tracks(List<GridPos> wheels, Set<GridPos> linked, Set<GridPos> crossed) {
+        List<TrackRow> out = new ArrayList<>();
+        Vector3d back = new Vector3d(axes.forward()).negate();
+        for (GridPos start : wheels) {
+            if (!blocks.get(start).wheel().tire().track() || sameTrack(start, next(start, back))) {
+                continue;
+            }
+            List<GridPos> row = new ArrayList<>(List.of(start));
+            while (sameTrack(start, next(row.get(row.size() - 1), axes.forward()))) {
+                row.add(next(row.get(row.size() - 1), axes.forward()));
+            }
+            if (row.size() > 1) {
+                List<TrackRole> roles = row.stream().map(p -> blocks.get(p).wheel().role()).toList();
+                boolean ends = roles.get(0).end() && roles.get(roles.size() - 1).end();
+                out.add(new TrackRow(row.stream().map(wheels::indexOf).toList(), ends && roles.contains(TrackRole.TENSIONER), TrackRow.carried(row.size(), roles.stream().filter(r -> r == TrackRole.CARRIER).count()),
+                        row.stream().anyMatch(p -> linked.contains(p) || crossed.contains(p)), center(start).dot(axes.right())));
+            }
+        }
+        return out;
+    }
+
+    /** Encostada numa estrutura de sustentacao. */
+    private boolean braced(GridPos pos) {
+        return Stream.of(axes.right(), axes.right().negate()).map(s -> blocks.get(next(pos, s))).anyMatch(b -> b != null && b.kind() == VehicleBlock.Kind.TRACK_FRAME);
+    }
+
     private List<Wheel> wheels(List<GridPos> found, Set<GridPos> linked, Set<GridPos> geared, Set<GridPos> tied) {
         double[] along = found.stream().mapToDouble(p -> center(p).dot(axes.forward())).toArray();
-        double[] fixed = found.stream().filter(p -> !linked.contains(p)).mapToDouble(p -> center(p).dot(axes.forward())).toArray();
+        double[] fixed = found.stream().filter(p -> !linked.contains(p) || blocks.get(p).wheel().role() != null).mapToDouble(p -> center(p).dot(axes.forward())).toArray();
         double pivot = Arrays.stream(fixed).average().orElseGet(() -> (Arrays.stream(along).max().orElse(0.0) + Arrays.stream(along).min().orElse(0.0)) / 2.0);
-        double longest = found.stream().filter(linked::contains).mapToDouble(p -> Math.abs(center(p).dot(axes.forward()) - pivot)).max().orElse(0.0);
+        double longest = found.stream().filter(linked::contains).filter(p -> blocks.get(p).wheel().role() == null).mapToDouble(p -> Math.abs(center(p).dot(axes.forward()) - pivot)).max().orElse(0.0);
         List<Wheel> out = new ArrayList<>();
         for (int i = 0; i < found.size(); i++) {
             GridPos pos = found.get(i);
-            double steer = !linked.contains(pos) ? 0.0 : longest < SAME_AXLE ? 1.0 : (along[i] - pivot) / longest;
+            double steer = !linked.contains(pos) || blocks.get(pos).wheel().role() != null ? 0.0 : longest < SAME_AXLE ? 1.0 : (along[i] - pivot) / longest;
             Rig rig = blocks.get(pos).wheel().rig();
             steer *= rig == null ? 1.0 : rig.kind().steer();
-            out.add(Wheel.of(blocks.get(pos).wheel(), center(pos).fma(0.5, axes.up()), steer).linked(geared.contains(pos), tied.contains(pos)));
+            out.add(Wheel.of(blocks.get(pos).wheel(), center(pos).fma(0.5, axes.up()), steer).linked(geared.contains(pos), tied.contains(pos)).braced(blocks.get(pos).wheel().role() != null && braced(pos) ? BRACED : 1.0));
         }
         return out;
     }

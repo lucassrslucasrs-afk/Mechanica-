@@ -13,7 +13,9 @@ public enum Differential {
     /** Entre dois eixos: a parte de cada um se escolhe, e o que um nao usa vai para o outro. Aceita rodas de tamanhos diferentes na frente e atras. */
     DISTRIBUTOR(1.0, 0.97, 60_000, 110),
     /** Engrenagens fixas entre dois eixos, com reduzida. */
-    TRANSFER_CASE(1.0, 0.96, 60_000, 120);
+    TRANSFER_CASE(1.0, 0.96, 60_000, 120),
+    /** Para esteiras: o volante soma num lado a rotacao que tira do outro, e o veiculo gira ate parado. */
+    TRACK(0.5, 0.96, 150_000, 210);
 
     /** Partes que o distribuidor manda para um dos lados. */
     public static final double[] SPLITS = {0.5, 0.6, 0.7, 0.3, 0.4};
@@ -36,7 +38,7 @@ public enum Differential {
 
     public String id() {
         return switch (this) {
-            case OPEN, LOCKABLE, INDUSTRIAL -> name().toLowerCase(Locale.ROOT) + "_differential";
+            case OPEN, LOCKABLE, INDUSTRIAL, TRACK -> name().toLowerCase(Locale.ROOT) + "_differential";
             case DISTRIBUTOR -> "torque_distributor";
             case TRANSFER_CASE -> "transfer_case";
         };
@@ -61,6 +63,6 @@ public enum Differential {
 
     /** Fica entre as rodas de um eixo, e nao entre dois eixos. */
     public boolean axle() {
-        return this == OPEN || this == LOCKABLE || this == INDUSTRIAL;
+        return this == OPEN || this == LOCKABLE || this == INDUSTRIAL || this == TRACK;
     }
 }

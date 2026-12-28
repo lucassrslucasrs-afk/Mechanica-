@@ -16,6 +16,7 @@ import com.mechanica.structures.assembly.AssembledStructure;
 import com.mechanica.structures.selection.Bond;
 import com.mechanica.structures.selection.GridPos;
 import com.mechanica.structures.vehicle.Drivetrain;
+import com.mechanica.structures.vehicle.TrackRole;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -45,7 +46,7 @@ public final class DriveBlocks {
         if (state.getBlock() instanceof AssembledMotorBlock motor) {
             return motor.vehicleBlock(state) == null ? null : DriveTrace.Node.of(Map.of(LevelStructureView.toFace(AssembledMotorBlock.shaftSide(state)), Transmission.DIRECT));
         }
-        if (WheelBlock.folds(state)) {
+        if (WheelBlock.folds(state) || state.getBlock() instanceof TrackBlock t && t.role() != TrackRole.SPROCKET) { // so a motriz tem eixo
             return null;
         }
         if (state.getBlock() instanceof WheelBlock) {

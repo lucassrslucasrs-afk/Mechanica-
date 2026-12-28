@@ -37,6 +37,15 @@
     "mechanica:drum_brake",
     "mechanica:hydraulic_brake",
     "mechanica:industrial_brake",
-    "mechanica:parking_brake"
+    "mechanica:parking_brake",
+    "mechanica:light_rubber_track",
+    "mechanica:reinforced_rubber_track",
+    "mechanica:steel_track",
+    "mechanica:heavy_steel_track",
+    "mechanica:mining_track",
+    "mechanica:wide_track",
+    "mechanica:narrow_track",
+    "mechanica:modular_track",
+    "mechanica:high_grip_track"
   ]
 }

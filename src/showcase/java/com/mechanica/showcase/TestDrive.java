@@ -115,7 +115,13 @@ final class TestDrive {
             // rodas de dois tamanhos, tracao nas quatro
             new Ride("quatro", 1180, 2, 9.0F, 120.0F, List.of(new Leg(60, 0, 0, 0, 5), new Leg(120, 1, 0, 0, 40), new Leg(80, 1, 1, 0, 30), new Leg(80, 1, -1, 0, 0), new Leg(100, 0, 0, 1, 0))),
             // freio de estacionamento preso, acelerando; solto; e freadas fortes, uma atras da outra
-            new Ride("freia", 1230, 2, 7.0F, 95.0F, List.of(new Leg(60, 0, 0, 0, 5), new Leg(60, 1, 0, 0, 10, GLFW.GLFW_KEY_M), new Leg(160, 1, 0, 0, 20, GLFW.GLFW_KEY_M), new Leg(70, 0, 0, 1, 30), new Leg(160, 1, 0, 0, 0), new Leg(70, 0, 0, 1, 10))));
+            new Ride("freia", 1230, 2, 7.0F, 95.0F, List.of(new Leg(60, 0, 0, 0, 5), new Leg(60, 1, 0, 0, 10, GLFW.GLFW_KEY_M), new Leg(160, 1, 0, 0, 20, GLFW.GLFW_KEY_M), new Leg(70, 0, 0, 1, 30), new Leg(160, 1, 0, 0, 0), new Leg(70, 0, 0, 1, 10))),
+            // gira no lugar, anda, faz a curva andando e gira para o outro lado
+            new Ride("esteira", 1330, 2, 6.5F, 60.0F, List.of(new Leg(60, 0, 0, 0, 5), new Leg(80, 0, 1, 0, 40), new Leg(30, 0, 0, 0, 0), new Leg(80, 1, 0, 0, 40), new Leg(60, 1, 1, 0, 30), new Leg(60, 0, 0, 1, 0), new Leg(60, 0, -1, 0, 10))),
+            // um motor para cada esteira, na lama e com degraus
+            new Ride("duplo", 1380, 2, 9.0F, 70.0F, List.of(new Leg(60, 0, 0, 0, 5), new Leg(160, 1, 0, 0, 40), new Leg(60, 1, -1, 0, 20), new Leg(60, 0, 0, 1, 0))));
+    /** Nestes, o painel aparece. */
+    private static final Set<String> PANEL = Set.of("marchas", "seco", "montado", "eletrico", "fervendo", "gerador", "submarino", "bimotor", "jato", "nave", "verga", "trator", "molas", "solto", "balanca", "ar", "atola", "preso", "quatro", "freia", "esteira", "duplo");
     /** Roda so estes, se alguem pediu: a mensagem do envio tem [so:nome,nome]. */
     private static final Set<String> ONLY = only(System.getenv("VITRINE_MSG"));
 
@@ -169,7 +175,7 @@ final class TestDrive {
         Leg l = r.legs().get(leg);
         hold(game, l);
         look(game, r);
-        game.options.hideGui = !r.name().equals("marchas") && !r.name().equals("seco") && !r.name().equals("montado") && !r.name().equals("eletrico") && !r.name().equals("fervendo") && !r.name().equals("gerador") && !r.name().equals("submarino") && !r.name().equals("bimotor") && !r.name().equals("jato") && !r.name().equals("nave") && !r.name().equals("verga") && !r.name().equals("trator") && !r.name().equals("molas") && !r.name().equals("solto") && !r.name().equals("balanca") && !r.name().equals("ar") && !r.name().equals("atola") && !r.name().equals("preso") && !r.name().equals("quatro") && !r.name().equals("freia"); // nestas, para ver o painel
+        game.options.hideGui = !PANEL.contains(r.name());
         if (l.tap() == REFUEL) {
             refuel(game, tick);
         } else if (l.tap() == HOLD) {
@@ -346,6 +352,8 @@ final class TestDrive {
         Garage.bogged(new Garage.Yard(level, player, RIDES.get(35).x(), parkZ));
         Garage.fourByFour(new Garage.Yard(level, player, RIDES.get(36).x(), parkZ));
         Garage.braked(new Garage.Yard(level, player, RIDES.get(37).x(), parkZ));
+        Garage.crawler(new Garage.Yard(level, player, RIDES.get(38).x(), parkZ));
+        Garage.twinTracks(new Garage.Yard(level, player, RIDES.get(39).x(), parkZ));
         Shelf.build(level);
         Shelf.parts(level, player);
     }

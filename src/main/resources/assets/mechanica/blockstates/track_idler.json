@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mechanica:block/track_idler"
+    },
+    "facing=east": {
+      "model": "mechanica:block/track_idler",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mechanica:block/track_idler",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanica:block/track_idler",
+      "y": 270
+    }
+  }
+}

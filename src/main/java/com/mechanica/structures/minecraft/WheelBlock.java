@@ -47,7 +47,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 public class WheelBlock extends HorizontalDirectionalBlock implements VehiclePart, EntityBlock {
     /** Indice em {@link Tire}. */
-    public static final IntegerProperty TIRE = IntegerProperty.create("tire", 0, Tire.values().length - 1);
+    public static final IntegerProperty TIRE = IntegerProperty.create("tire", 0, Tire.TIRES.size() - 1);
     /** Indice em {@link Suspension}. */
     public static final IntegerProperty SPRING = IntegerProperty.create("spring", 0, Suspension.values().length - 1);
     private static final double LEG_KG = 35.0;
@@ -63,7 +63,8 @@ public class WheelBlock extends HorizontalDirectionalBlock implements VehiclePar
         super(properties);
         this.folds = folds;
         this.codec = simpleCodec(p -> new WheelBlock(folds, p));
-        BlockState bare = stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(TIRE, 0);
+        BlockState bare = stateDefinition.any().setValue(FACING, Direction.NORTH);
+        bare = bare.hasProperty(TIRE) ? bare.setValue(TIRE, 0) : bare;
         registerDefaultState(bare.hasProperty(SPRING) ? bare.setValue(SPRING, 0) : bare);
     }
 
@@ -73,7 +74,7 @@ public class WheelBlock extends HorizontalDirectionalBlock implements VehiclePar
     }
 
     static Tire tire(BlockState state) {
-        return Tire.values()[state.getValue(TIRE)];
+        return state.hasProperty(TIRE) ? Tire.values()[state.getValue(TIRE)] : spec(state).tire();
     }
 
     /** @param data dados do bloco, ou nulo */
@@ -144,7 +145,7 @@ public class WheelBlock extends HorizontalDirectionalBlock implements VehiclePar
 
     /** Agachado e sem pneu, tira um freio por vez: primeiro o de estacionamento. @return havia algum */
     static boolean takeBrake(BlockState state, Level level, BlockPos pos, Player player) {
-        if (!tire(state).isPlain() || !(level.getBlockEntity(pos) instanceof VehiclePartBlockEntity b) || b.brakes() == 0) {
+        if (state.hasProperty(TIRE) && !tire(state).isPlain() || !(level.getBlockEntity(pos) instanceof VehiclePartBlockEntity b) || b.brakes() == 0) {
             return false;
         }
         Brake out = b.parking() ? Brake.PARKING : b.brake();
@@ -233,7 +234,7 @@ public class WheelBlock extends HorizontalDirectionalBlock implements VehiclePar
     protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
         List<ItemStack> out = new ArrayList<>(super.getDrops(state, params));
         Tire tire = spec(state).tire();
-        if (!tire.isPlain() && !out.isEmpty()) {
+        if (!tire.isPlain() && !tire.track() && !out.isEmpty()) {
             out.add(TireItem.stack(tire, params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof VehiclePartBlockEntity b ? b.wear() : 0.0));
         }
         if (!out.isEmpty() && params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof VehiclePartBlockEntity b) {

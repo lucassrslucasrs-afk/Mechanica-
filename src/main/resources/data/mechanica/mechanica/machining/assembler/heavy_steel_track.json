@@ -1,0 +1,25 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:track_link",
+      "count": 24
+    },
+    {
+      "item": "mechanica:track_pin",
+      "count": 16
+    },
+    {
+      "item": "mechanica:steel_plate",
+      "count": 8
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:heavy_steel_track",
+      "count": 1
+    }
+  ],
+  "energy_j": 70000.0,
+  "tolerance_mm": 0.2
+}

@@ -1,6 +1,8 @@
 package com.mechanica.structures.vehicle;
 
 import com.mechanica.physics.collision.Terrain;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -30,7 +32,18 @@ public enum Tire {
 
     QUARRY(Family.MINING, 3, 0.94, 450, 0.016, 45_000, 65, 300, 0.04, 1.4, 1.6, 1.5, 1.1, 1.15),
     ARMORED(Family.MINING, 3, 0.94, 600, 0.018, 60_000, 55, 600, 0.02, 1.4, 1.8, 1.5, 1.05, 1.1),
-    EXTREME(Family.MINING, 4, 1.25, 1200, 0.020, 110_000, 45, 500, 0.03, 1.4, 1.65, 1.5, 1.1, 1.2);
+    EXTREME(Family.MINING, 4, 1.25, 1200, 0.020, 110_000, 45, 500, 0.03, 1.4, 1.65, 1.5, 1.1, 1.2),
+
+    // esteiras: as medidas valem para cada roda delas, e o diametro e a altura da volta
+    LIGHT_RUBBER_TRACK(Family.TRACK, 1, 0.38, 40, 0.022, 3000, 60, 250, 0.02, 1.5, 1.2, 1.5, 1.5, 1.4),
+    REINFORCED_RUBBER_TRACK(Family.TRACK, 2, 0.5, 90, 0.026, 8000, 50, 350, 0.02, 1.5, 1.35, 1.6, 1.6, 1.5),
+    STEEL_TRACK(Family.TRACK, 2, 0.5, 160, 0.032, 14_000, 45, 600, 0.0, 1.0, 1.45, 1.7, 1.7, 1.55),
+    HEAVY_STEEL_TRACK(Family.TRACK, 2, 0.62, 280, 0.038, 28_000, 35, 900, 0.0, 1.0, 1.55, 1.75, 1.7, 1.5),
+    MINING_TRACK(Family.TRACK, 2, 0.75, 420, 0.042, 50_000, 25, 1500, 0.0, 1.0, 1.8, 1.7, 1.65, 1.5),
+    WIDE_TRACK(Family.TRACK, 2, 0.94, 260, 0.040, 16_000, 30, 500, 0.0, 1.0, 1.35, 1.75, 2.0, 2.0),
+    NARROW_TRACK(Family.TRACK, 1, 0.25, 60, 0.020, 6000, 70, 500, 0.0, 1.1, 1.35, 1.55, 1.25, 1.1),
+    MODULAR_TRACK(Family.TRACK, 2, 0.62, 220, 0.034, 20_000, 40, 800, 0.0, 1.35, 1.5, 1.65, 1.65, 1.5),
+    HIGH_GRIP_TRACK(Family.TRACK, 2, 0.62, 240, 0.045, 16_000, 30, 250, 0.0, 0.9, 1.9, 2.0, 1.95, 1.7);
 
     /** Grupos: os de trabalho pesado aguentam pedra. */
     public enum Family {
@@ -38,9 +51,13 @@ public enum Tire {
         INDUSTRIAL,
         ROAD,
         FARM,
-        MINING
+        MINING,
+        TRACK
     }
 
+    /** So os pneus, sem as esteiras. */
+    public static final List<Tire> TIRES = Arrays.stream(values()).filter(t -> t.family != Family.TRACK).toList();
+    public static final List<Tire> TRACKS = Arrays.stream(values()).filter(t -> t.family == Family.TRACK).toList();
     /** Pneu careca: a partir daqui o painel avisa. */
     public static final double WORN = 0.8;
     private static final double KMH = 1.0 / 3.6;
@@ -103,13 +120,18 @@ public enum Tire {
         return family == Family.PLAIN;
     }
 
+    /** E uma esteira, e nao um pneu. */
+    public boolean track() {
+        return family == Family.TRACK;
+    }
+
     public Family family() {
         return family;
     }
 
     /** Nome nos arquivos. */
     public String id() {
-        return name().toLowerCase(Locale.ROOT) + "_tire";
+        return name().toLowerCase(Locale.ROOT) + (track() ? "" : "_tire");
     }
 
     /** Blocos. */
@@ -184,7 +206,7 @@ public enum Tire {
         }
         double load = loadNewtons / GRAVITY / capacityKg;
         double fast = Math.max(1.0, Math.pow(speed / topSpeed, 2));
-        boolean tough = family == Family.INDUSTRIAL || family == Family.MINING;
+        boolean tough = family == Family.INDUSTRIAL || family == Family.MINING || family == Family.TRACK;
         double rough = tough ? Math.min(TOUGH, terrain.abrasion()) : terrain.abrasion();
         return rough * (0.4 + 0.6 * load * load) * (fast * speed + SKID * skid * Math.min(1.0, load)) / lifeMeters;
     }

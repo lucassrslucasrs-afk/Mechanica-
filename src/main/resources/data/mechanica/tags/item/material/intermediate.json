@@ -26,6 +26,8 @@
     "mechanica:copper_rotor",
     "mechanica:magnet_rotor",
     "mechanica:motor_controller",
-    "mechanica:rubber"
+    "mechanica:rubber",
+    "mechanica:track_link",
+    "mechanica:track_pin"
   ]
 }

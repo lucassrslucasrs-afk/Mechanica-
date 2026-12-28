@@ -1,5 +1,7 @@
 package com.mechanica.gametest;
 
+import com.mechanica.structures.vehicle.TrackRole;
+import com.mechanica.structures.minecraft.TrackBlock;
 import com.mechanica.api.network.Face;
 import com.mechanica.api.sensor.IMeasurable;
 import com.mechanica.api.sensor.Quantity;
@@ -1844,6 +1846,104 @@ public final class MachineGameTests {
             CompoundTag wheel = back.result().positions().stream().map(LevelStructureView::toBlockPos).filter(p -> helper.getLevel().getBlockState(p).is(ModBlocks.VEHICLE_WHEEL.get())).findFirst()
                     .map(p -> helper.getLevel().getBlockEntity(p).saveWithoutMetadata(helper.getLevel().registryAccess())).orElseThrow();
             helper.assertTrue(wheel.getBoolean("parking_brake") && wheel.getDouble("parked") == 1.0, "" + wheel);
+        }).thenSucceed();
+    }
+
+    /** Uma esteira serve na fila inteira, sai inteira, e quebrar uma roda solta so uma. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 100)
+    public static void oneTrackFitsTheWholeRow(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        TrackRole[] roles = {TrackRole.TENSIONER, TrackRole.ROLLER, TrackRole.SPRUNG_ROLLER, TrackRole.ROLLER};
+        for (int i = 0; i < roles.length; i++) {
+            helper.setBlock(at(2 + i), ModBlocks.TRACK_WHEELS.get(roles[i]).get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
+        }
+        helper.assertTrue(click(helper, at(3), player, ModItems.TRACKS.get(Tire.STEEL_TRACK).get()) == 1, "aceitou uma ponta sem roda motriz nem guia");
+        helper.setBlock(at(5), ModBlocks.TRACK_WHEELS.get(TrackRole.SPROCKET).get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
+        ItemStack worn = new ItemStack(ModItems.TRACKS.get(Tire.STEEL_TRACK).get());
+        worn.setDamageValue(400);
+        player.setItemInHand(InteractionHand.MAIN_HAND, worn);
+        helper.useBlock(at(3), player);
+        helper.assertTrue(worn.isEmpty(), "nao encaixou");
+        int ends = 0;
+        for (int x = 2; x <= 5; x++) {
+            BlockState wheel = helper.getBlockState(at(x));
+            helper.assertTrue(TrackBlock.belt(wheel) == Tire.STEEL_TRACK && Math.abs(saved(helper, at(x)).getDouble("tire_wear") - 0.4) < 1.0e-9, x + " ficou sem: " + wheel);
+            ends += (wheel.getValue(TrackBlock.LEFT) ? 0 : 1) + (wheel.getValue(TrackBlock.RIGHT) ? 0 : 1);
+        }
+        helper.assertTrue(ends == 2, "a esteira tem " + ends + " pontas");
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.TRACKS.get(Tire.MINING_TRACK).get()));
+        helper.useBlock(at(4), player);
+        helper.assertTrue(TrackBlock.belt(helper.getBlockState(at(2))) == Tire.MINING_TRACK && player.getInventory().countItem(ModItems.TRACKS.get(Tire.STEEL_TRACK).get()) == 1, "nao trocou");
+        player.getInventory().clearContent();
+        player.setShiftKeyDown(true);
+        helper.useBlock(at(5), player);
+        player.setShiftKeyDown(false);
+        helper.assertTrue(TrackBlock.belt(helper.getBlockState(at(2))) == null && player.getInventory().countItem(ModItems.TRACKS.get(Tire.MINING_TRACK).get()) == 1, "nao saiu inteira");
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.TRACKS.get(Tire.WIDE_TRACK).get()));
+        helper.useBlock(at(3), player);
+        BlockPos middle = helper.absolutePos(at(3));
+        BlockState broken = helper.getBlockState(at(3)).getBlock().playerWillDestroy(helper.getLevel(), middle, helper.getBlockState(at(3)), player);
+        helper.getLevel().removeBlock(middle, false);
+        helper.assertTrue(TrackBlock.belt(broken) == null && TrackBlock.belt(helper.getBlockState(at(5))) == null, "a esteira ficou nas outras");
+        long dropped = helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(middle).inflate(3.0)).stream().filter(e -> e.getItem().is(ModItems.TRACKS.get(Tire.WIDE_TRACK).get())).count();
+        helper.assertTrue(dropped == 1, "cairam " + dropped);
+        helper.succeed();
+    }
+
+    /** Duas esteiras, um diferencial e barras ate ele: gira no lugar, anda, e volta a ser bloco com as esteiras inteiras. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 400)
+    public static void tracksTurnOnTheSpot(GameTestHelper helper) {
+        BlockPos cockpit = at(2).above();
+        helper.setBlock(cockpit, ModBlocks.COCKPIT.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
+        helper.setBlock(at(3).above(), ModBlocks.VEHICLE_SEAT.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
+        for (int x = 2; x <= 5; x++) {
+            helper.setBlock(at(x), ModBlocks.STEERING_ROD.get());
+        }
+        helper.setBlock(at(5).above(), ModBlocks.STEERING_ROD.get());
+        helper.setBlock(at(6).above(), ModBlocks.STEERING_ROD.get());
+        helper.setBlock(at(6), ModBlocks.DIFFERENTIALS.get(Differential.TRACK).get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
+        helper.setBlock(at(7), ModBlocks.VEHICLE_ENGINE.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.COAL, 64));
+        helper.useBlock(at(7), player);
+        TrackRole[] roles = {TrackRole.TENSIONER, TrackRole.SPRUNG_ROLLER, TrackRole.CARRIER, TrackRole.SPRUNG_ROLLER, TrackRole.SPROCKET};
+        for (Direction side : new Direction[] {Direction.NORTH, Direction.SOUTH}) {
+            for (int i = 0; i < roles.length; i++) {
+                helper.setBlock(at(2 + i).relative(side), ModBlocks.TRACK_WHEELS.get(roles[i]).get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, side));
+            }
+            helper.assertTrue(click(helper, at(4).relative(side), player, ModItems.TRACKS.get(Tire.STEEL_TRACK).get()) == 0, "nao encaixou");
+        }
+        helper.useBlock(cockpit, FakePlayerFactory.getMinecraft(helper.getLevel()));
+        StructureManager manager = StructureManager.get(helper.getLevel());
+        UUID id = loose(helper);
+        helper.assertTrue(id != null, "nao montou");
+        double[] from = new double[3];
+        Player pilot = helper.makeMockPlayer(GameType.SURVIVAL);
+        helper.startSequence().thenIdle(20).thenExecute(() -> {
+            helper.getLevel().getEntitiesOfClass(StructureEntity.class, new AABB(helper.absolutePos(cockpit)).inflate(12.0)).stream().filter(e -> id.equals(e.structureId())).forEach(e -> {
+                Vector3d seat = e.cabin().seatPoint(e.cabin().pilot(), e.replica().current());
+                pilot.setPos(seat.x, seat.y, seat.z);
+                e.sit(pilot, e.cabin().pilot());
+            });
+            helper.assertTrue(pilot.isPassenger(), "nao sentou");
+            manager.control(id, PilotKeys.NONE, new PilotActions(true, 0, false));
+        }).thenIdle(60).thenExecute(() -> {
+            from[0] = manager.records().get(id).state().position().x();
+            from[1] = manager.records().get(id).state().position().z();
+            from[2] = manager.panel(id).headingDegrees();
+        }).thenExecuteFor(20, () -> manager.control(id, new PilotKeys(0, 1, 0), PilotActions.NONE)).thenExecute(() -> {
+            double turned = Math.abs(Math.IEEEremainder(manager.panel(id).headingDegrees() - from[2], 360.0));
+            double moved = Math.hypot(manager.records().get(id).state().position().x() - from[0], manager.records().get(id).state().position().z() - from[1]);
+            helper.assertTrue(turned > 8.0 && moved < 0.5, "girou " + turned + " graus e saiu " + moved + " m: " + manager.panel(id));
+        }).thenExecuteFor(20, () -> manager.control(id, new PilotKeys(0, -1, 0), PilotActions.NONE)).thenIdle(20)
+                .thenExecuteFor(30, () -> manager.control(id, new PilotKeys(1, 0, 0), PilotActions.NONE)).thenExecute(() -> {
+            helper.assertTrue(from[0] - manager.records().get(id).state().position().x() > 0.3, "nao andou: " + manager.panel(id)); // a frente e o oeste
+            helper.assertTrue(manager.panel(id).warnings().stream().noneMatch(w -> w == VehicleState.Warning.NO_TRACK || w == VehicleState.Warning.WEAK_TRACK || w == VehicleState.Warning.NO_DRIVE), "" + manager.panel(id));
+        }).thenIdle(60).thenExecute(() -> {
+            StructureManager.Disassembly back = manager.disassemble(id);
+            helper.assertTrue(back.result() != null && back.result().status() == DisassemblyResult.Status.PLACED, "nao desmontou");
+            List<BlockState> wheels = back.result().positions().stream().map(p -> helper.getLevel().getBlockState(LevelStructureView.toBlockPos(p))).filter(b -> b.getBlock() instanceof TrackBlock).toList();
+            helper.assertTrue(wheels.size() == 10 && wheels.stream().allMatch(b -> TrackBlock.belt(b) == Tire.STEEL_TRACK) && wheels.stream().filter(b -> !b.getValue(TrackBlock.LEFT)).count() == 2, "voltou " + wheels);
         }).thenSucceed();
     }
 

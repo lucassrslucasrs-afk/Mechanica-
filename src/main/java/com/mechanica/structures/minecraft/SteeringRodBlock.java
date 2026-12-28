@@ -1,6 +1,8 @@
 package com.mechanica.structures.minecraft;
 
 import com.mechanica.industrial.minecraft.ConnectedPipeBlock;
+import com.mechanica.industrial.minecraft.DifferentialBlock;
+import com.mechanica.mechanical.grid.Differential;
 import com.mechanica.structures.vehicle.VehicleBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -28,6 +30,7 @@ public final class SteeringRodBlock extends ConnectedPipeBlock implements Vehicl
         BlockState neighbor = level.getBlockState(pos.relative(side));
         return neighbor.getBlock() instanceof SteeringRodBlock || neighbor.getBlock() instanceof SealedRodBlock || neighbor.getBlock() instanceof SteeringBoxBlock
                 || neighbor.getBlock() instanceof SteeringShaftBlock && neighbor.getValue(SteeringShaftBlock.AXIS) == side.getAxis() || neighbor.getBlock() instanceof CockpitBlock
+                || neighbor.getBlock() instanceof DifferentialBlock d && d.kind() == Differential.TRACK && side.getAxis().isVertical()
                 || neighbor.getBlock() instanceof VehiclePart part && (part.vehicleBlock(neighbor) != null && (part.vehicleBlock(neighbor).kind() == VehicleBlock.Kind.CONTROL_SURFACE || part.vehicleBlock(neighbor).kind() == VehicleBlock.Kind.RUDDER))
                 || neighbor.getBlock() instanceof WheelBlock && neighbor.getValue(WheelBlock.FACING) != side.getOpposite(); // menos pelo lado de fora
     }

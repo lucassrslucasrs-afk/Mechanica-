@@ -20,6 +20,7 @@ import com.mechanica.structures.vehicle.Damper;
 import com.mechanica.structures.vehicle.Spring;
 import com.mechanica.structures.vehicle.SuspensionKind;
 import com.mechanica.structures.vehicle.Tire;
+import com.mechanica.structures.vehicle.TrackRole;
 import com.mechanica.gametest.ManualGameTests;
 import com.mechanica.progression.manual.Lesson;
 import java.util.List;
@@ -942,6 +943,75 @@ final class Garage {
             y.put(paint(facing("car_body", Direction.SOUTH), DyeColor.GREEN), 4, left, 2);
         }
         y.put("industrial_battery", 3, -1, 2);
+    }
+
+    /** Fila de rodas de esteira, da frente para tras, e a esteira posta com um clique. */
+    private static void tracked(Yard y, Tire belt, int left, TrackRole... roles) {
+        for (int back = 0; back < roles.length; back++) {
+            y.put(facing(roles[back].id(), left < 0 ? Direction.WEST : Direction.EAST), back, left, 0);
+        }
+        BlockPos pos = y.at(1, left, 0);
+        y.level().getBlockState(pos).useItemOn(new ItemStack(ModItems.TRACKS.get(belt).get()), y.level(), y.player(), InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
+    }
+
+    /** Uma esteira de cada lado, um motor e o diferencial entre as motrizes, com a direcao ate ele por cima. */
+    static void crawler(Yard y) {
+        y.cabin();
+        y.engine(Direction.NORTH, 1, 0, 0);
+        y.along("shaft", Direction.Axis.Z, 2, 0, 0);
+        y.put(state("automatic_gearbox").setValue(BlockStateProperties.FACING, Direction.NORTH), 3, 0, 0);
+        y.along("shaft", Direction.Axis.Z, 4, 0, 0);
+        y.put(facing("track_differential", Direction.NORTH), 5, 0, 0);
+        for (int back = 0; back <= 5; back++) {
+            y.put("steering_rod", back, 0, 1);
+            for (int side : new int[] {-1, 1}) {
+                if (back < 5) {
+                    y.put("track_frame", back, side, 0);
+                } else {
+                    y.across("shaft", back, side, 0);
+                }
+                y.put("medium_chassis", back, side, 1);
+            }
+        }
+        for (int side : new int[] {-2, 2}) {
+            tracked(y, Tire.STEEL_TRACK, side, TrackRole.TENSIONER, TrackRole.SPRUNG_ROLLER, TrackRole.SPRUNG_ROLLER, TrackRole.CARRIER, TrackRole.SPRUNG_ROLLER, TrackRole.SPROCKET);
+        }
+        for (int left = -1; left <= 1; left++) {
+            y.put(paint(facing("car_body", Direction.SOUTH), DyeColor.ORANGE), 5, left, 2);
+            y.put(paint(facing("car_body", Direction.SOUTH), DyeColor.ORANGE), 4, left, 2);
+        }
+    }
+
+    /** Esteiras de mineracao com um motor cada uma, sem diferencial, por um chao de lama com lajes. */
+    static void twinTracks(Yard y) {
+        y.cabin();
+        for (int back = 0; back <= 6; back++) {
+            for (int left = -1; left <= 1; left++) {
+                y.put(left == 0 ? "steering_rod" : "heavy_chassis", back, left, 1);
+            }
+            if (back < 6) {
+                y.put("track_frame", back, -1, 0);
+                y.put("track_frame", back, 1, 0);
+            }
+        }
+        y.engine(Direction.WEST, 6, -1, 0);
+        y.engine(Direction.EAST, 6, 1, 0);
+        for (int side : new int[] {-2, 2}) {
+            tracked(y, Tire.MINING_TRACK, side, TrackRole.TENSIONER, TrackRole.ROLLER, TrackRole.SPRUNG_ROLLER, TrackRole.CARRIER, TrackRole.SPRUNG_ROLLER, TrackRole.CARRIER, TrackRole.SPROCKET);
+        }
+        for (int left = -1; left <= 1; left++) {
+            for (int back = 4; back <= 6; back++) {
+                y.put(paint(facing("car_body", Direction.SOUTH), DyeColor.YELLOW), back, left, 2);
+            }
+        }
+        for (int ahead = 6; ahead < 140; ahead++) {
+            for (int left = -14; left <= 14; left++) {
+                y.put(Blocks.MUD.defaultBlockState(), -ahead, left, -1);
+                if (ahead > 14 && Math.floorMod(ahead * 7 + left * 5, 9) == 0) {
+                    y.put(Blocks.COBBLESTONE_SLAB.defaultBlockState(), -ahead, left, 0);
+                }
+            }
+        }
     }
 
     /** Pesado e com freios a disco e de estacionamento nas quatro rodas. */

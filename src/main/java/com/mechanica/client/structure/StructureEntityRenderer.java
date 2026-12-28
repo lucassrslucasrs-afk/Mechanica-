@@ -2,6 +2,7 @@ package com.mechanica.client.structure;
 
 import com.mechanica.client.render.LinkDrawer;
 import com.mechanica.client.render.PartDrawer;
+import com.mechanica.client.render.TrackDrawer;
 import com.mechanica.physics.body.BodyState;
 import com.mechanica.physics.buoyancy.WaterSurface;
 import com.mechanica.structures.entity.StructureEntity;
@@ -62,7 +63,7 @@ public final class StructureEntityRenderer extends EntityRenderer<StructureEntit
             poses.pushPose();
             poses.translate(b.pos().x() - center.x(), b.pos().y() - center.y(), b.pos().z() - center.z());
             PartDrawer.drawAt(b.state(), (b.pos().x() + b.pos().y() + b.pos().z()) % 2 != 0, entity.motions().angle(b.part(), partialTick),
-                    entity.motions().angle(b.turn(), partialTick), entity.motions().angle(b.spring(), partialTick), b.brakes(), poses, buffers, light, OverlayTexture.NO_OVERLAY, distance);
+                    entity.motions().angle(b.turn(), partialTick), new TrackDrawer.Drop(entity.motions().angle(b.spring(), partialTick), sag(entity, b.left(), b, partialTick), sag(entity, b.right(), b, partialTick)), b.brakes(), poses, buffers, light, OverlayTexture.NO_OVERLAY, distance);
             poses.popPose();
         }
         for (StructureEntity.VisibleBelt b : entity.belts()) {
@@ -75,6 +76,11 @@ public final class StructureEntityRenderer extends EntityRenderer<StructureEntit
         hold(entity, pose, center, poses, buffers);
         poses.popPose();
         super.render(entity, yaw, partialTick, poses, buffers, light);
+    }
+
+    /** Quanto a roda vizinha da esteira desceu; sem vizinha, o mesmo que esta. */
+    private static double sag(StructureEntity entity, int spring, StructureEntity.VisibleBlock b, float partialTick) {
+        return entity.motions().angle(spring < 0 ? b.spring() : spring, partialTick);
     }
 
     /**

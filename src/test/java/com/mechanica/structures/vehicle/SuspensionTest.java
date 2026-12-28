@@ -51,7 +51,7 @@ class SuspensionTest {
                 all.add(i);
             }
             vehicle = new Vehicle(new VehicleParts(List.of(), List.of(), List.of(), 0, compressors, List.of(), null, null, null, wheels, List.of(), List.of(), List.of(),
-                    DriveSet.fixed(List.of(DriveLine.direct(80_000, all))), Set.of(), 80_000), NORTH);
+                    DriveSet.fixed(List.of(DriveLine.direct(80_000, all))), List.of(), Set.of(), 80_000), NORTH);
             body = new RigidBody(MassProperties.box(kg, new Vector3d(), 3, 1, 5), BodyState.atRest(new Vector3d(0, 1.15, 0)));
             terrain = new TerrainView() {
                 @Override

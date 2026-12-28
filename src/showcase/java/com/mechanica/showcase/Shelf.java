@@ -10,6 +10,7 @@ import com.mechanica.structures.vehicle.SuspensionKind;
 import com.mechanica.registry.ModItems;
 import com.mechanica.structures.vehicle.Brake;
 import com.mechanica.structures.vehicle.Tire;
+import com.mechanica.structures.vehicle.TrackRole;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.server.level.ServerPlayer;
@@ -56,8 +57,22 @@ final class Shelf {
             level.setBlock(pos, ModBlocks.VEHICLE_WHEEL.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH), Block.UPDATE_ALL);
             level.getBlockState(pos).useItemOn(new ItemStack(ModItems.BRAKES.get(b).get()), level, player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
         }
+        for (Tire t : Tire.TRACKS) { // tres por fileira, vistas de fora
+            int k = Tire.TRACKS.indexOf(t);
+            TrackRole[] roles = {TrackRole.TENSIONER, k % 2 == 0 ? TrackRole.ROLLER : TrackRole.SPRUNG_ROLLER, k % 3 == 1 ? TrackRole.IDLER : TrackRole.SPROCKET};
+            BlockPos pos = null;
+            for (int r = 0; r < roles.length; r++) {
+                pos = new BlockPos(PARTS_X + 5 * (k % 3) + r, GROUND + 1 + 3 * (k / 3), Z + 60);
+                level.setBlock(pos, ModBlocks.TRACK_WHEELS.get(roles[r]).get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH), Block.UPDATE_ALL);
+            }
+            level.getBlockState(pos).useItemOn(new ItemStack(ModItems.TRACKS.get(t).get()), level, player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
+        }
+        for (TrackRole r : TrackRole.values()) { // sem esteira, vistas pelo lado do veiculo
+            level.setBlock(new BlockPos(PARTS_X + 2 * r.ordinal(), GROUND + 1, Z + 74), ModBlocks.TRACK_WHEELS.get(r).get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH), Block.UPDATE_ALL);
+        }
+        level.setBlock(new BlockPos(PARTS_X + 12, GROUND + 1, Z + 74), ModBlocks.TRACK_FRAME.get().defaultBlockState(), Block.UPDATE_ALL);
         int i = 0;
-        for (Tire t : Tire.values()) {
+        for (Tire t : Tire.TIRES) {
             if (!t.isPlain()) {
                 level.setBlock(new BlockPos(PARTS_X + 5 * (i % 8), GROUND + 2 + 5 * (i / 8), Z), ModBlocks.VEHICLE_WHEEL.get().defaultBlockState()
                         .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH).setValue(WheelBlock.TIRE, t.ordinal()), Block.UPDATE_ALL);

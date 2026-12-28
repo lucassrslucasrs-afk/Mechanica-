@@ -15,6 +15,10 @@ final class WheelState {
     double hold = Double.POSITIVE_INFINITY;
     /** Quanto a borracha raspa por o eixo ser preso (m/s). */
     double scrub;
+    /** Parte da aderencia que segura de lado: uma esteira virando arrasta os elos pelo chao. */
+    double lateral = 1.0;
+    /** Quantas vezes mais ela se gasta. */
+    double harsh = 1.0;
     /** Do ultimo passo: peso sobre ela (N), quanto a borracha escorrega e com que velocidade a suspensao sobe ou desce (m/s). */
     double load;
     double skid;

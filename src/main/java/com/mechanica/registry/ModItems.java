@@ -12,6 +12,7 @@ import com.mechanica.structures.vehicle.Brake;
 import com.mechanica.structures.minecraft.SpringItem;
 import com.mechanica.structures.minecraft.StrongGlueItem;
 import com.mechanica.structures.minecraft.TireItem;
+import com.mechanica.structures.minecraft.TrackItem;
 import com.mechanica.structures.vehicle.Damper;
 import com.mechanica.structures.vehicle.Spring;
 import com.mechanica.structures.vehicle.Tire;
@@ -85,15 +86,22 @@ public final class ModItems {
     public static final DeferredItem<Item> RUBBER = REGISTER.registerSimpleItem("rubber");
     /** Um por modelo, menos as rodas simples. */
     public static final Map<Tire, DeferredItem<TireItem>> TIRES = new EnumMap<>(Tire.class);
+    /** Pecas com que se fazem as esteiras. */
+    public static final DeferredItem<Item> TRACK_LINK = REGISTER.registerSimpleItem("track_link");
+    public static final DeferredItem<Item> TRACK_PIN = REGISTER.registerSimpleItem("track_pin");
+    public static final Map<Tire, DeferredItem<TrackItem>> TRACKS = new EnumMap<>(Tire.class);
     public static final Map<Spring, DeferredItem<SpringItem>> SPRINGS = new EnumMap<>(Spring.class);
     public static final Map<Damper, DeferredItem<DamperItem>> DAMPERS = new EnumMap<>(Damper.class);
     public static final Map<Brake, DeferredItem<BrakeItem>> BRAKES = new EnumMap<>(Brake.class);
 
     static {
-        for (Tire tire : Tire.values()) {
+        for (Tire tire : Tire.TIRES) {
             if (!tire.isPlain()) {
                 TIRES.put(tire, REGISTER.registerItem(tire.id(), p -> new TireItem(tire, p)));
             }
+        }
+        for (Tire belt : Tire.TRACKS) {
+            TRACKS.put(belt, REGISTER.registerItem(belt.id(), p -> new TrackItem(belt, p)));
         }
         for (Spring spring : Spring.values()) {
             SPRINGS.put(spring, REGISTER.registerItem(spring.id(), p -> new SpringItem(spring, p)));
@@ -210,6 +218,8 @@ public final class ModItems {
         REGISTER.registerSimpleBlockItem(ModBlocks.VEHICLE_WHEEL);
         REGISTER.registerSimpleBlockItem(ModBlocks.LANDING_GEAR);
         ModBlocks.SUSPENSIONS.values().forEach(REGISTER::registerSimpleBlockItem);
+        ModBlocks.TRACK_WHEELS.values().forEach(REGISTER::registerSimpleBlockItem);
+        REGISTER.registerSimpleBlockItem(ModBlocks.TRACK_FRAME);
         REGISTER.registerSimpleBlockItem(ModBlocks.AIR_COMPRESSOR);
         REGISTER.registerSimpleBlockItem(ModBlocks.STEERING_ROD);
         REGISTER.registerSimpleBlockItem(ModBlocks.TIE_ROD_END);

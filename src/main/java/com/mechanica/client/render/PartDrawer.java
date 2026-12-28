@@ -13,6 +13,7 @@ import com.mechanica.structures.minecraft.PropellerBlock;
 import com.mechanica.structures.minecraft.ScrewBlock;
 import com.mechanica.structures.minecraft.VehicleEngineBlock;
 import com.mechanica.structures.minecraft.SuspensionBlock;
+import com.mechanica.structures.minecraft.TrackBlock;
 import com.mechanica.structures.minecraft.WheelBlock;
 import com.mechanica.structures.vehicle.PropellerSize;
 import com.mechanica.structures.minecraft.VehiclePartBlockEntity;
@@ -109,6 +110,10 @@ public final class PartDrawer {
     /** Pecas de um bloco do mundo, como estao agora. */
     static void draw(BlockState state, int brakes, BlockPos pos, float partialTick, PoseStack poses, MultiBufferSource buffers, int light, int overlay) {
         double distance = poses.last().pose().getTranslation(new Vector3f()).length(); // no mundo, a camera e a origem
+        if (state.getBlock() instanceof TrackBlock) {
+            track(state, 0.0, TrackDrawer.Drop.NONE, brakes, poses, buffers, light, overlay, distance);
+            return;
+        }
         if (state.getBlock() instanceof WheelBlock) {
             suspension(state, 0.0, brakes, poses, buffers, light, overlay, distance);
         }
@@ -122,12 +127,12 @@ public final class PartDrawer {
      *
      * @param odd paridade da soma das coordenadas, para os dentes encaixarem
      * @param angle giro da peca (rad); zero para as maquinas, que la ficam paradas
-     * @param drop quanto a roda desceu na suspensao (m); negativo = subiu
+     * @param sag quanto a roda e as vizinhas dela na esteira desceram na suspensao (m); negativo = subiu
      * @param distance ate quem olha (blocos): de longe, faces finas ficam de fora
      * @param brakes freios de uma roda: ver {@link VehiclePartBlockEntity#brakes()}
      * @param steer quanto as rodas viraram (rad), positivo = direita; numa embreagem ou caixa de marchas, giro da saida
      */
-    public static void drawAt(BlockState state, boolean odd, double angle, double steer, double drop, int brakes, PoseStack poses, MultiBufferSource buffers, int light, int overlay, double distance) {
+    public static void drawAt(BlockState state, boolean odd, double angle, double steer, TrackDrawer.Drop sag, int brakes, PoseStack poses, MultiBufferSource buffers, int light, int overlay, double distance) {
         if (state.getBlock() instanceof CockpitBlock) {
             double wheel = steer * STEERING_WHEEL;
             draw(state, odd, wheel, wheel, poses, buffers, light, overlay, distance);
@@ -135,6 +140,11 @@ public final class PartDrawer {
         }
         if (state.getBlock() instanceof ShaftActuatorBlock) { // aqui o segundo angulo e o da ponta de saida
             draw(state, odd, angle / MovingParts.SLOW, steer / MovingParts.SLOW, poses, buffers, light, overlay, distance);
+            return;
+        }
+        double drop = sag.here();
+        if (state.getBlock() instanceof TrackBlock) {
+            track(state, angle, sag, brakes, poses, buffers, light, overlay, distance);
             return;
         }
         // os eixos andam junto com a roda, que gira na velocidade certa, e nao mais devagar como nas maquinas
@@ -167,6 +177,10 @@ public final class PartDrawer {
      * @param work caminho da ferramenta ou da esteira; juntas e inversores o calculam sozinhos
      */
     public static void drawModel(BlockState state, boolean odd, double shaft, double work, PoseStack poses, MultiBufferSource buffers, int light, int overlay) {
+        if (state.getBlock() instanceof TrackBlock) {
+            track(state, shaft / MovingParts.SLOW, TrackDrawer.Drop.NONE, 0, poses, buffers, light, overlay, EVERY_FACE);
+            return;
+        }
         if (state.getBlock() instanceof WheelBlock) {
             suspension(state, 0.0, 0, poses, buffers, light, overlay, EVERY_FACE);
         }
@@ -234,6 +248,17 @@ public final class PartDrawer {
         poses.popPose();
     }
 
+    /** Roda de esteira e os elos que passam por ela. @param angle giro em volta do lado positivo do eixo do mundo (rad) */
+    private static void track(BlockState state, double angle, TrackDrawer.Drop drop, int brakes, PoseStack poses, MultiBufferSource buffers, int light, int overlay, double distance) {
+        Quaternionf turned = rotation(state);
+        Vector3f south = turned.transform(new Vector3f(0.0F, 0.0F, 1.0F));
+        poses.pushPose();
+        around(poses, turned);
+        TrackDrawer.draw(state, south.x + south.z < 0.0F ? -angle : angle, drop, poses, m -> model(m, poses, buffers, 1.0F, 1.0F, 1.0F, light, overlay, distance));
+        brakes(brakes, poses, buffers, light, overlay, distance);
+        poses.popPose();
+    }
+
     /** Suspensao por pecas: o braco desce com a roda; mola, bolsa e amortecedor esticam. A barra de torcao so torce, la dentro. */
     private static void rig(SuspensionBlock block, BlockState state, double drop, int brakes, PoseStack poses, MultiBufferSource buffers, int light, int overlay, double distance) {
         Spring spring = block.spring(state);
@@ -287,6 +312,7 @@ public final class PartDrawer {
         Arrays.stream(Spring.values()).map(Spring::id).forEach(out::add);
         Arrays.stream(SuspensionKind.values()).map(PartDrawer::arm).forEach(out::add);
         Arrays.stream(Brake.values()).map(Brake::id).forEach(out::add);
+        out.addAll(TrackDrawer.models());
         return out;
     }
 

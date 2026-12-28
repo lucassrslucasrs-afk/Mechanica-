@@ -55,10 +55,13 @@ class MaterialRoleTest {
                 "jet_fan", "jet_compressor", "jet_combustor", "jet_turbine")) {
             out.computeIfAbsent("mechanica:" + part, k -> new TreeSet<>()).add("encaixar no motor: " + part); // direto no bloco de motor
         }
-        for (Tire t : Tire.values()) {
+        for (Tire t : Tire.TIRES) {
             if (!t.isPlain()) {
                 out.computeIfAbsent("mechanica:" + t.id(), k -> new TreeSet<>()).add("encaixar na roda: " + t.id()); // direto na roda
             }
+        }
+        for (Tire t : Tire.TRACKS) {
+            out.computeIfAbsent("mechanica:" + t.id(), k -> new TreeSet<>()).add("encaixar nas rodas de esteira: " + t.id()); // direto na fila
         }
         for (Spring p : Spring.values()) {
             out.computeIfAbsent("mechanica:" + p.id(), k -> new TreeSet<>()).add("encaixar na suspensao: " + p.id()); // direto na roda

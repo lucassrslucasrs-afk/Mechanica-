@@ -124,7 +124,7 @@ final class VehicleMotions {
         }
         FlightAxes axes = vehicle.axes();
         double speed = vehicle.grounded() ? body.orientation().transformInverse(body.velocity(), new Vector3d()).dot(axes.forward()) : 0.0;
-        double rolling = speed * along(axes.up().cross(axes.forward(), new Vector3d()));
+        double side = along(axes.up().cross(axes.forward(), new Vector3d()));
         double[] flaps = built.parts().controls() == null ? null : built.parts().controls().deflections();
         Map<GridPos, Double> shafts = new HashMap<>();
         DriveSet.State drive = vehicle.drive();
@@ -140,10 +140,11 @@ final class VehicleMotions {
         for (Thruster t : built.parts().thrusters()) {
             shafts.put(new GridPos((int) Math.floor(t.position().x()), (int) Math.floor(t.position().y()), (int) Math.floor(t.position().z())), ThrusterBlock.FULL_SPIN * t.level() * along(t.axis()));
         }
+        int wheel = 0;
         for (int i = 0; i < moving.size(); i++) {
             GridPos pos = moving.get(i);
             VehicleBlock.Kind kind = blocks.containsKey(pos) ? blocks.get(pos).kind() : null;
-            out[i] = (float) (kind == VehicleBlock.Kind.WHEEL ? rolling / blocks.get(pos).wheel().tire().radius() : kind == VehicleBlock.Kind.PROPELLER ? propeller(built, pos)
+            out[i] = (float) (kind == VehicleBlock.Kind.WHEEL ? (vehicle.grounded() ? vehicle.rolling(wheel++, speed) : 0.0) * side / blocks.get(pos).wheel().tire().radius() : kind == VehicleBlock.Kind.PROPELLER ? propeller(built, pos)
                     : kind == VehicleBlock.Kind.RUDDER ? vehicle.helm(pos.x() + 0.5, pos.y() + 0.5, pos.z() + 0.5) : kind == VehicleBlock.Kind.CONTROL_SURFACE ? flap(built, flaps, pos) : kind == VehicleBlock.Kind.GYRO ? vehicle.running() ? GYRO_SPIN : 0.0 : kind == VehicleBlock.Kind.COMPRESSOR ? vehicle.filling() ? COMPRESSOR_SPIN : 0.0 : shafts.getOrDefault(pos, 0.0));
         }
         int next = 0;

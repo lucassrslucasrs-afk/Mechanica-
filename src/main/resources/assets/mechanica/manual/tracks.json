@@ -1,0 +1,183 @@
+{
+ "order": 29,
+ "icon": "mechanica:steel_track",
+ "items": [
+  "mechanica:track_sprocket",
+  "mechanica:track_idler",
+  "mechanica:track_tensioner",
+  "mechanica:track_roller",
+  "mechanica:sprung_track_roller",
+  "mechanica:track_carrier",
+  "mechanica:track_frame",
+  "mechanica:track_differential",
+  "mechanica:light_rubber_track",
+  "mechanica:reinforced_rubber_track",
+  "mechanica:steel_track",
+  "mechanica:heavy_steel_track",
+  "mechanica:mining_track",
+  "mechanica:wide_track",
+  "mechanica:narrow_track",
+  "mechanica:modular_track",
+  "mechanica:high_grip_track"
+ ],
+ "steps": [
+  {
+   "yaw": -60,
+   "add": {
+    "-1 0 -2": "mechanica:track_sprocket[facing=west,belt=0,left=false,right=false]",
+    "-1 0 -1": "mechanica:track_roller[facing=west,belt=0,left=false,right=false]",
+    "-1 0 0": "mechanica:sprung_track_roller[facing=west,belt=0,left=false,right=false]",
+    "-1 0 1": "mechanica:track_roller[facing=west,belt=0,left=false,right=false]",
+    "-1 0 2": "mechanica:track_tensioner[facing=west,belt=0,left=false,right=false]"
+   },
+   "mark": [
+    "-1 0 -2",
+    "-1 0 2"
+   ]
+  },
+  {
+   "yaw": -60,
+   "add": {
+    "-1 0 -2": "mechanica:track_sprocket[facing=west,belt=3,left=true,right=false]",
+    "-1 0 -1": "mechanica:track_roller[facing=west,belt=3,left=true,right=true]",
+    "-1 0 0": "mechanica:sprung_track_roller[facing=west,belt=3,left=true,right=true]",
+    "-1 0 1": "mechanica:track_roller[facing=west,belt=3,left=true,right=true]",
+    "-1 0 2": "mechanica:track_tensioner[facing=west,belt=3,left=false,right=true]"
+   },
+   "mark": [
+    "-1 0 0"
+   ]
+  },
+  {
+   "yaw": -60,
+   "add": {
+    "0 0 -2": "mechanica:track_differential[facing=south]",
+    "0 0 -1": "mechanica:shaft[axis=z]",
+    "0 0 0": "mechanica:vehicle_engine[facing=north]",
+    "1 0 -2": "mechanica:track_sprocket[facing=east,belt=3,left=false,right=true]",
+    "1 0 -1": "mechanica:track_roller[facing=east,belt=3,left=true,right=true]",
+    "1 0 0": "mechanica:sprung_track_roller[facing=east,belt=3,left=true,right=true]",
+    "1 0 1": "mechanica:track_roller[facing=east,belt=3,left=true,right=true]",
+    "1 0 2": "mechanica:track_tensioner[facing=east,belt=3,left=true,right=false]"
+   },
+   "turn": {
+    "-1 0 -2": [
+     10.0,
+     0
+    ],
+    "-1 0 -1": [
+     10.0,
+     0
+    ],
+    "-1 0 0": [
+     10.0,
+     0
+    ],
+    "-1 0 1": [
+     10.0,
+     0
+    ],
+    "-1 0 2": [
+     10.0,
+     0
+    ],
+    "0 0 -2": [
+     20.0,
+     0
+    ],
+    "0 0 -1": [
+     20.0,
+     0
+    ],
+    "0 0 0": [
+     20.0,
+     0
+    ],
+    "1 0 -2": [
+     10.0,
+     0
+    ],
+    "1 0 -1": [
+     10.0,
+     0
+    ],
+    "1 0 0": [
+     10.0,
+     0
+    ],
+    "1 0 1": [
+     10.0,
+     0
+    ],
+    "1 0 2": [
+     10.0,
+     0
+    ]
+   },
+   "mark": [
+    "0 0 -2"
+   ]
+  },
+  {
+   "yaw": -60,
+   "turn": {
+    "-1 0 -2": [
+     -10.0,
+     0
+    ],
+    "-1 0 -1": [
+     -10.0,
+     0
+    ],
+    "-1 0 0": [
+     -10.0,
+     0
+    ],
+    "-1 0 1": [
+     -10.0,
+     0
+    ],
+    "-1 0 2": [
+     -10.0,
+     0
+    ],
+    "0 0 -2": [
+     20.0,
+     0
+    ],
+    "0 0 -1": [
+     20.0,
+     0
+    ],
+    "0 0 0": [
+     20.0,
+     0
+    ],
+    "1 0 -2": [
+     10.0,
+     0
+    ],
+    "1 0 -1": [
+     10.0,
+     0
+    ],
+    "1 0 0": [
+     10.0,
+     0
+    ],
+    "1 0 1": [
+     10.0,
+     0
+    ],
+    "1 0 2": [
+     10.0,
+     0
+    ]
+   },
+   "mark": [
+    "-1 0 0",
+    "1 0 0"
+   ]
+  }
+ ]
+}

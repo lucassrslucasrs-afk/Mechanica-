@@ -71,7 +71,13 @@ public enum VehicleState {
         /** Freios quentes: seguram menos ate esfriar. */
         HOT_BRAKES,
         /** Freio quase no fim. */
-        WORN_BRAKES
+        WORN_BRAKES,
+        /** Pecas de esteira sem a esteira. */
+        NO_TRACK,
+        /** Peso demais numa esteira. */
+        WEAK_TRACK,
+        /** Esteira quase no fim. */
+        WORN_TRACK
     }
 
     public String translationKey() {

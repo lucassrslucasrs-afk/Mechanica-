@@ -83,6 +83,7 @@ final class MovingParts {
             Map.entry("shaft_coupling", List.of(part("coupling_disc", SHAFT, spin(Z, 8, 8, 8, SLOW)))),
             Map.entry("open_differential", DIFFERENTIAL),
             Map.entry("lockable_differential", DIFFERENTIAL),
+            Map.entry("track_differential", DIFFERENTIAL),
             Map.entry("industrial_differential", DIFFERENTIAL),
             Map.entry("torque_distributor", SPLITTER),
             Map.entry("transfer_case", SPLITTER),
@@ -182,7 +183,7 @@ final class MovingParts {
     private MovingParts() {}
 
     /** Pneus encaixados na roda, pelo nome do item. */
-    private static final Map<String, List<MovingPart>> TIRES = Arrays.stream(Tire.values()).filter(t -> !t.isPlain())
+    private static final Map<String, List<MovingPart>> TIRES = Tire.TIRES.stream().filter(t -> !t.isPlain())
             .collect(Collectors.toUnmodifiableMap(Tire::id, t -> List.of(part("wheel_" + t.id(), SHAFT, spin(Z, 8, 7, 8, 1.0)))));
 
     static List<MovingPart> of(String block) {

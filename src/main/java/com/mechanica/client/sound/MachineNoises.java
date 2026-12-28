@@ -16,7 +16,7 @@ final class MachineNoises {
             shaft("cogwheel", Noise.GEARS), shaft("large_cogwheel", Noise.GEARS), shaft("reverser", Noise.GEARS), shaft("cardan", Noise.GEARS),
             shaft("speed_controller", Noise.GEARS), shaft("heavy_gearbox", Noise.GEARS), shaft("screw_piston", Noise.GEARS),
             shaft("reduction_box", Noise.GEARS), shaft("multiplier_box", Noise.GEARS), shaft("manual_gearbox", Noise.GEARS), shaft("automatic_gearbox", Noise.GEARS), shaft("multi_gearbox", Noise.GEARS), shaft("industrial_transmission", Noise.GEARS),
-            shaft("open_differential", Noise.GEARS), shaft("lockable_differential", Noise.GEARS), shaft("industrial_differential", Noise.GEARS), shaft("torque_distributor", Noise.GEARS), shaft("transfer_case", Noise.GEARS),
+            shaft("open_differential", Noise.GEARS), shaft("lockable_differential", Noise.GEARS), shaft("track_differential", Noise.GEARS), shaft("industrial_differential", Noise.GEARS), shaft("torque_distributor", Noise.GEARS), shaft("transfer_case", Noise.GEARS),
             work("crusher", Noise.CRUSHING), work("shredder", Noise.CRUSHING), work("grinder", Noise.CRUSHING), work("processor_core", Noise.CRUSHING),
             work("saw", Noise.CUTTING), work("lathe", Noise.CUTTING), work("drill", Noise.CUTTING), work("mill", Noise.CUTTING),
             work("mixer", Noise.MIXING), work("separator", Noise.MIXING),

@@ -16,6 +16,7 @@ import com.mechanica.physics.propulsion.AirState;
 import java.util.stream.Stream;
 import com.mechanica.mechanical.grid.Differential;
 import java.util.Arrays;
+import java.util.function.ToDoubleFunction;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
@@ -93,6 +94,17 @@ public final class Vehicle {
     private static final double MIN_TRACK = 0.3;
     /** Forca maxima de arrancada, em relacao ao peso. */
     private static final double MAX_DRIVE = 0.6;
+    /** O mesmo sobre esteiras, que espalham a forca por todo o comprimento. */
+    private static final double TRACK_DRIVE = 0.85;
+    /** Curva das esteiras: giro com cada lado na sua velocidade e freando a de dentro (rad/s), em quanto tempo chega la (s) e a aderencia de lado que sobra. */
+    private static final double CROSS_RATE = 0.9;
+    private static final double BRAKE_RATE = 0.6;
+    private static final double TURN_SECONDS = 0.15;
+    private static final double PLOWING = 0.36;
+    /** Parte da aderencia que a curva pode usar. */
+    private static final double TURN_GRIP = 0.95;
+    /** Mais devagar que isto (m/s) frear um lado nao vira nada. */
+    private static final double ROLLING = 0.3;
     private static final double MOVING_SPEED = 0.3;
     /** Giro do motor parado, em relacao ao maximo. */
     private static final double IDLE_REVS = 0.15;
@@ -173,6 +185,8 @@ public final class Vehicle {
     /** Eixo em volta do qual o veiculo vira (m, na frente), distancia dele ate as rodas que viram e o meio entre os lados. */
     private final double pivot;
     private final double wheelbase;
+    /** Distancia entre os eixos que da o raio da curva (m). */
+    private final double bend;
     private final double middle;
     private boolean filling;
     /** Volante com caixa de direcao; com as rodas de tracao livres para girar diferente; e com elas presas uma na outra. */
@@ -183,6 +197,8 @@ public final class Vehicle {
     private static final double SCRUB_SPEED = 0.2;
     private boolean locked;
     private boolean parked;
+    /** Giro do veiculo (rad/s); positivo = direita. */
+    private double yaw;
     private static final double FLAP_RESERVE = 0.3;
     private final Gearbox gearbox;
     private final boolean retractable;
@@ -214,6 +230,9 @@ public final class Vehicle {
         this.pivot = parts.wheels().stream().filter(w -> w.steer() == 0.0).mapToDouble(w -> new Vector3d(w.mount()).dot(axes.forward())).average().orElse(ends);
         this.middle = (Arrays.stream(across).max().orElse(0.0) + Arrays.stream(across).min().orElse(0.0)) / 2.0;
         this.wheelbase = Math.max(1.0, Arrays.stream(along).map(a -> Math.abs(a - pivot)).max().orElse(1.0));
+        boolean rear = parts.wheels().stream().anyMatch(w -> w.steer() < 0.0);
+        double length = Arrays.stream(along).max().orElse(0.0) - Arrays.stream(along).min().orElse(0.0);
+        this.bend = Math.max(1.0, rear ? 0.5 * length : length); // com as quatro virando, a curva fecha o dobro
         this.grippiest = parts.wheels().stream().mapToDouble(w -> w.tire().bestGrip()).max().orElse(1.0);
     }
 
@@ -416,7 +435,7 @@ public final class Vehicle {
         double[] rest = WheelLoads.of(parts.wheels(), mass, axes);
         double worst = 0.0;
         for (int i = 0; i < rest.length; i++) {
-            worst = Math.max(worst, rest[i] / parts.wheels().get(i).tire().capacityKg());
+            worst = Math.max(worst, rest[i] / parts.wheels().get(i).capacityKg());
         }
         return worst;
     }
@@ -859,7 +878,7 @@ public final class Vehicle {
         boolean braking = opposing || (car ? !pushed && (!manned || !running()) || keys.vertical() > 0 : hover != null || !manned || throttle == 0.0 && keys.vertical() < 0);
         slowing = braking && running();
         double pull = pedal;
-        double cap = car && rearing(body, Math.signum(pedal)) ? 0.0 : Math.min(MAX_DRIVE, tipping(body, pedal) * (keys.side() == 0 ? 1.0 : TURNING_SHARE)) * weight;
+        double cap = car && rearing(body, Math.signum(pedal)) ? 0.0 : Math.min(parts.tracks().isEmpty() ? MAX_DRIVE : TRACK_DRIVE, tipping(body, pedal) * (keys.side() == 0 ? 1.0 : TURNING_SHARE)) * weight;
         gearbox.update(braking || pedal == 0.0 ? null : s -> Math.min(cap, total(drive(s, pull, speed, supply, cap))), seconds);
         double[] push = braking || parked ? new double[parts.wheels().size()] : drive(gearbox.state(), pedal, speed, supply, cap);
         for (int i = 0; i < push.length; i++) {
@@ -869,12 +888,15 @@ public final class Vehicle {
         for (double f : push) {
             watts += Math.abs(f * speed);
         }
+        spread(push);
+        yaw = body.orientation().transformInverse(body.angularVelocity(), new Vector3d()).dot(axes.down());
+        watts += turnTracks(body, manned && running() && !braking && !parked ? keys.side() : 0, pedal, speed, supply, push);
         double[] brakes = brakes(braking || car && !pushed && !gearbox.shifting() && pushless(push) && Math.abs(speed) < PARKED_SPEED);
         double firm = Math.abs(speed) < PARKED_SPEED ? 1.0 : Math.min(1.0, tipping(body, -speed) / grippiest);
         for (int i = 0; i < brakes.length; i++) {
             Wheel w = parts.wheels().get(i);
             boolean service = brakes[i] > 0.0;
-            boolean hand = parked && w.parking();
+            boolean hand = parked && (w.parking() || held(i));
             wheels[i].stop = !car || jams(i) ? Double.POSITIVE_INFINITY : (service ? Brake.newtons(w.brake(), w.tire(), wheels[i].heat, wheels[i].brake, running()) : 0.0)
                     + (hand ? Brake.newtons(Brake.PARKING, w.tire(), wheels[i].heat, 0.0, true) : 0.0);
             brakes[i] = (hand ? 1.0 : brakes[i]) * firm;
@@ -901,7 +923,8 @@ public final class Vehicle {
         double rub = Math.min(MOST_RUB, 1.0 + RUB * Math.max(0.0, frame.ratio() - 1.0));
         for (int i = 0; i < wheels.length; i++) {
             Rig rig = parts.wheels().get(i).rig();
-            wheels[i].rub = rub;
+            wheels[i].rub = rub * rowOf(i, 1.0, TrackRow::drag);
+            wheels[i].harsh = rowOf(i, 1.0, TrackRow::wear);
             wheels[i].pressure = pressure;
             wheels[i].lift = rig != null && rig.air() ? RIDE_STEP * raised * Math.min(1.0, rig.holds(0.0, pressure) / Math.max(1.0, rest[i])) : 0.0;
         }
@@ -971,7 +994,7 @@ public final class Vehicle {
             if (touches[i] != null) {
                 WheelState now = wheels[i];
                 carried += now.load;
-                now.tire = Math.min(1.0, now.tire + seconds * w.tire().wear(touches[i].terrain(), now.load, speed, now.skid));
+                now.tire = Math.min(1.0, now.tire + seconds * now.harsh * w.tire().wear(touches[i].terrain(), now.load, speed, now.skid));
                 double stroke = now.stroke > STILL ? now.stroke : 0.0;
                 if (w.rig() != null && w.rig().spring() != null) {
                     now.spring = Math.min(1.0, now.spring + seconds * w.rig().spring().wear(rest[i] / w.rig().kind().strength(), stroke));
@@ -980,11 +1003,11 @@ public final class Vehicle {
                     now.damper = Math.min(1.0, now.damper + seconds * w.rig().damper().wear(rest[i], stroke));
                 }
             }
-            if (rest[i] > w.tire().capacityKg()) {
-                warnings.add(VehicleState.Warning.WEAK_TIRES);
+            if (rest[i] > w.capacityKg()) {
+                warnings.add(w.tire().track() ? VehicleState.Warning.WEAK_TRACK : VehicleState.Warning.WEAK_TIRES);
             }
             if (wheels[i].tire >= Tire.WORN) {
-                warnings.add(VehicleState.Warning.WORN_TIRES);
+                warnings.add(w.tire().track() ? VehicleState.Warning.WORN_TRACK : VehicleState.Warning.WORN_TIRES);
             }
             if (w.rig() != null && w.rig().bare()) {
                 warnings.add(VehicleState.Warning.NO_SPRING);
@@ -1039,6 +1062,147 @@ public final class Vehicle {
     }
 
     /** Quase parado e sem forca, o carro fica onde esta; uma transmissao travada segura as rodas dela em qualquer velocidade. */
+    /** O que cada roda agarra; a motriz de uma esteira conta com ela inteira. */
+    private double[] grips() {
+        double[] out = Arrays.stream(wheels).mapToDouble(w -> w.hold).toArray();
+        for (TrackRow t : parts.tracks()) {
+            double all = grip(t) * t.holds();
+            t.wheels().forEach(i -> out[i] = all);
+        }
+        return out;
+    }
+
+    private double grip(TrackRow t) {
+        return t.wheels().stream().mapToDouble(i -> wheels[i].hold).sum();
+    }
+
+    /** A esteira leva a forca da motriz a todas as rodas dela, conforme o peso em cada uma. */
+    private void spread(double[] push) {
+        for (TrackRow t : parts.tracks()) {
+            double all = t.wheels().stream().mapToDouble(i -> push[i]).sum();
+            double most = grip(t) * t.holds();
+            lay(t, Math.clamp(all, -most, most), push, false);
+        }
+    }
+
+    /** Reparte uma forca pelas rodas de uma esteira. @param more soma ao que ja ha */
+    private void lay(TrackRow t, double force, double[] push, boolean more) {
+        double grip = grip(t);
+        for (int i : t.wheels()) {
+            double part = Double.isInfinite(grip) || grip <= 0.0 ? 1.0 / t.wheels().size() : wheels[i].hold / grip;
+            push[i] = (more ? push[i] : 0.0) + force * part;
+        }
+    }
+
+    private double rowOf(int wheel, double otherwise, ToDoubleFunction<TrackRow> what) {
+        for (TrackRow t : parts.tracks()) {
+            if (t.wheels().contains(wheel)) {
+                return what.applyAsDouble(t);
+            }
+        }
+        return otherwise;
+    }
+
+    /** Um freio de estacionamento em qualquer roda segura a esteira toda. */
+    private boolean held(int wheel) {
+        return rowOf(wheel, 0.0, t -> t.wheels().stream().anyMatch(i -> parts.wheels().get(i).parking()) ? 1.0 : 0.0) > 0.0;
+    }
+
+    /** Como as esteiras fazem curva agora: depende do que liga o motor a elas. */
+    TrackRow.Steering trackSteering() {
+        List<TrackRow> rows = parts.tracks();
+        double half = halfTrack();
+        if (rows.size() < 2 || half < MIN_TRACK || !rows.stream().allMatch(TrackRow::linked)) {
+            return TrackRow.Steering.NONE;
+        }
+        List<DriveLine> lines = gearbox.state().lines().stream().filter(l -> !l.jammed()).toList();
+        boolean apart = true; // cada lado com o motor dele
+        boolean brakes = true;
+        boolean cross = false;
+        int driven = 0;
+        for (DriveLine l : lines) {
+            boolean left = false;
+            boolean right = false;
+            for (TrackRow t : rows) {
+                boolean mine = l.wheels().stream().anyMatch(t.wheels()::contains);
+                driven += mine ? 1 : 0;
+                left |= mine && t.across() < middle;
+                right |= mine && t.across() > middle;
+            }
+            if (left && right) {
+                apart = false;
+                cross |= l.splits().stream().anyMatch(s -> s.kind() == Differential.TRACK);
+                brakes &= l.splits().stream().anyMatch(s -> s.kind().axle());
+            }
+        }
+        return cross || apart && driven == rows.size() ? TrackRow.Steering.CROSS : brakes ? TrackRow.Steering.BRAKE : TrackRow.Steering.NONE;
+    }
+
+    /** Distancia media das esteiras ao meio do veiculo (m). */
+    private double halfTrack() {
+        return parts.tracks().stream().mapToDouble(t -> Math.abs(t.across() - middle)).average().orElse(0.0);
+    }
+
+    /**
+     * Curva das esteiras: um lado puxa e o outro segura, vencendo os elos que raspam de lado no chao. Sem comando, a caixa de cada lado
+     * o mantem reto.
+     *
+     * @param side volante @return potencia gasta (W)
+     */
+    private double turnTracks(RigidBody body, int side, double pedal, double speed, double supply, double[] push) {
+        TrackRow.Steering how = parts.tracks().isEmpty() || !kind.drives() ? TrackRow.Steering.NONE : trackSteering();
+        boolean turning = side != 0 && (how != TrackRow.Steering.NONE || parts.wheels().stream().anyMatch(w -> w.steer() != 0.0));
+        for (TrackRow t : parts.tracks()) {
+            t.wheels().forEach(i -> wheels[i].lateral = turning ? PLOWING : 1.0);
+        }
+        if (how == TrackRow.Steering.NONE || side == 0 && (how == TrackRow.Steering.BRAKE || pedal == 0.0)) {
+            return 0.0;
+        }
+        double half = halfTrack();
+        double rate = how == TrackRow.Steering.CROSS ? CROSS_RATE : BRAKE_RATE;
+        // de re, o volante age como num carro
+        double way = side * (speed < -ROLLING || pedal < 0.0 ? -1.0 : 1.0);
+        double wanted = way * Math.min(rate / (1.0 + Math.abs(speed) / STEER_SPEED), sideways(body) / Math.max(1.0e-3, Math.abs(speed)));
+        double inertia = body.mass().inertia().transform(axes.down(), new Vector3d()).dot(axes.down());
+        double scrubs = 0.0; // momento dos elos arrastando de lado
+        for (TrackRow t : parts.tracks()) {
+            for (int i : t.wheels()) {
+                double arm = Math.abs(new Vector3d(parts.wheels().get(i).mount()).sub(body.mass().center()).dot(axes.forward()));
+                scrubs += Double.isInfinite(wheels[i].hold) ? 0.0 : wheels[i].hold * wheels[i].lateral * arm;
+            }
+        }
+        double moment = inertia * (wanted - yaw) / TURN_SECONDS + (side == 0 ? 0.0 : Math.signum(wanted) * scrubs);
+        double force = moment / (2.0 * half); // em cada lado; positiva vira para a direita
+        if (how == TrackRow.Steering.CROSS) {
+            List<DriveLine> lines = gearbox.state().lines();
+            double grip = parts.tracks().stream().mapToDouble(t -> TURN_GRIP * grip(t) * t.holds()).min().orElse(0.0);
+            double engines = lines.stream().mapToDouble(DriveLine::maxForce).sum() * spool;
+            double power = Math.min(supply, lines.stream().mapToDouble(DriveLine::watts).sum()) * spool / Math.max(ROLLING, 2.0 * half * Math.abs(yaw));
+            double most = Math.min(Math.min(grip, engines), power);
+            force = Math.clamp(force, -most, most);
+            for (TrackRow t : parts.tracks()) {
+                lay(t, -Math.signum(t.across() - middle) * force / Math.max(1.0, 0.5 * parts.tracks().size()), push, true);
+            }
+            return 2.0 * Math.abs(force * yaw * half);
+        }
+        if (Math.abs(speed) < ROLLING && pedal == 0.0 || force * way <= 0.0) {
+            return 0.0;
+        }
+        for (TrackRow t : parts.tracks()) {
+            if ((t.across() - middle) * way * (speed < -ROLLING || pedal < 0.0 ? -1.0 : 1.0) > 0.0) { // a de dentro solta o motor e freia
+                double brakes = t.wheels().stream().mapToDouble(i -> Brake.newtons(parts.wheels().get(i).brake(), parts.wheels().get(i).tire(), wheels[i].heat, wheels[i].brake, running())).sum();
+                double hold = Math.min(Math.min(2.0 * Math.abs(force), brakes), TURN_GRIP * grip(t));
+                lay(t, Math.abs(speed) < ROLLING ? 0.0 : -Math.signum(speed) * hold, push, false);
+            }
+        }
+        return 0.0;
+    }
+
+    /** Velocidade com que uma roda passa pelo chao (m/s): a esteira de fora de uma curva anda mais. */
+    public double rolling(int wheel, double speed) {
+        return speed - yaw * rowOf(wheel, middle, TrackRow::across) + yaw * middle;
+    }
+
     private boolean jams(int wheel) {
         return gearbox.state().lines().stream().anyMatch(l -> l.jammed() && l.wheels().contains(wheel));
     }
@@ -1115,7 +1279,7 @@ public final class Vehicle {
         double installed = state.lines().stream().mapToDouble(DriveLine::watts).sum();
         double share = installed > supply ? supply / installed : 1.0;
         double total = 0.0;
-        double[] grips = Arrays.stream(wheels).mapToDouble(w -> w.hold).toArray();
+        double[] grips = grips();
         for (DriveLine line : state.lines()) {
             Traction.share(line, line.force(pedal, speed, share), grips, locked, push);
         }
@@ -1191,11 +1355,13 @@ public final class Vehicle {
 
     /** Quanto o volante pode virar sem capotar: a forca de lado nao pode passar da que a bitola segura. */
     private double safeSteer(RigidBody body, double speed) {
+        return Math.atan(sideways(body) * bend / Math.max(1.0e-6, speed * speed));
+    }
+
+    /** Aceleracao de lado que nao o faz tombar (m/s2). */
+    private double sideways(RigidBody body) {
         double half = Double.POSITIVE_INFINITY;
         double height = 0.0;
-        double front = Double.NEGATIVE_INFINITY;
-        double back = Double.POSITIVE_INFINITY;
-        boolean rear = false;
         double sink = 0.0;
         double stable = stableSink(body);
         double share = body.massKg() / parts.wheels().size();
@@ -1206,14 +1372,9 @@ public final class Vehicle {
             double side = Math.abs(arm.dot(axes.right()));
             half = side > MIN_TRACK ? Math.min(half, side) : half;
             height = Math.max(height, w.travelMeters() + w.traction().radiusMeters() - arm.dot(axes.up()));
-            front = Math.max(front, arm.dot(axes.forward()));
-            back = Math.min(back, arm.dot(axes.forward()));
-            rear |= w.steer() < 0.0;
         }
-        double base = Math.max(1.0, rear ? 0.5 * (front - back) : front - back); // com as quatro virando, a curva fecha o dobro
-        double sideways = ROLLOVER_SHARE * Constants.STANDARD_GRAVITY * Math.min(half, height) / Math.max(MIN_TRACK, height)
+        return ROLLOVER_SHARE * Constants.STANDARD_GRAVITY * Math.min(half, height) / Math.max(MIN_TRACK, height)
                 * springy(height, sink, half * half);
-        return Math.atan(sideways * base / Math.max(1.0e-6, speed * speed));
     }
 
     // ---------- painel ----------

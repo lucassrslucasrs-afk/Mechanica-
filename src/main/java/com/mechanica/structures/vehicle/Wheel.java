@@ -26,9 +26,10 @@ import org.joml.Vector3dc;
  * @param parking tem freio de estacionamento
  * @param geared o volante chega nela por uma caixa de direcao
  * @param tied presa por um terminal de direcao
+ * @param strength carga que ela aguenta em relacao a do pneu ou da esteira
  */
 public record Wheel(Vector3dc mount, WheelTraction traction, double travelMeters, double steer, Suspension suspension, boolean folds, Tire tire, Rig rig,
-                    Brake brake, boolean parking, boolean geared, boolean tied) {
+                    Brake brake, boolean parking, boolean geared, boolean tied, double strength) {
     /** Do topo da suspensao ate o eixo, com o veiculo parado (m): igual em todas as rodas. */
     public static final double AXLE_DROP = 0.6;
     /** Perna do trem de pouso, alem da de uma roda comum (m). */
@@ -42,6 +43,8 @@ public record Wheel(Vector3dc mount, WheelTraction traction, double travelMeters
     private static final double RISE_SPEED = 2.0;
     /** Os gomos do pneu ainda agarram uma quina este tanto acima do eixo (m). */
     private static final double CLAW = 0.25;
+    /** As garras de uma esteira, bem mais. */
+    private static final double TRACK_CLAW = 0.6;
     /** Abaixo disso o freio cede aos poucos, para parar sem tremer (m/s). */
     private static final double GRIP_SPEED = 0.3;
     /** O mesmo de lado: menor, para uma forca pequena e constante nao arrastar o carro aos poucos. */
@@ -67,12 +70,22 @@ public record Wheel(Vector3dc mount, WheelTraction traction, double travelMeters
 
     /** So com o freio do cubo. */
     Wheel(Vector3dc mount, WheelTraction traction, double travelMeters, double steer, Suspension suspension, boolean folds, Tire tire, Rig rig) {
-        this(mount, traction, travelMeters, steer, suspension, folds, tire, rig, null, false, false, false);
+        this(mount, traction, travelMeters, steer, suspension, folds, tire, rig, null, false, false, false, 1.0);
     }
 
     /** A mesma roda, comandada por estas pecas de direcao. */
     Wheel linked(boolean box, boolean end) {
-        return new Wheel(mount, traction, travelMeters, steer, suspension, folds, tire, rig, brake, parking, box, end);
+        return new Wheel(mount, traction, travelMeters, steer, suspension, folds, tire, rig, brake, parking, box, end, strength);
+    }
+
+    /** A mesma roda, aguentando tantas vezes mais. */
+    Wheel braced(double times) {
+        return new Wheel(mount, traction, travelMeters, steer, suspension, folds, tire, rig, brake, parking, geared, tied, strength * times);
+    }
+
+    /** Peso que ela aguenta (kg). */
+    double capacityKg() {
+        return tire.capacityKg() * strength;
     }
 
     /** @param distance do topo da suspensao ate o chao, como se ele fosse plano na altura em que o pneu encosta */
@@ -100,7 +113,7 @@ public record Wheel(Vector3dc mount, WheelTraction traction, double travelMeters
 
     /** @param mount topo do bloco da roda */
     static Wheel of(WheelSpec spec, Vector3dc mount, double steer) {
-        return new Wheel(mount, new WheelTraction(spec.tire().radius(), spec.tire().rolling()), AXLE_DROP + (spec.folds() ? LEG : 0.0) + (spec.rig() == null ? spec.suspension().sink() : spec.rig().droop() + spec.rig().kind().drop()) + spec.tire().squash(), steer, spec.suspension(), spec.folds(), spec.tire(), spec.rig(), spec.brake(), spec.parking(), false, false);
+        return new Wheel(mount, new WheelTraction(spec.tire().radius(), spec.tire().rolling()), AXLE_DROP + (spec.folds() ? LEG : 0.0) + (spec.rig() == null ? spec.suspension().sink() : spec.rig().droop() + spec.rig().kind().drop()) + spec.tire().squash(), steer, spec.suspension(), spec.folds(), spec.tire(), spec.rig(), spec.brake(), spec.parking(), false, false, spec.role() == null ? 1.0 : spec.role().share());
     }
 
     /** Quanto a roda ainda desce, abaixo do lugar dela com o veiculo parado (m). */
@@ -175,7 +188,7 @@ public record Wheel(Vector3dc mount, WheelTraction traction, double travelMeters
         double drag = resist * traction.at(along / traction.radiusMeters(), along, load, 1.0).rollingNewtons();
         double hold = Math.min(brake * grip, now.stop); // o freio para a roda, e o pneu para o veiculo: vale o mais fraco
         double pull = driveNewtons - hold * along / Math.hypot(along, GRIP_SPEED);
-        double slide = -grip * across / Math.hypot(across, SIDE_GRIP_SPEED);
+        double slide = -grip * now.lateral * across / Math.hypot(across, SIDE_GRIP_SPEED);
         // o pneu tem uma aderencia so, dividida entre acelerar e virar
         double total = Math.hypot(pull, slide);
         double scale = total > grip ? grip / total : 1.0;
@@ -198,7 +211,7 @@ public record Wheel(Vector3dc mount, WheelTraction traction, double travelMeters
     /** O ponto do pneu que mais o levanta; nulo se nenhum alcanca o chao. */
     private Ground tread(TerrainView terrain, Vector3dc top, Vector3dc down, Vector3dc heading, double length) {
         double radius = traction.radiusMeters();
-        double axle = travelMeters - sink() - CLAW;
+        double axle = travelMeters - sink() - (tire.track() ? TRACK_CLAW : CLAW);
         Ground best = null;
         for (double part : TREAD) {
             double rise = radius * (1.0 - Math.sqrt(1.0 - part * part)); // o pneu e redondo: nas pontas o chao precisa ser mais alto
