@@ -97,14 +97,35 @@ public final class VehicleBuilder {
      * @param lines ligacao dos motores com as helices
      * @param surfaces superficie movel de cada bloco ligado ao painel, pelo indice em {@link FlightControls}
      * @param wired articulacoes ligadas ao painel
-     * @param powered articulacoes ligadas a um motor
+     * @param powered articulacoes e bombas ligadas a um motor
+     * @param oil circuitos de oleo, ou nulo
      */
-    public record Built(VehicleParts parts, List<GridPos> propellers, List<PropellerLine> lines, Map<GridPos, Integer> surfaces, Set<GridPos> wired, Set<GridPos> powered) {
+    public record Built(VehicleParts parts, List<GridPos> propellers, List<PropellerLine> lines, Map<GridPos, Integer> surfaces, Set<GridPos> wired, Set<GridPos> powered, Hydraulics oil) {
         /** Um braco leva comando e forca de uma junta dele para as outras; a de chassi precisa da propria barra. */
         public Set<Joint> reached(Limbs limbs, boolean force) {
             Set<Joint> out = new HashSet<>();
             Set<GridPos> direct = force ? powered : wired;
-            limbs.joints().stream().filter(j -> j.blocks().stream().anyMatch(direct::contains)).forEach(out::add);
+            limbs.joints().stream().filter(j -> j.blocks().stream().anyMatch(direct::contains) || !force && oil != null && !j.kind().steered() && Hydraulics.commanded(oil.at(j.blocks()), wired)).forEach(out::add);
+            return along(limbs, out);
+        }
+
+        /** O circuito de oleo de cada junta; o de uma vale para as outras do mesmo braco. */
+        public Map<Joint, Set<GridPos>> oiled(Limbs limbs) {
+            Map<Joint, Set<GridPos>> out = new HashMap<>();
+            if (oil != null) {
+                for (Joint start : limbs.joints()) {
+                    if (!start.kind().steered() && oil.at(start.blocks()) != null) {
+                        out.put(start, Set.copyOf(start.blocks()));
+                    }
+                }
+                for (Joint start : List.copyOf(out.keySet())) {
+                    along(limbs, new HashSet<>(Set.of(start))).forEach(j -> out.putIfAbsent(j, out.get(start)));
+                }
+            }
+            return out;
+        }
+
+        private static Set<Joint> along(Limbs limbs, Set<Joint> out) {
             boolean more = true;
             while (more) {
                 more = false;
@@ -139,7 +160,7 @@ public final class VehicleBuilder {
      */
     public static Built build(SortedMap<GridPos, VehicleBlock> blocks, Drivetrain drivetrain, Set<GridPos> solid, MassProperties mass,
                               FlightAxes axes, double gasKg) {
-        return new VehicleBuilder(new TreeMap<>(blocks), drivetrain, solid, mass, axes).build(gasKg);
+        return new VehicleBuilder(new TreeMap<>(blocks), drivetrain.piped(new TreeMap<>(blocks)), solid, mass, axes).build(gasKg);
     }
 
     private Built build(double gasKg) {
@@ -160,7 +181,7 @@ public final class VehicleBuilder {
         List<GridPos> wheels = blocks.keySet().stream().filter(p -> blocks.get(p).kind() == VehicleBlock.Kind.WHEEL).toList();
         VehicleParts parts = new VehicleParts(engines, jets(), thrusters(), count(VehicleBlock.Kind.GYRO), count(VehicleBlock.Kind.COMPRESSOR), wings, controls(movable, loose.keySet(), surfaces), aerostat(gasKg), null, wheels(wheels, steered, drive.geared(), drive.tied(steered)), screws, rudders(steered), ballast(), driveSet(drive, wheels, propellers), tracks(wheels, steered, drive.crossed()),
                 faults(lines, !loose.isEmpty()), watts);
-        return new Built(parts, List.copyOf(propellers), lines, Map.copyOf(surfaces), drive.wired(), drive.powered());
+        return new Built(parts, List.copyOf(propellers), lines, Map.copyOf(surfaces), drive.wired(), drive.powered(), Hydraulics.of(blocks, drive.powered(), drive.wired()));
     }
 
     private int count(VehicleBlock.Kind kind) {
@@ -304,7 +325,13 @@ public final class VehicleBuilder {
         /** Braco sem eixo do motor. */
         NO_JOINT_POWER,
         /** Braco que nao ergue o proprio peso. */
-        HEAVY_ARM
+        HEAVY_ARM,
+        /** Cilindro, ou suspensao a oleo, sem mangueira. */
+        NO_HOSE,
+        /** Circuito de oleo sem bomba girada por um motor. */
+        NO_PUMP,
+        /** Oleo de menos. */
+        LOW_OIL
     }
 
     private static Advice ground(Vehicle vehicle) {
@@ -326,6 +353,12 @@ public final class VehicleBuilder {
 
     /** O que falta numa articulacao; {@code NONE} se nada. @param moving nulo se nenhuma dobra */
     public static Advice joints(Built built, Limbs limbs, Articulation moving) {
+        if (built.oil() != null && built.oil().advice() != Advice.NONE) {
+            return built.oil().advice();
+        }
+        if (built.oil() != null && built.oil().loose()) {
+            return Advice.NO_HOSE;
+        }
         if (limbs == null) {
             return Advice.NONE;
         }
@@ -335,7 +368,12 @@ public final class VehicleBuilder {
         if (!built.reached(limbs, false).containsAll(limbs.joints())) {
             return Advice.NO_JOINT_CONTROL;
         }
-        if (!built.reached(limbs, true).containsAll(limbs.joints().stream().filter(j -> !j.kind().steered()).toList())) {
+        Set<Joint> fed = built.oiled(limbs).keySet();
+        if (limbs.joints().stream().anyMatch(j -> j.kind().needsOil() && !fed.contains(j))) {
+            return Advice.NO_HOSE;
+        }
+        Set<Joint> turned = built.reached(limbs, true);
+        if (limbs.joints().stream().anyMatch(j -> !j.kind().steered() && !fed.contains(j) && !turned.contains(j))) {
             return Advice.NO_JOINT_POWER;
         }
         return moving != null && moving.load() > 1.0 ? Advice.HEAVY_ARM : Advice.NONE;

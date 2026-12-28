@@ -58,6 +58,7 @@ public final class ModItems {
     public static final DeferredItem<Item> IRON_DUST = REGISTER.registerSimpleItem("iron_dust");
     public static final DeferredItem<Item> COPPER_DUST = REGISTER.registerSimpleItem("copper_dust");
     public static final DeferredItem<Item> COAL_DUST = REGISTER.registerSimpleItem("coal_dust");
+    public static final DeferredItem<Item> HYDRAULIC_OIL = REGISTER.registerSimpleItem("hydraulic_oil");
     public static final DeferredItem<Item> SAWDUST = REGISTER.registerSimpleItem("sawdust");
     public static final DeferredItem<Item> FUEL_BRIQUETTE = REGISTER.registerSimpleItem("fuel_briquette");
     public static final DeferredItem<Item> STEEL_INGOT = REGISTER.registerSimpleItem("steel_ingot");
@@ -221,6 +222,9 @@ public final class ModItems {
         ModBlocks.TRACK_WHEELS.values().forEach(REGISTER::registerSimpleBlockItem);
         REGISTER.registerSimpleBlockItem(ModBlocks.TRACK_FRAME);
         ModBlocks.JOINTS.values().forEach(REGISTER::registerSimpleBlockItem);
+        ModBlocks.HYDRAULICS.values().forEach(REGISTER::registerSimpleBlockItem);
+        REGISTER.registerSimpleBlockItem(ModBlocks.HYDRAULIC_HOSE);
+        REGISTER.registerSimpleBlockItem(ModBlocks.DIGGING_BUCKET);
         REGISTER.registerSimpleBlockItem(ModBlocks.AIR_COMPRESSOR);
         REGISTER.registerSimpleBlockItem(ModBlocks.STEERING_ROD);
         REGISTER.registerSimpleBlockItem(ModBlocks.TIE_ROD_END);

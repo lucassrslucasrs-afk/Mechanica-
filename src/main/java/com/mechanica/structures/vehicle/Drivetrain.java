@@ -12,6 +12,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.SortedMap;
 import java.util.function.ToDoubleFunction;
 
 /**
@@ -46,6 +47,28 @@ public record Drivetrain(Map<GridPos, DriveTrace.Node> nodes, Map<GridPos, Face>
         dividers = Map.copyOf(dividers);
         limits = Map.copyOf(limits);
         cushions = Set.copyOf(cushions);
+    }
+
+    /** Uma volta da bomba em relacao a do motor hidraulico: ele gira devagar e com forca. */
+    private static final double PIPED = 0.25;
+    /** Torque que uma bomba passa adiante (N m). */
+    private static final double PUMP_NM = 8000.0;
+
+    /** As mesmas pecas, com o oleo ligando a primeira bomba de cada circuito aos motores dele. */
+    Drivetrain piped(SortedMap<GridPos, VehicleBlock> blocks) {
+        Map<GridPos, DriveTrace.Node> out = new HashMap<>(nodes);
+        Map<GridPos, Double> most = new HashMap<>(limits);
+        for (Hydraulics.Piped some : Hydraulics.links(blocks, p -> nodes.containsKey(p) && DriveTrace.from(p, nodes::get, nodes.size() + 1).turns().keySet().stream()
+                .anyMatch(q -> blocks.containsKey(q) && blocks.get(q).kind() == VehicleBlock.Kind.ENGINE))) {
+            Map<GridPos, Double> motors = new HashMap<>();
+            some.motors().stream().filter(out::containsKey).forEach(p -> {
+                motors.put(p, PIPED);
+                out.put(p, out.get(p).pipedTo(Map.of(some.pump(), 1.0 / PIPED)));
+            });
+            out.put(some.pump(), out.get(some.pump()).pipedTo(motors));
+            most.put(some.pump(), PUMP_NM);
+        }
+        return new Drivetrain(out, clutches, gearboxes, kinds, dividers, most, cushions);
     }
 
     /** So com o variador e a caixa pesada. */
@@ -108,7 +131,7 @@ public record Drivetrain(Map<GridPos, DriveTrace.Node> nodes, Map<GridPos, Face>
         nodes.computeIfPresent(pos, (p, old) -> {
             Map<Face, Transmission> ends = new HashMap<>(old.ends());
             ends.put(side, t);
-            return new DriveTrace.Node(ends, old.cog(), old.belt(), old.beltEfficiency(), old.out());
+            return new DriveTrace.Node(ends, old.cog(), old.belt(), old.beltEfficiency(), old.out(), old.piped());
         });
     }
 }

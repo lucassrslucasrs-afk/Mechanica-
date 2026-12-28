@@ -36,6 +36,8 @@ public record VehicleBlock(Kind kind, Face facing, boolean upright, PartSpec spe
         TRACK_FRAME,
         /** Articulacao: o que esta na frente dela se mexe. */
         JOINT,
+        /** Peca de um circuito de oleo. */
+        HYDRAULIC,
         /** Enche as bolsas da suspensao a ar. */
         COMPRESSOR;
 
@@ -62,7 +64,7 @@ public record VehicleBlock(Kind kind, Face facing, boolean upright, PartSpec spe
 
     public VehicleBlock {
         boolean measured = kind == Kind.PROPELLER ? spec instanceof PropellerSize && facing != null
-                : kind == Kind.WHEEL ? spec instanceof WheelSpec : kind == Kind.ENGINE ? spec instanceof EngineSize size && (size.thrust() == 0.0 || facing != null) : kind == Kind.JOINT ? spec instanceof JointSpec && facing != null : spec == null && (kind != Kind.STEERING_SHAFT || facing != null);
+                : kind == Kind.WHEEL ? spec instanceof WheelSpec : kind == Kind.ENGINE ? spec instanceof EngineSize size && (size.thrust() == 0.0 || facing != null) : kind == Kind.JOINT ? spec instanceof JointSpec && facing != null : kind == Kind.HYDRAULIC ? spec instanceof HydraulicSpec : spec == null && (kind != Kind.STEERING_SHAFT || facing != null);
         if (kind == null || !measured) {
             throw new IllegalArgumentException("Peca invalida: " + kind + ", " + facing + ", " + spec);
         }
@@ -103,7 +105,11 @@ public record VehicleBlock(Kind kind, Face facing, boolean upright, PartSpec spe
 
     /** Leva os comandos do painel adiante. */
     boolean links() {
-        return kind.linksSteering() || spec instanceof JointSpec j && j.kind().passes();
+        return kind.linksSteering() || spec instanceof JointSpec j && j.kind().passes() || spec instanceof HydraulicSpec h && h.part().steers();
+    }
+
+    public static VehicleBlock hydraulic(HydraulicSpec spec) {
+        return new VehicleBlock(Kind.HYDRAULIC, null, false, spec);
     }
 
     /** So para helices. */

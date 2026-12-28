@@ -76,6 +76,8 @@ public final class PartDrawer {
     /** Perna do trem de pouso, do alto do bloco ate o eixo baixado (blocos). */
     static final String STRUT = "gear_strut";
     private static final String AIR_BAG = "air_bag";
+    private static final String STRUT_ROD = "hydraulic_strut";
+    private static final String CYLINDER_ROD = "hydraulic_cylinder_rod";
     private static final String DAMPER = "damper_rod";
     private static final double STRUT_LENGTH = 21.0 * PIXEL;
 
@@ -271,6 +273,10 @@ public final class PartDrawer {
         JointSpec spec = JointBlock.spec(state);
         Quaternionf turned = rotation(state);
         Vector3f local = spec.kind() == JointKind.TURNTABLE ? new Vector3f(0.0F, 0.0F, -1.0F) : spec.kind() == JointKind.CHASSIS || spec.rolled() ? new Vector3f(0.0F, 1.0F, 0.0F) : new Vector3f(1.0F, 0.0F, 0.0F);
+        if (spec.kind().slides()) {
+            slide(turned, spec, angle, poses, buffers, light, overlay, distance);
+            return;
+        }
         Vector3f seen = turned.transform(new Vector3f(local));
         Vector3d own = Limbs.own(spec, LevelStructureView.toFace(state.getValue(JointBlock.FACING)));
         float way = seen.x * own.x + seen.y * own.y + seen.z * own.z < 0.0 ? -1.0F : 1.0F;
@@ -281,6 +287,24 @@ public final class PartDrawer {
             around(poses, new Quaternionf().rotationZ(QUARTER));
         }
         model(spec.kind().id() + "_front", poses, buffers, 1.0F, 1.0F, 1.0F, light, overlay, distance);
+        poses.popPose();
+    }
+
+    /** A cabeca de um cilindro anda para a frente do bloco, com a haste atras dela em pedacos de um bloco. */
+    private static void slide(Quaternionf turned, JointSpec spec, double out, PoseStack poses, MultiBufferSource buffers, int light, int overlay, double distance) {
+        poses.pushPose();
+        around(poses, turned);
+        poses.translate(0.0, 0.0, -out);
+        model(spec.kind().id() + "_front", poses, buffers, 1.0F, 1.0F, 1.0F, light, overlay, distance);
+        for (double left = out; left > 0.0; left -= 1.0) {
+            poses.pushPose();
+            poses.translate(0.0, 0.0, Math.ceil(out) - Math.ceil(left));
+            if (left < 1.0) {
+                poses.scale(1.0F, 1.0F, (float) left);
+            }
+            model(CYLINDER_ROD, poses, buffers, 1.0F, 1.0F, 1.0F, light, overlay, distance);
+            poses.popPose();
+        }
         poses.popPose();
     }
 
@@ -298,7 +322,7 @@ public final class PartDrawer {
     /** Suspensao por pecas: o braco desce com a roda; mola, bolsa e amortecedor esticam. A barra de torcao so torce, la dentro. */
     private static void rig(SuspensionBlock block, BlockState state, double drop, int brakes, PoseStack poses, MultiBufferSource buffers, int light, int overlay, double distance) {
         Spring spring = block.spring(state);
-        String elastic = block.kind() == SuspensionKind.AIR ? AIR_BAG : spring == null ? null : spring.id();
+        String elastic = block.kind() == SuspensionKind.AIR ? AIR_BAG : block.kind() == SuspensionKind.HYDRAULIC ? STRUT_ROD : spring == null ? null : spring.id();
         poses.pushPose();
         around(poses, rotation(state));
         if (elastic != null) {
@@ -344,7 +368,7 @@ public final class PartDrawer {
 
     /** As pecas que as suspensoes usam. */
     static List<String> rigModels() {
-        List<String> out = new ArrayList<>(List.of(AIR_BAG, DAMPER));
+        List<String> out = new ArrayList<>(List.of(AIR_BAG, STRUT_ROD, CYLINDER_ROD, DAMPER));
         Arrays.stream(Spring.values()).map(Spring::id).forEach(out::add);
         Arrays.stream(SuspensionKind.values()).map(PartDrawer::arm).forEach(out::add);
         Arrays.stream(Brake.values()).map(Brake::id).forEach(out::add);

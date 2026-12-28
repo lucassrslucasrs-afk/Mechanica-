@@ -72,6 +72,7 @@ class MaterialRoleTest {
         for (Damper p : Damper.values()) {
             out.computeIfAbsent("mechanica:" + p.id(), k -> new TreeSet<>()).add("encaixar na suspensao: " + p.id());
         }
+        out.computeIfAbsent("mechanica:hydraulic_oil", k -> new TreeSet<>()).add("encher um reservatorio hidraulico");
         out.computeIfAbsent("mechanica:hydrogen_cylinder", k -> new TreeSet<>()).add("encher envelopes"); // usado direto no painel
         return out;
     }

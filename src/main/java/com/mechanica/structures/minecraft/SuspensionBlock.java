@@ -55,7 +55,7 @@ public abstract class SuspensionBlock extends WheelBlock {
         return switch (kind) {
             case LEAF -> new Leaf(kind, properties);
             case TORSION -> new Torsion(kind, properties);
-            case AIR -> new Air(kind, properties);
+            case AIR, HYDRAULIC -> new Air(kind, properties);
             default -> new Coil(kind, properties);
         };
     }
@@ -234,7 +234,7 @@ public abstract class SuspensionBlock extends WheelBlock {
     private Component describe(BlockState state, VehiclePartBlockEntity parts) {
         Component none = Component.translatable("vehicle.mechanica.rig.none");
         Spring spring = spring(state);
-        Component first = kind == SuspensionKind.AIR ? Component.translatable("vehicle.mechanica.rig.bag")
+        Component first = kind == SuspensionKind.AIR || kind == SuspensionKind.HYDRAULIC ? Component.translatable(kind == SuspensionKind.AIR ? "vehicle.mechanica.rig.bag" : "vehicle.mechanica.rig.strut")
                 : spring == null ? none : worn(ModItems.SPRINGS.get(spring).get(), parts.springWear());
         Component second = !state.getValue(DAMPER) ? none : worn(ModItems.DAMPERS.get(parts.damper()).get(), parts.damperWear());
         if (state.getValue(DAMPER) && parts.damper() == Damper.ADJUSTABLE) {
@@ -273,8 +273,8 @@ public abstract class SuspensionBlock extends WheelBlock {
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> lines, TooltipFlag flag) {
         super.appendHoverText(stack, context, lines, flag);
         lines.add(Component.translatable("vehicle.mechanica.rig." + kind.name().toLowerCase(Locale.ROOT)).withStyle(ChatFormatting.GRAY));
-        if (kind == SuspensionKind.AIR) {
-            lines.add(Component.translatable("vehicle.mechanica.rig.holds", String.format(Locale.ROOT, "%.0f", SuspensionKind.BAG_KG / 1000.0)).withStyle(ChatFormatting.GRAY));
+        if (kind == SuspensionKind.AIR || kind == SuspensionKind.HYDRAULIC) {
+            lines.add(Component.translatable("vehicle.mechanica.rig.holds", String.format(Locale.ROOT, "%.0f", (kind == SuspensionKind.AIR ? SuspensionKind.BAG_KG : SuspensionKind.STRUT_KG) / 1000.0)).withStyle(ChatFormatting.GRAY));
         } else {
             lines.add(Component.translatable("vehicle.mechanica.rig.factor", String.format(Locale.ROOT, "%.0f", 100.0 * kind.strength()), String.format(Locale.ROOT, "%.0f", 100.0 * kind.travel())).withStyle(ChatFormatting.GRAY));
         }

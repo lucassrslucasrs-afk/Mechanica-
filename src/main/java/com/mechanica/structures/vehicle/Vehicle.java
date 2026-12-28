@@ -126,6 +126,7 @@ public final class Vehicle {
     private int[] limbOf;
     private boolean bends;
     private double extraWatts;
+    private Hydraulics oil;
     private EnumSet<VehicleState.Warning> extraWarnings = EnumSet.noneOf(VehicleState.Warning.class);
     private final FlightAxes axes;
     private final VehicleKind kind;
@@ -186,6 +187,9 @@ public final class Vehicle {
     private static final double RAISE_COST = 0.15;
     private static final double REFILL = 0.85;
     private static final double EMPTY = 0.05;
+    /** Oleo: o que cada cilindro da suspensao toma enquanto sobe (L/s), e o tempo para ele chegar na pressao toda (s). */
+    private static final double STRUT_LITERS = 1.0;
+    private static final double STRUT_SECONDS = 2.0;
     private static final double COMPRESSOR_WATTS = 5000.0;
     /** Mais devagar que isto (m/s) a suspensao esta parada: nao gasta. */
     private static final double STILL = 0.02;
@@ -198,8 +202,12 @@ public final class Vehicle {
     private final double bend;
     private final double middle;
     private boolean filling;
+    private double struts;
     /** Volante com caixa de direcao; com as rodas de tracao livres para girar diferente; e com elas presas uma na outra. */
     private static final double BOX_STEER = 1.35;
+    /** Direcao hidraulica com pressao e sem: sem ela o volante fica duro. */
+    static final double OIL_STEER = 1.55;
+    private static final double STIFF_STEER = 0.6;
     private static final double FREE_STEER = 1.1;
     private static final double LOCKED_STEER = 0.7;
     /** Mais devagar que isto (m/s) uma roda presa na outra nao raspa. */
@@ -265,6 +273,11 @@ public final class Vehicle {
         this.straight = parts.wheels();
         this.bends = steers;
         pose();
+    }
+
+    /** Os circuitos de oleo a bordo, ou nulo. */
+    public void setOil(Hydraulics now) {
+        oil = now;
     }
 
     /** O volante o dobra no meio. */
@@ -431,10 +444,27 @@ public final class Vehicle {
         pressure = Math.clamp(now, 0.0, 1.0);
     }
 
-    /** Suspensao a ar: normal, alta, baixa, e de novo. Falso se nao ha uma. */
+    /** Pressao presa nos cilindros da suspensao a oleo, de 0 a 1. */
+    public double strutPressure() {
+        return struts;
+    }
+
+    public void setStrutPressure(double now) {
+        struts = Math.clamp(now, 0.0, 1.0);
+    }
+
+    private double pressure(Rig rig) {
+        return rig != null && rig.oil() ? struts : pressure;
+    }
+
+    /** Suspensao a ar ou a oleo: normal, alta, baixa, e de novo. Falso se nao ha uma. */
     public boolean nextRide() {
-        ride = !hasAir() ? 0 : ride == 1 ? -1 : ride + 1;
-        return hasAir();
+        ride = !hasAir() && !hasStruts() ? 0 : ride == 1 ? -1 : ride + 1;
+        return hasAir() || hasStruts();
+    }
+
+    private boolean hasStruts() {
+        return parts.wheels().stream().anyMatch(w -> w.rig() != null && w.rig().oil());
     }
 
     private boolean hasAir() {
@@ -453,16 +483,16 @@ public final class Vehicle {
         if (pairs.lone()) {
             return VehicleBuilder.Advice.LONE_BOGIE;
         }
-        return springLoad(WheelLoads.of(parts.wheels(), mass, axes), 1.0) > 1.0 ? VehicleBuilder.Advice.WEAK_SPRINGS : VehicleBuilder.Advice.NONE;
+        return springLoad(WheelLoads.of(parts.wheels(), mass, axes), true) > 1.0 ? VehicleBuilder.Advice.WEAK_SPRINGS : VehicleBuilder.Advice.NONE;
     }
 
     /** Peso na mola mais apertada, em relacao ao que ela aguenta; NaN sem suspensao por pecas. */
-    private double springLoad(double[] rest, double air) {
+    private double springLoad(double[] rest, boolean full) {
         double worst = Double.NaN;
         for (int i = 0; i < rest.length; i++) {
             Rig rig = parts.wheels().get(i).rig();
             if (rig != null && !rig.bare()) {
-                double load = rest[i] / Math.max(1.0, rig.holds(wheels[i].spring, air));
+                double load = rest[i] / Math.max(1.0, rig.holds(wheels[i].spring, full ? 1.0 : pressure(rig)));
                 worst = Double.isNaN(worst) ? load : Math.max(worst, load);
             }
         }
@@ -633,6 +663,16 @@ public final class Vehicle {
         watts += roll(body, keys, pilot != null, Math.max(0.0, supplyWatts - extraWatts), dryWeight, terrain, warnings, seconds);
         watts += sail(body, keys, pilot != null, supplyWatts - watts, terrain, warnings, seconds);
         watts += breathe(running() && supplyWatts > 0.0, seconds);
+        if (oil != null) {
+            watts += oil.end(seconds);
+            oil.begin(running() && supplyWatts > 0.0);
+            if (running() && oil.low()) {
+                warnings.add(VehicleState.Warning.LOW_OIL);
+            }
+            if (oil.dirty()) {
+                warnings.add(VehicleState.Warning.DIRTY_OIL);
+            }
+        }
         watts += kind == VehicleKind.SUBMARINE ? ballast.tick(body, keys.vertical(), running() && supplyWatts > 0.0, around, seconds) : 0.0;
         if (kind == VehicleKind.SUBMARINE && ballast.level() == 1.0 && !around.submerged() && Math.abs(body.velocity().y()) < SETTLED_SPEED) {
             warnings.add(VehicleState.Warning.TOO_LIGHT);
@@ -935,6 +975,12 @@ public final class Vehicle {
         for (int i = 0; i < push.length; i++) {
             push[i] *= gearbox.passes();
         }
+        if (oil != null) {
+            double fed = oil.drive(Arrays.stream(push).map(f -> Math.abs(f * speed)).sum());
+            for (int i = 0; i < push.length; i++) {
+                push[i] *= fed;
+            }
+        }
         double watts = 0.0;
         for (double f : push) {
             watts += Math.abs(f * speed);
@@ -980,8 +1026,8 @@ public final class Vehicle {
             Rig rig = parts.wheels().get(i).rig();
             wheels[i].rub = rub * rowOf(i, 1.0, TrackRow::drag);
             wheels[i].harsh = rowOf(i, 1.0, TrackRow::wear);
-            wheels[i].pressure = pressure;
-            wheels[i].lift = rig != null && rig.air() ? RIDE_STEP * raised * Math.min(1.0, rig.holds(0.0, pressure) / Math.max(1.0, rest[i])) : 0.0;
+            wheels[i].pressure = pressure(rig);
+            wheels[i].lift = rig != null && rig.kind().pressed() ? RIDE_STEP * raised * Math.min(1.0, rig.holds(0.0, pressure(rig)) / Math.max(1.0, rest[i])) : 0.0;
         }
         if (grounded) {
             Consumer<RigidBody> contact = b -> {
@@ -1006,6 +1052,14 @@ public final class Vehicle {
 
     /** O compressor enche as bolsas com o motor ligado; subir gasta ar, e ele vaza devagar. @return potencia usada (W) */
     private double breathe(boolean powered, double seconds) {
+        if (hasStruts()) {
+            boolean up = ride > raised;
+            double fed = oil == null ? 0.0 : oil.struts(up || struts < 1.0 ? STRUT_LITERS : 0.0);
+            struts = Math.min(1.0, struts + fed * seconds / STRUT_SECONDS);
+            if (!hasAir()) { // descer nao gasta nada; subir so com a bomba
+                raised += Math.clamp(ride - raised, -seconds / RIDE_SECONDS, fed * seconds / RIDE_SECONDS);
+            }
+        }
         if (!hasAir()) {
             return 0.0;
         }
@@ -1080,8 +1134,8 @@ public final class Vehicle {
         if (kind.drives() && overload() > VehicleBuilder.OVERLOADED) {
             warnings.add(VehicleState.Warning.WEAK_DRIVE);
         }
-        springs = springLoad(rest, pressure);
-        if (hasAir() && pressure < EMPTY) {
+        springs = springLoad(rest, false);
+        if (hasAir() && pressure < EMPTY || hasStruts() && struts < EMPTY) {
             warnings.add(VehicleState.Warning.NO_PRESSURE);
         } else if (springs > 1.0) {
             warnings.add(VehicleState.Warning.WEAK_SPRINGS);
@@ -1269,7 +1323,8 @@ public final class Vehicle {
 
     /** Quanto o volante vira, em relacao a uma direcao de barras simples. */
     private double turning() {
-        double box = parts.wheels().stream().anyMatch(Wheel::geared) ? BOX_STEER : 1.0;
+        double helped = oil == null ? Double.NaN : oil.steering();
+        double box = !Double.isNaN(helped) ? STIFF_STEER + (OIL_STEER - STIFF_STEER) * helped : parts.wheels().stream().anyMatch(Wheel::geared) ? BOX_STEER : 1.0;
         List<DriveLine> lines = gearbox.state().lines();
         boolean free = !lines.isEmpty() && lines.stream().allMatch(l -> l.splits().stream().filter(s -> s.kind().axle()).mapToInt(s -> s.left().size() + s.right().size()).sum() == l.wheels().size());
         return box * (locked ? LOCKED_STEER : free ? FREE_STEER : 1.0);
@@ -1446,7 +1501,7 @@ public final class Vehicle {
         VehicleState state = cranking() ? VehicleState.STARTING : !running() ? VehicleState.OFF : spool < 1.0 ? VehicleState.STARTING
                 : body.velocity().length() < MOVING_SPEED ? VehicleState.READY : VehicleState.OPERATING;
         instruments = new Instruments(kind, state, warnings, speed, altitude, body.velocity().y(), heading < 0.0 ? heading + 360.0 : heading,
-                Math.toDegrees(now.pitch()), Math.toDegrees(now.roll()), throttle, watts / 1000.0, Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN, revs(body), kind == VehicleKind.SUBMARINE ? ballast.level() : Double.NaN, course() == null ? Double.NaN : Math.hypot(course().x() - body.position().x(), course().z() - body.position().z()), flight, new GearReading(gearbox.reading().gear(), gearbox.reading().automatic(), gearbox.reading().released(), locked, parked), parts.wheels().isEmpty() ? Double.NaN : frame.ratio(), worstTire(), springs, hasAir() ? pressure : Double.NaN, ride, brakeHeat);
+                Math.toDegrees(now.pitch()), Math.toDegrees(now.roll()), throttle, watts / 1000.0, Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN, revs(body), kind == VehicleKind.SUBMARINE ? ballast.level() : Double.NaN, course() == null ? Double.NaN : Math.hypot(course().x() - body.position().x(), course().z() - body.position().z()), flight, new GearReading(gearbox.reading().gear(), gearbox.reading().automatic(), gearbox.reading().released(), locked, parked), parts.wheels().isEmpty() ? Double.NaN : frame.ratio(), worstTire(), springs, hasAir() ? pressure : hasStruts() ? struts : Double.NaN, ride, brakeHeat, oil == null ? OilReading.NONE : oil.reading());
     }
 
     /** Giro do motor de um carro: preso as rodas, segue a velocidade; solto ou parado, o acelerador. */

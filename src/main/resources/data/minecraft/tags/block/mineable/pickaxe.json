@@ -160,6 +160,17 @@
     "mechanica:track_differential",
     "mechanica:articulated_joint",
     "mechanica:arm_joint",
-    "mechanica:turntable"
+    "mechanica:turntable",
+    "mechanica:hydraulic_hose",
+    "mechanica:hydraulic_pump",
+    "mechanica:hydraulic_reservoir",
+    "mechanica:hydraulic_filter",
+    "mechanica:hydraulic_valve",
+    "mechanica:hydraulic_distributor",
+    "mechanica:hydraulic_motor",
+    "mechanica:hydraulic_steering",
+    "mechanica:hydraulic_cylinder",
+    "mechanica:hydraulic_suspension",
+    "mechanica:digging_bucket"
   ]
 }

@@ -21,7 +21,7 @@ import net.minecraft.nbt.CompoundTag;
 
 /** As partes de um veiculo que se dobra, a partir dos blocos dele. */
 final class VehicleLimbs {
-    /** Angulo de uma articulacao com o veiculo montado (rad). De volta ao mundo ele esta reto, e isto some. */
+    /** Quanto uma articulacao dobrou ou se esticou com o veiculo montado (rad ou m). De volta ao mundo ele esta reto, e isto some. */
     private static final String ANGLE = "joint_angle";
 
     private VehicleLimbs() {}
@@ -56,9 +56,9 @@ final class VehicleLimbs {
             Joint k = limbs.joints().get(j);
             CompoundTag data = structure.parts().get(k.blocks().get(0)).block().data();
             double angle = data == null ? 0.0 : data.getDouble(ANGLE);
-            limbs.set(j, Double.isFinite(angle) ? Math.clamp(angle, -k.kind().limit(), k.kind().limit()) : 0.0, 0.0);
+            limbs.set(j, Double.isFinite(angle) ? Math.clamp(angle, k.kind().least(), k.kind().limit()) : 0.0, 0.0);
         }
-        return new Articulation(limbs, body, world, id, masses, shapes, built.reached(limbs, false), built.reached(limbs, true));
+        return new Articulation(limbs, body, world, id, masses, shapes, built.reached(limbs, false), built.reached(limbs, true), built.oil(), built.oiled(limbs));
     }
 
     static void save(Limbs limbs, VehicleStores stores) {

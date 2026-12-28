@@ -28,6 +28,7 @@
     "mechanica:motor_controller",
     "mechanica:rubber",
     "mechanica:track_link",
-    "mechanica:track_pin"
+    "mechanica:track_pin",
+    "mechanica:hydraulic_oil"
   ]
 }

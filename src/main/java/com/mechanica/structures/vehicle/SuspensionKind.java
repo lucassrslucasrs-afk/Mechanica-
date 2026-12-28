@@ -20,11 +20,15 @@ public enum SuspensionKind {
     /** Bolsa de ar: altura e nivel a vontade, com um compressor a bordo. */
     AIR(null, 1.0, 1.0, 40, 0.15, 0.0, false),
     /** Duas rodas seguidas numa balanca: repartem o peso e passam por cima de tudo. */
-    ARTICULATED(Spring.Fit.COIL, 1.5, 1.6, 90, 0.05, 0.0, false);
+    ARTICULATED(Spring.Fit.COIL, 1.5, 1.6, 90, 0.05, 0.0, false),
+    /** Cilindro com um gas por mola: como a de ar, para veiculos muito mais pesados, com o oleo de um circuito hidraulico. */
+    HYDRAULIC(null, 1.0, 1.0, 80, 0.20, 0.0, false);
 
     /** Peso que uma bolsa segura com a pressao toda (kg), e quanto ela cede sob o peso, qualquer que seja (m). */
     public static final double BAG_KG = 14_000.0;
     static final double BAG_TRAVEL = 0.24;
+    /** O mesmo de um cilindro com o oleo na pressao toda. */
+    public static final double STRUT_KG = 45_000.0;
     private static final double SHARP = 1.3;
 
     private final Spring.Fit fit;
@@ -67,6 +71,16 @@ public enum SuspensionKind {
 
     public double travel() {
         return travel;
+    }
+
+    /** Sem mola: o que a segura e pressao, e da para mudar a altura. */
+    boolean pressed() {
+        return this == AIR || this == HYDRAULIC;
+    }
+
+    /** Peso que ela segura com a pressao toda (kg); so das que tem pressao. */
+    double pressedKg() {
+        return this == HYDRAULIC ? STRUT_KG : BAG_KG;
     }
 
     public double massKg() {

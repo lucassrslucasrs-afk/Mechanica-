@@ -19,6 +19,8 @@ import java.util.function.Function;
 public final class DriveTrace {
     /** Diferenca de razao que ainda conta como igual. */
     private static final double TOLERANCE = 1.0e-6;
+    /** O que chega de uma bomba a um motor hidraulico, pela mangueira. */
+    private static final double PIPED_EFFICIENCY = 0.85;
 
     /**
      * Um bloco que passa rotacao.
@@ -28,10 +30,20 @@ public final class DriveTrace {
      * @param belt bloco ligado por correia ou barra, ou nulo
      * @param beltEfficiency so vale com ela
      * @param out para onde aponta um carda com barra; nulo nos outros
+     * @param piped o que o oleo liga a ele, com a rotacao de la dividida pela daqui; a ligacao precisa estar nos dois
      */
-    public record Node(Map<Face, Transmission> ends, Cog cog, GridPos belt, double beltEfficiency, Face out) {
+    public record Node(Map<Face, Transmission> ends, Cog cog, GridPos belt, double beltEfficiency, Face out, Map<GridPos, Double> piped) {
         public Node {
             ends = Map.copyOf(ends);
+            piped = Map.copyOf(piped);
+        }
+
+        public Node(Map<Face, Transmission> ends, Cog cog, GridPos belt, double beltEfficiency, Face out) {
+            this(ends, cog, belt, beltEfficiency, out, Map.of());
+        }
+
+        public Node pipedTo(Map<GridPos, Double> others) {
+            return new Node(ends, cog, belt, beltEfficiency, out, others);
         }
 
         public static Node of(Map<Face, Transmission> ends) {
@@ -108,6 +120,12 @@ public final class DriveTrace {
                 }
             }
         }
+        node.piped.forEach((to, ratio) -> {
+            Node other = nodes.apply(to);
+            if (other != null && other.piped.containsKey(pos)) {
+                out.add(new Link(to, ratio, PIPED_EFFICIENCY));
+            }
+        });
         if (node.belt != null) {
             Node other = nodes.apply(node.belt);
             if (other != null && pos.equals(other.belt)) {

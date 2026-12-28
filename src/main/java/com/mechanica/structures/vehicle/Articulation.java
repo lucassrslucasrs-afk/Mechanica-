@@ -6,8 +6,10 @@ import com.mechanica.physics.body.MassProperties;
 import com.mechanica.physics.body.RigidBody;
 import com.mechanica.physics.collision.BodyShape;
 import com.mechanica.physics.collision.CollisionWorld;
+import com.mechanica.structures.selection.GridPos;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import org.joml.Vector3d;
 import org.joml.Vector3dc;
@@ -34,10 +36,16 @@ public final class Articulation {
     private final CollisionWorld world;
     private final int rootId;
     private final List<MassProperties> parts;
+    private final List<MassProperties> empty;
     private final List<RigidBody> bodies = new ArrayList<>();
     private final int[] ids;
     private final boolean[] wired;
     private final boolean[] powered;
+    /** Circuitos de oleo e as pecas por onde ele chega a cada junta; nulo onde nao chega. */
+    private final Hydraulics oil;
+    private final List<Set<GridPos>> hoses = new ArrayList<>();
+    /** Velocidade que o piloto pede a cada junta (rad/s ou m/s), consiga ela ou nao. */
+    private final double[] asked;
     private final double[] depth;
     private Vector3d push = new Vector3d();
     private Vector3d twist = new Vector3d();
@@ -49,14 +57,18 @@ public final class Articulation {
      * @param parts massa de cada parte, na grade de blocos
      * @param shapes forma de cada parte
      * @param wired articulacoes a que o painel chega
-     * @param powered as que recebem forca
+     * @param powered as que recebem forca de um eixo
+     * @param oil circuitos de oleo, ou nulo
+     * @param oiled por onde o oleo chega as juntas que ele alcanca
      */
-    public Articulation(Limbs limbs, RigidBody root, CollisionWorld world, int rootId, List<MassProperties> parts, List<BodyShape> shapes, Set<Joint> wired, Set<Joint> powered) {
+    public Articulation(Limbs limbs, RigidBody root, CollisionWorld world, int rootId, List<MassProperties> parts, List<BodyShape> shapes, Set<Joint> wired, Set<Joint> powered, Hydraulics oil, Map<Joint, Set<GridPos>> oiled) {
         this.limbs = limbs;
         this.root = root;
         this.world = world;
         this.rootId = rootId;
-        this.parts = List.copyOf(parts);
+        this.parts = new ArrayList<>(parts);
+        this.empty = List.copyOf(parts);
+        this.oil = oil;
         this.ids = new int[limbs.size()];
         ids[0] = rootId;
         limbs.pose();
@@ -72,15 +84,58 @@ public final class Articulation {
         this.wired = new boolean[n];
         this.powered = new boolean[n];
         this.depth = new double[n];
+        this.asked = new double[n];
         for (int j = 0; j < n; j++) {
             this.wired[j] = wired.contains(limbs.joints().get(j));
             this.powered[j] = powered.contains(limbs.joints().get(j));
+            hoses.add(oiled.get(limbs.joints().get(j)));
         }
         root.setMass(limbs.mass(this.parts));
     }
 
     public Limbs limbs() {
         return limbs;
+    }
+
+    /** O que uma parte carrega agora, como a terra numa cacamba. */
+    public void setCargo(int limb, double kg, Vector3dc center) {
+        MassProperties before = parts.get(limb);
+        MassProperties now = kg <= 0.0 ? empty.get(limb) : with(empty.get(limb), kg, center);
+        if (Math.abs(before.massKg() - now.massKg()) > 0.5) {
+            parts.set(limb, now);
+            settle();
+            push = null;
+            world.wake(rootId);
+        }
+    }
+
+    private static MassProperties with(MassProperties part, double kg, Vector3dc at) {
+        MassProperties.Accumulator sum = new MassProperties.Accumulator().add(part);
+        return sum.addBlock(kg, at.x(), at.y(), at.z()).build();
+    }
+
+    /** Para onde o piloto quer levar um ponto de uma parte, na grade da parte 0 (m/s); zero se nao pede nada. */
+    public Vector3d intent(int limb, Vector3dc at) {
+        Vector3d out = new Vector3d();
+        for (int j = 0; j < asked.length; j++) {
+            Joint k = limbs.joints().get(j);
+            if (asked[j] != 0.0 && limbs.hangs(limb, k.child())) {
+                Vector3d axis = limbs.axis(j);
+                out.add(k.kind().slides() ? axis.mul(asked[j]) : axis.mul(asked[j]).cross(new Vector3d(at).sub(limbs.pivot(j))));
+            }
+        }
+        return out;
+    }
+
+    /** Pressao do oleo que chega ao que segura uma parte, de 0 a 1. */
+    public double pressure(int limb) {
+        double out = 0.0;
+        for (int j = 0; j < asked.length; j++) {
+            if (hoses.get(j) != null && limbs.hangs(limb, limbs.joints().get(j).child())) {
+                out = Math.max(out, oil.at(hoses.get(j)).pressure());
+            }
+        }
+        return out;
     }
 
     /** Tira as partes do mundo. */
@@ -120,8 +175,7 @@ public final class Articulation {
             limbs.set(j, angles[j], 0.0);
         }
         settle();
-        push = new Vector3d();
-        twist = new Vector3d();
+        push = null;
     }
 
     private void follow(int limb) {
@@ -138,15 +192,16 @@ public final class Articulation {
         }
     }
 
-    /** Peso do que se pendura numa junta, em volta do eixo dela (N m); positivo ajuda o lado positivo. */
+    /** Peso do que se pendura numa junta, em volta do eixo dela (N m) ou ao longo dele (N); positivo ajuda o lado positivo. */
     double weight(int joint) {
         Vector3d down = root.orientation().transformInverse(new Vector3d(0.0, -Constants.STANDARD_GRAVITY, 0.0), new Vector3d());
         Vector3d pivot = limbs.pivot(joint);
         Vector3d sum = new Vector3d();
         for (int i = 1; i < limbs.size(); i++) {
             if (limbs.hangs(i, limbs.joints().get(joint).child())) {
+                Vector3d pull = new Vector3d(down).mul(parts.get(i).massKg());
                 Vector3d arm = limbs.place(i, parts.get(i).center(), new Vector3d()).sub(pivot);
-                sum.add(arm.cross(new Vector3d(down).mul(parts.get(i).massKg())));
+                sum.add(limbs.joints().get(joint).kind().slides() ? pull : arm.cross(pull));
             }
         }
         return sum.dot(limbs.axis(joint));
@@ -157,15 +212,15 @@ public final class Articulation {
         double worst = 0.0;
         for (int j = 0; j < limbs.joints().size(); j++) {
             Joint k = limbs.joints().get(j);
-            if (k.kind() == JointKind.ARM && Math.abs(k.axis().y()) < 0.5) {
+            if (k.kind().slides() ? Math.abs(k.axis().y()) > 0.5 : k.kind() == JointKind.ARM && Math.abs(k.axis().y()) < 0.5) {
                 double reach = 0.0;
                 for (int i = 1; i < limbs.size(); i++) {
                     if (limbs.hangs(i, k.child())) {
                         Vector3d arm = new Vector3d(parts.get(i).center()).sub(k.pivot());
-                        reach += parts.get(i).massKg() * Constants.STANDARD_GRAVITY * arm.fma(-arm.dot(k.axis()), k.axis()).length();
+                        reach += parts.get(i).massKg() * Constants.STANDARD_GRAVITY * (k.kind().slides() ? 1.0 : arm.fma(-arm.dot(k.axis()), k.axis()).length());
                     }
                 }
-                worst = Math.max(worst, reach / k.strength());
+                worst = Math.max(worst, reach / (hoses.get(j) == null ? k.strength() : k.oilStrength()));
             }
         }
         return worst;
@@ -190,12 +245,27 @@ public final class Articulation {
             double most = k.kind().rate();
             if (k.kind().steered()) {
                 double target = Math.clamp(steer * BEND_PER_STEER, -k.kind().limit(), k.kind().limit());
+                double assist = oil == null ? Double.NaN : oil.steering();
+                most *= assist > 0.0 ? 1.0 + (Vehicle.OIL_STEER - 1.0) * assist : 1.0;
                 want = wired[j] ? Math.clamp(BEND_GAIN * (target - limbs.angle(j)), -most, most) : 0.0;
                 want = Math.abs(want) < 1.0e-3 ? 0.0 : want;
-            } else if (wired[j] && powered[j] && running) {
+            } else if (wired[j]) {
                 want = most * k.way() * keys.arm(k.channel());
+                asked[j] = want;
+                Hydraulics.Circuit c = hoses.get(j) == null ? null : oil.at(hoses.get(j));
+                double strength = running && powered[j] ? k.strength() : 0.0;
+                if (c != null && c.pressure() * k.oilStrength() > strength) {
+                    double open = oil.open(hoses.get(j));
+                    strength = c.pressure() * k.oilStrength();
+                    if (want != 0.0) {
+                        c.draw(k.kind().flow() * k.blocks().size() * open);
+                    }
+                    want *= c.speed(open);
+                } else if (strength == 0.0) {
+                    want = 0.0;
+                }
                 double weight = weight(j);
-                if (want * weight < 0.0 && Math.abs(weight) > k.strength()) {
+                if (want * weight < 0.0 && Math.abs(weight) > strength) {
                     want = 0.0;
                     overloaded = true;
                 }
@@ -223,7 +293,7 @@ public final class Articulation {
     private void turn(int j, double rate, double seconds) {
         Joint k = limbs.joints().get(j);
         double from = limbs.angle(j);
-        double to = Math.clamp(from + rate * seconds, -k.kind().limit(), k.kind().limit());
+        double to = Math.clamp(from + rate * seconds, k.kind().least(), k.kind().limit());
         limbs.set(j, to, (to - from) / seconds);
         limbs.pose();
         for (int i = 1; i < limbs.size(); i++) {
@@ -273,6 +343,11 @@ public final class Articulation {
         }
         root.orientation().transform(linear);
         root.orientation().transform(angular);
+        if (push == null) { // a massa mudou de lugar: nada a empurrar
+            push = linear;
+            twist = angular;
+            return;
+        }
         root.applyImpulse(new Vector3d(push).sub(linear), root.position());
         root.applySpin(new Vector3d(twist).sub(angular));
         push = linear;

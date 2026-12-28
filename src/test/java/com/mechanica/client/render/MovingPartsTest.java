@@ -23,7 +23,7 @@ class MovingPartsTest {
     private static final Set<String> RIGS = Stream.of(Stream.concat(Stream.of("air_bag", "damper_rod"), Stream.of(com.mechanica.structures.vehicle.Brake.values()).map(com.mechanica.structures.vehicle.Brake::id)), Stream.of(Spring.values()).map(Spring::id),
             Stream.of(SuspensionKind.values()).map(k -> "arm_" + k.name().toLowerCase(java.util.Locale.ROOT))).flatMap(s -> s).collect(java.util.stream.Collectors.toSet());
     /** Esteiras: rodas, bracos e um elo por tipo. */
-    private static final Set<String> TRACKS = Stream.concat(Stream.of("track_spring", "track_arm", "track_sprocket_wheel", "track_idler_wheel", "track_tensioner_wheel", "track_roller_wheel", "track_carrier_wheel", "articulated_joint_front", "arm_joint_front", "turntable_front"),
+    private static final Set<String> TRACKS = Stream.concat(Stream.of("track_spring", "track_arm", "track_sprocket_wheel", "track_idler_wheel", "track_tensioner_wheel", "track_roller_wheel", "track_carrier_wheel", "articulated_joint_front", "arm_joint_front", "turntable_front", "hydraulic_cylinder_front", "hydraulic_cylinder_rod", "hydraulic_strut"),
             com.mechanica.structures.vehicle.Tire.TRACKS.stream().map(t -> "link_" + t.id())).collect(java.util.stream.Collectors.toSet());
     /** Desenhadas pelo pistao, que precisa saber onde a estrutura esta. */
     private static final Set<String> PISTON = Set.of("screw_head", "screw_rod", "cable_pulse", "cable_ring", "cable_stub", "bar_yoke", "bar_tube");
@@ -59,7 +59,7 @@ class MovingPartsTest {
     void toolsFollowTheWork() {
         Set<String> onShaft = Set.of("stub", "shaft", "crank_arm", "joint_yoke", "water_wheel", "large_water_wheel", "clutch_in", "manual_in", "automatic_in", "multi_in", "industrial_in", "reduction_in", "multiplier_in", "coupling_disc", "diff_line", "split_side", "split_top", "speed_in", "heavy_gear_in", "screw_blades", "flywheel", "piston", "cogwheel", "large_cogwheel", "pulley_wheel",
                 "reverser_in", "reverser_idler", "cardan_north", "pump_axle_x", "pump_axle_y", "dynamo_rotor",
-                "motor_fan", "engine_axle", "engine_crank", "engine_piston_front", "engine_piston_back", "engine_turbo", "motor_copper_rotor", "motor_magnet_rotor", "industrial_motor_copper_rotor", "industrial_motor_magnet_rotor", "v_rockers_front", "v_rockers_back", "industrial_rockers_a", "industrial_rockers_b", "propeller_front", "propeller_back", "wheel_tire", "wheel_tire_medium", "wheel_tire_large", "jet_fan_blades", "turbofan_blades", "thruster_ring", "large_thruster_ring", "gyro_rotor", "gyro_ring", "compressor_wheel");
+                "motor_fan", "engine_axle", "engine_crank", "engine_piston_front", "engine_piston_back", "engine_turbo", "motor_copper_rotor", "motor_magnet_rotor", "industrial_motor_copper_rotor", "industrial_motor_magnet_rotor", "v_rockers_front", "v_rockers_back", "industrial_rockers_a", "industrial_rockers_b", "propeller_front", "propeller_back", "wheel_tire", "wheel_tire_medium", "wheel_tire_large", "jet_fan_blades", "turbofan_blades", "thruster_ring", "large_thruster_ring", "gyro_rotor", "gyro_ring", "compressor_wheel", "hydraulic_axle");
         for (String block : MovingParts.blocks()) {
             for (MovingPart p : MovingParts.of(block)) {
                 assertEquals(onShaft.contains(p.model()), p.drive() == MovingPart.Drive.SHAFT, p.model());

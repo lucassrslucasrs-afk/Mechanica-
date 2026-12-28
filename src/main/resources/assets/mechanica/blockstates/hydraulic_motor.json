@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mechanica:block/hydraulic_motor"
+    },
+    "facing=east": {
+      "model": "mechanica:block/hydraulic_motor",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mechanica:block/hydraulic_motor",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanica:block/hydraulic_motor",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "mechanica:block/hydraulic_motor",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "mechanica:block/hydraulic_motor",
+      "x": 90
+    }
+  }
+}

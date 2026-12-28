@@ -52,7 +52,7 @@ public final class JointBlock extends Block implements VehiclePart, EntityBlock 
     public JointBlock(JointKind kind, BlockBehaviour.Properties properties) {
         super(properties);
         this.kind = kind;
-        registerDefaultState(stateDefinition.any().setValue(FACING, kind == JointKind.TURNTABLE ? Direction.UP : Direction.NORTH).setValue(ROLLED, false).setValue(KEYS, 0));
+        registerDefaultState(stateDefinition.any().setValue(FACING, kind == JointKind.TURNTABLE || kind == JointKind.CYLINDER ? Direction.UP : Direction.NORTH).setValue(ROLLED, false).setValue(KEYS, 0));
     }
 
     public JointKind kind() {
@@ -134,8 +134,10 @@ public final class JointBlock extends Block implements VehiclePart, EntityBlock 
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> lines, TooltipFlag flag) {
         super.appendHoverText(stack, context, lines, flag);
         lines.add(Component.translatable(kind.key()).withStyle(ChatFormatting.GRAY));
-        if (Double.isFinite(kind.torque())) {
-            lines.add(Component.translatable("vehicle.mechanica.joint.torque", Math.round(kind.torque() / 9.80665 / 1000.0)).withStyle(ChatFormatting.DARK_GREEN));
+        if (kind.slides()) {
+            lines.add(Component.translatable("vehicle.mechanica.joint.push", Math.round(kind.oilTorque() / 9.80665 / 1000.0), Math.round(kind.limit())).withStyle(ChatFormatting.DARK_GREEN));
+        } else if (Double.isFinite(kind.torque())) {
+            lines.add(Component.translatable("vehicle.mechanica.joint.torque", Math.round(kind.torque() / 9.80665 / 1000.0), Math.round(kind.oilTorque() / 9.80665 / 1000.0)).withStyle(ChatFormatting.DARK_GREEN));
         }
         if (kind != JointKind.CHASSIS) {
             lines.add(Component.translatable("vehicle.mechanica.joint.click").withStyle(ChatFormatting.DARK_GRAY));

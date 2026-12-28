@@ -11,13 +11,16 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Existe para o jogo desenhar a peca que se mexe; numa roda, guarda tambem o desgaste das pecas dela, e num compressor, o ar. */
+/** Existe para o jogo desenhar a peca que se mexe; numa roda, guarda tambem o desgaste das pecas dela, num compressor, o ar, e num reservatorio, o oleo. */
 public final class VehiclePartBlockEntity extends BlockEntity {
     static final String WEAR = "tire_wear";
     static final String SPRING_WEAR = "spring_wear";
     static final String DAMPER_WEAR = "damper_wear";
     static final String AIR = "air";
     static final String BRAKE_WEAR = "brake_wear";
+    /** Partes de um reservatorio cheio, e sujeira. */
+    static final String OIL = "oil";
+    static final String DIRT = "oil_dirt";
     static final String PARKED = "parked";
     private static final String BRAKE = "brake";
     private static final String PARKING = "parking_brake";
@@ -35,10 +38,26 @@ public final class VehiclePartBlockEntity extends BlockEntity {
     private double brakeWear;
     private boolean parking;
     private double parked;
+    private double oil;
+    private double dirt;
     private int setting = 1;
 
     public VehiclePartBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.VEHICLE_PART.get(), pos, state);
+    }
+
+    double oil() {
+        return oil;
+    }
+
+    double dirt() {
+        return dirt;
+    }
+
+    void setOil(double part, double soiled) {
+        oil = Math.clamp(part, 0.0, 1.0);
+        dirt = Math.clamp(soiled, 0.0, 1.0);
+        setChanged();
     }
 
     /** Do pneu, de 0 a 1. */
@@ -208,6 +227,8 @@ public final class VehiclePartBlockEntity extends BlockEntity {
         brakeWear = read(tag, BRAKE_WEAR);
         parking = parking(tag);
         parked = read(tag, PARKED);
+        oil = read(tag, OIL);
+        dirt = read(tag, DIRT);
     }
 
     @Override
@@ -219,6 +240,8 @@ public final class VehiclePartBlockEntity extends BlockEntity {
         put(tag, AIR, air);
         put(tag, BRAKE_WEAR, brakeWear);
         put(tag, PARKED, parked);
+        put(tag, OIL, oil);
+        put(tag, DIRT, dirt);
         write(tag, brake, parking);
         if (damper != null) {
             tag.putString(DAMPER, damper.name());

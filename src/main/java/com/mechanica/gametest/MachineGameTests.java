@@ -1,5 +1,9 @@
 package com.mechanica.gametest;
 
+import net.minecraft.server.level.ServerPlayer;
+import com.mechanica.structures.minecraft.BucketBlock;
+import com.mechanica.structures.vehicle.OilReading;
+import com.mechanica.structures.vehicle.HydraulicPart;
 import net.minecraft.world.entity.animal.Pig;
 import com.mechanica.structures.vehicle.VehicleBuilder;
 import com.mechanica.structures.vehicle.JointKind;
@@ -1754,7 +1758,7 @@ public final class MachineGameTests {
         }).thenIdle(400).thenExecute(() -> {
             helper.assertTrue(manager.panel(id).air() > 0.7 && manager.panel(id).warnings().stream().noneMatch(w -> w == VehicleState.Warning.NO_PRESSURE), manager.panel(id).toString());
             height[0] = manager.records().get(id).state().position().y();
-            manager.control(id, PilotKeys.NONE, new PilotActions(false, 0, false, false, false, false, false, false, true, false, false));
+            manager.control(id, PilotKeys.NONE, new PilotActions(false, 0, false, false, false, false, false, false, true, false, false, false));
         }).thenIdle(100).thenExecute(() -> {
             double up = manager.records().get(id).state().position().y() - height[0];
             helper.assertTrue(up > 0.12 && up < 0.28, "subiu " + up);
@@ -1822,7 +1826,7 @@ public final class MachineGameTests {
         UUID id = loose(helper);
         helper.assertTrue(id != null, "nao montou");
         PilotKeys go = new PilotKeys(1, 0, 0);
-        PilotActions park = new PilotActions(false, 0, false, false, false, false, false, false, false, false, true);
+        PilotActions park = new PilotActions(false, 0, false, false, false, false, false, false, false, false, true, false);
         double[] from = new double[1];
         Player pilot = helper.makeMockPlayer(GameType.SURVIVAL);
         helper.startSequence().thenIdle(20).thenExecute(() -> {
@@ -1838,7 +1842,7 @@ public final class MachineGameTests {
             from[0] = manager.records().get(id).state().position().x();
         }).thenExecuteFor(20, () -> manager.control(id, go, PilotActions.NONE)).thenExecute(() -> {
             helper.assertTrue(manager.panel(id).gears().parked() && Math.abs(manager.records().get(id).state().position().x() - from[0]) < 0.05, "andou preso: " + manager.panel(id));
-            manager.control(id, go, new PilotActions(false, 1, false, false, false, false, false, false, false, true, true));
+            manager.control(id, go, new PilotActions(false, 1, false, false, false, false, false, false, false, true, true, false));
         }).thenExecuteFor(30, () -> manager.control(id, go, PilotActions.NONE)).thenExecute(() -> {
             GearReading g = manager.panel(id).gears();
             helper.assertTrue(g.equals(new GearReading(2, false, false, true, false)), "" + g);
@@ -2032,6 +2036,129 @@ public final class MachineGameTests {
             helper.assertTrue(pig[1] > 0.15 && pig[1] < 0.6, "ergueu " + pig[1] + ": " + manager.panel(id));
             helper.assertTrue(load[0].getY() - pig[0] > 0.25, "o porco subiu " + (load[0].getY() - pig[0]));
         }).thenIdle(40).thenExecute(() -> helper.assertTrue(Math.abs(manager.bends(id)[0] - pig[1]) < 1.0e-6, "o braco caiu sozinho")).thenSucceed();
+    }
+
+    /** Um bloco com esta frente. */
+    private static void facing(GameTestHelper helper, BlockPos pos, Block block, Direction front) {
+        helper.setBlock(pos, block.defaultBlockState().setValue(BlockStateProperties.FACING, front));
+    }
+
+    /** Enche um reservatorio com tantas latas. */
+    private static void fill(GameTestHelper helper, BlockPos pos, int cans) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        for (int i = 0; i < cans; i++) {
+            helper.assertTrue(click(helper, pos, player, ModItems.HYDRAULIC_OIL.get()) == 0, "nao aceitou o oleo");
+        }
+    }
+
+    private static void drivingPlace(GameTestHelper helper, BlockPos cockpit) {
+        helper.setBlock(cockpit, ModBlocks.COCKPIT.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
+        helper.setBlock(cockpit.east(), ModBlocks.VEHICLE_SEAT.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
+    }
+
+    private static void axle(GameTestHelper helper, BlockPos middle, int half) {
+        for (Direction side : new Direction[] {Direction.NORTH, Direction.SOUTH}) {
+            helper.setBlock(middle.relative(side, half), ModBlocks.VEHICLE_WHEEL.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, side));
+        }
+    }
+
+    /** Uma cacamba num braco a oleo quebra a pedra para onde vai, guarda o que ela da e a despeja num bau. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 400)
+    public static void aBucketDigsStoneAndDumpsIt(GameTestHelper helper) {
+        BlockPos cockpit = at(2).above();
+        drivingPlace(helper, cockpit);
+        for (int x = 2; x <= 6; x++) {
+            helper.setBlock(at(x), ModBlocks.STEERING_ROD.get());
+        }
+        axle(helper, at(2), 1);
+        axle(helper, at(6), 1);
+        engine(helper, at(4).above(), Direction.EAST);
+        facing(helper, at(5).above(), ModBlocks.HYDRAULICS.get(HydraulicPart.PUMP).get(), Direction.WEST);
+        helper.setBlock(at(4).above(2), ModBlocks.HYDRAULICS.get(HydraulicPart.RESERVOIR).get());
+        fill(helper, at(4).above(2), 2);
+        helper.setBlock(at(6).above(2), ModBlocks.HYDRAULIC_HOSE.get());
+        helper.setBlock(at(5).above(2), ModBlocks.HYDRAULIC_HOSE.get());
+        facing(helper, at(6).above(), ModBlocks.JOINTS.get(JointKind.ARM).get(), Direction.EAST);
+        BlockPos bucket = at(7).above();
+        facing(helper, bucket, ModBlocks.DIGGING_BUCKET.get(), Direction.EAST);
+        BlockState hose = helper.getBlockState(at(5).above(2));
+        helper.assertTrue(hose.getValue(BlockStateProperties.EAST) && hose.getValue(BlockStateProperties.WEST) && hose.getValue(BlockStateProperties.DOWN) && !hose.getValue(BlockStateProperties.UP), "a mangueira nao se ligou: " + hose);
+        helper.useBlock(cockpit, FakePlayerFactory.getMinecraft(helper.getLevel()));
+        StructureManager manager = StructureManager.get(helper.getLevel());
+        UUID id = loose(helper);
+        helper.assertTrue(id != null && manager.bends(id).length == 1, "nao montou, ou nao dobra: " + manager.advice(id));
+        VehicleBuilder.Advice advice = manager.advice(id);
+        helper.assertTrue(!Set.of(VehicleBuilder.Advice.NO_PUMP, VehicleBuilder.Advice.LOW_OIL, VehicleBuilder.Advice.NO_JOINT_CONTROL, VehicleBuilder.Advice.NO_JOINT_POWER, VehicleBuilder.Advice.HEAVY_ARM).contains(advice), "falta algo: " + advice);
+        BlockPos rock = at(7).above(3);
+        helper.setBlock(rock, Blocks.STONE);
+        helper.setBlock(at(8), Blocks.CHEST);
+        PilotKeys up = new PilotKeys(0, 0, 0, PilotKeys.arms(1, 0, 0, 0));
+        helper.startSequence().thenIdle(20).thenExecute(() -> {
+            ServerPlayer pilot = FakePlayerFactory.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "cavador"));
+            helper.getLevel().getEntitiesOfClass(StructureEntity.class, new AABB(helper.absolutePos(cockpit)).inflate(12.0)).stream().filter(e -> id.equals(e.structureId())).forEach(e -> e.sit(pilot, e.cabin().pilot()));
+            helper.assertTrue(pilot.isPassenger(), "nao sentou");
+            manager.control(id, PilotKeys.NONE, new PilotActions(true, 0, false));
+        }).thenIdle(60).thenExecute(() -> {
+            OilReading oil = manager.panel(id).oil();
+            helper.assertTrue(oil.bar() > 240.0 && Math.abs(oil.liters() - 50.0) < 0.01, "oleo " + oil + ": " + manager.panel(id));
+        }).thenExecuteFor(60, () -> manager.control(id, helper.getBlockState(rock).isAir() ? PilotKeys.NONE : up, PilotActions.NONE)).thenIdle(12).thenExecute(() -> {
+            helper.assertBlockPresent(Blocks.AIR, rock);
+            BlockState now = manager.records().get(id).structure().parts().values().stream().map(p -> p.block().state()).filter(b -> b.getBlock() instanceof BucketBlock).findFirst().orElseThrow();
+            helper.assertTrue(now.getValue(BucketBlock.FILLED), "nao se encheu: " + manager.panel(id));
+            manager.control(id, PilotKeys.NONE, new PilotActions(false, 0, false, false, false, false, false, false, false, false, false, true));
+        }).thenIdle(5).thenExecute(() -> helper.assertContainerContains(at(8), Items.COBBLESTONE)).thenSucceed();
+    }
+
+    /** Motores hidraulicos nas rodas e um cilindro comandado so pelo distribuidor; desmontado, o oleo continua no reservatorio. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 500)
+    public static void oilDrivesTheWheelsAndACylinder(GameTestHelper helper) {
+        BlockPos cockpit = at(3).above();
+        drivingPlace(helper, cockpit);
+        for (int x = 3; x <= 4; x++) {
+            helper.setBlock(at(x), ModBlocks.STEERING_ROD.get());
+        }
+        axle(helper, at(3), 1);
+        helper.setBlock(at(5), ModBlocks.HYDRAULICS.get(HydraulicPart.DISTRIBUTOR).get());
+        helper.setBlock(at(6), ModBlocks.HYDRAULIC_HOSE.get());
+        helper.setBlock(at(7), ModBlocks.HYDRAULIC_HOSE.get());
+        for (Direction side : new Direction[] {Direction.NORTH, Direction.SOUTH}) {
+            facing(helper, at(6).relative(side), ModBlocks.HYDRAULICS.get(HydraulicPart.MOTOR).get(), side);
+        }
+        axle(helper, at(6), 2);
+        engine(helper, at(5).above(), Direction.EAST);
+        facing(helper, at(6).above(), ModBlocks.HYDRAULICS.get(HydraulicPart.PUMP).get(), Direction.WEST);
+        facing(helper, at(7).above(), ModBlocks.JOINTS.get(JointKind.CYLINDER).get(), Direction.UP);
+        helper.setBlock(at(7).above(2), ModBlocks.MEDIUM_CHASSIS.get());
+        BlockPos tank = at(7).south();
+        helper.setBlock(tank, ModBlocks.HYDRAULICS.get(HydraulicPart.RESERVOIR).get());
+        fill(helper, tank, 4);
+        Player hand = helper.makeMockPlayer(GameType.SURVIVAL);
+        helper.assertTrue(click(helper, tank, hand, ModItems.HYDRAULIC_OIL.get()) == 1, "aceitou mais do que cabe");
+        helper.useBlock(cockpit, FakePlayerFactory.getMinecraft(helper.getLevel()));
+        StructureManager manager = StructureManager.get(helper.getLevel());
+        UUID id = loose(helper);
+        helper.assertTrue(id != null && manager.bends(id).length == 1, "nao montou, ou nao se estica: " + manager.advice(id));
+        VehicleBuilder.Advice advice = manager.advice(id);
+        helper.assertTrue(!Set.of(VehicleBuilder.Advice.NO_PUMP, VehicleBuilder.Advice.LOW_OIL, VehicleBuilder.Advice.NO_HOSE, VehicleBuilder.Advice.NO_JOINT_CONTROL, VehicleBuilder.Advice.NO_DRIVE, VehicleBuilder.Advice.JAMMED, VehicleBuilder.Advice.STUCK_JOINT).contains(advice), "falta algo: " + advice);
+        double[] from = new double[1];
+        helper.startSequence().thenIdle(20).thenExecute(() -> {
+            seat(helper, id, cockpit);
+            manager.control(id, PilotKeys.NONE, new PilotActions(true, 0, false));
+        }).thenIdle(60).thenExecuteFor(30, () -> manager.control(id, new PilotKeys(0, 0, 0, PilotKeys.arms(1, 0, 0, 0)), PilotActions.NONE)).thenExecute(() -> {
+            helper.assertTrue(manager.bends(id)[0] > 0.5, "esticou " + manager.bends(id)[0] + ": " + manager.panel(id));
+            from[0] = manager.records().get(id).state().position().x();
+        }).thenExecuteFor(60, () -> manager.control(id, new PilotKeys(0, 0, 0, PilotKeys.arms(-1, 0, 0, 0)), PilotActions.NONE))
+                .thenExecuteFor(25, () -> manager.control(id, new PilotKeys(1, 0, 0), PilotActions.NONE)).thenExecute(() -> {
+            helper.assertTrue(manager.bends(id)[0] == 0.0, "nao voltou: " + manager.bends(id)[0]);
+            helper.assertTrue(from[0] - manager.records().get(id).state().position().x() > 0.3, "nao andou: " + manager.panel(id));
+            manager.control(id, PilotKeys.NONE, PilotActions.NONE);
+        }).thenIdle(60).thenExecute(() -> {
+            StructureManager.Disassembly back = manager.disassemble(id);
+            helper.assertTrue(back.result() != null && back.result().status() == DisassemblyResult.Status.PLACED, "nao desmontou: " + back);
+            double left = back.result().positions().stream().map(LevelStructureView::toBlockPos).filter(p -> helper.getLevel().getBlockState(p).is(ModBlocks.HYDRAULICS.get(HydraulicPart.RESERVOIR).get()))
+                    .mapToDouble(p -> helper.getLevel().getBlockEntity(p).saveWithoutMetadata(helper.getLevel().registryAccess()).getDouble("oil")).findFirst().orElse(-1.0);
+            helper.assertTrue(Math.abs(left - 1.0) < 1.0e-6, "sobrou " + left);
+        }).thenSucceed();
     }
 
     /** Motor com carvao. */

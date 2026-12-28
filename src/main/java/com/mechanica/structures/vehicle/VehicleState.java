@@ -76,6 +76,10 @@ public enum VehicleState {
         WEAK_ARM,
         /** Um braco ou o chassi articulado bateu em algo. */
         BLOCKED_ARM,
+        /** Falta oleo no circuito hidraulico. */
+        LOW_OIL,
+        /** Oleo sujo: menos pressao. */
+        DIRTY_OIL,
         /** Pecas de esteira sem a esteira. */
         NO_TRACK,
         /** Peso demais numa esteira. */

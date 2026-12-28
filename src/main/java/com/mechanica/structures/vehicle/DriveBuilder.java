@@ -298,16 +298,17 @@ final class DriveBuilder {
         return out;
     }
 
-    /** Articulacoes em que uma barra, ou o proprio painel, encosta. */
+    /** Articulacoes, distribuidores e direcoes hidraulicas em que uma barra, ou o proprio painel, encosta. */
     Set<GridPos> wired() {
         Set<GridPos> out = new HashSet<>();
         steered(false, new HashSet<>(), out);
         return out;
     }
 
-    /** Articulacoes na mesma linha de eixos que um motor. */
+    /** Articulacoes e bombas na mesma linha de eixos que um motor. */
     Set<GridPos> powered() {
         Set<GridPos> out = new HashSet<>(of(VehicleBlock.Kind.JOINT));
+        out.addAll(of(VehicleBlock.Kind.HYDRAULIC));
         out.removeIf(p -> nodes.get(p) == null || DriveTrace.from(p, nodes::get, nodes.size() + 1).turns().keySet().stream().noneMatch(q -> blocks.containsKey(q) && blocks.get(q).kind() == VehicleBlock.Kind.ENGINE));
         return out;
     }
@@ -338,7 +339,7 @@ final class DriveBuilder {
                 if (b == null || !along(blocks.get(pos), f) || !along(b, f) || direct && b.kind() == VehicleBlock.Kind.STEERING_BOX) {
                     continue;
                 }
-                if (b.kind() == VehicleBlock.Kind.JOINT) {
+                if (b.kind() == VehicleBlock.Kind.JOINT || b.kind() == VehicleBlock.Kind.HYDRAULIC) {
                     wired.add(to);
                 }
                 if (b.links() && seen.add(to)) {

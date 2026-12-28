@@ -22,7 +22,7 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
 /** Porta-malas: um bau de 27 espacos que tambem abre com o veiculo montado. */
-public final class TrunkBlock extends BaseEntityBlock implements FixedMass {
+public final class TrunkBlock extends BaseEntityBlock implements FixedMass, Stowage {
     public static final MapCodec<TrunkBlock> CODEC = simpleCodec(TrunkBlock::new);
     private static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
 
@@ -83,6 +83,11 @@ public final class TrunkBlock extends BaseEntityBlock implements FixedMass {
     @Override
     protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
         return AbstractContainerMenu.getRedstoneSignalFromBlockEntity(level.getBlockEntity(pos));
+    }
+
+    @Override
+    public int slots() {
+        return TrunkBlockEntity.SLOTS;
     }
 
     @Override

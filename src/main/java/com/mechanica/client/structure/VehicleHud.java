@@ -89,7 +89,7 @@ final class VehicleHud {
         List<Line> out = new ArrayList<>();
         for (int j = 0; j < limbs.joints().size(); j++) {
             Joint k = limbs.joints().get(j);
-            long degrees = Math.round(Math.toDegrees(Math.IEEEremainder(limbs.angle(j), 2.0 * Math.PI)));
+            long degrees = k.kind().slides() ? Math.round(100.0 * limbs.angle(j)) : Math.round(Math.toDegrees(Math.IEEEremainder(limbs.angle(j), 2.0 * Math.PI)));
             out.add(new Line(k.kind().steered() ? Component.translatable("vehicle.mechanica.joint.bend", degrees)
                     : Component.translatable("vehicle.mechanica.joint.hud." + k.kind().name().toLowerCase(Locale.ROOT), degrees, shortName(VehicleInput.ARMS.get(2 * k.channel())), shortName(VehicleInput.ARMS.get(2 * k.channel() + 1))), NORMAL));
         }
@@ -154,6 +154,10 @@ final class VehicleHud {
         if (!Double.isNaN(i.air())) {
             out.add(new Line(Component.translatable("vehicle.mechanica.air", Math.round(100.0 * i.air()), Component.translatable("vehicle.mechanica.air." + (i.ride() < 0.0 ? "low" : i.ride() > 0.0 ? "high" : "normal")),
                     VehicleInput.RIDE.getTranslatedKeyMessage()), NORMAL));
+        }
+        if (i.oil().shown()) {
+            boolean bad = i.warnings().contains(VehicleState.Warning.LOW_OIL) || i.warnings().contains(VehicleState.Warning.DIRTY_OIL);
+            out.add(new Line(Component.translatable("vehicle.mechanica.oil.hud", Math.round(i.oil().bar()), Math.round(i.oil().liters()), Math.round(100.0 * i.oil().dirt())), bad ? ALERT : NORMAL));
         }
         if (!Double.isNaN(i.tread())) {
             out.add(new Line(Component.translatable("vehicle.mechanica.tread", Math.round(100.0 * i.tread())), i.tread() >= Tire.WORN ? ALERT : NORMAL));

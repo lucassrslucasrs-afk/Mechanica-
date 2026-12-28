@@ -203,10 +203,11 @@ class VehicleBuilderTest {
                     limbs.cells(i).forEach(p -> part.addBlock(masses.get(p), p.x() + 0.5, p.y() + 0.5, p.z() + 0.5));
                     parts.add(part.build());
                 }
-                arms = new Articulation(limbs, body, world, id, parts, shapes, built.reached(limbs, false), built.reached(limbs, true));
+                arms = new Articulation(limbs, body, world, id, parts, shapes, built.reached(limbs, false), built.reached(limbs, true), built.oil(), built.oiled(limbs));
                 List<GridPos> wheels = blocks.keySet().stream().filter(p -> blocks.get(p).kind() == Kind.WHEEL).toList();
                 vehicle.setLimbs(limbs, wheels.stream().mapToInt(limbs::limbOf).toArray(), limbs.joints().stream().anyMatch(j -> j.kind().steered()));
             }
+            vehicle.setOil(built.oil());
             vehicle.setRunning(true);
             return this;
         }
@@ -228,6 +229,21 @@ class VehicleBuilderTest {
                 nodes.put(new GridPos(x, y, z), DriveTrace.Node.of(Map.of(facing.opposite(), Transmission.DIRECT)));
             }
             return put(VehicleBlock.joint(new JointSpec(kind, rolled, 0), facing), kind.massKg(), x, y, z);
+        }
+
+        /** Peca de oleo; o reservatorio vai cheio. */
+        Craft oil(HydraulicPart part, int x, int y, int z) {
+            return oil(new HydraulicSpec(part, 1.0, part == HydraulicPart.RESERVOIR ? 100.0 : 0.0, 0.0), x, y, z);
+        }
+
+        Craft oil(HydraulicSpec spec, int x, int y, int z) {
+            return put(VehicleBlock.hydraulic(spec), spec.part().massKg(), x, y, z);
+        }
+
+        /** Bomba ou motor hidraulico, com a ponta de eixo para este lado. */
+        Craft oil(HydraulicPart part, Face end, int x, int y, int z) {
+            nodes.put(new GridPos(x, y, z), DriveTrace.Node.of(Map.of(end, Transmission.DIRECT)));
+            return oil(part, x, y, z);
         }
 
         final Map<GridPos, GearboxKind> kinds = new HashMap<>();

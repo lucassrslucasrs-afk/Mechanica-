@@ -94,7 +94,11 @@ import com.mechanica.structures.minecraft.SteeringRodBlock;
 import com.mechanica.structures.minecraft.SteeringShaftBlock;
 import com.mechanica.structures.minecraft.SuspensionBlock;
 import com.mechanica.structures.minecraft.SwivelBearingBlock;
+import com.mechanica.structures.minecraft.BucketBlock;
+import com.mechanica.structures.minecraft.HydraulicBlock;
+import com.mechanica.structures.minecraft.HydraulicHoseBlock;
 import com.mechanica.structures.minecraft.TrunkBlock;
+import com.mechanica.structures.vehicle.HydraulicPart;
 import com.mechanica.structures.minecraft.VehicleEngineBlock;
 import com.mechanica.structures.minecraft.VehicleFrameBlock;
 import com.mechanica.structures.minecraft.JointBlock;
@@ -320,6 +324,21 @@ public final class ModBlocks {
         }
     }
 
+    /** Pecas de oleo, menos a mangueira. */
+    public static final Map<HydraulicPart, DeferredBlock<HydraulicBlock>> HYDRAULICS = new EnumMap<>(HydraulicPart.class);
+
+    static {
+        for (HydraulicPart part : HydraulicPart.values()) {
+            if (part != HydraulicPart.HOSE) {
+                HYDRAULICS.put(part, REGISTER.registerBlock(part.id(), p -> new HydraulicBlock(part, p), vehicle()));
+            }
+        }
+    }
+
+    public static final DeferredBlock<HydraulicHoseBlock> HYDRAULIC_HOSE = REGISTER.registerBlock("hydraulic_hose", HydraulicHoseBlock::new,
+            vehicle());
+    public static final DeferredBlock<BucketBlock> DIGGING_BUCKET = REGISTER.registerBlock("digging_bucket", BucketBlock::new,
+            vehicle());
     public static final DeferredBlock<TrackFrameBlock> TRACK_FRAME = REGISTER.registerBlock("track_frame", TrackFrameBlock::new,
             vehicle());
     public static final DeferredBlock<AirCompressorBlock> AIR_COMPRESSOR = REGISTER.registerBlock("air_compressor", AirCompressorBlock::new,

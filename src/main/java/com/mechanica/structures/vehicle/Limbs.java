@@ -210,7 +210,7 @@ public final class Limbs {
             int channel;
             if (l.spec().keys() > 0) {
                 channel = (l.spec().keys() - 1) / 2;
-            } else if (l.spec().kind() == JointKind.TURNTABLE || Math.abs(axis.y) > 0.5) {
+            } else if (l.spec().kind() == JointKind.TURNTABLE || !l.spec().kind().slides() && Math.abs(axis.y) > 0.5) {
                 channel = 1;
             } else {
                 channel = pitching == 0 ? 0 : Math.min(3, pitching + 1);
@@ -232,7 +232,7 @@ public final class Limbs {
         boolean flat = facing != Face.UP && facing != Face.DOWN;
         return switch (spec.kind()) {
             case CHASSIS -> new Vector3d(0.0, 1.0, 0.0);
-            case TURNTABLE -> vector(facing);
+            case TURNTABLE, CYLINDER -> vector(facing);
             case ARM -> !flat ? spec.rolled() ? new Vector3d(0.0, 0.0, 1.0) : new Vector3d(1.0, 0.0, 0.0)
                     : spec.rolled() ? new Vector3d(0.0, 1.0, 0.0) : vector(facing).cross(new Vector3d(0.0, 1.0, 0.0));
         };
@@ -242,6 +242,9 @@ public final class Limbs {
     private static Vector3d positive(JointSpec spec, Vector3d away, Vector3d own, FlightAxes axes) {
         Vector3d forward = axes == null ? new Vector3d(0.0, 0.0, -1.0) : new Vector3d(axes.forward());
         Vector3d wanted;
+        if (spec.kind().slides()) {
+            return new Vector3d(away); // para fora
+        }
         if (spec.kind() == JointKind.CHASSIS) {
             wanted = new Vector3d(0.0, away.dot(forward) > 0.5 ? -1.0 : 1.0, 0.0); // a parte de tras aponta para a esquerda numa curva para a direita
         } else if (Math.abs(own.y) > 0.5) {
@@ -335,6 +338,13 @@ public final class Limbs {
             int c = k.child();
             Vector3d pivot = place(k.parent(), k.pivot(), new Vector3d());
             Vector3d axis = turns[k.parent()].transform(new Vector3d(k.axis()));
+            if (k.kind().slides()) {
+                turns[c].set(turns[k.parent()]);
+                shifts[c].set(shifts[k.parent()]).fma(angles[j], axis);
+                spins[c].set(spins[k.parent()]);
+                drifts[c].set(drifts[k.parent()]).fma(rates[j], axis);
+                continue;
+            }
             turns[c].set(turns[k.parent()]).mul(new Quaterniond().fromAxisAngleRad(k.axis().x(), k.axis().y(), k.axis().z(), angles[j])).normalize();
             shifts[c].set(pivot).sub(turns[c].transform(new Vector3d(k.pivot())));
             spins[c].set(spins[k.parent()]).fma(rates[j], axis);

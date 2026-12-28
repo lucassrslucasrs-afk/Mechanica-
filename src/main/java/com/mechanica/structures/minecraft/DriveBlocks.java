@@ -46,6 +46,12 @@ public final class DriveBlocks {
         if (state.getBlock() instanceof AssembledMotorBlock motor) {
             return motor.vehicleBlock(state) == null ? null : DriveTrace.Node.of(Map.of(LevelStructureView.toFace(AssembledMotorBlock.shaftSide(state)), Transmission.DIRECT));
         }
+        if (state.getBlock() instanceof HydraulicBlock h) {
+            return h.part().turns() ? DriveTrace.Node.of(Map.of(LevelStructureView.toFace(state.getValue(HydraulicBlock.FACING)), Transmission.DIRECT)) : null;
+        }
+        if (state.getBlock() instanceof JointBlock j && j.kind().needsOil()) {
+            return null;
+        }
         if (state.getBlock() instanceof JointBlock joint) { // o eixo passa pelo meio dela; num braco, ele acaba ali
             Face front = LevelStructureView.toFace(state.getValue(JointBlock.FACING));
             return DriveTrace.Node.of(joint.kind().passes() ? Map.of(front, Transmission.DIRECT, front.opposite(), Transmission.DIRECT) : Map.of(front.opposite(), Transmission.DIRECT));

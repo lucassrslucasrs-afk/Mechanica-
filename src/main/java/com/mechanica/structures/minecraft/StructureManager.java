@@ -44,7 +44,10 @@ import com.mechanica.structures.sync.StructureReplica;
 import com.mechanica.structures.vehicle.Ballast;
 import com.mechanica.structures.vehicle.Articulation;
 import com.mechanica.structures.vehicle.Cabin;
+import com.mechanica.structures.vehicle.HydraulicPart;
+import com.mechanica.structures.vehicle.HydraulicSpec;
 import com.mechanica.structures.vehicle.Limbs;
+import com.mechanica.structures.vehicle.SuspensionKind;
 import com.mechanica.structures.vehicle.FrameLoad;
 import com.mechanica.structures.vehicle.Instruments;
 import com.mechanica.structures.vehicle.PilotActions;
@@ -77,6 +80,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.dimension.DimensionType;
@@ -171,8 +175,11 @@ public final class StructureManager {
         boolean asleep;
         /** Velocidades guardadas enquanto espera o mundo carregar a frente; nulo se nao espera. */
         Vector3d[] waiting;
-        /** Nulo ate alguem abrir um. */
         VehicleTrunks trunks;
+        VehicleBuckets buckets;
+        /** Alguma cacamba quebrava um bloco no ultimo passo. */
+        boolean digging;
+        List<GridPos> reservoirs = List.of();
         /** Partes que se mexem, ou nulo: ver {@link Limbs}. */
         Limbs limbs;
         List<BodyShape> limbShapes = List.of();
@@ -205,8 +212,16 @@ public final class StructureManager {
                 vehicle.setParked(wheels.stream().anyMatch(p -> VehiclePartBlockEntity.read(structure.parts().get(p).block().data(), VehiclePartBlockEntity.PARKED) > 0.0));
                 this.compressors = blocks.entrySet().stream().filter(e -> e.getValue().kind() == VehicleBlock.Kind.COMPRESSOR).map(Map.Entry::getKey).toList();
                 vehicle.setPressure(compressors.stream().mapToDouble(p -> VehiclePartBlockEntity.read(structure.parts().get(p).block().data(), VehiclePartBlockEntity.AIR)).max().orElse(0.0));
+                vehicle.setOil(built.oil());
+                vehicle.setStrutPressure(struts().stream().mapToDouble(p -> VehiclePartBlockEntity.read(structure.parts().get(p).block().data(), VehiclePartBlockEntity.AIR)).max().orElse(0.0));
+                this.reservoirs = blocks.entrySet().stream().filter(e -> e.getValue().spec() instanceof HydraulicSpec h && h.part() == HydraulicPart.RESERVOIR).map(Map.Entry::getKey).toList();
                 weigh();
             }
+        }
+
+        /** Rodas com suspensao a oleo. */
+        List<GridPos> struts() {
+            return wheels.stream().filter(p -> blocks.get(p).wheel().rig() != null && blocks.get(p).wheel().rig().kind() == SuspensionKind.HYDRAULIC).toList();
         }
 
         /** Corpo que leva um bloco. */
@@ -277,7 +292,16 @@ public final class StructureManager {
                 stores.write(VehiclePartBlockEntity.PARKED, parked);
                 Map<GridPos, Double> air = new LinkedHashMap<>();
                 compressors.forEach(p -> air.put(p, vehicle.pressure()));
+                struts().forEach(p -> air.put(p, vehicle.strutPressure()));
                 stores.write(VehiclePartBlockEntity.AIR, air);
+                Map<GridPos, Double> oil = new LinkedHashMap<>();
+                Map<GridPos, Double> dirt = new LinkedHashMap<>();
+                reservoirs.forEach(p -> {
+                    oil.put(p, built.oil().liters(p) / HydraulicSpec.CAPACITY);
+                    dirt.put(p, built.oil().dirt(p));
+                });
+                stores.write(VehiclePartBlockEntity.OIL, oil);
+                stores.write(VehiclePartBlockEntity.DIRT, dirt);
             }
             return stores.save(built == null ? -1.0 : spareGas + gasInEnvelopes());
         }
@@ -418,12 +442,17 @@ public final class StructureManager {
         if (bends) {
             a.articulate(collisions, limbs, shapes);
         }
-        active.put(r.structure().id(), a);
+        UUID id = r.structure().id();
+        a.trunks = new VehicleTrunks(a.structure, level.registryAccess(), (who, at) -> active.get(id) == a && who.level() == level
+                && a.center(at).distance(who.getX(), who.getY(), who.getZ()) < TRUNK_REACH);
+        a.buckets = new VehicleBuckets(a.structure, a.trunks, a::at);
+        active.put(id, a);
         return a;
     }
 
     private void deactivate(UUID id) {
         Active a = active.remove(id);
+        a.buckets.rest(level);
         if (a.arms != null) {
             a.arms.remove();
         }
@@ -680,6 +709,14 @@ public final class StructureManager {
     /** Abastece um motor de um veiculo montado. @return o que dizer ao jogador, ou nulo se nada mudou */
     public Component refuel(UUID id, GridPos engine, ItemStack stack, Player player) {
         Active a = active.get(id);
+        if (a != null && a.reservoirs.contains(engine)) {
+            double added = HydraulicBlock.pour(a.built.oil().liters(engine), stack, player);
+            if (!Double.isNaN(added)) {
+                a.built.oil().fill(engine, added);
+                data.setDirty();
+            }
+            return HydraulicBlock.level(a.built.oil().liters(engine), a.built.oil().dirt(engine));
+        }
         if (a == null || !a.stores.refuel(engine, stack, player)) {
             return null;
         }
@@ -747,6 +784,10 @@ public final class StructureManager {
         if (actions.autopilot() && a.entity != null && a.entity.pilot() instanceof ServerPlayer pilot) {
             pilot.displayClientMessage(autopilot(a), true);
         }
+        if (actions.dump() && a.buckets.dump(level, from -> catcher(a, from))) {
+            Effects.play(level, new Vec3(a.body.position().x(), a.body.position().y(), a.body.position().z()), ModSounds.ADJUST, 1.0F, 0.5F);
+            data.setDirty();
+        }
         if (actions.lights()) {
             switchLights(a);
         }
@@ -754,6 +795,18 @@ public final class StructureManager {
             a.lastHorn = level.getGameTime();
             Effects.play(level, new Vec3(a.body.position().x(), a.body.position().y(), a.body.position().z()), ModSounds.HORN, 1.0F, 1.0F);
         }
+    }
+
+    /** Porta-malas ou cacamba de um veiculo embaixo deste ponto; nulo se nenhum. */
+    private SimpleContainer catcher(Active from, Vector3d point) {
+        for (Active b : active.values()) {
+            GridPos p = VehicleBuckets.under(b.structure, b::center, point, q -> b != from || !(b.structure.parts().get(q).block().state().getBlock() instanceof BucketBlock));
+            if (p != null && b.structure.parts().get(p).block().data() != null) {
+                collisions.wake(b.bodyId);
+                return b.trunks.at(p);
+            }
+        }
+        return null;
     }
 
     /** Liga o piloto automatico para o destino do computador de navegacao a bordo, ou desliga. @return o que dizer ao piloto */
@@ -815,10 +868,6 @@ public final class StructureManager {
         Active a = active.get(id);
         if (a == null) {
             return false;
-        }
-        if (a.trunks == null) {
-            a.trunks = new VehicleTrunks(a.structure, level.registryAccess(), (who, at) -> active.get(id) == a && who.level() == level
-                    && a.center(at).distance(who.getX(), who.getY(), who.getZ()) < TRUNK_REACH);
         }
         return a.trunks.open(pos, player);
     }
@@ -1039,10 +1088,13 @@ public final class StructureManager {
         double supply = a.built == null ? KIT_SUPPLY : a.stores.availableWatts(TICK_SECONDS);
         if (a.arms != null && a.built != null) {
             double watts = a.arms.tick(a.keys, a.vehicle.steering(), a.vehicle.running(), supply, TICK_SECONDS);
-            a.vehicle.setArms(watts, a.arms.overloaded(), a.arms.blocked());
+            a.vehicle.setArms(watts, a.arms.overloaded(), a.arms.blocked() && !a.digging);
             a.vehicle.pose();
         }
         a.vehicle.tick(a.body, manned ? a.keys : null, supply, air, level.getSeaLevel(), collisions.terrain(), TICK_SECONDS);
+        if (!a.buckets.isEmpty()) {
+            dig(a, manned);
+        }
         a.cues.listen(level, a.body.position(), a.vehicle, a.built != null && a.built.parts().installedWatts() > 0.0, supply > 0.0, a.stores.crankWatts() == 0.0 && a.stores.electric().hasMotors());
         if (a.vehicle.running()) {
             if (a.built != null) {
@@ -1062,6 +1114,21 @@ public final class StructureManager {
                 StructureNetwork.sendBlocks(a.entity, a.structure, bent);
                 Effects.play(level, new Vec3(a.body.position().x(), a.body.position().y(), a.body.position().z()), () -> SoundEvents.ANVIL_LAND, 0.7F, 0.6F);
             }
+        }
+    }
+
+    private void dig(Active a, boolean manned) {
+        if (manned && a.vehicle.running() && a.entity.pilot() instanceof ServerPlayer pilot) {
+            boolean ground = a.vehicle.kind() == VehicleKind.GROUND;
+            Vector3d drive = ground ? a.body.orientation().transform(new Vector3d(a.vehicle.axes().forward())).mul(a.keys.forward()) : new Vector3d();
+            a.digging = a.buckets.dig(level, pilot, drive, a.arms, a.limbs, TICK_SECONDS);
+        } else {
+            a.digging = false;
+            a.buckets.rest(level);
+        }
+        List<GridPos> changed = a.buckets.weigh(level.getGameTime(), a.arms, a.limbs);
+        if (a.entity != null && !changed.isEmpty()) {
+            StructureNetwork.sendBlocks(a.entity, a.structure, changed);
         }
     }
 

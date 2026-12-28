@@ -12,6 +12,10 @@ import com.mechanica.structures.minecraft.GlueNetwork;
 import com.mechanica.structures.minecraft.HatchBlock;
 import com.mechanica.structures.minecraft.StructureNetwork;
 import com.mechanica.structures.minecraft.TrunkBlock;
+import com.mechanica.structures.minecraft.BucketBlock;
+import com.mechanica.structures.minecraft.HydraulicBlock;
+import com.mechanica.structures.vehicle.HydraulicPart;
+import com.mechanica.registry.ModItems;
 import com.mechanica.structures.minecraft.VehicleEngineBlock;
 import com.mechanica.structures.minecraft.VehicleEngineBlockEntity;
 import com.mechanica.structures.selection.GridPos;
@@ -68,6 +72,8 @@ public final class VehicleInput {
     static final KeyMapping LOCK = new KeyMapping("key.mechanica.lock", GLFW.GLFW_KEY_I, "key.categories.mechanica");
     static final KeyMapping PARK = new KeyMapping("key.mechanica.park", GLFW.GLFW_KEY_M, "key.categories.mechanica");
 
+    static final KeyMapping DUMP = new KeyMapping("key.mechanica.dump", GLFW.GLFW_KEY_X, "key.categories.mechanica");
+
     /** Quatro pares para os bracos: o que ergue ou leva para a direita vem primeiro. */
     static final List<KeyMapping> ARMS = List.of(arm("first_up", GLFW.GLFW_KEY_UP), arm("first_down", GLFW.GLFW_KEY_DOWN), arm("second_up", GLFW.GLFW_KEY_RIGHT), arm("second_down", GLFW.GLFW_KEY_LEFT),
             arm("third_up", GLFW.GLFW_KEY_PAGE_UP), arm("third_down", GLFW.GLFW_KEY_PAGE_DOWN), arm("fourth_up", GLFW.GLFW_KEY_HOME), arm("fourth_down", GLFW.GLFW_KEY_END));
@@ -103,6 +109,7 @@ public final class VehicleInput {
         event.register(RIDE);
         event.register(LOCK);
         event.register(PARK);
+        event.register(DUMP);
         ARMS.forEach(event::register);
     }
 
@@ -119,7 +126,7 @@ public final class VehicleInput {
 
     private static void onTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
-        PilotActions actions = new PilotActions(clicks(ENGINE) % 2 != 0, clicks(GEAR_UP) - clicks(GEAR_DOWN), clicks(CLUTCH) % 2 != 0, clicks(LIGHTS) % 2 != 0, clicks(HORN) > 0, clicks(LANDING_GEAR) % 2 != 0, clicks(FLAPS) > 0, clicks(AUTOPILOT) % 2 != 0, clicks(RIDE) % 2 != 0, clicks(LOCK) % 2 != 0, clicks(PARK) % 2 != 0);
+        PilotActions actions = new PilotActions(clicks(ENGINE) % 2 != 0, clicks(GEAR_UP) - clicks(GEAR_DOWN), clicks(CLUTCH) % 2 != 0, clicks(LIGHTS) % 2 != 0, clicks(HORN) > 0, clicks(LANDING_GEAR) % 2 != 0, clicks(FLAPS) > 0, clicks(AUTOPILOT) % 2 != 0, clicks(RIDE) % 2 != 0, clicks(LOCK) % 2 != 0, clicks(PARK) % 2 != 0, clicks(DUMP) > 0);
         boolean dock = clicks(DOCK) > 0;
         LocalPlayer player = mc.player;
         if (player == null || mc.isPaused() || !(player.getVehicle() instanceof StructureEntity entity) || entity.replica() == null) {
@@ -169,7 +176,7 @@ public final class VehicleInput {
         if (HandInput.holding() || !event.isUseItem() || event.getHand() != InteractionHand.MAIN_HAND || player == null || player.isShiftKeyDown()) {
             return;
         }
-        boolean coal = VehicleEngineBlockEntity.isFuel(player.getMainHandItem()) || ReactorBlockEntity.energy(player.getMainHandItem()) > 0.0;
+        boolean coal = VehicleEngineBlockEntity.isFuel(player.getMainHandItem()) || ReactorBlockEntity.energy(player.getMainHandItem()) > 0.0 || player.getMainHandItem().is(ModItems.HYDRAULIC_OIL.get());
         if (player.isPassenger() && !coal) {
             return;
         }
@@ -218,7 +225,7 @@ public final class VehicleInput {
     private static boolean trunk(StructureEntity structure, Function<GridPos, RigidBody> body, Vector3d from, Vector3d dir, double reach) {
         List<StructureEntity.VisibleBlock> blocks = structure.visibleBlocks();
         Ray.Hit hit = Ray.pick(blocks.stream().map(StructureEntity.VisibleBlock::pos).toList(), body, from, dir, reach);
-        if (hit == null || !(blocks.get(hit.index()).state().getBlock() instanceof TrunkBlock || blocks.get(hit.index()).state().getBlock() instanceof HatchBlock)) {
+        if (hit == null || !(blocks.get(hit.index()).state().getBlock() instanceof TrunkBlock || blocks.get(hit.index()).state().getBlock() instanceof BucketBlock || blocks.get(hit.index()).state().getBlock() instanceof HatchBlock)) {
             return false;
         }
         PacketDistributor.sendToServer(new StructureNetwork.FuelPayload(structure.getId(), blocks.get(hit.index()).pos()));
@@ -226,7 +233,7 @@ public final class VehicleInput {
     }
 
     private static boolean holdsFuel(StructureEntity.VisibleBlock b) {
-        return b.state().getBlock() instanceof VehicleEngineBlock || b.state().getBlock() instanceof FuelTankBlock || b.state().getBlock() instanceof ReactorBlock;
+        return b.state().getBlock() instanceof VehicleEngineBlock || b.state().getBlock() instanceof FuelTankBlock || b.state().getBlock() instanceof ReactorBlock || b.state().getBlock() instanceof HydraulicBlock h && h.part() == HydraulicPart.RESERVOIR;
     }
 
     /** Carvao na mira de um motor ou tanque. @param aboard quem esta no veiculo alcanca o motor por cima dos outros blocos */

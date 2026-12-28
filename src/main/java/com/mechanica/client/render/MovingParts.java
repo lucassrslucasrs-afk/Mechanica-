@@ -39,6 +39,7 @@ final class MovingParts {
     private static final double ROLL = 5.0;
 
     private static final MovingPart AXLE = part("shaft", SHAFT, spin(Y, 8, 8, 8, SLOW));
+    private static final MovingPart HYDRAULIC = part("hydraulic_axle", SHAFT, spin(Z, 8, 8, 8, SLOW));
     private static final MovingPart STUB = part("stub", SHAFT, spin(Z, 8, 8, 8, SLOW));
     private static final List<MovingPart> BELT = List.of(
             part("belt_slat", WORK, scroll(Z, -TRUE_SPEED)).repeated(4),
@@ -75,6 +76,8 @@ final class MovingParts {
             Map.entry("cogwheel", List.of(AXLE, part("cogwheel", SHAFT, spin(Y, 8, 8, 8, SLOW)).meshing(Cog.Size.SMALL))),
             Map.entry("large_cogwheel", List.of(AXLE, part("large_cogwheel", SHAFT, spin(Y, 8, 8, 8, SLOW)).meshing(Cog.Size.LARGE))),
             Map.entry("pulley", List.of(AXLE, part("pulley_wheel", SHAFT, spin(Y, 8, 8, 8, SLOW)))),
+            Map.entry("hydraulic_pump", List.of(HYDRAULIC)),
+            Map.entry("hydraulic_motor", List.of(HYDRAULIC)),
             Map.entry("drive_joint", List.of(STUB, part("joint_yoke", SHAFT, spin(Z, 8, 8, 8, SLOW)))),
             Map.entry("reverser", List.of(part("reverser_in", SHAFT, spin(Z, 8, 8, 8, SLOW)), part("reverser_out", OUTPUT, spin(Z, 8, 8, 8, SLOW)),
                     part("reverser_idler", SHAFT, spin(X, 8, 8, 8, SLOW)))),

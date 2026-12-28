@@ -30,9 +30,7 @@ final class CargoMass {
         }
         double kg = 0.0;
         if (block instanceof Container chest) { // cada metade de um bau duplo conta a sua
-            for (int i = 0; i < chest.getContainerSize(); i++) {
-                kg += of(chest.getItem(i));
-            }
+            kg += of(chest);
         } else if (block instanceof StorageBlockEntity) {
             IItemHandler items = level.getCapability(Capabilities.ItemHandler.BLOCK, pos, null);
             for (int i = 0; items != null && i < items.getSlots(); i++) {
@@ -42,6 +40,14 @@ final class CargoMass {
             for (int i = 0; liquid != null && i < liquid.getTanks(); i++) {
                 kg += of(liquid.getFluidInTank(i));
             }
+        }
+        return kg;
+    }
+
+    static double of(Container items) {
+        double kg = 0.0;
+        for (int i = 0; i < items.getContainerSize(); i++) {
+            kg += of(items.getItem(i));
         }
         return kg;
     }

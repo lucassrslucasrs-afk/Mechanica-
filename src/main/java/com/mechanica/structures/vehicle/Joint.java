@@ -27,4 +27,9 @@ public record Joint(JointKind kind, List<GridPos> blocks, int parent, int child,
     double strength() {
         return kind.torque() * blocks.size();
     }
+
+    /** O mesmo com oleo na pressao cheia. */
+    double oilStrength() {
+        return kind.oilTorque() * blocks.size();
+    }
 }

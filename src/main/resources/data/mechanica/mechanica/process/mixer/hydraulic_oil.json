@@ -1,0 +1,25 @@
+{
+  "machine": "mixer",
+  "inputs": [
+    {
+      "item": "minecraft:wheat_seeds",
+      "count": 8
+    },
+    {
+      "item": "mechanica:coal_dust",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:hydraulic_oil",
+      "count": 1
+    }
+  ],
+  "properties": {
+    "density": 900,
+    "hardness": 1,
+    "tensile_mpa": 0
+  },
+  "volume": 2
+}

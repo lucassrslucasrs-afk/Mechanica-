@@ -1,0 +1,50 @@
+{
+  "variants": {
+    "facing=north,filled=false": {
+      "model": "mechanica:block/digging_bucket"
+    },
+    "facing=north,filled=true": {
+      "model": "mechanica:block/digging_bucket_full"
+    },
+    "facing=east,filled=false": {
+      "model": "mechanica:block/digging_bucket",
+      "y": 90
+    },
+    "facing=east,filled=true": {
+      "model": "mechanica:block/digging_bucket_full",
+      "y": 90
+    },
+    "facing=south,filled=false": {
+      "model": "mechanica:block/digging_bucket",
+      "y": 180
+    },
+    "facing=south,filled=true": {
+      "model": "mechanica:block/digging_bucket_full",
+      "y": 180
+    },
+    "facing=west,filled=false": {
+      "model": "mechanica:block/digging_bucket",
+      "y": 270
+    },
+    "facing=west,filled=true": {
+      "model": "mechanica:block/digging_bucket_full",
+      "y": 270
+    },
+    "facing=up,filled=false": {
+      "model": "mechanica:block/digging_bucket",
+      "x": 270
+    },
+    "facing=up,filled=true": {
+      "model": "mechanica:block/digging_bucket_full",
+      "x": 270
+    },
+    "facing=down,filled=false": {
+      "model": "mechanica:block/digging_bucket",
+      "x": 90
+    },
+    "facing=down,filled=true": {
+      "model": "mechanica:block/digging_bucket_full",
+      "x": 90
+    }
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "parent": "mechanica:machining",
+  "display": {
+    "icon": {
+      "id": "mechanica:hydraulic_pump"
+    },
+    "title": {
+      "translate": "technology.mechanica.hydraulics"
+    },
+    "description": {
+      "translate": "technology.mechanica.hydraulics.about"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "hydraulic_pump": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:machining": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:hydraulic_pump"
+          }
+        ]
+      }
+    },
+    "hydraulic_reservoir": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:machining": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:hydraulic_reservoir"
+          }
+        ]
+      }
+    },
+    "hydraulic_hose": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "mechanica:machining": true
+                }
+              }
+            }
+          }
+        ],
+        "items": [
+          {
+            "items": "mechanica:hydraulic_hose"
+          }
+        ]
+      }
+    }
+  }
+}
