@@ -21,6 +21,7 @@
 | Chassis e pneus | 6 chassis com limite de carga, que entortam se passar dele; 15 pneus com aderência por terreno, limites e desgaste: `veiculos.md` |
 | Suspensão | 8 arquiteturas, 7 molas, 5 amortecedores e suspensão a ar com compressor: `veiculos.md` |
 | Transmissão, direção e freios | 4 transmissões, 3 caixas fixas, 3 diferenciais, 2 caixas entre eixos, 3 peças de direção e 6 freios: `veiculos.md` |
+| Esteiras | 6 rodas de esteira, 9 esteiras, estrutura e diferencial próprio; viram por diferença de velocidade e giram no lugar: `veiculos.md` |
 | Caminhões | até 64 blocos de comprimento, caixa de 7 marchas, vários eixos, carga que pesa e gerador a bordo: `veiculos.md` |
 | Carroceria | lataria pintada com corante, para-brisa, faróis que iluminam o caminho, buzina e porta-malas que abre com o veículo montado: `veiculos.md` |
 | Logística | esteira, elevador, calha, classificador, desvio, carregador, expedidor, posto |

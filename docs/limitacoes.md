@@ -54,6 +54,9 @@
 - Numa fábrica, a transmissão automática troca por redstone ou clique, como as outras.
 - O diferencial bloqueado com um lado escorregando empurra só de um lado, e o veículo gira: solte o acelerador ou vire contra.
 - Num carro leve em chão bom, bloquear o diferencial não muda a arrancada: quem a limita é a proteção contra empinar.
+- Uma esteira fica sempre reta e no nível dos blocos: não há esteira inclinada na frente, nem triangular.
+- Os eixos entre o diferencial e as motrizes giram na velocidade do veículo: girando no lugar, só as esteiras aparecem rodando.
+- Esteiras não estragam o chão nem deixam marca.
 - O peso do freio encaixado não entra no peso do veículo.
 
 ## Multijogador

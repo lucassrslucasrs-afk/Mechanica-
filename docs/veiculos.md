@@ -15,6 +15,7 @@ Construa com blocos, clique no **painel de comando** e pilote. A frente do veíc
 - **Trem de pouso** (60 kg): ponha o bloco um acima do chão; a perna desce dele. Clique com a mão vazia troca a mola. Ver [Aviões](#aviões).
 - **Farol:** ilumina para onde ele olha. No chão, um clique o acende; pilotando, `J` acende ou apaga todos.
 - **Suspensões por peças** e **compressor de ar:** ver [Suspensão por peças](#suspensão-por-peças).
+- **Rodas, elos e estrutura de esteira:** ver [Esteiras](#esteiras).
 - **Buzina:** clique no chão, ou `N` pilotando.
 - **Porta-malas** (20 kg): um baú de 27 espaços que abre com um clique mesmo montado e andando. O que está dentro não pesa.
 - **Casco de barco** e **proa de barco** (14 e 10 kg): seguram a água e se pintam com corante. A proa avança por cima da água. **Eixo vedado:** eixo que atravessa o casco sem furá-lo.
@@ -178,6 +179,43 @@ Clique numa roda com o pneu na mão. O que estava nela volta para a mochila, com
 - **Desgaste:** cresce com o peso, com freadas e derrapagens, e dobra na pedra, menos nos industriais e de mineração. Careca, sobra metade da aderência. O painel mostra o pior dos pneus.
 - **Conserto:** borracha na bigorna. A borracha sai do misturador, de 4 algas secas e 1 pó de carvão.
 - **O que é cada chão:** tijolos, concreto, tábuas, lajes e caminho de terra são estrada; pedra bruta, rocha; lama, argila e terra arada, lama; areia, cascalho e neve, areia; o resto é terra. Um datapack muda isso em `tags/block/structure/ground_*.json`.
+
+## Esteiras
+Uma esteira é uma fila de 2 a 12 rodas próprias, viradas para fora, com uma cinta de elos em volta. Só a roda motriz recebe o eixo; os elos correm na velocidade dela, e cada lado tem a sua velocidade.
+
+| Peça da fila | Onde vai | Aguenta, da carga da esteira |
+|---|---|---|
+| Roda motriz | numa ponta; o eixo entra pelo lado de dentro | 75% |
+| Roda guia | na outra ponta | 60% |
+| Tensor | no lugar da guia. Sem um, a esteira pula nos dentes com força e gasta o dobro | 50% |
+| Rolete inferior | no meio | 100% |
+| Rolete com suspensão | no meio; acompanha o chão irregular | 80% |
+| Rolete superior | no meio, um a cada 5 rodas, em filas com mais de 4 | 50% |
+| Estrutura de esteira | do lado de dentro: cada roda encostada aguenta 25% mais | |
+
+| Esteira | Altura | Largura | Até, por roda | Velocidade | Dura | Melhor em |
+|---|---|---|---|---|---|---|
+| Borracha leve | 1 bloco | 0,38 m | 3 t | 60 km/h | 250 km | veículo leve, estrada |
+| Borracha reforçada | 1,5 | 0,5 m | 8 t | 50 km/h | 350 km | uso geral |
+| Metálica | 1,5 | 0,5 m | 14 t | 45 km/h | 600 km | terra e lama |
+| Metálica pesada | 1,5 | 0,62 m | 28 t | 35 km/h | 900 km | carga |
+| De mineração | 1,5 | 0,75 m | 50 t | 25 km/h | 1500 km | rocha |
+| Larga | 1,5 | 0,94 m | 16 t | 30 km/h | 500 km | lama e areia |
+| Estreita | 1 | 0,25 m | 6 t | 70 km/h | 500 km | velocidade |
+| Industrial modular | 1,5 | 0,62 m | 20 t | 40 km/h | 800 km | fábrica: sapatas de borracha |
+| Alta aderência | 1,5 | 0,62 m | 16 t | 30 km/h | 250 km | rampa e terra solta |
+
+- **Montar:** ponha as rodas em fila e clique com a esteira em qualquer uma: ela serve na fila toda. Outra esteira troca; agachado e de mão vazia, ela sai. Quebrar uma roda solta a esteira.
+- **Virar:** não há volante nas rodas; um lado anda mais que o outro. Há três jeitos:
+  - **Diferencial para esteiras** entre as duas motrizes, com uma barra de direção até ele, por cima ou por baixo. Gira no lugar.
+  - **Um motor para cada lado,** com barras do painel até uma roda de cada fila.
+  - **Outro diferencial** entre as duas: a de dentro só freia, e a curva é mais aberta.
+- **As duas no mesmo eixo** não viram; o jogo avisa ao montar.
+- **Força:** esteira pede mais que roda. Ponha uma caixa de marchas entre o motor e ela: ligada direto, um veículo de 10 toneladas quase para numa laje.
+- **Obstáculos:** a esteira alta sobe um degrau inteiro. Parede de 2 blocos ela não sobe. O que fica embaixo do veículo, entre as esteiras, pode bater: a estrutura de esteira é aberta por baixo, um motor não.
+- **Depressa ou pesado demais,** ela arrasta e se gasta. O painel avisa quando falta, está sobrecarregada ou gasta.
+- **Conserto:** elos de esteira na bigorna.
+- **Freios** encaixam nas rodas de esteira como nas outras.
 
 ## Chassis
 Entre as rodas, o peso dobra o veículo como uma tábua entre duas cadeiras. O jogo calcula o ponto que mais sofre e mostra no painel quanto do limite está em uso, a partir de 30%.

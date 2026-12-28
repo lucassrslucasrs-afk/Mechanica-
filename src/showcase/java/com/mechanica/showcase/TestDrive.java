@@ -300,9 +300,12 @@ final class TestDrive {
     }
 
     /** De frente e de lado, um pouco acima. */
-    private static void look(Minecraft game, Ride r) {
+    private void look(Minecraft game, Ride r) {
         if (game.player.getVehicle() instanceof StructureEntity craft && craft.replica() != null) {
             double nose = Cabin.yawDegrees(craft.replica().current(), Face.SOUTH);
+            if (r.name().equals("esteira") && leg < 3) {
+                nose = 0.0; // parada, para se ver o veiculo girar
+            }
             game.player.setYRot((float) nose + 180.0F + r.yaw());
             game.player.setXRot(18.0F);
         }

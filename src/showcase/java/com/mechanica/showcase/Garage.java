@@ -982,21 +982,24 @@ final class Garage {
         }
     }
 
-    /** Esteiras de mineracao com um motor cada uma, sem diferencial, por um chao de lama com lajes. */
+    /** Esteiras de mineracao com um motor e uma caixa cada uma, sem diferencial, por um chao de lama com lajes. */
     static void twinTracks(Yard y) {
         y.cabin();
         for (int back = 0; back <= 6; back++) {
             for (int left = -1; left <= 1; left++) {
                 y.put(left == 0 ? "steering_rod" : "heavy_chassis", back, left, 1);
             }
-            if (back < 6) { // na frente, a direcao chega as rodas dos dois lados
+            if (back < 4) { // na frente, a direcao chega as rodas dos dois lados
                 y.put(back == 0 ? "steering_rod" : "track_frame", back, -1, 0);
                 y.put(back == 0 ? "steering_rod" : "track_frame", back, 1, 0);
             }
         }
         y.put("steering_rod", 0, 0, 0);
-        y.engine(Direction.WEST, 6, -1, 0);
-        y.engine(Direction.EAST, 6, 1, 0);
+        for (int side : new int[] {-1, 1}) {
+            y.engine(Direction.NORTH, 4, side, 0);
+            y.put(state("automatic_gearbox").setValue(BlockStateProperties.FACING, Direction.NORTH), 5, side, 0);
+            y.joint(Direction.SOUTH, side < 0 ? Direction.WEST : Direction.EAST, 6, side, 0);
+        }
         for (int side : new int[] {-2, 2}) {
             tracked(y, Tire.MINING_TRACK, side, TrackRole.TENSIONER, TrackRole.ROLLER, TrackRole.SPRUNG_ROLLER, TrackRole.CARRIER, TrackRole.SPRUNG_ROLLER, TrackRole.CARRIER, TrackRole.SPROCKET);
         }

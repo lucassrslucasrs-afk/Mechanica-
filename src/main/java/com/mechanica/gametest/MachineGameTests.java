@@ -1945,7 +1945,7 @@ public final class MachineGameTests {
             helper.assertTrue(manager.panel(id).warnings().stream().noneMatch(w -> w == VehicleState.Warning.NO_TRACK || w == VehicleState.Warning.WEAK_TRACK || w == VehicleState.Warning.NO_DRIVE), "" + manager.panel(id));
         }).thenIdle(60).thenExecute(() -> {
             StructureManager.Disassembly back = manager.disassemble(id);
-            helper.assertTrue(back.result() != null && back.result().status() == DisassemblyResult.Status.PLACED, "nao desmontou: " + back + " " + manager.panel(id));
+            helper.assertTrue(back.result() != null && back.result().status() == DisassemblyResult.Status.PLACED, "nao desmontou: " + back);
             List<BlockState> wheels = back.result().positions().stream().map(p -> helper.getLevel().getBlockState(LevelStructureView.toBlockPos(p))).filter(b -> b.getBlock() instanceof TrackBlock).toList();
             helper.assertTrue(wheels.size() == 10 && wheels.stream().allMatch(b -> TrackBlock.belt(b) == Tire.STEEL_TRACK) && wheels.stream().filter(b -> !b.getValue(TrackBlock.LEFT)).count() == 2, "voltou " + wheels);
         }).thenSucceed();

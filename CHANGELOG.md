@@ -13,10 +13,11 @@
 - **Tração nas quatro:** caixa de transferência com reduzida e distribuidor de torque, que aceita rodas de tamanhos diferentes na frente e atrás.
 - **Direção:** caixa, eixo e terminal de direção.
 - **Freios por peças:** mecânico, a disco, a tambor, hidráulico e industrial, com calor e desgaste, e freio de estacionamento (`M`).
+- **Esteiras:** rodas motriz e guia, tensor, três roletes, estrutura e nove esteiras, com elos que correm de verdade. Viram porque um lado anda mais que o outro, e giram no lugar com o diferencial para esteiras ou um motor para cada lado.
 - **Mudou:** o freio que vem na roda agora tem limite de força e esquenta. Veículos leves param igual; os muito pesados precisam de um freio melhor, e o jogo avisa ao montar.
-- **A lista do manual agora rola**, porque passou de 33 lições. Quatro lições novas.
+- **A lista do manual agora rola**, porque passou de 33 lições. Cinco lições novas.
 - **Borracha:** algas secas e pó de carvão no misturador.
-- **Quatro tecnologias novas:** chassis, pneus, suspensão, e transmissão e freios.
+- **Cinco tecnologias novas:** chassis, pneus, suspensão, transmissão e freios, e esteiras.
 
 ## 0.12.0-beta.1
 - **Progressão até as naves:** nove tecnologias novas na tela de progressos: motores por peças, tração elétrica, veículos pesados, navegação, submarinos, aviação, jatos, plasma e propulsão avançada.
