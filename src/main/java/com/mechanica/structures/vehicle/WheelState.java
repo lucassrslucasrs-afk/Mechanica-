@@ -6,6 +6,15 @@ final class WheelState {
     double tire;
     double spring;
     double damper;
+    double brake;
+    /** Freio: graus acima do ar, a forca que ele faz agora (N) e a que fez no ultimo passo. */
+    double heat;
+    double stop = Double.POSITIVE_INFINITY;
+    double braked;
+    /** Forca que a roda segura no chao antes de patinar (N); sem limite antes do primeiro passo. */
+    double hold = Double.POSITIVE_INFINITY;
+    /** Quanto a borracha raspa por o eixo ser preso (m/s). */
+    double scrub;
     /** Do ultimo passo: peso sobre ela (N), quanto a borracha escorrega e com que velocidade a suspensao sobe ou desce (m/s). */
     double load;
     double skid;

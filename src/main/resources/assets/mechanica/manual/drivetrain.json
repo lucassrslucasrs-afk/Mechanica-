@@ -1,0 +1,190 @@
+{
+ "order": 27,
+ "icon": "mechanica:manual_gearbox",
+ "items": [
+  "mechanica:manual_gearbox",
+  "mechanica:automatic_gearbox",
+  "mechanica:multi_gearbox",
+  "mechanica:industrial_transmission",
+  "mechanica:reduction_box",
+  "mechanica:multiplier_box",
+  "mechanica:shaft_coupling",
+  "mechanica:open_differential",
+  "mechanica:lockable_differential",
+  "mechanica:industrial_differential",
+  "mechanica:torque_distributor",
+  "mechanica:transfer_case"
+ ],
+ "steps": [
+  {
+   "yaw": 215,
+   "add": {
+    "0 0 -3": "mechanica:vehicle_engine[facing=south]",
+    "0 0 -2": "mechanica:manual_gearbox[facing=south]",
+    "0 0 -1": "mechanica:shaft[axis=z]"
+   },
+   "turn": {
+    "0 0 -3": [
+     20.0,
+     0
+    ],
+    "0 0 -2": [
+     20.0,
+     10.0
+    ],
+    "0 0 -1": [
+     10.0,
+     0
+    ]
+   },
+   "mark": [
+    "0 0 -2"
+   ]
+  },
+  {
+   "yaw": 215,
+   "add": {
+    "-1 0 0": "mechanica:vehicle_wheel[facing=west,spring=0,tire=0]",
+    "0 0 0": "mechanica:open_differential[facing=north]",
+    "1 0 0": "mechanica:vehicle_wheel[facing=east,spring=0,tire=0]"
+   },
+   "turn": {
+    "-1 0 0": [
+     1.0,
+     0.0
+    ],
+    "0 0 -3": [
+     20.0,
+     0
+    ],
+    "0 0 -2": [
+     20.0,
+     10.0
+    ],
+    "0 0 -1": [
+     10.0,
+     0
+    ],
+    "0 0 0": [
+     10.0,
+     0
+    ],
+    "1 0 0": [
+     1.0,
+     0.0
+    ]
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": 215,
+   "add": {
+    "0 0 0": "mechanica:lockable_differential[facing=north]"
+   },
+   "turn": {
+    "-1 0 0": [
+     1.0,
+     0.0
+    ],
+    "0 0 -3": [
+     20.0,
+     0
+    ],
+    "0 0 -2": [
+     20.0,
+     10.0
+    ],
+    "0 0 -1": [
+     10.0,
+     0
+    ],
+    "0 0 0": [
+     10.0,
+     0
+    ],
+    "1 0 0": [
+     1.0,
+     0.0
+    ]
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": 35,
+   "add": {
+    "-1 0 -2": "mechanica:vehicle_wheel[facing=west,spring=0,tire=0]",
+    "-1 0 2": "mechanica:vehicle_wheel[facing=west,spring=0,tire=0]",
+    "0 0 -2": "mechanica:open_differential[facing=north]",
+    "0 0 0": "mechanica:transfer_case[facing=north]",
+    "0 0 1": "mechanica:shaft[axis=z]",
+    "0 0 2": "mechanica:open_differential[facing=north]",
+    "0 1 0": "mechanica:vehicle_engine[facing=east]",
+    "1 0 -2": "mechanica:vehicle_wheel[facing=east,spring=0,tire=0]",
+    "1 0 0": "mechanica:cardan[facing=west,turn=up]",
+    "1 0 2": "mechanica:vehicle_wheel[facing=east,spring=0,tire=0]",
+    "1 1 0": "mechanica:cardan[facing=west,turn=down]"
+   },
+   "remove": [
+    "-1 0 0",
+    "0 0 -3"
+   ],
+   "turn": {
+    "-1 0 -2": [
+     2.0,
+     0.0
+    ],
+    "-1 0 2": [
+     2.0,
+     0.0
+    ],
+    "0 0 -2": [
+     20.0,
+     0
+    ],
+    "0 0 -1": [
+     20.0,
+     0
+    ],
+    "0 0 0": [
+     20.0,
+     0
+    ],
+    "0 0 1": [
+     20.0,
+     0
+    ],
+    "0 0 2": [
+     20.0,
+     0
+    ],
+    "0 1 0": [
+     20.0,
+     0
+    ],
+    "1 0 -2": [
+     2.0,
+     0.0
+    ],
+    "1 0 0": [
+     20.0,
+     0
+    ],
+    "1 0 2": [
+     2.0,
+     0.0
+    ],
+    "1 1 0": [
+     20.0,
+     0
+    ]
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  }
+ ]
+}

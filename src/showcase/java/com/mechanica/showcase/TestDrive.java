@@ -108,7 +108,13 @@ final class TestDrive {
             // balanca atras, com ferro em cima, por um chao de pedras
             new Ride("balanca", 1080, 2, 9.0F, 95.0F, List.of(new Leg(60, 0, 0, 0, 5), new Leg(80, 1, 0, 0, 5), new Leg(140, 1, 0, 0, 60), new Leg(80, 0, 0, 1, 0))),
             // enche as bolsas, sobe, desce, volta ao normal e anda
-            new Ride("ar", 1100, 2, 6.0F, 95.0F, List.of(new Leg(240, 0, 0, 0, 10), new Leg(80, 0, 0, 0, 35, GLFW.GLFW_KEY_Y), new Leg(140, 0, 0, 0, 60, GLFW.GLFW_KEY_Y), new Leg(80, 0, 0, 0, 10, GLFW.GLFW_KEY_Y), new Leg(80, 1, 0, 0, 20), new Leg(80, 0, 0, 1, 0))));
+            new Ride("ar", 1100, 2, 6.0F, 95.0F, List.of(new Leg(240, 0, 0, 0, 10), new Leg(80, 0, 0, 0, 35, GLFW.GLFW_KEY_Y), new Leg(140, 0, 0, 0, 60, GLFW.GLFW_KEY_Y), new Leg(80, 0, 0, 0, 10, GLFW.GLFW_KEY_Y), new Leg(80, 1, 0, 0, 20), new Leg(80, 0, 0, 1, 0))),
+            // um lado na lama: puxa solto, para, bloqueia o diferencial e puxa de novo
+            new Ride("atola", 1130, 2, 8.0F, 40.0F, List.of(new Leg(60, 0, 0, 0, 5), new Leg(50, 1, 0, 0, 25), new Leg(80, 0, 0, 1, 0), new Leg(10, 0, 0, 0, 0, GLFW.GLFW_KEY_H), new Leg(50, 1, 0, 0, 25), new Leg(40, 1, 1, 0, 15), new Leg(80, 0, 0, 1, 0))),
+            // rodas de dois tamanhos, tracao nas quatro
+            new Ride("quatro", 1180, 2, 9.0F, 120.0F, List.of(new Leg(60, 0, 0, 0, 5), new Leg(120, 1, 0, 0, 40), new Leg(80, 1, 1, 0, 30), new Leg(80, 1, -1, 0, 0), new Leg(100, 0, 0, 1, 0))),
+            // freio de estacionamento preso, acelerando; solto; e freadas fortes, uma atras da outra
+            new Ride("freia", 1230, 2, 7.0F, 95.0F, List.of(new Leg(60, 0, 0, 0, 5), new Leg(60, 1, 0, 0, 10, GLFW.GLFW_KEY_M), new Leg(160, 1, 0, 0, 20, GLFW.GLFW_KEY_M), new Leg(70, 0, 0, 1, 30), new Leg(160, 1, 0, 0, 0), new Leg(70, 0, 0, 1, 10))));
     /** Roda so estes, se alguem pediu: a mensagem do envio tem [so:nome,nome]. */
     private static final Set<String> ONLY = only(System.getenv("VITRINE_MSG"));
 
@@ -162,7 +168,7 @@ final class TestDrive {
         Leg l = r.legs().get(leg);
         hold(game, l);
         look(game, r);
-        game.options.hideGui = !r.name().equals("marchas") && !r.name().equals("seco") && !r.name().equals("montado") && !r.name().equals("eletrico") && !r.name().equals("fervendo") && !r.name().equals("gerador") && !r.name().equals("submarino") && !r.name().equals("bimotor") && !r.name().equals("jato") && !r.name().equals("nave") && !r.name().equals("verga") && !r.name().equals("trator") && !r.name().equals("molas") && !r.name().equals("solto") && !r.name().equals("balanca") && !r.name().equals("ar"); // nestas, para ver o painel
+        game.options.hideGui = !r.name().equals("marchas") && !r.name().equals("seco") && !r.name().equals("montado") && !r.name().equals("eletrico") && !r.name().equals("fervendo") && !r.name().equals("gerador") && !r.name().equals("submarino") && !r.name().equals("bimotor") && !r.name().equals("jato") && !r.name().equals("nave") && !r.name().equals("verga") && !r.name().equals("trator") && !r.name().equals("molas") && !r.name().equals("solto") && !r.name().equals("balanca") && !r.name().equals("ar") && !r.name().equals("atola") && !r.name().equals("quatro") && !r.name().equals("freia"); // nestas, para ver o painel
         if (l.tap() == REFUEL) {
             refuel(game, tick);
         } else if (l.tap() == HOLD) {
@@ -335,7 +341,10 @@ final class TestDrive {
         Garage.sprung(new Garage.Yard(level, player, RIDES.get(31).x(), parkZ), null);
         Garage.bogie(new Garage.Yard(level, player, RIDES.get(32).x(), parkZ));
         Garage.airbags(new Garage.Yard(level, player, RIDES.get(33).x(), parkZ));
+        Garage.bogged(new Garage.Yard(level, player, RIDES.get(34).x(), parkZ));
+        Garage.fourByFour(new Garage.Yard(level, player, RIDES.get(35).x(), parkZ));
+        Garage.braked(new Garage.Yard(level, player, RIDES.get(36).x(), parkZ));
         Shelf.build(level);
-        Shelf.parts(level);
+        Shelf.parts(level, player);
     }
 }

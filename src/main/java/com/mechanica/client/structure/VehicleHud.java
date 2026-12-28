@@ -37,6 +37,8 @@ final class VehicleHud {
     /** Folgado, o chassi nao aparece no painel. */
     private static final double SHOWN_STRAIN = 0.3;
     private static final double MOST_SHOWN = 9.99;
+    /** Freios mais frios que isto nao aparecem. */
+    private static final double WARM = 0.25;
 
     private record Line(Component text, int color) {}
 
@@ -132,6 +134,15 @@ final class VehicleHud {
         }
         if (g.released()) {
             out.add(new Line(Component.translatable("vehicle.mechanica.clutch.released", VehicleInput.CLUTCH.getTranslatedKeyMessage()), ALERT));
+        }
+        if (g.locked()) {
+            out.add(new Line(Component.translatable("vehicle.mechanica.locked", VehicleInput.LOCK.getTranslatedKeyMessage()), ACTIVE));
+        }
+        if (g.parked()) {
+            out.add(new Line(Component.translatable("vehicle.mechanica.parked", VehicleInput.PARK.getTranslatedKeyMessage()), ALERT));
+        }
+        if (i.brakes() > WARM) {
+            out.add(new Line(Component.translatable("vehicle.mechanica.brakes", Math.round(100.0 * i.brakes())), i.warnings().contains(VehicleState.Warning.HOT_BRAKES) ? ALERT : NORMAL));
         }
         for (VehicleState.Warning w : VehicleState.Warning.values()) {
             if (i.warnings().contains(w)) {

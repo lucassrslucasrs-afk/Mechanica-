@@ -62,6 +62,11 @@ final class MovingParts {
     private static final List<MovingPart> JET = List.of(part("jet_fan_blades", SHAFT, spin(Z, 8, 8, 8, SLOW)));
     private static final List<MovingPart> TURBOFAN = List.of(part("turbofan_blades", SHAFT, spin(Z, 8, 8, 8, SLOW)));
 
+    /** A linha do motor de ponta a ponta, e a coroa com as pontas das rodas. */
+    private static final List<MovingPart> DIFFERENTIAL = List.of(part("diff_line", SHAFT, spin(Z, 8, 8, 8, SLOW)), part("diff_axle", OUTPUT, spin(X, 8, 8, 8, SLOW)));
+    /** Entradas pelos lados e por cima, e a saida de ponta a ponta. */
+    private static final List<MovingPart> SPLITTER = List.of(part("split_side", SHAFT, spin(X, 8, 8, 8, SLOW)), part("split_top", SHAFT, spin(Y, 8, 8, 8, SLOW)), part("split_out", OUTPUT, spin(Z, 8, 8, 8, SLOW)));
+
     private static final Map<String, List<MovingPart>> BY_BLOCK = Map.ofEntries(
             Map.entry("shaft", List.of(AXLE)),
             Map.entry("hand_crank", List.of(STUB, part("crank_arm", SHAFT, spin(Z, 8, 8, 8, SLOW)))),
@@ -73,6 +78,18 @@ final class MovingParts {
             Map.entry("drive_joint", List.of(STUB, part("joint_yoke", SHAFT, spin(Z, 8, 8, 8, SLOW)))),
             Map.entry("reverser", List.of(part("reverser_in", SHAFT, spin(Z, 8, 8, 8, SLOW)), part("reverser_out", OUTPUT, spin(Z, 8, 8, 8, SLOW)),
                     part("reverser_idler", SHAFT, spin(X, 8, 8, 8, SLOW)))),
+            Map.entry("reduction_box", List.of(part("reduction_in", SHAFT, spin(Z, 8, 8, 8, SLOW)), part("reduction_out", OUTPUT, spin(Z, 8, 8, 8, SLOW)))),
+            Map.entry("multiplier_box", List.of(part("multiplier_in", SHAFT, spin(Z, 8, 8, 8, SLOW)), part("multiplier_out", OUTPUT, spin(Z, 8, 8, 8, SLOW)))),
+            Map.entry("shaft_coupling", List.of(part("coupling_disc", SHAFT, spin(Z, 8, 8, 8, SLOW)))),
+            Map.entry("open_differential", DIFFERENTIAL),
+            Map.entry("lockable_differential", DIFFERENTIAL),
+            Map.entry("industrial_differential", DIFFERENTIAL),
+            Map.entry("torque_distributor", SPLITTER),
+            Map.entry("transfer_case", SPLITTER),
+            Map.entry("manual_gearbox", List.of(part("manual_in", SHAFT, spin(Z, 8, 8, 8, SLOW)), part("manual_out", OUTPUT, spin(Z, 8, 8, 8, SLOW)))),
+            Map.entry("automatic_gearbox", List.of(part("automatic_in", SHAFT, spin(Z, 8, 8, 8, SLOW)), part("automatic_out", OUTPUT, spin(Z, 8, 8, 8, SLOW)))),
+            Map.entry("multi_gearbox", List.of(part("multi_in", SHAFT, spin(Z, 8, 8, 8, SLOW)), part("multi_out", OUTPUT, spin(Z, 8, 8, 8, SLOW)))),
+            Map.entry("industrial_transmission", List.of(part("industrial_in", SHAFT, spin(Z, 8, 8, 8, SLOW)), part("industrial_out", OUTPUT, spin(Z, 8, 8, 8, SLOW)))),
             Map.entry("cardan_side", List.of(part("cardan_north", SHAFT, spin(Z, 8, 8, 8, SLOW)), part("cardan_east", OUTPUT, spin(X, 8, 8, 8, SLOW)))),
             Map.entry("cardan_up", List.of(part("cardan_north", SHAFT, spin(Z, 8, 8, 8, SLOW)), part("cardan_up", OUTPUT, spin(Y, 8, 8, 8, SLOW)))),
             Map.entry("steam_turbine", List.of(STUB, part("turbine_rotor", WORK, spin(Z, 8, 8, 8, SLOW)))),

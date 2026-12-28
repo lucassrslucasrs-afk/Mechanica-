@@ -20,6 +20,12 @@ public record VehicleBlock(Kind kind, Face facing, boolean upright, PartSpec spe
         COCKPIT,
         /** Leva o volante ate as rodas. */
         STEERING_ROD,
+        /** Caixa de direcao: passa os comandos como uma barra e faz as rodas virarem mais. */
+        STEERING_BOX,
+        /** Eixo de direcao: so liga pelas pontas, e aponta para {@code facing}. */
+        STEERING_SHAFT,
+        /** Terminal de direcao: a roda de dentro da curva vira mais que a de fora. */
+        TIE_ROD,
         /** Leme de barco. */
         RUDDER,
         /** Tanque de lastro de submarino. */
@@ -41,13 +47,18 @@ public record VehicleBlock(Kind kind, Face facing, boolean upright, PartSpec spe
 
         /** Verdadeiro se nao pega vento como um bloco inteiro: a conta da peca ja inclui, ou, na barra, e quase nada. */
         public boolean hasOwnDrag() {
-            return this == PROPELLER || this == WING || this == CONTROL_SURFACE || this == STEERING_ROD || this == RUDDER;
+            return this == PROPELLER || this == WING || this == CONTROL_SURFACE || this == RUDDER || linksSteering();
+        }
+
+        /** Leva os comandos do painel adiante. */
+        public boolean linksSteering() {
+            return this == STEERING_ROD || this == STEERING_BOX || this == STEERING_SHAFT || this == TIE_ROD;
         }
     }
 
     public VehicleBlock {
         boolean measured = kind == Kind.PROPELLER ? spec instanceof PropellerSize && facing != null
-                : kind == Kind.WHEEL ? spec instanceof WheelSpec : kind == Kind.ENGINE ? spec instanceof EngineSize size && (size.thrust() == 0.0 || facing != null) : spec == null;
+                : kind == Kind.WHEEL ? spec instanceof WheelSpec : kind == Kind.ENGINE ? spec instanceof EngineSize size && (size.thrust() == 0.0 || facing != null) : spec == null && (kind != Kind.STEERING_SHAFT || facing != null);
         if (kind == null || !measured) {
             throw new IllegalArgumentException("Peca invalida: " + kind + ", " + facing + ", " + spec);
         }
@@ -74,6 +85,11 @@ public record VehicleBlock(Kind kind, Face facing, boolean upright, PartSpec spe
     /** @param push para onde empurra */
     public static VehicleBlock thruster(EngineSize size, Face push) {
         return new VehicleBlock(Kind.ENGINE, push, false, size);
+    }
+
+    /** @param along uma das pontas */
+    public static VehicleBlock steeringShaft(Face along) {
+        return new VehicleBlock(Kind.STEERING_SHAFT, along, false, null);
     }
 
     /** So para helices. */

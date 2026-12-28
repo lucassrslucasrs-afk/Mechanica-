@@ -62,6 +62,9 @@
     "mechanica:torsion_suspension",
     "mechanica:air_suspension",
     "mechanica:articulated_suspension",
-    "mechanica:air_compressor"
+    "mechanica:air_compressor",
+    "mechanica:steering_box",
+    "mechanica:steering_shaft",
+    "mechanica:tie_rod_end"
   ]
 }

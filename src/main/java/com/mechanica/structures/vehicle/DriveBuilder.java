@@ -4,6 +4,12 @@ import com.mechanica.api.network.Face;
 import com.mechanica.mechanical.grid.DriveTrace;
 import com.mechanica.physics.aero.FlightAxes;
 import com.mechanica.structures.selection.GridPos;
+import com.mechanica.mechanical.grid.Differential;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.TreeMap;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -25,13 +31,15 @@ final class DriveBuilder {
 
     private final SortedMap<GridPos, VehicleBlock> blocks;
     private final Map<GridPos, DriveTrace.Node> nodes;
+    private final Drivetrain parts;
     private final FlightAxes axes;
     /** Um por grupo de motores ligados entre si. */
     private final List<DriveTrace.Cluster> clusters = new ArrayList<>();
 
     /** @param nodes tudo que passa rotacao, inclusive motores, rodas e helices */
-    DriveBuilder(SortedMap<GridPos, VehicleBlock> blocks, Map<GridPos, DriveTrace.Node> nodes, FlightAxes axes) {
+    DriveBuilder(SortedMap<GridPos, VehicleBlock> blocks, Map<GridPos, DriveTrace.Node> nodes, Drivetrain parts, FlightAxes axes) {
         this.blocks = blocks;
+        this.parts = parts;
         this.nodes = nodes;
         this.axes = axes;
         Set<GridPos> done = new HashSet<>();
@@ -94,7 +102,8 @@ final class DriveBuilder {
     /** Nulo se nenhuma roda esta ligada. */
     private DriveLine line(DriveTrace.Cluster cluster, List<GridPos> wheels) {
         List<Integer> driven = new ArrayList<>();
-        double tread = Double.NaN; // m que o pneu anda por radiano do primeiro bloco
+        List<GridPos> places = new ArrayList<>();
+        List<Double> treads = new ArrayList<>(); // m que cada pneu anda por radiano do primeiro bloco
         double efficiency = 0.0;
         boolean jammed = cluster.jammed();
         for (int i = 0; i < wheels.size(); i++) {
@@ -102,15 +111,25 @@ final class DriveBuilder {
             if (t == null || !rolls(wheels.get(i))) {
                 continue;
             }
-            // no mesmo chao todos os pneus andam o mesmo tanto: engrenados de outro jeito, ou de outro tamanho, um segura o outro
-            double each = t.ratio() * radius(wheels.get(i));
-            jammed |= !driven.isEmpty() && Math.abs(each - tread) > TOLERANCE * Math.abs(tread);
-            tread = driven.isEmpty() ? each : tread;
+            treads.add(t.ratio() * radius(wheels.get(i)));
+            places.add(wheels.get(i));
             efficiency += t.efficiency();
             driven.add(i);
         }
         if (driven.isEmpty()) {
             return null;
+        }
+        List<Branches> dividers = dividers(cluster, places);
+        // no mesmo chao todos os pneus andam o mesmo tanto: engrenados de outro jeito, ou de outro tamanho, um segura o outro, a nao ser que
+        // um distribuidor separe os dois eixos
+        Branches center = same(treads, all(treads)) ? null : dividers.stream().filter(b -> b.divider.kind() == Differential.DISTRIBUTOR && b.left.size() + b.right.size() == treads.size()
+                && same(treads, b.left) && same(treads, b.right)).findFirst().orElse(null);
+        jammed |= center == null && !same(treads, all(treads));
+        double[] shares = shares(treads, dividers);
+        double tread = treads.get(0);
+        if (center != null) {
+            double s = center.divider.share();
+            tread = Math.signum(tread) / (s / Math.abs(treads.get(center.left.get(0))) + (1.0 - s) / Math.abs(treads.get(center.right.get(0))));
         }
         double watts = 0.0;
         double force = 0.0;
@@ -127,10 +146,108 @@ final class DriveBuilder {
         efficiency /= driven.size();
         Map<GridPos, Double> turns = new HashMap<>();
         if (!jammed) {
-            double first = side() / tread; // rad/s do primeiro bloco por m/s
-            cluster.turns().forEach((pos, t) -> turns.put(pos, first * t.ratio()));
+            double middle = tread;
+            cluster.turns().forEach((pos, t) -> { // rad/s por m/s
+                double own = center == null ? middle : center.leftBlocks.contains(pos) ? treads.get(center.left.get(0)) : center.rightBlocks.contains(pos) ? treads.get(center.right.get(0)) : middle;
+                turns.put(pos, side() / own * t.ratio());
+            });
         }
-        return new DriveLine(watts * efficiency, force * efficiency, top, driven, jammed, turns);
+        double limit = jammed ? Double.POSITIVE_INFINITY : limit(cluster, places, shares, dividers, tread);
+        return new DriveLine(watts * efficiency, Math.min(force, limit) * efficiency, top, driven, jammed, turns, Arrays.stream(shares).boxed().toList(),
+                dividers.stream().map(b -> new DriveLine.Split(b.divider.kind(), b.left, b.right)).toList(), force / limit);
+    }
+
+    /**
+     * Os dois lados de um diferencial.
+     *
+     * @param left rodas, pela ordem em que o motor as alcanca
+     */
+    private record Branches(GridPos pos, Drivetrain.Divider divider, List<Integer> left, List<Integer> right, Set<GridPos> leftBlocks, Set<GridPos> rightBlocks) {}
+
+    /** Os diferenciais com rodas dos dois lados; o que estiver com os lados ligados um no outro por fora nao divide nada. */
+    private List<Branches> dividers(DriveTrace.Cluster cluster, List<GridPos> places) {
+        List<Branches> out = new ArrayList<>();
+        new TreeMap<>(parts.dividers()).forEach((pos, d) -> {
+            if (!cluster.turns().containsKey(pos) || d.kind() == Differential.TRANSFER_CASE) {
+                return;
+            }
+            Set<GridPos> left = beyond(pos, d.left());
+            Set<GridPos> right = beyond(pos, d.right());
+            List<Integer> a = in(places, left);
+            List<Integer> b = in(places, right);
+            boolean engine = Stream.of(left, right).flatMap(Set::stream).anyMatch(p -> blocks.get(p) != null && blocks.get(p).kind() == VehicleBlock.Kind.ENGINE);
+            if (!engine && !a.isEmpty() && !b.isEmpty() && Collections.disjoint(a, b)) {
+                out.add(new Branches(pos, d, a, b, left, right));
+            }
+        });
+        return out;
+    }
+
+    /** Tudo que gira depois deste lado da peca, sem passar por ela. */
+    private Set<GridPos> beyond(GridPos pos, Face side) {
+        GridPos next = pos.relative(side);
+        DriveTrace.Node there = nodes.get(next);
+        return there == null || !there.ends().containsKey(side.opposite()) ? Set.of() : DriveTrace.from(next, p -> p.equals(pos) ? null : nodes.get(p), nodes.size() + 1).turns().keySet();
+    }
+
+    private static List<Integer> in(List<GridPos> places, Set<GridPos> some) {
+        return IntStream.range(0, places.size()).filter(i -> some.contains(places.get(i))).boxed().toList();
+    }
+
+    private static List<Integer> all(List<Double> treads) {
+        return IntStream.range(0, treads.size()).boxed().toList();
+    }
+
+    private static boolean same(List<Double> treads, List<Integer> some) {
+        double first = treads.get(some.get(0));
+        return some.stream().allMatch(i -> Math.abs(treads.get(i) - first) <= TOLERANCE * Math.abs(first));
+    }
+
+    /** Parte da forca de cada roda: igual entre elas, a nao ser que um distribuidor mande outra coisa. */
+    private static double[] shares(List<Double> treads, List<Branches> dividers) {
+        double[] out = new double[treads.size()];
+        Arrays.fill(out, 1.0 / out.length);
+        for (Branches b : dividers) {
+            if (b.divider.kind() == Differential.DISTRIBUTOR) {
+                double whole = Stream.of(b.left, b.right).flatMap(List::stream).mapToDouble(i -> out[i]).sum();
+                // o mesmo torque empurra mais numa roda menor
+                double left = b.divider.share() / Math.abs(treads.get(b.left.get(0)));
+                double right = (1.0 - b.divider.share()) / Math.abs(treads.get(b.right.get(0)));
+                b.left.forEach(i -> out[i] = whole * left / (left + right) / b.left.size());
+                b.right.forEach(i -> out[i] = whole * right / (left + right) / b.right.size());
+            }
+        }
+        return out;
+    }
+
+    /** Forca (N) em que a primeira peca do caminho chega ao torque que aguenta. */
+    private double limit(DriveTrace.Cluster cluster, List<GridPos> places, double[] shares, List<Branches> dividers, double tread) {
+        double out = Double.POSITIVE_INFINITY;
+        Set<GridPos> motors = new HashSet<>(cluster.turns().keySet());
+        motors.removeIf(p -> blocks.get(p) == null || blocks.get(p).kind() != VehicleBlock.Kind.ENGINE);
+        for (Map.Entry<GridPos, Double> e : parts.limits().entrySet()) {
+            GridPos pos = e.getKey();
+            if (!cluster.turns().containsKey(pos)) {
+                continue;
+            }
+            Branches own = dividers.stream().filter(b -> b.pos.equals(pos)).findFirst().orElse(null);
+            double carried = 0.0; // parte da forca que passa por ela
+            if (own != null) {
+                carried = Stream.of(own.left, own.right).flatMap(List::stream).mapToDouble(i -> shares[i]).sum();
+            } else {
+                Set<GridPos> without = new HashSet<>();
+                for (GridPos m : motors) {
+                    without.addAll(DriveTrace.from(m, p -> p.equals(pos) ? null : nodes.get(p), nodes.size() + 1).turns().keySet());
+                }
+                for (int i = 0; i < places.size(); i++) {
+                    carried += without.contains(places.get(i)) ? 0.0 : shares[i];
+                }
+            }
+            if (carried > 0.0) {
+                out = Math.min(out, e.getValue() * Math.abs(cluster.turns().get(pos).ratio() / tread) / carried);
+            }
+        }
+        return out;
     }
 
     /** O eixo da roda precisa ficar de lado, senao ela so arrasta. */
@@ -148,19 +265,45 @@ final class DriveBuilder {
      * de fora. Superficies encostadas e na mesma posicao sao uma peca so: basta ligar uma.
      */
     Set<GridPos> steered() {
+        return steered(false);
+    }
+
+    /** Rodas a que o volante so chega passando por uma caixa de direcao. */
+    Set<GridPos> geared() {
+        Set<GridPos> out = steered();
+        out.removeAll(steered(true));
+        return out;
+    }
+
+    /** Rodas presas por um terminal de direcao. @param steered as que o painel comanda */
+    Set<GridPos> tied(Set<GridPos> steered) {
+        Set<GridPos> out = new HashSet<>();
+        for (GridPos pos : steered) {
+            for (Face f : Face.values()) {
+                VehicleBlock b = blocks.get(pos.relative(f));
+                if (blocks.get(pos).kind() == VehicleBlock.Kind.WHEEL && b != null && b.kind() == VehicleBlock.Kind.TIE_ROD && !outside(pos, f)) {
+                    out.add(pos);
+                }
+            }
+        }
+        return out;
+    }
+
+    /** @param direct como se nao houvesse caixas de direcao */
+    private Set<GridPos> steered(boolean direct) {
         Set<GridPos> out = new HashSet<>();
         Set<GridPos> seen = new HashSet<>(of(VehicleBlock.Kind.COCKPIT));
         ArrayDeque<GridPos> open = new ArrayDeque<>(seen);
         while (!open.isEmpty()) {
             GridPos pos = open.poll();
-            boolean rod = blocks.get(pos).kind() == VehicleBlock.Kind.STEERING_ROD;
+            boolean rod = blocks.get(pos).kind().linksSteering();
             for (Face f : Face.values()) {
                 GridPos to = pos.relative(f);
                 VehicleBlock b = blocks.get(to);
-                if (b == null) {
+                if (b == null || !along(blocks.get(pos), f) || !along(b, f) || direct && b.kind() == VehicleBlock.Kind.STEERING_BOX) {
                     continue;
                 }
-                if (b.kind() == VehicleBlock.Kind.STEERING_ROD && seen.add(to)) {
+                if (b.kind().linksSteering() && seen.add(to)) {
                     open.add(to);
                 } else if (rod && (b.kind() == VehicleBlock.Kind.WHEEL && !outside(to, f.opposite()) || b.kind() == VehicleBlock.Kind.RUDDER)) {
                     out.add(to);
@@ -176,6 +319,11 @@ final class DriveBuilder {
             }
         }
         return out;
+    }
+
+    /** Um eixo de direcao so liga pelas pontas. */
+    private static boolean along(VehicleBlock b, Face side) {
+        return b.kind() != VehicleBlock.Kind.STEERING_SHAFT || b.facing() == side || b.facing() == side.opposite();
     }
 
     private void addPanel(GridPos start, Set<GridPos> out) {

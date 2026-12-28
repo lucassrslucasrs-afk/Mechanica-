@@ -146,7 +146,7 @@ public abstract class SuspensionBlock extends WheelBlock {
     @Override
     WheelSpec spec(BlockState state, CompoundTag data) {
         Damper damper = !state.getValue(DAMPER) ? null : VehiclePartBlockEntity.damper(data);
-        return new WheelSpec(tire(state), new Rig(kind, spring(state), damper, VehiclePartBlockEntity.setting(data)));
+        return new WheelSpec(tire(state), new Rig(kind, spring(state), damper, VehiclePartBlockEntity.setting(data))).with(VehiclePartBlockEntity.brake(data), VehiclePartBlockEntity.parking(data));
     }
 
     private static VehiclePartBlockEntity parts(Level level, BlockPos pos) {
@@ -207,6 +207,10 @@ public abstract class SuspensionBlock extends WheelBlock {
         if (level.isClientSide || parts == null) {
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
+        if (player.isShiftKeyDown() && takeBrake(state, level, pos, player)) {
+            player.displayClientMessage(describe(state, parts), true);
+            return InteractionResult.SUCCESS;
+        }
         if (player.isShiftKeyDown() && tire(state).isPlain() && (state.getValue(DAMPER) || spring(state) != null)) { // o pneu sai primeiro
             boolean damper = state.getValue(DAMPER);
             player.getInventory().placeItemBackInInventory(damper ? damperStack(parts) : WornItem.stack(ModItems.SPRINGS.get(spring(state)).get(), parts.springWear()));
@@ -238,7 +242,7 @@ public abstract class SuspensionBlock extends WheelBlock {
         }
         Tire tire = tire(state);
         Component third = tire.isPlain() ? Component.translatable("vehicle.mechanica.rig.plain", tire.diameter()) : worn(ModItems.TIRES.get(tire).get(), parts.wear());
-        return Component.translatable("vehicle.mechanica.rig", first, second, third);
+        return Component.translatable("vehicle.mechanica.rig", first, second, third).append(brakes(parts.getLevel(), parts.getBlockPos()));
     }
 
     private static Component worn(Item item, double wear) {

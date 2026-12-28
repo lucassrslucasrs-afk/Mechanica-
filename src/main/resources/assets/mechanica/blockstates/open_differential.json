@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mechanica:block/open_differential"
+    },
+    "facing=east": {
+      "model": "mechanica:block/open_differential",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mechanica:block/open_differential",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanica:block/open_differential",
+      "y": 270
+    }
+  }
+}

@@ -62,7 +62,7 @@ public final class StructureEntityRenderer extends EntityRenderer<StructureEntit
             poses.pushPose();
             poses.translate(b.pos().x() - center.x(), b.pos().y() - center.y(), b.pos().z() - center.z());
             PartDrawer.drawAt(b.state(), (b.pos().x() + b.pos().y() + b.pos().z()) % 2 != 0, entity.motions().angle(b.part(), partialTick),
-                    entity.motions().angle(b.turn(), partialTick), entity.motions().angle(b.spring(), partialTick), poses, buffers, light, OverlayTexture.NO_OVERLAY, distance);
+                    entity.motions().angle(b.turn(), partialTick), entity.motions().angle(b.spring(), partialTick), b.brakes(), poses, buffers, light, OverlayTexture.NO_OVERLAY, distance);
             poses.popPose();
         }
         for (StructureEntity.VisibleBelt b : entity.belts()) {

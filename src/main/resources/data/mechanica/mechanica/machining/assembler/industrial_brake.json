@@ -1,0 +1,25 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:drum_brake",
+      "count": 2
+    },
+    {
+      "item": "mechanica:steel_plate",
+      "count": 6
+    },
+    {
+      "item": "mechanica:hardened_steel_ingot",
+      "count": 2
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:industrial_brake",
+      "count": 2
+    }
+  ],
+  "energy_j": 60000.0,
+  "tolerance_mm": 0.2
+}

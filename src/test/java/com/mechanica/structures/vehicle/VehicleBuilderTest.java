@@ -6,6 +6,8 @@ import com.mechanica.api.network.Axis;
 import com.mechanica.api.network.Face;
 import com.mechanica.mechanical.grid.Cog;
 import com.mechanica.mechanical.grid.Corner;
+import com.mechanica.automation.actuator.GearboxKind;
+import com.mechanica.mechanical.grid.Differential;
 import com.mechanica.mechanical.grid.DriveTrace;
 import com.mechanica.mechanical.grid.Transmission;
 import com.mechanica.physics.aero.BodyDrag;
@@ -176,7 +178,7 @@ class VehicleBuilderTest {
             masses.forEach((p, kg) -> sum.addBlock(kg, p.x() + 0.5, p.y() + 0.5, p.z() + 0.5));
             mass = sum.build();
             var axes = new Cabin(List.of(new Seat(seat, Face.NORTH)), 0).axes();
-            built = VehicleBuilder.build(blocks, new Drivetrain(nodes, clutches, gearboxes, heavy), cells.keySet(), mass, axes, gas);
+            built = VehicleBuilder.build(blocks, drivetrain(), cells.keySet(), mass, axes, gas);
             vehicle = new Vehicle(built.parts(), axes);
             int low = cells.keySet().stream().mapToInt(GridPos::y).min().orElseThrow();
             body = new RigidBody(mass, new BodyState(new Vector3d(mass.center()).sub(0, low, 0), new Quaterniond(), new Vector3d(), new Vector3d()));
@@ -191,6 +193,33 @@ class VehicleBuilderTest {
             id = world.add(body, new BodyShape(cells));
             vehicle.setRunning(true);
             return this;
+        }
+
+        final Map<GridPos, GearboxKind> kinds = new HashMap<>();
+        final Map<GridPos, Drivetrain.Divider> dividers = new HashMap<>();
+        final Map<GridPos, Double> limits = new HashMap<>();
+
+        private Drivetrain drivetrain() {
+            if (kinds.isEmpty() && dividers.isEmpty() && limits.isEmpty()) {
+                return new Drivetrain(nodes, clutches, gearboxes, heavy);
+            }
+            return new Drivetrain(nodes, clutches, gearboxes, kinds, dividers, limits, Set.of());
+        }
+
+        /** Entre duas rodas: a linha passa de frente para tras. Entre dois eixos: a linha entra por cima. */
+        Craft divider(Differential kind, double share, int x, int y, int z) {
+            GridPos p = new GridPos(x, y, z);
+            Transmission out = new Transmission(kind.ratio(), kind.efficiency(), true);
+            Face left = kind.axle() ? Face.EAST : Face.NORTH;
+            Face in = kind.axle() ? Face.NORTH : Face.UP;
+            Map<Face, Transmission> ends = new HashMap<>(Map.of(in, Transmission.DIRECT, left, out, left.opposite(), out));
+            if (kind.axle()) {
+                ends.put(Face.SOUTH, Transmission.DIRECT);
+            }
+            nodes.put(p, DriveTrace.Node.of(ends));
+            dividers.put(p, new Drivetrain.Divider(kind, left, left.opposite(), share));
+            limits.put(p, kind.inputNm());
+            return plain(kind.massKg(), x, y, z);
         }
 
         com.mechanica.physics.buoyancy.Hull hull;
@@ -977,5 +1006,127 @@ class VehicleBuilderTest {
         List<Engine> e = c.built.parts().engines();
         assertEquals(new Vector3d(0, 0, -1), new Vector3d(e.get(c.built.propellers().indexOf(new GridPos(0, 1, 4))).mount().axis()));
         assertEquals(new Vector3d(1, 0, 0), new Vector3d(e.get(c.built.propellers().indexOf(new GridPos(1, 2, 3))).mount().axis()));
+    }
+
+    // ---------- caixas, diferenciais e direcao ----------
+
+    /** Quatro rodas tracionadas: motor em cima, distribuidor no meio e um diferencial em cada eixo. */
+    private static Craft allWheels(Differential axle, double front) {
+        Craft c = chassis().engine(1, 1, 1).joint(Face.EAST, Face.DOWN, 0, 1, 1).divider(Differential.DISTRIBUTOR, front, 0, 0, 1);
+        return c.divider(axle, 0.5, 0, 0, 0).divider(axle, 0.5, 0, 0, 3).plain(20, 0, 0, 2).ends(Face.NORTH, Face.SOUTH, 0, 0, 2);
+    }
+
+    @Test
+    void aDistributorFeedsBothAxles() {
+        Craft c = finished(allWheels(Differential.OPEN, 0.3));
+        DriveLine line = c.built.parts().lines().get(0);
+        assertFalse(line.jammed());
+        assertEquals(4, line.wheels().size());
+        assertEquals(3, line.splits().size());
+        for (int i = 0; i < 4; i++) {
+            boolean ahead = c.built.parts().wheels().get(line.wheels().get(i)).mount().z() < 2;
+            assertEquals(ahead ? 0.15 : 0.35, line.shares().get(i), 1.0e-9);
+        }
+        assertEquals(0.0, line.wheels().stream().mapToInt(i -> i).sum() - 6.0);
+        // a roda gira a metade do eixo de cima
+        GridPos wheel = new GridPos(1, 0, 0);
+        assertEquals(2.0, Math.abs(line.turns().get(new GridPos(0, 0, 2)) / line.turns().get(wheel)), 1.0e-9);
+    }
+
+    /** Trator: rodas grandes atras e pequenas na frente so andam juntas com um distribuidor entre os eixos. */
+    @Test
+    void differentAxlesNeedADistributor() {
+        Craft with = allWheels(Differential.OPEN, 0.5);
+        Craft without = allWheels(Differential.OPEN, 0.5);
+        for (Craft c : List.of(with, without)) {
+            c.blocks.replaceAll((p, b) -> b.kind() == Kind.WHEEL && p.z() > 1 ? VehicleBlock.wheel(new WheelSpec(WheelSize.LARGE, Suspension.NORMAL)) : b);
+        }
+        without.dividers.remove(new GridPos(0, 0, 1));
+        with.ready(new GridPos(0, 2, 1), 0);
+        without.ready(new GridPos(0, 2, 1), 0);
+        DriveLine good = with.built.parts().lines().get(0);
+        assertFalse(good.jammed());
+        assertTrue(without.built.parts().lines().get(0).jammed());
+        double small = Math.abs(good.turns().get(new GridPos(1, 0, 0)));
+        double large = Math.abs(good.turns().get(new GridPos(1, 0, 3)));
+        assertEquals(Tire.PLAIN_LARGE.radius() / Tire.PLAIN_SMALL.radius(), small / large, 1.0e-9);
+        assertEquals(1.0, good.shares().stream().mapToDouble(d -> d).sum(), 1.0e-9);
+    }
+
+    /** A caixa fraca corta a forca do motor, e avisa; a forte passa tudo. */
+    @Test
+    void weakGearboxesSlip() {
+        Craft weak = commandedBy(GearboxKind.MANUAL, 25);
+        Craft strong = commandedBy(GearboxKind.INDUSTRIAL, 25);
+        double torque = 300_000 / DriveBuilder.RATED_OMEGA;
+        assertEquals(torque / GearboxKind.MANUAL.inputNm(), weak.built.parts().lines().get(0).overload(), 1.0e-6);
+        assertTrue(strong.built.parts().lines().get(0).overload() < 0.1);
+        weak.limits.put(new GridPos(1, 1, 3), torque / 2);
+        double before = weak.built.parts().lines().get(0).maxForce();
+        weak.ready(new GridPos(0, 2, 1), 0);
+        assertEquals(0.5, weak.built.parts().lines().get(0).maxForce() / before, 1.0e-6);
+        weak.run(0, 0, 0, 1);
+        assertTrue(weak.vehicle.instruments().warnings().contains(VehicleState.Warning.WEAK_DRIVE));
+        assertEquals(VehicleBuilder.Advice.WEAK_DRIVE, VehicleBuilder.advice(weak.vehicle, weak.mass, weak.drag));
+    }
+
+    private static Craft commandedBy(GearboxKind kind, double load) {
+        Craft c = chassis().cog(Cog.Size.SMALL, 0, 0, 3).cog(Cog.Size.SMALL, 0, 1, 3).shaft(1, 1, 3).engine(2, 1, 3).rod(0, 0, 0).rod(0, 1, 0);
+        GridPos box = new GridPos(1, 1, 3);
+        c.gearboxes.put(box, Face.WEST);
+        c.kinds.put(box, kind);
+        c.limits.put(box, kind.inputNm());
+        return finished(c.plain(load, 0, 1, 1).plain(200, -2, 1, 3));
+    }
+
+    /** A manual fica onde o piloto a deixou; a automatica troca sozinha, e sem embreagem a manual raspa. */
+    @Test
+    void theManualGearboxWaitsForTheDriver() {
+        Craft hand = commandedBy(GearboxKind.MANUAL, 25);
+        Craft auto = commandedBy(GearboxKind.AUTOMATIC, 25);
+        hand.run(1, 0, 0, 12);
+        auto.run(1, 0, 0, 12);
+        assertEquals(new GearReading(1, false, false), hand.vehicle.instruments().gears());
+        GearReading a = auto.vehicle.instruments().gears();
+        assertTrue(a.automatic() && a.gear() > 1, "" + a);
+        assertTrue(auto.speed() > 1.5 * hand.speed(), auto.speed() + " e " + hand.speed());
+        hand.vehicle.shift(-1);
+        hand.run(1, 0, 0, 0.1);
+        assertFalse(hand.vehicle.instruments().gears().automatic());
+        assertEquals(GearboxKind.GRINDING_SECONDS, hand.built.parts().drive().shiftSeconds());
+        assertEquals(12, commandedBy(GearboxKind.MULTI, 25).built.parts().drive().gears().size());
+        assertEquals(4, commandedBy(GearboxKind.INDUSTRIAL, 25).built.parts().drive().gears().size());
+    }
+
+    /** A caixa de direcao fecha a curva, e o terminal faz a roda de dentro virar mais. */
+    @Test
+    void steeringPartsShapeTheTurn() {
+        double[] turned = new double[2];
+        for (int i = 0; i < 2; i++) {
+            Craft c = chassis().engine(0, 0, 3).put(VehicleBlock.of(i == 0 ? Kind.STEERING_ROD : Kind.TIE_ROD), 8, 0, 0, 0)
+                    .put(VehicleBlock.of(i == 0 ? Kind.STEERING_ROD : Kind.STEERING_BOX), 20, 0, 1, 0);
+            finished(c);
+            c.run(0, 0, 0, 1);
+            c.run(1, 1, 0, 1);
+            turned[i] = c.vehicle.steering();
+            double[] front = java.util.stream.IntStream.range(0, 4).filter(k -> c.built.parts().wheels().get(k).steer() > 0).mapToDouble(c.vehicle::steering).toArray();
+            assertEquals(2, front.length);
+            if (i == 0) {
+                assertEquals(front[0], front[1], 1.0e-12);
+            } else { // para a direita: a roda da direita (x maior) e a de dentro
+                assertTrue(front[1] > 1.1 * front[0] && front[0] > 0.0, front[0] + " e " + front[1]);
+            }
+            assertTrue(c.built.parts().wheels().stream().filter(w -> w.steer() > 0).allMatch(w -> w.geared() == w.tied()));
+        }
+        assertTrue(turned[1] > 1.1 * turned[0], turned[0] + " e " + turned[1]);
+    }
+
+    /** O eixo de direcao so liga pelas pontas: duas linhas lado a lado nao se misturam. */
+    @Test
+    void steeringShaftsOnlyJoinAtTheEnds() {
+        Craft along = finished(chassis().engine(0, 0, 3).rod(0, 0, 0).put(VehicleBlock.steeringShaft(Face.UP), 8, 0, 1, 0));
+        Craft across = finished(chassis().engine(0, 0, 3).rod(0, 0, 0).put(VehicleBlock.steeringShaft(Face.EAST), 8, 0, 1, 0));
+        assertTrue(along.built.parts().wheels().stream().anyMatch(w -> w.steer() > 0));
+        assertTrue(across.built.parts().wheels().stream().allMatch(w -> w.steer() == 0));
     }
 }

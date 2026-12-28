@@ -1,6 +1,6 @@
 """Gera texturas e modelos em src/main/resources. Uso: python3 tools/art/build.py"""
 import glob, json, os, re
-from blocks10 import *
+from blocks11 import *
 import particles
 ALONE = {'drive_belt', 'drive_chain'}  # usadas direto pelo desenho da correia
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(HERE + '/../../src/main/resources/assets/mechanica')
@@ -41,7 +41,7 @@ def emit(path, textures, els, particle, scale=None):
             'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 2.5, 0], 'scale': [scale * .6] * 3}, 'firstperson_righthand': {'rotation': [0, 45, 0], 'scale': [scale * .64] * 3}, 'firstperson_lefthand': {'rotation': [0, 225, 0], 'scale': [scale * .64] * 3}}} if scale else {}
     json.dump({'parent': 'minecraft:block/block', **pose, 'render_type': 'minecraft:cutout' if not any('glass' in v or 'mesh' in v for v in t.values()) else 'minecraft:translucent' if any('glass' in v for v in t.values()) else 'minecraft:cutout', 'textures': t, 'elements': els}, open(path, 'w'), separators=(',', ':'))
 def merged(name):
-    if name in ('fluid_pipe_core', 'steam_pipe_core', 'electric_cable_core', 'heat_conductor_core', 'steering_rod_core'):
+    if name in ('fluid_pipe_core', 'steam_pipe_core', 'electric_cable_core', 'heat_conductor_core', 'steering_rod_core', 'tie_rod_end_core'):
         t, els, p = B[name[:-5] + '_arm']; north = json.loads(json.dumps(els)); t = dict(t, core=p)
         south = json.loads(json.dumps(els))
         for e in south: e['from'][2], e['to'][2] = 16 - e['to'][2], 16 - e['from'][2]
@@ -74,7 +74,7 @@ if __name__ == '__main__':
     for n, (t, e, p) in P.items():
         for q in e: [f.pop('cullface', None) for f in q['faces'].values()]
         emit(f'{ROOT}/models/block/part/{n}.json', t, e, p)
-    for n in sorted({re.sub('_(on|alarm|\\d)$', '', k) for k in B if not re.match('battery_(light|charging|giving)|modular_chassis_|.*_bent$', k)} - {'cardan_up', 'fluid_pipe_arm', 'steam_pipe_arm', 'fluid_valve_open', 'electric_cable_arm', 'electric_cable_straight', 'electric_cable_plug', 'heat_conductor_arm', 'steering_rod_arm', 'transformer_up', 'circuit_breaker_closed', 'fuse_box_closed', 'electric_lamp_dim', 'electric_lamp_bright', 'wing_upright', 'control_surface_upright'}): emit(f"{ROOT}/models/item/{n.removesuffix('_side').replace('_pipe_core', '_pipe').replace('_cable_core', '_cable').replace('_conductor_core', '_conductor').replace('_rod_core', '_rod')}.json", *merged(n + '_0' if n + '_0' in B else n), DISPLAY.get(n))
+    for n in sorted({re.sub('_(on|alarm|\\d)$', '', k) for k in B if not re.match('battery_(light|charging|giving)|modular_chassis_|.*_bent$', k)} - {'cardan_up', 'fluid_pipe_arm', 'steam_pipe_arm', 'fluid_valve_open', 'electric_cable_arm', 'electric_cable_straight', 'electric_cable_plug', 'heat_conductor_arm', 'steering_rod_arm', 'tie_rod_end_arm', 'transformer_up', 'circuit_breaker_closed', 'fuse_box_closed', 'electric_lamp_dim', 'electric_lamp_bright', 'wing_upright', 'control_surface_upright'}): emit(f"{ROOT}/models/item/{n.removesuffix('_side').replace('_pipe_core', '_pipe').replace('_cable_core', '_cable').replace('_conductor_core', '_conductor').replace('_rod_core', '_rod').replace('_end_core', '_end')}.json", *merged(n + '_0' if n + '_0' in B else n), DISPLAY.get(n))
     for tier in ('basic', 'advanced', 'industrial', 'crystal'):  # na mochila, as barras seguem a carga
         name = tier + '_battery'; f = f'{ROOT}/models/item/{name}.json'; m = json.load(open(f))
         m['overrides'] = [{'predicate': {'mechanica:charge': k}, 'model': f'mechanica:item/{name}_{k}'} for k in range(1, 5)]; json.dump(m, open(f, 'w'), separators=(',', ':'))

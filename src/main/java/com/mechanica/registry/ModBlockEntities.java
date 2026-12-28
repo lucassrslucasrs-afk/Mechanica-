@@ -88,8 +88,8 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ShaftBlockEntity>> SHAFT = REGISTER.register("shaft",
             () -> BlockEntityType.Builder.of(ShaftBlockEntity::new, ModBlocks.SHAFT.get(), ModBlocks.STERN_TUBE.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TransmissionBlockEntity>> TRANSMISSION = REGISTER.register("transmission",
-            () -> BlockEntityType.Builder.of(TransmissionBlockEntity::new, ModBlocks.COGWHEEL.get(), ModBlocks.LARGE_COGWHEEL.get(),
-                    ModBlocks.CARDAN.get(), ModBlocks.REVERSER.get()).build(null));
+            () -> BlockEntityType.Builder.of(TransmissionBlockEntity::new, Stream.of(Stream.of(ModBlocks.COGWHEEL, ModBlocks.LARGE_COGWHEEL, ModBlocks.CARDAN, ModBlocks.REVERSER),
+                    ModBlocks.GEAR_CASES.values().stream(), ModBlocks.DIFFERENTIALS.values().stream()).flatMap(s -> s).map(DeferredBlock::get).toArray(Block[]::new)).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DriveJointBlockEntity>> DRIVE_JOINT = REGISTER.register("drive_joint",
             () -> BlockEntityType.Builder.of(DriveJointBlockEntity::new, ModBlocks.DRIVE_JOINT.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PulleyBlockEntity>> PULLEY = REGISTER.register("pulley",
@@ -178,7 +178,7 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ClutchBlockEntity>> CLUTCH = REGISTER.register("clutch",
             () -> BlockEntityType.Builder.of(ClutchBlockEntity::new, ModBlocks.CLUTCH.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SpeedControllerBlockEntity>> SPEED_CONTROLLER = REGISTER.register("speed_controller",
-            () -> BlockEntityType.Builder.of(SpeedControllerBlockEntity::new, ModBlocks.SPEED_CONTROLLER.get(), ModBlocks.HEAVY_GEARBOX.get()).build(null));
+            () -> BlockEntityType.Builder.of(SpeedControllerBlockEntity::new, Stream.concat(Stream.of(ModBlocks.SPEED_CONTROLLER, ModBlocks.HEAVY_GEARBOX), ModBlocks.GEARBOXES.values().stream()).map(DeferredBlock::get).toArray(Block[]::new)).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MachineControllerBlockEntity>> MACHINE_CONTROLLER = REGISTER.register("machine_controller",
             () -> BlockEntityType.Builder.of(MachineControllerBlockEntity::new, ModBlocks.MACHINE_CONTROLLER.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LogicModuleBlockEntity>> LOGIC_MODULE = REGISTER.register("logic_module",

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.mechanica.progression.Crafting;
 import com.mechanica.testing.Json;
+import com.mechanica.structures.vehicle.Brake;
 import com.mechanica.structures.vehicle.Damper;
 import com.mechanica.structures.vehicle.Spring;
 import com.mechanica.structures.vehicle.Tire;
@@ -61,6 +62,9 @@ class MaterialRoleTest {
         }
         for (Spring p : Spring.values()) {
             out.computeIfAbsent("mechanica:" + p.id(), k -> new TreeSet<>()).add("encaixar na suspensao: " + p.id()); // direto na roda
+        }
+        for (Brake b : Brake.values()) {
+            out.computeIfAbsent("mechanica:" + b.id(), k -> new TreeSet<>()).add("encaixar na roda: " + b.id()); // direto na roda
         }
         for (Damper p : Damper.values()) {
             out.computeIfAbsent("mechanica:" + p.id(), k -> new TreeSet<>()).add("encaixar na suspensao: " + p.id());

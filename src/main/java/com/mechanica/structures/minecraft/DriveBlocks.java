@@ -3,7 +3,11 @@ package com.mechanica.structures.minecraft;
 import com.mechanica.api.network.Face;
 import com.mechanica.automation.minecraft.ClutchBlock;
 import com.mechanica.automation.minecraft.ShaftActuatorBlock;
+import com.mechanica.automation.actuator.GearboxKind;
 import com.mechanica.automation.minecraft.SpeedControllerBlock;
+import com.mechanica.industrial.minecraft.DifferentialBlock;
+import com.mechanica.industrial.minecraft.GearCaseBlock;
+import com.mechanica.industrial.minecraft.TorqueRated;
 import com.mechanica.electrical.minecraft.AssembledMotorBlock;
 import com.mechanica.industrial.minecraft.ShaftParts;
 import com.mechanica.mechanical.grid.DriveTrace;
@@ -77,21 +81,34 @@ public final class DriveBlocks {
         Map<GridPos, DriveTrace.Node> out = new HashMap<>();
         Map<GridPos, Face> clutches = new HashMap<>();
         Map<GridPos, Face> gearboxes = new HashMap<>();
-        Set<GridPos> heavy = new HashSet<>();
+        Map<GridPos, GearboxKind> kinds = new HashMap<>();
+        Map<GridPos, Drivetrain.Divider> dividers = new HashMap<>();
+        Map<GridPos, Double> limits = new HashMap<>();
+        Set<GridPos> cushions = new HashSet<>();
         structure.parts().forEach((pos, part) -> {
             BlockState state = part.block().state();
             if (state.getBlock() instanceof ShaftActuatorBlock) {
                 (state.getBlock() instanceof ClutchBlock ? clutches : gearboxes).put(pos, output(state));
-                if (state.getBlock() instanceof SpeedControllerBlock box && box.heavy()) {
-                    heavy.add(pos);
+                if (state.getBlock() instanceof SpeedControllerBlock box) {
+                    kinds.put(pos, box.kind());
                 }
+            }
+            if (state.getBlock() instanceof TorqueRated rated && Double.isFinite(rated.inputNm())) {
+                limits.put(pos, rated.inputNm());
+            }
+            if (state.getBlock() instanceof DifferentialBlock d) {
+                Face left = LevelStructureView.toFace(d.left(state));
+                dividers.put(pos, new Drivetrain.Divider(d.kind(), left, left.opposite(), d.share(state)));
+            }
+            if (state.getBlock() instanceof GearCaseBlock box && box.cushions()) {
+                cushions.add(pos);
             }
             DriveTrace.Node n = node(state, part.block().data(), pos);
             if (n != null) {
                 out.put(pos, n);
             }
         });
-        return new Drivetrain(out, clutches, gearboxes, heavy);
+        return new Drivetrain(out, clutches, gearboxes, kinds, dividers, limits, cushions);
     }
 
     /**

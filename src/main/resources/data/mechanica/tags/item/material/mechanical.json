@@ -31,6 +31,12 @@
     "mechanica:reinforced_damper",
     "mechanica:hydraulic_damper",
     "mechanica:industrial_damper",
-    "mechanica:adjustable_damper"
+    "mechanica:adjustable_damper",
+    "mechanica:mechanical_brake",
+    "mechanica:disc_brake",
+    "mechanica:drum_brake",
+    "mechanica:hydraulic_brake",
+    "mechanica:industrial_brake",
+    "mechanica:parking_brake"
   ]
 }

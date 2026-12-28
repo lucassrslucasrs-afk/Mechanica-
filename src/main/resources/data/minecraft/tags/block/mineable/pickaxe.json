@@ -134,6 +134,21 @@
     "mechanica:torsion_suspension",
     "mechanica:air_suspension",
     "mechanica:articulated_suspension",
-    "mechanica:air_compressor"
+    "mechanica:air_compressor",
+    "mechanica:manual_gearbox",
+    "mechanica:automatic_gearbox",
+    "mechanica:multi_gearbox",
+    "mechanica:industrial_transmission",
+    "mechanica:reduction_box",
+    "mechanica:multiplier_box",
+    "mechanica:shaft_coupling",
+    "mechanica:open_differential",
+    "mechanica:lockable_differential",
+    "mechanica:industrial_differential",
+    "mechanica:torque_distributor",
+    "mechanica:transfer_case",
+    "mechanica:steering_box",
+    "mechanica:steering_shaft",
+    "mechanica:tie_rod_end"
   ]
 }

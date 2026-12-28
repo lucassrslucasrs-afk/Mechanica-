@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mechanica:block/transfer_case"
+    },
+    "facing=east": {
+      "model": "mechanica:block/transfer_case",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mechanica:block/transfer_case",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanica:block/transfer_case",
+      "y": 270
+    }
+  }
+}

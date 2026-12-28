@@ -85,7 +85,13 @@ import com.mechanica.structures.minecraft.ScrewBlock;
 import com.mechanica.structures.minecraft.ScrewPistonBlock;
 import com.mechanica.structures.minecraft.SeatBlock;
 import com.mechanica.structures.minecraft.SealedRodBlock;
+import com.mechanica.automation.actuator.GearboxKind;
+import com.mechanica.industrial.minecraft.DifferentialBlock;
+import com.mechanica.industrial.minecraft.GearCaseBlock;
+import com.mechanica.mechanical.grid.Differential;
+import com.mechanica.structures.minecraft.SteeringBoxBlock;
 import com.mechanica.structures.minecraft.SteeringRodBlock;
+import com.mechanica.structures.minecraft.SteeringShaftBlock;
 import com.mechanica.structures.minecraft.SuspensionBlock;
 import com.mechanica.structures.minecraft.SwivelBearingBlock;
 import com.mechanica.structures.minecraft.TrunkBlock;
@@ -133,6 +139,28 @@ public final class ModBlocks {
     public static final DeferredBlock<DriveJointBlock> DRIVE_JOINT = REGISTER.registerBlock("drive_joint", DriveJointBlock::new, transmission());
     public static final DeferredBlock<CardanBlock> CARDAN = REGISTER.registerBlock("cardan", CardanBlock::new, transmission());
     public static final DeferredBlock<ReverserBlock> REVERSER = REGISTER.registerBlock("reverser", ReverserBlock::new, transmission());
+    /** Caixas de relacao fixa e acoplamento. */
+    public static final Map<GearCaseBlock.Kind, DeferredBlock<GearCaseBlock>> GEAR_CASES = new EnumMap<>(GearCaseBlock.Kind.class);
+    /** Diferenciais, distribuidor e caixa de transferencia. */
+    public static final Map<Differential, DeferredBlock<DifferentialBlock>> DIFFERENTIALS = new EnumMap<>(Differential.class);
+    /** As caixas de marchas de veiculo, menos a pesada, que veio antes. */
+    public static final Map<GearboxKind, DeferredBlock<SpeedControllerBlock>> GEARBOXES = new EnumMap<>(GearboxKind.class);
+
+    static {
+        for (GearCaseBlock.Kind kind : GearCaseBlock.Kind.values()) {
+            GEAR_CASES.put(kind, REGISTER.registerBlock(kind.id(), p -> new GearCaseBlock(kind, p), transmission()));
+        }
+        for (Differential kind : Differential.values()) {
+            DIFFERENTIALS.put(kind, REGISTER.registerBlock(kind.id(), p -> new DifferentialBlock(kind, p), transmission()));
+        }
+        for (GearboxKind kind : GearboxKind.values()) {
+            if (!kind.stepless()) {
+                GEARBOXES.put(kind, REGISTER.registerBlock(kind.id(), p -> new SpeedControllerBlock(kind, p),
+                        BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F, 6.0F).sound(SoundType.METAL).noOcclusion()));
+            }
+        }
+    }
+
     public static final DeferredBlock<FluidPipeBlock> FLUID_PIPE = REGISTER.registerBlock("fluid_pipe", FluidPipeBlock::new, transmission());
     public static final DeferredBlock<FluidValveBlock> FLUID_VALVE = REGISTER.registerBlock("fluid_valve", FluidValveBlock::new, transmission());
     public static final DeferredBlock<FluidPumpBlock> FLUID_PUMP = REGISTER.registerBlock("fluid_pump", FluidPumpBlock::new, transmission());
@@ -271,7 +299,13 @@ public final class ModBlocks {
 
     public static final DeferredBlock<AirCompressorBlock> AIR_COMPRESSOR = REGISTER.registerBlock("air_compressor", AirCompressorBlock::new,
             vehicle());
-    public static final DeferredBlock<SteeringRodBlock> STEERING_ROD = REGISTER.registerBlock("steering_rod", SteeringRodBlock::new,
+    public static final DeferredBlock<SteeringRodBlock> STEERING_ROD = REGISTER.registerBlock("steering_rod", p -> new SteeringRodBlock(false, p),
+            vehicle());
+    public static final DeferredBlock<SteeringRodBlock> TIE_ROD_END = REGISTER.registerBlock("tie_rod_end", p -> new SteeringRodBlock(true, p),
+            vehicle());
+    public static final DeferredBlock<SteeringBoxBlock> STEERING_BOX = REGISTER.registerBlock("steering_box", SteeringBoxBlock::new,
+            vehicle());
+    public static final DeferredBlock<SteeringShaftBlock> STEERING_SHAFT = REGISTER.registerBlock("steering_shaft", SteeringShaftBlock::new,
             vehicle());
     public static final DeferredBlock<EnvelopeBlock> ENVELOPE = REGISTER.registerBlock("envelope", EnvelopeBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).strength(0.4F, 1.0F).sound(SoundType.WOOL));
@@ -295,9 +329,9 @@ public final class ModBlocks {
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1.0F, 3.0F).sound(SoundType.METAL).noOcclusion());
     public static final DeferredBlock<ClutchBlock> CLUTCH = REGISTER.registerBlock("clutch", ClutchBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.5F, 6.0F).sound(SoundType.METAL).noOcclusion());
-    public static final DeferredBlock<SpeedControllerBlock> SPEED_CONTROLLER = REGISTER.registerBlock("speed_controller", p -> new SpeedControllerBlock(false, p),
+    public static final DeferredBlock<SpeedControllerBlock> SPEED_CONTROLLER = REGISTER.registerBlock("speed_controller", p -> new SpeedControllerBlock(GearboxKind.COMMON, p),
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.5F, 6.0F).sound(SoundType.METAL).noOcclusion());
-    public static final DeferredBlock<SpeedControllerBlock> HEAVY_GEARBOX = REGISTER.registerBlock("heavy_gearbox", p -> new SpeedControllerBlock(true, p),
+    public static final DeferredBlock<SpeedControllerBlock> HEAVY_GEARBOX = REGISTER.registerBlock("heavy_gearbox", p -> new SpeedControllerBlock(GearboxKind.HEAVY, p),
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F, 6.0F).sound(SoundType.METAL).noOcclusion());
     public static final DeferredBlock<MachineControllerBlock> MACHINE_CONTROLLER = REGISTER.registerBlock("machine_controller", MachineControllerBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1.0F, 3.0F).sound(SoundType.METAL).noOcclusion());

@@ -22,8 +22,13 @@ import org.joml.Vector3dc;
  * @param folds trem de pouso, que se recolhe
  * @param tire o que encosta no chao
  * @param rig suspensao por pecas, ou nulo
+ * @param brake freio encaixado, ou nulo
+ * @param parking tem freio de estacionamento
+ * @param geared o volante chega nela por uma caixa de direcao
+ * @param tied presa por um terminal de direcao
  */
-public record Wheel(Vector3dc mount, WheelTraction traction, double travelMeters, double steer, Suspension suspension, boolean folds, Tire tire, Rig rig) {
+public record Wheel(Vector3dc mount, WheelTraction traction, double travelMeters, double steer, Suspension suspension, boolean folds, Tire tire, Rig rig,
+                    Brake brake, boolean parking, boolean geared, boolean tied) {
     /** Do topo da suspensao ate o eixo, com o veiculo parado (m): igual em todas as rodas. */
     public static final double AXLE_DROP = 0.6;
     /** Perna do trem de pouso, alem da de uma roda comum (m). */
@@ -60,6 +65,16 @@ public record Wheel(Vector3dc mount, WheelTraction traction, double travelMeters
         }
     }
 
+    /** So com o freio do cubo. */
+    Wheel(Vector3dc mount, WheelTraction traction, double travelMeters, double steer, Suspension suspension, boolean folds, Tire tire, Rig rig) {
+        this(mount, traction, travelMeters, steer, suspension, folds, tire, rig, null, false, false, false);
+    }
+
+    /** A mesma roda, comandada por estas pecas de direcao. */
+    Wheel linked(boolean box, boolean end) {
+        return new Wheel(mount, traction, travelMeters, steer, suspension, folds, tire, rig, brake, parking, box, end);
+    }
+
     /** @param distance do topo da suspensao ate o chao, como se ele fosse plano na altura em que o pneu encosta */
     private record Ground(double distance, Surface surface) {}
 
@@ -85,7 +100,7 @@ public record Wheel(Vector3dc mount, WheelTraction traction, double travelMeters
 
     /** @param mount topo do bloco da roda */
     static Wheel of(WheelSpec spec, Vector3dc mount, double steer) {
-        return new Wheel(mount, new WheelTraction(spec.tire().radius(), spec.tire().rolling()), AXLE_DROP + (spec.folds() ? LEG : 0.0) + (spec.rig() == null ? spec.suspension().sink() : spec.rig().droop() + spec.rig().kind().drop()) + spec.tire().squash(), steer, spec.suspension(), spec.folds(), spec.tire(), spec.rig());
+        return new Wheel(mount, new WheelTraction(spec.tire().radius(), spec.tire().rolling()), AXLE_DROP + (spec.folds() ? LEG : 0.0) + (spec.rig() == null ? spec.suspension().sink() : spec.rig().droop() + spec.rig().kind().drop()) + spec.tire().squash(), steer, spec.suspension(), spec.folds(), spec.tire(), spec.rig(), spec.brake(), spec.parking(), false, false);
     }
 
     /** Quanto a roda ainda desce, abaixo do lugar dela com o veiculo parado (m). */
@@ -158,14 +173,17 @@ public record Wheel(Vector3dc mount, WheelTraction traction, double travelMeters
         double grip = ground.surface.friction() * (folds ? tire.bestGrip() : now.upright * tire.grip(terrain, now.tire, load)) * load; // trem de pouso: a pista vale para todos
         double resist = folds ? 1.0 : now.rub * tire.rolling(terrain, load, Math.abs(along)) / traction.rollingResistance();
         double drag = resist * traction.at(along / traction.radiusMeters(), along, load, 1.0).rollingNewtons();
-        double pull = driveNewtons - brake * grip * along / Math.hypot(along, GRIP_SPEED);
+        double hold = Math.min(brake * grip, now.stop); // o freio para a roda, e o pneu para o veiculo: vale o mais fraco
+        double pull = driveNewtons - hold * along / Math.hypot(along, GRIP_SPEED);
         double slide = -grip * across / Math.hypot(across, SIDE_GRIP_SPEED);
         // o pneu tem uma aderencia so, dividida entre acelerar e virar
         double total = Math.hypot(pull, slide);
         double scale = total > grip ? grip / total : 1.0;
         now.load = load;
         now.stroke = Math.abs(rate);
-        now.skid = Math.abs(across) + (brake * grip >= grip * 0.9 ? LOCKED * Math.abs(along) : 0.0);
+        now.hold = grip;
+        now.braked = hold * Math.abs(along) / Math.hypot(along, GRIP_SPEED);
+        now.skid = Math.abs(across) + now.scrub + (hold >= grip * 0.9 ? LOCKED * Math.abs(along) : 0.0);
         body.applyForce(new Vector3d(normal).mul(load).fma(scale * pull + drag, forward).fma(scale * slide, side), point);
         return ground.distance - traction.radiusMeters();
     }

@@ -148,9 +148,8 @@ final class VehicleMotions {
         }
         int next = 0;
         for (int i = 0; i < turning.size(); i++) {
-            boolean steered = blocks.get(turning.get(i)).kind() == VehicleBlock.Kind.WHEEL;
-            Wheel w = steered ? built.parts().wheels().get(next++) : null; // as rodas estao na mesma ordem nos dois lados
-            out[moving.size() + i] = (float) (vehicle.steering() * (w == null ? 1.0 : w.steer()));
+            boolean steered = blocks.get(turning.get(i)).kind() == VehicleBlock.Kind.WHEEL; // as rodas estao na mesma ordem nos dois lados
+            out[moving.size() + i] = (float) (steered ? vehicle.steering(next++) : vehicle.steering());
         }
         int last = moving.size() + turning.size();
         for (Map.Entry<GridPos, Face> e : outputs.entrySet()) { // a saida acompanha o que esta encaixado nela

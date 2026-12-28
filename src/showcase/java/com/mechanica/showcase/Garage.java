@@ -15,6 +15,7 @@ import com.mechanica.structures.minecraft.HeadlightBlock;
 import com.mechanica.structures.minecraft.ScrewBlock;
 import com.mechanica.structures.minecraft.WheelBlock;
 import com.mechanica.registry.ModItems;
+import com.mechanica.structures.vehicle.Brake;
 import com.mechanica.structures.vehicle.Damper;
 import com.mechanica.structures.vehicle.Spring;
 import com.mechanica.structures.vehicle.SuspensionKind;
@@ -862,6 +863,98 @@ final class Garage {
                 }
             }
         }
+    }
+
+    /** Encaixa um freio com o clique de um jogador. */
+    private static void brake(Yard y, Brake brake, int back, int left) {
+        BlockPos pos = y.at(back, left, 0);
+        y.level().getBlockState(pos).useItemOn(new ItemStack(ModItems.BRAKES.get(brake).get()), y.level(), y.player(), InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
+    }
+
+    /** Chassi com a linha de forca por baixo: motor, caixa manual e diferencial, e direcao com caixa e terminais. */
+    static void bogged(Yard y) {
+        y.cabin();
+        y.put("steering_box", 0, 0, 1);
+        y.put("steering_rod", 0, 0, 0);
+        y.put("tie_rod_end", 0, -1, 0);
+        y.put("tie_rod_end", 0, 1, 0);
+        y.engine(Direction.NORTH, 1, 0, 0);
+        y.put(state("manual_gearbox").setValue(BlockStateProperties.FACING, Direction.NORTH), 2, 0, 0);
+        y.along("shaft", Direction.Axis.Z, 3, 0, 0);
+        y.put(facing("lockable_differential", Direction.NORTH), 4, 0, 0);
+        for (int side : new int[] {-1, 1}) {
+            y.across("shaft", 4, side, 0);
+            fitted(y, Tire.REINFORCED, 0, 2 * side, 0);
+            fitted(y, Tire.REINFORCED, 4, 2 * side, 0);
+            y.put("medium_chassis", 0, side, 1);
+            y.put("medium_chassis", 0, 2 * side, 1);
+            y.put("medium_chassis", 4, 2 * side, 1);
+        }
+        for (int back = 1; back <= 4; back++) {
+            for (int left = -1; left <= 1; left++) {
+                y.put("medium_chassis", back, left, 1);
+            }
+        }
+        y.put("industrial_battery", 4, 1, 2); // carga de um lado so: a outra roda fica leve
+        y.put("industrial_battery", 4, 2, 2);
+        for (int ahead = 3; ahead < 200; ahead++) {
+            for (int left = -14; left < 0; left++) {
+                y.put(Blocks.MUD.defaultBlockState(), -ahead, left, -1);
+            }
+            for (int left = 0; left <= 14; left++) {
+                y.put(Blocks.STONE_BRICKS.defaultBlockState(), -ahead, left, -1);
+            }
+        }
+    }
+
+    /** Trator de rodas grandes atras e pequenas na frente, com tracao nas quatro: caixa de doze marchas, distribuidor e dois diferenciais. */
+    static void fourByFour(Yard y) {
+        y.cabin();
+        y.put("steering_box", 0, 0, 1);
+        y.along("shaft", Direction.Axis.Z, 1, 0, 0);
+        y.along("shaft", Direction.Axis.Z, 2, 0, 0);
+        y.along("shaft", Direction.Axis.Z, 4, 0, 0);
+        y.put(facing("torque_distributor", Direction.NORTH), 3, 0, 0);
+        y.put(facing("open_differential", Direction.NORTH), 0, 0, 0);
+        y.put(facing("industrial_differential", Direction.NORTH), 5, 0, 0);
+        for (int side : new int[] {-1, 1}) {
+            y.across("shaft", 0, side, 0);
+            y.across("shaft", 5, side, 0);
+            fitted(y, Tire.FARM_NARROW, 0, 2 * side, 0);
+            fitted(y, Tire.HEAVY_FARM, 5, 2 * side, 0);
+            y.put("tie_rod_end", 0, side, 1);
+            y.put("tie_rod_end", 0, 2 * side, 1);
+            y.put("heavy_chassis", 5, 2 * side, 1);
+        }
+        for (int back = 1; back <= 5; back++) {
+            for (int left = -1; left <= 1; left++) {
+                if (back != 3 || left < 0) {
+                    y.put("heavy_chassis", back, left, 1);
+                }
+            }
+        }
+        y.joint(Direction.EAST, Direction.DOWN, 3, 0, 1);
+        y.put(state("multi_gearbox").setValue(BlockStateProperties.FACING, Direction.WEST), 3, 1, 1);
+        y.engine(Direction.EAST, 3, 2, 1);
+        for (int left = -1; left <= 1; left++) {
+            y.put(paint(facing("car_body", Direction.SOUTH), DyeColor.GREEN), 5, left, 2);
+            y.put(paint(facing("car_body", Direction.SOUTH), DyeColor.GREEN), 4, left, 2);
+        }
+        y.put("industrial_battery", 3, -1, 2);
+    }
+
+    /** Pesado e com freios a disco e de estacionamento nas quatro rodas. */
+    static void braked(Yard y) {
+        bed(y, 4);
+        for (int side : new int[] {-2, 2}) {
+            for (int back : new int[] {0, 4}) {
+                hub(y, SuspensionKind.INDEPENDENT, Spring.REINFORCED_COIL, Damper.REINFORCED, Tire.REINFORCED, back, side);
+                brake(y, Brake.DISC, back, side);
+                brake(y, Brake.PARKING, back, side);
+            }
+        }
+        y.put("industrial_battery", 3, 0, 2);
+        y.put("industrial_battery", 3, -1, 2);
     }
 
     /** Suspensao a ar nas quatro rodas e um compressor. */

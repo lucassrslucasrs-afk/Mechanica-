@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mechanica:block/torque_distributor"
+    },
+    "facing=east": {
+      "model": "mechanica:block/torque_distributor",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mechanica:block/torque_distributor",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanica:block/torque_distributor",
+      "y": 270
+    }
+  }
+}

@@ -13,6 +13,8 @@ import com.mechanica.physics.buoyancy.Atmosphere;
 import com.mechanica.physics.buoyancy.WaterSurface;
 import com.mechanica.physics.collision.TerrainView;
 import com.mechanica.physics.propulsion.AirState;
+import java.util.stream.Stream;
+import com.mechanica.mechanical.grid.Differential;
 import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
@@ -167,7 +169,20 @@ public final class Vehicle {
     /** Mais devagar que isto (m/s) a suspensao esta parada: nao gasta. */
     private static final double STILL = 0.02;
     private double springs = Double.NaN;
+    private double brakeHeat = Double.NaN;
+    /** Eixo em volta do qual o veiculo vira (m, na frente), distancia dele ate as rodas que viram e o meio entre os lados. */
+    private final double pivot;
+    private final double wheelbase;
+    private final double middle;
     private boolean filling;
+    /** Volante com caixa de direcao; com as rodas de tracao livres para girar diferente; e com elas presas uma na outra. */
+    private static final double BOX_STEER = 1.35;
+    private static final double FREE_STEER = 1.1;
+    private static final double LOCKED_STEER = 0.7;
+    /** Mais devagar que isto (m/s) uma roda presa na outra nao raspa. */
+    private static final double SCRUB_SPEED = 0.2;
+    private boolean locked;
+    private boolean parked;
     private static final double FLAP_RESERVE = 0.3;
     private final Gearbox gearbox;
     private final boolean retractable;
@@ -193,6 +208,12 @@ public final class Vehicle {
         this.wheels = new WheelState[axles.length];
         Arrays.setAll(wheels, i -> new WheelState());
         this.pairs = new RidePairs(parts.wheels(), axes);
+        double[] along = parts.wheels().stream().mapToDouble(w -> new Vector3d(w.mount()).dot(axes.forward())).toArray();
+        double[] across = parts.wheels().stream().mapToDouble(w -> new Vector3d(w.mount()).dot(axes.right())).toArray();
+        double ends = (Arrays.stream(along).max().orElse(0.0) + Arrays.stream(along).min().orElse(0.0)) / 2.0;
+        this.pivot = parts.wheels().stream().filter(w -> w.steer() == 0.0).mapToDouble(w -> new Vector3d(w.mount()).dot(axes.forward())).average().orElse(ends);
+        this.middle = (Arrays.stream(across).max().orElse(0.0) + Arrays.stream(across).min().orElse(0.0)) / 2.0;
+        this.wheelbase = Math.max(1.0, Arrays.stream(along).map(a -> Math.abs(a - pivot)).max().orElse(1.0));
         this.grippiest = parts.wheels().stream().mapToDouble(w -> w.tire().bestGrip()).max().orElse(1.0);
     }
 
@@ -309,6 +330,14 @@ public final class Vehicle {
         return wheels[wheel].tire;
     }
 
+    public double brakeWear(int wheel) {
+        return wheels[wheel].brake;
+    }
+
+    public void setBrakeWear(int wheel, double wear) {
+        wheels[wheel].brake = Math.clamp(wear, 0.0, 1.0);
+    }
+
     public double springWear(int wheel) {
         return wheels[wheel].spring;
     }
@@ -418,6 +447,31 @@ public final class Vehicle {
     /** Solta ou prende as embreagens. */
     public void toggleClutch() {
         gearbox.toggleClutch();
+    }
+
+    /** Prende ou solta os diferenciais que se bloqueiam. @return ha algum */
+    public boolean toggleLock() {
+        boolean any = parts.lines().stream().anyMatch(DriveLine::lockable);
+        locked = any && !locked;
+        return any;
+    }
+
+    public boolean locked() {
+        return locked;
+    }
+
+    /** Puxa ou solta o freio de estacionamento. @return ha algum */
+    public boolean togglePark() {
+        setParked(!parked);
+        return parts.wheels().stream().anyMatch(Wheel::parking);
+    }
+
+    public void setParked(boolean on) {
+        parked = on && parts.wheels().stream().anyMatch(Wheel::parking);
+    }
+
+    public boolean parked() {
+        return parked;
     }
 
     /** O que liga motores e rodas agora. */
@@ -807,7 +861,10 @@ public final class Vehicle {
         double pull = pedal;
         double cap = car && rearing(body, Math.signum(pedal)) ? 0.0 : Math.min(MAX_DRIVE, tipping(body, pedal) * (keys.side() == 0 ? 1.0 : TURNING_SHARE)) * weight;
         gearbox.update(braking || pedal == 0.0 ? null : s -> Math.min(cap, total(drive(s, pull, speed, supply, cap))), seconds);
-        double[] push = braking || gearbox.shifting() ? new double[parts.wheels().size()] : drive(gearbox.state(), pedal, speed, supply, cap);
+        double[] push = braking || parked ? new double[parts.wheels().size()] : drive(gearbox.state(), pedal, speed, supply, cap);
+        for (int i = 0; i < push.length; i++) {
+            push[i] *= gearbox.passes();
+        }
         double watts = 0.0;
         for (double f : push) {
             watts += Math.abs(f * speed);
@@ -815,19 +872,29 @@ public final class Vehicle {
         double[] brakes = brakes(braking || car && !pushed && !gearbox.shifting() && pushless(push) && Math.abs(speed) < PARKED_SPEED);
         double firm = Math.abs(speed) < PARKED_SPEED ? 1.0 : Math.min(1.0, tipping(body, -speed) / grippiest);
         for (int i = 0; i < brakes.length; i++) {
-            brakes[i] *= firm;
+            Wheel w = parts.wheels().get(i);
+            boolean service = brakes[i] > 0.0;
+            boolean hand = parked && w.parking();
+            wheels[i].stop = !car || jams(i) ? Double.POSITIVE_INFINITY : (service ? Brake.newtons(w.brake(), w.tire(), wheels[i].heat, wheels[i].brake, running()) : 0.0)
+                    + (hand ? Brake.newtons(Brake.PARKING, w.tire(), wheels[i].heat, 0.0, true) : 0.0);
+            brakes[i] = (hand ? 1.0 : brakes[i]) * firm;
         }
         double limit = safeSteer(body, speed) * leaning(body, keys.side());
-        steering = Math.clamp(MAX_STEER * keys.side() / (1.0 + Math.abs(speed) / STEER_SPEED), -limit, limit);
+        steering = Math.clamp(MAX_STEER * turning() * keys.side() / (1.0 + Math.abs(speed) / STEER_SPEED), -limit, limit);
+        scrub(speed);
         double even = body.massKg() / parts.wheels().size();
         double stable = stableSink(body);
         double[] rest = WheelLoads.of(parts.wheels(), body.mass(), axes);
         Wheel.Touch[] touches = new Wheel.Touch[push.length];
         for (int i = 0; i < touches.length; i++) {
             Wheel w = parts.wheels().get(i);
-            touches[i] = w.folds() && folded > 0.0 ? null : w.touch(body, terrain, axes, steering);
+            touches[i] = w.folds() && folded > 0.0 ? null : w.touch(body, terrain, axes, follow(i));
             grounded |= touches[i] != null;
             axles[i] = touches[i] == null ? w.travelMeters() : axles[i];
+            if (touches[i] == null) {
+                wheels[i].hold = 0.0;
+                wheels[i].braked = 0.0;
+            }
         }
         pairs.settle(touches, wheels, body, axes);
         // amortecedor e pneu sao fortes demais para um passo direto em veiculos leves
@@ -882,10 +949,24 @@ public final class Vehicle {
     /** Gasta os pneus e cansa o chassi. */
     private void strain(Wheel.Touch[] touches, double[] rest, double speed, double weight, EnumSet<VehicleState.Warning> warnings, double seconds) {
         double carried = 0.0;
+        double hottest = 0.0;
         for (int i = 0; i < touches.length; i++) {
             Wheel w = parts.wheels().get(i);
             if (w.folds()) {
                 continue;
+            }
+            if (kind.drives()) {
+                WheelState now = wheels[i];
+                double joules = now.braked * speed * seconds;
+                now.heat = Brake.heat(w.brake(), w.tire(), now.heat, joules, speed, seconds);
+                now.brake = Math.min(1.0, now.brake + Brake.wear(w.brake(), joules));
+                hottest = Math.max(hottest, Brake.strain(w.brake(), now.heat));
+                if (Brake.fade(w.brake(), now.heat) < Brake.FADED) {
+                    warnings.add(VehicleState.Warning.HOT_BRAKES);
+                }
+                if (now.brake >= Brake.WORN) {
+                    warnings.add(VehicleState.Warning.WORN_BRAKES);
+                }
             }
             if (touches[i] != null) {
                 WheelState now = wheels[i];
@@ -911,6 +992,10 @@ public final class Vehicle {
             if (Math.max(wheels[i].spring, wheels[i].damper) >= Damper.WORN) {
                 warnings.add(VehicleState.Warning.WORN_SUSPENSION);
             }
+        }
+        brakeHeat = kind.drives() ? hottest : Double.NaN;
+        if (kind.drives() && overload() > VehicleBuilder.OVERLOADED) {
+            warnings.add(VehicleState.Warning.WEAK_DRIVE);
         }
         springs = springLoad(rest, pressure);
         if (hasAir() && pressure < EMPTY) {
@@ -954,6 +1039,69 @@ public final class Vehicle {
     }
 
     /** Quase parado e sem forca, o carro fica onde esta; uma transmissao travada segura as rodas dela em qualquer velocidade. */
+    private boolean jams(int wheel) {
+        return gearbox.state().lines().stream().anyMatch(l -> l.jammed() && l.wheels().contains(wheel));
+    }
+
+    /** Quanto o volante vira, em relacao a uma direcao de barras simples. */
+    private double turning() {
+        double box = parts.wheels().stream().anyMatch(Wheel::geared) ? BOX_STEER : 1.0;
+        List<DriveLine> lines = gearbox.state().lines();
+        boolean free = !lines.isEmpty() && lines.stream().allMatch(l -> l.splits().stream().filter(s -> s.kind().axle()).mapToInt(s -> s.left().size() + s.right().size()).sum() == l.wheels().size());
+        return box * (locked ? LOCKED_STEER : free ? FREE_STEER : 1.0);
+    }
+
+    /** Presas uma na outra, as rodas de um eixo raspam na curva: a de fora anda mais que a de dentro. */
+    private void scrub(double speed) {
+        double bend = Math.abs(speed) < SCRUB_SPEED ? 0.0 : Math.abs(speed * Math.tan(steering)) / wheelbase;
+        for (WheelState w : wheels) {
+            w.scrub = 0.0;
+        }
+        if (locked && bend > 0.0) {
+            for (DriveLine l : gearbox.state().lines()) {
+                l.splits().stream().filter(s -> s.kind() == Differential.LOCKABLE).flatMap(s -> Stream.concat(s.left().stream(), s.right().stream())).forEach(i -> {
+                    int wheel = l.wheels().get(i);
+                    wheels[wheel].scrub = bend * Math.abs(new Vector3d(parts.wheels().get(wheel).mount()).dot(axes.right()) - middle);
+                });
+            }
+        }
+    }
+
+    /**
+     * Volante como esta roda o segue. Com um terminal de direcao ela aponta para o centro da curva: a de dentro vira mais que a de fora,
+     * e nenhuma e arrastada de lado.
+     */
+    private double follow(int wheel) {
+        Wheel w = parts.wheels().get(wheel);
+        double angle = steering * w.steer();
+        if (!w.tied() || Math.abs(angle) < 1.0e-4) {
+            return steering;
+        }
+        double length = Math.abs(new Vector3d(w.mount()).dot(axes.forward()) - pivot);
+        double side = new Vector3d(w.mount()).dot(axes.right()) - middle;
+        double radius = length / Math.tan(Math.abs(angle)) - Math.signum(steering) * side;
+        return Math.signum(angle) * Math.atan2(length, Math.max(0.1, radius)) / w.steer();
+    }
+
+    /** Angulo em que uma roda esta virada (rad); positivo = direita. */
+    public double steering(int wheel) {
+        return follow(wheel) * parts.wheels().get(wheel).steer();
+    }
+
+    /** Torque do motor em relacao ao que a peca mais fraca do caminho aguenta, na marcha de agora. */
+    double overload() {
+        return gearbox.state().lines().stream().filter(l -> !l.jammed()).mapToDouble(DriveLine::overload).max().orElse(0.0);
+    }
+
+    /** Forca dos freios frios em relacao ao peso. */
+    double stopping(MassProperties mass) {
+        double sum = 0.0;
+        for (int i = 0; i < wheels.length; i++) {
+            sum += Brake.newtons(parts.wheels().get(i).brake(), parts.wheels().get(i).tire(), 0.0, wheels[i].brake, true);
+        }
+        return sum / (mass.massKg() * Constants.STANDARD_GRAVITY);
+    }
+
     private double[] brakes(boolean all) {
         double[] out = new double[parts.wheels().size()];
         Arrays.fill(out, all ? 1.0 : 0.0);
@@ -967,12 +1115,12 @@ public final class Vehicle {
         double installed = state.lines().stream().mapToDouble(DriveLine::watts).sum();
         double share = installed > supply ? supply / installed : 1.0;
         double total = 0.0;
+        double[] grips = Arrays.stream(wheels).mapToDouble(w -> w.hold).toArray();
         for (DriveLine line : state.lines()) {
-            double each = line.force(pedal, speed, share) / line.wheels().size(); // o diferencial divide por igual
-            for (int wheel : line.wheels()) {
-                push[wheel] += each;
-                total += Math.abs(each);
-            }
+            Traction.share(line, line.force(pedal, speed, share), grips, locked, push);
+        }
+        for (double f : push) {
+            total += Math.abs(f);
         }
         for (int i = 0; i < push.length && total > cap; i++) {
             push[i] *= cap / total;
@@ -1077,7 +1225,7 @@ public final class Vehicle {
         VehicleState state = cranking() ? VehicleState.STARTING : !running() ? VehicleState.OFF : spool < 1.0 ? VehicleState.STARTING
                 : body.velocity().length() < MOVING_SPEED ? VehicleState.READY : VehicleState.OPERATING;
         instruments = new Instruments(kind, state, warnings, speed, altitude, body.velocity().y(), heading < 0.0 ? heading + 360.0 : heading,
-                Math.toDegrees(now.pitch()), Math.toDegrees(now.roll()), throttle, watts / 1000.0, Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN, revs(body), kind == VehicleKind.SUBMARINE ? ballast.level() : Double.NaN, course() == null ? Double.NaN : Math.hypot(course().x() - body.position().x(), course().z() - body.position().z()), flight, gearbox.reading(), parts.wheels().isEmpty() ? Double.NaN : frame.ratio(), worstTire(), springs, hasAir() ? pressure : Double.NaN, ride);
+                Math.toDegrees(now.pitch()), Math.toDegrees(now.roll()), throttle, watts / 1000.0, Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN, revs(body), kind == VehicleKind.SUBMARINE ? ballast.level() : Double.NaN, course() == null ? Double.NaN : Math.hypot(course().x() - body.position().x(), course().z() - body.position().z()), flight, new GearReading(gearbox.reading().gear(), gearbox.reading().automatic(), gearbox.reading().released(), locked, parked), parts.wheels().isEmpty() ? Double.NaN : frame.ratio(), worstTire(), springs, hasAir() ? pressure : Double.NaN, ride, brakeHeat);
     }
 
     /** Giro do motor de um carro: preso as rodas, segue a velocidade; solto ou parado, o acelerador. */

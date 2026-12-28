@@ -69,6 +69,11 @@ public final class VehicleBuilder {
     private static final double SAME_AXLE = 0.1;
     private static final FluidProperties HYDROGEN = new FluidProperties(FluidPhase.GAS, 0, 0.002016, 8.8e-6, 14_300, 80, 3000);
 
+    /** Torque acima do que uma caixa aguenta a partir do qual vale avisar. */
+    static final double OVERLOADED = 1.05;
+    /** Freios frios que seguram menos que esta parte do peso sao fracos. */
+    private static final double WEAK_STOP = 0.4;
+
     private final SortedMap<GridPos, VehicleBlock> blocks;
     private final Drivetrain drivetrain;
     private final Set<GridPos> solid;
@@ -132,7 +137,7 @@ public final class VehicleBuilder {
         // sem barra ate o painel, a superficie fica parada, como uma asa sem curvatura
         List<LiftingSurface> wings = Stream.of(wingsOf(VehicleBlock.Kind.WING), loose).flatMap(m -> WingBuilder.build(m, solid).stream()).map(WingStrip::surface).map(this::tailplane).toList();
         List<GridPos> wheels = blocks.keySet().stream().filter(p -> blocks.get(p).kind() == VehicleBlock.Kind.WHEEL).toList();
-        VehicleParts parts = new VehicleParts(engines, jets(), thrusters(), count(VehicleBlock.Kind.GYRO), count(VehicleBlock.Kind.COMPRESSOR), wings, controls(movable, loose.keySet(), surfaces), aerostat(gasKg), null, wheels(wheels, steered), screws, rudders(steered), ballast(), driveSet(drive, wheels, propellers),
+        VehicleParts parts = new VehicleParts(engines, jets(), thrusters(), count(VehicleBlock.Kind.GYRO), count(VehicleBlock.Kind.COMPRESSOR), wings, controls(movable, loose.keySet(), surfaces), aerostat(gasKg), null, wheels(wheels, steered, drive.geared(), drive.tied(steered)), screws, rudders(steered), ballast(), driveSet(drive, wheels, propellers),
                 faults(lines, !loose.isEmpty()), watts);
         return new Built(parts, List.copyOf(propellers), lines, Map.copyOf(surfaces));
     }
@@ -142,7 +147,7 @@ public final class VehicleBuilder {
     }
 
     private DriveBuilder drive(Map<GridPos, DriveTrace.Node> nodes) {
-        return new DriveBuilder(blocks, nodes, axes);
+        return new DriveBuilder(blocks, nodes, drivetrain, axes);
     }
 
     /** @param propellers bloco de cada motor de helice */
@@ -171,7 +176,7 @@ public final class VehicleBuilder {
         }
         DriveSet.State released = state(open, wheels);
         boolean loosens = !cut.isEmpty() || driven(released) < driven(plain);
-        return new DriveSet(gears, loosens ? released : null, cut);
+        return new DriveSet(gears, loosens ? released : null, cut, drivetrain.lead(), drivetrain.byHand(), !drivetrain.cushions().isEmpty());
     }
 
     private static DriveSet.State state(DriveBuilder drive, List<GridPos> wheels) {
@@ -255,7 +260,11 @@ public final class VehicleBuilder {
         /** Suspensao a ar sem compressor. */
         NO_COMPRESSOR,
         /** Suspensao articulada sem outra na frente ou atras. */
-        LONE_BOGIE
+        LONE_BOGIE,
+        /** Motor forte demais para uma caixa ou diferencial. */
+        WEAK_DRIVE,
+        /** Freio fraco demais para o peso. */
+        WEAK_BRAKES
     }
 
     private static Advice ground(VehicleParts parts) {
@@ -285,7 +294,7 @@ public final class VehicleBuilder {
         }
         if (vehicle.kind() == VehicleKind.GROUND) {
             Advice links = ground(vehicle.parts());
-            return links != Advice.NONE ? links : vehicle.frame().ratio() > 1.0 ? Advice.WEAK_FRAME : vehicle.tireLoad(mass) > 1.0 ? Advice.WEAK_TIRES : vehicle.suspensionAdvice(mass);
+            return links != Advice.NONE ? links : vehicle.frame().ratio() > 1.0 ? Advice.WEAK_FRAME : vehicle.tireLoad(mass) > 1.0 ? Advice.WEAK_TIRES : vehicle.suspensionAdvice(mass) != Advice.NONE ? vehicle.suspensionAdvice(mass) : vehicle.overload() > OVERLOADED ? Advice.WEAK_DRIVE : vehicle.stopping(mass) < WEAK_STOP ? Advice.WEAK_BRAKES : Advice.NONE;
         }
         if (vehicle.kind().floats()) {
             if (vehicle.parts().screws().isEmpty()) {
@@ -479,7 +488,7 @@ public final class VehicleBuilder {
      * O veiculo vira em torno das rodas que nao viram, ou do meio se todas viram. Cada roda ligada ao painel vira conforme a distancia
      * ate ali: num caminhao de varios eixos o da ponta vira tudo, os seguintes menos, e os de tras desse ponto, ao contrario.
      */
-    private List<Wheel> wheels(List<GridPos> found, Set<GridPos> linked) {
+    private List<Wheel> wheels(List<GridPos> found, Set<GridPos> linked, Set<GridPos> geared, Set<GridPos> tied) {
         double[] along = found.stream().mapToDouble(p -> center(p).dot(axes.forward())).toArray();
         double[] fixed = found.stream().filter(p -> !linked.contains(p)).mapToDouble(p -> center(p).dot(axes.forward())).toArray();
         double pivot = Arrays.stream(fixed).average().orElseGet(() -> (Arrays.stream(along).max().orElse(0.0) + Arrays.stream(along).min().orElse(0.0)) / 2.0);
@@ -490,7 +499,7 @@ public final class VehicleBuilder {
             double steer = !linked.contains(pos) ? 0.0 : longest < SAME_AXLE ? 1.0 : (along[i] - pivot) / longest;
             Rig rig = blocks.get(pos).wheel().rig();
             steer *= rig == null ? 1.0 : rig.kind().steer();
-            out.add(Wheel.of(blocks.get(pos).wheel(), center(pos).fma(0.5, axes.up()), steer));
+            out.add(Wheel.of(blocks.get(pos).wheel(), center(pos).fma(0.5, axes.up()), steer).linked(geared.contains(pos), tied.contains(pos)));
         }
         return out;
     }

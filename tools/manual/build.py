@@ -23,7 +23,8 @@ def reach(state, side):
     if n in ('cockpit', 'vehicle_wheel', 'landing_gear'): return True
     return False
 JOINS = {'electric_cable': {'circuit_breaker', 'fuse_box', 'transformer', 'electric_lamp', 'electric_motor', 'motor_housing', 'industrial_motor_housing', 'generator', 'basic_battery', 'industrial_battery', 'crystal_battery', 'plasma_reactor', 'plasma_thruster', 'large_plasma_thruster', 'electric_heater'}, 'steam_pipe': {'boiler', 'steam_turbine'},
-         'fluid_pipe': {'boiler', 'fluid_valve', 'storage_tank', 'condenser', 'fluid_pump'}, 'steering_rod': {'cockpit', 'vehicle_wheel', 'landing_gear', 'control_surface', 'boat_rudder', 'sealed_rod'}}
+         'fluid_pipe': {'boiler', 'fluid_valve', 'storage_tank', 'condenser', 'fluid_pump'}, 'steering_rod': {'cockpit', 'vehicle_wheel', 'landing_gear', 'control_surface', 'boat_rudder', 'sealed_rod', 'steering_box', 'steering_shaft', 'tie_rod_end'}}
+JOINS['tie_rod_end'] = JOINS['steering_rod'] | {'steering_rod'}
 
 def joined(cells):
     """Preenche as pontas de canos, cabos e barras conforme os vizinhos."""
@@ -34,7 +35,7 @@ def joined(cells):
             ends = []
             for side, d in SIDES.items():
                 q = cells.get(tuple(a + b for a, b in zip(p, d))); opposite = [k for k, v in SIDES.items() if v == tuple(-x for x in d)][0]
-                on = q is not None and (name(q) == n or name(q) in JOINS[n] and (n == 'steering_rod' or reach(q.replace('boiler[', 'boiler[_for=' + ('steam' if n == 'steam_pipe' else 'water') + ',', 1), opposite)))
+                on = q is not None and (name(q) == n or name(q) in JOINS[n] and (n in ('steering_rod', 'tie_rod_end') or reach(q.replace('boiler[', 'boiler[_for=' + ('steam' if n == 'steam_pipe' else 'water') + ',', 1), opposite)))
                 ends.append(f'{side}={"plug" if on and n == "electric_cable" and name(q) != n else str(on).lower()}')
             s = f"{n}[{','.join(sorted(ends))}]"
         out[p] = s

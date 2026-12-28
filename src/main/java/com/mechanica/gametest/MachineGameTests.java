@@ -60,6 +60,12 @@ import com.mechanica.structures.vehicle.PilotActions;
 import com.mechanica.structures.vehicle.PilotKeys;
 import com.mechanica.structures.vehicle.Suspension;
 import com.mechanica.structures.vehicle.VehicleState;
+import com.mechanica.automation.actuator.GearboxKind;
+import com.mechanica.industrial.minecraft.GearCaseBlock;
+import com.mechanica.mechanical.grid.Differential;
+import com.mechanica.structures.minecraft.VehiclePartBlockEntity;
+import com.mechanica.structures.vehicle.Brake;
+import com.mechanica.structures.vehicle.GearReading;
 import com.mechanica.structures.vehicle.Damper;
 import com.mechanica.structures.vehicle.Spring;
 import com.mechanica.structures.vehicle.SuspensionKind;
@@ -1739,7 +1745,7 @@ public final class MachineGameTests {
         }).thenIdle(400).thenExecute(() -> {
             helper.assertTrue(manager.panel(id).air() > 0.7 && manager.panel(id).warnings().stream().noneMatch(w -> w == VehicleState.Warning.NO_PRESSURE), manager.panel(id).toString());
             height[0] = manager.records().get(id).state().position().y();
-            manager.control(id, PilotKeys.NONE, new PilotActions(false, 0, false, false, false, false, false, false, true));
+            manager.control(id, PilotKeys.NONE, new PilotActions(false, 0, false, false, false, false, false, false, true, false, false));
         }).thenIdle(100).thenExecute(() -> {
             double up = manager.records().get(id).state().position().y() - height[0];
             helper.assertTrue(up > 0.12 && up < 0.28, "subiu " + up);
@@ -1748,6 +1754,110 @@ public final class MachineGameTests {
             BlockPos box = back.result().positions().stream().map(LevelStructureView::toBlockPos).filter(p -> helper.getLevel().getBlockState(p).is(ModBlocks.AIR_COMPRESSOR.get())).findFirst().orElseThrow();
             helper.assertTrue(helper.getLevel().getBlockEntity(box).saveWithoutMetadata(helper.getLevel().registryAccess()).getDouble("air") > 0.4, "a pressao se perdeu");
         }).thenSucceed();
+    }
+
+    /** Freio e freio de estacionamento entram em qualquer roda, saem um por vez e caem com o desgaste. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 100)
+    public static void brakesFitAnyWheel(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        int x = 2;
+        for (Block wheel : new Block[] {ModBlocks.VEHICLE_WHEEL.get(), ModBlocks.SUSPENSIONS.get(SuspensionKind.INDEPENDENT).get()}) {
+            BlockPos hub = at(x);
+            x += 3;
+            helper.setBlock(hub, wheel);
+            ItemStack worn = new ItemStack(ModItems.BRAKES.get(Brake.DISC).get());
+            worn.setDamageValue(400);
+            player.setItemInHand(InteractionHand.MAIN_HAND, worn);
+            helper.useBlock(hub, player);
+            helper.assertTrue(worn.isEmpty() && click(helper, hub, player, ModItems.BRAKES.get(Brake.PARKING).get()) == 0, "nao encaixou");
+            helper.assertTrue(saved(helper, hub).getString("brake").equals("DISC") && saved(helper, hub).getBoolean("parking_brake") && Math.abs(saved(helper, hub).getDouble("brake_wear") - 0.4) < 1.0e-9, "" + saved(helper, hub));
+            helper.assertTrue(((VehiclePartBlockEntity) helper.getBlockEntity(hub)).getUpdateTag(helper.getLevel().registryAccess()).getString("brake").equals("DISC"), "o cliente nao ve o freio");
+            List<ItemStack> drops = Block.getDrops(helper.getBlockState(hub), helper.getLevel(), helper.absolutePos(hub), helper.getBlockEntity(hub));
+            helper.assertTrue(drops.size() == 3 && drops.stream().anyMatch(s -> s.is(ModItems.BRAKES.get(Brake.DISC).get()) && s.getDamageValue() == 400), "caiu " + drops);
+            player.setShiftKeyDown(true);
+            for (Brake b : new Brake[] {Brake.PARKING, Brake.DISC}) {
+                helper.useBlock(hub, player);
+                helper.assertTrue(player.getMainHandItem().is(ModItems.BRAKES.get(b).get()), "saiu " + player.getMainHandItem());
+                player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            }
+            player.setShiftKeyDown(false);
+            helper.assertTrue(((VehiclePartBlockEntity) helper.getBlockEntity(hub)).brakes() == 0, "sobrou freio");
+        }
+        helper.succeed();
+    }
+
+    /** Motor, caixa manual e diferencial entre as rodas: o freio de estacionamento segura, a marcha sobe so pela tecla, e tudo volta com os blocos. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 400)
+    public static void theDrivetrainDrivesAndTheParkingBrakeHolds(GameTestHelper helper) {
+        BlockPos cockpit = at(2).above();
+        for (int x = 3; x <= 4; x++) {
+            helper.setBlock(at(x), ModBlocks.VEHICLE_FRAME.get());
+        }
+        helper.setBlock(cockpit, ModBlocks.COCKPIT.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
+        helper.setBlock(at(3).above(), ModBlocks.VEHICLE_SEAT.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
+        helper.setBlock(at(2), ModBlocks.STEERING_BOX.get());
+        helper.setBlock(at(5), ModBlocks.VEHICLE_ENGINE.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
+        helper.setBlock(at(6), ModBlocks.GEARBOXES.get(GearboxKind.MANUAL).get().defaultBlockState().setValue(BlockStateProperties.FACING, Direction.EAST));
+        helper.setBlock(at(7), ModBlocks.DIFFERENTIALS.get(Differential.LOCKABLE).get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.COAL, 64));
+        helper.useBlock(at(5), player);
+        for (int x : new int[] {2, 7}) {
+            for (Direction side : new Direction[] {Direction.NORTH, Direction.SOUTH}) {
+                helper.setBlock(at(x).relative(side), ModBlocks.VEHICLE_WHEEL.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, side));
+                click(helper, at(x).relative(side), player, ModItems.BRAKES.get(Brake.PARKING).get());
+            }
+        }
+        helper.useBlock(cockpit, FakePlayerFactory.getMinecraft(helper.getLevel()));
+        StructureManager manager = StructureManager.get(helper.getLevel());
+        UUID id = loose(helper);
+        helper.assertTrue(id != null, "nao montou");
+        PilotKeys go = new PilotKeys(1, 0, 0);
+        PilotActions park = new PilotActions(false, 0, false, false, false, false, false, false, false, false, true);
+        double[] from = new double[1];
+        helper.startSequence().thenIdle(20).thenExecute(() -> manager.control(id, PilotKeys.NONE, new PilotActions(true, 0, false))).thenIdle(60).thenExecute(() -> {
+            manager.control(id, PilotKeys.NONE, park);
+            from[0] = manager.records().get(id).state().position().x();
+        }).thenExecuteFor(20, () -> manager.control(id, go, PilotActions.NONE)).thenExecute(() -> {
+            helper.assertTrue(manager.panel(id).gears().parked() && Math.abs(manager.records().get(id).state().position().x() - from[0]) < 0.05, "andou preso: " + manager.panel(id));
+            manager.control(id, go, new PilotActions(false, 1, false, false, false, false, false, false, false, true, true));
+        }).thenExecuteFor(30, () -> manager.control(id, go, PilotActions.NONE)).thenExecute(() -> {
+            GearReading g = manager.panel(id).gears();
+            helper.assertTrue(g.equals(new GearReading(2, false, false, true, false)), "" + g);
+            helper.assertTrue(from[0] - manager.records().get(id).state().position().x() > 0.3, "nao andou: " + manager.panel(id)); // a frente e o oeste
+            helper.assertTrue(manager.panel(id).warnings().stream().noneMatch(w -> w == VehicleState.Warning.NO_DRIVE || w == VehicleState.Warning.JAMMED), "" + manager.panel(id));
+            manager.control(id, PilotKeys.NONE, park);
+        }).thenIdle(40).thenExecute(() -> {
+            StructureManager.Disassembly back = manager.disassemble(id);
+            helper.assertTrue(back.result() != null && back.result().status() == DisassemblyResult.Status.PLACED, "nao desmontou");
+            CompoundTag wheel = back.result().positions().stream().map(LevelStructureView::toBlockPos).filter(p -> helper.getLevel().getBlockState(p).is(ModBlocks.VEHICLE_WHEEL.get())).findFirst()
+                    .map(p -> helper.getLevel().getBlockEntity(p).saveWithoutMetadata(helper.getLevel().registryAccess())).orElseThrow();
+            helper.assertTrue(wheel.getBoolean("parking_brake") && wheel.getDouble("parked") == 1.0, "" + wheel);
+        }).thenSucceed();
+    }
+
+    /** Numa fabrica: a redutora divide a rotacao por tres, e o diferencial gira os dois lados na metade. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 200)
+    public static void gearCasesTurnTheFactoryShaft(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        helper.setBlock(at(2), ModBlocks.FUEL_ENGINE.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
+        helper.setBlock(at(3), ModBlocks.GEAR_CASES.get(GearCaseBlock.Kind.REDUCTION).get().defaultBlockState().setValue(BlockStateProperties.FACING, Direction.EAST));
+        helper.setBlock(at(4), ModBlocks.SHAFT.get().defaultBlockState().setValue(AxisPartBlock.AXIS, Direction.Axis.X));
+        helper.setBlock(at(5), ModBlocks.DIFFERENTIALS.get(Differential.OPEN).get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
+        for (Direction side : new Direction[] {Direction.NORTH, Direction.SOUTH}) {
+            helper.setBlock(at(5).relative(side), ModBlocks.SHAFT.get().defaultBlockState().setValue(AxisPartBlock.AXIS, Direction.Axis.Z));
+        }
+        click(helper, at(2), player, Items.COAL_BLOCK);
+        helper.succeedWhen(() -> {
+            double in = rate(helper, at(2));
+            double middle = rate(helper, at(4));
+            helper.assertTrue(in > 5.0 && Math.abs(middle / in - 1.0 / 3.0) < 1.0e-6, in + " e " + middle);
+            helper.assertTrue(Math.abs(rate(helper, at(5).north()) / middle - 0.5) < 1.0e-6 && Math.abs(rate(helper, at(5).south()) / middle - 0.5) < 1.0e-6, "os lados giram diferente");
+        });
+    }
+
+    private static double rate(GameTestHelper helper, BlockPos pos) {
+        return Math.abs(((ShaftNodeBlockEntity) helper.getBlockEntity(pos)).shaftState().omega());
     }
 
     /** Clica com um item; retorna quantos sobraram na mao. */

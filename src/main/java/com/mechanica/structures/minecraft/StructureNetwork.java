@@ -55,7 +55,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 /** Pacotes das estruturas. O cliente nunca informa estado: so pede para sentar e diz que teclas o piloto aperta. */
 public final class StructureNetwork {
     private static final double FUEL_REACH = 8.0;
-    private static final String VERSION = "15";
+    private static final String VERSION = "16";
     /** Limite de memoria ao ler o NBT recebido. */
     private static final long MAX_NBT_BYTES = 64L * 1024 * 1024;
 
@@ -156,9 +156,11 @@ public final class StructureNetwork {
                     buf.writeBoolean(p.actions.flaps());
                     buf.writeBoolean(p.actions.autopilot());
                     buf.writeBoolean(p.actions.ride());
+                    buf.writeBoolean(p.actions.lock());
+                    buf.writeBoolean(p.actions.park());
                 },
                 buf -> new KeysPayload(new PilotKeys(buf.readByte(), buf.readByte(), buf.readByte()),
-                        new PilotActions(buf.readBoolean(), buf.readByte(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean())));
+                        new PilotActions(buf.readBoolean(), buf.readByte(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean())));
 
         @Override
         public Type<KeysPayload> type() {
@@ -388,8 +390,8 @@ public final class StructureNetwork {
     /** Envia blocos (sem inventarios) e a pose atual a quem comecou a ver a estrutura. */
     static void sendAll(ServerPlayer player, StructureEntity entity, StructureRecord<BlockSnapshot> record) {
         TreeMap<GridPos, AssembledStructure.Part<BlockSnapshot>> visual = new TreeMap<>();
-        record.structure().parts().forEach((pos, part) -> { // so polias e cardas mandam dados: para onde vai a ligacao
-            CompoundTag data = LinkedShaftBlockEntity.links(part.block().state()) ? part.block().data() : null;
+        record.structure().parts().forEach((pos, part) -> { // so mandam dados as polias e cardas, para onde vai a ligacao, e as rodas, que freio tem
+            CompoundTag data = LinkedShaftBlockEntity.links(part.block().state()) ? part.block().data() : part.block().state().getBlock() instanceof WheelBlock ? VehiclePartBlockEntity.visible(part.block().data()) : null;
             visual.put(pos, new AssembledStructure.Part<>(part.traits(), new BlockSnapshot(part.block().state(), data)));
         });
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
@@ -434,7 +436,7 @@ public final class StructureNetwork {
         if (entity != null) {
             entity.setVisibleBlocks(entity.visibleBlocks().stream().map(b -> {
                 Integer id = p.changed.get(b.pos());
-                return id == null ? b : new StructureEntity.VisibleBlock(b.pos(), Block.stateById(id), b.part(), b.turn(), b.spring(), b.covered());
+                return id == null ? b : new StructureEntity.VisibleBlock(b.pos(), Block.stateById(id), b.part(), b.turn(), b.spring(), b.covered(), b.brakes());
             }).toList(), entity.motions());
         }
     }
@@ -529,7 +531,7 @@ public final class StructureNetwork {
                 }
             }
             if (open) {
-                out.add(new StructureEntity.VisibleBlock(pos, part.block().state(), spins.getOrDefault(pos, -1), turns.getOrDefault(pos, -1), springs.getOrDefault(pos, -1), covered));
+                out.add(new StructureEntity.VisibleBlock(pos, part.block().state(), spins.getOrDefault(pos, -1), turns.getOrDefault(pos, -1), springs.getOrDefault(pos, -1), covered, VehiclePartBlockEntity.brakes(part.block().data())));
             }
         });
         return out;

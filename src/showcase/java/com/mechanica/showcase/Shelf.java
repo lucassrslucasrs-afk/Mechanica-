@@ -7,7 +7,16 @@ import com.mechanica.structures.minecraft.ModularChassisBlock;
 import com.mechanica.structures.minecraft.WheelBlock;
 import com.mechanica.structures.minecraft.SuspensionBlock;
 import com.mechanica.structures.vehicle.SuspensionKind;
+import com.mechanica.registry.ModItems;
+import com.mechanica.structures.vehicle.Brake;
 import com.mechanica.structures.vehicle.Tire;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -30,7 +39,23 @@ final class Shelf {
     }
 
     /** Todos os pneus em duas fileiras, e os chassis, inteiros e tortos. */
-    static void parts(ServerLevel level) {
+    static void parts(ServerLevel level, ServerPlayer player) {
+        int n = 0;
+        List<Block> boxes = new ArrayList<>();
+        ModBlocks.GEARBOXES.values().forEach(b -> boxes.add(b.get()));
+        ModBlocks.GEAR_CASES.values().forEach(b -> boxes.add(b.get()));
+        ModBlocks.DIFFERENTIALS.values().forEach(b -> boxes.add(b.get()));
+        boxes.add(ModBlocks.STEERING_BOX.get());
+        boxes.add(ModBlocks.STEERING_SHAFT.get());
+        boxes.add(ModBlocks.TIE_ROD_END.get());
+        for (Block b : boxes) {
+            level.setBlock(new BlockPos(PARTS_X + 2 * n++, GROUND, Z + 34), b.defaultBlockState(), Block.UPDATE_ALL);
+        }
+        for (Brake b : Brake.values()) { // vistos pelo lado do veiculo
+            BlockPos pos = new BlockPos(PARTS_X + 2 * b.ordinal(), GROUND + 1, Z + 46);
+            level.setBlock(pos, ModBlocks.VEHICLE_WHEEL.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH), Block.UPDATE_ALL);
+            level.getBlockState(pos).useItemOn(new ItemStack(ModItems.BRAKES.get(b).get()), level, player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
+        }
         int i = 0;
         for (Tire t : Tire.values()) {
             if (!t.isPlain()) {

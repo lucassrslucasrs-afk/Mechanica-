@@ -65,7 +65,13 @@ public enum VehicleState {
         /** Bolsas de ar vazias. */
         NO_PRESSURE,
         /** Suspensao articulada sozinha. */
-        LONE_BOGIE
+        LONE_BOGIE,
+        /** Uma caixa ou diferencial patina: o motor e forte demais para ela. */
+        WEAK_DRIVE,
+        /** Freios quentes: seguram menos ate esfriar. */
+        HOT_BRAKES,
+        /** Freio quase no fim. */
+        WORN_BRAKES
     }
 
     public String translationKey() {

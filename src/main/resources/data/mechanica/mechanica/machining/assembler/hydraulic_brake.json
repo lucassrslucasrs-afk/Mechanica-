@@ -1,0 +1,25 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:disc_brake",
+      "count": 2
+    },
+    {
+      "item": "mechanica:valve",
+      "count": 1
+    },
+    {
+      "item": "mechanica:copper_plate",
+      "count": 2
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:hydraulic_brake",
+      "count": 2
+    }
+  ],
+  "energy_j": 34000.0,
+  "tolerance_mm": 0.2
+}

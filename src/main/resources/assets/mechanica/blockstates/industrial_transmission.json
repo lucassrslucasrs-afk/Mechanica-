@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mechanica:block/industrial_transmission"
+    },
+    "facing=east": {
+      "model": "mechanica:block/industrial_transmission",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mechanica:block/industrial_transmission",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanica:block/industrial_transmission",
+      "y": 270
+    },
+    "facing=down": {
+      "model": "mechanica:block/industrial_transmission",
+      "x": 90
+    },
+    "facing=up": {
+      "model": "mechanica:block/industrial_transmission",
+      "x": 270
+    }
+  }
+}

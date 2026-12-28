@@ -6,7 +6,9 @@ import com.mechanica.electrical.minecraft.BatteryItem;
 import com.mechanica.industrial.minecraft.DriveshaftItem;
 import com.mechanica.mechanical.grid.BeltKind;
 import com.mechanica.progression.manual.ManualItem;
+import com.mechanica.structures.minecraft.BrakeItem;
 import com.mechanica.structures.minecraft.DamperItem;
+import com.mechanica.structures.vehicle.Brake;
 import com.mechanica.structures.minecraft.SpringItem;
 import com.mechanica.structures.minecraft.StrongGlueItem;
 import com.mechanica.structures.minecraft.TireItem;
@@ -85,6 +87,7 @@ public final class ModItems {
     public static final Map<Tire, DeferredItem<TireItem>> TIRES = new EnumMap<>(Tire.class);
     public static final Map<Spring, DeferredItem<SpringItem>> SPRINGS = new EnumMap<>(Spring.class);
     public static final Map<Damper, DeferredItem<DamperItem>> DAMPERS = new EnumMap<>(Damper.class);
+    public static final Map<Brake, DeferredItem<BrakeItem>> BRAKES = new EnumMap<>(Brake.class);
 
     static {
         for (Tire tire : Tire.values()) {
@@ -94,6 +97,9 @@ public final class ModItems {
         }
         for (Spring spring : Spring.values()) {
             SPRINGS.put(spring, REGISTER.registerItem(spring.id(), p -> new SpringItem(spring, p)));
+        }
+        for (Brake brake : Brake.values()) {
+            BRAKES.put(brake, REGISTER.registerItem(brake.id(), p -> new BrakeItem(brake, p)));
         }
         for (Damper damper : Damper.values()) {
             DAMPERS.put(damper, REGISTER.registerItem(damper.id(), p -> new DamperItem(damper, p)));
@@ -206,11 +212,17 @@ public final class ModItems {
         ModBlocks.SUSPENSIONS.values().forEach(REGISTER::registerSimpleBlockItem);
         REGISTER.registerSimpleBlockItem(ModBlocks.AIR_COMPRESSOR);
         REGISTER.registerSimpleBlockItem(ModBlocks.STEERING_ROD);
+        REGISTER.registerSimpleBlockItem(ModBlocks.TIE_ROD_END);
+        REGISTER.registerSimpleBlockItem(ModBlocks.STEERING_BOX);
+        REGISTER.registerSimpleBlockItem(ModBlocks.STEERING_SHAFT);
         REGISTER.registerSimpleBlockItem(ModBlocks.ENVELOPE);
         REGISTER.registerSimpleBlockItem(ModBlocks.SENSOR);
         REGISTER.registerSimpleBlockItem(ModBlocks.CLUTCH);
         REGISTER.registerSimpleBlockItem(ModBlocks.SPEED_CONTROLLER);
         REGISTER.registerSimpleBlockItem(ModBlocks.HEAVY_GEARBOX);
+        ModBlocks.GEARBOXES.values().forEach(REGISTER::registerSimpleBlockItem);
+        ModBlocks.GEAR_CASES.values().forEach(REGISTER::registerSimpleBlockItem);
+        ModBlocks.DIFFERENTIALS.values().forEach(REGISTER::registerSimpleBlockItem);
         REGISTER.registerSimpleBlockItem(ModBlocks.MACHINE_CONTROLLER);
         REGISTER.registerSimpleBlockItem(ModBlocks.LOGIC_MODULE);
         REGISTER.registerSimpleBlockItem(ModBlocks.CONTROLLER);

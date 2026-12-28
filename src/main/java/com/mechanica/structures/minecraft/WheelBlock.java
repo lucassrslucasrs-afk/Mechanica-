@@ -4,7 +4,9 @@ import com.mechanica.registry.ModItems;
 import com.mechanica.registry.ModSounds;
 import com.mechanica.structures.vehicle.Suspension;
 import com.mechanica.structures.vehicle.VehicleBlock;
+import com.mechanica.structures.vehicle.Brake;
 import com.mechanica.structures.vehicle.Tire;
+import net.minecraft.network.chat.MutableComponent;
 import com.mechanica.structures.vehicle.WheelSize;
 import com.mechanica.structures.vehicle.WheelSpec;
 import com.mechanica.world.effect.Effects;
@@ -41,7 +43,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * Roda com suspensao. O eixo aponta para {@code facing}, de lado em relacao a frente do veiculo. Um clique com a mao vazia troca a
- * suspensao, e com um pneu, o encaixa. Agachado, tira o pneu ou, na roda simples, troca o tamanho. O trem de pouso e uma roda pequena numa perna que se recolhe para dentro do bloco.
+ * suspensao, e com um pneu ou freio, o encaixa. Agachado, tira o pneu, depois os freios ou, na roda simples, troca o tamanho. O trem de pouso e uma roda pequena numa perna que se recolhe para dentro do bloco.
  */
 public class WheelBlock extends HorizontalDirectionalBlock implements VehiclePart, EntityBlock {
     /** Indice em {@link Tire}. */
@@ -76,7 +78,7 @@ public class WheelBlock extends HorizontalDirectionalBlock implements VehiclePar
 
     /** @param data dados do bloco, ou nulo */
     WheelSpec spec(BlockState state, CompoundTag data) {
-        return new WheelSpec(tire(state), Suspension.values()[state.getValue(SPRING)], folds);
+        return new WheelSpec(tire(state), Suspension.values()[state.getValue(SPRING)], folds).with(VehiclePartBlockEntity.brake(data), VehiclePartBlockEntity.parking(data));
     }
 
     VehicleBlock vehicleBlock(BlockState state, CompoundTag data) {
@@ -109,17 +111,66 @@ public class WheelBlock extends HorizontalDirectionalBlock implements VehiclePar
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide) {
             if (player.isShiftKeyDown() && !folds) {
-                resize(state, level, pos, player);
+                if (!takeBrake(state, level, pos, player)) {
+                    resize(state, level, pos, player);
+                }
             } else {
                 level.setBlock(pos, state.cycle(SPRING), Block.UPDATE_ALL);
                 Effects.play(level, pos, ModSounds.ADJUST, 0.6F, 1.0F);
             }
             WheelSpec spec = spec(level.getBlockState(pos));
             Component spring = Component.translatable("vehicle.mechanica.suspension." + spec.suspension().name().toLowerCase(Locale.ROOT));
-            player.displayClientMessage(spec.tire().isPlain() ? Component.translatable("vehicle.mechanica.wheel", spec.tire().diameter(), spring)
-                    : Component.translatable("vehicle.mechanica.wheel.fitted", name(spec.tire()), Math.round(100.0 * wear(level, pos)), spring), true);
+            player.displayClientMessage((spec.tire().isPlain() ? Component.translatable("vehicle.mechanica.wheel", spec.tire().diameter(), spring)
+                    : Component.translatable("vehicle.mechanica.wheel.fitted", name(spec.tire()), Math.round(100.0 * wear(level, pos)), spring)).append(brakes(level, pos)), true);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    /** Texto com os freios encaixados, para vir depois do resto. */
+    static MutableComponent brakes(Level level, BlockPos pos) {
+        MutableComponent out = Component.empty();
+        if (level.getBlockEntity(pos) instanceof VehiclePartBlockEntity b && b.brakes() != 0) {
+            out.append(". ");
+            if (b.brake() != null) {
+                Component name = ModItems.BRAKES.get(b.brake()).get().getDescription();
+                out.append(b.brakeWear() < 0.01 ? name : Component.translatable("vehicle.mechanica.rig.worn", name, Math.round(100.0 * b.brakeWear())));
+            }
+            if (b.parking()) {
+                out.append(b.brake() == null ? "" : ", ").append(ModItems.BRAKES.get(Brake.PARKING).get().getDescription());
+            }
+        }
+        return out;
+    }
+
+    /** Agachado e sem pneu, tira um freio por vez: primeiro o de estacionamento. @return havia algum */
+    static boolean takeBrake(BlockState state, Level level, BlockPos pos, Player player) {
+        if (!tire(state).isPlain() || !(level.getBlockEntity(pos) instanceof VehiclePartBlockEntity b) || b.brakes() == 0) {
+            return false;
+        }
+        Brake out = b.parking() ? Brake.PARKING : b.brake();
+        player.getInventory().placeItemBackInInventory(WornItem.stack(ModItems.BRAKES.get(out).get(), b.parking() ? 0.0 : b.brakeWear()));
+        b.setBrakes(b.parking() ? b.brake() : null, b.parking() ? b.brakeWear() : 0.0, false);
+        Effects.play(level, pos, ModSounds.ADJUST, 0.6F, 0.8F);
+        return true;
+    }
+
+    /** Encaixa um freio, no lugar do que estiver ali. */
+    private static void fitBrake(ItemStack stack, Brake brake, Level level, BlockPos pos, Player player) {
+        if (!(level.getBlockEntity(pos) instanceof VehiclePartBlockEntity b)) {
+            return;
+        }
+        boolean hand = brake == Brake.PARKING;
+        double wear = WornItem.wear(stack);
+        Component name = stack.getHoverName();
+        ItemStack back = hand ? b.parking() ? WornItem.stack(ModItems.BRAKES.get(brake).get(), 0.0) : ItemStack.EMPTY
+                : b.brake() == null ? ItemStack.EMPTY : WornItem.stack(ModItems.BRAKES.get(b.brake()).get(), b.brakeWear());
+        stack.consume(1, player);
+        if (!back.isEmpty() && !player.hasInfiniteMaterials()) {
+            player.getInventory().placeItemBackInInventory(back);
+        }
+        b.setBrakes(hand ? b.brake() : brake, hand ? b.brakeWear() : wear, hand || b.parking());
+        Effects.play(level, pos, ModSounds.HOLD, 0.7F, 1.0F);
+        player.displayClientMessage(Component.translatable("vehicle.mechanica.tire.fitted", name), true);
     }
 
     /** Tira o pneu ou, na roda simples, troca o tamanho. */
@@ -151,6 +202,12 @@ public class WheelBlock extends HorizontalDirectionalBlock implements VehiclePar
     /** Encaixa um pneu no lugar do que estiver ali. */
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (!folds && stack.getItem() instanceof BrakeItem item) {
+            if (!level.isClientSide) {
+                fitBrake(stack, item.brake(), level, pos, player);
+            }
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
         if (folds || !(stack.getItem() instanceof TireItem item)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
@@ -178,6 +235,14 @@ public class WheelBlock extends HorizontalDirectionalBlock implements VehiclePar
         Tire tire = spec(state).tire();
         if (!tire.isPlain() && !out.isEmpty()) {
             out.add(TireItem.stack(tire, params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof VehiclePartBlockEntity b ? b.wear() : 0.0));
+        }
+        if (!out.isEmpty() && params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof VehiclePartBlockEntity b) {
+            if (b.brake() != null) {
+                out.add(WornItem.stack(ModItems.BRAKES.get(b.brake()).get(), b.brakeWear()));
+            }
+            if (b.parking()) {
+                out.add(WornItem.stack(ModItems.BRAKES.get(Brake.PARKING).get(), 0.0));
+            }
         }
         return out;
     }

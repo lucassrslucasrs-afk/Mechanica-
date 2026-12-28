@@ -3,6 +3,7 @@ package com.mechanica.client.render;
 import com.mechanica.registry.ModBlocks;
 import com.mechanica.industrial.minecraft.WaterWheelBlock;
 import com.mechanica.structures.minecraft.PropellerBlock;
+import com.mechanica.structures.minecraft.VehiclePartBlockEntity;
 import com.mechanica.structures.minecraft.WheelBlock;
 import com.mechanica.structures.vehicle.Wheel;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -37,6 +38,6 @@ public final class MovingPartRenderer<T extends BlockEntity> implements BlockEnt
 
     @Override
     public void render(T block, float partialTick, PoseStack poses, MultiBufferSource buffers, int light, int overlay) {
-        PartDrawer.draw(block.getBlockState(), block.getBlockPos(), partialTick, poses, buffers, light, overlay);
+        PartDrawer.draw(block.getBlockState(), block instanceof VehiclePartBlockEntity part ? part.brakes() : 0, block.getBlockPos(), partialTick, poses, buffers, light, overlay);
     }
 }

@@ -7,14 +7,15 @@ import java.util.function.ToDoubleFunction;
  * para o manual, e descer da primeira volta ao automatico.
  */
 final class Gearbox {
-    /** Tempo sem forca enquanto a marcha entra (s). */
-    static final double SHIFT_SECONDS = 0.3;
     /** Tempo minimo entre duas trocas automaticas (s). */
     private static final double SETTLE_SECONDS = 1.0;
     /** O automatico so troca se a marcha de agora empurra menos que isto da melhor. */
     private static final double GOOD_ENOUGH = 0.9;
     /** Entre marchas que empurram quase o mesmo, fica a mais rapida. */
     private static final double SAME = 0.98;
+
+    /** Com um acoplamento na linha, esta parte da forca continua durante a troca. */
+    private static final double CUSHIONED = 0.5;
 
     private final DriveSet set;
     private int gear;
@@ -25,7 +26,7 @@ final class Gearbox {
 
     Gearbox(DriveSet set) {
         this.set = set;
-        this.automatic = fitted();
+        this.automatic = fitted() && !set.byHand();
     }
 
     private boolean fitted() {
@@ -50,6 +51,11 @@ final class Gearbox {
         return shifting > 0.0;
     }
 
+    /** Parte da forca que ainda chega as rodas agora. */
+    double passes() {
+        return !shifting() ? 1.0 : set.cushioned() ? CUSHIONED : 0.0;
+    }
+
     void toggleClutch() {
         released = !released && set.released() != null;
     }
@@ -60,7 +66,7 @@ final class Gearbox {
             return;
         }
         if (way < 0 && gear == 0) {
-            automatic = true;
+            automatic = !set.byHand();
             return;
         }
         automatic = false;
@@ -70,7 +76,7 @@ final class Gearbox {
     private void change(int to) {
         if (to != gear) {
             gear = to;
-            shifting = SHIFT_SECONDS;
+            shifting = set.shiftSeconds();
             settled = 0.0;
         }
     }

@@ -192,7 +192,9 @@ public final class StructureManager {
                 for (int i = 0; i < wheels.size(); i++) {
                     CompoundTag tag = structure.parts().get(wheels.get(i)).block().data();
                     vehicle.setWear(i, VehiclePartBlockEntity.read(tag, VehiclePartBlockEntity.WEAR), VehiclePartBlockEntity.read(tag, VehiclePartBlockEntity.SPRING_WEAR), VehiclePartBlockEntity.read(tag, VehiclePartBlockEntity.DAMPER_WEAR));
+                    vehicle.setBrakeWear(i, VehiclePartBlockEntity.read(tag, VehiclePartBlockEntity.BRAKE_WEAR));
                 }
+                vehicle.setParked(wheels.stream().anyMatch(p -> VehiclePartBlockEntity.read(structure.parts().get(p).block().data(), VehiclePartBlockEntity.PARKED) > 0.0));
                 this.compressors = blocks.entrySet().stream().filter(e -> e.getValue().kind() == VehicleBlock.Kind.COMPRESSOR).map(Map.Entry::getKey).toList();
                 vehicle.setPressure(compressors.stream().mapToDouble(p -> VehiclePartBlockEntity.read(structure.parts().get(p).block().data(), VehiclePartBlockEntity.AIR)).max().orElse(0.0));
                 weigh();
@@ -230,14 +232,20 @@ public final class StructureManager {
                 Map<GridPos, Double> tires = new LinkedHashMap<>();
                 Map<GridPos, Double> springs = new LinkedHashMap<>();
                 Map<GridPos, Double> dampers = new LinkedHashMap<>();
+                Map<GridPos, Double> brakes = new LinkedHashMap<>();
+                Map<GridPos, Double> parked = new LinkedHashMap<>();
                 for (int i = 0; i < wheels.size(); i++) {
                     tires.put(wheels.get(i), vehicle.wear(i));
                     springs.put(wheels.get(i), vehicle.springWear(i));
                     dampers.put(wheels.get(i), vehicle.damperWear(i));
+                    brakes.put(wheels.get(i), vehicle.brakeWear(i));
+                    parked.put(wheels.get(i), vehicle.parked() ? 1.0 : 0.0);
                 }
                 stores.write(VehiclePartBlockEntity.WEAR, tires);
                 stores.write(VehiclePartBlockEntity.SPRING_WEAR, springs);
                 stores.write(VehiclePartBlockEntity.DAMPER_WEAR, dampers);
+                stores.write(VehiclePartBlockEntity.BRAKE_WEAR, brakes);
+                stores.write(VehiclePartBlockEntity.PARKED, parked);
                 Map<GridPos, Double> air = new LinkedHashMap<>();
                 compressors.forEach(p -> air.put(p, vehicle.pressure()));
                 stores.write(VehiclePartBlockEntity.AIR, air);
@@ -655,6 +663,12 @@ public final class StructureManager {
         }
         if (actions.ride() && a.vehicle.nextRide()) {
             Effects.play(level, new Vec3(a.body.position().x(), a.body.position().y(), a.body.position().z()), ModSounds.STEAM, 0.7F, 1.0F);
+        }
+        if (actions.lock() && a.vehicle.toggleLock()) {
+            Effects.play(level, new Vec3(a.body.position().x(), a.body.position().y(), a.body.position().z()), ModSounds.CLUTCH, 0.9F, 0.8F);
+        }
+        if (actions.park() && a.vehicle.togglePark()) {
+            Effects.play(level, new Vec3(a.body.position().x(), a.body.position().y(), a.body.position().z()), ModSounds.ADJUST, 1.0F, a.vehicle.parked() ? 0.7F : 1.1F);
         }
         if (actions.autopilot() && a.entity != null && a.entity.pilot() instanceof ServerPlayer pilot) {
             pilot.displayClientMessage(autopilot(a), true);
