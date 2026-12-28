@@ -1,5 +1,7 @@
 package com.mechanica.client.structure;
 
+import org.lwjgl.glfw.GLFW;
+import net.minecraft.client.KeyMapping;
 import com.mechanica.client.ClientConfig;
 import com.mechanica.registry.ModInstruments;
 import com.mechanica.structures.entity.StructureEntity;
@@ -67,6 +69,17 @@ final class VehicleHud {
         return (int) Math.round(OPAQUE * ClientConfig.HUD_OPACITY.getAsDouble()) << ALPHA_SHIFT | GLASS;
     }
 
+    /** As setas do teclado tem nomes compridos demais para o painel. */
+    private static Component shortName(KeyMapping key) {
+        return switch (key.getKey().getValue()) {
+            case GLFW.GLFW_KEY_UP -> Component.literal("↑");
+            case GLFW.GLFW_KEY_DOWN -> Component.literal("↓");
+            case GLFW.GLFW_KEY_RIGHT -> Component.literal("→");
+            case GLFW.GLFW_KEY_LEFT -> Component.literal("←");
+            default -> key.getTranslatedKeyMessage();
+        };
+    }
+
     /** Que teclas mexem em cada junta, e o angulo dela. */
     private static List<Line> arms(StructureEntity entity) {
         Limbs limbs = entity.replica() == null ? null : entity.replica().limbs();
@@ -78,7 +91,7 @@ final class VehicleHud {
             Joint k = limbs.joints().get(j);
             long degrees = Math.round(Math.toDegrees(Math.IEEEremainder(limbs.angle(j), 2.0 * Math.PI)));
             out.add(new Line(k.kind().steered() ? Component.translatable("vehicle.mechanica.joint.bend", degrees)
-                    : Component.translatable("vehicle.mechanica.joint.hud." + k.kind().name().toLowerCase(Locale.ROOT), degrees, VehicleInput.ARMS.get(2 * k.channel()).getTranslatedKeyMessage(), VehicleInput.ARMS.get(2 * k.channel() + 1).getTranslatedKeyMessage()), NORMAL));
+                    : Component.translatable("vehicle.mechanica.joint.hud." + k.kind().name().toLowerCase(Locale.ROOT), degrees, shortName(VehicleInput.ARMS.get(2 * k.channel())), shortName(VehicleInput.ARMS.get(2 * k.channel() + 1))), NORMAL));
         }
         return out;
     }

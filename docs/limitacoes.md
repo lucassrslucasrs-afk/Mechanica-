@@ -56,6 +56,11 @@
 - Num carro leve em chão bom, bloquear o diferencial não muda a arrancada: quem a limita é a proteção contra empinar.
 - Uma esteira fica sempre reta e no nível dos blocos: não há esteira inclinada na frente, nem triangular.
 - Os eixos entre o diferencial e as motrizes giram na velocidade do veículo: girando no lugar, só as esteiras aparecem rodando.
+- As partes de um veículo articulado só se mexem com um piloto sentado e o veículo montado. Não há engate para reboque.
+- Hélices, asas, motores a jato e o casco de um barco contam como se estivessem retos: ponha-os na parte das rodas, e não num braço.
+- Uma parte do veículo atravessa um pouco a outra perto da articulação, para as quinas poderem girar.
+- Um veículo com envelope de gás não se dobra.
+- O braço empurra corpos e criaturas, mas ainda não cava nem agarra.
 - Esteiras não estragam o chão nem deixam marca.
 - O peso do freio encaixado não entra no peso do veículo.
 

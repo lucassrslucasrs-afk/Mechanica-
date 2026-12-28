@@ -135,7 +135,7 @@ final class TestDrive {
             // ergue, gira, dobra a ponta e desce ate encostar
             new Ride("guindaste", 1480, 2, 11.0F, 60.0F, List.of(new Leg(60, 0, 0, 0, 5), Leg.arm(24, 12, 1, 0, 0), Leg.arm(50, 25, 0, 1, 0), Leg.arm(30, 15, 0, 0, -1), Leg.arm(50, 25, 0, -1, 1), Leg.arm(120, 30, -1, 0, 0))));
     /** Nestes, o painel aparece. */
-    private static final Set<String> PANEL = Set.of("marchas", "seco", "montado", "eletrico", "fervendo", "gerador", "submarino", "bimotor", "jato", "nave", "verga", "trator", "molas", "solto", "balanca", "ar", "atola", "preso", "quatro", "freia", "esteira", "duplo", "dobra", "guindaste");
+    private static final Set<String> PANEL = Set.of("marchas", "seco", "montado", "eletrico", "fervendo", "gerador", "submarino", "bimotor", "jato", "nave", "verga", "trator", "molas", "solto", "balanca", "ar", "atola", "preso", "quatro", "freia", "esteira", "duplo", "dobra");
     /** Roda so estes, se alguem pediu: a mensagem do envio tem [so:nome,nome]. */
     private static final Set<String> ONLY = only(System.getenv("VITRINE_MSG"));
 

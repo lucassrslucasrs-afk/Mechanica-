@@ -16,6 +16,7 @@ Construa com blocos, clique no **painel de comando** e pilote. A frente do veíc
 - **Farol:** ilumina para onde ele olha. No chão, um clique o acende; pilotando, `J` acende ou apaga todos.
 - **Suspensões por peças** e **compressor de ar:** ver [Suspensão por peças](#suspensão-por-peças).
 - **Rodas, elos e estrutura de esteira:** ver [Esteiras](#esteiras).
+- **Articulação de chassi, junta de braço e base giratória:** ver [Articulações e braços](#articulações-e-braços).
 - **Buzina:** clique no chão, ou `N` pilotando.
 - **Porta-malas** (20 kg): um baú de 27 espaços que abre com um clique mesmo montado e andando. O que está dentro não pesa.
 - **Casco de barco** e **proa de barco** (14 e 10 kg): seguram a água e se pintam com corante. A proa avança por cima da água. **Eixo vedado:** eixo que atravessa o casco sem furá-lo.
@@ -238,6 +239,31 @@ Entre as rodas, o peso dobra o veículo como uma tábua entre duas cadeiras. O j
 - **Modular:** liga-se sozinho às peças vizinhas, em qualquer desenho. Clique com a chapa para reforçar.
 - Só vale para quem anda no chão: barcos, aviões e naves não entortam.
 
+## Articulações e braços
+Com o veículo montado, o que está na frente de uma destas peças se mexe em relação ao que está atrás.
+
+| Peça | Movimento | Precisa de | Ergue |
+|---|---|---|---|
+| Articulação de chassi | dobra o veículo no meio, até 40° para cada lado | barra de direção | |
+| Junta de braço | sobe e desce, ou vai para os lados, até 90° para cada lado | barra de direção e eixo do motor por trás | 8 t a 1 m |
+| Base giratória | gira sem parar o que está em cima | barra de direção e eixo do motor | |
+
+- **As duas partes só podem se tocar pela peça.** Um bloco encostando em outro lugar prende as duas, e o jogo avisa ao montar. Deixe um bloco livre em volta.
+- **Eixo e barra de direção atravessam** a articulação de chassi e a base giratória: dá para ter o motor atrás e tração na frente.
+- **Várias juntas no mesmo braço:** só uma precisa de eixo e barra; as outras recebem por dentro do braço.
+- **Peso:** quanto mais longe da junta, mais pesa. 1 t na ponta de um braço de 4 blocos já é metade do que uma junta ergue. Duas lado a lado, no mesmo eixo, erguem o dobro.
+- **Soltou a tecla, o braço fica onde está.** Com o motor desligado também.
+- **Bateu no chão ou no próprio veículo, ele para.** O que está em cima vai junto.
+- **Clique de mão vazia** numa junta ou base troca as teclas dela; agachado, a junta passa a ir para os lados.
+- **Desmontar com `G`** devolve tudo reto, como foi construído.
+
+| Teclas | Movem |
+|---|---|
+| ↑ e ↓ | a primeira junta |
+| → e ← | a base giratória, ou uma junta deitada |
+| Page Up e Page Down | a segunda junta |
+| Home e End | a terceira em diante |
+
 ## Ligar as peças
 Nada funciona só por estar perto. A força e a direção seguem as peças.
 
@@ -362,7 +388,7 @@ A [cola forte](nucleo-de-fisica.md) também prende blocos ao veículo.
 | Barco | anda / ré | leme | freio (pular) |
 | Submarino | anda / ré | leme | sobe / desce |
 
-`R` dá a partida e desliga. `V` e `Z` trocam a marcha, e `B` solta ou prende a embreagem; as três podem ser mudadas nos controles do jogo. `J` acende os faróis e `N` buzina. `Y` muda a altura da suspensão a ar, `I` bloqueia o diferencial e `M` puxa o freio de estacionamento. `G`, parado, desmonta onde o veículo está; tombado, `G` o desvira primeiro. Agachar levanta.
+`R` dá a partida e desliga. `V` e `Z` trocam a marcha, e `B` solta ou prende a embreagem; as três podem ser mudadas nos controles do jogo. `J` acende os faróis e `N` buzina. `Y` muda a altura da suspensão a ar, `I` bloqueia o diferencial e `M` puxa o freio de estacionamento. As setas, `Page Up`, `Page Down`, `Home` e `End` movem os [braços](#articulações-e-braços). `G`, parado, desmonta onde o veículo está; tombado, `G` o desvira primeiro. Agachar levanta.
 
 ## Receitas que funcionam
 - **Carro:** rodas de trás com o motor atravessado entre elas, uma ponta para cada roda; barra de direção entre as da frente, subindo até o painel; armação e assento.
