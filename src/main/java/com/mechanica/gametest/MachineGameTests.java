@@ -66,6 +66,8 @@ import com.mechanica.mechanical.grid.Differential;
 import com.mechanica.structures.minecraft.VehiclePartBlockEntity;
 import com.mechanica.structures.vehicle.Brake;
 import com.mechanica.structures.vehicle.GearReading;
+import com.mechanica.structures.entity.StructureEntity;
+import org.joml.Vector3d;
 import com.mechanica.structures.vehicle.Damper;
 import com.mechanica.structures.vehicle.Spring;
 import com.mechanica.structures.vehicle.SuspensionKind;
@@ -1815,7 +1817,16 @@ public final class MachineGameTests {
         PilotKeys go = new PilotKeys(1, 0, 0);
         PilotActions park = new PilotActions(false, 0, false, false, false, false, false, false, false, false, true);
         double[] from = new double[1];
-        helper.startSequence().thenIdle(20).thenExecute(() -> manager.control(id, PilotKeys.NONE, new PilotActions(true, 0, false))).thenIdle(60).thenExecute(() -> {
+        Player pilot = helper.makeMockPlayer(GameType.SURVIVAL);
+        helper.startSequence().thenIdle(20).thenExecute(() -> {
+            helper.getLevel().getEntitiesOfClass(StructureEntity.class, new AABB(helper.absolutePos(cockpit)).inflate(12.0)).stream().filter(e -> id.equals(e.structureId())).forEach(e -> {
+                Vector3d seat = e.cabin().seatPoint(e.cabin().pilot(), e.replica().current());
+                pilot.setPos(seat.x, seat.y, seat.z);
+                e.sit(pilot, e.cabin().pilot());
+            });
+            helper.assertTrue(pilot.isPassenger(), "nao sentou");
+            manager.control(id, PilotKeys.NONE, new PilotActions(true, 0, false));
+        }).thenIdle(60).thenExecute(() -> {
             manager.control(id, PilotKeys.NONE, park);
             from[0] = manager.records().get(id).state().position().x();
         }).thenExecuteFor(20, () -> manager.control(id, go, PilotActions.NONE)).thenExecute(() -> {
