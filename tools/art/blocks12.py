@@ -31,7 +31,7 @@ holder('sprung_track_roller', top('#r') + [box((4, 9, 15.2), (12, 14.4, 16), '#d
 holder('track_carrier', top('#b') + [box((6.6, 10, 12.4), (9.4, 14.4, 16), '#b')], {'b': brass}, brass, ['track_carrier_wheel', 'track_arm'])
 beam = tex('track_frame', (lambda t: [t.rect(0, y, 15, y + 1, SLATE[4 if y < 8 else 0]) for y in (0, 14)] and [t.px(x, y, STEEL[4]) for x in (2, 6, 9, 13) for y in (3, 12)] and t)(panel(SLATE, 604, rivets=False)))
 cross = tex('track_frame_side', (lambda t: [t.rect(x, 2 + x * 12 // 16, x + 1, 4 + x * 12 // 16, DARK[1]).rect(x, 13 - x * 12 // 16, x + 1, 15 - x * 12 // 16, DARK[1]) for x in range(0, 15)] and t.frame(0, 0, 15, 15, YELLOW[2], YELLOW[0]))(panel(SLATE, 605, rivets=False)))
-model('track_frame', {'a': beam, 'c': cross}, [box((0, 2, 0), (16, 14, 16), '#c', up='#a', down='#a')], beam); PARTS_OF['track_frame'] = []
+model('track_frame', {'a': beam, 'c': cross}, [box((0, 8, 0), (16, 16, 16), '#c', up='#a', down='#a')], beam); PARTS_OF['track_frame'] = []
 
 # ---------- elos: a face de fora fica no meio do bloco, com a garra para baixo ----------
 def link(name, width, ramp, seed, grouser, plate=1.2, horn=True, pad=None):

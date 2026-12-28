@@ -83,6 +83,7 @@ import java.util.List;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.DoubleSupplier;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -1918,6 +1919,8 @@ public final class MachineGameTests {
         UUID id = loose(helper);
         helper.assertTrue(id != null, "nao montou");
         double[] from = new double[3];
+        int[] right = new int[1];
+        DoubleSupplier off = () -> Math.IEEEremainder(manager.panel(id).headingDegrees() - from[2], 360.0);
         Player pilot = helper.makeMockPlayer(GameType.SURVIVAL);
         helper.startSequence().thenIdle(20).thenExecute(() -> {
             helper.getLevel().getEntitiesOfClass(StructureEntity.class, new AABB(helper.absolutePos(cockpit)).inflate(12.0)).stream().filter(e -> id.equals(e.structureId())).forEach(e -> {
@@ -1932,16 +1935,17 @@ public final class MachineGameTests {
             from[1] = manager.records().get(id).state().position().z();
             from[2] = manager.panel(id).headingDegrees();
         }).thenExecuteFor(20, () -> manager.control(id, new PilotKeys(0, 1, 0), PilotActions.NONE)).thenExecute(() -> {
-            double turned = Math.abs(Math.IEEEremainder(manager.panel(id).headingDegrees() - from[2], 360.0));
+            double turned = Math.abs(off.getAsDouble());
+            right[0] = off.getAsDouble() > 0.0 ? 1 : -1;
             double moved = Math.hypot(manager.records().get(id).state().position().x() - from[0], manager.records().get(id).state().position().z() - from[1]);
             helper.assertTrue(turned > 8.0 && moved < 0.5, "girou " + turned + " graus e saiu " + moved + " m: " + manager.panel(id));
-        }).thenExecuteFor(20, () -> manager.control(id, new PilotKeys(0, -1, 0), PilotActions.NONE)).thenIdle(20)
+        }).thenExecuteFor(80, () -> manager.control(id, new PilotKeys(0, Math.abs(off.getAsDouble()) < 3.0 ? 0 : off.getAsDouble() > 0.0 ? -right[0] : right[0], 0), PilotActions.NONE)).thenIdle(20)
                 .thenExecuteFor(30, () -> manager.control(id, new PilotKeys(1, 0, 0), PilotActions.NONE)).thenExecute(() -> {
             helper.assertTrue(from[0] - manager.records().get(id).state().position().x() > 0.3, "nao andou: " + manager.panel(id)); // a frente e o oeste
             helper.assertTrue(manager.panel(id).warnings().stream().noneMatch(w -> w == VehicleState.Warning.NO_TRACK || w == VehicleState.Warning.WEAK_TRACK || w == VehicleState.Warning.NO_DRIVE), "" + manager.panel(id));
         }).thenIdle(60).thenExecute(() -> {
             StructureManager.Disassembly back = manager.disassemble(id);
-            helper.assertTrue(back.result() != null && back.result().status() == DisassemblyResult.Status.PLACED, "nao desmontou");
+            helper.assertTrue(back.result() != null && back.result().status() == DisassemblyResult.Status.PLACED, "nao desmontou: " + back + " " + manager.panel(id));
             List<BlockState> wheels = back.result().positions().stream().map(p -> helper.getLevel().getBlockState(LevelStructureView.toBlockPos(p))).filter(b -> b.getBlock() instanceof TrackBlock).toList();
             helper.assertTrue(wheels.size() == 10 && wheels.stream().allMatch(b -> TrackBlock.belt(b) == Tire.STEEL_TRACK) && wheels.stream().filter(b -> !b.getValue(TrackBlock.LEFT)).count() == 2, "voltou " + wheels);
         }).thenSucceed();

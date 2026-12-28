@@ -19,6 +19,7 @@ import com.mechanica.physics.collision.CellBox;
 import com.mechanica.physics.collision.CellShape;
 import com.mechanica.physics.collision.CollisionWorld;
 import com.mechanica.physics.collision.Surface;
+import com.mechanica.physics.collision.Terrain;
 import com.mechanica.physics.collision.TerrainView;
 import com.mechanica.physics.propulsion.AirState;
 import com.mechanica.structures.hand.HandGrip;
@@ -1143,6 +1144,7 @@ class VehicleBuilderTest {
                     c.nodes.put(new GridPos(x, 0, z), DriveTrace.Node.of(Map.of(x > 0 ? Face.WEST : Face.EAST, Transmission.DIRECT)));
                 } else if (braced) {
                     c.put(VehicleBlock.of(Kind.TRACK_FRAME), 60, x > 0 ? 1 : -1, 0, z);
+                    c.cells.put(new GridPos(x > 0 ? 1 : -1, 0, z), CellShape.partial(List.of(new CellBox(0, 0.5, 0, 1, 1, 1)), Surface.DEFAULT));
                 }
                 c.plain(100, x, 1, z);
             }
@@ -1200,5 +1202,35 @@ class VehicleBuilderTest {
         assertTrue(turned > 28, "virou " + turned);
         c.run(1, 0, 0, 3);
         assertTrue(c.speed() > 2, "" + c.speed());
+    }
+
+    /** Lajes soltas, na terra e na lama: a barriga passa por cima e ela nao para. Um degrau inteiro ela tambem sobe. */
+    @Test
+    void aTrackClimbsLooseSlabsAndAStep() {
+        for (int mode = 0; mode < 3; mode++) {
+            boolean step = mode == 2;
+            Surface floor = new Surface(0.6, 0.0, mode == 1 ? Terrain.MUD : Terrain.DIRT);
+            CellShape slab = CellShape.partial(List.of(new CellBox(0, 0, 0, 1, 0.5, 1)), Surface.DEFAULT);
+            Craft c = tracked(Differential.TRACK, true, true, true);
+            c.terrain = new TerrainView() {
+                @Override
+                public boolean isLoaded(GridPos pos) {
+                    return true;
+                }
+
+                @Override
+                public CellShape shape(GridPos pos) {
+                    if (pos.y() < 0 || step && pos.y() == 0 && pos.z() < -8) {
+                        return CellShape.solid(floor);
+                    }
+                    return !step && pos.y() == 0 && pos.z() < -3 && Math.floorMod(-pos.z() * 7 + pos.x() * 5, 9) == 0 ? slab : CellShape.EMPTY;
+                }
+            };
+            c.ready(new GridPos(0, 2, 1), 0);
+            c.run(0, 0, 0, 1);
+            double from = c.body.position().z();
+            c.run(1, 0, 0, 6);
+            assertTrue(from - c.body.position().z() > 15.0, mode + ": andou " + (from - c.body.position().z()));
+        }
     }
 }

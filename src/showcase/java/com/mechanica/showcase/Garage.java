@@ -989,11 +989,12 @@ final class Garage {
             for (int left = -1; left <= 1; left++) {
                 y.put(left == 0 ? "steering_rod" : "heavy_chassis", back, left, 1);
             }
-            if (back < 6) {
-                y.put("track_frame", back, -1, 0);
-                y.put("track_frame", back, 1, 0);
+            if (back < 6) { // na frente, a direcao chega as rodas dos dois lados
+                y.put(back == 0 ? "steering_rod" : "track_frame", back, -1, 0);
+                y.put(back == 0 ? "steering_rod" : "track_frame", back, 1, 0);
             }
         }
+        y.put("steering_rod", 0, 0, 0);
         y.engine(Direction.WEST, 6, -1, 0);
         y.engine(Direction.EAST, 6, 1, 0);
         for (int side : new int[] {-2, 2}) {
