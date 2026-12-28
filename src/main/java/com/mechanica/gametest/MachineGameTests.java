@@ -1,6 +1,5 @@
 package com.mechanica.gametest;
 
-import net.minecraft.server.level.ServerPlayer;
 import com.mechanica.structures.minecraft.BucketBlock;
 import com.mechanica.structures.vehicle.OilReading;
 import com.mechanica.structures.vehicle.HydraulicPart;
@@ -2094,9 +2093,7 @@ public final class MachineGameTests {
         helper.setBlock(at(8), Blocks.CHEST);
         PilotKeys up = new PilotKeys(0, 0, 0, PilotKeys.arms(1, 0, 0, 0));
         helper.startSequence().thenIdle(20).thenExecute(() -> {
-            ServerPlayer pilot = FakePlayerFactory.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "cavador"));
-            helper.getLevel().getEntitiesOfClass(StructureEntity.class, new AABB(helper.absolutePos(cockpit)).inflate(12.0)).stream().filter(e -> id.equals(e.structureId())).forEach(e -> e.sit(pilot, e.cabin().pilot()));
-            helper.assertTrue(pilot.isPassenger(), "nao sentou");
+            seat(helper, id, cockpit, FakePlayerFactory.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "cavador"))); // so um jogador de verdade cava
             manager.control(id, PilotKeys.NONE, new PilotActions(true, 0, false));
         }).thenIdle(60).thenExecute(() -> {
             OilReading oil = manager.panel(id).oil();
@@ -2171,7 +2168,10 @@ public final class MachineGameTests {
 
     /** Poe um piloto no lugar dele. */
     private static void seat(GameTestHelper helper, UUID id, BlockPos near) {
-        Player pilot = helper.makeMockPlayer(GameType.SURVIVAL);
+        seat(helper, id, near, helper.makeMockPlayer(GameType.SURVIVAL));
+    }
+
+    private static void seat(GameTestHelper helper, UUID id, BlockPos near, Player pilot) {
         helper.getLevel().getEntitiesOfClass(StructureEntity.class, new AABB(helper.absolutePos(near)).inflate(12.0)).stream().filter(e -> id.equals(e.structureId())).forEach(e -> {
             Vector3d seat = e.cabin().seatPoint(e.cabin().pilot(), e.replica().current());
             pilot.setPos(seat.x, seat.y, seat.z);

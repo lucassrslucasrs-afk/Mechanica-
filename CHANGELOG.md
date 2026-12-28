@@ -15,10 +15,12 @@
 - **Freios por peças:** mecânico, a disco, a tambor, hidráulico e industrial, com calor e desgaste, e freio de estacionamento (`M`).
 - **Esteiras:** rodas motriz e guia, tensor, três roletes, estrutura e nove esteiras, com elos que correm de verdade. Viram porque um lado anda mais que o outro, e giram no lugar com o diferencial para esteiras ou um motor para cada lado.
 - **Veículos que se dobram:** a articulação de chassi dobra o veículo no meio com o volante, e a junta de braço e a base giratória fazem guindastes, com as setas, Page Up, Page Down, Home e End.
+- **Hidráulica:** bomba, reservatório, mangueira, distribuidor, válvula, filtro e óleo que se suja. Com ele os braços erguem o triplo, um cilindro empurra 22 t em linha reta, motores giram as rodas sem eixo, e há direção e suspensão hidráulicas.
+- **Caçamba de escavação:** na ponta de um braço, quebra e guarda os blocos para onde vai, até pedra e minério. `X` a despeja.
 - **Mudou:** o freio que vem na roda agora tem limite de força e esquenta. Veículos leves param igual; os muito pesados precisam de um freio melhor, e o jogo avisa ao montar.
-- **A lista do manual agora rola**, porque passou de 33 lições. Seis lições novas.
+- **A lista do manual agora rola**, porque passou de 33 lições. Sete lições novas.
 - **Borracha:** algas secas e pó de carvão no misturador.
-- **Seis tecnologias novas:** chassis, pneus, suspensão, transmissão e freios, esteiras, e articulações.
+- **Sete tecnologias novas:** chassis, pneus, suspensão, transmissão e freios, esteiras, articulações e hidráulica.
 
 ## 0.12.0-beta.1
 - **Progressão até as naves:** nove tecnologias novas na tela de progressos: motores por peças, tração elétrica, veículos pesados, navegação, submarinos, aviação, jatos, plasma e propulsão avançada.

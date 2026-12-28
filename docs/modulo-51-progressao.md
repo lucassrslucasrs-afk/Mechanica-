@@ -47,6 +47,7 @@
 | 7 | Transmissão e freios | Usinagem | diferencial aberto e freio a disco |
 | 7 | Esteiras | Usinagem | esteira metálica e diferencial para esteiras |
 | 7 | Articulações | Usinagem | articulação de chassi e junta de braço |
+| 7 | Hidráulica | Usinagem | bomba, reservatório e mangueira hidráulica |
 
 *(Corrigida no Módulo 52: a usinagem depende do tratamento térmico, porque só uma ferramenta temperada corta aço.)*
 

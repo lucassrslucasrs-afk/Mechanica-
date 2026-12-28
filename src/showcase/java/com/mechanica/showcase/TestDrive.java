@@ -135,11 +135,11 @@ final class TestDrive {
             // ergue, gira, dobra a ponta e desce ate encostar
             new Ride("guindaste", 1480, 2, 11.0F, 60.0F, List.of(new Leg(60, 0, 0, 0, 5), Leg.arm(24, 12, 1, 0, 0), Leg.arm(50, 25, 0, 1, 0), Leg.arm(30, 15, 0, 0, -1), Leg.arm(50, 25, 0, -1, 1), Leg.arm(120, 30, -1, 0, 0))),
             // desce a ponta cavando, desce o braco, ergue, gira, despeja e volta; no fim anda com as rodas a oleo
-            new Ride("escavadeira", 1530, 2, 12.0F, 60.0F, List.of(new Leg(60, 0, 0, 0, 5), Leg.arm(60, 30, 0, 0, -1), Leg.arm(60, 30, -1, 0, 0), Leg.arm(40, 20, 1, 0, 0), Leg.arm(50, 25, 0, 1, 0), new Leg(30, 0, 0, 0, 15, GLFW.GLFW_KEY_X), Leg.arm(50, 0, 0, -1, 1), new Leg(60, -1, 0, 0, 10))),
+            new Ride("escavadeira", 1530, 2, 12.0F, 60.0F, List.of(new Leg(60, 0, 0, 0, 5), Leg.arm(24, 12, 0, 0, -1), Leg.arm(70, 35, -1, 0, 0), Leg.arm(20, 10, 0, 0, -1), Leg.arm(46, 23, 1, 0, 0), Leg.arm(40, 20, 0, -1, 0), new Leg(30, 0, 0, 0, 15, GLFW.GLFW_KEY_X), Leg.arm(40, 0, 0, 1, 1), new Leg(60, -1, 0, 0, 10))),
             // enche a suspensao, sobe, ergue e baixa a mesa, anda e faz curva
             new Ride("basculante", 1580, 2, 9.0F, 60.0F, List.of(new Leg(120, 0, 0, 0, 5), new Leg(80, 0, 0, 0, 20, GLFW.GLFW_KEY_Y), Leg.arm(80, 40, 1, 0, 0), Leg.arm(80, 10, -1, 0, 0), new Leg(80, 1, 0, 0, 20), new Leg(80, 1, 1, 0, 30), new Leg(60, 0, 0, 1, 0))));
     /** Nestes, o painel aparece. */
-    private static final Set<String> PANEL = Set.of("marchas", "seco", "montado", "eletrico", "fervendo", "gerador", "submarino", "bimotor", "jato", "nave", "verga", "trator", "molas", "solto", "balanca", "ar", "atola", "preso", "quatro", "freia", "esteira", "duplo", "dobra", "escavadeira", "basculante");
+    private static final Set<String> PANEL = Set.of("marchas", "seco", "montado", "eletrico", "fervendo", "gerador", "submarino", "bimotor", "jato", "nave", "verga", "trator", "molas", "solto", "balanca", "ar", "atola", "preso", "quatro", "freia", "esteira", "duplo", "dobra", "basculante");
     /** Roda so estes, se alguem pediu: a mensagem do envio tem [so:nome,nome]. */
     private static final Set<String> ONLY = only(System.getenv("VITRINE_MSG"));
 

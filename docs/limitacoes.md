@@ -22,7 +22,7 @@
 - As molas são calculadas roda por roda: braços e eixos não batem uns nos outros, e o eixo rígido não é um corpo à parte. O desenho do amortecedor é o mesmo para os cinco tipos.
 - Trocar pneu, mola ou amortecedor e endireitar chassi pedem o veículo desmontado. A chuva não faz lama, e um pneu gasto não fura nem estoura.
 - O chassi torto muda de desenho, mas o veículo não verga na tela. O peso é calculado ao longo do veículo, e não de lado.
-- Não há reboque nem articulação: o caminhão é um corpo só.
+- Não há reboque.
 - A luz dos faróis só é desenhada: não impede monstros de nascer. Ela não gasta energia, e a de veículos a mais de 64 blocos não aparece.
 - A lataria inclinada não tem peça de canto, e o para-brisa é aberto dos lados.
 - A relação das engrenagens não muda o empuxo das hélices. O rotor do helicóptero e as hélices laterais do dirigível obedecem ao painel sem barra.
@@ -60,7 +60,12 @@
 - Hélices, asas, motores a jato e o casco de um barco contam como se estivessem retos: ponha-os na parte das rodas, e não num braço.
 - Uma parte do veículo atravessa um pouco a outra perto da articulação, para as quinas poderem girar.
 - Um veículo com envelope de gás não se dobra.
-- O braço empurra corpos e criaturas, mas ainda não cava nem agarra.
+- O braço empurra corpos e criaturas e cava com uma caçamba, mas não agarra.
+- O óleo só trabalha em veículos montados: ainda não move máquinas da fábrica.
+- As mangueiras não esticam nem balançam: num braço, o óleo passa por dentro das juntas.
+- Um cilindro só empurra em linha reta. Ele não dobra uma junta de braço, que tem o próprio pistão.
+- Os motores hidráulicos de um circuito giram todos juntos: não servem para virar esteiras.
+- A caçamba quebra um bloco por vez e tira blocos inteiros; o buraco fica com a forma do jogo.
 - Esteiras não estragam o chão nem deixam marca.
 - O peso do freio encaixado não entra no peso do veículo.
 

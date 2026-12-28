@@ -245,8 +245,9 @@ Com o veículo montado, o que está na frente de uma destas peças se mexe em re
 | Peça | Movimento | Precisa de | Ergue |
 |---|---|---|---|
 | Articulação de chassi | dobra o veículo no meio, até 40° para cada lado | barra de direção | |
-| Junta de braço | sobe e desce, ou vai para os lados, até 90° para cada lado | barra de direção e eixo do motor por trás | 8 t a 1 m |
-| Base giratória | gira sem parar o que está em cima | barra de direção e eixo do motor | |
+| Junta de braço | sobe e desce, ou vai para os lados, até 90° para cada lado | barra de direção e eixo do motor por trás, ou [óleo](#óleo-sob-pressão) | 8 t a 1 m com eixo, 24 t com óleo |
+| Base giratória | gira sem parar o que está em cima | barra de direção e eixo do motor, ou óleo | |
+| Cilindro hidráulico | empurra em linha reta, até 2 blocos | barra de direção e óleo | 22 t |
 
 - **As duas partes só podem se tocar pela peça.** Um bloco encostando em outro lugar prende as duas, e o jogo avisa ao montar. Deixe um bloco livre em volta.
 - **Eixo e barra de direção atravessam** a articulação de chassi e a base giratória: dá para ter o motor atrás e tração na frente.
@@ -263,6 +264,35 @@ Com o veículo montado, o que está na frente de uma destas peças se mexe em re
 | → e ← | a base giratória, ou uma junta deitada |
 | Page Up e Page Down | a segunda junta |
 | Home e End | a terceira em diante |
+
+## Óleo sob pressão
+Um motor gira a **bomba**, e as **mangueiras** levam o óleo até o que ele move. Peças hidráulicas encostadas também se ligam, e as conexões aparecem sozinhas.
+
+| Peça | Para que serve |
+|---|---|
+| Bomba hidráulica | com a ponta de eixo num motor ou eixo, empurra 8 litros por segundo a 250 bar |
+| Reservatório | 100 L. Clique com óleo hidráulico (25 L por lata); agachado e de mão vazia, esvazia |
+| Mangueira | liga tudo; atravessa a base giratória e a articulação de chassi |
+| Distribuidor | com uma barra de direção até ele, comanda todos os braços e cilindros do circuito |
+| Válvula | clique escolhe 25, 50, 75 ou 100%: o que vem depois dela anda mais devagar |
+| Filtro | encostado no circuito, o óleo se suja 25 vezes mais devagar |
+| Motor hidráulico | gira a roda encostada nele, sem eixo até o motor do veículo |
+| Direção hidráulica | no lugar de uma barra, com uma mangueira: o volante vira 55% mais. Sem pressão, vira 40% menos |
+| Suspensão hidráulica | como a de ar (`Y`), mas aguenta 45 t por roda; precisa de uma mangueira até cada uma |
+
+- **Quanto óleo:** 20 L para cada braço, base, cilindro, motor, roda ou direção no circuito. Com menos, tudo anda mais devagar; com menos de um quarto, nada anda.
+- **A pressão dá a força, e a vazão dá a velocidade.** Várias peças se mexendo juntas repartem o que a bomba dá: ponha outra bomba para mais.
+- **O óleo se suja com o uso** e, sujo de todo, perde 60% da força. O painel avisa. Esvazie e ponha óleo novo.
+- **Um braço só precisa de uma mangueira:** as outras juntas dele recebem por dentro.
+- **Óleo hidráulico:** 8 sementes de trigo e 1 pó de carvão no misturador.
+
+### Caçamba
+Na ponta de um braço, ou na frente do veículo, ela quebra e guarda os blocos para onde você a empurra. Várias lado a lado cavam mais largo.
+
+- **Com óleo na junta** ela quebra pedra e minério, como uma picareta de diamante. **Sem óleo,** só terra, areia e cascalho, e devagar.
+- Baús, máquinas, líquidos e o que é duro demais ficam onde estão. Terreno protegido também.
+- São 9 espaços por caçamba, e o que há neles pesa no braço. Clique nela para abrir.
+- **`X` despeja** num baú, num porta-malas ou noutra caçamba até 4 blocos abaixo da boca, ou no chão.
 
 ## Ligar as peças
 Nada funciona só por estar perto. A força e a direção seguem as peças.
@@ -388,7 +418,7 @@ A [cola forte](nucleo-de-fisica.md) também prende blocos ao veículo.
 | Barco | anda / ré | leme | freio (pular) |
 | Submarino | anda / ré | leme | sobe / desce |
 
-`R` dá a partida e desliga. `V` e `Z` trocam a marcha, e `B` solta ou prende a embreagem; as três podem ser mudadas nos controles do jogo. `J` acende os faróis e `N` buzina. `Y` muda a altura da suspensão a ar, `I` bloqueia o diferencial e `M` puxa o freio de estacionamento. As setas, `Page Up`, `Page Down`, `Home` e `End` movem os [braços](#articulações-e-braços). `G`, parado, desmonta onde o veículo está; tombado, `G` o desvira primeiro. Agachar levanta.
+`R` dá a partida e desliga. `V` e `Z` trocam a marcha, e `B` solta ou prende a embreagem; as três podem ser mudadas nos controles do jogo. `J` acende os faróis e `N` buzina. `Y` muda a altura da suspensão a ar ou hidráulica, `X` esvazia as [caçambas](#caçamba), `I` bloqueia o diferencial e `M` puxa o freio de estacionamento. As setas, `Page Up`, `Page Down`, `Home` e `End` movem os [braços](#articulações-e-braços). `G`, parado, desmonta onde o veículo está; tombado, `G` o desvira primeiro. Agachar levanta.
 
 ## Receitas que funcionam
 - **Carro:** rodas de trás com o motor atravessado entre elas, uma ponta para cada roda; barra de direção entre as da frente, subindo até o painel; armação e assento.
