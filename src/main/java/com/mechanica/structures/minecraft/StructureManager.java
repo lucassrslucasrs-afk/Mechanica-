@@ -83,6 +83,7 @@ import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Quaterniond;
 import org.joml.Vector3d;
 import org.joml.Vector3dc;
 
@@ -284,7 +285,7 @@ public final class StructureManager {
         BodyState state() {
             if (arms != null) { // o registro guarda o corpo como se ele estivesse reto: o meio do peso muda com os bracos
                 Vector3d center = body.toWorld(mass.center(), new Vector3d());
-                return new BodyState(center, body.orientation(), body.velocityAt(center, new Vector3d()), body.angularVelocity());
+                return new BodyState(center, new Quaterniond(body.orientation()), body.velocityAt(center, new Vector3d()), new Vector3d(body.angularVelocity()));
             }
             return vehicle == null ? body.state() : vehicle.structureState(body);
         }
