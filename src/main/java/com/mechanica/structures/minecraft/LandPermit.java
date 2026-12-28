@@ -4,7 +4,9 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.NeoForge;
@@ -29,10 +31,11 @@ final class LandPermit {
         return out;
     }
 
-    static boolean take(ServerPlayer player, Collection<BlockPos> blocks) {
+    static boolean take(Player player, Collection<BlockPos> blocks) {
+        ServerLevel level = (ServerLevel) player.level();
         for (BlockPos p : onePerChunk(blocks)) {
-            if (!player.serverLevel().mayInteract(player, p)
-                    || NeoForge.EVENT_BUS.post(new BlockEvent.BreakEvent(player.serverLevel(), p, player.serverLevel().getBlockState(p), player)).isCanceled()) {
+            if (!level.mayInteract(player, p)
+                    || NeoForge.EVENT_BUS.post(new BlockEvent.BreakEvent(level, p, level.getBlockState(p), player)).isCanceled()) {
                 return false;
             }
         }

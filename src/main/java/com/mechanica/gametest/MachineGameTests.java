@@ -83,7 +83,6 @@ import com.mechanica.structures.vehicle.SuspensionKind;
 import com.mechanica.structures.vehicle.Tire;
 import com.mechanica.structures.vehicle.WheelSize;
 import com.mechanica.structures.vehicle.WheelSpec;
-import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
 import java.util.EnumSet;
 import java.util.List;
@@ -2093,7 +2092,7 @@ public final class MachineGameTests {
         helper.setBlock(at(8), Blocks.CHEST);
         PilotKeys up = new PilotKeys(0, 0, 0, PilotKeys.arms(1, 0, 0, 0));
         helper.startSequence().thenIdle(20).thenExecute(() -> {
-            seat(helper, id, cockpit, FakePlayerFactory.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "cavador"))); // so um jogador de verdade cava
+            seat(helper, id, cockpit);
             manager.control(id, PilotKeys.NONE, new PilotActions(true, 0, false));
         }).thenIdle(60).thenExecute(() -> {
             OilReading oil = manager.panel(id).oil();
@@ -2168,10 +2167,7 @@ public final class MachineGameTests {
 
     /** Poe um piloto no lugar dele. */
     private static void seat(GameTestHelper helper, UUID id, BlockPos near) {
-        seat(helper, id, near, helper.makeMockPlayer(GameType.SURVIVAL));
-    }
-
-    private static void seat(GameTestHelper helper, UUID id, BlockPos near, Player pilot) {
+        Player pilot = helper.makeMockPlayer(GameType.SURVIVAL);
         helper.getLevel().getEntitiesOfClass(StructureEntity.class, new AABB(helper.absolutePos(near)).inflate(12.0)).stream().filter(e -> id.equals(e.structureId())).forEach(e -> {
             Vector3d seat = e.cabin().seatPoint(e.cabin().pilot(), e.replica().current());
             pilot.setPos(seat.x, seat.y, seat.z);

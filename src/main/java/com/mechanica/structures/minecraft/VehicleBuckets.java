@@ -16,9 +16,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -93,7 +93,7 @@ final class VehicleBuckets {
      * @param arms nulo se ele nao se dobra
      * @return alguma esta quebrando um bloco
      */
-    boolean dig(ServerLevel level, ServerPlayer pilot, Vector3dc drive, Articulation arms, Limbs limbs, double seconds) {
+    boolean dig(ServerLevel level, Player pilot, Vector3dc drive, Articulation arms, Limbs limbs, double seconds) {
         boolean digging = false;
         for (Bucket b : buckets) {
             Vector3d at = center(b.pos);
@@ -154,7 +154,7 @@ final class VehicleBuckets {
         return !state.isAir() && state.getFluidState().isEmpty() && !state.hasBlockEntity() && Double.isFinite(Digging.seconds(state.getDestroySpeed(level, pos), oil));
     }
 
-    private void take(ServerLevel level, ServerPlayer pilot, Bucket b, BlockState state) {
+    private void take(ServerLevel level, Player pilot, Bucket b, BlockState state) {
         BlockPos pos = b.target;
         stop(level, b);
         if (!pilot.mayBuild() || !LandPermit.take(pilot, List.of(pos))) {
@@ -191,7 +191,7 @@ final class VehicleBuckets {
         return structure.id().hashCode() * 31 + b.pos.hashCode() | Integer.MIN_VALUE;
     }
 
-    private void tell(ServerLevel level, ServerPlayer pilot, String what) {
+    private void tell(ServerLevel level, Player pilot, String what) {
         if (level.getGameTime() - told > TELL_TICKS) {
             told = level.getGameTime();
             pilot.displayClientMessage(Component.translatable(what, Component.keybind("key.mechanica.dump")), true);

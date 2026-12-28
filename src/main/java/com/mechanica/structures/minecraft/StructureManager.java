@@ -1118,7 +1118,7 @@ public final class StructureManager {
     }
 
     private void dig(Active a, boolean manned) {
-        if (manned && a.vehicle.running() && a.entity.pilot() instanceof ServerPlayer pilot) {
+        if (manned && a.vehicle.running() && a.entity.pilot() instanceof Player pilot) {
             boolean ground = a.vehicle.kind() == VehicleKind.GROUND;
             Vector3d drive = ground ? a.body.orientation().transform(new Vector3d(a.vehicle.axes().forward())).mul(a.keys.forward()) : new Vector3d();
             a.digging = a.buckets.dig(level, pilot, drive, a.arms, a.limbs, TICK_SECONDS);
