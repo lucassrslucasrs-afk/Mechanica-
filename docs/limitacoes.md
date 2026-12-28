@@ -52,6 +52,8 @@
 
 - O limite de torque das caixas só vale em veículos: numa fábrica elas nunca patinam, e um diferencial gira os dois lados iguais.
 - Numa fábrica, a transmissão automática troca por redstone ou clique, como as outras.
+- O diferencial bloqueado com um lado escorregando empurra só de um lado, e o veículo gira: solte o acelerador ou vire contra.
+- Num carro leve em chão bom, bloquear o diferencial não muda a arrancada: quem a limita é a proteção contra empinar.
 - O peso do freio encaixado não entra no peso do veículo.
 
 ## Multijogador
