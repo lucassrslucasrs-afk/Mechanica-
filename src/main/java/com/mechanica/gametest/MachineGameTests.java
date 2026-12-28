@@ -1,5 +1,6 @@
 package com.mechanica.gametest;
 
+import com.mojang.authlib.GameProfile;
 import com.mechanica.structures.minecraft.BucketBlock;
 import com.mechanica.structures.vehicle.OilReading;
 import com.mechanica.structures.vehicle.HydraulicPart;
