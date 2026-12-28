@@ -2098,7 +2098,8 @@ public final class MachineGameTests {
         helper.startSequence().thenIdle(20).thenExecute(() -> {
             seat(helper, id, cockpit);
             helper.setBlock(rock, Blocks.STONE);
-            helper.setBlock(chest, Blocks.CHEST);
+            helper.setBlock(chest, Blocks.BARREL); // embaixo da boca, conforme o braco parar
+            helper.setBlock(chest.west(), Blocks.BARREL);
             manager.control(id, PilotKeys.NONE, new PilotActions(true, 0, false));
         }).thenIdle(60).thenExecute(() -> {
             OilReading oil = manager.panel(id).oil();
@@ -2108,7 +2109,7 @@ public final class MachineGameTests {
             BlockState now = manager.records().get(id).structure().parts().values().stream().map(p -> p.block().state()).filter(b -> b.getBlock() instanceof BucketBlock).findFirst().orElseThrow();
             helper.assertTrue(now.getValue(BucketBlock.FILLED), "nao se encheu: " + manager.panel(id));
             manager.control(id, PilotKeys.NONE, new PilotActions(false, 0, false, false, false, false, false, false, false, false, false, true));
-        }).thenIdle(5).thenExecute(() -> helper.assertContainerContains(chest, Items.COBBLESTONE)).thenSucceed();
+        }).thenIdle(5).thenExecute(() -> helper.assertTrue(java.util.stream.Stream.of(chest, chest.west()).anyMatch(p -> ((net.minecraft.world.Container) helper.getBlockEntity(p)).countItem(Items.COBBLESTONE) == 1), "nao despejou no barril, com a junta a " + manager.bends(id)[0])).thenSucceed();
     }
 
     /** Motores hidraulicos nas rodas e um cilindro comandado so pelo distribuidor; desmontado, o oleo continua no reservatorio. */
