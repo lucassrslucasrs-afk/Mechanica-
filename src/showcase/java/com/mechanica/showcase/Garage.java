@@ -895,8 +895,9 @@ final class Garage {
                 y.put("medium_chassis", back, left, 1);
             }
         }
-        y.put("industrial_battery", 4, 1, 2); // carga de um lado so: a outra roda fica leve
-        y.put("industrial_battery", 4, 2, 2);
+        y.put(Blocks.IRON_BLOCK.defaultBlockState(), 4, 1, 2); // carga de um lado so: a outra roda fica leve
+        y.put(Blocks.IRON_BLOCK.defaultBlockState(), 4, 2, 2);
+        y.glue(y.at(4, 1, 1), y.at(4, 2, 2));
         for (int ahead = 3; ahead < 200; ahead++) {
             for (int left = -14; left < 0; left++) {
                 y.put(Blocks.MUD.defaultBlockState(), -ahead, left, -1);
@@ -915,7 +916,7 @@ final class Garage {
         y.along("shaft", Direction.Axis.Z, 2, 0, 0);
         y.along("shaft", Direction.Axis.Z, 4, 0, 0);
         y.put(facing("torque_distributor", Direction.NORTH), 3, 0, 0);
-        y.put(facing("open_differential", Direction.NORTH), 0, 0, 0);
+        y.put(facing("lockable_differential", Direction.NORTH), 0, 0, 0);
         y.put(facing("industrial_differential", Direction.NORTH), 5, 0, 0);
         for (int side : new int[] {-1, 1}) {
             y.across("shaft", 0, side, 0);

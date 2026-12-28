@@ -110,7 +110,7 @@ final class TestDrive {
             // enche as bolsas, sobe, desce, volta ao normal e anda
             new Ride("ar", 1100, 2, 6.0F, 95.0F, List.of(new Leg(240, 0, 0, 0, 10), new Leg(80, 0, 0, 0, 35, GLFW.GLFW_KEY_Y), new Leg(140, 0, 0, 0, 60, GLFW.GLFW_KEY_Y), new Leg(80, 0, 0, 0, 10, GLFW.GLFW_KEY_Y), new Leg(80, 1, 0, 0, 20), new Leg(80, 0, 0, 1, 0))),
             // um lado na lama: puxa solto, para, bloqueia o diferencial e puxa de novo
-            new Ride("atola", 1130, 2, 8.0F, 40.0F, List.of(new Leg(60, 0, 0, 0, 5), new Leg(50, 1, 0, 0, 25), new Leg(80, 0, 0, 1, 0), new Leg(10, 0, 0, 0, 0, GLFW.GLFW_KEY_H), new Leg(50, 1, 0, 0, 25), new Leg(40, 1, 1, 0, 15), new Leg(80, 0, 0, 1, 0))),
+            new Ride("atola", 1130, 2, 8.0F, 40.0F, List.of(new Leg(60, 0, 0, 0, 5), new Leg(20, 1, 0, 0, 10), new Leg(50, 1, 0, 0, 25), new Leg(80, 0, 0, 1, 0), new Leg(10, 0, 0, 0, 0, GLFW.GLFW_KEY_I), new Leg(20, 1, 0, 0, 10), new Leg(50, 1, 0, 0, 25), new Leg(40, 1, 1, 0, 0), new Leg(80, 0, 0, 1, 0))),
             // rodas de dois tamanhos, tracao nas quatro
             new Ride("quatro", 1180, 2, 9.0F, 120.0F, List.of(new Leg(60, 0, 0, 0, 5), new Leg(120, 1, 0, 0, 40), new Leg(80, 1, 1, 0, 30), new Leg(80, 1, -1, 0, 0), new Leg(100, 0, 0, 1, 0))),
             // freio de estacionamento preso, acelerando; solto; e freadas fortes, uma atras da outra

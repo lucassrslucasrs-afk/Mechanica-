@@ -108,7 +108,7 @@ Clique na roda com a mão vazia:
 - A roda de 3 blocos encosta no chão com o eixo 1 bloco acima dele. A de 2 afunda ou flutua meio bloco até montar; depois o carro se ajeita.
 - Deixe espaço em volta das rodas grandes, e o corpo do carro acima delas, para passar por cima dos degraus.
 - Rodas grandes empurram menos: use motor maior, marchas ou engrenagens.
-- **Rodas ligadas ao mesmo eixo precisam ser do mesmo tamanho**, ou a transmissão trava. Pequenas na frente e grandes atrás, como num trator, funciona se só um dos pares tiver motor.
+- **Rodas ligadas ao mesmo eixo precisam ser do mesmo tamanho**, ou a transmissão trava. Pequenas na frente e grandes atrás, como num trator, funciona se só um dos pares tiver motor, ou com um distribuidor de torque entre os dois eixos.
 - Num carro alto e estreito a mola fica mais dura sozinha, para ele não tombar. O jogo também segura a arrancada, o freio, o volante e o balanço quando ele empinaria ou capotaria. Rodas mais afastadas e peso mais baixo liberam mais.
 
 ### Suspensão por peças
@@ -232,6 +232,65 @@ A **caixa de marchas pesada** (180 kg) tem 7 marchas: a primeira puxa 5,6×, e a
 - Cada troca corta a força por um instante.
 - Marcha baixa ajuda carro pesado a arrancar. Num carro leve a diferença é pequena, porque o pneu já está no limite.
 
+### Caixas e diferenciais
+Todas entram no caminho entre o motor e as rodas, e funcionam também com eixos no chão. Cada uma aguenta um torque na entrada, escrito no item: acima dele ela **patina**, o que sobra do motor se perde e o painel avisa. O variador e a caixa pesada continuam sem limite.
+
+| Caixa de marchas | Marchas | Passa | Aguenta | Quem troca |
+|---|---|---|---|---|
+| Transmissão manual | 6 | 98,5% | 12 kN·m | só você |
+| Transmissão automática | 6 | 91% | 10 kN·m | ela, quase sem cortar a força |
+| Transmissão de múltiplas marchas | 12, bem juntas | 96% | 35 kN·m | ela ou você |
+| Transmissão industrial | 4, de 16× a 2× a força | 97% | 90 kN·m | ela ou você |
+
+O motor comum faz 7,5 kN·m, o grande 22,5 e o industrial 30.
+
+- **Manual:** com uma embreagem na linha engata em 0,25 s; sem ela, os dentes raspam e demora 0,9 s.
+- **Caixa redutora** e **caixa multiplicadora:** relação fixa, 3 vezes para um lado ou para o outro. A saída fica do lado para onde você a colocou.
+- **Acoplamento elástico:** na linha, metade da força continua durante a troca de marcha.
+- **Correntes, polias, cardã e juntas:** são as mesmas peças de antes; a corrente é a do jogo, entre duas polias.
+
+O **diferencial** recebe o eixo ao longo do veículo e o entrega às rodas dos dois lados. A linha atravessa o bloco, então um eixo só pode passar por vários. Agachar e clicar o gira.
+
+| Diferencial | Reduz | Aguenta | Quando uma roda patina |
+|---|---|---|---|
+| Aberto | 2× | 25 kN·m | a outra fica com a mesma pouca força |
+| Bloqueável | 2× | 45 kN·m | igual ao aberto; `I` prende as duas rodas |
+| Industrial | 4× | 250 kN·m | a que agarra faz até 3 vezes mais força |
+
+- Com diferencial em todas as rodas de tração, o volante vira 10% mais. **Bloqueado**, vira 30% menos e gasta pneu na curva: solte ao sair do atoleiro.
+- Sem diferencial, o veículo anda como antes.
+
+Para tração nas quatro, entre os dois eixos:
+
+- **Caixa de transferência:** recebe o motor por cima ou pelos lados e manda para a frente e para trás. Agachar e clicar engata a reduzida (2,5× a força).
+- **Distribuidor de torque:** o mesmo, mas agachar e clicar escolhe a divisão, de 30 a 70%, e o que um eixo não usa vai para o outro. É o único que aceita **rodas de tamanhos diferentes** na frente e atrás.
+
+As duas se ajustam antes de montar.
+
+### Peças da direção
+- **Eixo de direção:** só liga pelas pontas, e passa ao lado de outras linhas sem se misturar.
+- **Caixa de direção:** entre o painel e as rodas, faz o volante virar 35% mais.
+- **Terminal de direção:** encostado na roda, faz a de dentro da curva virar mais que a de fora, como num carro de verdade.
+
+O jogo continua segurando o volante depressa, para não capotar.
+
+### Freios
+Toda roda já tem um freio pequeno no cubo: não se gasta, mas esquenta depressa. Clique na roda com um freio para encaixar outro; agachado, de mão vazia e sem pneu, ele sai.
+
+| Freio | Até, por roda | Perde força acima de | Bom para |
+|---|---|---|---|
+| do cubo (rodas de 1, 2 e 3 blocos) | 3,5, 8 e 18 t | 250 °C | veículos leves |
+| Mecânico | 5 t | 300 °C | começar |
+| A disco | 7 t | 450 °C | correr: o vento o esfria |
+| A tambor | 14 t | 350 °C | peso: guarda muito calor, e demora a esfriar |
+| Hidráulico | 26 t | 450 °C | peso, com o motor ligado; desligado, faz 40% |
+| Industrial | 60 t | 500 °C | mineração |
+
+- Quem para o veículo é o pneu: num carro leve, trocar o freio não muda nada. Pesado, muda muito.
+- Frear várias vezes seguidas ou descer longe freando esquenta. O painel mostra o calor e avisa; solto, ele esfria.
+- Freio gasto segura menos. Aço na bigorna conserta.
+- **De estacionamento:** encaixa junto de qualquer outro. `M` prende as rodas: o veículo não anda nem acelerando. Andando, serve de emergência. Fica preso depois de sair e voltar ao mundo.
+
 ### Embreagem
 Uma **embreagem** no caminho, solta com `B`, separa o motor do resto: o carro rola livre. Com ela só no eixo da frente, `B` liga e desliga a tração nas quatro. Também serve para parar uma hélice com o motor ligado. Num veículo ela sempre começa presa, e redstone não a comanda.
 
@@ -265,7 +324,7 @@ A [cola forte](nucleo-de-fisica.md) também prende blocos ao veículo.
 | Barco | anda / ré | leme | freio (pular) |
 | Submarino | anda / ré | leme | sobe / desce |
 
-`R` dá a partida e desliga. `V` e `Z` trocam a marcha, e `B` solta ou prende a embreagem; as três podem ser mudadas nos controles do jogo. `J` acende os faróis e `N` buzina. `Y` muda a altura da suspensão a ar. `G`, parado, desmonta onde o veículo está; tombado, `G` o desvira primeiro. Agachar levanta.
+`R` dá a partida e desliga. `V` e `Z` trocam a marcha, e `B` solta ou prende a embreagem; as três podem ser mudadas nos controles do jogo. `J` acende os faróis e `N` buzina. `Y` muda a altura da suspensão a ar, `I` bloqueia o diferencial e `M` puxa o freio de estacionamento. `G`, parado, desmonta onde o veículo está; tombado, `G` o desvira primeiro. Agachar levanta.
 
 ## Receitas que funcionam
 - **Carro:** rodas de trás com o motor atravessado entre elas, uma ponta para cada roda; barra de direção entre as da frente, subindo até o painel; armação e assento.

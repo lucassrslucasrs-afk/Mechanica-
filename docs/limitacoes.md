@@ -50,6 +50,10 @@
 - Areia no moedor pequeno é lenta.
 - As mensagens dos blocos usam sempre Celsius.
 
+- O limite de torque das caixas só vale em veículos: numa fábrica elas nunca patinam, e um diferencial gira os dois lados iguais.
+- Numa fábrica, a transmissão automática troca por redstone ou clique, como as outras.
+- O peso do freio encaixado não entra no peso do veículo.
+
 ## Multijogador
 - Funis e carregadores de outra pessoa ignoram as permissões.
 - Por padrão, qualquer um pode pilotar um veículo montado: ver `machineAccess` em `jogar-junto.md`.

@@ -1269,7 +1269,7 @@
   "manual.mechanica.drivetrain": "Gearbox and differential",
   "manual.mechanica.drivetrain.1": "The gearbox goes between the engine and the wheels, output away from the engine. V shifts up and Z down. The manual one only shifts by hand, and faster with a clutch in line. The automatic shifts by itself.",
   "manual.mechanica.drivetrain.2": "The differential takes the shaft to the wheels on both sides and lets the vehicle turn tighter. Each part has a torque limit written on the item: too strong an engine makes the box slip.",
-  "manual.mechanica.drivetrain.3": "If one wheel slips in the mud, the open one leaves the other without force. On the locking one, H ties both: it gets out of the mud, but turns less and wears tires. The industrial one does part of it by itself.",
+  "manual.mechanica.drivetrain.3": "If one wheel slips in the mud, the open one leaves the other without force. On the locking one, I ties both: it gets out of the mud, but turns less and wears tires. The industrial one does part of it by itself.",
   "manual.mechanica.drivetrain.4": "Four-wheel drive: the transfer case takes the engine from the side or top and drives front and rear. Sneak-click for low range. With different wheel sizes, use the torque distributor instead.",
   "manual.mechanica.brakes": "Steering and brakes",
   "manual.mechanica.brakes.1": "The steering shaft comes down from the cockpit and only joins at its ends. A steering box in the path makes the wheels steer 35% more. At speed the wheel always turns less, to avoid rolling over.",

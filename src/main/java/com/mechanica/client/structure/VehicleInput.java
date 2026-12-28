@@ -63,7 +63,7 @@ public final class VehicleInput {
 
     static final KeyMapping RIDE = new KeyMapping("key.mechanica.ride", GLFW.GLFW_KEY_Y, "key.categories.mechanica");
 
-    static final KeyMapping LOCK = new KeyMapping("key.mechanica.lock", GLFW.GLFW_KEY_H, "key.categories.mechanica");
+    static final KeyMapping LOCK = new KeyMapping("key.mechanica.lock", GLFW.GLFW_KEY_I, "key.categories.mechanica");
     static final KeyMapping PARK = new KeyMapping("key.mechanica.park", GLFW.GLFW_KEY_M, "key.categories.mechanica");
 
     private static PilotKeys sent = PilotKeys.NONE;

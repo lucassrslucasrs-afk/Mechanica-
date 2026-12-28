@@ -1269,7 +1269,7 @@
   "manual.mechanica.drivetrain": "Câmbio e diferencial",
   "manual.mechanica.drivetrain.1": "A caixa vai entre o motor e as rodas, com a saída para longe do motor. V sobe e Z desce a marcha. A manual só troca na sua mão, e engata mais depressa com uma embreagem na linha. A automática troca sozinha.",
   "manual.mechanica.drivetrain.2": "O diferencial leva a força do eixo para as rodas dos dois lados e deixa o veículo virar mais. Cada peça tem um limite de torque escrito no item: motor forte demais faz a caixa patinar.",
-  "manual.mechanica.drivetrain.3": "Se uma roda patina na lama, o aberto deixa a outra sem força. No bloqueável, a tecla H prende as duas: sai do atoleiro, mas vira menos e gasta pneu. O industrial faz isso sozinho, em parte.",
+  "manual.mechanica.drivetrain.3": "Se uma roda patina na lama, o aberto deixa a outra sem força. No bloqueável, a tecla I prende as duas: sai do atoleiro, mas vira menos e gasta pneu. O industrial faz isso sozinho, em parte.",
   "manual.mechanica.drivetrain.4": "Tração nas quatro: a caixa de transferência recebe o motor pelo lado ou por cima e manda para a frente e para trás. Agache e clique para a reduzida. Com rodas de tamanhos diferentes, use o distribuidor de torque no lugar dela.",
   "manual.mechanica.brakes": "Direção e freios",
   "manual.mechanica.brakes.1": "O eixo de direção desce do painel e só liga pelas pontas. A caixa de direção, no caminho, faz as rodas virarem 35% mais. Depressa, o volante sempre vira menos, para não capotar.",

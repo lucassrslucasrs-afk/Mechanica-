@@ -8,9 +8,15 @@
 - **O peso dobra o veículo:** o painel mostra quanto do limite está em uso. Acima dele, o chassi entorta; uma haste de aço o endireita.
 - **Suspensão por peças:** oito tipos de roda (rígida, independente, dianteira, traseira, feixe de molas, barra de torção, a ar e articulada), sete molas e cinco amortecedores, encaixados com um clique. Cada peça tem peso, limite e desgaste próprios.
 - **Suspensão a ar:** com um compressor a bordo, `Y` levanta e abaixa o veículo.
-- **A lista do manual agora rola**, porque passou de 33 lições. Duas lições novas.
+- **Quatro transmissões:** manual, automática, de múltiplas marchas (12) e industrial. Mais caixa redutora, caixa multiplicadora e acoplamento elástico.
+- **Diferenciais:** aberto, bloqueável (`I`) e industrial. A força de cada roda agora depende do que ela agarra.
+- **Tração nas quatro:** caixa de transferência com reduzida e distribuidor de torque, que aceita rodas de tamanhos diferentes na frente e atrás.
+- **Direção:** caixa, eixo e terminal de direção.
+- **Freios por peças:** mecânico, a disco, a tambor, hidráulico e industrial, com calor e desgaste, e freio de estacionamento (`M`).
+- **Mudou:** o freio que vem na roda agora tem limite de força e esquenta. Veículos leves param igual; os muito pesados precisam de um freio melhor, e o jogo avisa ao montar.
+- **A lista do manual agora rola**, porque passou de 33 lições. Quatro lições novas.
 - **Borracha:** algas secas e pó de carvão no misturador.
-- **Três tecnologias novas:** chassis, pneus e suspensão.
+- **Quatro tecnologias novas:** chassis, pneus, suspensão, e transmissão e freios.
 
 ## 0.12.0-beta.1
 - **Progressão até as naves:** nove tecnologias novas na tela de progressos: motores por peças, tração elétrica, veículos pesados, navegação, submarinos, aviação, jatos, plasma e propulsão avançada.
