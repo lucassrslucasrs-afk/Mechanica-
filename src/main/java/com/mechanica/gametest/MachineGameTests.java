@@ -2042,6 +2042,10 @@ public final class MachineGameTests {
         helper.setBlock(pos, block.defaultBlockState().setValue(BlockStateProperties.FACING, front));
     }
 
+    private static Vec3 vec(Vector3d v) {
+        return new Vec3(v.x, v.y, v.z);
+    }
+
     /** Enche um reservatorio com tantas latas. */
     private static void fill(GameTestHelper helper, BlockPos pos, int cans) {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
@@ -2099,7 +2103,7 @@ public final class MachineGameTests {
             OilReading oil = manager.panel(id).oil();
             helper.assertTrue(oil.bar() > 240.0 && Math.abs(oil.liters() - 50.0) < 0.01, "oleo " + oil + ": " + manager.panel(id));
         }).thenExecuteFor(60, () -> manager.control(id, helper.getBlockState(rock).isAir() ? PilotKeys.NONE : up, PilotActions.NONE)).thenIdle(12).thenExecute(() -> {
-            helper.assertBlockPresent(Blocks.AIR, rock);
+            helper.assertTrue(helper.getBlockState(rock).isAir(), "nao quebrou: junta a " + manager.bends(id)[0] + ", cacamba em " + helper.relativeVec(vec(manager.where(id, manager.records().get(id).structure().parts().entrySet().stream().filter(e -> e.getValue().block().state().getBlock() instanceof BucketBlock).findFirst().orElseThrow().getKey()))) + ", " + manager.panel(id));
             BlockState now = manager.records().get(id).structure().parts().values().stream().map(p -> p.block().state()).filter(b -> b.getBlock() instanceof BucketBlock).findFirst().orElseThrow();
             helper.assertTrue(now.getValue(BucketBlock.FILLED), "nao se encheu: " + manager.panel(id));
             manager.control(id, PilotKeys.NONE, new PilotActions(false, 0, false, false, false, false, false, false, false, false, false, true));

@@ -691,7 +691,7 @@ public final class StructureManager {
     }
 
     /** Meio de um bloco montado, no mundo; nulo se ele nao existe. */
-    Vector3d where(UUID id, GridPos block) {
+    public Vector3d where(UUID id, GridPos block) {
         Active a = active.get(id);
         return a == null ? null : a.center(block);
     }
