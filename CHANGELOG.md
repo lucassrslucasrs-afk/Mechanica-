@@ -1,5 +1,9 @@
 # Mudanças
 
+## Em desenvolvimento
+
+- Painel dos veículos novo: cartões de vidro com ícones, barras de combustível, bateria, giro e carga, bússola que gira à direita, juntas num cartão à parte e avisos em cartões vermelhos embaixo. Entra deslizando e os números mudam suaves.
+
 ## 0.13.1-beta.1
 
 - Catálogo de peças: um guia novo com uma página por item (296), na ordem de evolução, com busca, a peça em 3D e exemplos montados com explicação em português e inglês. Abre com Shift+H ou pelo botão Catálogo do manual.
