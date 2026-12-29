@@ -386,6 +386,23 @@ hydraulics = dict(id='hydraulics', yaw=-60, icon='hydraulic_pump', items=['hydra
     dict(add={(0, 0, -4): 'hydraulic_hose', (-1, 0, -4): oil('motor', 'west'), (1, 0, -4): oil('motor', 'east'), (-2, 0, -4): 'vehicle_wheel[facing=west,spring=0,tire=0]', (2, 0, -4): 'vehicle_wheel[facing=east,spring=0,tire=0]', (0, 2, 0): oil('filter')}, mark=[(-1, 0, -4), (1, 0, -4), (0, 2, 0)], text=('Motores hidráulicos giram as rodas sem eixo até o motor. O óleo se suja e perde força: um filtro no circuito demora muito mais. Há também direção e suspensão hidráulicas.', 'Hydraulic motors turn the wheels with no shaft to the engine. Oil gets dirty and loses strength: a filter on the circuit makes it last far longer. There are hydraulic steering and suspension too.')),
 ])
 
+# ---------- maquina completa: escavadeira de esteiras (a mesma da vitrine) ----------
+XROLES = ['track_tensioner', 'sprung_track_roller', 'sprung_track_roller', 'track_carrier', 'sprung_track_roller', 'track_roller', 'track_sprocket']
+xbase = {at(0, 0, 2): 'cockpit[facing=north]', at(1, 0, 2): 'vehicle_seat[facing=south]', **{at(b, l, 1): 'heavy_chassis' for b in range(7) for l in (-1, 1)}, **{at(b, l, 0): 'heavy_chassis' for b in range(6) for l in (-1, 1)},
+         **{at(b, 0, 1): 'steering_rod' for b in range(4)}, at(4, 0, 1): oil('distributor'), at(5, 0, 1): 'hydraulic_hose', at(6, 0, 1): oil('filter'),
+         at(4, 0, 0): 'vehicle_engine[facing=north]', at(5, 0, 0): oil('pump', 'south'), at(6, 0, 0): oil('reservoir'), **{at(6, l, 0): oil('motor', 'west' if l < 0 else 'east') for l in (-1, 1)},
+         **{at(b, 2 * l, 0): track(-b, r, 3, l, -6, 0) for b, r in enumerate(XROLES) for l in (-1, 1)}}
+xtower = {at(5, 0, 2): 'turntable[facing=up]', at(5, 0, 3): 'hydraulic_hose', at(5, 0, 4): 'hydraulic_hose', at(6, 0, 3): 'heavy_chassis', at(7, 0, 3): 'minecraft:iron_block',
+          **{at(b, l, 3): skin('car_body', 'yellow') for b in (5, 6) for l in (-1, 1)}}
+xarm = {at(4, 0, 4): 'arm_joint[facing=south,rolled=false,keys=0]', **{at(b, 0, 4): 'vehicle_frame' for b in (3, 2, 1, 0, -2, -3)}, at(-1, 0, 4): 'arm_joint[facing=south,rolled=false,keys=0]',
+        **{at(-4, l, 4): 'digging_bucket[facing=south,filled=false]' for l in (-1, 0, 1)}}
+excavator = dict(id='excavator', yaw=-60, icon='digging_bucket', items=[], title=('Uma escavadeira de esteiras', 'A tracked excavator'), steps=[
+    dict(add=xbase, mark=[at(6, -1, 0), at(6, 1, 0), at(5, 0, 0)], text=('Tudo junto numa máquina só. A base tem duas filas de esteira de aço e, em vez de eixos, um motor hidráulico encostado em cada roda motriz. A bomba no motor manda o óleo; A e D viram freando um lado.', 'Everything together in one machine. The base has two rows of steel track and, instead of shafts, a hydraulic motor against each sprocket. The pump on the engine sends the oil; A and D turn by braking one side.')),
+    dict(add=xtower, mark=[at(5, 0, 2), at(7, 0, 3)], text=('Em cima, a base giratória carrega a torre. A mangueira atravessa a base e leva o óleo para cima. O bloco de ferro atrás equilibra o peso do braço.', 'On top, the turntable carries the upper body. The hose passes through the turntable and takes the oil up. The iron block at the back balances the arm.')),
+    dict(add=xarm, mark=[at(4, 0, 4), at(-1, 0, 4)], text=('Duas juntas de braço e três caçambas na ponta. Sentado, ↑ e ↓ erguem o braço, ← e → giram a torre, e a outra junta usa Page Up e Page Down. X despeja a caçamba.', 'Two arm joints and three buckets at the end. Seated, ↑ and ↓ raise the arm, ← and → turn the upper body, and the other joint uses Page Up and Page Down. X dumps the bucket.')),
+    dict(mark=[at(6, 0, 0)], text=('Encha o reservatório com óleo antes de montar. A oficina mostra a ficha: massa, potência e o que falta. Monte clicando no painel e ligue com R.', 'Fill the reservoir with oil before assembling. The workshop shows the specs: mass, power and anything missing. Assemble by clicking the cockpit and start with R.')),
+])
+
 # ---------- 13 helicoptero ----------
 hull = {at(0, 0, 2): 'cockpit[facing=north]', at(1, 0, 2): 'vehicle_seat[facing=south]', **{at(b, 0, 1): 'vehicle_frame' for b in range(4)}, **{at(b, l, u): 'vehicle_frame' for b in (0, 3) for l in (-1, 1) for u in (0, 1)}}
 mast = {at(3, 0, 2): 'vehicle_engine[facing=north]', at(2, 0, 2): 'cardan[facing=north,turn=up]', at(2, 0, 3): 'shaft[axis=y]'}; rotor = {at(2, 0, 4): 'propeller[facing=up,size=2]', at(2, 0, 5): 'propeller[facing=up,size=2]'}
@@ -530,4 +547,4 @@ bodywork = dict(id='bodywork', yaw=-35, icon='hood', items=['bumper', 'fender', 
     dict(yaw=145, add={**STACKS, **{(x, 1, 12): 'tail_light[facing=south,glow=2]' for x in (-1, 1)}, (0, 1, 12): trim('bumper', 'south', finish='steel')}, mark=[*[(x, 1, 12) for x in (-1, 1)], (-1, 4, 3), (1, 4, 3)], text=('A lanterna acende com os faróis e brilha forte ao frear. Com um escapamento em qualquer lugar, a fumaça dos motores sai pela ponta dele.', 'The tail light comes on with the headlights and glows bright while braking. With an exhaust stack anywhere, engine smoke comes out of its tip.')),
 ])
 
-LESSONS = [power, free, gears, cardan, line, metal, machining, engine, engines, electricity, emotors, steam, core, bearing, piston, car, ecar, roadster, pickup, truck, hybrid, boat, ship, submarine, wheels, tires, suspension, drivetrain, brakes, tracks, joints, hydraulics, workshop, bodywork, helicopter, airplane, twin, jet, craft, deliveries, trouble]
+LESSONS = [power, free, gears, cardan, line, metal, machining, engine, engines, electricity, emotors, steam, core, bearing, piston, car, ecar, roadster, pickup, truck, hybrid, boat, ship, submarine, wheels, tires, suspension, drivetrain, brakes, tracks, joints, hydraulics, excavator, workshop, bodywork, helicopter, airplane, twin, jet, craft, deliveries, trouble]

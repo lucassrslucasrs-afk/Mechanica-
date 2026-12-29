@@ -38,7 +38,7 @@
 | Aviões | trem de pouso que se recolhe, flapes, bimotores, voo reto e pouso com ajuda: `veiculos.md` |
 | Jatos | motor a jato e turbofan montados por peças, tanque de combustível, reversor e aviões de carga: `veiculos.md` |
 | Naves | propulsores de plasma, giroscópio, reator, bateria de cristal e piloto automático: `veiculos.md` |
-| Aprender | manual com 41 lições em 3D, no livro ou na tecla `H`: `manual.md` |
+| Aprender | manual com 42 lições em 3D, no livro ou na tecla `H`: `manual.md` |
 | Entregas | quadro de contratos, pedidos de aldeões, caixotes de 300 a 2600 kg e jazidas de carvão, cobre e ferro: `entregas.md` |
 | Sons e efeitos | 34 sons próprios, fumaça, vapor, faíscas, lascas e terra levantada, que seguem o trabalho das máquinas: `sons-e-efeitos.md` |
 | Consulta | `/mechanica recipe [item]` |

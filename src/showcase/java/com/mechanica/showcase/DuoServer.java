@@ -161,6 +161,14 @@ public final class DuoServer {
         if (!driven.isEmpty()) {
             drive(level, driven, s.crowd() < 0);
         }
+        if ((s.name().equals("maquina") || s.name().startsWith("braco")) && tick % 20 == 0) {
+            StructureManager.get(level).records().keySet().forEach(id -> {
+                double[] bends = StructureManager.get(level).bends(id);
+                if (bends.length > 0) {
+                    LogUtils.getLogger().info("[duo]   {} tick {}: juntas {} / painel {}", s.name(), tick, Arrays.toString(bends), StructureManager.get(level).panel(id));
+                }
+            });
+        }
         if (tick == 30 && s.name().equals("maquina")) {
             click(level, ana, new BlockPos(MACHINE_X, GROUND + 2, CAR_Z));
         }

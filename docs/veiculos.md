@@ -149,7 +149,7 @@ A roda simples ajusta a mola sozinha ao peso. Nas rodas abaixo você escolhe tud
 - **Sem amortecedor**, o veículo continua pulando depois de cada buraco. Com um pequeno para o peso, também.
 - **Desgaste:** cresce com o balanço e, muito mais, com peso demais. Mola no fim segura a metade; amortecedor no fim quase não segura. Aço na bigorna conserta.
 - **A ar:** ponha um **compressor de ar** (120 kg) em qualquer lugar do veículo. Com o motor ligado, ele enche em uns 4 segundos por roda, usando 5 kW. `Y` passa entre normal, alta (+20 cm) e baixa (−20 cm). A pressão fica guardada no compressor.
-- A suspensão hidráulica e a de esteiras chegam nos módulos 6 e 4.
+- **Hidráulica:** sempre na mesma altura, com uma mangueira com óleo sob pressão (veja Hidráulica). As rodas de esteira têm a suspensão delas (veja Esteiras).
 
 ## Pneus
 Clique numa roda com o pneu na mão. O que estava nela volta para a mochila, com o desgaste dele. O veículo precisa estar desmontado, e o trem de pouso não aceita pneu.
@@ -429,6 +429,9 @@ A [cola forte](nucleo-de-fisica.md) também prende blocos ao veículo.
 - **Caminhão de mina:** rodas de 3 blocos, motor industrial com dois radiadores industriais, caixa pesada e uma engrenagem pequena numa grande. Com 45 toneladas passou dos 110 km/h.
 - **Carro com gerador** (lição do manual): motor em V, um motor industrial de gerador e outro nas rodas, sem bateria. Chegou a 90 km/h.
 - **Fora de estrada:** rodas de 3 blocos com mola macia e dois motores pesados numa engrenagem grande; sobe degraus de 1 bloco.
+
+### Uma máquina completa: escavadeira de esteiras
+Lição do manual e da vitrine, com peças de todos os módulos: duas filas de esteira de aço, cada uma girada por um motor hidráulico na roda motriz; motor, bomba, reservatório e filtro no meio; base giratória com a torre e contrapeso; braço de duas juntas e três caçambas. Pesa 9,5 t. Na vitrine andou, girou no lugar, deu uma volta e meia com a torre e ergueu o braço. Desligada e montada, o jogo foi fechado e aberto de novo: os ângulos do braço e o óleo voltaram iguais.
 
 ### Oficina Mecânica
 - Clique na oficina: ela lê o veículo **desmontado** mais perto, até 24 blocos, sem tirá-lo do lugar.

@@ -133,8 +133,11 @@ final class ComeBack {
     private static String project(Minecraft game, boolean save) {
         ServerLevel level = level(game);
         net.minecraft.core.BlockPos shop = new net.minecraft.core.BlockPos(-240, -60, 27);
-        level.getChunkAt(shop); // longe do jogador: carrega a oficina e o caminhao
-        level.getChunkAt(shop.south(13));
+        for (int dx = -3; dx <= 3; dx++) { // longe do jogador: carrega a oficina, o caminhao e o que esta em volta
+            for (int dz = -3; dz <= 3; dz++) {
+                level.getChunk((shop.getX() >> 4) + dx, ((shop.getZ() + 6) >> 4) + dz);
+            }
+        }
         if (!level.getBlockState(shop).is(com.mechanica.registry.ModBlocks.VEHICLE_WORKSHOP.get())) {
             return "sem oficina";
         }

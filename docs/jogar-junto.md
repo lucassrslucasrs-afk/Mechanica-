@@ -29,6 +29,9 @@ Medidas num computador emprestado do GitHub, sem placa de vídeo, com o servidor
 | 25 | 100% |
 | 50 | 99% |
 | 100 | 95%: um pouco de câmera lenta |
+| 20 escavadeiras de esteira, com os 100 carros parados ao lado | 92% |
+
+Parados e desligados, veículos quase não custam: os 100 carros deixam o tick em 12,6 ms, e somar as 20 escavadeiras paradas leva a 12,7 ms. As mesmas 20 andando somam uns 3 ms.
 
 | 100 carros à vista | Antes | Agora |
 |---|---|---|
