@@ -136,7 +136,7 @@ public final class TrimBlock extends HorizontalDirectionalBlock implements Fixed
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide) {
             boolean opens = kind == Kind.DOOR && !player.isShiftKeyDown();
-            BlockState now = state.cycle(opens ? OPEN : FINISH);
+            BlockState now = opens ? state.cycle(OPEN) : state.cycle(FINISH);
             level.setBlock(pos, now, Block.UPDATE_ALL);
             level.playSound(null, pos, opens ? now.getValue(OPEN) ? SoundEvents.IRON_TRAPDOOR_OPEN : SoundEvents.IRON_TRAPDOOR_CLOSE : SoundEvents.ITEM_FRAME_ROTATE_ITEM, SoundSource.BLOCKS, 0.7F, 1.2F);
             if (!opens) {
