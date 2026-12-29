@@ -13,7 +13,11 @@ import com.mechanica.structures.minecraft.BodyPanelBlock;
 import com.mechanica.structures.minecraft.PropellerBlock;
 import com.mechanica.structures.minecraft.HeadlightBlock;
 import com.mechanica.structures.minecraft.ScrewBlock;
+import com.mechanica.structures.minecraft.TrimBlock;
 import com.mechanica.structures.minecraft.WheelBlock;
+import com.mechanica.structures.minecraft.Workshop;
+import com.mechanica.structures.minecraft.WorkshopNetwork;
+import com.mechanica.structures.minecraft.WorkshopView;
 import com.mechanica.registry.ModItems;
 import com.mechanica.structures.vehicle.Brake;
 import com.mechanica.structures.vehicle.Damper;
@@ -23,7 +27,9 @@ import com.mechanica.structures.vehicle.Tire;
 import com.mechanica.structures.vehicle.TrackRole;
 import com.mechanica.gametest.ManualGameTests;
 import com.mechanica.progression.manual.Lesson;
+import com.mojang.logging.LogUtils;
 import java.util.List;
+import java.util.UUID;
 import java.util.Optional;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponents;
@@ -51,7 +57,7 @@ import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 /** Monta os veiculos com blocos, como um jogador. A frente e o sul. Sem nada do cliente: serve tambem ao servidor de dois jogadores. */
 final class Garage {
-    private static final int GROUND = -60;
+    static final int GROUND = -60;
 
     /** Coordenadas de um veiculo virado para o sul: para tras do painel, para a esquerda de quem pilota (leste) e altura do chao. */
     record Yard(ServerLevel level, ServerPlayer player, int x, int z) {
@@ -1622,6 +1628,82 @@ final class Garage {
         if (y.level().getBlockEntity(y.at(0, 0, 2)) instanceof Operable cockpit) {
             cockpit.useItem(new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(MechanicaConstants.MOD_ID, "hydrogen_cylinder")), 16), y.player());
         }
+    }
+
+    /** Um chassi pronto, construido pela oficina atras dele. @param cells quantos blocos de comprimento @param ahead fileiras a frente do painel */
+    private static void base(Yard y, String name, int cells, int ahead) {
+        BlockPos shop = Repair.place(y.level(), new BlockPos(y.x(), GROUND, y.z() + ahead - cells - 1));
+        WorkshopView all = Workshop.ask(y.level(), shop, y.player(), new WorkshopNetwork.Request(shop, WorkshopNetwork.Action.SHOW, WorkshopNetwork.NONE, BlockPos.ZERO, 0, ""));
+        UUID id = all.projects().stream().filter(e -> e.name().equals("chassis.mechanica." + name)).findFirst().orElseThrow().id();
+        WorkshopView made = Workshop.ask(y.level(), shop, y.player(), new WorkshopNetwork.Request(shop, WorkshopNetwork.Action.BUILD, id, BlockPos.ZERO, 0, ""));
+        LogUtils.getLogger().info("[vitrine] base {}: {} / {}", name, made.message().getString(), made.sheet().orElse(null));
+    }
+
+    /** O chassi, so com um motor na vaga. */
+    static void bare(Yard y, String name) {
+        switch (name) {
+            case "car" -> base(y, name, 5, 0);
+            case "truck" -> base(y, name, 12, 0);
+            case "tractor" -> base(y, name, 6, 0);
+            case "compact" -> base(y, name, 3, 1);
+            default -> base(y, name, 9, 0);
+        }
+        if (name.equals("compact")) {
+            y.engine(Direction.WEST, -1, -1, 1);
+        } else {
+            y.engine(Direction.NORTH, name.equals("car") || name.equals("tractor") ? 1 : 2, 0, 1);
+        }
+    }
+
+    /** O chassi de caminhao com cabine, luzes, escapamento e carroceria. */
+    static void dressed(Yard y) {
+        bare(y, "truck");
+        DyeColor blue = DyeColor.BLUE;
+        for (int l = -1; l <= 1; l++) {
+            y.put(trim("bumper", Direction.SOUTH, blue, TrimBlock.Finish.STEEL), -1, l, 1);
+            y.put(paint(facing("windshield", Direction.SOUTH), blue), -1, l, 3);
+            for (int b = 0; b <= 1; b++) {
+                y.put(paint(facing("car_body", Direction.SOUTH), blue), b, l, 4);
+            }
+            for (int up = 2; up <= 3; up++) {
+                y.put(paint(facing("car_body", Direction.SOUTH), blue), 2, l, up);
+            }
+        }
+        y.put(trim("grille", Direction.SOUTH, blue, TrimBlock.Finish.STEEL), -1, 0, 2);
+        for (int side : new int[] {-1, 1}) {
+            Direction out = side < 0 ? Direction.WEST : Direction.EAST;
+            y.put(facing("headlight", Direction.SOUTH), -1, side, 2);
+            y.put(trim("dashboard", Direction.NORTH, DyeColor.GRAY, TrimBlock.Finish.PAINT), 0, side, 2);
+            y.put(trim("fender", out, blue, TrimBlock.Finish.PAINT), 0, 2 * side, 2);
+            y.put(paint(facing("car_body", Direction.SOUTH), blue), 1, 2 * side, 2);
+            y.put(trim("cab_door", out, blue, TrimBlock.Finish.PAINT), 0, 2 * side, 3);
+            y.put(trim("cab_door", out, blue, TrimBlock.Finish.PAINT), 1, 2 * side, 3);
+            for (int up = 2; up <= 4; up++) {
+                y.put(state("exhaust_stack").setValue(BlockStateProperties.FACING, Direction.UP), 3, side, up);
+            }
+            y.put(trim("side_ladder", out, blue, TrimBlock.Finish.STEEL), 5, 2 * side, 1);
+            for (int b = 8; b <= 10; b++) {
+                y.put(trim("fender", out, blue, TrimBlock.Finish.PAINT), b, 2 * side, 2);
+            }
+            y.put(facing("tail_light", Direction.NORTH), 12, side, 1);
+        }
+        y.put(trim("bumper", Direction.NORTH, blue, TrimBlock.Finish.STEEL), 12, 0, 1);
+        for (int l = -1; l <= 1; l++) {
+            y.put(trim("roof_rack", Direction.SOUTH, blue, TrimBlock.Finish.STEEL), 0, l, 5);
+            y.put(trim("roll_bar", Direction.SOUTH, blue, TrimBlock.Finish.STEEL), 5, l, 3);
+            for (int b = 5; b <= 11; b++) {
+                if (l != 0) {
+                    y.put(trim("body_bracket", Direction.SOUTH, DyeColor.GRAY, TrimBlock.Finish.STEEL), b, l, 2);
+                }
+                if (b > 5) {
+                    y.put(trim("roof_rack", Direction.SOUTH, blue, TrimBlock.Finish.WOOD), b, l, 3);
+                }
+            }
+        }
+    }
+
+    private static BlockState trim(String id, Direction front, DyeColor color, TrimBlock.Finish finish) {
+        return paint(facing(id, front), color).setValue(TrimBlock.FINISH, finish);
     }
 
     static void belt(ServerLevel level, ServerPlayer player, BlockPos a, BlockPos b, String item) {

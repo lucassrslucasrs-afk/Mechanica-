@@ -188,6 +188,7 @@ public final class Showcase {
     private Tour tour;
     private Handling handling;
     private Freight freight;
+    private Repair repair;
 
     public Showcase() {
         String role = System.getProperty(DuoServer.ROLE);
@@ -231,6 +232,13 @@ public final class Showcase {
         if (freight != null) {
             if (!freight.run(game)) {
                 freight = null;
+                repair = new Repair(Showcase::save);
+            }
+            return;
+        }
+        if (repair != null) {
+            if (!repair.run(game)) {
+                repair = null;
                 drive = new TestDrive(PARK_Z, Showcase::save);
             }
             return;

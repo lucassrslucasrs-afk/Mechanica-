@@ -504,4 +504,30 @@ trouble = dict(id='trouble', icon='minecraft:iron_ingot', items=['machine_contro
     dict(remove=[(3, 0, 1)], turn=turning((E, S1, S2, P), FAST), mark=[P], text=('Máquinas se gastam. Clique com um lingote de ferro para consertar. Num veículo, o painel avisa peça solta, engrenagem travada e falta de força.', 'Machines wear out. Click with an iron ingot to repair. In a vehicle, the panel warns about loose parts, jammed gears and lack of power.')),
 ])
 
-LESSONS = [power, free, gears, cardan, line, metal, machining, engine, engines, electricity, emotors, steam, core, bearing, piston, car, ecar, roadster, pickup, truck, hybrid, boat, ship, submarine, wheels, tires, suspension, drivetrain, brakes, tracks, joints, hydraulics, helicopter, airplane, twin, jet, craft, deliveries, trouble]
+# ---------- oficina e acabamentos ----------
+import json, os
+def base(name, dz=0):
+    """Um chassi pronto, como a oficina o constroi, com a frente ao norte."""
+    b = json.load(open(os.path.join(os.path.dirname(__file__), '../../src/main/resources/data/mechanica/vehicle_chassis', name + '.json')))['blocks']
+    return {(x, y, z + dz): v.replace('mechanica:', '') for k, v in b.items() for x, y, z in [map(int, k.split())]}
+SHOP = {(0, 0, 6): 'vehicle_workshop[facing=north]', (1, 0, 6): 'minecraft:chest[facing=north]'}
+BASE = base('car'); HOLE = (0, 1, 1)
+workshop = dict(id='workshop', yaw=-35, icon='vehicle_workshop', items=['vehicle_workshop'], title=('Oficina Mecânica', 'Vehicle workshop'), steps=[
+    dict(add={**SHOP, **BASE}, mark=[(0, 0, 6)], text=('Clique na oficina para ver o veículo desmontado mais perto, até 24 blocos. Sem nenhum, escolha em Projetos um dos seis chassis prontos: ela o constrói na frente dela.', 'Click the workshop to see the nearest vehicle that is not assembled, up to 24 blocks away. With none, pick one of the six ready chassis under Projects: it builds it in front of itself.')),
+    dict(mark=[(1, 0, 6)], text=('Construir gasta os blocos do seu inventário e dos baús encostados nela. A lista mostra o que falta em vermelho.', 'Building uses blocks from your inventory and from chests against it. The list shows what is missing in red.')),
+    dict(add={HOLE: 'vehicle_engine[facing=south]'}, mark=[HOLE], text=('O chassi pronto vem sem motor, com a vaga na ponta do eixo. A Ficha mostra massa, potência, velocidade, tração e o que está errado, antes de montar.', 'A ready chassis comes without an engine, with a gap at the end of the shaft. Specs show mass, power, speed, drive and what is wrong, before you assemble it.')),
+    dict(add={(x, 0, z): f"vehicle_wheel[facing={'west' if x < 0 else 'east'},spring=0,tire=10]" for x in (-1, 1) for z in (0, 4)}, mark=[(-1, 0, 4)], text=('Clique numa peça do desenho: a aba Peças mostra o que você tem que encaixa ou substitui. A peça velha volta para o inventário.', 'Click a part in the drawing: the Parts tab shows what you hold that fits or replaces it. The old part returns to your inventory.')),
+    dict(mark=list(BASE)[:1], text=('Dê um nome e salve o veículo inteiro como projeto, para refazê-lo quando quiser. Cola, barras de cardã, correias, combustível e peças de motor não são salvas.', 'Name the whole vehicle and save it as a project, to rebuild it whenever you like. Glue, driveshafts, belts, fuel and engine parts are not saved.')),
+])
+def trim(kind, side='north', color='blue', finish='paint', also=''): return f'{kind}[color={color},facing={side},finish={finish}{also}]'
+SHELL = {**{(x, 1, -1): trim('bumper', finish='steel') for x in (-1, 0, 1)}, (0, 2, -1): trim('grille', finish='steel'), **{(x, 2, -1): 'headlight[facing=north,lit=true]' for x in (-1, 1)}, **{(x, 3, -1): skin('windshield', 'blue', 'north') for x in (-1, 0, 1)},
+         **{(x, 2, 0): trim('dashboard', 'south', 'gray') for x in (-1, 1)}, **{(x, 4, z): skin('car_body', 'blue', 'north') for x in (-1, 0, 1) for z in (0, 1)}, **{(x, y, 2): skin('car_body', 'blue', 'north') for x in (-1, 0, 1) for y in (2, 3)}}
+SIDE_SKIN = {**{(2 * s, 2, z): trim('cab_door', 'west' if s < 0 else 'east') for s in (-1, 1) for z in (0, 1)}}
+STACKS = {(s, y, 3): 'exhaust_stack[facing=up]' for s in (-1, 1) for y in (2, 3, 4)}
+bodywork = dict(id='bodywork', yaw=-35, icon='hood', items=['bumper', 'fender', 'hood', 'grille', 'cab_door', 'side_ladder', 'roll_bar', 'roof_rack', 'body_bracket', 'dashboard', 'tail_light', 'exhaust_stack'], title=('Acabamentos', 'Bodywork'), steps=[
+    dict(add={**base('truck'), (0, 1, 2): 'vehicle_engine[facing=south]', **SHELL}, mark=[(x, 1, -1) for x in (-1, 0, 1)], text=('Acabamentos se prendem sozinhos ao chassi, como a lataria. Corante pinta; um clique de mão vazia troca o material entre tinta, aço e madeira.', 'Trim holds on to the chassis by itself, like body panels. Dye paints it; an empty-hand click changes the material between paint, steel and wood.')),
+    dict(add=SIDE_SKIN, mark=list(SIDE_SKIN), text=('A porta abre com um clique, com o veículo desmontado; agachado, o clique troca o material dela. A escada lateral serve para subir.', 'The door opens with a click while the vehicle is not assembled; sneak-click to change its material. You can climb the side ladder.')),
+    dict(yaw=145, add={**STACKS, **{(x, 1, 12): 'tail_light[facing=south,glow=2]' for x in (-1, 1)}, (0, 1, 12): trim('bumper', 'south', finish='steel')}, mark=[*[(x, 1, 12) for x in (-1, 1)], (-1, 4, 3), (1, 4, 3)], text=('A lanterna acende com os faróis e brilha forte ao frear. Com um escapamento em qualquer lugar, a fumaça dos motores sai pela ponta dele.', 'The tail light comes on with the headlights and glows bright while braking. With an exhaust stack anywhere, engine smoke comes out of its tip.')),
+])
+
+LESSONS = [power, free, gears, cardan, line, metal, machining, engine, engines, electricity, emotors, steam, core, bearing, piston, car, ecar, roadster, pickup, truck, hybrid, boat, ship, submarine, wheels, tires, suspension, drivetrain, brakes, tracks, joints, hydraulics, workshop, bodywork, helicopter, airplane, twin, jet, craft, deliveries, trouble]

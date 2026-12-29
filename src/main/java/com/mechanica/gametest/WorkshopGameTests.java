@@ -147,6 +147,7 @@ public final class WorkshopGameTests {
     @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 200, batch = "chassis")
     public static void readyMadeChassisAreSound(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        player.getAbilities().instabuild = true;
         List<WorkshopView.Entry> bases = ask(helper, shop(helper, at(1).above(30)), player, Action.SHOW, WorkshopNetwork.NONE).projects().stream().filter(WorkshopView.Entry::builtIn).toList();
         helper.setBlock(at(1).above(30), Blocks.AIR);
         helper.assertTrue(bases.size() == 6, "ha " + bases.size() + " chassis prontos");
