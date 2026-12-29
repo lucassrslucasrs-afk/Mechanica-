@@ -362,8 +362,8 @@ def _maker(machine, pt, en):
     x = engine_line(machine)
     x['text'] = (pt, en)
     return x
-MAKERS = {m: _maker(m, f'Sai da máquina acima, ligada a um motor por eixos e de costas para ele. Clique nela com o material e, com a mão vazia, pegue o que ficou pronto. /mechanica recipe mostra a receita.',
-                    'Made by the machine above, linked to an engine by shafts with its back to it. Click it with the material and take the result with an empty hand. /mechanica recipe shows the recipe.')
+MAKERS = {m: _maker(m, f'Sai desta máquina, ligada a um motor por eixos e de costas para ele. Clique nela com o material e, com a mão vazia, pegue o que ficou pronto. /mechanica recipe mostra a receita.',
+                    'Made by this machine, linked to an engine by shafts with its back to it. Click it with the material and take the result with an empty hand. /mechanica recipe shows the recipe.')
           for m in ('press', 'grinder', 'shredder', 'mixer', 'compactor', 'saw', 'lathe', 'drill', 'mill', 'assembler')}
 
 # ===================================================== exemplos montados a mao

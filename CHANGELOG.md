@@ -1,5 +1,9 @@
 # Mudanças
 
+## Em desenvolvimento
+
+- Catálogo de peças: um guia novo com uma página por item (296), na ordem de evolução, com busca, a peça em 3D e exemplos montados com explicação em português e inglês. Abre com Shift+H ou pelo botão Catálogo do manual.
+
 ## 0.13.0-beta.1
 - **Quinze pneus** para encaixar nas rodas: industriais, automotivos, agrícolas e de mineração. Cada um tem peso, limite de carga, velocidade, duração e aderência próprios, e o maior tem 4 blocos.
 - **O chão importa:** estrada, pedra, terra, lama e areia seguram e agarram de jeitos diferentes.
