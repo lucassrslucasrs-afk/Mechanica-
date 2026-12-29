@@ -207,9 +207,10 @@ Uma esteira é uma fila de 2 a 12 rodas próprias, viradas para fora, com uma ci
 | Alta aderência | 1,5 | 0,62 m | 16 t | 30 km/h | 250 km | rampa e terra solta |
 
 - **Montar:** ponha as rodas em fila e clique com a esteira em qualquer uma: ela serve na fila toda. Outra esteira troca; agachado e de mão vazia, ela sai. Quebrar uma roda solta a esteira.
-- **Virar:** não há volante nas rodas; um lado anda mais que o outro. Há três jeitos:
+- **Virar:** não há volante nas rodas; um lado anda mais que o outro. Há quatro jeitos:
   - **Diferencial para esteiras** entre as duas motrizes, com uma barra de direção até ele, por cima ou por baixo. Gira no lugar.
   - **Um motor para cada lado,** com barras do painel até uma roda de cada fila.
+  - **Um motor hidráulico em cada roda motriz,** com o distribuidor do circuito ligado ao painel por barras. Gira no lugar.
   - **Outro diferencial** entre as duas: a de dentro só freia, e a curva é mais aberta.
 - **As duas no mesmo eixo** não viram; o jogo avisa ao montar.
 - **Força:** esteira pede mais que roda. Ponha uma caixa de marchas entre o motor e ela: ligada direto, um veículo de 10 toneladas quase para numa laje.

@@ -66,6 +66,10 @@ public final class Hydraulics {
             return reservoirs;
         }
 
+        List<GridPos> motors() {
+            return motors;
+        }
+
         public double liters() {
             return liters;
         }
@@ -279,6 +283,14 @@ public final class Hydraulics {
     }
 
     /** Pressao na direcao hidraulica; NaN sem uma no caminho das barras. */
+    /**
+     * Algum motor a oleo esta entre estas pecas. Cada motor tem a valvula dele: os dois lados de uma maquina podem girar em sentidos
+     * contrarios, como num diferencial para esteiras.
+     */
+    boolean pipes(Collection<GridPos> turning) {
+        return circuits.stream().anyMatch(c -> c.motors.stream().anyMatch(turning::contains));
+    }
+
     double steering() {
         return circuits.stream().filter(c -> c.steering).mapToDouble(c -> c.pressure).max().orElse(Double.NaN);
     }

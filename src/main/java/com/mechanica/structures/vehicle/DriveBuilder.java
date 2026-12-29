@@ -298,6 +298,18 @@ final class DriveBuilder {
         return out;
     }
 
+    /** O que gira com os motores a oleo de um circuito cujo distribuidor o painel comanda: cada lado tem a valvula dele. */
+    Set<GridPos> oiled() {
+        Set<GridPos> wired = wired();
+        Set<GridPos> out = new HashSet<>();
+        for (Hydraulics.Circuit c : Hydraulics.trace(blocks)) {
+            if (Hydraulics.commanded(c, wired)) {
+                c.motors().stream().filter(nodes::containsKey).forEach(p -> out.addAll(DriveTrace.from(p, nodes::get, nodes.size() + 1).turns().keySet()));
+            }
+        }
+        return out;
+    }
+
     /** Articulacoes, distribuidores e direcoes hidraulicas em que uma barra, ou o proprio painel, encosta. */
     Set<GridPos> wired() {
         Set<GridPos> out = new HashSet<>();

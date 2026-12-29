@@ -180,7 +180,7 @@ public final class VehicleBuilder {
         // sem barra ate o painel, a superficie fica parada, como uma asa sem curvatura
         List<LiftingSurface> wings = Stream.of(wingsOf(VehicleBlock.Kind.WING), loose).flatMap(m -> WingBuilder.build(m, solid).stream()).map(WingStrip::surface).map(this::tailplane).toList();
         List<GridPos> wheels = blocks.keySet().stream().filter(p -> blocks.get(p).kind() == VehicleBlock.Kind.WHEEL).toList();
-        VehicleParts parts = new VehicleParts(engines, jets(), thrusters(), count(VehicleBlock.Kind.GYRO), count(VehicleBlock.Kind.COMPRESSOR), wings, controls(movable, loose.keySet(), surfaces), aerostat(gasKg), null, wheels(wheels, steered, drive.geared(), drive.tied(steered)), screws, rudders(steered), ballast(), driveSet(drive, wheels, propellers), tracks(wheels, steered, drive.crossed()),
+        VehicleParts parts = new VehicleParts(engines, jets(), thrusters(), count(VehicleBlock.Kind.GYRO), count(VehicleBlock.Kind.COMPRESSOR), wings, controls(movable, loose.keySet(), surfaces), aerostat(gasKg), null, wheels(wheels, steered, drive.geared(), drive.tied(steered)), screws, rudders(steered), ballast(), driveSet(drive, wheels, propellers), tracks(wheels, steered, union(drive.crossed(), drive.oiled())),
                 faults(lines, !loose.isEmpty()), watts);
         return new Built(parts, List.copyOf(propellers), lines, Map.copyOf(surfaces), drive.wired(), drive.powered(), Hydraulics.of(blocks, drive.powered(), drive.wired()));
     }
@@ -617,6 +617,12 @@ public final class VehicleBuilder {
         VehicleBlock other = blocks.get(b);
         return one != null && other != null && one.kind() == VehicleBlock.Kind.WHEEL && other.kind() == VehicleBlock.Kind.WHEEL && one.wheel().tire().track()
                 && one.wheel().tire() == other.wheel().tire() && one.facing() == other.facing();
+    }
+
+    private static Set<GridPos> union(Set<GridPos> a, Set<GridPos> b) {
+        Set<GridPos> out = new HashSet<>(a);
+        out.addAll(b);
+        return out;
     }
 
     /** Junta as pecas de esteira que estao em fila. @param linked rodas que uma barra toca @param crossed o que gira com um diferencial para esteiras comandado */

@@ -1497,7 +1497,7 @@
   "manual.mechanica.hydraulics.3": "O cilindro empurra em linha reta, até 2 blocos, e só funciona com óleo. A válvula deixa passar menos: o que vem depois dela anda mais devagar. Várias peças de uma vez repartem a vazão; mais bombas dão mais.",
   "manual.mechanica.hydraulics.4": "Motores hidráulicos giram as rodas sem eixo até o motor. O óleo se suja e perde força: um filtro no circuito demora muito mais. Há também direção e suspensão hidráulicas.",
   "manual.mechanica.excavator": "Uma escavadeira de esteiras",
-  "manual.mechanica.excavator.1": "Tudo junto numa máquina só. A base tem duas filas de esteira de aço e, em vez de eixos, um motor hidráulico encostado em cada roda motriz. A bomba no motor manda o óleo; A e D viram freando um lado.",
+  "manual.mechanica.excavator.1": "Tudo junto numa máquina só. A base tem duas filas de esteira de aço e, em vez de eixos, um motor hidráulico encostado em cada roda motriz. Com o distribuidor ligado ao painel, A e D giram as esteiras em sentidos contrários, até parada.",
   "manual.mechanica.excavator.2": "Em cima, a base giratória carrega a torre. A mangueira atravessa a base e leva o óleo para cima. O bloco de ferro atrás equilibra o peso do braço.",
   "manual.mechanica.excavator.3": "Duas juntas de braço e três caçambas na ponta. Sentado, ↑ e ↓ erguem o braço, ← e → giram a torre, e a outra junta usa Page Up e Page Down. X despeja a caçamba.",
   "manual.mechanica.excavator.4": "Encha o reservatório com óleo antes de montar. A oficina mostra a ficha: massa, potência e o que falta. Monte clicando no painel e ligue com R.",

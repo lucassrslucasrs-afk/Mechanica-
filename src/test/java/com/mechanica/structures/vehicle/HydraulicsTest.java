@@ -184,6 +184,31 @@ class HydraulicsTest {
         }
     }
 
+    /** Esteiras giradas por motores a oleo de uma bomba so: as valvulas deixam cada lado girar diferente, e a maquina vira no lugar. */
+    @Test
+    void oilDrivenTracksTurnOnTheSpot() {
+        for (int side : new int[] {-1, 1}) {
+            Craft c = pumped(100, 0);
+            for (int x : new int[] {-2, 2}) {
+                for (int z = 0; z < 7; z++) {
+                    TrackRole role = z == 3 ? TrackRole.SPROCKET : z == 0 ? TrackRole.TENSIONER : z == 6 ? TrackRole.IDLER : z == 1 ? TrackRole.CARRIER : TrackRole.ROLLER;
+                    c.put(VehicleBlock.wheel(new WheelSpec(role, Tire.STEEL_TRACK)), role.massKg() + 160, x, 0, z);
+                }
+                c.oil(HydraulicPart.MOTOR, x < 0 ? Face.WEST : Face.EAST, x / 2, 0, 3);
+            }
+            c.ready(SEAT, 0);
+            assertEquals(TrackRow.Steering.CROSS, c.vehicle.trackSteering());
+            c.run(0, 0, 0, 1);
+            Vector3d from = new Vector3d(c.body.position());
+            Vector3d nose = c.body.orientation().transform(new Vector3d(0, 0, -1));
+            c.run(0, side, 0, 3);
+            Vector3d now = c.body.orientation().transform(new Vector3d(0, 0, -1));
+            double turned = Math.atan2(nose.x * now.z - nose.z * now.x, nose.x * now.x + nose.z * now.z); // positivo = direita
+            assertTrue(side * turned > 0.5, "virou " + turned);
+            assertTrue(from.distance(c.body.position()) < 1.0, "andou " + from.distance(c.body.position()));
+        }
+    }
+
     @Test
     void theSteeringUnitHelpsOnlyWithPressure() {
         double[] angle = new double[3];

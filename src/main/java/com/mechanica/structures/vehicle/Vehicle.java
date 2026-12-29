@@ -1255,7 +1255,7 @@ public final class Vehicle {
             }
             if (left && right) {
                 apart = false;
-                cross |= l.splits().stream().anyMatch(s -> s.kind() == Differential.TRACK);
+                cross |= l.splits().stream().anyMatch(s -> s.kind() == Differential.TRACK) || oil != null && oil.pipes(l.turns().keySet());
                 brakes &= l.splits().stream().anyMatch(s -> s.kind().axle());
             }
         }

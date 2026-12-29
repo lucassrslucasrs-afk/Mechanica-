@@ -23,6 +23,7 @@
 - **Seis chassis prontos** para começar: automóvel, caminhão, trator, compacto, industrial e de mineração. Vêm sem motor e sem carroceria, para você terminar do seu jeito.
 - **Acabamentos:** para-choque, para-lama, capô, grade, porta de cabine (abre), escada lateral (dá para subir), barra de proteção, bagageiro, suporte de lataria e painel interno, cada um pintável e em tinta, aço ou madeira.
 - **Lanterna traseira** que acende com os faróis e brilha forte ao frear, e **escapamento**: a fumaça do motor sai por ele.
+- **Esteiras a óleo viram:** com um motor hidráulico em cada roda motriz e o distribuidor ligado ao painel, as esteiras giram em sentidos contrários e a máquina vira no lugar. Antes, seguiam presas uma na outra e não viravam.
 - **Lição de uma máquina completa:** a escavadeira de esteiras, com esteiras giradas por motores hidráulicos, torre giratória, braço e caçambas.
 - **A lista do manual agora rola**, porque passou de 33 lições. Dez lições novas.
 - **Borracha:** algas secas e pó de carvão no misturador.
