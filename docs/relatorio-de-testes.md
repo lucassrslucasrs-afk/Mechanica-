@@ -1,12 +1,12 @@
-# Relatório de testes — 0.12.0-beta.1
+# Relatório de testes — 0.13.0-beta.1
 
 | Verificação | Resultado |
 |---|---|
-| Testes de cálculo e integração | **862 de 862** |
+| Testes de cálculo e integração | **910 de 910** |
 | Texturas, modelos, textos, receitas | completos: nada faltando |
 | Faces sobrepostas nos modelos (piscam no jogo) | havia 196; restaram **0** |
 | Compilação com o NeoForge real | **passou** (21.1.265, Java 21) |
-| Testes dentro do jogo (72) | **72 de 72** |
+| Testes dentro do jogo (89) | **89 de 89** |
 | Servidor dedicado novo, com o JAR: ligar, comandar, salvar e desligar, duas vezes | **passou**, sem erros do mod |
 | Cliente do jogo: montar as cenas e fotografar | feito, em computador do GitHub, sem placa de vídeo |
 | Aparência e movimento dos blocos | vistos em fotos seguidas |

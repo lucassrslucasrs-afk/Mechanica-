@@ -1,6 +1,6 @@
 # Mudanças
 
-## Em desenvolvimento
+## 0.13.0-beta.1
 - **Quinze pneus** para encaixar nas rodas: industriais, automotivos, agrícolas e de mineração. Cada um tem peso, limite de carga, velocidade, duração e aderência próprios, e o maior tem 4 blocos.
 - **O chão importa:** estrada, pedra, terra, lama e areia seguram e agarram de jeitos diferentes.
 - **Desgaste dos pneus,** com aviso no painel. Borracha na bigorna conserta.

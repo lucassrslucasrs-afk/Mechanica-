@@ -1,28 +1,26 @@
 **Versão de teste para Minecraft Java 1.21.1 com NeoForge 21.1.265.** Ainda foi pouco jogada por pessoas: faça uma cópia do mundo antes.
 
-## Antes de atualizar um mundo da 0.11.0-beta.1
+## Antes de atualizar um mundo da 0.12.0-beta.1
 Abrir um mundo da versão anterior não foi testado.
 - **Desmonte os veículos** antes de trocar o arquivo, por segurança.
-- **Recoloque as baterias que não estavam ligadas por cima:** elas agora só carregam e entregam por um cabo preso nos terminais de cobre, e as antigas ficam com os terminais para cima.
-- **Dê a partida com `R`.** Os motores também gastam cerca do dobro de carvão.
+- **A armação agora se chama chassi leve** e continua igual.
+- **O freio que vem na roda agora tem limite de força e esquenta.** Veículos leves param igual; os muito pesados precisam de um freio melhor, e o jogo avisa ao montar.
 
-## Novidades
-- **Motores por peças:** de 2 a 8 cilindros, com partida, radiador e desgaste. Há também motores elétricos.
-- **Carros completos:** lataria pintável, faróis, buzina, porta-malas, elétricos e híbridos.
-- **Caminhões:** caixa pesada, vários eixos, carga que pesa e gerador a bordo.
-- **Barcos, navios e submarinos:** cascos que boiam ou afundam de verdade, porão seco e lastro. Até 4096 blocos por veículo.
-- **Aviões:** trem de pouso, flapes, painel de voo e pouso com ajuda.
-- **Jatos:** motor a jato e turbofan, tanque de combustível e reversor.
-- **Naves:** propulsores e reator de plasma, giroscópio e piloto automático.
-- **Energia:** rodas de água, manivela, cardã, baterias que guardam a carga e cabos novos com a corrente à vista.
-- **Progressão:** 31 tecnologias na tela de progressos.
-- **Manual em 3D** na tecla `H`, agora com 32 lições.
-- **Mais leve:** com 50 carros andando, o servidor de teste gasta 43% menos tempo por tick.
+## Novidades: engenharia de veículos
+- **15 pneus** e o chão que importa: estrada, pedra, terra, lama e areia. Pneus se gastam.
+- **Chassis:** médio, pesado, reforçado, industrial e modular. Peso demais entorta o chassi.
+- **Suspensão por peças:** 9 tipos de roda, 7 molas e 5 amortecedores; a ar, com `Y`, e hidráulica.
+- **Transmissões:** manual, automática, de 12 marchas e industrial; redutora, multiplicadora, diferenciais aberto, bloqueável (`I`) e industrial, tração nas quatro.
+- **Direção e freios:** caixa, eixo e terminal de direção; 5 freios com calor e desgaste e freio de estacionamento (`M`).
+- **Esteiras:** 9 esteiras e as rodas delas; viram no lugar.
+- **Veículos que dobram e braços:** articulação de chassi, junta de braço e base giratória.
+- **Hidráulica:** bomba, óleo, cilindro, motores nas rodas e na esteira, e a caçamba que cava (`X` despeja).
+- **Oficina Mecânica:** ficha do veículo antes de montar, troca de peças, projetos salvos e seis chassis prontos.
+- **Acabamentos:** para-choque, para-lama, capô, grade, porta, escada e mais, pintáveis em tinta, aço ou madeira; lanterna de freio e escapamento.
+- **Manual com 42 lições**, entre elas uma escavadeira de esteiras completa. **43 tecnologias** na tela de progressos.
 
 ## Corrigido
-- Água corrente arrancava eixos, engrenagens, cabos e lâmpadas.
-- Pôr ou tirar uma peça elétrica apagava por um instante todas as lâmpadas do mundo.
-- O carro sem carvão mostrava "Pronto" e não saía do lugar.
+- Esteiras giradas por motores hidráulicos não viravam.
 
 A lista completa está em [mudanças](https://github.com/lucassrslucasrs-afk/Mechanica-/blob/main/CHANGELOG.md).
 
