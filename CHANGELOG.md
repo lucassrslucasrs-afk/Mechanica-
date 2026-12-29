@@ -18,9 +18,14 @@
 - **Hidráulica:** bomba, reservatório, mangueira, distribuidor, válvula, filtro e óleo que se suja. Com ele os braços erguem o triplo, um cilindro empurra 22 t em linha reta, motores giram as rodas sem eixo, e há direção e suspensão hidráulicas.
 - **Caçamba de escavação:** na ponta de um braço, quebra e guarda os blocos para onde vai, até pedra e minério. `X` a despeja.
 - **Mudou:** o freio que vem na roda agora tem limite de força e esquenta. Veículos leves param igual; os muito pesados precisam de um freio melhor, e o jogo avisa ao montar.
-- **A lista do manual agora rola**, porque passou de 33 lições. Sete lições novas.
+- **Oficina Mecânica:** um bloco que lê o veículo desmontado mais perto e mostra a ficha dele (massa, potência disponível e necessária, rotação, torque, velocidade, carga que cabe, tração, aderência, esforço no chassi e desgaste) com o que está errado, antes de montar. Clique numa peça do desenho em 3D para encaixar, trocar ou tirar peças do inventário.
+- **Projetos:** a oficina salva o veículo com um nome e o constrói de novo na frente dela, gastando exatamente os blocos que ele vale, do inventário e dos baús encostados.
+- **Seis chassis prontos** para começar: automóvel, caminhão, trator, compacto, industrial e de mineração. Vêm sem motor e sem carroceria, para você terminar do seu jeito.
+- **Acabamentos:** para-choque, para-lama, capô, grade, porta de cabine (abre), escada lateral (dá para subir), barra de proteção, bagageiro, suporte de lataria e painel interno, cada um pintável e em tinta, aço ou madeira.
+- **Lanterna traseira** que acende com os faróis e brilha forte ao frear, e **escapamento**: a fumaça do motor sai por ele.
+- **A lista do manual agora rola**, porque passou de 33 lições. Nove lições novas.
 - **Borracha:** algas secas e pó de carvão no misturador.
-- **Sete tecnologias novas:** chassis, pneus, suspensão, transmissão e freios, esteiras, articulações e hidráulica.
+- **Nove tecnologias novas:** chassis, pneus, suspensão, transmissão e freios, esteiras, articulações, hidráulica, oficina e acabamentos.
 
 ## 0.12.0-beta.1
 - **Progressão até as naves:** nove tecnologias novas na tela de progressos: motores por peças, tração elétrica, veículos pesados, navegação, submarinos, aviação, jatos, plasma e propulsão avançada.

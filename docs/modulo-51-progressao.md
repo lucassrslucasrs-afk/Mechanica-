@@ -48,6 +48,8 @@
 | 7 | Esteiras | Usinagem | esteira metálica e diferencial para esteiras |
 | 7 | Articulações | Usinagem | articulação de chassi e junta de braço |
 | 7 | Hidráulica | Usinagem | bomba, reservatório e mangueira hidráulica |
+| 7 | Oficina Mecânica | Usinagem | oficina mecânica |
+| 7 | Acabamentos | Usinagem | capô, grade e para-choque |
 
 *(Corrigida no Módulo 52: a usinagem depende do tratamento térmico, porque só uma ferramenta temperada corta aço.)*
 

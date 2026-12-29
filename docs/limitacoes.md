@@ -39,6 +39,8 @@
 - A correia atravessa blocos no caminho, e a engrenagem grande só tem colisão no miolo.
 
 ## Jogando
+- A oficina não guarda num projeto cola, barras de cardã, correias, combustível, carga e as peças de dentro de um motor montado: refaça-os à mão.
+- A oficina só trabalha com veículo desmontado, e com um de cada vez: o mais perto dela.
 - Mancal e pistão ficam presos no mundo: não movem peças de um veículo nem um ao outro. A haste do pistão é só desenho.
 - Em pé, o que está no mancal só volta a ser blocos na posição em que foi montado.
 - Jazidas só nascem em terreno ainda não visitado, e não crescem de volta.

@@ -430,6 +430,20 @@ A [cola forte](nucleo-de-fisica.md) também prende blocos ao veículo.
 - **Carro com gerador** (lição do manual): motor em V, um motor industrial de gerador e outro nas rodas, sem bateria. Chegou a 90 km/h.
 - **Fora de estrada:** rodas de 3 blocos com mola macia e dois motores pesados numa engrenagem grande; sobe degraus de 1 bloco.
 
+### Oficina Mecânica
+- Clique na oficina: ela lê o veículo **desmontado** mais perto, até 24 blocos, sem tirá-lo do lugar.
+- **Ficha:** massa total, potência disponível e a necessária para subir 10% a 36 km/h, rotação, torque nas rodas, velocidade máxima, carga que ainda cabe, rodas com tração, aderência na pista e na terra, esforço no chassi e a peça mais gasta. Embaixo, tudo o que impediria o veículo de andar, igual aos avisos ao montar. A velocidade prevista ficou a menos de 12% da medida andando.
+- **Peças:** clique num bloco do desenho em 3D (arraste para girar). Aparece o que você tem no inventário que encaixa nele (pneu, mola, amortecedor, freio, esteira, corante) ou que o substitui (outro chassi, motor, caixa, diferencial, lataria, farol...). A peça velha volta para o inventário. **Tirar esta peça** devolve o que está encaixado ou o próprio bloco.
+- **Projetos:** dê um nome e salve. Cada jogador guarda até 20, e qualquer um vê os dos outros. **Construir** ergue o projeto na frente da oficina, com a mesma direção dela, e gasta exatamente os itens que os blocos dariam ao quebrar, primeiro dos baús encostados nela, depois do inventário. No criativo não gasta nada.
+- Num projeto não entram: cola, barras de cardã e correias, combustível, carga, o conteúdo de baús e motores e as peças internas de um motor montado por peças. Os blocos voltam novos, sem desgaste.
+- **Seis chassis prontos:** automóvel, caminhão (três eixos), trator (rodas grandes atrás, tração nas quatro), compacto, industrial e de mineração. Só têm chassi, rodas, direção, caixa e diferencial: ponha um motor na vaga na ponta da linha de eixos e termine como quiser. Andaram de 33 a 85 km/h na vitrine.
+
+### Acabamentos
+- Para-choque, para-lama, capô, grade, porta de cabine, escada lateral, barra de proteção, bagageiro de teto, suporte de lataria e painel interno. Grudam no veículo como a lataria e têm peso próprio.
+- Corante pinta; um clique de mão vazia troca entre tinta, aço e madeira. A porta abre com um clique (agachado troca o material) e a escada lateral dá para subir. Montado, a porta não abre.
+- **Lanterna traseira:** apagada, acesa com os faróis, forte ao frear.
+- **Escapamento:** a fumaça dos motores a combustão do veículo sai pela ponta dele, em vez do motor.
+
 ### Tamanho e carga
 - Um veículo pode ter até **64 blocos** de lado, **4096 blocos** e 10 mil toneladas. O administrador pode mudar em `mechanica-server.toml`; um mundo criado antes guarda o limite antigo, 2048, até alguém mudar.
 - Baú, contêiner, caixa a granel e reservatório **pesam o que levam**: 64 kg por pilha cheia, e 100 kg por balde de água. O peso é contado ao montar. O porta-malas não conta.
