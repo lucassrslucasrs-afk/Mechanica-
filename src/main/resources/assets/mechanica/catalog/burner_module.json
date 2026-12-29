@@ -1,0 +1,50 @@
+{
+ "order": 77,
+ "icon": "mechanica:burner_module",
+ "items": [
+  "mechanica:burner_module"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:burner_module"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": 35,
+   "add": {
+    "-1 0 0": "mechanica:casing_module",
+    "-1 1 0": "mechanica:turbine_module",
+    "0 0 0": "mechanica:engine_core[facing=north,lit=true]",
+    "0 0 1": "mechanica:shaft[axis=z]",
+    "0 0 2": "mechanica:shaft[axis=z]",
+    "0 1 0": "mechanica:bearing_module",
+    "1 0 0": "mechanica:casing_module",
+    "1 1 0": "mechanica:burner_module"
+   },
+   "turn": {
+    "0 0 0": [
+     20.0,
+     20.0
+    ],
+    "0 0 1": [
+     20.0,
+     20.0
+    ],
+    "0 0 2": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "1 1 0"
+   ]
+  }
+ ],
+ "stage": 2,
+ "item": "mechanica:burner_module"
+}

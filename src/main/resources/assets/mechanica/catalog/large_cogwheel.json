@@ -1,0 +1,56 @@
+{
+ "order": 7,
+ "icon": "mechanica:large_cogwheel",
+ "items": [
+  "mechanica:large_cogwheel"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:large_cogwheel[axis=z]"
+   },
+   "turn": {
+    "0 0 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": -40,
+   "add": {
+    "0 0 0": "mechanica:fuel_engine[facing=west,lit=true]",
+    "1 0 0": "mechanica:cogwheel[axis=x]",
+    "1 0 1": "mechanica:cogwheel[axis=x]",
+    "1 1 2": "mechanica:large_cogwheel[axis=x]"
+   },
+   "turn": {
+    "0 0 0": [
+     20.0,
+     20.0
+    ],
+    "1 0 0": [
+     20.0,
+     20.0
+    ],
+    "1 0 1": [
+     -20.0,
+     0
+    ],
+    "1 1 2": [
+     10.0,
+     0
+    ]
+   },
+   "mark": [
+    "1 1 2"
+   ]
+  }
+ ],
+ "stage": 1,
+ "item": "mechanica:large_cogwheel"
+}

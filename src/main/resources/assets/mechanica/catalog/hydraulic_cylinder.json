@@ -1,0 +1,42 @@
+{
+ "order": 251,
+ "icon": "mechanica:hydraulic_cylinder",
+ "items": [
+  "mechanica:hydraulic_cylinder"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:hydraulic_cylinder[facing=up,rolled=false,keys=0]",
+    "0 1 0": "mechanica:medium_chassis"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": -60,
+   "add": {
+    "0 0 -2": "mechanica:hydraulic_distributor[facing=north,open=4]",
+    "0 0 -1": "mechanica:hydraulic_reservoir[facing=north,open=4]",
+    "0 0 0": "mechanica:hydraulic_pump[facing=south,open=4]",
+    "0 0 1": "mechanica:vehicle_engine[facing=north]",
+    "0 1 -4": "mechanica:hydraulic_hose[down=false,east=false,north=false,south=true,up=true,west=false]",
+    "0 1 -3": "mechanica:hydraulic_valve[facing=west,open=2]",
+    "0 1 -2": "mechanica:hydraulic_hose[down=true,east=false,north=true,south=true,up=false,west=false]",
+    "0 1 -1": "mechanica:hydraulic_hose[down=true,east=false,north=true,south=true,up=false,west=false]",
+    "0 1 0": "mechanica:hydraulic_hose[down=true,east=false,north=true,south=false,up=false,west=false]",
+    "0 2 -4": "mechanica:hydraulic_cylinder[facing=up,rolled=false,keys=0]",
+    "0 3 -4": "mechanica:medium_chassis",
+    "1 0 -2": "mechanica:steering_rod[down=false,east=false,north=false,south=true,up=false,west=true]",
+    "1 0 -1": "mechanica:steering_rod[down=false,east=false,north=true,south=false,up=false,west=false]"
+   },
+   "mark": [
+    "0 2 -4"
+   ]
+  }
+ ],
+ "stage": 6,
+ "item": "mechanica:hydraulic_cylinder"
+}

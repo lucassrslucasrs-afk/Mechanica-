@@ -1,0 +1,56 @@
+{
+ "order": 98,
+ "icon": "mechanica:magnet_rotor",
+ "items": [
+  "mechanica:magnet_rotor"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:motor_housing[facing=east,parts=4,rotor=magnet]"
+   },
+   "turn": {
+    "0 0 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": 20,
+   "add": {
+    "0 0 -1": "minecraft:smooth_stone",
+    "0 0 0": "minecraft:smooth_stone",
+    "0 1 0": "mechanica:motor_housing[facing=south,parts=0,rotor=none]",
+    "1 0 -1": "minecraft:smooth_stone",
+    "1 0 0": "minecraft:smooth_stone",
+    "2 0 -1": "minecraft:smooth_stone",
+    "2 0 0": "minecraft:smooth_stone",
+    "3 0 -1": "minecraft:smooth_stone",
+    "3 0 0": "minecraft:smooth_stone",
+    "4 0 -1": "minecraft:smooth_stone",
+    "4 0 0": "minecraft:smooth_stone",
+    "5 0 -1": "minecraft:smooth_stone",
+    "5 0 0": "minecraft:smooth_stone"
+   },
+   "mark": [
+    "0 1 0"
+   ]
+  },
+  {
+   "yaw": 20,
+   "add": {
+    "0 1 0": "mechanica:motor_housing[facing=south,parts=2,rotor=none]"
+   },
+   "mark": [
+    "0 1 0"
+   ]
+  }
+ ],
+ "stage": 3,
+ "item": "mechanica:magnet_rotor"
+}

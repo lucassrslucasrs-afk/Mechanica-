@@ -1,0 +1,54 @@
+{
+ "order": 195,
+ "icon": "mechanica:reinforced_damper",
+ "items": [
+  "mechanica:reinforced_damper"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:independent_suspension[facing=north,tire=0,damper=true,spring=1]"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": 35,
+   "add": {
+    "-1 0 0": "mechanica:front_suspension[facing=west,tire=10,damper=true,spring=1]",
+    "0 0 0": "mechanica:steering_rod[down=false,east=false,north=false,south=false,up=false,west=false]",
+    "0 1 0": "mechanica:medium_chassis",
+    "1 0 0": "mechanica:front_suspension[facing=east,tire=10,damper=true,spring=1]"
+   },
+   "mark": [
+    "-1 0 0",
+    "1 0 0"
+   ]
+  },
+  {
+   "yaw": 20,
+   "add": {
+    "-5 1 0": "mechanica:independent_suspension[facing=south,tire=0,damper=false,spring=0]",
+    "-2 1 0": "mechanica:rigid_suspension[facing=south,tire=0,damper=false,spring=0]",
+    "1 1 0": "mechanica:leaf_suspension[facing=south,tire=0,damper=false,spring=0]",
+    "4 1 0": "mechanica:torsion_suspension[facing=south,tire=0,damper=false,spring=0]"
+   },
+   "remove": [
+    "-1 0 0",
+    "0 0 0",
+    "0 1 0",
+    "1 0 0"
+   ],
+   "mark": [
+    "-5 1 0",
+    "-2 1 0",
+    "1 1 0",
+    "4 1 0"
+   ]
+  }
+ ],
+ "stage": 6,
+ "item": "mechanica:reinforced_damper"
+}

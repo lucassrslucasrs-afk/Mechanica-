@@ -1,0 +1,41 @@
+{
+ "order": 183,
+ "icon": "mechanica:torsion_suspension",
+ "items": [
+  "mechanica:torsion_suspension"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:torsion_suspension[facing=north,tire=0,damper=true,spring=1]"
+   },
+   "turn": {
+    "0 0 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": 20,
+   "add": {
+    "-5 1 0": "mechanica:independent_suspension[facing=south,tire=0,damper=false,spring=0]",
+    "-2 1 0": "mechanica:rigid_suspension[facing=south,tire=0,damper=false,spring=0]",
+    "1 1 0": "mechanica:leaf_suspension[facing=south,tire=0,damper=false,spring=0]",
+    "4 1 0": "mechanica:torsion_suspension[facing=south,tire=0,damper=false,spring=0]"
+   },
+   "remove": [
+    "0 0 0"
+   ],
+   "mark": [
+    "4 1 0"
+   ]
+  }
+ ],
+ "stage": 6,
+ "item": "mechanica:torsion_suspension"
+}

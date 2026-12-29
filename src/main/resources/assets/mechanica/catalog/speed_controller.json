@@ -1,0 +1,150 @@
+{
+ "order": 17,
+ "icon": "mechanica:speed_controller",
+ "items": [
+  "mechanica:speed_controller"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:shaft[axis=x]",
+    "1 0 0": "mechanica:speed_controller[facing=east]",
+    "2 0 0": "mechanica:shaft[axis=x]"
+   },
+   "mark": [
+    "1 0 0"
+   ]
+  },
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:fuel_engine[facing=west,lit=true]",
+    "1 0 0": "mechanica:shaft[axis=x]",
+    "2 0 0": "mechanica:speed_controller[facing=east]",
+    "3 0 0": "mechanica:shaft[axis=x]",
+    "4 0 0": "mechanica:press[facing=east]"
+   },
+   "turn": {
+    "0 0 0": [
+     20.0,
+     20.0
+    ],
+    "1 0 0": [
+     20.0,
+     20.0
+    ],
+    "2 0 0": [
+     20.0,
+     20.0
+    ],
+    "3 0 0": [
+     20.0,
+     20.0
+    ],
+    "4 0 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "2 0 0"
+   ]
+  },
+  {
+   "yaw": 215,
+   "add": {
+    "-2 0 -5": "mechanica:vehicle_wheel[facing=west,spring=0,tire=0]",
+    "-2 0 1": "mechanica:vehicle_wheel[facing=west,spring=0,tire=0]",
+    "-1 0 -5": "mechanica:shaft[axis=x]",
+    "-1 0 1": "mechanica:steering_rod[down=false,east=true,north=false,south=false,up=false,west=true]",
+    "-1 1 -5": "mechanica:vehicle_frame",
+    "-1 1 -4": "mechanica:vehicle_frame",
+    "-1 1 -3": "mechanica:vehicle_frame",
+    "-1 1 -2": "mechanica:vehicle_frame",
+    "-1 1 -1": "mechanica:vehicle_frame",
+    "-1 1 0": "mechanica:vehicle_frame",
+    "-1 1 1": "mechanica:vehicle_frame",
+    "-1 2 -3": "mechanica:vehicle_seat[facing=south]",
+    "0 0 -5": "mechanica:cogwheel[axis=x]",
+    "0 0 1": "mechanica:steering_rod[down=false,east=true,north=false,south=false,up=true,west=true]",
+    "0 1 -5": "mechanica:cogwheel[axis=x]",
+    "0 1 -4": "mechanica:vehicle_frame",
+    "0 1 -3": "mechanica:vehicle_frame",
+    "0 1 -2": "mechanica:vehicle_frame",
+    "0 1 -1": "mechanica:vehicle_frame",
+    "0 1 0": "mechanica:steering_rod[down=false,east=false,north=false,south=true,up=true,west=false]",
+    "0 1 1": "mechanica:steering_rod[down=true,east=false,north=true,south=false,up=false,west=false]",
+    "0 2 -3": "mechanica:vehicle_seat[facing=south]",
+    "0 2 -1": "mechanica:vehicle_seat[facing=south]",
+    "0 2 0": "mechanica:cockpit[facing=north]",
+    "1 0 -5": "mechanica:shaft[axis=x]",
+    "1 0 1": "mechanica:steering_rod[down=false,east=true,north=false,south=false,up=false,west=true]",
+    "1 1 -5": "mechanica:speed_controller[facing=east]",
+    "1 1 -4": "mechanica:vehicle_frame",
+    "1 1 -3": "mechanica:vehicle_frame",
+    "1 1 -2": "mechanica:vehicle_frame",
+    "1 1 -1": "mechanica:vehicle_frame",
+    "1 1 0": "mechanica:vehicle_frame",
+    "1 2 -3": "mechanica:vehicle_seat[facing=south]",
+    "2 0 -5": "mechanica:vehicle_wheel[facing=east,spring=0,tire=0]",
+    "2 0 1": "mechanica:vehicle_wheel[facing=east,spring=0,tire=0]",
+    "2 1 -5": "mechanica:engine_block[facing=east,parts=6]"
+   },
+   "remove": [
+    "0 0 0",
+    "1 0 0",
+    "2 0 0",
+    "3 0 0",
+    "4 0 0"
+   ],
+   "turn": {
+    "-2 0 -5": [
+     -4.0,
+     0.0
+    ],
+    "-2 0 1": [
+     -4.0,
+     0.0
+    ],
+    "-1 0 -5": [
+     -20.0,
+     0
+    ],
+    "0 0 -5": [
+     -20.0,
+     0
+    ],
+    "0 1 -5": [
+     20.0,
+     0
+    ],
+    "1 0 -5": [
+     -20.0,
+     0
+    ],
+    "1 1 -5": [
+     20.0,
+     0
+    ],
+    "2 0 -5": [
+     -4.0,
+     0.0
+    ],
+    "2 0 1": [
+     -4.0,
+     0.0
+    ],
+    "2 1 -5": [
+     20.0,
+     0
+    ]
+   },
+   "mark": [
+    "1 1 -5"
+   ]
+  }
+ ],
+ "stage": 1,
+ "item": "mechanica:speed_controller"
+}

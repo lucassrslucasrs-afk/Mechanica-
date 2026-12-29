@@ -1,0 +1,100 @@
+{
+ "order": 19,
+ "icon": "mechanica:crusher",
+ "items": [
+  "mechanica:crusher"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:crusher[facing=east]"
+   },
+   "turn": {
+    "0 0 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:fuel_engine[facing=west,lit=true]",
+    "1 0 0": "mechanica:shaft[axis=x]",
+    "2 0 0": "mechanica:shaft[axis=x]",
+    "3 0 0": "mechanica:crusher[facing=east]"
+   },
+   "turn": {
+    "0 0 0": [
+     20.0,
+     20.0
+    ],
+    "1 0 0": [
+     20.0,
+     20.0
+    ],
+    "2 0 0": [
+     20.0,
+     20.0
+    ],
+    "3 0 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "3 0 0"
+   ]
+  },
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:fuel_engine[facing=north,lit=true]",
+    "0 0 1": "mechanica:conveyor[facing=west]",
+    "0 0 2": "mechanica:crusher[facing=south]",
+    "1 0 1": "mechanica:conveyor[facing=west]",
+    "1 0 2": "mechanica:grinder[facing=south]",
+    "2 0 1": "mechanica:conveyor[facing=west]",
+    "2 0 2": "mechanica:press[facing=south]",
+    "3 0 1": "mechanica:conveyor[facing=west]",
+    "3 0 2": "mechanica:mixer[facing=south]"
+   },
+   "remove": [
+    "1 0 0",
+    "2 0 0",
+    "3 0 0"
+   ],
+   "turn": {
+    "0 0 0": [
+     20.0,
+     0
+    ],
+    "0 0 1": [
+     0,
+     1.2
+    ],
+    "1 0 1": [
+     0,
+     1.2
+    ],
+    "2 0 1": [
+     0,
+     1.2
+    ],
+    "3 0 1": [
+     0,
+     1.2
+    ]
+   },
+   "mark": [
+    "0 0 2"
+   ]
+  }
+ ],
+ "stage": 1,
+ "item": "mechanica:crusher"
+}

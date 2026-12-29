@@ -68,6 +68,7 @@ public final class ManualScreen extends PanelScreen {
         int y = top() + high - PAD - BUTTON_HEIGHT;
         addRenderableWidget(Button.builder(Component.translatable("manual.mechanica.previous"), b -> turn(-1)).bounds(contentX(), y, BUTTON_WIDTH, BUTTON_HEIGHT).build());
         addRenderableWidget(Button.builder(Component.translatable("manual.mechanica.next"), b -> turn(1)).bounds(left() + wide - PAD - BUTTON_WIDTH, y, BUTTON_WIDTH, BUTTON_HEIGHT).build());
+        addRenderableWidget(Button.builder(Component.translatable("catalog.mechanica.open"), b -> CatalogScreen.open(scene.lesson().icon())).bounds(left() + wide - PAD - BUTTON_WIDTH, top() + 3, BUTTON_WIDTH, 14).build());
     }
 
     private int contentX() {
@@ -192,8 +193,7 @@ public final class ManualScreen extends PanelScreen {
         double seconds = previousFrame == 0L ? 0.0 : Math.min(MAX_FRAME, (now - previousFrame) / NANOS);
         previousFrame = now;
         Lesson lesson = scene.lesson();
-        text(g, Component.translatable(lesson.titleKey()), contentX(), top() + 9, contentWidth(), BRASS);
-        text(g, title, left() + wide - PAD - font.width(title), top() + 9, SIDEBAR + contentWidth(), DIM);
+        text(g, Component.translatable(lesson.titleKey()), contentX(), top() + 9, contentWidth() - BUTTON_WIDTH - 4, BRASS);
         String page = scene.step() + 1 + " / " + lesson.steps().size();
         g.drawString(font, page, contentX() + (contentWidth() - font.width(page)) / 2, top() + high - PAD - BUTTON_HEIGHT + 4, DIM, false);
         int y = textTop();

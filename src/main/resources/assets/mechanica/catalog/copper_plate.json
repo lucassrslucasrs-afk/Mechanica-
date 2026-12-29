@@ -1,0 +1,65 @@
+{
+ "order": 26,
+ "icon": "mechanica:copper_plate",
+ "items": [
+  "mechanica:copper_plate"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:press[facing=east]"
+   },
+   "turn": {
+    "0 0 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:fuel_engine[facing=west,lit=true]",
+    "1 0 0": "mechanica:shaft[axis=x]",
+    "2 0 0": "mechanica:shaft[axis=x]",
+    "3 0 0": "mechanica:press[facing=east]"
+   },
+   "turn": {
+    "0 0 0": [
+     20.0,
+     20.0
+    ],
+    "1 0 0": [
+     20.0,
+     20.0
+    ],
+    "2 0 0": [
+     20.0,
+     20.0
+    ],
+    "3 0 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "3 0 0"
+   ]
+  },
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:fuel_engine[facing=west,lit=false]"
+   },
+   "mark": [
+    "3 0 0"
+   ]
+  }
+ ],
+ "stage": 1,
+ "item": "mechanica:copper_plate"
+}

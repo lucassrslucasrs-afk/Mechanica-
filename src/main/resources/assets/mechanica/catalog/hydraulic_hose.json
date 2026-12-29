@@ -1,0 +1,34 @@
+{
+ "order": 243,
+ "icon": "mechanica:hydraulic_hose",
+ "items": [
+  "mechanica:hydraulic_hose"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 -1": "mechanica:hydraulic_reservoir[facing=north,open=4]",
+    "0 0 0": "mechanica:hydraulic_pump[facing=south,open=4]",
+    "0 1 -1": "mechanica:hydraulic_hose[down=true,east=false,north=false,south=true,up=false,west=false]",
+    "0 1 0": "mechanica:hydraulic_hose[down=true,east=false,north=true,south=false,up=false,west=false]"
+   },
+   "mark": [
+    "0 1 0",
+    "0 1 -1"
+   ]
+  },
+  {
+   "yaw": -60,
+   "add": {
+    "0 0 1": "mechanica:vehicle_engine[facing=north]"
+   },
+   "mark": [
+    "0 1 0",
+    "0 1 -1"
+   ]
+  }
+ ],
+ "stage": 6,
+ "item": "mechanica:hydraulic_hose"
+}

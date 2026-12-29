@@ -1,0 +1,103 @@
+{
+ "order": 205,
+ "icon": "mechanica:shaft_coupling",
+ "items": [
+  "mechanica:shaft_coupling"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:shaft[axis=x]",
+    "1 0 0": "mechanica:shaft_coupling[facing=east]",
+    "2 0 0": "mechanica:shaft[axis=x]"
+   },
+   "turn": {
+    "0 0 0": [
+     20.0,
+     20.0
+    ],
+    "1 0 0": [
+     20.0,
+     20.0
+    ],
+    "2 0 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "1 0 0"
+   ]
+  },
+  {
+   "yaw": 215,
+   "add": {
+    "0 0 -3": "mechanica:vehicle_engine[facing=south]",
+    "0 0 -2": "mechanica:manual_gearbox[facing=south]",
+    "0 0 -1": "mechanica:shaft[axis=z]"
+   },
+   "remove": [
+    "0 0 0",
+    "1 0 0",
+    "2 0 0"
+   ],
+   "turn": {
+    "0 0 -3": [
+     20.0,
+     0
+    ],
+    "0 0 -2": [
+     20.0,
+     10.0
+    ],
+    "0 0 -1": [
+     10.0,
+     0
+    ]
+   },
+   "mark": [
+    "0 0 -2"
+   ]
+  },
+  {
+   "yaw": 215,
+   "add": {
+    "-1 0 0": "mechanica:vehicle_wheel[facing=west,spring=0,tire=0]",
+    "0 0 0": "mechanica:open_differential[facing=north]",
+    "1 0 0": "mechanica:vehicle_wheel[facing=east,spring=0,tire=0]"
+   },
+   "turn": {
+    "-1 0 0": [
+     1.0,
+     0.0
+    ],
+    "0 0 -3": [
+     20.0,
+     0
+    ],
+    "0 0 -2": [
+     20.0,
+     10.0
+    ],
+    "0 0 -1": [
+     10.0,
+     0
+    ],
+    "0 0 0": [
+     10.0,
+     0
+    ],
+    "1 0 0": [
+     1.0,
+     0.0
+    ]
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  }
+ ],
+ "stage": 6,
+ "item": "mechanica:shaft_coupling"
+}

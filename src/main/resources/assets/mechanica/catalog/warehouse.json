@@ -1,0 +1,33 @@
+{
+ "order": 117,
+ "icon": "mechanica:warehouse",
+ "items": [
+  "mechanica:warehouse"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:warehouse"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": 35,
+   "add": {
+    "-1 0 0": "mechanica:container",
+    "0 0 -1": "minecraft:chest[facing=north]",
+    "0 0 1": "mechanica:storage_bin",
+    "0 1 0": "mechanica:container",
+    "1 0 0": "mechanica:container"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  }
+ ],
+ "stage": 4,
+ "item": "mechanica:warehouse"
+}

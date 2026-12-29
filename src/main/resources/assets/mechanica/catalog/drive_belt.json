@@ -1,0 +1,96 @@
+{
+ "order": 9,
+ "icon": "mechanica:drive_belt",
+ "items": [
+  "mechanica:drive_belt"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:pulley[axis=z]",
+    "4 0 0": "mechanica:pulley[axis=z]"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": 125,
+   "add": {
+    "0 0 0": "mechanica:fuel_engine[facing=west,lit=true]",
+    "1 0 0": "mechanica:pulley[axis=x]",
+    "1 0 4": "mechanica:pulley[axis=x]",
+    "2 0 4": "mechanica:shaft[axis=x]",
+    "3 0 4": "mechanica:press[facing=east]"
+   },
+   "remove": [
+    "4 0 0"
+   ],
+   "turn": {
+    "0 0 0": [
+     20.0,
+     20.0
+    ],
+    "1 0 0": [
+     20.0,
+     20.0
+    ],
+    "1 0 4": [
+     20.0,
+     20.0
+    ],
+    "2 0 4": [
+     20.0,
+     20.0
+    ],
+    "3 0 4": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "1 0 0",
+    "1 0 4"
+   ],
+   "belts": [
+    [
+     "1 0 0",
+     "1 0 4"
+    ]
+   ]
+  },
+  {
+   "yaw": -40,
+   "add": {
+    "1 0 0": "mechanica:cogwheel[axis=x]",
+    "1 0 1": "mechanica:cogwheel[axis=x]"
+   },
+   "remove": [
+    "1 0 4",
+    "2 0 4",
+    "3 0 4"
+   ],
+   "turn": {
+    "0 0 0": [
+     20.0,
+     20.0
+    ],
+    "1 0 0": [
+     20.0,
+     20.0
+    ],
+    "1 0 1": [
+     -20.0,
+     0
+    ]
+   },
+   "mark": [
+    "1 0 0",
+    "1 0 1"
+   ]
+  }
+ ],
+ "stage": 1,
+ "item": "mechanica:drive_belt"
+}

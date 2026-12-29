@@ -1,0 +1,58 @@
+{
+ "order": 225,
+ "icon": "mechanica:track_carrier",
+ "items": [
+  "mechanica:track_carrier"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 -2": "mechanica:track_sprocket[facing=west,belt=3,left=true,right=false]",
+    "0 0 -1": "mechanica:track_roller[facing=west,belt=3,left=true,right=true]",
+    "0 0 0": "mechanica:sprung_track_roller[facing=west,belt=3,left=true,right=true]",
+    "0 0 1": "mechanica:track_roller[facing=west,belt=3,left=true,right=true]",
+    "0 0 2": "mechanica:track_tensioner[facing=west,belt=3,left=false,right=true]"
+   },
+   "mark": [
+    "0 0 -2"
+   ]
+  },
+  {
+   "yaw": -60,
+   "add": {
+    "-1 0 -2": "mechanica:track_sprocket[facing=west,belt=0,left=false,right=false]",
+    "-1 0 -1": "mechanica:track_roller[facing=west,belt=0,left=false,right=false]",
+    "-1 0 0": "mechanica:sprung_track_roller[facing=west,belt=0,left=false,right=false]",
+    "-1 0 1": "mechanica:track_roller[facing=west,belt=0,left=false,right=false]",
+    "-1 0 2": "mechanica:track_tensioner[facing=west,belt=0,left=false,right=false]"
+   },
+   "remove": [
+    "0 0 -2",
+    "0 0 -1",
+    "0 0 0",
+    "0 0 1",
+    "0 0 2"
+   ],
+   "mark": [
+    "-1 0 -2",
+    "-1 0 2"
+   ]
+  },
+  {
+   "yaw": -60,
+   "add": {
+    "-1 0 -2": "mechanica:track_sprocket[facing=west,belt=3,left=true,right=false]",
+    "-1 0 -1": "mechanica:track_roller[facing=west,belt=3,left=true,right=true]",
+    "-1 0 0": "mechanica:sprung_track_roller[facing=west,belt=3,left=true,right=true]",
+    "-1 0 1": "mechanica:track_roller[facing=west,belt=3,left=true,right=true]",
+    "-1 0 2": "mechanica:track_tensioner[facing=west,belt=3,left=false,right=true]"
+   },
+   "mark": [
+    "-1 0 0"
+   ]
+  }
+ ],
+ "stage": 6,
+ "item": "mechanica:track_carrier"
+}

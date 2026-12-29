@@ -1,0 +1,35 @@
+{
+ "order": 250,
+ "icon": "mechanica:hydraulic_steering",
+ "items": [
+  "mechanica:hydraulic_steering"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:hydraulic_steering[facing=north,open=4]"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": 35,
+   "add": {
+    "-1 0 -1": "mechanica:vehicle_wheel[facing=west,spring=0,tire=0]",
+    "0 0 -1": "mechanica:steering_rod[down=false,east=true,north=false,south=true,up=false,west=true]",
+    "0 1 0": "mechanica:cockpit[facing=north]",
+    "1 0 -1": "mechanica:vehicle_wheel[facing=east,spring=0,tire=0]",
+    "1 0 0": "mechanica:hydraulic_hose[down=false,east=false,north=false,south=true,up=false,west=true]",
+    "1 0 1": "mechanica:hydraulic_pump[facing=south,open=4]",
+    "1 0 2": "mechanica:vehicle_engine[facing=north]"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  }
+ ],
+ "stage": 6,
+ "item": "mechanica:hydraulic_steering"
+}

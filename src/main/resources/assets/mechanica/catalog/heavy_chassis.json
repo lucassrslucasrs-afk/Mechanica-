@@ -1,0 +1,39 @@
+{
+ "order": 174,
+ "icon": "mechanica:heavy_chassis",
+ "items": [
+  "mechanica:heavy_chassis"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:heavy_chassis"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": 20,
+   "add": {
+    "-5 0 0": "mechanica:vehicle_frame[bent=false]",
+    "-3 0 0": "mechanica:medium_chassis[bent=false]",
+    "-1 0 0": "mechanica:heavy_chassis[bent=false]",
+    "1 0 0": "mechanica:reinforced_chassis[bent=false]",
+    "3 0 0": "mechanica:industrial_chassis[bent=false]",
+    "5 0 0": "mechanica:modular_chassis[plates=0,bent=false,east=true]",
+    "6 0 0": "mechanica:modular_chassis[plates=2,bent=false,west=true,up=true]",
+    "6 1 0": "mechanica:modular_chassis[plates=1,bent=false,down=true]"
+   },
+   "remove": [
+    "0 0 0"
+   ],
+   "mark": [
+    "-1 0 0"
+   ]
+  }
+ ],
+ "stage": 6,
+ "item": "mechanica:heavy_chassis"
+}

@@ -1,0 +1,46 @@
+{
+ "order": 252,
+ "icon": "mechanica:hydraulic_suspension",
+ "items": [
+  "mechanica:hydraulic_suspension"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:hydraulic_suspension[facing=north,tire=0,damper=true]"
+   },
+   "turn": {
+    "0 0 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": 35,
+   "add": {
+    "-1 0 0": "mechanica:hydraulic_suspension[facing=west,tire=0,damper=true]",
+    "-1 1 0": "mechanica:hydraulic_hose[down=true,east=true,north=false,south=false,up=false,west=false]",
+    "0 0 1": "mechanica:hydraulic_pump[facing=south,open=4]",
+    "0 0 2": "mechanica:vehicle_engine[facing=north]",
+    "0 1 0": "mechanica:hydraulic_hose[down=false,east=true,north=false,south=true,up=false,west=true]",
+    "0 1 1": "mechanica:hydraulic_reservoir[facing=north,open=4]",
+    "1 0 0": "mechanica:hydraulic_suspension[facing=east,tire=0,damper=true]",
+    "1 1 0": "mechanica:hydraulic_hose[down=true,east=false,north=false,south=false,up=false,west=true]"
+   },
+   "remove": [
+    "0 0 0"
+   ],
+   "mark": [
+    "-1 0 0",
+    "1 0 0"
+   ]
+  }
+ ],
+ "stage": 6,
+ "item": "mechanica:hydraulic_suspension"
+}

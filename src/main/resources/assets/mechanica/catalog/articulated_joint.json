@@ -1,0 +1,38 @@
+{
+ "order": 239,
+ "icon": "mechanica:articulated_joint",
+ "items": [
+  "mechanica:articulated_joint"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:articulated_joint[facing=south]"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": -60,
+   "add": {
+    "-1 0 -2": "mechanica:vehicle_wheel[facing=west,spring=0,tire=0]",
+    "-1 0 2": "mechanica:vehicle_wheel[facing=west,spring=0,tire=0]",
+    "0 0 -2": "mechanica:shaft[axis=x]",
+    "0 0 -1": "mechanica:steering_rod[down=false,east=false,north=false,south=true,up=false,west=false]",
+    "0 0 1": "mechanica:medium_chassis",
+    "0 0 2": "mechanica:vehicle_engine[facing=east]",
+    "0 1 -2": "mechanica:cockpit[facing=north]",
+    "0 1 -1": "mechanica:vehicle_seat[facing=south]",
+    "1 0 -2": "mechanica:vehicle_wheel[facing=east,spring=0,tire=0]",
+    "1 0 2": "mechanica:vehicle_wheel[facing=east,spring=0,tire=0]"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  }
+ ],
+ "stage": 6,
+ "item": "mechanica:articulated_joint"
+}

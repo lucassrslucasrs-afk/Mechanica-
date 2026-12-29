@@ -66,8 +66,10 @@ public final class SceneView {
     private static final BlockState WATER = Blocks.BLUE_STAINED_GLASS.defaultBlockState();
 
     private final Lesson lesson;
-    private final BlockPos min;
-    private final BlockPos max;
+    private BlockPos min;
+    private BlockPos max;
+    /** Cada passo enquadra so os blocos dele, em vez de todos os da licao. */
+    private final boolean fit;
     private int step;
     private int floor;
     private Map<BlockPos, BlockState> blocks = Map.of();
@@ -84,7 +86,12 @@ public final class SceneView {
     private final Matrix4f shown = new Matrix4f();
 
     SceneView(Lesson lesson, int step) {
+        this(lesson, step, false);
+    }
+
+    SceneView(Lesson lesson, int step, boolean fit) {
         this.lesson = lesson;
+        this.fit = fit;
         this.yaw = lesson.steps().get(step).yaw();
         BlockPos.MutableBlockPos low = new BlockPos.MutableBlockPos(Integer.MAX_VALUE, FLOOR, Integer.MAX_VALUE);
         BlockPos.MutableBlockPos high = new BlockPos.MutableBlockPos(Integer.MIN_VALUE, 0, Integer.MIN_VALUE);
@@ -98,6 +105,24 @@ public final class SceneView {
         this.min = low.offset(-1, 0, -1);
         this.max = high.offset(1, 0, 1);
         show(step);
+    }
+
+    /** Enquadra os blocos deste passo. */
+    private void frame(int at) {
+        BlockPos.MutableBlockPos low = new BlockPos.MutableBlockPos(Integer.MAX_VALUE, FLOOR, Integer.MAX_VALUE);
+        BlockPos.MutableBlockPos high = new BlockPos.MutableBlockPos(Integer.MIN_VALUE, 0, Integer.MIN_VALUE);
+        lesson.scene(at).keySet().forEach(p -> {
+            low.set(Math.min(low.getX(), p.getX()), FLOOR, Math.min(low.getZ(), p.getZ()));
+            high.set(Math.max(high.getX(), p.getX()), Math.max(high.getY(), p.getY()), Math.max(high.getZ(), p.getZ()));
+        });
+        GroupMotion m = lesson.steps().get(at).motion();
+        if (m != null && m.kind() == GroupMotion.Kind.SLIDE && m.axis() == Axis.Y) {
+            high.move(0, (int) Math.ceil(m.reach()), 0);
+        }
+        if (low.getX() != Integer.MAX_VALUE) {
+            min = low.offset(-1, 0, -1);
+            max = high.offset(1, 0, 1);
+        }
     }
 
     /** So estes blocos, sem licao: para outras telas. Quem a usa gira e escolhe pecas nela. */
@@ -156,7 +181,10 @@ public final class SceneView {
     }
 
     void show(int next) {
-        Map<BlockPos, BlockState> before = next == 0 ? Map.of() : lesson.scene(next - 1);
+        if (fit) {
+            frame(next);
+        }
+        Map<BlockPos, BlockState> before = next == 0 || fit ? Map.of() : lesson.scene(next - 1);
         step = next;
         blocks = lesson.scene(next);
         arriving = new ArrayList<>();

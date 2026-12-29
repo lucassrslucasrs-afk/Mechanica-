@@ -189,6 +189,9 @@ public final class Showcase {
     private Handling handling;
     private Freight freight;
     private Repair repair;
+    /** So o catalogo, se a mensagem do envio pede: [catalogo] ou [catalogo:N]. */
+    private CatalogTour catalog;
+    private boolean catalogDone;
 
     public Showcase() {
         String role = System.getProperty(DuoServer.ROLE);
@@ -213,6 +216,17 @@ public final class Showcase {
             return;
         }
         if (game.player == null || game.level == null || game.getSingleplayerServer() == null) {
+            return;
+        }
+        java.util.regex.Matcher wants = java.util.regex.Pattern.compile("\\[catalogo(?::(\\d))?]").matcher(String.valueOf(System.getenv("VITRINE_MSG")));
+        if (!catalogDone && wants.find()) {
+            if (catalog == null && game.player.tickCount > 100) {
+                catalog = new CatalogTour(Showcase::save, wants.group(1) == null ? 0 : Integer.parseInt(wants.group(1)));
+            }
+            if (catalog != null && !catalog.run(game)) {
+                catalogDone = true;
+                game.stop();
+            }
             return;
         }
         if (tour != null) {

@@ -1,0 +1,59 @@
+{
+ "order": 107,
+ "icon": "mechanica:electric_heater",
+ "items": [
+  "mechanica:electric_heater"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:electric_heater"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": 35,
+   "add": {
+    "-2 0 0": "mechanica:industrial_battery[terminals=east,charge=4,light=giving]",
+    "-1 0 0": "mechanica:electric_cable[down=false,east=plug,north=false,south=false,up=false,west=plug]",
+    "0 0 0": "mechanica:electric_heater[lit=true]",
+    "1 0 0": "mechanica:heat_conductor",
+    "2 0 0": "mechanica:foundry[facing=south,lit=true]"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 -1": "mechanica:fuel_engine[facing=north,lit=true]",
+    "0 0 0": "mechanica:generator[facing=south]"
+   },
+   "remove": [
+    "-2 0 0",
+    "-1 0 0",
+    "1 0 0",
+    "2 0 0"
+   ],
+   "turn": {
+    "0 0 -1": [
+     20.0,
+     20.0
+    ],
+    "0 0 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  }
+ ],
+ "stage": 3,
+ "item": "mechanica:electric_heater"
+}

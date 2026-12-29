@@ -1,0 +1,69 @@
+{
+ "order": 135,
+ "icon": "mechanica:compact_engine",
+ "items": [
+  "mechanica:compact_engine"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:compact_engine[facing=north]"
+   },
+   "turn": {
+    "0 0 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": 35,
+   "add": {
+    "0 1 0": "mechanica:vehicle_wheel[facing=south,spring=1,tire=0]",
+    "1 0 4": "mechanica:compact_engine[facing=south]",
+    "3 0 4": "mechanica:vehicle_engine[facing=south]",
+    "3 1 0": "mechanica:vehicle_wheel[facing=south,spring=1,tire=1]",
+    "5 0 4": "mechanica:heavy_engine[facing=south]",
+    "7 1 0": "mechanica:vehicle_wheel[facing=south,spring=2,tire=2]"
+   },
+   "remove": [
+    "0 0 0"
+   ],
+   "turn": {
+    "0 1 0": [
+     4.0,
+     0.0
+    ],
+    "1 0 4": [
+     20.0,
+     0
+    ],
+    "3 0 4": [
+     20.0,
+     0
+    ],
+    "3 1 0": [
+     2.0,
+     0.0
+    ],
+    "5 0 4": [
+     20.0,
+     0
+    ],
+    "7 1 0": [
+     1.333,
+     0.0
+    ]
+   },
+   "mark": [
+    "1 0 4"
+   ]
+  }
+ ],
+ "stage": 5,
+ "item": "mechanica:compact_engine"
+}

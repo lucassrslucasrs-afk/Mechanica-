@@ -1,0 +1,101 @@
+{
+ "order": 15,
+ "icon": "mechanica:reverser",
+ "items": [
+  "mechanica:reverser"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:shaft[axis=x]",
+    "1 0 0": "mechanica:reverser[facing=east]",
+    "2 0 0": "mechanica:shaft[axis=x]"
+   },
+   "turn": {
+    "0 0 0": [
+     20.0,
+     20.0
+    ],
+    "1 0 0": [
+     20.0,
+     20.0
+    ],
+    "2 0 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "1 0 0"
+   ]
+  },
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:fuel_engine[facing=west,lit=true]",
+    "1 0 0": "mechanica:shaft[axis=x]",
+    "2 0 0": "mechanica:reverser[facing=east]",
+    "3 0 0": "mechanica:shaft[axis=x]",
+    "4 0 0": "mechanica:press[facing=east]"
+   },
+   "turn": {
+    "0 0 0": [
+     20.0,
+     20.0
+    ],
+    "1 0 0": [
+     20.0,
+     20.0
+    ],
+    "2 0 0": [
+     20.0,
+     20.0
+    ],
+    "3 0 0": [
+     20.0,
+     20.0
+    ],
+    "4 0 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "2 0 0"
+   ]
+  },
+  {
+   "yaw": -40,
+   "add": {
+    "1 0 0": "mechanica:cogwheel[axis=x]",
+    "1 0 1": "mechanica:cogwheel[axis=x]"
+   },
+   "remove": [
+    "2 0 0",
+    "3 0 0",
+    "4 0 0"
+   ],
+   "turn": {
+    "0 0 0": [
+     20.0,
+     20.0
+    ],
+    "1 0 0": [
+     20.0,
+     20.0
+    ],
+    "1 0 1": [
+     -20.0,
+     0
+    ]
+   },
+   "mark": [
+    "1 0 0",
+    "1 0 1"
+   ]
+  }
+ ],
+ "stage": 1,
+ "item": "mechanica:reverser"
+}

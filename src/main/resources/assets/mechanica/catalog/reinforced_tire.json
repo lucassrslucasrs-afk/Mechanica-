@@ -1,0 +1,78 @@
+{
+ "order": 160,
+ "icon": "mechanica:reinforced_tire",
+ "items": [
+  "mechanica:reinforced_tire"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:vehicle_wheel[facing=north,spring=0,tire=5]"
+   },
+   "turn": {
+    "0 0 0": [
+     4.0,
+     4.0
+    ]
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": 35,
+   "add": {
+    "0 1 0": "mechanica:vehicle_wheel[facing=south,spring=0,tire=0]",
+    "3 1 0": "mechanica:vehicle_wheel[facing=south,spring=0,tire=1]",
+    "7 1 0": "mechanica:vehicle_wheel[facing=south,spring=0,tire=2]"
+   },
+   "remove": [
+    "0 0 0"
+   ],
+   "turn": {
+    "0 1 0": [
+     4.0,
+     0.0
+    ],
+    "3 1 0": [
+     2.0,
+     0.0
+    ],
+    "7 1 0": [
+     1.333,
+     0.0
+    ]
+   },
+   "mark": [
+    "0 1 0",
+    "3 1 0",
+    "7 1 0"
+   ]
+  },
+  {
+   "yaw": 20,
+   "add": {
+    "-6 1 0": "mechanica:vehicle_wheel[facing=north,spring=0,tire=7]",
+    "-4 1 0": "mechanica:vehicle_wheel[facing=north,spring=0,tire=8]",
+    "-1 1 0": "mechanica:vehicle_wheel[facing=north,spring=0,tire=10]",
+    "2 1 0": "mechanica:vehicle_wheel[facing=north,spring=0,tire=12]",
+    "6 1 0": "mechanica:vehicle_wheel[facing=north,spring=0,tire=15]"
+   },
+   "remove": [
+    "0 1 0",
+    "3 1 0",
+    "7 1 0"
+   ],
+   "mark": [
+    "-6 1 0",
+    "-4 1 0",
+    "-1 1 0",
+    "2 1 0",
+    "6 1 0"
+   ]
+  }
+ ],
+ "stage": 6,
+ "item": "mechanica:reinforced_tire"
+}

@@ -1,0 +1,45 @@
+{
+ "order": 35,
+ "icon": "mechanica:swivel_bearing",
+ "items": [
+  "mechanica:swivel_bearing"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:swivel_bearing"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": 35,
+   "add": {
+    "-1 0 0": "mechanica:fuel_engine[facing=west,lit=true]",
+    "0 0 0": "mechanica:cardan[facing=west,turn=up]",
+    "0 1 0": "mechanica:swivel_bearing[facing=up]"
+   },
+   "turn": {
+    "-1 0 0": [
+     20.0,
+     20.0
+    ],
+    "0 0 0": [
+     20.0,
+     20.0
+    ],
+    "0 1 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "0 1 0"
+   ]
+  }
+ ],
+ "stage": 1,
+ "item": "mechanica:swivel_bearing"
+}

@@ -1,0 +1,36 @@
+{
+ "order": 213,
+ "icon": "mechanica:tie_rod_end",
+ "items": [
+  "mechanica:tie_rod_end"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:tie_rod_end[down=false,east=false,north=false,south=false,up=false,west=false]"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": 35,
+   "add": {
+    "-2 0 0": "mechanica:vehicle_wheel[facing=west,spring=0,tire=0]",
+    "-1 0 0": "mechanica:tie_rod_end[down=false,east=true,north=false,south=false,up=false,west=true]",
+    "0 0 0": "mechanica:steering_box",
+    "0 1 0": "mechanica:steering_shaft[axis=y]",
+    "0 2 0": "mechanica:cockpit[facing=north]",
+    "1 0 0": "mechanica:tie_rod_end[down=false,east=true,north=false,south=false,up=false,west=true]",
+    "2 0 0": "mechanica:vehicle_wheel[facing=east,spring=0,tire=0]"
+   },
+   "mark": [
+    "-1 0 0",
+    "1 0 0"
+   ]
+  }
+ ],
+ "stage": 6,
+ "item": "mechanica:tie_rod_end"
+}

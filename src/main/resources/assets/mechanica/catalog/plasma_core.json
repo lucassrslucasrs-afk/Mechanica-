@@ -1,0 +1,117 @@
+{
+ "order": 289,
+ "icon": "mechanica:plasma_core",
+ "items": [
+  "mechanica:plasma_core"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:plasma_thruster[facing=up]"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": 35,
+   "add": {
+    "-2 2 -8": "mechanica:car_slope[color=white,facing=north]",
+    "-2 2 -7": "mechanica:plasma_thruster[facing=up]",
+    "-2 2 -6": "mechanica:car_body[color=white,facing=south]",
+    "-2 2 -5": "mechanica:car_body[color=white,facing=south]",
+    "-2 2 -4": "mechanica:car_body[color=white,facing=south]",
+    "-2 2 -3": "mechanica:car_body[color=white,facing=south]",
+    "-2 2 -2": "mechanica:plasma_thruster[facing=up]",
+    "-2 2 -1": "mechanica:car_slope[color=white,facing=south]",
+    "-2 3 -6": "mechanica:car_slope[color=white,facing=south]",
+    "-1 1 -8": "mechanica:landing_gear[facing=west,spring=0,tire=0]",
+    "-1 1 -1": "mechanica:landing_gear[facing=west,spring=0,tire=0]",
+    "-1 2 -8": "mechanica:car_body[color=black,facing=south]",
+    "-1 2 -7": "mechanica:car_body[color=black,facing=south]",
+    "-1 2 -6": "mechanica:car_body[color=black,facing=south]",
+    "-1 2 -5": "mechanica:car_body[color=black,facing=south]",
+    "-1 2 -4": "mechanica:car_body[color=black,facing=south]",
+    "-1 2 -3": "mechanica:car_body[color=black,facing=south]",
+    "-1 2 -2": "mechanica:car_body[color=black,facing=south]",
+    "-1 2 -1": "mechanica:car_body[color=black,facing=south]",
+    "-1 2 0": "mechanica:car_body[color=black,facing=south]",
+    "-1 3 -8": "mechanica:car_body[color=light_blue,facing=south]",
+    "-1 3 -7": "mechanica:car_body[color=light_blue,facing=south]",
+    "-1 3 -6": "mechanica:car_body[color=light_blue,facing=south]",
+    "-1 3 -5": "mechanica:car_body[color=light_blue,facing=south]",
+    "-1 3 -4": "mechanica:car_body[color=light_blue,facing=south]",
+    "-1 3 -3": "mechanica:car_body[color=light_blue,facing=south]",
+    "-1 3 -2": "mechanica:car_body[color=light_blue,facing=south]",
+    "-1 3 -1": "mechanica:car_body[color=light_blue,facing=south]",
+    "-1 3 0": "mechanica:car_slope[color=white,facing=south]",
+    "0 2 -8": "mechanica:car_body[color=black,facing=south]",
+    "0 2 -7": "mechanica:car_body[color=black,facing=south]",
+    "0 2 -6": "mechanica:car_body[color=black,facing=south]",
+    "0 2 -5": "mechanica:car_body[color=black,facing=south]",
+    "0 2 -4": "mechanica:car_body[color=black,facing=south]",
+    "0 2 -3": "mechanica:car_body[color=black,facing=south]",
+    "0 2 -2": "mechanica:car_body[color=black,facing=south]",
+    "0 2 -1": "mechanica:car_body[color=black,facing=south]",
+    "0 2 0": "mechanica:car_body[color=black,facing=south]",
+    "0 3 -8": "mechanica:car_body[color=light_blue,facing=south]",
+    "0 3 -4": "mechanica:vehicle_seat[facing=south]",
+    "0 3 -3": "mechanica:vehicle_seat[facing=south]",
+    "0 3 -2": "mechanica:cockpit[facing=north]",
+    "0 3 0": "mechanica:car_slope[color=white,facing=south]",
+    "1 1 -8": "mechanica:landing_gear[facing=east,spring=0,tire=0]",
+    "1 1 -1": "mechanica:landing_gear[facing=east,spring=0,tire=0]",
+    "1 2 -8": "mechanica:car_body[color=black,facing=south]",
+    "1 2 -7": "mechanica:car_body[color=black,facing=south]",
+    "1 2 -6": "mechanica:car_body[color=black,facing=south]",
+    "1 2 -5": "mechanica:car_body[color=black,facing=south]",
+    "1 2 -4": "mechanica:car_body[color=black,facing=south]",
+    "1 2 -3": "mechanica:car_body[color=black,facing=south]",
+    "1 2 -2": "mechanica:car_body[color=black,facing=south]",
+    "1 2 -1": "mechanica:car_body[color=black,facing=south]",
+    "1 2 0": "mechanica:car_body[color=black,facing=south]",
+    "1 3 -8": "mechanica:car_body[color=light_blue,facing=south]",
+    "1 3 -7": "mechanica:car_body[color=light_blue,facing=south]",
+    "1 3 -6": "mechanica:car_body[color=light_blue,facing=south]",
+    "1 3 -5": "mechanica:car_body[color=light_blue,facing=south]",
+    "1 3 -4": "mechanica:car_body[color=light_blue,facing=south]",
+    "1 3 -3": "mechanica:car_body[color=light_blue,facing=south]",
+    "1 3 -2": "mechanica:car_body[color=light_blue,facing=south]",
+    "1 3 -1": "mechanica:car_body[color=light_blue,facing=south]",
+    "1 3 0": "mechanica:car_slope[color=white,facing=south]",
+    "2 2 -8": "mechanica:car_slope[color=white,facing=north]",
+    "2 2 -7": "mechanica:plasma_thruster[facing=up]",
+    "2 2 -6": "mechanica:car_body[color=white,facing=south]",
+    "2 2 -5": "mechanica:car_body[color=white,facing=south]",
+    "2 2 -4": "mechanica:car_body[color=white,facing=south]",
+    "2 2 -3": "mechanica:car_body[color=white,facing=south]",
+    "2 2 -2": "mechanica:plasma_thruster[facing=up]",
+    "2 2 -1": "mechanica:car_slope[color=white,facing=south]",
+    "2 3 -6": "mechanica:car_slope[color=white,facing=south]"
+   },
+   "remove": [
+    "0 0 0"
+   ],
+   "mark": [
+    "-2 2 -2",
+    "2 2 -2",
+    "-2 2 -7",
+    "2 2 -7"
+   ]
+  },
+  {
+   "yaw": 35,
+   "add": {
+    "-2 3 -7": "mechanica:plasma_thruster[facing=south]",
+    "2 3 -7": "mechanica:plasma_thruster[facing=south]"
+   },
+   "mark": [
+    "-2 3 -7",
+    "2 3 -7"
+   ]
+  }
+ ],
+ "stage": 8,
+ "item": "mechanica:plasma_core"
+}

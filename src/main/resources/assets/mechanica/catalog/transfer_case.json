@@ -1,0 +1,103 @@
+{
+ "order": 209,
+ "icon": "mechanica:transfer_case",
+ "items": [
+  "mechanica:transfer_case"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 -1": "mechanica:shaft[axis=z]",
+    "0 0 0": "mechanica:transfer_case[facing=north]",
+    "0 0 1": "mechanica:shaft[axis=z]"
+   },
+   "turn": {
+    "0 0 -1": [
+     20.0,
+     20.0
+    ],
+    "0 0 0": [
+     20.0,
+     20.0
+    ],
+    "0 0 1": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": 35,
+   "add": {
+    "-1 0 -2": "mechanica:vehicle_wheel[facing=west,spring=0,tire=0]",
+    "-1 0 2": "mechanica:vehicle_wheel[facing=west,spring=0,tire=0]",
+    "0 0 -2": "mechanica:open_differential[facing=north]",
+    "0 0 2": "mechanica:open_differential[facing=north]",
+    "0 1 0": "mechanica:vehicle_engine[facing=east]",
+    "1 0 -2": "mechanica:vehicle_wheel[facing=east,spring=0,tire=0]",
+    "1 0 0": "mechanica:cardan[facing=west,turn=up]",
+    "1 0 2": "mechanica:vehicle_wheel[facing=east,spring=0,tire=0]",
+    "1 1 0": "mechanica:cardan[facing=west,turn=down]"
+   },
+   "turn": {
+    "-1 0 -2": [
+     2.0,
+     0.0
+    ],
+    "-1 0 2": [
+     2.0,
+     0.0
+    ],
+    "0 0 -2": [
+     20.0,
+     0
+    ],
+    "0 0 -1": [
+     20.0,
+     0
+    ],
+    "0 0 0": [
+     20.0,
+     0
+    ],
+    "0 0 1": [
+     20.0,
+     0
+    ],
+    "0 0 2": [
+     20.0,
+     0
+    ],
+    "0 1 0": [
+     20.0,
+     0
+    ],
+    "1 0 -2": [
+     2.0,
+     0.0
+    ],
+    "1 0 0": [
+     20.0,
+     0
+    ],
+    "1 0 2": [
+     2.0,
+     0.0
+    ],
+    "1 1 0": [
+     20.0,
+     0
+    ]
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  }
+ ],
+ "stage": 6,
+ "item": "mechanica:transfer_case"
+}

@@ -1,0 +1,53 @@
+{
+ "order": 33,
+ "icon": "mechanica:strong_glue",
+ "items": [
+  "mechanica:strong_glue"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:physics_core",
+    "0 1 0": "minecraft:oak_planks",
+    "1 0 0": "minecraft:oak_planks"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "minecraft:oak_planks",
+    "0 0 1": "minecraft:copper_block",
+    "0 0 2": "minecraft:oak_planks",
+    "0 1 1": "minecraft:oak_planks",
+    "0 1 2": "minecraft:oak_planks",
+    "1 0 1": "minecraft:copper_block",
+    "1 0 2": "minecraft:oak_planks",
+    "1 1 0": "minecraft:oak_planks",
+    "1 1 1": "minecraft:oak_planks",
+    "1 1 2": "minecraft:oak_planks",
+    "1 2 1": "mechanica:physics_core[active=false]",
+    "2 0 0": "minecraft:oak_planks",
+    "2 0 1": "minecraft:copper_block",
+    "2 0 2": "minecraft:oak_planks",
+    "2 1 0": "minecraft:oak_planks",
+    "2 1 1": "minecraft:oak_planks",
+    "2 1 2": "minecraft:oak_planks"
+   },
+   "mark": [
+    "1 2 1"
+   ]
+  },
+  {
+   "yaw": 35,
+   "mark": [
+    "0 0 0"
+   ]
+  }
+ ],
+ "stage": 1,
+ "item": "mechanica:strong_glue"
+}

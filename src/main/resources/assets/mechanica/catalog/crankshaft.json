@@ -1,0 +1,47 @@
+{
+ "order": 141,
+ "icon": "mechanica:crankshaft",
+ "items": [
+  "mechanica:crankshaft"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:engine_block[facing=north,parts=6]"
+   },
+   "turn": {
+    "0 0 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": 20,
+   "add": {
+    "0 0 0": "minecraft:smooth_stone",
+    "0 1 0": "mechanica:engine_block[facing=east,lit=false,parts=0]",
+    "1 0 0": "minecraft:smooth_stone",
+    "2 0 0": "minecraft:smooth_stone"
+   },
+   "mark": [
+    "0 1 0"
+   ]
+  },
+  {
+   "yaw": 20,
+   "add": {
+    "0 1 0": "mechanica:engine_block[facing=east,lit=false,parts=1]"
+   },
+   "mark": [
+    "0 1 0"
+   ]
+  }
+ ],
+ "stage": 5,
+ "item": "mechanica:crankshaft"
+}

@@ -7,6 +7,7 @@ import com.mechanica.industrial.minecraft.Operable;
 import com.mechanica.industrial.minecraft.ShaftNodeBlockEntity;
 import com.mechanica.mechanical.grid.BeltKind;
 import com.mechanica.progression.manual.Lesson;
+import com.mechanica.progression.manual.CatalogPage;
 import com.mechanica.registry.Ids;
 import com.mechanica.registry.ModBlocks;
 import com.mechanica.registry.ModItems;
@@ -38,11 +39,15 @@ import net.minecraft.world.level.GameType;
 import com.mechanica.structures.minecraft.AssembledEngineBlock;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Stream;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.Item;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -152,6 +157,30 @@ public final class ManualGameTests {
                 clear(level, origin, scene);
             }
         }
+        helper.succeed();
+    }
+
+    /** Cada item do mod tem a sua pagina no catalogo, e todas carregam. */
+    @GameTest(template = ContentGameTests.ROOM)
+    public static void everyItemHasACatalogPage(GameTestHelper helper) {
+        Path folder = ModList.get().getModFileById(MechanicaConstants.MOD_ID).getFile().findResource("assets", MechanicaConstants.MOD_ID, "catalog");
+        Set<Item> covered = new HashSet<>();
+        List<String> broken = new ArrayList<>();
+        try (Stream<Path> all = Files.list(folder)) {
+            for (Path file : all.toList()) {
+                try (Reader in = Files.newBufferedReader(file)) {
+                    covered.add(CatalogPage.read(Ids.id(file.getFileName().toString().replace(".json", "")), JsonParser.parseReader(in).getAsJsonObject()).item());
+                } catch (RuntimeException e) {
+                    broken.add(file.getFileName() + ": " + e.getMessage());
+                }
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        helper.assertTrue(broken.isEmpty(), "paginas que nao carregam: " + broken);
+        List<String> missing = BuiltInRegistries.ITEM.stream().filter(i -> BuiltInRegistries.ITEM.getKey(i).getNamespace().equals(MechanicaConstants.MOD_ID) && !covered.contains(i))
+                .map(i -> BuiltInRegistries.ITEM.getKey(i).getPath()).toList();
+        helper.assertTrue(missing.isEmpty(), "sem pagina: " + missing);
         helper.succeed();
     }
 

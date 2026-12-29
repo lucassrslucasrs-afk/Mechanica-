@@ -1,0 +1,104 @@
+{
+ "order": 13,
+ "icon": "mechanica:reinforced_driveshaft",
+ "items": [
+  "mechanica:reinforced_driveshaft"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:drive_joint[facing=east]",
+    "6 1 0": "mechanica:drive_joint[facing=west]"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:fuel_engine[facing=west,lit=true]",
+    "1 0 0": "mechanica:drive_joint[facing=west]",
+    "7 2 0": "mechanica:drive_joint[facing=east]",
+    "8 2 0": "mechanica:press[facing=east]"
+   },
+   "remove": [
+    "6 1 0"
+   ],
+   "turn": {
+    "0 0 0": [
+     20.0,
+     20.0
+    ],
+    "1 0 0": [
+     20.0,
+     20.0
+    ],
+    "7 2 0": [
+     20.0,
+     20.0
+    ],
+    "8 2 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "1 0 0",
+    "7 2 0"
+   ],
+   "belts": [
+    [
+     "1 0 0",
+     "7 2 0"
+    ]
+   ]
+  },
+  {
+   "yaw": 35,
+   "add": {
+    "-2 0 -1": "mechanica:fuel_engine[facing=west,lit=true]",
+    "-1 0 -1": "mechanica:drive_joint[facing=east]",
+    "2 1 1": "mechanica:drive_joint[facing=west]",
+    "3 1 1": "mechanica:shaft[axis=x]"
+   },
+   "remove": [
+    "0 0 0",
+    "1 0 0",
+    "7 2 0",
+    "8 2 0"
+   ],
+   "turn": {
+    "-2 0 -1": [
+     20.0,
+     20.0
+    ],
+    "-1 0 -1": [
+     20.0,
+     20.0
+    ],
+    "2 1 1": [
+     20.0,
+     20.0
+    ],
+    "3 1 1": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "-1 0 -1",
+    "2 1 1"
+   ],
+   "belts": [
+    [
+     "-1 0 -1",
+     "2 1 1"
+    ]
+   ]
+  }
+ ],
+ "stage": 1,
+ "item": "mechanica:reinforced_driveshaft"
+}

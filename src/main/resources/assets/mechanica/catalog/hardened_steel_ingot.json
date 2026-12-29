@@ -1,0 +1,32 @@
+{
+ "order": 53,
+ "icon": "mechanica:hardened_steel_ingot",
+ "items": [
+  "mechanica:hardened_steel_ingot"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:heat_treater[facing=south,lit=true]"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:foundry[facing=south,lit=true]",
+    "0 0 1": "mechanica:casting_table[facing=south]",
+    "3 0 0": "mechanica:heat_treater[facing=south,lit=true]",
+    "4 0 0": "minecraft:water"
+   },
+   "mark": [
+    "3 0 0"
+   ]
+  }
+ ],
+ "stage": 2,
+ "item": "mechanica:hardened_steel_ingot"
+}

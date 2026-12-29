@@ -1,0 +1,84 @@
+{
+ "order": 103,
+ "icon": "mechanica:transformer",
+ "items": [
+  "mechanica:transformer"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:transformer"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": 35,
+   "add": {
+    "-2 0 0": "mechanica:fuel_engine[facing=west,lit=true]",
+    "-1 0 0": "mechanica:shaft[axis=x]",
+    "0 0 0": "mechanica:generator[facing=west]",
+    "1 0 0": "mechanica:electric_cable[down=false,east=plug,north=false,south=false,up=false,west=plug]",
+    "2 0 0": "mechanica:transformer[enabled=true,facing=east]",
+    "3 0 0": "mechanica:electric_cable[down=false,east=true,north=false,south=false,up=false,west=plug]",
+    "4 0 0": "mechanica:electric_cable[down=false,east=plug,north=false,south=false,up=false,west=true]",
+    "5 0 0": "mechanica:transformer[enabled=true,facing=west]",
+    "6 0 0": "mechanica:electric_cable[down=false,east=plug,north=false,south=false,up=false,west=plug]",
+    "7 0 0": "mechanica:electric_lamp[level=15]"
+   },
+   "turn": {
+    "-2 0 0": [
+     20.0,
+     20.0
+    ],
+    "-1 0 0": [
+     20.0,
+     20.0
+    ],
+    "0 0 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "2 0 0",
+    "5 0 0"
+   ]
+  },
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 -1": "mechanica:fuel_engine[facing=north,lit=true]",
+    "0 0 0": "mechanica:generator[facing=south]"
+   },
+   "remove": [
+    "-2 0 0",
+    "-1 0 0",
+    "1 0 0",
+    "2 0 0",
+    "3 0 0",
+    "4 0 0",
+    "5 0 0",
+    "6 0 0",
+    "7 0 0"
+   ],
+   "turn": {
+    "0 0 -1": [
+     20.0,
+     20.0
+    ],
+    "0 0 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  }
+ ],
+ "stage": 3,
+ "item": "mechanica:transformer"
+}

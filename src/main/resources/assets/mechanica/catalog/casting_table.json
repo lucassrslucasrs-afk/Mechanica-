@@ -1,0 +1,30 @@
+{
+ "order": 40,
+ "icon": "mechanica:casting_table",
+ "items": [
+  "mechanica:casting_table"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:casting_table[facing=south]"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:foundry[facing=south,lit=true]",
+    "0 0 1": "mechanica:casting_table[facing=south]"
+   },
+   "mark": [
+    "0 0 1"
+   ]
+  }
+ ],
+ "stage": 2,
+ "item": "mechanica:casting_table"
+}

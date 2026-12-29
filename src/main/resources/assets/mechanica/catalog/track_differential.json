@@ -1,0 +1,115 @@
+{
+ "order": 238,
+ "icon": "mechanica:track_differential",
+ "items": [
+  "mechanica:track_differential"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:track_differential[facing=south]",
+    "0 0 1": "mechanica:shaft[axis=z]",
+    "0 0 2": "mechanica:vehicle_engine[facing=north]"
+   },
+   "turn": {
+    "0 0 0": [
+     20.0,
+     20.0
+    ],
+    "0 0 1": [
+     20.0,
+     20.0
+    ],
+    "0 0 2": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": -60,
+   "add": {
+    "-1 0 -2": "mechanica:track_sprocket[facing=west,belt=3,left=true,right=false]",
+    "-1 0 -1": "mechanica:track_roller[facing=west,belt=3,left=true,right=true]",
+    "-1 0 0": "mechanica:sprung_track_roller[facing=west,belt=3,left=true,right=true]",
+    "-1 0 1": "mechanica:track_roller[facing=west,belt=3,left=true,right=true]",
+    "-1 0 2": "mechanica:track_tensioner[facing=west,belt=3,left=false,right=true]",
+    "0 0 -2": "mechanica:track_differential[facing=south]",
+    "0 0 -1": "mechanica:shaft[axis=z]",
+    "0 0 0": "mechanica:vehicle_engine[facing=north]",
+    "1 0 -2": "mechanica:track_sprocket[facing=east,belt=3,left=false,right=true]",
+    "1 0 -1": "mechanica:track_roller[facing=east,belt=3,left=true,right=true]",
+    "1 0 0": "mechanica:sprung_track_roller[facing=east,belt=3,left=true,right=true]",
+    "1 0 1": "mechanica:track_roller[facing=east,belt=3,left=true,right=true]",
+    "1 0 2": "mechanica:track_tensioner[facing=east,belt=3,left=true,right=false]"
+   },
+   "remove": [
+    "0 0 1",
+    "0 0 2"
+   ],
+   "turn": {
+    "-1 0 -2": [
+     10.0,
+     0
+    ],
+    "-1 0 -1": [
+     10.0,
+     0
+    ],
+    "-1 0 0": [
+     10.0,
+     0
+    ],
+    "-1 0 1": [
+     10.0,
+     0
+    ],
+    "-1 0 2": [
+     10.0,
+     0
+    ],
+    "0 0 -2": [
+     20.0,
+     0
+    ],
+    "0 0 -1": [
+     20.0,
+     0
+    ],
+    "0 0 0": [
+     20.0,
+     0
+    ],
+    "1 0 -2": [
+     10.0,
+     0
+    ],
+    "1 0 -1": [
+     10.0,
+     0
+    ],
+    "1 0 0": [
+     10.0,
+     0
+    ],
+    "1 0 1": [
+     10.0,
+     0
+    ],
+    "1 0 2": [
+     10.0,
+     0
+    ]
+   },
+   "mark": [
+    "0 0 -2"
+   ]
+  }
+ ],
+ "stage": 6,
+ "item": "mechanica:track_differential"
+}

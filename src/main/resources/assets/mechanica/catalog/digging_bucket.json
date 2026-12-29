@@ -1,0 +1,42 @@
+{
+ "order": 253,
+ "icon": "mechanica:digging_bucket",
+ "items": [
+  "mechanica:digging_bucket"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:digging_bucket[facing=north,filled=true]"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": 35,
+   "add": {
+    "-1 -1 -5": "minecraft:dirt",
+    "-1 -1 -4": "minecraft:dirt",
+    "-1 0 -3": "mechanica:digging_bucket[facing=north,filled=false]",
+    "0 -1 -5": "minecraft:dirt",
+    "0 -1 -4": "minecraft:dirt",
+    "0 0 -3": "mechanica:digging_bucket[facing=north,filled=false]",
+    "0 0 -2": "mechanica:vehicle_frame",
+    "0 0 -1": "mechanica:vehicle_frame",
+    "0 0 0": "mechanica:arm_joint[facing=north,rolled=false,keys=0]",
+    "1 -1 -5": "minecraft:dirt",
+    "1 -1 -4": "minecraft:dirt",
+    "1 0 -3": "mechanica:digging_bucket[facing=north,filled=false]"
+   },
+   "mark": [
+    "-1 0 -3",
+    "0 0 -3",
+    "1 0 -3"
+   ]
+  }
+ ],
+ "stage": 6,
+ "item": "mechanica:digging_bucket"
+}

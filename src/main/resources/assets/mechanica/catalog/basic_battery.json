@@ -1,0 +1,57 @@
+{
+ "order": 100,
+ "icon": "mechanica:basic_battery",
+ "items": [
+  "mechanica:basic_battery"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:basic_battery[terminals=up,charge=4,light=charging]"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 -1": "mechanica:fuel_engine[facing=north,lit=true]",
+    "0 0 0": "mechanica:generator[facing=south]",
+    "0 1 0": "mechanica:electric_cable[down=plug,east=true,north=false,south=false,up=false,west=false]",
+    "1 1 0": "mechanica:electric_cable[down=false,east=plug,north=false,south=false,up=false,west=true]",
+    "2 1 0": "mechanica:circuit_breaker[enabled=true,facing=east]",
+    "3 0 -1": "mechanica:shaft[axis=z]",
+    "3 0 0": "mechanica:electric_motor[facing=south]",
+    "3 1 0": "mechanica:electric_cable[down=plug,east=true,north=false,south=false,up=false,west=plug]",
+    "4 0 0": "mechanica:basic_battery[charge=3]",
+    "4 1 0": "mechanica:electric_cable[down=plug,east=false,north=false,south=false,up=plug,west=true]",
+    "4 2 0": "mechanica:electric_lamp[level=15]"
+   },
+   "turn": {
+    "0 0 -1": [
+     20.0,
+     20.0
+    ],
+    "0 0 0": [
+     20.0,
+     20.0
+    ],
+    "3 0 -1": [
+     20.0,
+     20.0
+    ],
+    "3 0 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "4 0 0"
+   ]
+  }
+ ],
+ "stage": 3,
+ "item": "mechanica:basic_battery"
+}

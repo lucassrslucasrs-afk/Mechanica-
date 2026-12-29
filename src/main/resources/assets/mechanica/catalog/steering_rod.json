@@ -1,0 +1,47 @@
+{
+ "order": 134,
+ "icon": "mechanica:steering_rod",
+ "items": [
+  "mechanica:steering_rod"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "-1 0 0": "mechanica:vehicle_wheel[facing=west,spring=0,tire=0]",
+    "0 0 0": "mechanica:steering_rod[down=false,east=true,north=false,south=false,up=true,west=true]",
+    "0 1 0": "mechanica:cockpit[facing=north]",
+    "1 0 0": "mechanica:vehicle_wheel[facing=east,spring=0,tire=0]"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": 35,
+   "add": {
+    "-1 0 -3": "mechanica:vehicle_wheel[facing=west,spring=0,tire=0]",
+    "-1 1 -3": "mechanica:vehicle_frame",
+    "-1 1 -2": "mechanica:vehicle_frame",
+    "-1 1 0": "mechanica:vehicle_frame",
+    "0 0 -3": "mechanica:cogwheel[axis=x]",
+    "0 1 -3": "mechanica:cogwheel[axis=x]",
+    "0 1 -2": "mechanica:vehicle_frame",
+    "0 1 -1": "mechanica:vehicle_frame",
+    "0 1 0": "mechanica:steering_rod[down=true,east=false,north=false,south=false,up=true,west=false]",
+    "0 2 -1": "mechanica:vehicle_seat[facing=south]",
+    "0 2 0": "mechanica:cockpit[facing=north]",
+    "1 0 -3": "mechanica:vehicle_wheel[facing=east,spring=0,tire=0]",
+    "1 1 -3": "mechanica:vehicle_engine[facing=east]",
+    "1 1 -2": "mechanica:vehicle_frame",
+    "1 1 0": "mechanica:vehicle_frame"
+   },
+   "mark": [
+    "0 0 0",
+    "0 1 0"
+   ]
+  }
+ ],
+ "stage": 5,
+ "item": "mechanica:steering_rod"
+}

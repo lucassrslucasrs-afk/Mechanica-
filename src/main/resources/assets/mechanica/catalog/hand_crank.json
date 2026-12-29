@@ -1,0 +1,50 @@
+{
+ "order": 1,
+ "icon": "mechanica:hand_crank",
+ "items": [
+  "mechanica:hand_crank"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:hand_crank[facing=south]"
+   },
+   "turn": {
+    "0 0 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": 35,
+   "add": {
+    "3 1 -2": "mechanica:electric_lamp[level=15]",
+    "3 1 -1": "mechanica:generator[facing=north]",
+    "3 1 0": "mechanica:hand_crank[facing=south]"
+   },
+   "remove": [
+    "0 0 0"
+   ],
+   "turn": {
+    "3 1 -1": [
+     20.0,
+     20.0
+    ],
+    "3 1 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "3 1 0"
+   ]
+  }
+ ],
+ "stage": 1,
+ "item": "mechanica:hand_crank"
+}

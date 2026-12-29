@@ -1,0 +1,45 @@
+{
+ "order": 79,
+ "icon": "mechanica:cooling_module",
+ "items": [
+  "mechanica:cooling_module"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:cooling_module"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": 35,
+   "add": {
+    "-1 0 0": "mechanica:casing_module",
+    "-1 1 0": "mechanica:cooling_module",
+    "0 0 0": "mechanica:processor_core[facing=north]",
+    "0 0 1": "mechanica:shaft[axis=z]",
+    "0 1 0": "mechanica:bearing_module",
+    "1 0 0": "mechanica:casing_module",
+    "1 1 0": "mechanica:drive_module"
+   },
+   "turn": {
+    "0 0 0": [
+     20.0,
+     20.0
+    ],
+    "0 0 1": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "-1 1 0"
+   ]
+  }
+ ],
+ "stage": 2,
+ "item": "mechanica:cooling_module"
+}

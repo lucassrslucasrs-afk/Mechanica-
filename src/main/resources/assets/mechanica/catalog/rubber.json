@@ -1,0 +1,80 @@
+{
+ "order": 32,
+ "icon": "mechanica:rubber",
+ "items": [
+  "mechanica:rubber"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:mixer[facing=east]"
+   },
+   "turn": {
+    "0 0 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:fuel_engine[facing=west,lit=true]",
+    "1 0 0": "mechanica:shaft[axis=x]",
+    "2 0 0": "mechanica:shaft[axis=x]",
+    "3 0 0": "mechanica:mixer[facing=east]"
+   },
+   "turn": {
+    "0 0 0": [
+     20.0,
+     20.0
+    ],
+    "1 0 0": [
+     20.0,
+     20.0
+    ],
+    "2 0 0": [
+     20.0,
+     20.0
+    ],
+    "3 0 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "3 0 0"
+   ]
+  },
+  {
+   "yaw": 20,
+   "add": {
+    "-5 0 0": "mechanica:vehicle_frame[bent=false]",
+    "-3 0 0": "mechanica:medium_chassis[bent=false]",
+    "-1 0 0": "mechanica:heavy_chassis[bent=false]",
+    "1 0 0": "mechanica:reinforced_chassis[bent=false]",
+    "3 0 0": "mechanica:industrial_chassis[bent=false]",
+    "5 0 0": "mechanica:modular_chassis[plates=0,bent=false,east=true]",
+    "6 0 0": "mechanica:modular_chassis[plates=2,bent=false,west=true,up=true]",
+    "6 1 0": "mechanica:modular_chassis[plates=1,bent=false,down=true]"
+   },
+   "remove": [
+    "0 0 0",
+    "2 0 0"
+   ],
+   "mark": [
+    "-5 0 0",
+    "-3 0 0",
+    "-1 0 0",
+    "1 0 0",
+    "3 0 0"
+   ]
+  }
+ ],
+ "stage": 1,
+ "item": "mechanica:rubber"
+}

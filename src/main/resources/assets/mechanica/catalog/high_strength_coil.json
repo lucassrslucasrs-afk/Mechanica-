@@ -1,0 +1,53 @@
+{
+ "order": 190,
+ "icon": "mechanica:high_strength_coil",
+ "items": [
+  "mechanica:high_strength_coil"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:independent_suspension[facing=north,tire=0,damper=false,spring=4]"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": 20,
+   "add": {
+    "-5 1 0": "mechanica:independent_suspension[facing=south,tire=0,damper=false,spring=0]",
+    "-2 1 0": "mechanica:rigid_suspension[facing=south,tire=0,damper=false,spring=0]",
+    "1 1 0": "mechanica:leaf_suspension[facing=south,tire=0,damper=false,spring=0]",
+    "4 1 0": "mechanica:torsion_suspension[facing=south,tire=0,damper=false,spring=0]"
+   },
+   "remove": [
+    "0 0 0"
+   ],
+   "mark": [
+    "-5 1 0",
+    "-2 1 0",
+    "1 1 0",
+    "4 1 0"
+   ]
+  },
+  {
+   "yaw": 20,
+   "add": {
+    "-5 1 0": "mechanica:independent_suspension[facing=south,tire=0,damper=true,spring=2]",
+    "-2 1 0": "mechanica:rigid_suspension[facing=south,tire=0,damper=true,spring=5]",
+    "1 1 0": "mechanica:leaf_suspension[facing=south,tire=0,damper=true,spring=1]",
+    "4 1 0": "mechanica:torsion_suspension[facing=south,tire=0,damper=true,spring=1]"
+   },
+   "mark": [
+    "-5 1 0",
+    "-2 1 0",
+    "1 1 0",
+    "4 1 0"
+   ]
+  }
+ ],
+ "stage": 6,
+ "item": "mechanica:high_strength_coil"
+}
