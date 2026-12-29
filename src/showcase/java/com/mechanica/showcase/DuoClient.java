@@ -1,6 +1,7 @@
 package com.mechanica.showcase;
 
 import com.mechanica.structures.entity.StructureEntity;
+import com.mechanica.structures.vehicle.Limbs;
 import com.mechanica.structures.vehicle.Seat;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.logging.LogUtils;
@@ -220,6 +221,31 @@ final class DuoClient {
                     game.options.keyShift.setDown(true);
                 } else if (!ana() && tick == 430) {
                     game.options.keyShift.setDown(false);
+                }
+            }
+            case "braco" -> {
+                game.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                if (ana()) {
+                    if (tick == 1) {
+                        KeyMapping.click(InputConstants.getKey(GLFW.GLFW_KEY_R, 0));
+                    }
+                    KeyMapping.set(InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_UP), tick > 50 && tick < 90);
+                }
+                if (tick % 30 == 25) {
+                    photo(game, step);
+                }
+            }
+            case "braco_para" -> {
+                KeyMapping.set(InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_UP), false);
+                StructureEntity machine = nearest(game);
+                if (tick == 60 && machine != null && machine.replica().limbs() != null) {
+                    Limbs limbs = machine.replica().limbs();
+                    double[] seen = new double[limbs.joints().size()];
+                    for (int j = 0; j < seen.length; j++) {
+                        seen[j] = limbs.angle(j);
+                    }
+                    LogUtils.getLogger().info("[duo] {} viu as juntas: {}", name, java.util.Arrays.toString(seen));
+                    photo(game, step);
                 }
             }
             case "pedra" -> game.options.setCameraType(CameraType.FIRST_PERSON);

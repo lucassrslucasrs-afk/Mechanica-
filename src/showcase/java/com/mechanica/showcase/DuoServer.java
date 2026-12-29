@@ -61,6 +61,8 @@ public final class DuoServer {
     private static final int RAFT_X = 20;
     private static final int STONE_X = -20;
     private static final int CRAFT_X = 60;
+    private static final int MACHINE_X = 100;
+    private static final int MACHINES_Z = 300;
     private static final int COLUMNS = 20;
     private static final int CROWD_X = -58;
     private static final int CROWD_Z = 40;
@@ -69,20 +71,26 @@ public final class DuoServer {
     private static final int PATIENCE = 12_000;
 
     /** @param crowd carros com piloto simulado nesta etapa, ou 0 */
-    private record Step(String name, int ticks, int crowd) {
+    private record Step(String name, int ticks, int crowd, boolean machines) {
         Step(String name, int ticks) {
-            this(name, ticks, 0);
+            this(name, ticks, 0, false);
+        }
+
+        Step(String name, int ticks, int crowd) {
+            this(name, ticks, crowd, false);
         }
     }
 
     private static final List<Step> STEPS = List.of(new Step("monta", 160), new Step("ocupado", 60), new Step("senta", 80), new Step("dirige", 180), new Step("para", 80),
             new Step("rede_ruim", 60), new Step("dirige_ruim", 180), new Step("para_ruim", 80), new Step("rede_boa", 60), new Step("sai", 200), new Step("volta", 500), new Step("so_a_dona", 60), new Step("aberto", 80),
             new Step("pedra", 100), new Step("pedra_uma", 80), new Step("pedra_duas", 120), new Step("sobe", 100), new Step("em_cima", 160), new Step("em_cima_para", 60),
-            new Step("nave", 120), new Step("nave_sobe", 180), new Step("nave_anda", 160), new Step("nave_auto", 700),
+            new Step("nave", 120), new Step("nave_sobe", 180), new Step("nave_anda", 160), new Step("nave_auto", 700), new Step("maquina", 120), new Step("braco", 120), new Step("braco_para", 80),
             new Step("vazio", 100), new Step("muitos_10", 160, 10), new Step("muitos_25", 160, 25), new Step("muitos_50", 160, 50), new Step("muitos_100", 200, 100),
-            new Step("muitos_parados", 200, -1), new Step("receitas", 160), new Step("fim", 60));
+            new Step("muitos_parados", 200, -1), new Step("maquinas_20", 220, 20, true), new Step("maquinas_paradas", 200, -1, true), new Step("receitas", 160), new Step("fim", 60));
 
     private final List<ServerPlayer> crowd = new ArrayList<>();
+    /** Escavadeiras de esteira com piloto simulado. */
+    private final List<ServerPlayer> machines = new ArrayList<>();
     private int waited;
     private int step = -1;
     private int tick;
@@ -147,10 +155,14 @@ public final class DuoServer {
             begin(s.name(), level, ana, bia);
         }
         if (s.crowd() > 0 && tick == 2) {
-            gather(level, s.crowd());
+            gather(level, s.crowd(), s.machines());
         }
-        if (!crowd.isEmpty()) {
-            drive(level, s.crowd() < 0);
+        List<ServerPlayer> driven = s.machines() ? machines : crowd;
+        if (!driven.isEmpty()) {
+            drive(level, driven, s.crowd() < 0);
+        }
+        if (tick == 30 && s.name().equals("maquina")) {
+            click(level, ana, new BlockPos(MACHINE_X, GROUND + 2, CAR_Z));
         }
         if (tick == 90 && s.name().equals("monta")) {
             click(level, ana, new BlockPos(0, GROUND + 2, CAR_Z));
@@ -173,7 +185,7 @@ public final class DuoServer {
                 LogUtils.getLogger().info("[duo]   a fisica andou {} de {} ticks", StructureManager.get(level).steps() - stepsBefore, tick - 80);
                 watching = false;
             }
-            end(s.name(), level, ana, bia);
+            end(s, level, ana, bia);
             if (++step >= STEPS.size()) {
                 close(event);
                 return;
@@ -275,6 +287,14 @@ public final class DuoServer {
                 walk(ana, CRAFT_X + 0.5, CAR_Z + 2.5, 180.0F);
                 walk(bia, CRAFT_X + 4.5, CAR_Z - 2.5, 90.0F);
             }
+            case "maquina" -> {
+                for (ServerPlayer p : List.of(ana, bia)) {
+                    p.stopRiding();
+                }
+                Garage.excavator(new Garage.Yard(level, ana, MACHINE_X, CAR_Z), true, false);
+                walk(ana, MACHINE_X + 0.5, CAR_Z + 2.5, 180.0F);
+                walk(bia, MACHINE_X + 7.5, CAR_Z - 3.0, 90.0F);
+            }
             case "vazio" -> {
                 for (ServerPlayer p : List.of(ana, bia)) {
                     p.stopRiding();
@@ -314,7 +334,17 @@ public final class DuoServer {
         return String.format("%.2f %.2f %.2f%s", p.getX(), p.getY(), p.getZ(), p.getVehicle() instanceof StructureEntity s ? (s.pilot() == p ? " pilotando" : " de carona no banco " + s.seatOf(p)) : "");
     }
 
-    private void end(String step, ServerLevel level, ServerPlayer ana, ServerPlayer bia) {
+    private void end(Step s, ServerLevel level, ServerPlayer ana, ServerPlayer bia) {
+        String step = s.name();
+        List<ServerPlayer> crowd = s.machines() ? machines : this.crowd;
+        if (step.startsWith("braco")) {
+            StructureManager.get(level).records().keySet().forEach(id -> {
+                double[] bends = StructureManager.get(level).bends(id);
+                if (bends.length > 0) {
+                    LogUtils.getLogger().info("[duo]   servidor: juntas {}", Arrays.toString(bends));
+                }
+            });
+        }
         long[] times = level.getServer().getTickTimesNanos();
         double[] ms = Arrays.stream(times).filter(t -> t > 0).mapToDouble(t -> t / 1.0e6).sorted().toArray();
         LogUtils.getLogger().info("[duo] {}: Ana {} / Bia {} / tick: media {} ms, pior de cada 20 {} ms, corpos {}", step, where(ana), where(bia),
@@ -335,7 +365,8 @@ public final class DuoServer {
     // ---------- multidao ----------
 
     /** Completa ate este numero de carros, cada um montado e pilotado por um jogador simulado. */
-    private void gather(ServerLevel level, int count) {
+    private void gather(ServerLevel level, int count, boolean heavy) {
+        List<ServerPlayer> crowd = heavy ? machines : this.crowd;
         long start = System.nanoTime();
         int before = crowd.size();
         while (crowd.size() < count) {
@@ -344,18 +375,22 @@ public final class DuoServer {
             // o jogador simulado do NeoForge nao monta em nada; este usa so a conexao muda dele
             ServerPlayer pilot = new ServerPlayer(level.getServer(), level, new GameProfile(UUID.nameUUIDFromBytes(name.getBytes()), name), ClientInformation.createDefault());
             pilot.connection = FakePlayerFactory.getMinecraft(level).connection;
-            int x = CROWD_X + 6 * (i % COLUMNS);
-            int z = CROWD_Z + 18 * (i / COLUMNS);
+            int x = heavy ? CROWD_X + 8 * (i % (COLUMNS / 2)) : CROWD_X + 6 * (i % COLUMNS);
+            int z = heavy ? MACHINES_Z + 18 * (i / (COLUMNS / 2)) : CROWD_Z + 18 * (i / COLUMNS);
             pilot.moveTo(x + 0.5, GROUND + 2.0, z);
-            Garage.car(new Garage.Yard(level, pilot, x, z));
+            if (heavy) {
+                Garage.excavator(new Garage.Yard(level, pilot, x, z), true, false);
+            } else {
+                Garage.car(new Garage.Yard(level, pilot, x, z));
+            }
             click(level, pilot, new BlockPos(x, GROUND + 2, z));
             crowd.add(pilot);
         }
-        LogUtils.getLogger().info("[duo] {} carros montados em {} ms", count - before, (System.nanoTime() - start) / 1_000_000);
+        LogUtils.getLogger().info("[duo] {} {} montados em {} ms", count - before, heavy ? "escavadeiras" : "carros", (System.nanoTime() - start) / 1_000_000);
     }
 
     /** Vao para a frente e para tras. */
-    private void drive(ServerLevel level, boolean rest) {
+    private void drive(ServerLevel level, List<ServerPlayer> crowd, boolean rest) {
         if (tick < SETTLE) {
             return;
         }

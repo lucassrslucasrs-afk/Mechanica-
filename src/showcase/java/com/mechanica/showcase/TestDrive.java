@@ -145,9 +145,12 @@ final class TestDrive {
             new Ride("baseindustrial", 1830, 2, 9.0F, 60.0F, List.of(new Leg(60, 0, 0, 0, 5), new Leg(140, 1, 0, 0, 20), new Leg(80, 1, 1, 0, 20), new Leg(80, 0, 0, 1, 0))),
             new Ride("basemina", 1880, 2, 11.0F, 60.0F, List.of(new Leg(60, 0, 0, 0, 5), new Leg(140, 1, 0, 0, 20), new Leg(80, 1, 1, 0, 20), new Leg(80, 0, 0, 1, 0))),
             // enfeitado: de noite, farois, freadas e fumaca pelos escapamentos
-            new Ride("enfeitado", 1930, 2, 11.0F, 60.0F, List.of(new Leg(60, 0, 0, 0, 5), new Leg(100, 1, 0, 0, 30), new Leg(60, 0, 0, 1, 10), new Leg(40, 0, 0, 0, 10, GLFW.GLFW_KEY_N), new Leg(80, 1, 0, 0, 30), new Leg(60, 0, 0, 1, 20))));
+            new Ride("enfeitado", 1930, 2, 11.0F, 60.0F, List.of(new Leg(60, 0, 0, 0, 5), new Leg(100, 1, 0, 0, 30), new Leg(60, 0, 0, 1, 10), new Leg(40, 0, 0, 0, 10, GLFW.GLFW_KEY_N), new Leg(80, 1, 0, 0, 30), new Leg(60, 0, 0, 1, 20))),
+            // a maquina completa: anda de esteira, gira no lugar, gira a torre, ergue o braco, desliga e fica montada para o fim
+            new Ride("escavaesteira", 1980, 2, 13.0F, 60.0F, List.of(new Leg(60, 0, 0, 0, 5), new Leg(100, 1, 0, 0, 30), new Leg(70, 0, 1, 0, 20), Leg.arm(50, 25, 0, 1, 0), Leg.arm(30, 15, 1, 0, 0),
+                    new Leg(40, 0, 0, 0, 5, GLFW.GLFW_KEY_R), new Leg(20, 0, 0, 0, 0))));
     /** Nestes, o painel aparece. */
-    private static final Set<String> PANEL = Set.of("basecarro", "basecaminhao", "basetrator", "basecompacta", "baseindustrial", "basemina", "marchas", "seco", "montado", "eletrico", "fervendo", "gerador", "submarino", "bimotor", "jato", "nave", "verga", "trator", "molas", "solto", "balanca", "ar", "atola", "preso", "quatro", "freia", "esteira", "duplo", "dobra", "basculante");
+    private static final Set<String> PANEL = Set.of("escavaesteira", "basecarro", "basecaminhao", "basetrator", "basecompacta", "baseindustrial", "basemina", "marchas", "seco", "montado", "eletrico", "fervendo", "gerador", "submarino", "bimotor", "jato", "nave", "verga", "trator", "molas", "solto", "balanca", "ar", "atola", "preso", "quatro", "freia", "esteira", "duplo", "dobra", "basculante");
     /** Roda so estes, se alguem pediu: a mensagem do envio tem [so:nome,nome]. */
     private static final Set<String> ONLY = only(System.getenv("VITRINE_MSG"));
 
@@ -181,7 +184,9 @@ final class TestDrive {
             hold(game, new Leg(0, 0, 0, 0, 0));
             if (ride >= 0) {
                 note(game, "fim");
-                KeyMapping.click(InputConstants.getKey(GLFW.GLFW_KEY_G, 0));
+                if (!RIDES.get(ride).name().equals("escavaesteira")) { // esta fica montada: o mundo e salvo com ela
+                    KeyMapping.click(InputConstants.getKey(GLFW.GLFW_KEY_G, 0));
+                }
             }
             do {
                 ride++;
@@ -333,7 +338,7 @@ final class TestDrive {
     private void look(Minecraft game, Ride r) {
         if (game.player.getVehicle() instanceof StructureEntity craft && craft.replica() != null) {
             double nose = Cabin.yawDegrees(craft.replica().current(), Face.SOUTH);
-            if (r.name().equals("esteira") && leg < 3 || r.name().equals("guindaste") || r.name().equals("escavadeira") || r.name().equals("dobra") && leg < 3) {
+            if (r.name().equals("esteira") && leg < 3 || r.name().equals("guindaste") || r.name().equals("escavadeira") || r.name().equals("dobra") && leg < 3 || r.name().equals("escavaesteira") && leg >= 2) {
                 nose = 0.0; // parada, para se ver o veiculo girar
             }
             float yaw = r.name().equals("enfeitado") && (leg == 2 || leg == 5) ? -35.0F - 180.0F : r.yaw();
@@ -397,6 +402,7 @@ final class TestDrive {
             Garage.bare(new Garage.Yard(level, player, RIDES.get(44 + i).x(), parkZ), bases[i]);
         }
         Garage.dressed(new Garage.Yard(level, player, RIDES.get(50).x(), parkZ));
+        Garage.excavator(new Garage.Yard(level, player, RIDES.get(51).x(), parkZ), true, false);
         Shelf.build(level);
         Shelf.parts(level, player);
     }

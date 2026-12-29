@@ -49,6 +49,7 @@ final class ComeBack {
                 if (ticks == 1) {
                     game.getSingleplayerServer().execute(() -> player(game).stopRiding());
                     game.getSingleplayerServer().execute(() -> approach(game));
+                    game.getSingleplayerServer().execute(() -> LogUtils.getLogger().info("[vitrine] projeto antes de sair: {}", project(game, true)));
                 } else if (ticks > LOOK) {
                     game.getSingleplayerServer().execute(() -> before = describe(game));
                     next(Stage.LEAVING);
@@ -84,6 +85,7 @@ final class ComeBack {
                 }
                 if (ticks == 2) {
                     game.getSingleplayerServer().execute(() -> LogUtils.getLogger().info("[vitrine] ao voltar:    {}", describe(game)));
+                    game.getSingleplayerServer().execute(() -> LogUtils.getLogger().info("[vitrine] projeto ao voltar: {}", project(game, false)));
                 } else if (ticks == LOOK) {
                     game.getSingleplayerServer().execute(() -> approach(game));
                 } else if (ticks == 2 * LOOK) {
@@ -127,11 +129,42 @@ final class ComeBack {
         return game.getSingleplayerServer().getPlayerList().getPlayers().get(0);
     }
 
+    /** A oficina ao lado do caminhao enfeitado: salva ele como projeto, ou conta o que achou salvo. */
+    private static String project(Minecraft game, boolean save) {
+        ServerLevel level = level(game);
+        net.minecraft.core.BlockPos shop = new net.minecraft.core.BlockPos(-240, -60, 27);
+        level.getChunkAt(shop); // longe do jogador: carrega a oficina e o caminhao
+        level.getChunkAt(shop.south(13));
+        if (!level.getBlockState(shop).is(com.mechanica.registry.ModBlocks.VEHICLE_WORKSHOP.get())) {
+            return "sem oficina";
+        }
+        com.mechanica.structures.minecraft.WorkshopNetwork.Action action = save ? com.mechanica.structures.minecraft.WorkshopNetwork.Action.SAVE : com.mechanica.structures.minecraft.WorkshopNetwork.Action.SHOW;
+        com.mechanica.structures.minecraft.WorkshopView v = com.mechanica.structures.minecraft.Workshop.ask(level, shop, player(game),
+                new com.mechanica.structures.minecraft.WorkshopNetwork.Request(shop, action, com.mechanica.structures.minecraft.WorkshopNetwork.NONE, net.minecraft.core.BlockPos.ZERO, 0, "volta ao mundo"));
+        return v.message().getString() + " / " + v.projects().stream().filter(e -> !e.builtIn()).map(e -> e.name() + " " + e.blocks() + " blocos").toList();
+    }
+
+    /** Oleo dos reservatorios e o que ha nas cacambas, como guardado nos blocos. */
+    private static String oil(com.mechanica.structures.recovery.StructureRecord<com.mechanica.structures.minecraft.BlockSnapshot> r) {
+        StringBuilder out = new StringBuilder();
+        r.structure().parts().values().forEach(p -> {
+            net.minecraft.nbt.CompoundTag t = p.block().data();
+            String id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(p.block().state().getBlock()).getPath();
+            if (t != null && id.equals("hydraulic_reservoir")) {
+                out.append(String.format(" oleo %.3f sujo %.3f", t.getDouble("oil"), t.getDouble("oil_dirt")));
+            } else if (t != null && id.startsWith("track_")) {
+                out.append(id.equals("track_sprocket") ? String.format(" esteira %s", t.getAllKeys()) : "");
+            }
+        });
+        return out.toString();
+    }
+
     private String describe(Minecraft game) {
         ServerLevel level = level(game);
         StringBuilder out = new StringBuilder();
         StructureManager.get(level).records().forEach((id, r) -> out.append(String.format(" / solto %s: %d blocos, %.0f kg em %.0f %.0f %.0f", id.toString().substring(0, 4),
                 r.structure().parts().size(), r.structure().massKg(), r.state().position().x, r.state().position().y, r.state().position().z))
+                .append(StructureManager.get(level).bends(id).length == 0 ? "" : " juntas " + java.util.Arrays.toString(StructureManager.get(level).bends(id)) + oil(r))
                 .append(r.mount() == null ? "" : " presa em " + r.mount().anchor() + String.format(" a %.2f", r.mount().value())));
         int seen = 0;
         for (var e : level.getAllEntities()) {

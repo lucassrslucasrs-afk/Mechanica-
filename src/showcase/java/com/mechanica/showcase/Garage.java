@@ -1105,8 +1105,16 @@ final class Garage {
         }
     }
 
-    /** Escavadeira: tudo a oleo, inclusive as rodas de tras; tres cacambas na ponta, e um monte de terra com pedra embaixo. */
     static void excavator(Yard y) {
+        excavator(y, false, true);
+    }
+
+    /**
+     * Escavadeira: tudo a oleo, inclusive o que anda; tres cacambas na ponta.
+     * @param tracks esteiras de aco em vez de rodas, cada uma com um motor a oleo na roda motriz
+     * @param mound um monte de terra com pedra embaixo, na frente
+     */
+    static void excavator(Yard y, boolean tracks, boolean mound) {
         y.cabin();
         for (int back = 0; back <= 6; back++) {
             for (int side : new int[] {-1, 1}) {
@@ -1127,6 +1135,10 @@ final class Garage {
         tank(y, 6, 0, 0);
         for (int side : new int[] {-1, 1}) {
             y.put(front("hydraulic_motor", side < 0 ? Direction.WEST : Direction.EAST), 6, side, 0);
+            if (tracks) {
+                tracked(y, Tire.STEEL_TRACK, 2 * side, TrackRole.TENSIONER, TrackRole.SPRUNG_ROLLER, TrackRole.SPRUNG_ROLLER, TrackRole.CARRIER, TrackRole.SPRUNG_ROLLER, TrackRole.ROLLER, TrackRole.SPROCKET);
+                continue;
+            }
             for (int back : new int[] {0, 3, 6}) {
                 fitted(y, Tire.REINFORCED, back, 2 * side, 0);
             }
@@ -1150,7 +1162,7 @@ final class Garage {
         for (int left = -1; left <= 1; left++) {
             y.put(front("digging_bucket", Direction.SOUTH), -4, left, 4);
         }
-        for (int ahead = 4; ahead <= 7; ahead++) {
+        for (int ahead = 4; ahead <= (mound ? 7 : 0); ahead++) {
             for (int left = -2; left <= 2; left++) {
                 for (int up = 0; up <= 2; up++) {
                     y.put((up == 0 ? Blocks.STONE : up == 1 ? Blocks.DIRT : Blocks.GRASS_BLOCK).defaultBlockState(), -ahead, left, up);

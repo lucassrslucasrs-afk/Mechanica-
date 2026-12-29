@@ -183,6 +183,8 @@ public final class StructureManager {
         /** Lanternas, e como estao. */
         final List<GridPos> tails;
         int glow;
+        /** Os farois estao acesos: guardado para nao procura-los a cada tick. */
+        boolean lit;
         /** Partes que se mexem, ou nulo: ver {@link Limbs}. */
         Limbs limbs;
         List<BodyShape> limbShapes = List.of();
@@ -198,6 +200,7 @@ public final class StructureManager {
             this.blocks = VehicleBlocks.partsOf(structure);
             this.tails = structure.parts().entrySet().stream().filter(e -> e.getValue().block().state().getBlock() instanceof TailLightBlock).map(Map.Entry::getKey).toList();
             this.glow = tails.isEmpty() ? 0 : structure.parts().get(tails.get(0)).block().state().getValue(TailLightBlock.GLOW);
+            this.lit = structure.parts().values().stream().anyMatch(p -> p.block().state().getBlock() instanceof HeadlightBlock && p.block().state().getValue(HeadlightBlock.LIT));
             this.moving = new VehicleMotions(structure, blocks);
             this.motions = new float[moving.size()];
             this.mass = body.mass();
@@ -862,8 +865,7 @@ public final class StructureManager {
         if (a.tails.isEmpty()) {
             return;
         }
-        boolean on = a.structure.parts().values().stream().anyMatch(p -> p.block().state().getBlock() instanceof HeadlightBlock && p.block().state().getValue(HeadlightBlock.LIT));
-        int now = a.vehicle.running() && a.vehicle.braking() ? 2 : on ? 1 : 0;
+        int now = a.vehicle.running() && a.vehicle.braking() ? 2 : a.lit ? 1 : 0;
         if (now == a.glow) {
             return;
         }
@@ -878,6 +880,7 @@ public final class StructureManager {
     private void switchLights(Active a) {
         List<GridPos> lamps = a.structure.parts().entrySet().stream().filter(e -> e.getValue().block().state().getBlock() instanceof HeadlightBlock).map(Map.Entry::getKey).toList();
         boolean on = lamps.stream().noneMatch(p -> a.structure.parts().get(p).block().state().getValue(HeadlightBlock.LIT));
+        a.lit = on && !lamps.isEmpty();
         for (GridPos p : lamps) {
             BlockSnapshot old = a.structure.parts().get(p).block();
             a.structure.update(p, new BlockSnapshot(old.state().setValue(HeadlightBlock.LIT, on), old.data()));
