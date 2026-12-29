@@ -28,7 +28,7 @@ jobs:
       - name: O JAR com outros mods, num servidor limpo
         if: always() && env.MODS == '1'
         run: |
-          ./gradlew assemble --no-configuration-cache > /dev/null
+          ./gradlew assemble --no-configuration-cache > assemble.log 2>&1 || (grep -nE '\.java:[0-9]+: error' -A3 assemble.log | head -40; exit 1)
           version=$(grep '^neo_version=' gradle.properties | cut -d= -f2)
           .github/scripts/other-mods.sh "$RUNNER_TEMP/server/mods" create jei jade lithium ferrite-core modernfix open-parties-and-claims
           .github/scripts/server-smoke.sh build/libs/mechanica-*.jar "$version" "$RUNNER_TEMP/server"
