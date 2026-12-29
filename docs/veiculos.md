@@ -431,7 +431,7 @@ A [cola forte](nucleo-de-fisica.md) também prende blocos ao veículo.
 - **Fora de estrada:** rodas de 3 blocos com mola macia e dois motores pesados numa engrenagem grande; sobe degraus de 1 bloco.
 
 ### Uma máquina completa: escavadeira de esteiras
-Lição do manual e da vitrine, com peças de todos os módulos: duas filas de esteira de aço, cada uma girada por um motor hidráulico na roda motriz; motor, bomba, reservatório e filtro no meio; base giratória com a torre e contrapeso; braço de duas juntas e três caçambas. Pesa 9,5 t. Na vitrine andou, girou no lugar, deu uma volta e meia com a torre e ergueu o braço. Desligada e montada, o jogo foi fechado e aberto de novo: os ângulos do braço e o óleo voltaram iguais.
+Lição do manual e da vitrine, com peças de todos os módulos: duas filas de esteira de aço, cada uma girada por um motor hidráulico na roda motriz; motor, bomba, reservatório e filtro no meio; base giratória com a torre e contrapeso; braço de duas juntas e três caçambas. Pesa 9,5 t. Na vitrine andou, girou no lugar, virou a torre uns 110° e ergueu o braço uns 50°. Desligada e montada, o jogo foi fechado e aberto de novo: os ângulos do braço e o óleo voltaram iguais.
 
 ### Oficina Mecânica
 - Clique na oficina: ela lê o veículo **desmontado** mais perto, até 24 blocos, sem tirá-lo do lugar.
