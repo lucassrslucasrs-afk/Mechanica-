@@ -2331,5 +2331,7 @@
   "catalog.mechanica.search": "Search",
   "catalog.mechanica.open": "Catalogue",
   "catalog.mechanica.lessons": "Lesson",
-  "catalog.mechanica.hint": "Shift + %s: catalogue"
+  "catalog.mechanica.hint": "Shift + %s: catalogue",
+  "vehicle.mechanica.hud.compass": "N,E,S,W",
+  "vehicle.mechanica.hud.left": "≈ %s min"
 }

@@ -13,38 +13,89 @@ import com.mechanica.structures.vehicle.Instruments;
 import com.mechanica.structures.vehicle.Tire;
 import com.mechanica.structures.vehicle.VehicleKind;
 import com.mechanica.structures.vehicle.VehicleState;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mechanica.registry.Ids;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FormattedCharSequence;
 
-/** Painel de texto para quem esta sentado num veiculo. */
+/**
+ * Painel de quem esta sentado num veiculo: cartoes de vidro com icones e barras a esquerda, bussola a direita
+ * e os avisos embaixo. Entra deslizando, e os numeros e barras andam suaves em vez de pular.
+ */
 final class VehicleHud {
+    private static final ResourceLocation ICONS = Ids.id("textures/gui/hud_icons.png");
+    private static final ResourceLocation DIAL = Ids.id("textures/gui/hud_compass.png");
+    private static final int SHEET_W = 160;
+    private static final int SHEET_H = 32;
+    private static final int ICON = 10;
+    private static final int PER_ROW = 16;
     private static final int MARGIN = 6;
-    private static final int LINE = 10;
-    private static final int PAD = 3;
-    private static final int GLASS = 0x10191A;
-    private static final int OPAQUE = 255;
-    private static final int ALPHA_SHIFT = 24;
+    private static final int PAD = 4;
+    private static final int ROW = 12;
+    private static final int BAR = 5;
+    private static final int GAP = 3;
+    private static final int TEXT_X = PAD + ICON + 4;
+    private static final int MIN_WIDTH = 104;
+    private static final int WARN_WIDTH = 210;
+    private static final int MOST_WARNINGS = 3;
+    private static final int DIAL_SIZE = 48;
+    private static final int EFFECT_ROW = 26;
     private static final int NORMAL = 0xFFFFFF;
+    private static final int DIM = 0xB8C4D4;
     private static final int ALERT = 0xFF5555;
+    private static final int ACTIVE = 0x7FE0A0;
+    private static final int STARTING = 0xF2C230;
+    private static final int FUEL = 0xF2C230;
+    private static final int CHARGE = 0x6CD86C;
+    private static final int LOAD = 0x5AA8F0;
+    private static final int GLASS_TOP = 0x2C3D54;
+    private static final int GLASS_BOTTOM = 0x121A26;
+    private static final int RED_TOP = 0x5C1C1C;
+    private static final int RED_BOTTOM = 0x260A0A;
     private static final double LOW_FUEL = 0.1;
     /** Perto demais do estol. */
     private static final double SLOW = 1.1;
     /** Mais alto que isto o painel nao mede (m). */
     private static final double FAR = 35.0;
-    private static final int ACTIVE = 0x7FE0A0;
     private static final double RED_LINE = 0.95;
     /** Folgado, o chassi nao aparece no painel. */
     private static final double SHOWN_STRAIN = 0.3;
     private static final double MOST_SHOWN = 9.99;
     /** Freios mais frios que isto nao aparecem. */
     private static final double WARM = 0.25;
+    /** Quanto os numeros correm atras do valor de verdade, por segundo. */
+    private static final double FOLLOW = 9.0;
+    /** Quanto o painel leva para entrar (s). */
+    private static final double ENTER = 0.25;
 
-    private record Line(Component text, int color) {}
+    enum Icon { CAR, PLANE, BOAT, SPEED, HEADING, THROTTLE, FUEL, CLOCK, BATTERY, POWER, REVS, HEAT, GEAR, LOCK, PARK,
+        FRAME, SPRING, AIR, OIL, TIRE, BRAKE, ARM, WARNING, ALTITUDE, CLIMB, HORIZON, DEPTH, WING, AUTOPILOT, GROUND }
+
+    /** Uma linha de cartao; bar NaN = sem barra. */
+    private record Line(Icon icon, Component text, int color, double bar, int barColor) {
+        Line(Icon icon, Component text, int color) {
+            this(icon, text, color, Double.NaN, 0);
+        }
+
+        int height() {
+            return Double.isNaN(bar) ? ROW : ROW + BAR;
+        }
+    }
+
+    private static final Map<String, Double> SHOWN = new HashMap<>();
+    private static StructureEntity riding;
+    private static double appear;
+    private static double step;
 
     private VehicleHud() {}
 
@@ -52,21 +103,191 @@ final class VehicleHud {
         Minecraft mc = Minecraft.getInstance();
         if (mc.options.hideGui || mc.player == null || !(mc.player.getVehicle() instanceof StructureEntity entity)
                 || entity.instruments() == null) {
+            riding = null;
             return;
         }
-        List<Line> lines = lines(entity.instruments(), Math.max(0.0, entity.waterLevel() - entity.getBoundingBox().maxY), arms(entity));
-        int width = lines.stream().mapToInt(line -> mc.font.width(line.text)).max().orElse(0);
-        graphics.fill(MARGIN - PAD, MARGIN - PAD, MARGIN + width + PAD, MARGIN + lines.size() * LINE + PAD - 1, background());
-        int y = MARGIN;
-        for (Line line : lines) {
-            graphics.drawString(mc.font, line.text, MARGIN, y, line.color);
-            y += LINE;
+        step = Math.min(0.25, delta.getRealtimeDeltaTicks() / 20.0);
+        if (entity != riding) {
+            riding = entity;
+            appear = 0.0;
+            SHOWN.clear();
         }
+        appear = Math.min(1.0, appear + step / ENTER);
+        float fade = (float) (appear * appear * (3.0 - 2.0 * appear));
+        Instruments i = entity.instruments();
+        List<List<Line>> cards = cards(i, Math.max(0.0, entity.waterLevel() - entity.getBoundingBox().maxY));
+        int slide = Math.round((1.0F - fade) * -16.0F);
+        RenderSystem.enableBlend();
+        int width = MIN_WIDTH;
+        for (List<Line> card : cards) {
+            for (Line l : card) {
+                width = Math.max(width, TEXT_X + mc.font.width(l.text) + PAD);
+            }
+        }
+        int y = MARGIN;
+        for (List<Line> card : cards) {
+            if (!card.isEmpty()) {
+                y = card(graphics, mc, card, MARGIN + slide, y, width, fade, GLASS_TOP, GLASS_BOTTOM) + GAP;
+            }
+        }
+        int top = MARGIN + EFFECT_ROW * (int) Math.min(2, mc.player.getActiveEffects().stream().map(e -> e.getEffect().value().isBeneficial()).distinct().count());
+        int right = graphics.guiWidth() - MARGIN - slide;
+        int below = compass(graphics, mc, right - DIAL_SIZE, top, ease("heading", i.headingDegrees(), true), fade);
+        List<Line> arms = arms(entity);
+        if (!arms.isEmpty()) {
+            int w = MIN_WIDTH;
+            for (Line l : arms) {
+                w = Math.max(w, TEXT_X + mc.font.width(l.text) + PAD);
+            }
+            card(graphics, mc, arms, right - w, below + GAP * 2, w, fade, GLASS_TOP, GLASS_BOTTOM);
+        }
+        warnings(graphics, mc, i, MARGIN + slide, fade);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
-    /** Vidro escuro, como o das telas do mod, com a opacidade escolhida pelo jogador. */
-    private static int background() {
-        return (int) Math.round(OPAQUE * ClientConfig.HUD_OPACITY.getAsDouble()) << ALPHA_SHIFT | GLASS;
+    /** O valor que o painel mostra corre atras do de verdade; angulos pelo caminho mais curto. */
+    private static double ease(String key, double target, boolean angle) {
+        if (!Double.isFinite(target)) {
+            return target;
+        }
+        Double was = SHOWN.get(key);
+        double now;
+        if (was == null || !Double.isFinite(was)) {
+            now = target;
+        } else {
+            double gap = angle ? Math.IEEEremainder(target - was, 360.0) : target - was;
+            now = was + gap * (1.0 - Math.exp(-FOLLOW * step));
+        }
+        SHOWN.put(key, now);
+        return now;
+    }
+
+    private static double ease(String key, double target) {
+        return ease(key, target, false);
+    }
+
+    private static int argb(int rgb, float alpha) {
+        return Math.max(5, Math.round(alpha * 255.0F)) << 24 | rgb & 0xFFFFFF;
+    }
+
+    /** Opacidade do vidro, a escolhida pelo jogador. */
+    private static float glass(float fade) {
+        return (float) (ClientConfig.HUD_OPACITY.getAsDouble() * fade);
+    }
+
+    /** Um cartao de vidro com cantos arredondados; devolve onde ele acaba. */
+    private static int card(GuiGraphics g, Minecraft mc, List<Line> lines, int x, int y, int width, float fade, int topColor, int bottomColor) {
+        int height = PAD * 2 - 2;
+        for (Line l : lines) {
+            height += l.height();
+        }
+        glassBox(g, x, y, width, height, fade, topColor, bottomColor);
+        int at = y + PAD;
+        for (Line l : lines) {
+            icon(g, l.icon, x + PAD, at, fade);
+            g.drawString(mc.font, l.text, x + TEXT_X, at + 1, argb(l.color, fade));
+            if (!Double.isNaN(l.bar)) {
+                int left = x + TEXT_X;
+                int full = width - TEXT_X - PAD - 2;
+                int bar = at + ROW - 1;
+                g.fill(left, bar, left + full, bar + 3, argb(0x000000, 0.45F * fade));
+                int done = (int) Math.round(full * Math.max(0.0, Math.min(1.0, l.bar)));
+                g.fillGradient(left, bar, left + done, bar + 3, argb(l.barColor, fade), argb(darker(l.barColor), fade));
+            }
+            at += l.height();
+        }
+        return y + height;
+    }
+
+    private static int darker(int rgb) {
+        return (rgb >> 16 & 0xFF) * 3 / 4 << 16 | (rgb >> 8 & 0xFF) * 3 / 4 << 8 | (rgb & 0xFF) * 3 / 4;
+    }
+
+    private static void glassBox(GuiGraphics g, int x, int y, int w, int h, float fade, int topColor, int bottomColor) {
+        float a = glass(fade);
+        int top = argb(topColor, a);
+        int bottom = argb(bottomColor, a);
+        g.fillGradient(x + 2, y, x + w - 2, y + h, top, bottom);
+        g.fillGradient(x + 1, y + 1, x + 2, y + h - 1, top, bottom);
+        g.fillGradient(x + w - 2, y + 1, x + w - 1, y + h - 1, top, bottom);
+        g.fillGradient(x, y + 2, x + 1, y + h - 2, top, bottom);
+        g.fillGradient(x + w - 1, y + 2, x + w, y + h - 2, top, bottom);
+        g.fill(x + 2, y, x + w - 2, y + 1, argb(0xFFFFFF, 0.18F * fade));
+    }
+
+    private static void icon(GuiGraphics g, Icon icon, int x, int y, float fade) {
+        if (icon == null) {
+            return;
+        }
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, fade);
+        int n = icon.ordinal();
+        g.blit(ICONS, x, y, n % PER_ROW * ICON, n / PER_ROW * ICON, ICON, ICON, SHEET_W, SHEET_H);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+    }
+
+    /** Bussola: o veiculo sempre aponta para cima e os pontos cardeais giram em volta. */
+    private static int compass(GuiGraphics g, Minecraft mc, int x, int y, double heading, float fade) {
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, glass(fade) + 0.15F * fade);
+        g.blit(DIAL, x, y, 0, 0, DIAL_SIZE, DIAL_SIZE, DIAL_SIZE, DIAL_SIZE);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        double cx = x + DIAL_SIZE / 2.0;
+        double cy = y + DIAL_SIZE / 2.0;
+        String[] marks = Component.translatable("vehicle.mechanica.hud.compass").getString().split(",");
+        for (int k = 0; k < 8; k++) {
+            double a = Math.toRadians(45.0 * k - heading);
+            if (k % 2 == 0 && marks.length == 4) {
+                int px = (int) Math.round(cx + Math.sin(a) * 16.0);
+                int py = (int) Math.round(cy - Math.cos(a) * 16.0);
+                g.drawCenteredString(mc.font, marks[k / 2], px, py - 4, argb(k == 0 ? ALERT : NORMAL, fade));
+            } else {
+                int px = (int) Math.round(cx + Math.sin(a) * 17.0);
+                int py = (int) Math.round(cy - Math.cos(a) * 17.0);
+                g.fill(px, py, px + 1, py + 1, argb(DIM, fade));
+            }
+        }
+        icon(g, Icon.HEADING, (int) cx - ICON / 2, (int) cy - ICON / 2, fade);
+        String deg = Math.round((heading % 360.0 + 360.0) % 360.0) % 360 + "°";
+        g.drawCenteredString(mc.font, deg, (int) cx, y + DIAL_SIZE + 2, argb(NORMAL, fade));
+        return y + DIAL_SIZE + 2 + mc.font.lineHeight;
+    }
+
+    /** Cada aviso num cartao vermelho, de baixo para cima: o titulo e, embaixo, o que fazer. */
+    private static void warnings(GuiGraphics g, Minecraft mc, Instruments i, int x, float fade) {
+        List<VehicleState.Warning> on = new ArrayList<>();
+        for (VehicleState.Warning w : VehicleState.Warning.values()) {
+            if (i.warnings().contains(w)) {
+                on.add(w);
+            }
+        }
+        int bottom = g.guiHeight() - MARGIN - 50;
+        int shown = 0;
+        for (VehicleState.Warning w : on) {
+            if (shown++ == MOST_WARNINGS) {
+                g.drawString(mc.font, "+" + (on.size() - MOST_WARNINGS), x + PAD, bottom - mc.font.lineHeight, argb(ALERT, fade));
+                break;
+            }
+            String text = Component.translatable("vehicle.mechanica.warning." + w.name().toLowerCase(Locale.ROOT), VehicleInput.ENGINE.getTranslatedKeyMessage()).getString();
+            int cut = text.indexOf(':');
+            String title = cut < 0 ? text : text.substring(0, cut);
+            String rest = cut < 0 ? "" : text.substring(cut + 1).trim();
+            if (!rest.isEmpty()) {
+                rest = Character.toUpperCase(rest.charAt(0)) + rest.substring(1);
+            }
+            List<FormattedCharSequence> detail = rest.isEmpty() ? List.of() : mc.font.split(Component.literal(rest), WARN_WIDTH - TEXT_X - PAD);
+            int width = Math.min(WARN_WIDTH, Math.max(TEXT_X + mc.font.width(title) + PAD, detail.stream().mapToInt(d -> TEXT_X + mc.font.width(d) + PAD).max().orElse(0)));
+            int height = PAD * 2 + ROW + detail.size() * (mc.font.lineHeight + 1) - 2;
+            int y = bottom - height;
+            glassBox(g, x, y, width, height, fade, RED_TOP, RED_BOTTOM);
+            g.fill(x, y + 2, x + 1, y + height - 2, argb(ALERT, fade));
+            icon(g, Icon.WARNING, x + PAD, y + PAD, fade);
+            g.drawString(mc.font, title, x + TEXT_X, y + PAD + 1, argb(ALERT, fade));
+            int at = y + PAD + ROW;
+            for (FormattedCharSequence d : detail) {
+                g.drawString(mc.font, d, x + TEXT_X, at, argb(NORMAL, fade));
+                at += mc.font.lineHeight + 1;
+            }
+            bottom = y - GAP;
+        }
     }
 
     /** As setas do teclado tem nomes compridos demais para o painel. */
@@ -89,106 +310,137 @@ final class VehicleHud {
         List<Line> out = new ArrayList<>();
         for (int j = 0; j < limbs.joints().size(); j++) {
             Joint k = limbs.joints().get(j);
-            long degrees = k.kind().slides() ? Math.round(100.0 * limbs.angle(j)) : Math.round(Math.toDegrees(Math.IEEEremainder(limbs.angle(j), 2.0 * Math.PI)));
-            out.add(new Line(k.kind().steered() ? Component.translatable("vehicle.mechanica.joint.bend", degrees)
+            double raw = k.kind().slides() ? 100.0 * limbs.angle(j) : Math.toDegrees(Math.IEEEremainder(limbs.angle(j), 2.0 * Math.PI));
+            long degrees = Math.round(ease("joint" + j, raw, !k.kind().slides()));
+            out.add(new Line(k.kind().steered() ? Icon.FRAME : Icon.ARM, k.kind().steered() ? Component.translatable("vehicle.mechanica.joint.bend", degrees)
                     : Component.translatable("vehicle.mechanica.joint.hud." + k.kind().name().toLowerCase(Locale.ROOT), degrees, shortName(VehicleInput.ARMS.get(2 * k.channel())), shortName(VehicleInput.ARMS.get(2 * k.channel() + 1))), NORMAL));
         }
         return out;
     }
 
-    private static List<Line> lines(Instruments i, double depth, List<Line> arms) {
-        List<Line> out = new ArrayList<>();
-        out.add(new Line(Component.translatable("vehicle.mechanica.kind." + i.kind().name().toLowerCase(Locale.ROOT)).append(": ")
-                .append(Component.translatable(i.state().translationKey())), NORMAL));
+    private static Icon kindIcon(VehicleKind kind) {
+        return switch (kind) {
+            case AIRPLANE, CRAFT, HELICOPTER, AIRSHIP -> Icon.PLANE;
+            case BOAT, SUBMARINE -> Icon.BOAT;
+            default -> Icon.CAR;
+        };
+    }
+
+    private static int stateColor(VehicleState state) {
+        return switch (state.name()) {
+            case "READY", "OPERATING" -> ACTIVE;
+            case "STARTING" -> STARTING;
+            default -> DIM;
+        };
+    }
+
+    private static Component minutes(double m) {
+        return Component.translatable("vehicle.mechanica.hud.left", String.format(Locale.ROOT, m < 10.0 ? "%.1f" : "%.0f", m));
+    }
+
+    /** Os cartoes da esquerda: situacao, voo ou mergulho, energia, motor e marchas, chassi. */
+    private static List<List<Line>> cards(Instruments i, double depth) {
+        List<Line> status = new ArrayList<>();
+        List<Line> flight = new ArrayList<>();
+        List<Line> energy = new ArrayList<>();
+        List<Line> engine = new ArrayList<>();
+        List<Line> body = new ArrayList<>();
+        MutableComponent kind = Component.translatable("vehicle.mechanica.kind." + i.kind().name().toLowerCase(Locale.ROOT)).append(": ");
+        status.add(new Line(kindIcon(i.kind()), kind.append(Component.translatable(i.state().translationKey()).withColor(stateColor(i.state()))), NORMAL));
         boolean slow = i.flight().shown() && i.flight().height() > 1.0 && i.airspeed() < SLOW * i.flight().stall();
-        out.add(new Line(reading(ModInstruments.AIRSPEED.get().translationKey(), "%.0f km/h", 3.6 * i.airspeed()).text(), slow ? ALERT : NORMAL));
+        status.add(new Line(Icon.SPEED, Component.literal(String.format(Locale.ROOT, "%.0f km/h", Math.abs(ease("speed", 3.6 * i.airspeed())))), slow ? ALERT : NORMAL));
+        status.add(reading(Icon.HEADING, ModInstruments.COMPASS.get().translationKey(), "%.0f°", (ease("heading", i.headingDegrees(), true) % 360.0 + 360.0) % 360.0));
+        double throttle = ease("throttle", i.throttle());
+        status.add(new Line(Icon.THROTTLE, Component.translatable(ModInstruments.THROTTLE.get().translationKey()).append(String.format(Locale.ROOT, ": %.0f%%", 100.0 * throttle)), NORMAL, throttle, LOAD));
+        status.add(reading(Icon.POWER, ModInstruments.POWER.get().translationKey(), "%.0f kW", ease("power", i.powerKilowatts())));
         if (i.flight().shown()) {
             FlightReading f = i.flight();
             if (Double.isFinite(f.stall())) {
-                out.add(reading("vehicle.mechanica.stall", "%.0f km/h", 3.6 * f.stall()));
+                flight.add(reading(Icon.WING, "vehicle.mechanica.stall", "%.0f km/h", 3.6 * f.stall()));
             }
-            out.add(reading("vehicle.mechanica.height", f.height() >= FAR ? "> %.0f m" : "%.0f m", Math.min(FAR, f.height())));
-            out.add(new Line(Component.translatable("vehicle.mechanica.flaps", Math.round(100.0 * f.flaps()), VehicleInput.FLAPS.getTranslatedKeyMessage()), NORMAL));
+            flight.add(reading(Icon.GROUND, "vehicle.mechanica.height", f.height() >= FAR ? "> %.0f m" : "%.0f m", Math.min(FAR, ease("height", f.height()))));
+            flight.add(new Line(Icon.WING, Component.translatable("vehicle.mechanica.flaps", Math.round(100.0 * f.flaps()), VehicleInput.FLAPS.getTranslatedKeyMessage()), NORMAL, f.flaps(), LOAD));
             if (!Double.isNaN(f.gear())) {
-                out.add(new Line(Component.translatable("vehicle.mechanica.landing_gear." + (f.gear() == 0.0 ? "down" : f.gear() == 1.0 ? "up" : "moving"), VehicleInput.LANDING_GEAR.getTranslatedKeyMessage()), NORMAL));
+                flight.add(new Line(Icon.TIRE, Component.translatable("vehicle.mechanica.landing_gear." + (f.gear() == 0.0 ? "down" : f.gear() == 1.0 ? "up" : "moving"), VehicleInput.LANDING_GEAR.getTranslatedKeyMessage()), NORMAL));
             }
         }
-        out.add(reading(ModInstruments.COMPASS.get().translationKey(), "%.0f°", i.headingDegrees()));
         if (!i.kind().drives()) {
-            out.add(reading(ModInstruments.ALTIMETER.get().translationKey(), "%.0f m", i.altitude()));
-            out.add(reading(ModInstruments.VARIOMETER.get().translationKey(), "%+.1f m/s", i.climb()));
-            out.add(new Line(Component.translatable(ModInstruments.HORIZON.get().translationKey())
-                    .append(String.format(Locale.ROOT, ": %+.0f° / %+.0f°", i.pitchDegrees(), i.rollDegrees())), NORMAL));
+            flight.add(reading(Icon.ALTITUDE, ModInstruments.ALTIMETER.get().translationKey(), "%.0f m", ease("altitude", i.altitude())));
+            flight.add(reading(Icon.CLIMB, ModInstruments.VARIOMETER.get().translationKey(), "%+.1f m/s", ease("climb", i.climb())));
+            flight.add(new Line(Icon.HORIZON, Component.translatable(ModInstruments.HORIZON.get().translationKey())
+                    .append(String.format(Locale.ROOT, ": %+.0f° / %+.0f°", ease("pitch", i.pitchDegrees()), ease("roll", i.rollDegrees()))), NORMAL));
         }
         if (i.kind() == VehicleKind.SUBMARINE) {
-            out.add(reading("vehicle.mechanica.depth", "%.1f m", depth));
-            out.add(reading(ModInstruments.VARIOMETER.get().translationKey(), "%+.1f m/s", i.climb()));
-            out.add(reading("vehicle.mechanica.ballast", "%.0f%%", 100.0 * i.ballast()));
+            flight.add(reading(Icon.DEPTH, "vehicle.mechanica.depth", "%.1f m", ease("depth", depth)));
+            flight.add(reading(Icon.CLIMB, ModInstruments.VARIOMETER.get().translationKey(), "%+.1f m/s", ease("climb", i.climb())));
+            flight.add(new Line(Icon.DEPTH, Component.translatable("vehicle.mechanica.ballast").append(String.format(Locale.ROOT, ": %.0f%%", 100.0 * i.ballast())), NORMAL, i.ballast(), LOAD));
         }
         if (i.kind() == VehicleKind.CRAFT) {
-            out.add(Double.isNaN(i.course()) ? new Line(Component.translatable("vehicle.mechanica.autopilot.off", VehicleInput.AUTOPILOT.getTranslatedKeyMessage()), NORMAL)
-                    : new Line(Component.translatable("vehicle.mechanica.autopilot.on", Math.round(i.course())), ACTIVE));
+            flight.add(Double.isNaN(i.course()) ? new Line(Icon.AUTOPILOT, Component.translatable("vehicle.mechanica.autopilot.off", VehicleInput.AUTOPILOT.getTranslatedKeyMessage()), NORMAL)
+                    : new Line(Icon.AUTOPILOT, Component.translatable("vehicle.mechanica.autopilot.on", Math.round(i.course())), ACTIVE));
         }
-        out.add(reading(ModInstruments.THROTTLE.get().translationKey(), "%.0f%%", 100.0 * i.throttle()));
-        out.add(reading(ModInstruments.POWER.get().translationKey(), "%.0f kW", i.powerKilowatts()));
         if (!Double.isNaN(i.fuel())) {
-            String left = Double.isNaN(i.fuelMinutes()) ? "" : String.format(Locale.ROOT, i.fuelMinutes() < 10.0 ? " (~%.1f min)" : " (~%.0f min)", i.fuelMinutes());
-            out.add(new Line(Component.translatable("vehicle.mechanica.fuel").append(String.format(Locale.ROOT, ": %.0f%%", 100.0 * i.fuel()) + left), i.fuel() < LOW_FUEL ? ALERT : NORMAL));
+            double fuel = ease("fuel", i.fuel());
+            energy.add(new Line(Icon.FUEL, Component.translatable("vehicle.mechanica.fuel").append(String.format(Locale.ROOT, ": %.0f%%", 100.0 * fuel)), fuel < LOW_FUEL ? ALERT : NORMAL, fuel, fuel < LOW_FUEL ? ALERT : FUEL));
+            if (!Double.isNaN(i.fuelMinutes())) {
+                energy.add(new Line(Icon.CLOCK, minutes(i.fuelMinutes()), DIM));
+            }
         }
         if (!Double.isNaN(i.charge())) {
-            String left = Double.isNaN(i.chargeMinutes()) ? "" : String.format(Locale.ROOT, i.chargeMinutes() < 10.0 ? " (~%.1f min)" : " (~%.0f min)", i.chargeMinutes());
-            out.add(new Line(Component.translatable("vehicle.mechanica.charge").append(String.format(Locale.ROOT, ": %.0f%%", 100.0 * i.charge()) + left), i.charge() < LOW_FUEL ? ALERT : NORMAL));
-        }
-        if (!Double.isNaN(i.engineCelsius())) {
-            out.add(new Line(Component.translatable("vehicle.mechanica.build.heat", Math.round(i.engineCelsius())), i.warnings().contains(VehicleState.Warning.HOT_ENGINE) ? ALERT : NORMAL));
+            double charge = ease("charge", i.charge());
+            energy.add(new Line(Icon.BATTERY, Component.translatable("vehicle.mechanica.charge").append(String.format(Locale.ROOT, ": %.0f%%", 100.0 * charge)), charge < LOW_FUEL ? ALERT : NORMAL, charge, charge < LOW_FUEL ? ALERT : CHARGE));
+            if (!Double.isNaN(i.chargeMinutes())) {
+                energy.add(new Line(Icon.CLOCK, minutes(i.chargeMinutes()), DIM));
+            }
         }
         if (!Double.isNaN(i.revs())) {
-            out.add(new Line(Component.translatable("vehicle.mechanica.revs", Math.round(i.revs() * Instruments.MAX_RPM), Math.round(Instruments.MAX_RPM)), i.revs() > RED_LINE ? ALERT : NORMAL));
+            double revs = ease("revs", i.revs());
+            boolean red = i.revs() > RED_LINE;
+            engine.add(new Line(Icon.REVS, Component.translatable("vehicle.mechanica.revs", Math.round(revs * Instruments.MAX_RPM), Math.round(Instruments.MAX_RPM)), red ? ALERT : NORMAL, revs, red ? ALERT : revs > 0.8 ? STARTING : ACTIVE));
+        }
+        if (!Double.isNaN(i.engineCelsius())) {
+            engine.add(new Line(Icon.HEAT, Component.translatable("vehicle.mechanica.build.heat", Math.round(ease("heat", i.engineCelsius()))), i.warnings().contains(VehicleState.Warning.HOT_ENGINE) ? ALERT : NORMAL));
+        }
+        GearReading g = i.gears();
+        if (g.gear() > 0) {
+            engine.add(new Line(Icon.GEAR, Component.translatable(g.automatic() ? "vehicle.mechanica.gear.automatic" : "vehicle.mechanica.gear", g.gear(),
+                    VehicleInput.GEAR_DOWN.getTranslatedKeyMessage(), VehicleInput.GEAR_UP.getTranslatedKeyMessage()), NORMAL));
+        }
+        if (g.released()) {
+            engine.add(new Line(Icon.GEAR, Component.translatable("vehicle.mechanica.clutch.released", VehicleInput.CLUTCH.getTranslatedKeyMessage()), ALERT));
+        }
+        if (g.locked()) {
+            engine.add(new Line(Icon.LOCK, Component.translatable("vehicle.mechanica.locked", VehicleInput.LOCK.getTranslatedKeyMessage()), ACTIVE));
+        }
+        if (g.parked()) {
+            engine.add(new Line(Icon.PARK, Component.translatable("vehicle.mechanica.parked", VehicleInput.PARK.getTranslatedKeyMessage()), ALERT));
         }
         if (i.kind().drives() && i.strain() > SHOWN_STRAIN) {
-            out.add(new Line(Component.translatable("vehicle.mechanica.strain", Math.round(100.0 * i.strain())), i.strain() > 1.0 ? ALERT : NORMAL));
+            body.add(new Line(Icon.FRAME, Component.translatable("vehicle.mechanica.strain", Math.round(100.0 * i.strain())), i.strain() > 1.0 ? ALERT : NORMAL, ease("strain", i.strain()), i.strain() > 1.0 ? ALERT : LOAD));
         }
         if (i.springs() > SHOWN_STRAIN) {
-            out.add(new Line(Component.translatable("vehicle.mechanica.springs", Math.round(100.0 * Math.min(MOST_SHOWN, i.springs()))), i.springs() > 1.0 ? ALERT : NORMAL));
+            double springs = Math.min(MOST_SHOWN, i.springs());
+            body.add(new Line(Icon.SPRING, Component.translatable("vehicle.mechanica.springs", Math.round(100.0 * springs)), springs > 1.0 ? ALERT : NORMAL, ease("springs", springs), springs > 1.0 ? ALERT : LOAD));
         }
         if (!Double.isNaN(i.air())) {
-            out.add(new Line(Component.translatable("vehicle.mechanica.air", Math.round(100.0 * i.air()), Component.translatable("vehicle.mechanica.air." + (i.ride() < 0.0 ? "low" : i.ride() > 0.0 ? "high" : "normal")),
+            body.add(new Line(Icon.AIR, Component.translatable("vehicle.mechanica.air", Math.round(100.0 * i.air()), Component.translatable("vehicle.mechanica.air." + (i.ride() < 0.0 ? "low" : i.ride() > 0.0 ? "high" : "normal")),
                     VehicleInput.RIDE.getTranslatedKeyMessage()), NORMAL));
         }
         if (i.oil().shown()) {
             boolean bad = i.warnings().contains(VehicleState.Warning.LOW_OIL) || i.warnings().contains(VehicleState.Warning.DIRTY_OIL);
-            out.add(new Line(Component.translatable("vehicle.mechanica.oil.hud", Math.round(i.oil().bar()), Math.round(i.oil().liters()), Math.round(100.0 * i.oil().dirt())), bad ? ALERT : NORMAL));
+            body.add(new Line(Icon.OIL, Component.translatable("vehicle.mechanica.oil.hud", Math.round(i.oil().bar()), Math.round(i.oil().liters()), Math.round(100.0 * i.oil().dirt())), bad ? ALERT : NORMAL));
         }
         if (!Double.isNaN(i.tread())) {
-            out.add(new Line(Component.translatable("vehicle.mechanica.tread", Math.round(100.0 * i.tread())), i.tread() >= Tire.WORN ? ALERT : NORMAL));
-        }
-        GearReading g = i.gears();
-        if (g.gear() > 0) {
-            out.add(new Line(Component.translatable(g.automatic() ? "vehicle.mechanica.gear.automatic" : "vehicle.mechanica.gear", g.gear(),
-                    VehicleInput.GEAR_DOWN.getTranslatedKeyMessage(), VehicleInput.GEAR_UP.getTranslatedKeyMessage()), NORMAL));
-        }
-        if (g.released()) {
-            out.add(new Line(Component.translatable("vehicle.mechanica.clutch.released", VehicleInput.CLUTCH.getTranslatedKeyMessage()), ALERT));
-        }
-        if (g.locked()) {
-            out.add(new Line(Component.translatable("vehicle.mechanica.locked", VehicleInput.LOCK.getTranslatedKeyMessage()), ACTIVE));
-        }
-        if (g.parked()) {
-            out.add(new Line(Component.translatable("vehicle.mechanica.parked", VehicleInput.PARK.getTranslatedKeyMessage()), ALERT));
+            body.add(new Line(Icon.TIRE, Component.translatable("vehicle.mechanica.tread", Math.round(100.0 * i.tread())), i.tread() >= Tire.WORN ? ALERT : NORMAL, i.tread(), i.tread() >= Tire.WORN ? ALERT : LOAD));
         }
         if (i.brakes() > WARM) {
-            out.add(new Line(Component.translatable("vehicle.mechanica.brakes", Math.round(100.0 * i.brakes())), i.warnings().contains(VehicleState.Warning.HOT_BRAKES) ? ALERT : NORMAL));
+            boolean hot = i.warnings().contains(VehicleState.Warning.HOT_BRAKES);
+            body.add(new Line(Icon.BRAKE, Component.translatable("vehicle.mechanica.brakes", Math.round(100.0 * i.brakes())), hot ? ALERT : NORMAL, ease("brakes", i.brakes()), hot ? ALERT : STARTING));
         }
-        out.addAll(arms);
-        for (VehicleState.Warning w : VehicleState.Warning.values()) {
-            if (i.warnings().contains(w)) {
-                out.add(new Line(Component.translatable("vehicle.mechanica.warning." + w.name().toLowerCase(Locale.ROOT), VehicleInput.ENGINE.getTranslatedKeyMessage()), ALERT));
-            }
-        }
-        return out;
+        return List.of(status, flight, energy, engine, body);
     }
 
-    private static Line reading(String name, String format, double value) {
-        return new Line(Component.translatable(name).append(": " + String.format(Locale.ROOT, format, value)), NORMAL);
+    private static Line reading(Icon icon, String name, String format, double value) {
+        return new Line(icon, Component.translatable(name).append(": " + String.format(Locale.ROOT, format, value)), NORMAL);
     }
 }
