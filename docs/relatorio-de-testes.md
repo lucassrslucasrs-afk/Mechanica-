@@ -1,4 +1,4 @@
-# Relatório de testes — 0.13.0-beta.1
+# Relatório de testes — 0.13.1-beta.1
 
 | Verificação | Resultado |
 |---|---|
@@ -6,7 +6,8 @@
 | Texturas, modelos, textos, receitas | completos: nada faltando |
 | Faces sobrepostas nos modelos (piscam no jogo) | havia 196; restaram **0** |
 | Compilação com o NeoForge real | **passou** (21.1.265, Java 21) |
-| Testes dentro do jogo (89) | **89 de 89** |
+| Testes dentro do jogo (90) | **90 de 90** |
+| Catálogo de peças: 296 páginas e 770 cenas fotografadas no jogo | **todas abriram** |
 | Servidor dedicado novo, com o JAR: ligar, comandar, salvar e desligar, duas vezes | **passou**, sem erros do mod |
 | Cliente do jogo: montar as cenas e fotografar | feito, em computador do GitHub, sem placa de vídeo |
 | Aparência e movimento dos blocos | vistos em fotos seguidas |

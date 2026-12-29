@@ -1,5 +1,12 @@
 **Versão de teste para Minecraft Java 1.21.1 com NeoForge 21.1.265.** Ainda foi pouco jogada por pessoas: faça uma cópia do mundo antes.
 
+## 0.13.1-beta.1: catálogo de peças
+- **Um guia novo, item por item:** os 296 itens do mod na ordem de evolução, com busca, a peça em 3D e 770 exemplos montados com explicação.
+- **Como abrir:** Shift+H mirando um bloco, segurando um item ou com o mouse sobre ele no inventário, ou o botão **Catálogo** no manual.
+- Nada muda nos mundos da 0.13.0-beta.1.
+
+## 0.13.0-beta.1
+
 ## Antes de atualizar um mundo da 0.12.0-beta.1
 Abrir um mundo da versão anterior não foi testado.
 - **Desmonte os veículos** antes de trocar o arquivo, por segurança.
