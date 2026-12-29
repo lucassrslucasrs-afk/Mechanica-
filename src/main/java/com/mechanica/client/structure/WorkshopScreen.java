@@ -323,7 +323,7 @@ public final class WorkshopScreen extends PanelScreen {
         }
         line(lines, "grip", s.roadGrip(), number(s.roadGrip(), 2) + " / " + number(s.soilGrip(), 2), false);
         line(lines, "frame", s.frame(), number(100.0 * s.frame(), 0) + "%", s.frame() > 1.0);
-        line(lines, "wear", s.wear(), number(100.0 * (1.0 - s.wear()), 0) + "%", s.wear() > 0.8);
+        line(lines, "wear", s.wear(), number(100.0 * s.wear(), 0) + "%", s.wear() > 0.8);
         int y = listTop() - scroll * LINE;
         for (Line l : lines) {
             text(g, l.text(), sideX(), y, SIDE - 60, DIM);

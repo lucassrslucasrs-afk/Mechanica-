@@ -1678,6 +1678,9 @@ final class Garage {
             y.put(paint(facing("car_body", Direction.SOUTH), blue), 1, 2 * side, 2);
             y.put(trim("cab_door", out, blue, TrimBlock.Finish.PAINT), 0, 2 * side, 3);
             y.put(trim("cab_door", out, blue, TrimBlock.Finish.PAINT), 1, 2 * side, 3);
+            for (int b = 0; b <= 1; b++) { // o teto se apoia nas portas
+                y.put(paint(facing("car_body", Direction.SOUTH), blue), b, 2 * side, 4);
+            }
             for (int up = 2; up <= 4; up++) {
                 y.put(state("exhaust_stack").setValue(BlockStateProperties.FACING, Direction.UP), 3, side, up);
             }

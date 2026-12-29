@@ -3,7 +3,7 @@
   "blocks": {
     "-2 0 0": "mechanica:vehicle_wheel[facing=west,tire=5]",
     "-1 0 0": "mechanica:shaft[axis=x]",
-    "0 0 0": "mechanica:lockable_differential[facing=south]",
+    "0 0 0": "mechanica:industrial_differential[facing=south]",
     "1 0 0": "mechanica:shaft[axis=x]",
     "2 0 0": "mechanica:vehicle_wheel[facing=east,tire=5]",
     "0 0 1": "mechanica:shaft[axis=z]",
