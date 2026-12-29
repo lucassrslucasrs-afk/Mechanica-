@@ -334,9 +334,9 @@ public final class DuoServer {
         return String.format("%.2f %.2f %.2f%s", p.getX(), p.getY(), p.getZ(), p.getVehicle() instanceof StructureEntity s ? (s.pilot() == p ? " pilotando" : " de carona no banco " + s.seatOf(p)) : "");
     }
 
-    private void end(Step s, ServerLevel level, ServerPlayer ana, ServerPlayer bia) {
-        String step = s.name();
-        List<ServerPlayer> crowd = s.machines() ? machines : this.crowd;
+    private void end(Step now, ServerLevel level, ServerPlayer ana, ServerPlayer bia) {
+        String step = now.name();
+        List<ServerPlayer> crowd = now.machines() ? machines : this.crowd;
         if (step.startsWith("braco")) {
             StructureManager.get(level).records().keySet().forEach(id -> {
                 double[] bends = StructureManager.get(level).bends(id);
