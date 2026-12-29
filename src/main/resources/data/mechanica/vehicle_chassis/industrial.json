@@ -3,7 +3,7 @@
   "blocks": {
     "-2 0 0": "mechanica:vehicle_wheel[facing=west,tire=5]",
     "2 0 0": "mechanica:vehicle_wheel[facing=east,tire=5]",
-    "0 0 4": "mechanica:shaft[axis=z]",
+    "0 0 4": "mechanica:cardan[facing=south,turn=up]",
     "0 0 5": "mechanica:shaft[axis=z]",
     "0 0 6": "mechanica:shaft[axis=z]",
     "0 0 7": "mechanica:shaft[axis=z]",
