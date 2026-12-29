@@ -2,7 +2,7 @@
 
 ## Em desenvolvimento
 
-- Painel dos veículos novo: cartões de vidro com ícones, barras de combustível, bateria, giro e carga, bússola que gira à direita, juntas num cartão à parte e avisos em cartões vermelhos embaixo. Entra deslizando e os números mudam suaves.
+- Painel dos veículos novo e pequeno: velocidade, marcha, combustível ou bateria e giro, com ícones e barras; o resto só aparece quando dá problema. Segurando Tab mostra tudo, em cartões. Bússola pequena que gira, juntas num cartão à parte e avisos em cartões vermelhos embaixo. Entra deslizando e os números mudam suaves.
 
 ## 0.13.1-beta.1
 

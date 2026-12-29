@@ -311,8 +311,10 @@ final class VehicleHud {
         String gear = gears.gear() > 0 ? (gears.automatic() ? "A" : "M") + gears.gear() : "";
         boolean slow = i.flight().shown() && i.flight().height() > 1.0 && i.airspeed() < SLOW * i.flight().stall();
         String state = i.state() == VehicleState.READY || i.state() == VehicleState.OPERATING ? "" : Component.translatable(i.state().translationKey()).getString();
-        rows.add(new Small(kindIcon(i.kind()), String.format(Locale.ROOT, "%.0f km/h", Math.abs(ease("speed", 3.6 * i.airspeed()))), state.isEmpty() ? gear : state,
-                state.isEmpty() ? (slow ? ALERT : NORMAL) : stateColor(i.state()), Double.NaN, 0));
+        String speed = String.format(Locale.ROOT, "%.0f km/h", Math.abs(ease("speed", 3.6 * i.airspeed())));
+        // parado ou ligando: o estado a esquerda e a velocidade na ponta; andando: velocidade e marcha
+        rows.add(state.isEmpty() ? new Small(kindIcon(i.kind()), speed, gear, slow ? ALERT : NORMAL, Double.NaN, 0)
+                : new Small(kindIcon(i.kind()), state, speed, stateColor(i.state()), Double.NaN, 0));
         if (i.flight().shown()) {
             rows.add(new Small(Icon.GROUND, String.format(Locale.ROOT, i.flight().height() >= FAR ? "> %.0f m" : "%.0f m", Math.min(FAR, ease("height", i.flight().height()))), "", NORMAL, Double.NaN, 0));
         } else if (!i.kind().drives()) {
