@@ -56,6 +56,9 @@ class ReleaseTest {
     @Test
     void texturesAreVanillaSized() throws IOException {
         for (Path p : files(ASSETS.resolve("textures"), ".png")) {
+            if (p.startsWith(ASSETS.resolve("textures/gui"))) {
+                continue; // telas e painel: tamanho livre
+            }
             BufferedImage image = ImageIO.read(p.toFile());
             boolean animated = Files.exists(Path.of(p + ".mcmeta"));
             assertEquals(16, image.getWidth(), p.toString());
