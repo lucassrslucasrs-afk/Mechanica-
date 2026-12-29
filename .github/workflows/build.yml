@@ -28,6 +28,12 @@ jobs:
         run: |
           version=$(grep '^neo_version=' gradle.properties | cut -d= -f2)
           .github/scripts/server-smoke.sh build/libs/mechanica-*.jar "$version" "$RUNNER_TEMP/server"
+      - name: JAR no registro, em base64 (so com [jar] na mensagem do envio)
+        if: contains(github.event.head_commit.message, '[jar]')
+        run: |
+          f=$(ls build/libs/mechanica-*.jar | grep -v sources | head -1)
+          echo "JARNOME $(basename "$f") $(sha256sum "$f" | cut -c1-64)"
+          base64 -w 3000 "$f" | sed 's/^/JAR64 /'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
