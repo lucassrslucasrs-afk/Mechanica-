@@ -2333,5 +2333,8 @@
   "catalog.mechanica.lessons": "Lição",
   "catalog.mechanica.hint": "Shift + %s: catálogo",
   "vehicle.mechanica.hud.compass": "N,L,S,O",
-  "vehicle.mechanica.hud.left": "≈ %s min"
+  "vehicle.mechanica.hud.left": "≈ %s min",
+  "vehicle.mechanica.hud.clutch": "Embreagem solta",
+  "vehicle.mechanica.hud.parked": "Freio de mão",
+  "vehicle.mechanica.hud.locked": "Diferencial travado"
 }

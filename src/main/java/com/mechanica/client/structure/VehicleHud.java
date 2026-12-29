@@ -29,8 +29,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 
 /**
- * Painel de quem esta sentado num veiculo: cartoes de vidro com icones e barras a esquerda, bussola a direita
- * e os avisos embaixo. Entra deslizando, e os numeros e barras andam suaves em vez de pular.
+ * Painel de quem esta sentado num veiculo. Normalmente pequeno: velocidade, marcha, combustivel ou bateria e giro,
+ * mais o que estiver dando problema. Segurando a tecla da lista de jogadores (Tab) mostra tudo. Bussola a direita,
+ * avisos embaixo. Entra deslizando, e os numeros e barras andam suaves em vez de pular.
  */
 final class VehicleHud {
     private static final ResourceLocation ICONS = Ids.id("textures/gui/hud_icons.png");
@@ -46,9 +47,13 @@ final class VehicleHud {
     private static final int GAP = 3;
     private static final int TEXT_X = PAD + ICON + 4;
     private static final int MIN_WIDTH = 104;
-    private static final int WARN_WIDTH = 210;
-    private static final int MOST_WARNINGS = 3;
-    private static final int DIAL_SIZE = 48;
+    /** Largura fixa do painel pequeno. */
+    private static final int SMALL_WIDTH = 92;
+    /** No painel pequeno, a barra vai ao lado do icone, e o numero na ponta. */
+    private static final int SMALL_ROW = 11;
+    private static final int WARN_WIDTH = 170;
+    private static final int MOST_WARNINGS = 2;
+    private static final int DIAL_SIZE = 36;
     private static final int EFFECT_ROW = 26;
     private static final int NORMAL = 0xFFFFFF;
     private static final int DIM = 0xB8C4D4;
@@ -115,27 +120,33 @@ final class VehicleHud {
         appear = Math.min(1.0, appear + step / ENTER);
         float fade = (float) (appear * appear * (3.0 - 2.0 * appear));
         Instruments i = entity.instruments();
-        List<List<Line>> cards = cards(i, Math.max(0.0, entity.waterLevel() - entity.getBoundingBox().maxY));
+        boolean full = mc.options.keyPlayerList.isDown();
+        double depth = Math.max(0.0, entity.waterLevel() - entity.getBoundingBox().maxY);
         int slide = Math.round((1.0F - fade) * -16.0F);
         RenderSystem.enableBlend();
-        int width = MIN_WIDTH;
-        for (List<Line> card : cards) {
-            for (Line l : card) {
-                width = Math.max(width, TEXT_X + mc.font.width(l.text) + PAD);
+        if (full) {
+            List<List<Line>> cards = cards(i, depth);
+            int width = MIN_WIDTH;
+            for (List<Line> card : cards) {
+                for (Line l : card) {
+                    width = Math.max(width, TEXT_X + mc.font.width(l.text) + PAD);
+                }
             }
-        }
-        int y = MARGIN;
-        for (List<Line> card : cards) {
-            if (!card.isEmpty()) {
-                y = card(graphics, mc, card, MARGIN + slide, y, width, fade, GLASS_TOP, GLASS_BOTTOM) + GAP;
+            int y = MARGIN;
+            for (List<Line> card : cards) {
+                if (!card.isEmpty()) {
+                    y = card(graphics, mc, card, MARGIN + slide, y, width, fade, GLASS_TOP, GLASS_BOTTOM) + GAP;
+                }
             }
+        } else {
+            small(graphics, mc, i, depth, MARGIN + slide, MARGIN, fade);
         }
         int top = MARGIN + EFFECT_ROW * (int) Math.min(2, mc.player.getActiveEffects().stream().map(e -> e.getEffect().value().isBeneficial()).distinct().count());
         int right = graphics.guiWidth() - MARGIN - slide;
         int below = compass(graphics, mc, right - DIAL_SIZE, top, ease("heading", i.headingDegrees(), true), fade);
-        List<Line> arms = arms(entity);
+        List<Line> arms = arms(entity, full);
         if (!arms.isEmpty()) {
-            int w = MIN_WIDTH;
+            int w = full ? MIN_WIDTH : 0;
             for (Line l : arms) {
                 w = Math.max(w, TEXT_X + mc.font.width(l.text) + PAD);
             }
@@ -236,12 +247,12 @@ final class VehicleHud {
         for (int k = 0; k < 8; k++) {
             double a = Math.toRadians(45.0 * k - heading);
             if (k % 2 == 0 && marks.length == 4) {
-                int px = (int) Math.round(cx + Math.sin(a) * 16.0);
-                int py = (int) Math.round(cy - Math.cos(a) * 16.0);
+                int px = (int) Math.round(cx + Math.sin(a) * 11.5);
+                int py = (int) Math.round(cy - Math.cos(a) * 11.5);
                 g.drawCenteredString(mc.font, marks[k / 2], px, py - 4, argb(k == 0 ? ALERT : NORMAL, fade));
             } else {
-                int px = (int) Math.round(cx + Math.sin(a) * 17.0);
-                int py = (int) Math.round(cy - Math.cos(a) * 17.0);
+                int px = (int) Math.round(cx + Math.sin(a) * 13.0);
+                int py = (int) Math.round(cy - Math.cos(a) * 13.0);
                 g.fill(px, py, px + 1, py + 1, argb(DIM, fade));
             }
         }
@@ -259,7 +270,7 @@ final class VehicleHud {
                 on.add(w);
             }
         }
-        int bottom = g.guiHeight() - MARGIN - 50;
+        int bottom = g.guiHeight() - MARGIN - 40;
         int shown = 0;
         for (VehicleState.Warning w : on) {
             if (shown++ == MOST_WARNINGS) {
@@ -273,7 +284,7 @@ final class VehicleHud {
             if (!rest.isEmpty()) {
                 rest = Character.toUpperCase(rest.charAt(0)) + rest.substring(1);
             }
-            List<FormattedCharSequence> detail = rest.isEmpty() ? List.of() : mc.font.split(Component.literal(rest), WARN_WIDTH - TEXT_X - PAD);
+            List<FormattedCharSequence> detail = rest.isEmpty() || shown > 1 ? List.of() : mc.font.split(Component.literal(rest), WARN_WIDTH - TEXT_X - PAD);
             int width = Math.min(WARN_WIDTH, Math.max(TEXT_X + mc.font.width(title) + PAD, detail.stream().mapToInt(d -> TEXT_X + mc.font.width(d) + PAD).max().orElse(0)));
             int height = PAD * 2 + ROW + detail.size() * (mc.font.lineHeight + 1) - 2;
             int y = bottom - height;
@@ -290,6 +301,84 @@ final class VehicleHud {
         }
     }
 
+    /** Uma linha do painel pequeno: icone, barra opcional e o numero alinhado a direita. */
+    private record Small(Icon icon, String left, String right, int color, double bar, int barColor) {}
+
+    /** O painel pequeno: so o que se olha dirigindo, e o resto so quando passa do limite. */
+    private static void small(GuiGraphics g, Minecraft mc, Instruments i, double depth, int x, int y, float fade) {
+        List<Small> rows = new ArrayList<>();
+        GearReading gears = i.gears();
+        String gear = gears.gear() > 0 ? (gears.automatic() ? "A" : "M") + gears.gear() : "";
+        boolean slow = i.flight().shown() && i.flight().height() > 1.0 && i.airspeed() < SLOW * i.flight().stall();
+        String state = i.state() == VehicleState.READY || i.state() == VehicleState.OPERATING ? "" : Component.translatable(i.state().translationKey()).getString();
+        rows.add(new Small(kindIcon(i.kind()), String.format(Locale.ROOT, "%.0f km/h", Math.abs(ease("speed", 3.6 * i.airspeed()))), state.isEmpty() ? gear : state,
+                state.isEmpty() ? (slow ? ALERT : NORMAL) : stateColor(i.state()), Double.NaN, 0));
+        if (i.flight().shown()) {
+            rows.add(new Small(Icon.GROUND, String.format(Locale.ROOT, i.flight().height() >= FAR ? "> %.0f m" : "%.0f m", Math.min(FAR, ease("height", i.flight().height()))), "", NORMAL, Double.NaN, 0));
+        } else if (!i.kind().drives()) {
+            rows.add(new Small(Icon.ALTITUDE, String.format(Locale.ROOT, "%.0f m", ease("altitude", i.altitude())), String.format(Locale.ROOT, "%+.1f m/s", ease("climb", i.climb())), NORMAL, Double.NaN, 0));
+        }
+        if (i.kind() == VehicleKind.SUBMARINE) {
+            rows.add(new Small(Icon.DEPTH, String.format(Locale.ROOT, "%.1f m", ease("depth", depth)), "", NORMAL, Double.NaN, 0));
+        }
+        if (!Double.isNaN(i.fuel())) {
+            double f = ease("fuel", i.fuel());
+            rows.add(new Small(Icon.FUEL, "", Math.round(100.0 * f) + "%", f < LOW_FUEL ? ALERT : NORMAL, f, f < LOW_FUEL ? ALERT : FUEL));
+        }
+        if (!Double.isNaN(i.charge())) {
+            double c = ease("charge", i.charge());
+            rows.add(new Small(Icon.BATTERY, "", Math.round(100.0 * c) + "%", c < LOW_FUEL ? ALERT : NORMAL, c, c < LOW_FUEL ? ALERT : CHARGE));
+        }
+        if (!Double.isNaN(i.revs())) {
+            double r = ease("revs", i.revs());
+            boolean red = i.revs() > RED_LINE;
+            rows.add(new Small(Icon.REVS, "", String.valueOf(Math.round(r * Instruments.MAX_RPM)), red ? ALERT : NORMAL, r, red ? ALERT : r > 0.8 ? STARTING : ACTIVE));
+        }
+        // o resto so aparece quando pede atencao
+        if (i.warnings().contains(VehicleState.Warning.HOT_ENGINE)) {
+            rows.add(new Small(Icon.HEAT, Math.round(i.engineCelsius()) + " °C", "", ALERT, Double.NaN, 0));
+        }
+        if (gears.released()) {
+            rows.add(new Small(Icon.GEAR, Component.translatable("vehicle.mechanica.hud.clutch").getString(), "", ALERT, Double.NaN, 0));
+        }
+        if (gears.parked()) {
+            rows.add(new Small(Icon.PARK, Component.translatable("vehicle.mechanica.hud.parked").getString(), "", ALERT, Double.NaN, 0));
+        }
+        if (gears.locked()) {
+            rows.add(new Small(Icon.LOCK, Component.translatable("vehicle.mechanica.hud.locked").getString(), "", ACTIVE, Double.NaN, 0));
+        }
+        if (i.kind() == VehicleKind.CRAFT && !Double.isNaN(i.course())) {
+            rows.add(new Small(Icon.AUTOPILOT, Math.round(i.course()) + "°", "", ACTIVE, Double.NaN, 0));
+        }
+        if (i.kind().drives() && i.strain() > 1.0) {
+            rows.add(new Small(Icon.FRAME, "", Math.round(100.0 * i.strain()) + "%", ALERT, 1.0, ALERT));
+        }
+        if (i.warnings().contains(VehicleState.Warning.HOT_BRAKES)) {
+            rows.add(new Small(Icon.BRAKE, "", Math.round(100.0 * i.brakes()) + "%", ALERT, i.brakes(), ALERT));
+        }
+        int height = PAD * 2 - 2 + rows.size() * SMALL_ROW;
+        glassBox(g, x, y, SMALL_WIDTH, height, fade, GLASS_TOP, GLASS_BOTTOM);
+        int at = y + PAD;
+        for (Small r : rows) {
+            icon(g, r.icon, x + PAD, at - 1, fade);
+            int left = x + TEXT_X;
+            int end = x + SMALL_WIDTH - PAD;
+            if (!r.right.isEmpty()) {
+                g.drawString(mc.font, r.right, end - mc.font.width(r.right), at, argb(Double.isNaN(r.bar) ? DIM : r.color, fade));
+                end -= mc.font.width(r.right) + 3;
+            }
+            if (!Double.isNaN(r.bar)) {
+                int bar = at + 3;
+                g.fill(left, bar, end, bar + 3, argb(0x000000, 0.45F * fade));
+                int done = (int) Math.round((end - left) * Math.max(0.0, Math.min(1.0, r.bar)));
+                g.fillGradient(left, bar, left + done, bar + 3, argb(r.barColor, fade), argb(darker(r.barColor), fade));
+            } else {
+                g.drawString(mc.font, r.left, left, at, argb(r.color, fade));
+            }
+            at += SMALL_ROW;
+        }
+    }
+
     /** As setas do teclado tem nomes compridos demais para o painel. */
     private static Component shortName(KeyMapping key) {
         return switch (key.getKey().getValue()) {
@@ -302,7 +391,7 @@ final class VehicleHud {
     }
 
     /** Que teclas mexem em cada junta, e o angulo dela. */
-    private static List<Line> arms(StructureEntity entity) {
+    private static List<Line> arms(StructureEntity entity, boolean full) {
         Limbs limbs = entity.replica() == null ? null : entity.replica().limbs();
         if (limbs == null) {
             return List.of();
@@ -312,6 +401,10 @@ final class VehicleHud {
             Joint k = limbs.joints().get(j);
             double raw = k.kind().slides() ? 100.0 * limbs.angle(j) : Math.toDegrees(Math.IEEEremainder(limbs.angle(j), 2.0 * Math.PI));
             long degrees = Math.round(ease("joint" + j, raw, !k.kind().slides()));
+            if (!full) { // so o angulo; as teclas aparecem segurando Tab
+                out.add(new Line(k.kind().steered() ? Icon.FRAME : Icon.ARM, Component.literal(degrees + (k.kind().slides() ? " cm" : "°")), NORMAL));
+                continue;
+            }
             out.add(new Line(k.kind().steered() ? Icon.FRAME : Icon.ARM, k.kind().steered() ? Component.translatable("vehicle.mechanica.joint.bend", degrees)
                     : Component.translatable("vehicle.mechanica.joint.hud." + k.kind().name().toLowerCase(Locale.ROOT), degrees, shortName(VehicleInput.ARMS.get(2 * k.channel())), shortName(VehicleInput.ARMS.get(2 * k.channel() + 1))), NORMAL));
         }

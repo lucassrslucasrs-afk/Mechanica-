@@ -2333,5 +2333,8 @@
   "catalog.mechanica.lessons": "Lesson",
   "catalog.mechanica.hint": "Shift + %s: catalogue",
   "vehicle.mechanica.hud.compass": "N,E,S,W",
-  "vehicle.mechanica.hud.left": "≈ %s min"
+  "vehicle.mechanica.hud.left": "≈ %s min",
+  "vehicle.mechanica.hud.clutch": "Clutch released",
+  "vehicle.mechanica.hud.parked": "Parking brake",
+  "vehicle.mechanica.hud.locked": "Diff locked"
 }

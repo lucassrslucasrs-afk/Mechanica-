@@ -344,13 +344,13 @@ for n, k in enumerate(ORDER):
         for x, ch in enumerate(r):
             if P[ch]:
                 img.putpixel((n % 16 * 10 + x, n // 16 * 10 + y), P[ch] + (255,))
-# o mostrador da bussola: disco escuro com borda clara, 48x48
-c = Image.new('RGBA', (48, 48), (0, 0, 0, 0))
-for y in range(48):
-    for x in range(48):
-        d = ((x - 23.5) ** 2 + (y - 23.5) ** 2) ** 0.5
-        if d <= 23.5:
-            c.putpixel((x, y), (200, 214, 232, 230) if d > 22 else (60, 76, 98, 150) if d > 20.5 else (22, 32, 46, 170))
+# o mostrador da bussola: disco escuro com borda clara, 36x36
+c = Image.new('RGBA', (36, 36), (0, 0, 0, 0))
+for y in range(36):
+    for x in range(36):
+        d = ((x - 17.5) ** 2 + (y - 17.5) ** 2) ** 0.5
+        if d <= 17.5:
+            c.putpixel((x, y), (200, 214, 232, 230) if d > 16.2 else (60, 76, 98, 150) if d > 15 else (22, 32, 46, 170))
 out = os.path.join(os.path.dirname(__file__), '../src/main/resources/assets/mechanica/textures/gui')
 img.save(out + '/hud_icons.png')
 c.save(out + '/hud_compass.png')
