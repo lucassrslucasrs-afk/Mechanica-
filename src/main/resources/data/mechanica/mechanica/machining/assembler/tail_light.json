@@ -1,0 +1,29 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:iron_plate",
+      "count": 1
+    },
+    {
+      "item": "minecraft:redstone",
+      "count": 1
+    },
+    {
+      "item": "minecraft:red_dye",
+      "count": 1
+    },
+    {
+      "item": "minecraft:glass_pane",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:tail_light",
+      "count": 2
+    }
+  ],
+  "energy_j": 12000.0,
+  "tolerance_mm": 0.2
+}

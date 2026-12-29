@@ -45,14 +45,7 @@ final class VehicleAssembly {
             return Component.translatable("vehicle.mechanica.no_seat");
         }
         StructureManager manager = StructureManager.get(level);
-        StructureLimits limits = StructureLimits.of(MechanicaConfig.serverSettings());
-        SelectionRequest request = manager.glued(request(level, LevelStructureView.toGridPos(cockpit), limits));
-        // o que esta encaixado num motor, numa roda ou numa helice vai junto, ate o fim da linha
-        DriveBlocks.Linked shafts = DriveBlocks.links(level, StructureSelector.select(manager.view(), request).blocks().keySet(), limits.maxBlocks());
-        request = request.withLinks(shafts.joints()).withAlong(shafts.blocks());
-        Set<GridPos> along = new HashSet<>(shafts.blocks());
-        along.addAll(VehicleWiring.inside(level, StructureSelector.select(manager.view(), request).blocks().keySet()));
-        request = request.withAlong(along);
+        SelectionRequest request = wanted(level, cockpit);
         StructureSelection selection = StructureSelector.select(manager.view(), request);
         for (SelectionIssue issue : selection.issues()) {
             if (issue.kind().blocking()) {
@@ -88,6 +81,23 @@ final class VehicleAssembly {
         }
         String text = manager.fuelled(r.structure().id()) ? "vehicle.mechanica.assembled" : manager.electricOnly(r.structure().id()) ? "vehicle.mechanica.assembled.no_charge" : "vehicle.mechanica.assembled.empty";
         return Component.translatable(text, r.structure().parts().size(), Math.round(r.structure().massKg()));
+    }
+
+    /** O que iria junto com este painel, agora. */
+    static StructureSelection select(ServerLevel level, BlockPos cockpit) {
+        return StructureSelector.select(StructureManager.get(level).view(), wanted(level, cockpit));
+    }
+
+    private static SelectionRequest wanted(ServerLevel level, BlockPos cockpit) {
+        StructureManager manager = StructureManager.get(level);
+        StructureLimits limits = StructureLimits.of(MechanicaConfig.serverSettings());
+        SelectionRequest request = manager.glued(request(level, LevelStructureView.toGridPos(cockpit), limits));
+        // o que esta encaixado num motor, numa roda ou numa helice vai junto, ate o fim da linha
+        DriveBlocks.Linked shafts = DriveBlocks.links(level, StructureSelector.select(manager.view(), request).blocks().keySet(), limits.maxBlocks());
+        request = request.withLinks(shafts.joints()).withAlong(shafts.blocks());
+        Set<GridPos> along = new HashSet<>(shafts.blocks());
+        along.addAll(VehicleWiring.inside(level, StructureSelector.select(manager.view(), request).blocks().keySet()));
+        return request.withAlong(along);
     }
 
     private static boolean seatNearby(ServerLevel level, BlockPos cockpit) {

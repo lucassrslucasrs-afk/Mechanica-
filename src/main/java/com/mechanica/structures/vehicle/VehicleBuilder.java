@@ -35,6 +35,7 @@ import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -377,6 +378,23 @@ public final class VehicleBuilder {
             return Advice.NO_JOINT_POWER;
         }
         return moving != null && moving.load() > 1.0 ? Advice.HEAVY_ARM : Advice.NONE;
+    }
+
+    /** Todos os avisos de uma vez, para a oficina; {@link #advice} para no primeiro. @param joints o de {@link #joints} */
+    public static List<Advice> problems(Vehicle vehicle, MassProperties mass, BodyDrag drag, Advice joints) {
+        Set<Advice> out = new LinkedHashSet<>();
+        out.add(joints);
+        out.add(advice(vehicle, mass, drag));
+        if (vehicle.kind() == VehicleKind.GROUND) {
+            out.add(vehicle.frame().ratio() > 1.0 ? Advice.WEAK_FRAME : Advice.NONE);
+            out.add(vehicle.tireLoad(mass) <= 1.0 ? Advice.NONE : vehicle.parts().tracks().isEmpty() ? Advice.WEAK_TIRES : Advice.WEAK_TRACK);
+            out.add(vehicle.parts().tracks().stream().anyMatch(t -> !t.tense()) ? Advice.LOOSE_TRACK : Advice.NONE);
+            out.add(vehicle.suspensionAdvice(mass));
+            out.add(vehicle.overload() > OVERLOADED ? Advice.WEAK_DRIVE : Advice.NONE);
+            out.add(vehicle.stopping(mass) < WEAK_STOP ? Advice.WEAK_BRAKES : Advice.NONE);
+        }
+        out.remove(Advice.NONE);
+        return List.copyOf(out);
     }
 
     /** Confere as ligacoes, o peso embaixo do rotor de um helicoptero e o equilibrio de um aviao na velocidade de cruzeiro. */

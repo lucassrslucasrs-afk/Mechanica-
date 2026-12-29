@@ -97,7 +97,11 @@ import com.mechanica.structures.minecraft.SwivelBearingBlock;
 import com.mechanica.structures.minecraft.BucketBlock;
 import com.mechanica.structures.minecraft.HydraulicBlock;
 import com.mechanica.structures.minecraft.HydraulicHoseBlock;
+import com.mechanica.structures.minecraft.ExhaustStackBlock;
+import com.mechanica.structures.minecraft.TailLightBlock;
+import com.mechanica.structures.minecraft.TrimBlock;
 import com.mechanica.structures.minecraft.TrunkBlock;
+import com.mechanica.structures.minecraft.WorkshopBlock;
 import com.mechanica.structures.vehicle.HydraulicPart;
 import com.mechanica.structures.minecraft.VehicleEngineBlock;
 import com.mechanica.structures.minecraft.VehicleFrameBlock;
@@ -283,6 +287,21 @@ public final class ModBlocks {
             vehicle());
     public static final DeferredBlock<HeadlightBlock> HEADLIGHT = REGISTER.registerBlock("headlight", HeadlightBlock::new,
             vehicle().lightLevel(state -> state.getValue(HeadlightBlock.LIT) ? 15 : 0));
+    public static final DeferredBlock<TailLightBlock> TAIL_LIGHT = REGISTER.registerBlock("tail_light", TailLightBlock::new,
+            vehicle().lightLevel(state -> 5 * state.getValue(TailLightBlock.GLOW)));
+    public static final DeferredBlock<ExhaustStackBlock> EXHAUST_STACK = REGISTER.registerBlock("exhaust_stack", ExhaustStackBlock::new,
+            vehicle());
+    public static final DeferredBlock<WorkshopBlock> VEHICLE_WORKSHOP = REGISTER.registerBlock("vehicle_workshop", WorkshopBlock::new,
+            vehicle());
+    /** Acabamentos. */
+    public static final Map<TrimBlock.Kind, DeferredBlock<TrimBlock>> TRIMS = new EnumMap<>(TrimBlock.Kind.class);
+
+    static {
+        for (TrimBlock.Kind kind : TrimBlock.Kind.values()) {
+            TRIMS.put(kind, REGISTER.registerBlock(kind.id(), p -> new TrimBlock(kind, p), vehicle()));
+        }
+    }
+
     public static final DeferredBlock<HornBlock> CAR_HORN = REGISTER.registerBlock("car_horn", HornBlock::new,
             vehicle());
     public static final DeferredBlock<TrunkBlock> CAR_TRUNK = REGISTER.registerBlock("car_trunk", TrunkBlock::new,

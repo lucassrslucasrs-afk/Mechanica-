@@ -171,6 +171,19 @@
     "mechanica:hydraulic_steering",
     "mechanica:hydraulic_cylinder",
     "mechanica:hydraulic_suspension",
-    "mechanica:digging_bucket"
+    "mechanica:digging_bucket",
+    "mechanica:bumper",
+    "mechanica:fender",
+    "mechanica:hood",
+    "mechanica:grille",
+    "mechanica:cab_door",
+    "mechanica:side_ladder",
+    "mechanica:roll_bar",
+    "mechanica:roof_rack",
+    "mechanica:body_bracket",
+    "mechanica:dashboard",
+    "mechanica:tail_light",
+    "mechanica:exhaust_stack",
+    "mechanica:vehicle_workshop"
   ]
 }

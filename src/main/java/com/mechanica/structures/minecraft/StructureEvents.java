@@ -8,6 +8,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
@@ -23,6 +24,8 @@ public final class StructureEvents {
     public static void register(IEventBus modEventBus) {
         modEventBus.addListener(StructureNetwork::register);
         modEventBus.addListener(GlueNetwork::register);
+        modEventBus.addListener(WorkshopNetwork::register);
+        NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent event) -> event.addListener(new ChassisLibrary()));
         modEventBus.addListener(RiderNetwork::register);
         NeoForge.EVENT_BUS.addListener(StructureEvents::onCommands);
         NeoForge.EVENT_BUS.addListener(StructureEvents::onLevelTick);

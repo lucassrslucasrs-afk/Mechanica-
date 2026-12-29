@@ -1,0 +1,29 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "minecraft:crafting_table",
+      "count": 1
+    },
+    {
+      "item": "mechanica:steel_plate",
+      "count": 4
+    },
+    {
+      "item": "mechanica:steel_rod",
+      "count": 4
+    },
+    {
+      "item": "minecraft:paper",
+      "count": 2
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:vehicle_workshop",
+      "count": 1
+    }
+  ],
+  "energy_j": 40000.0,
+  "tolerance_mm": 0.2
+}

@@ -44,6 +44,11 @@ public final class LevelStructureWorld implements StructureWorld<BlockSnapshot> 
         return view.traits(pos);
     }
 
+    /** De um bloco que nao esta no mundo. */
+    BlockTraits traits(BlockState state) {
+        return view.traits(state);
+    }
+
     @Override
     public boolean canEdit(GridPos p) {
         BlockPos pos = LevelStructureView.toBlockPos(p);

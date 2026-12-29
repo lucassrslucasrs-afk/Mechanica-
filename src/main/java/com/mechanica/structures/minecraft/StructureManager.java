@@ -180,6 +180,9 @@ public final class StructureManager {
         /** Alguma cacamba quebrava um bloco no ultimo passo. */
         boolean digging;
         List<GridPos> reservoirs = List.of();
+        /** Lanternas, e como estao. */
+        final List<GridPos> tails;
+        int glow;
         /** Partes que se mexem, ou nulo: ver {@link Limbs}. */
         Limbs limbs;
         List<BodyShape> limbShapes = List.of();
@@ -193,6 +196,8 @@ public final class StructureManager {
             this.drag = new BodyDrag(VehicleBlocks.windyBlocks(structure), VehicleBlocks.slopedBlocks(structure));
             this.stores = new VehicleStores(structure);
             this.blocks = VehicleBlocks.partsOf(structure);
+            this.tails = structure.parts().entrySet().stream().filter(e -> e.getValue().block().state().getBlock() instanceof TailLightBlock).map(Map.Entry::getKey).toList();
+            this.glow = tails.isEmpty() ? 0 : structure.parts().get(tails.get(0)).block().state().getValue(TailLightBlock.GLOW);
             this.moving = new VehicleMotions(structure, blocks);
             this.motions = new float[moving.size()];
             this.mass = body.mass();
@@ -706,6 +711,10 @@ public final class StructureManager {
         return world;
     }
 
+    LevelStructureWorld world() {
+        return world;
+    }
+
     /** Abastece um motor de um veiculo montado. @return o que dizer ao jogador, ou nulo se nada mudou */
     public Component refuel(UUID id, GridPos engine, ItemStack stack, Player player) {
         Active a = active.get(id);
@@ -846,6 +855,23 @@ public final class StructureManager {
             }
         }
         return top;
+    }
+
+    /** Fortes quando ele freia, fracas com os farois. */
+    private void tailLights(Active a) {
+        if (a.tails.isEmpty()) {
+            return;
+        }
+        boolean on = a.structure.parts().values().stream().anyMatch(p -> p.block().state().getBlock() instanceof HeadlightBlock && p.block().state().getValue(HeadlightBlock.LIT));
+        int now = a.vehicle.running() && a.vehicle.braking() ? 2 : on ? 1 : 0;
+        if (now == a.glow) {
+            return;
+        }
+        a.glow = now;
+        a.tails.forEach(p -> a.structure.update(p, new BlockSnapshot(a.structure.parts().get(p).block().state().setValue(TailLightBlock.GLOW, now), a.structure.parts().get(p).block().data())));
+        if (a.entity != null) {
+            StructureNetwork.sendBlocks(a.entity, a.structure, a.tails);
+        }
     }
 
     /** Todos juntos: se algum esta aceso, apagam. */
@@ -1095,6 +1121,7 @@ public final class StructureManager {
         if (!a.buckets.isEmpty()) {
             dig(a, manned);
         }
+        tailLights(a);
         a.cues.listen(level, a.body.position(), a.vehicle, a.built != null && a.built.parts().installedWatts() > 0.0, supply > 0.0, a.stores.crankWatts() == 0.0 && a.stores.electric().hasMotors());
         if (a.vehicle.running()) {
             if (a.built != null) {

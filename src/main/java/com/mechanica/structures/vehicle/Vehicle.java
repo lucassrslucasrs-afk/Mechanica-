@@ -499,6 +499,16 @@ public final class Vehicle {
         return worst;
     }
 
+    /** O mesmo parado, com ar e oleo na pressao toda. */
+    double springLoad(MassProperties mass) {
+        return springLoad(WheelLoads.of(parts.wheels(), mass, axes), true);
+    }
+
+    /** Desgaste da peca mais gasta das rodas, de 0 a 1. */
+    double worstWear() {
+        return Arrays.stream(wheels).mapToDouble(w -> Math.max(Math.max(w.tire, w.brake), Math.max(w.spring, w.damper))).max().orElse(0.0);
+    }
+
     /** O pneu mais gasto; NaN se nenhum se gasta. */
     private double worstTire() {
         double worst = Double.NaN;

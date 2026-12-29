@@ -8,6 +8,7 @@ import com.mechanica.client.ClientConfig;
 import com.mechanica.physics.body.RigidBody;
 import com.mechanica.registry.ModParticles;
 import com.mechanica.structures.entity.StructureEntity;
+import com.mechanica.structures.minecraft.ExhaustStackBlock;
 import com.mechanica.structures.minecraft.ScrewBlock;
 import com.mechanica.structures.minecraft.WheelBlock;
 import com.mechanica.structures.selection.GridPos;
@@ -71,9 +72,18 @@ public final class VehicleTrail {
         double effort = vehicle.effort();
         Vector3d moved = new Vector3d(vehicle.replica().current().position()).sub(vehicle.replica().previous().position()).mul(DRAG_ALONG);
         RandomSource random = level.random;
+        List<StructureEntity.VisibleBlock> pipes = vehicle.visibleBlocks().stream().filter(b -> b.state().getBlock() instanceof ExhaustStackBlock).toList();
         for (StructureEntity.EngineSpot e : vehicle.engines()) {
             List<Vec3> exhausts = Exhausts.of(e.size());
             for (double left = exhausts.isEmpty() ? 0.0 : effort * SMOKE_RATE; left > random.nextDouble(); left--) { // eletrico nao tem escape
+                if (!pipes.isEmpty()) { // sai pelo escapamento
+                    StructureEntity.VisibleBlock b = pipes.get(random.nextInt(pipes.size()));
+                    Vec3i way = b.state().getValue(DirectionalBlock.FACING).getNormal();
+                    Vector3d end = world(vehicle.replica().bodyAt(b.pos()), b.pos(), new Vec3(0.5 + 0.6 * way.getX(), 0.5 + 0.6 * way.getY(), 0.5 + 0.6 * way.getZ()));
+                    Vector3d out = vehicle.replica().bodyAt(b.pos()).orientation().transform(new Vector3d(way.getX(), way.getY(), way.getZ())).mul(0.03 + 0.04 * effort);
+                    level.addParticle(ModParticles.EXHAUST.get(), end.x, end.y, end.z, moved.x + out.x, moved.y + out.y + 0.01, moved.z + out.z);
+                    continue;
+                }
                 Vec3 p = Effects.turned(exhausts.get(random.nextInt(exhausts.size())), e.front());
                 Vector3d at = world(vehicle.replica().bodyAt(e.pos()), e.pos(), p);
                 level.addParticle(ModParticles.EXHAUST.get(), at.x, at.y, at.z, moved.x, moved.y + 0.02 + 0.04 * effort, moved.z);

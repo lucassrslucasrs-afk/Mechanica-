@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "facing=north,finish=paint": {
+      "model": "mechanica:block/fender"
+    },
+    "facing=north,finish=steel": {
+      "model": "mechanica:block/fender_steel"
+    },
+    "facing=north,finish=wood": {
+      "model": "mechanica:block/fender_wood"
+    },
+    "facing=east,finish=paint": {
+      "model": "mechanica:block/fender",
+      "y": 90
+    },
+    "facing=east,finish=steel": {
+      "model": "mechanica:block/fender_steel",
+      "y": 90
+    },
+    "facing=east,finish=wood": {
+      "model": "mechanica:block/fender_wood",
+      "y": 90
+    },
+    "facing=south,finish=paint": {
+      "model": "mechanica:block/fender",
+      "y": 180
+    },
+    "facing=south,finish=steel": {
+      "model": "mechanica:block/fender_steel",
+      "y": 180
+    },
+    "facing=south,finish=wood": {
+      "model": "mechanica:block/fender_wood",
+      "y": 180
+    },
+    "facing=west,finish=paint": {
+      "model": "mechanica:block/fender",
+      "y": 270
+    },
+    "facing=west,finish=steel": {
+      "model": "mechanica:block/fender_steel",
+      "y": 270
+    },
+    "facing=west,finish=wood": {
+      "model": "mechanica:block/fender_wood",
+      "y": 270
+    }
+  }
+}

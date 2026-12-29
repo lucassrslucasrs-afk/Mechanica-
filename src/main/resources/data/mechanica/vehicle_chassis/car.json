@@ -1,0 +1,29 @@
+{
+  "order": 0,
+  "blocks": {
+    "-1 0 0": "mechanica:vehicle_wheel[facing=west,tire=7]",
+    "0 0 0": "mechanica:steering_rod",
+    "1 0 0": "mechanica:vehicle_wheel[facing=east,tire=7]",
+    "0 0 2": "mechanica:cogwheel[axis=z]",
+    "0 0 3": "mechanica:shaft[axis=z]",
+    "-1 0 4": "mechanica:vehicle_wheel[facing=west,tire=7]",
+    "0 0 4": "mechanica:open_differential[facing=south]",
+    "1 0 4": "mechanica:vehicle_wheel[facing=east,tire=7]",
+    "-1 1 0": "mechanica:vehicle_frame",
+    "0 1 0": "mechanica:steering_rod",
+    "1 1 0": "mechanica:vehicle_frame",
+    "-1 1 1": "mechanica:vehicle_frame",
+    "1 1 1": "mechanica:vehicle_frame",
+    "-1 1 2": "mechanica:vehicle_frame",
+    "0 1 2": "mechanica:cogwheel[axis=z]",
+    "1 1 2": "mechanica:vehicle_frame",
+    "-1 1 3": "mechanica:vehicle_frame",
+    "0 1 3": "mechanica:vehicle_frame",
+    "1 1 3": "mechanica:vehicle_frame",
+    "-1 1 4": "mechanica:vehicle_frame",
+    "0 1 4": "mechanica:vehicle_frame",
+    "1 1 4": "mechanica:vehicle_frame",
+    "0 2 0": "mechanica:cockpit[facing=south]",
+    "0 2 1": "mechanica:vehicle_seat[facing=north]"
+  }
+}

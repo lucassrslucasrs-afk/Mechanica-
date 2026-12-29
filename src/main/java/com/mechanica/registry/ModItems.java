@@ -223,6 +223,10 @@ public final class ModItems {
         REGISTER.registerSimpleBlockItem(ModBlocks.TRACK_FRAME);
         ModBlocks.JOINTS.values().forEach(REGISTER::registerSimpleBlockItem);
         ModBlocks.HYDRAULICS.values().forEach(REGISTER::registerSimpleBlockItem);
+        REGISTER.registerSimpleBlockItem(ModBlocks.VEHICLE_WORKSHOP);
+        ModBlocks.TRIMS.values().forEach(REGISTER::registerSimpleBlockItem);
+        REGISTER.registerSimpleBlockItem(ModBlocks.TAIL_LIGHT);
+        REGISTER.registerSimpleBlockItem(ModBlocks.EXHAUST_STACK);
         REGISTER.registerSimpleBlockItem(ModBlocks.HYDRAULIC_HOSE);
         REGISTER.registerSimpleBlockItem(ModBlocks.DIGGING_BUCKET);
         REGISTER.registerSimpleBlockItem(ModBlocks.AIR_COMPRESSOR);

@@ -34,7 +34,11 @@ import com.mechanica.registry.ModBlocks;
 import com.mechanica.registry.ModEntities;
 import com.mechanica.storage.minecraft.ProductionNetwork;
 import com.mechanica.structures.minecraft.AssembledEngineBlock;
+import com.mechanica.client.structure.WorkshopScreen;
 import com.mechanica.structures.minecraft.BodyPanelBlock;
+import com.mechanica.structures.minecraft.TrimBlock;
+import com.mechanica.structures.minecraft.WorkshopNetwork;
+import net.neoforged.neoforge.registries.DeferredBlock;
 import com.mechanica.world.delivery.DeliveryNetwork;
 import java.util.List;
 import net.minecraft.client.renderer.item.ItemProperties;
@@ -79,6 +83,7 @@ public final class MechanicaClient {
         MonitorNetwork.setScreen(MonitorScreen::receive);
         ProductionNetwork.setScreen(ProductionScreen::receive);
         DeliveryNetwork.setScreen(ContractScreen::receive);
+        WorkshopNetwork.setScreen(WorkshopScreen::receive);
     }
 
     private static Block[] painted() {
@@ -87,10 +92,12 @@ public final class MechanicaClient {
 
     private static void blockColors(RegisterColorHandlersEvent.Block event) {
         event.register((state, level, pos, index) -> index == 0 ? BodyPanelBlock.tint(state) : -1, painted());
+        event.register((state, level, pos, index) -> index == 0 ? TrimBlock.tint(state) : -1, ModBlocks.TRIMS.values().stream().map(DeferredBlock::get).toArray(Block[]::new));
     }
 
     private static void itemColors(RegisterColorHandlersEvent.Item event) {
         event.register((stack, index) -> index == 0 ? BodyPanelBlock.tint(stack) : -1, painted());
+        event.register((stack, index) -> index == 0 ? BodyPanelBlock.tint(stack) : -1, ModBlocks.TRIMS.values().stream().map(DeferredBlock::get).toArray(Block[]::new));
     }
 
     private void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {

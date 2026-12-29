@@ -8,12 +8,16 @@ import com.mechanica.client.render.ScrewPistonRenderer;
 import com.mechanica.mechanical.grid.BeltKind;
 import com.mechanica.progression.manual.GroupMotion;
 import com.mechanica.progression.manual.Lesson;
+import com.mechanica.registry.Ids;
 import com.mechanica.structures.minecraft.ScrewPistonBlock;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -26,11 +30,17 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.SlabType;
+import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /** Desenha um passo de uma licao numa area da tela, com as pecas se mexendo. O arrastar do mouse gira a cena. */
-final class SceneView {
+public final class SceneView {
     private static final int LIGHT = LightTexture.FULL_BRIGHT;
     private static final int NO_OVERLAY = OverlayTexture.NO_OVERLAY;
     /** Altura do piso da cena. */
@@ -59,6 +69,7 @@ final class SceneView {
     private final BlockPos min;
     private final BlockPos max;
     private int step;
+    private int floor;
     private Map<BlockPos, BlockState> blocks = Map.of();
     /** Blocos que acabaram de entrar, na ordem em que caem. */
     private List<BlockPos> arriving = List.of();
@@ -67,6 +78,10 @@ final class SceneView {
     private double yaw;
     private double pitch = 28.0;
     private boolean touched;
+    /** Blocos em destaque alem dos do passo. */
+    private List<BlockPos> chosen = List.of();
+    /** Da cena para a tela, no ultimo quadro. */
+    private final Matrix4f shown = new Matrix4f();
 
     SceneView(Lesson lesson, int step) {
         this.lesson = lesson;
@@ -83,6 +98,53 @@ final class SceneView {
         this.min = low.offset(-1, 0, -1);
         this.max = high.offset(1, 0, 1);
         show(step);
+    }
+
+    /** So estes blocos, sem licao: para outras telas. Quem a usa gira e escolhe pecas nela. */
+    public static SceneView still(Map<BlockPos, BlockState> blocks, double yaw) {
+        BlockPos.MutableBlockPos low = new BlockPos.MutableBlockPos(0, Integer.MAX_VALUE, 0);
+        blocks.keySet().forEach(p -> low.setY(Math.min(low.getY(), p.getY())));
+        Map<BlockPos, BlockState> lifted = new LinkedHashMap<>();
+        blocks.forEach((p, s) -> lifted.put(p.below(low.getY()), s));
+        SceneView out = new SceneView(new Lesson(Ids.id("still"), 0, Items.AIR, Set.of(), List.of(new Lesson.Step(yaw, lifted, Set.of(), Map.of(), List.of(), List.of(), null, Set.of()))), 0);
+        out.floor = low.getY();
+        out.arriving = List.of();
+        return out;
+    }
+
+    /** Mantem de onde outra cena era vista. */
+    public SceneView from(SceneView old) {
+        if (old != null) {
+            yaw = old.yaw;
+            pitch = old.pitch;
+            touched = old.touched;
+        }
+        return this;
+    }
+
+    public void choose(BlockPos p) {
+        chosen = p == null ? List.of() : List.of(p.below(floor));
+    }
+
+    /** O bloco que aparece neste ponto da tela, ou nulo. */
+    public BlockPos pick(double x, double y) {
+        Matrix4f back = new Matrix4f(shown).invert();
+        Vector3f eye = back.transformPosition(new Vector3f((float) x, (float) y, 2.0F * DEPTH));
+        Vector3f end = back.transformPosition(new Vector3f((float) x, (float) y, -2.0F * DEPTH));
+        Vec3 from = new Vec3(eye);
+        Vec3 to = new Vec3(end);
+        BlockPos best = null;
+        double nearest = Double.POSITIVE_INFINITY;
+        for (Map.Entry<BlockPos, BlockState> e : blocks.entrySet()) {
+            VoxelShape shape = e.getValue().getShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
+            AABB box = (shape.isEmpty() ? new AABB(BlockPos.ZERO) : shape.bounds()).move(e.getKey());
+            Optional<Vec3> hit = box.clip(from, to);
+            if (hit.isPresent() && hit.get().distanceToSqr(from) < nearest) {
+                nearest = hit.get().distanceToSqr(from);
+                best = e.getKey();
+            }
+        }
+        return best == null ? null : best.above(floor);
     }
 
     Lesson lesson() {
@@ -106,14 +168,14 @@ final class SceneView {
         started = clock;
     }
 
-    void drag(double dx, double dy) {
+    public void drag(double dx, double dy) {
         touched = true;
         yaw += DEGREES_PER_PIXEL * dx;
         pitch = Math.clamp(pitch + DEGREES_PER_PIXEL * dy, MIN_PITCH, MAX_PITCH);
     }
 
     /** @param seconds tempo desde o quadro anterior */
-    void render(GuiGraphics g, int x, int y, int wide, int high, double seconds) {
+    public void render(GuiGraphics g, int x, int y, int wide, int high, double seconds) {
         clock += seconds;
         if (!touched) { // vai ate o lado de onde este passo se ve melhor
             yaw += (lesson.steps().get(step).yaw() - yaw) * Math.min(1.0, TURN_RATE * seconds);
@@ -131,6 +193,7 @@ final class SceneView {
         poses.scale(scale, -scale, scale);
         poses.mulPose(new Quaternionf().rotationXYZ((float) tilt, (float) Math.toRadians(yaw + sway), 0.0F));
         poses.translate(-0.5 * (min.getX() + max.getX() + 1), -0.5 * (min.getY() + 0.5 + max.getY() + 1), -0.5 * (min.getZ() + max.getZ() + 1));
+        shown.set(poses.last().pose());
         Lighting.setupFor3DItems();
         MultiBufferSource.BufferSource buffers = g.bufferSource();
         floor(poses, buffers);
@@ -217,7 +280,7 @@ final class SceneView {
     private void marks(PoseStack poses, MultiBufferSource buffers) {
         float glow = (float) (0.65 + 0.35 * Math.sin(5.0 * clock));
         double out = 0.03;
-        for (BlockPos p : lesson.steps().get(step).mark()) {
+        for (BlockPos p : chosen.isEmpty() ? lesson.steps().get(step).mark() : chosen) {
             LevelRenderer.renderLineBox(poses, buffers.getBuffer(RenderType.lines()), p.getX() - out, p.getY() - out, p.getZ() - out, p.getX() + 1 + out, p.getY() + 1 + out, p.getZ() + 1 + out,
                     1.0F, 0.8F, 0.3F, glow);
         }

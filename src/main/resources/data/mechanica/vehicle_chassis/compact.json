@@ -1,0 +1,21 @@
+{
+  "order": 3,
+  "blocks": {
+    "-1 0 0": "mechanica:vehicle_wheel[facing=west,tire=4]",
+    "0 0 0": "mechanica:cogwheel[axis=x]",
+    "1 0 0": "mechanica:vehicle_wheel[facing=east,tire=4]",
+    "-1 0 2": "mechanica:vehicle_wheel[facing=west,tire=4]",
+    "0 0 2": "mechanica:steering_rod",
+    "1 0 2": "mechanica:vehicle_wheel[facing=east,tire=4]",
+    "-1 1 0": "mechanica:medium_chassis",
+    "0 1 0": "mechanica:cogwheel[axis=x]",
+    "-1 1 1": "mechanica:medium_chassis",
+    "0 1 1": "mechanica:steering_rod",
+    "1 1 1": "mechanica:medium_chassis",
+    "-1 1 2": "mechanica:medium_chassis",
+    "0 1 2": "mechanica:steering_rod",
+    "1 1 2": "mechanica:medium_chassis",
+    "0 2 1": "mechanica:cockpit[facing=south]",
+    "0 2 2": "mechanica:vehicle_seat[facing=north]"
+  }
+}

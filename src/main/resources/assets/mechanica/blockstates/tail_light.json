@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "facing=north,glow=0": {
+      "model": "mechanica:block/tail_light_0"
+    },
+    "facing=north,glow=1": {
+      "model": "mechanica:block/tail_light_1"
+    },
+    "facing=north,glow=2": {
+      "model": "mechanica:block/tail_light_2"
+    },
+    "facing=east,glow=0": {
+      "model": "mechanica:block/tail_light_0",
+      "y": 90
+    },
+    "facing=east,glow=1": {
+      "model": "mechanica:block/tail_light_1",
+      "y": 90
+    },
+    "facing=east,glow=2": {
+      "model": "mechanica:block/tail_light_2",
+      "y": 90
+    },
+    "facing=south,glow=0": {
+      "model": "mechanica:block/tail_light_0",
+      "y": 180
+    },
+    "facing=south,glow=1": {
+      "model": "mechanica:block/tail_light_1",
+      "y": 180
+    },
+    "facing=south,glow=2": {
+      "model": "mechanica:block/tail_light_2",
+      "y": 180
+    },
+    "facing=west,glow=0": {
+      "model": "mechanica:block/tail_light_0",
+      "y": 270
+    },
+    "facing=west,glow=1": {
+      "model": "mechanica:block/tail_light_1",
+      "y": 270
+    },
+    "facing=west,glow=2": {
+      "model": "mechanica:block/tail_light_2",
+      "y": 270
+    }
+  }
+}

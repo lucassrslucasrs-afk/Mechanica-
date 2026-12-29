@@ -1,0 +1,94 @@
+{
+  "variants": {
+    "facing=north,finish=paint,open=false": {
+      "model": "mechanica:block/cab_door"
+    },
+    "facing=north,finish=paint,open=true": {
+      "model": "mechanica:block/cab_door_open",
+      "y": 90
+    },
+    "facing=north,finish=steel,open=false": {
+      "model": "mechanica:block/cab_door_steel"
+    },
+    "facing=north,finish=steel,open=true": {
+      "model": "mechanica:block/cab_door_open_steel",
+      "y": 90
+    },
+    "facing=north,finish=wood,open=false": {
+      "model": "mechanica:block/cab_door_wood"
+    },
+    "facing=north,finish=wood,open=true": {
+      "model": "mechanica:block/cab_door_open_wood",
+      "y": 90
+    },
+    "facing=east,finish=paint,open=false": {
+      "model": "mechanica:block/cab_door",
+      "y": 90
+    },
+    "facing=east,finish=paint,open=true": {
+      "model": "mechanica:block/cab_door_open",
+      "y": 180
+    },
+    "facing=east,finish=steel,open=false": {
+      "model": "mechanica:block/cab_door_steel",
+      "y": 90
+    },
+    "facing=east,finish=steel,open=true": {
+      "model": "mechanica:block/cab_door_open_steel",
+      "y": 180
+    },
+    "facing=east,finish=wood,open=false": {
+      "model": "mechanica:block/cab_door_wood",
+      "y": 90
+    },
+    "facing=east,finish=wood,open=true": {
+      "model": "mechanica:block/cab_door_open_wood",
+      "y": 180
+    },
+    "facing=south,finish=paint,open=false": {
+      "model": "mechanica:block/cab_door",
+      "y": 180
+    },
+    "facing=south,finish=paint,open=true": {
+      "model": "mechanica:block/cab_door_open",
+      "y": 270
+    },
+    "facing=south,finish=steel,open=false": {
+      "model": "mechanica:block/cab_door_steel",
+      "y": 180
+    },
+    "facing=south,finish=steel,open=true": {
+      "model": "mechanica:block/cab_door_open_steel",
+      "y": 270
+    },
+    "facing=south,finish=wood,open=false": {
+      "model": "mechanica:block/cab_door_wood",
+      "y": 180
+    },
+    "facing=south,finish=wood,open=true": {
+      "model": "mechanica:block/cab_door_open_wood",
+      "y": 270
+    },
+    "facing=west,finish=paint,open=false": {
+      "model": "mechanica:block/cab_door",
+      "y": 270
+    },
+    "facing=west,finish=paint,open=true": {
+      "model": "mechanica:block/cab_door_open"
+    },
+    "facing=west,finish=steel,open=false": {
+      "model": "mechanica:block/cab_door_steel",
+      "y": 270
+    },
+    "facing=west,finish=steel,open=true": {
+      "model": "mechanica:block/cab_door_open_steel"
+    },
+    "facing=west,finish=wood,open=false": {
+      "model": "mechanica:block/cab_door_wood",
+      "y": 270
+    },
+    "facing=west,finish=wood,open=true": {
+      "model": "mechanica:block/cab_door_open_wood"
+    }
+  }
+}

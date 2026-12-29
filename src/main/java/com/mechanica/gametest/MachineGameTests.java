@@ -143,7 +143,7 @@ public final class MachineGameTests {
 
     private MachineGameTests() {}
 
-    private static BlockPos at(int x) {
+    static BlockPos at(int x) {
         return new BlockPos(x, Y, Z);
     }
 
@@ -829,7 +829,7 @@ public final class MachineGameTests {
     }
 
     /** A estrutura solta que tem o bau do teste; nulo se nenhuma. */
-    private static UUID loose(GameTestHelper helper) {
+    static UUID loose(GameTestHelper helper) {
         Vec3 near = Vec3.atCenterOf(helper.absolutePos(at(4)));
         return StructureManager.get(helper.getLevel()).nearest(near.x, near.y, near.z, 6.0).orElse(null);
     }
@@ -2054,12 +2054,12 @@ public final class MachineGameTests {
         }
     }
 
-    private static void drivingPlace(GameTestHelper helper, BlockPos cockpit) {
+    static void drivingPlace(GameTestHelper helper, BlockPos cockpit) {
         helper.setBlock(cockpit, ModBlocks.COCKPIT.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
         helper.setBlock(cockpit.east(), ModBlocks.VEHICLE_SEAT.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
     }
 
-    private static void axle(GameTestHelper helper, BlockPos middle, int half) {
+    static void axle(GameTestHelper helper, BlockPos middle, int half) {
         for (Direction side : new Direction[] {Direction.NORTH, Direction.SOUTH}) {
             helper.setBlock(middle.relative(side, half), ModBlocks.VEHICLE_WHEEL.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, side));
         }
@@ -2165,7 +2165,7 @@ public final class MachineGameTests {
     }
 
     /** Motor com carvao. */
-    private static void engine(GameTestHelper helper, BlockPos pos, Direction facing) {
+    static void engine(GameTestHelper helper, BlockPos pos, Direction facing) {
         helper.setBlock(pos, ModBlocks.VEHICLE_ENGINE.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, facing));
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.COAL, 64));
@@ -2173,7 +2173,7 @@ public final class MachineGameTests {
     }
 
     /** Poe um piloto no lugar dele. */
-    private static void seat(GameTestHelper helper, UUID id, BlockPos near) {
+    static void seat(GameTestHelper helper, UUID id, BlockPos near) {
         Player pilot = helper.makeMockPlayer(GameType.SURVIVAL);
         helper.getLevel().getEntitiesOfClass(StructureEntity.class, new AABB(helper.absolutePos(near)).inflate(12.0)).stream().filter(e -> id.equals(e.structureId())).forEach(e -> {
             Vector3d seat = e.cabin().seatPoint(e.cabin().pilot(), e.replica().current());
