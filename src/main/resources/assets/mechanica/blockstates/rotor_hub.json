@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mechanica:block/rotor_hub"
+    },
+    "facing=east": {
+      "model": "mechanica:block/rotor_hub",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mechanica:block/rotor_hub",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanica:block/rotor_hub",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "mechanica:block/rotor_hub",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "mechanica:block/rotor_hub",
+      "x": 90
+    }
+  }
+}

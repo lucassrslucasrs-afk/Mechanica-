@@ -36,6 +36,9 @@ class MovingPartsTest {
         drawn.addAll(SUSPENSION);
         drawn.addAll(RIGS);
         drawn.addAll(TRACKS);
+        for (com.mechanica.structures.vehicle.RotorSpec.Blade b : com.mechanica.structures.vehicle.RotorSpec.Blade.values()) {
+            drawn.add("rotor_blade_" + b.name().toLowerCase(java.util.Locale.ROOT)); // uma por pa encaixada no cubo
+        }
         Set<String> made = new TreeSet<>();
         try (Stream<Path> files = Files.list(ASSETS.resolve("models/block/part"))) {
             files.forEach(p -> made.add(p.getFileName().toString().replace(".json", "")));

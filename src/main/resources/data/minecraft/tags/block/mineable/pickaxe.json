@@ -93,6 +93,7 @@
     "mechanica:processor_core",
     "mechanica:production_desk",
     "mechanica:propeller",
+    "mechanica:rotor_hub",
     "mechanica:pulley",
     "mechanica:reverser",
     "mechanica:saw",

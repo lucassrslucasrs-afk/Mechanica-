@@ -153,9 +153,13 @@ final class TestDrive {
             new Ride("caudav", 2100, 3, 22.0F, 40.0F, List.of(new Leg(40, 0, 0, 0, 5), new Leg(220, 0, 0, 1, 30), new Leg(160, -1, 0, 1, 30), new Leg(80, 0, 0, 0, 10, GLFW.GLFW_KEY_K), new Leg(120, 0, 0, 0, 15),
                     new Leg(50, 0, 1, 0, 15), new Leg(160, 0, 0, 0, 20))),
             // o bimotor com carvao na cauda: decola e, solto, o nariz foge sem que nada o segure
+            // rotor de verdade com rotor de cauda: sobe, anda, vira e desce; e o mesmo sem rotor de cauda, que gira sozinho
+            new Ride("rotor", 2400, 2, 15.0F, 35.0F, List.of(new Leg(60, 0, 0, 0, 5), new Leg(120, 0, 0, 1, 24), new Leg(120, 0, 0, 0, 12), new Leg(80, 1, 0, 0, 16), new Leg(80, 0, 1, 0, 16),
+                    new Leg(120, 0, 0, 0, 12), new Leg(260, 0, 0, -1, 12))),
+            new Ride("semcauda", 2450, 2, 13.0F, 35.0F, List.of(new Leg(60, 0, 0, 0, 5), new Leg(120, 0, 0, 1, 24), new Leg(80, 0, 0, 0, 16))),
             new Ride("caudapesada", 2250, 3, 22.0F, 40.0F, List.of(new Leg(40, 0, 0, 0, 5), new Leg(220, 0, 0, 1, 30), new Leg(100, -1, 0, 1, 30), new Leg(200, 0, 0, 1, 40))));
     /** Nestes, o painel aparece. */
-    private static final Set<String> PANEL = Set.of("escavaesteira", "basecarro", "basecaminhao", "basetrator", "basecompacta", "baseindustrial", "basemina", "marchas", "seco", "montado", "eletrico", "fervendo", "gerador", "submarino", "bimotor", "caudav", "caudapesada", "jato", "nave", "verga", "trator", "molas", "solto", "balanca", "ar", "atola", "preso", "quatro", "freia", "esteira", "duplo", "dobra", "basculante");
+    private static final Set<String> PANEL = Set.of("escavaesteira", "basecarro", "basecaminhao", "basetrator", "basecompacta", "baseindustrial", "basemina", "marchas", "seco", "montado", "eletrico", "fervendo", "gerador", "submarino", "bimotor", "caudav", "caudapesada", "rotor", "semcauda", "jato", "nave", "verga", "trator", "molas", "solto", "balanca", "ar", "atola", "preso", "quatro", "freia", "esteira", "duplo", "dobra", "basculante");
     /** Roda so estes, se alguem pediu: a mensagem do envio tem [so:nome,nome]. */
     private static final Set<String> ONLY = only(System.getenv("VITRINE_MSG"));
 
@@ -409,7 +413,9 @@ final class TestDrive {
         Garage.dressed(new Garage.Yard(level, player, RIDES.get(50).x(), parkZ));
         Garage.excavator(new Garage.Yard(level, player, RIDES.get(51).x(), parkZ), true, false);
         Garage.shapedTwin(new Garage.Yard(level, player, RIDES.get(52).x(), parkZ + 1), false);
-        Garage.shapedTwin(new Garage.Yard(level, player, RIDES.get(53).x(), parkZ + 1), true);
+        Garage.rotorcraft(new Garage.Yard(level, player, RIDES.get(53).x(), parkZ), true);
+        Garage.rotorcraft(new Garage.Yard(level, player, RIDES.get(54).x(), parkZ), false);
+        Garage.shapedTwin(new Garage.Yard(level, player, RIDES.get(55).x(), parkZ + 1), true);
         Shelf.build(level);
         Shelf.parts(level, player);
     }

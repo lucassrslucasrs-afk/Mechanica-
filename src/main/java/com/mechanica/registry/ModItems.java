@@ -7,6 +7,8 @@ import com.mechanica.industrial.minecraft.DriveshaftItem;
 import com.mechanica.mechanical.grid.BeltKind;
 import com.mechanica.progression.manual.ManualItem;
 import com.mechanica.structures.minecraft.BrakeItem;
+import com.mechanica.structures.minecraft.RotorBladeItem;
+import com.mechanica.structures.vehicle.RotorSpec;
 import com.mechanica.structures.minecraft.DamperItem;
 import com.mechanica.structures.vehicle.Brake;
 import com.mechanica.structures.minecraft.SpringItem;
@@ -94,6 +96,8 @@ public final class ModItems {
     public static final Map<Spring, DeferredItem<SpringItem>> SPRINGS = new EnumMap<>(Spring.class);
     public static final Map<Damper, DeferredItem<DamperItem>> DAMPERS = new EnumMap<>(Damper.class);
     public static final Map<Brake, DeferredItem<BrakeItem>> BRAKES = new EnumMap<>(Brake.class);
+    /** Pas de rotor, uma por tipo. */
+    public static final Map<RotorSpec.Blade, DeferredItem<RotorBladeItem>> ROTOR_BLADES = new EnumMap<>(RotorSpec.Blade.class);
 
     static {
         for (Tire tire : Tire.TIRES) {
@@ -112,6 +116,9 @@ public final class ModItems {
         }
         for (Damper damper : Damper.values()) {
             DAMPERS.put(damper, REGISTER.registerItem(damper.id(), p -> new DamperItem(damper, p)));
+        }
+        for (RotorSpec.Blade blade : RotorSpec.Blade.values()) {
+            ROTOR_BLADES.put(blade, REGISTER.registerItem(RotorBladeItem.id(blade), p -> new RotorBladeItem(blade, p)));
         }
     }
 
@@ -214,6 +221,7 @@ public final class ModItems {
         REGISTER.registerSimpleBlockItem(ModBlocks.CAR_HORN);
         REGISTER.registerSimpleBlockItem(ModBlocks.CAR_TRUNK);
         REGISTER.registerSimpleBlockItem(ModBlocks.PROPELLER);
+        REGISTER.registerSimpleBlockItem(ModBlocks.ROTOR_HUB);
         REGISTER.registerSimpleBlockItem(ModBlocks.WING);
         REGISTER.registerSimpleBlockItem(ModBlocks.CONTROL_SURFACE);
         REGISTER.registerSimpleBlockItem(ModBlocks.VEHICLE_WHEEL);

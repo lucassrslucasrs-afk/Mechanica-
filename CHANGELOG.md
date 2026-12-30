@@ -2,6 +2,7 @@
 
 ## Em desenvolvimento
 
+- Aeronaves, módulo 2 (helicóptero de verdade): cubo de rotor com pás avulsas (madeira, aço e composta, de 2 a 6), que define o tamanho do disco e a potência que aguenta. Um rotor só torce o helicóptero: precisa de rotor de cauda (um cubo de lado, ligado ao motor) ou de um segundo rotor girando ao contrário, e o jogo avisa ao montar. A hélice antiga continua igual. Lição nova: "Rotor de verdade".
 - Aeronaves, módulo 1 (asas e cauda): asa e superfície de controle inclinam 22,5° e 45° para cada lado (diedro, anedro, cauda em V). Asa enflechada sustenta menos por grau e estola mais tarde; asas empilhadas perto uma da outra se atrapalham. A ajuda de voo agora depende da estabilidade do desenho: peso atrás da asa ou sem deriva, o avião diverge. A ficha da oficina mostra as medidas das asas e a estabilidade nos três eixos. Lição nova no manual: "O formato da asa".
 
 - Painel dos veículos novo e pequeno: velocidade, marcha, combustível ou bateria e giro, com ícones e barras; o resto só aparece quando dá problema. Segurando Tab mostra tudo, em cartões. Bússola pequena que gira, juntas num cartão à parte e avisos em cartões vermelhos embaixo. Entra deslizando e os números mudam suaves.

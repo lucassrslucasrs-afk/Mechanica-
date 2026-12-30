@@ -46,6 +46,9 @@
     "mechanica:wide_track",
     "mechanica:narrow_track",
     "mechanica:modular_track",
-    "mechanica:high_grip_track"
+    "mechanica:high_grip_track",
+    "mechanica:rotor_blade_wood",
+    "mechanica:rotor_blade_steel",
+    "mechanica:rotor_blade_composite"
   ]
 }

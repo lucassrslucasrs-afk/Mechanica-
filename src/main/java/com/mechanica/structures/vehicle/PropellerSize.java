@@ -1,7 +1,7 @@
 package com.mechanica.structures.vehicle;
 
 /** Tamanhos de helice. Quanto maior o disco, mais empuxo sai da mesma potencia. */
-public enum PropellerSize implements PartSpec {
+public enum PropellerSize implements PartSpec, Rotor {
     SMALL(3, 150_000.0, 20.0),
     MEDIUM(5, 300_000.0, 40.0),
     /** Rotor de helicoptero. */
@@ -25,15 +25,23 @@ public enum PropellerSize implements PartSpec {
         return diameter;
     }
 
+    @Override
+    public double diameterMeters() {
+        return diameter;
+    }
+
+    @Override
     public boolean marine() {
         return this == SCREW || this == LARGE_SCREW;
     }
 
     /** O que as pas aguentam. */
+    @Override
     public double maxWatts() {
         return maxWatts;
     }
 
+    @Override
     public double massKg() {
         return massKg;
     }

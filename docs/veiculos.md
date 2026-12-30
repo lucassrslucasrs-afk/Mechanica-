@@ -7,7 +7,8 @@ Construa com blocos, clique no **painel de comando** e pilote. A frente do veíc
 - **Assento:** olha para onde você olha ao colocá-lo. Assentos a mais levam passageiros.
 - **Chassi:** segura o veículo e o peso dele. Seis tipos, do leve (a antiga armação, 25 kg) ao industrial; ver [Chassis](#chassis). Tábuas e metais também servem, mas pesam mais e aguentam pouco.
 - **Motores:** compacto, comum e pesado; ver [Motores](#motores). Clique com carvão para abastecer. O eixo sai pelas duas pontas.
-- **Hélice:** clique agachado troca o tamanho: 3, 5 ou 9 blocos. Na frente ou atrás, puxa o veículo; para cima, é rotor.
+- **Hélice:** clique agachado troca o tamanho: 3, 5 ou 9 blocos. Na frente ou atrás, puxa o veículo; para cima, é rotor. Ela tem dois pares de pás girando ao contrário, então não torce o veículo.
+- **Cubo de rotor:** clique com pás, uma de cada vez: de 2 a 6, todas do mesmo tipo. Madeira faz rotor de 5 m, aço de 9 m, composta de 13 m; cada pá a mais aguenta mais motor. O eixo entra por trás. Mão vazia troca o sentido do giro; agachado tira uma pá. Ver [Rotor de verdade](#rotor-de-verdade).
 - **Asa:** clique agachado com a mão vazia: ela inclina 22,5° e 45° para a esquerda, depois para a direita, fica em pé como cauda e volta a reta. Esquerda e direita são as do piloto. **Superfície de controle:** igual, com a parte vermelha móvel; o lugar dela decide a função.
 - **Roda:** o eixo entra pelo lado de dentro. Clique no fim de um eixo, ou na lateral do carro, para colocá-la. Vem em três tamanhos e aceita 15 pneus; ver [Rodas e suspensão](#rodas-e-suspensão) e [Pneus](#pneus).
 - **Barra de direção:** leva os comandos do painel até as rodas e as superfícies de controle. Liga-se sozinha ao que encosta.
@@ -540,6 +541,12 @@ Nada é escolhido num menu: o jogo lê o formato dos blocos.
 
 ### Outros
 - **Helicóptero:** motor, Eixo de Curva para cima, um eixo e dois rotores de 9 blocos, em cima do meio do peso. Se o peso estiver longe do rotor, o jogo avisa ao montar.
+
+### Rotor de verdade
+- **Um rotor só torce:** o cubo gira para um lado e o motor torce o helicóptero para o outro. Sem nada segurando, ele roda no lugar, e o jogo avisa ao montar.
+- **Rotor de cauda:** um cubo virado para o lado, longe do rotor de cima, ligado ao mesmo motor por um eixo comprido e uma junta. Ele empurra de lado o quanto for preciso para segurar a torção; A e D mudam esse empurrão e o helicóptero vira. Pás de madeira bastam.
+- **Coaxial ou em tandem:** dois cubos, um girando ao contrário (mão vazia troca o sentido). Um anula a torção do outro, sem rotor de cauda.
+- **Tamanho:** o disco vai de ponta a ponta das pás. Disco maior sustenta mais com o mesmo motor; mais pás aguentam mais potência. Rotor solto, sem eixo até um motor, não conta: o jogo avisa.
 - **Avião:** motor no nariz com a hélice de 5 blocos encostada na ponta, asa de 5 blocos para cada lado, superfícies nas pontas e na cauda, uma em pé atrás, todas ligadas ao painel por barras, 2 rodas sob a asa e 1 na cauda. Acelere na pista por uns 6 segundos e segure para trás. Se a asa estiver na frente demais, o jogo avisa ao montar.
 - **Dirigível:** caixa de 9 × 9 × 16, 11 cilindros, uma hélice para cima e uma de cada lado, ligadas ao mesmo motor por juntas e engrenagens.
 

@@ -73,6 +73,9 @@ class MaterialRoleTest {
             out.computeIfAbsent("mechanica:" + p.id(), k -> new TreeSet<>()).add("encaixar na suspensao: " + p.id());
         }
         out.computeIfAbsent("mechanica:hydraulic_oil", k -> new TreeSet<>()).add("encher um reservatorio hidraulico");
+        for (com.mechanica.structures.vehicle.RotorSpec.Blade b : com.mechanica.structures.vehicle.RotorSpec.Blade.values()) {
+            out.computeIfAbsent("mechanica:rotor_blade_" + b.name().toLowerCase(java.util.Locale.ROOT), k -> new TreeSet<>()).add("encaixar no cubo de rotor: " + b.name()); // direto no cubo; cada tipo faz um rotor de tamanho diferente
+        }
         out.computeIfAbsent("mechanica:hydrogen_cylinder", k -> new TreeSet<>()).add("encher envelopes"); // usado direto no painel
         return out;
     }

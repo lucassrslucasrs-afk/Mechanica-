@@ -43,6 +43,7 @@
     "mechanica:compact_engine",
     "mechanica:heavy_engine",
     "mechanica:propeller",
+    "mechanica:rotor_hub",
     "mechanica:wing",
     "mechanica:control_surface",
     "mechanica:vehicle_wheel",

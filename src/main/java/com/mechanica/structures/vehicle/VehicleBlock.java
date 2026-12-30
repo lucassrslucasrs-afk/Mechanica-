@@ -63,7 +63,7 @@ public record VehicleBlock(Kind kind, Face facing, boolean upright, PartSpec spe
     }
 
     public VehicleBlock {
-        boolean measured = kind == Kind.PROPELLER ? spec instanceof PropellerSize && facing != null
+        boolean measured = kind == Kind.PROPELLER ? (spec instanceof PropellerSize || spec instanceof RotorSpec) && facing != null
                 : kind == Kind.WHEEL ? spec instanceof WheelSpec : kind == Kind.ENGINE ? spec instanceof EngineSize size && (size.thrust() == 0.0 || facing != null) : kind == Kind.JOINT ? spec instanceof JointSpec && facing != null : kind == Kind.HYDRAULIC ? spec instanceof HydraulicSpec : (kind == Kind.WING || kind == Kind.CONTROL_SURFACE) && spec != null ? spec instanceof WingSpec && facing != null && !upright : spec == null && (kind != Kind.STEERING_SHAFT || facing != null);
         if (kind == null || !measured) {
             throw new IllegalArgumentException("Peca invalida: " + kind + ", " + facing + ", " + spec);
@@ -113,8 +113,8 @@ public record VehicleBlock(Kind kind, Face facing, boolean upright, PartSpec spe
     }
 
     /** So para helices. */
-    PropellerSize propeller() {
-        return (PropellerSize) spec;
+    Rotor propeller() {
+        return (Rotor) spec;
     }
 
     /** So para rodas. */
@@ -134,6 +134,11 @@ public record VehicleBlock(Kind kind, Face facing, boolean upright, PartSpec spe
 
     public static VehicleBlock propeller(Face facing, PropellerSize size) {
         return new VehicleBlock(Kind.PROPELLER, facing, false, size);
+    }
+
+    /** Cubo com pas avulsas. */
+    public static VehicleBlock rotor(Face facing, RotorSpec spec) {
+        return new VehicleBlock(Kind.PROPELLER, facing, false, spec);
     }
 
     public static VehicleBlock wing(Kind kind, boolean upright) {

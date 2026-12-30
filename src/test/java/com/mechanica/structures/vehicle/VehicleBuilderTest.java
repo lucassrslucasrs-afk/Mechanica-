@@ -165,6 +165,11 @@ class VehicleBuilderTest {
             return put(VehicleBlock.of(Kind.WHEEL), 25, x, y, z);
         }
 
+        Craft rotor(Face f, RotorSpec r, int x, int y, int z) {
+            ends(f, f.opposite(), x, y, z);
+            return put(VehicleBlock.rotor(f, r), r.massKg(), x, y, z);
+        }
+
         Craft propeller(Face f, PropellerSize s, int x, int y, int z) {
             ends(f, f.opposite(), x, y, z);
             return put(VehicleBlock.propeller(f, s), s.massKg(), x, y, z);
@@ -861,6 +866,76 @@ class VehicleBuilderTest {
         c.run(1, 0, 0, 6);
         assertTrue(c.speed() > 5, "" + c.speed());
         assertFalse(c.vehicle.instruments().warnings().contains(VehicleState.Warning.OVERWEIGHT));
+    }
+
+    /** Helicoptero de rotor de verdade: cubo com 4 pas de aco em cima e, se pedido, rotor de cauda de 2 pas de madeira. */
+    private static Craft realHelicopter(boolean tail) {
+        Craft c = cabin().engineAlong(0, 2, 3).joint(Face.SOUTH, Face.UP, 0, 2, 2).plain(20, 0, 3, 2).ends(Face.UP, Face.DOWN, 0, 3, 2)
+                .rotor(Face.UP, new RotorSpec(4, RotorSpec.Blade.STEEL, false), 0, 4, 2);
+        for (int z = 4; z <= 8; z++) {
+            c.plain(20, 0, 2, z).ends(Face.NORTH, Face.SOUTH, 0, 2, z);
+        }
+        if (tail) {
+            c.joint(Face.NORTH, Face.EAST, 0, 2, 9).rotor(Face.EAST, new RotorSpec(2, RotorSpec.Blade.WOOD, false), 1, 2, 9);
+        }
+        // o nariz equilibra a cauda comprida: o peso todo bem embaixo do rotor (z = 2,5)
+        c.ready(new GridPos(0, 2, 1), 0);
+        double nose = c.mass.massKg() * (c.mass.center().z() - 2.5) / 3.0;
+        return c.plain(nose, 0, 1, -1).ready(new GridPos(0, 2, 1), 0);
+    }
+
+    /** O rotor de cauda segura a torcao do rotor de cima; sem ele, o jogo avisa e o helicoptero gira sozinho. */
+    @Test
+    void aLoneRotorNeedsATailRotor() {
+        Craft c = realHelicopter(true);
+        assertEquals(VehicleKind.HELICOPTER, c.vehicle.kind());
+        assertEquals(1, c.built.parts().engines().stream().filter(e -> e.duty() == Engine.Duty.LIFT).count(), "um disco so");
+        assertEquals(VehicleBuilder.Advice.NONE, advice(c));
+        c.run(0, 0, 1, 8);
+        double heading = c.vehicle.instruments().headingDegrees();
+        c.run(0, 0, 0, 8);
+        assertTrue(c.body.position().y() > 10, "" + c.body.position());
+        assertTrue(Math.abs(c.body.angularVelocity().y()) < 0.1, "girando: " + c.body.angularVelocity() + ", rumo " + heading + " -> " + c.vehicle.instruments().headingDegrees());
+        heading = c.vehicle.instruments().headingDegrees();
+        c.run(0, 1, 0, 3); // e ainda vira quando o piloto pede
+        assertTrue(Math.abs(Math.IEEEremainder(c.vehicle.instruments().headingDegrees() - heading, 360)) > 20, "" + c.vehicle.instruments());
+        Craft lone = realHelicopter(false);
+        assertEquals(VehicleBuilder.Advice.NO_TAIL_ROTOR, advice(lone));
+        lone.run(0, 0, 1, 6);
+        assertTrue(Math.abs(lone.body.angularVelocity().y()) > 0.5, "nao girou: " + lone.body.angularVelocity());
+    }
+
+    /** O tamanho do rotor sai das pas: mais e mais longas sustentam mais e aguentam mais motor. */
+    @Test
+    void longerAndMoreBladesLiftMore() {
+        RotorSpec small = new RotorSpec(2, RotorSpec.Blade.WOOD, false);
+        RotorSpec mid = new RotorSpec(4, RotorSpec.Blade.STEEL, false);
+        RotorSpec big = new RotorSpec(6, RotorSpec.Blade.COMPOSITE, false);
+        assertEquals(5, small.diameterMeters(), 1e-9);
+        assertEquals(9, mid.diameterMeters(), 1e-9);
+        assertEquals(13, big.diameterMeters(), 1e-9);
+        assertTrue(small.maxWatts() < mid.maxWatts() && mid.maxWatts() < big.maxWatts());
+        assertThrows(IllegalArgumentException.class, () -> new RotorSpec(1, RotorSpec.Blade.WOOD, false));
+        assertThrows(IllegalArgumentException.class, () -> new RotorSpec(7, RotorSpec.Blade.WOOD, false));
+        double[] lift = new double[3];
+        RotorSpec[] all = {small, mid, big};
+        for (int i = 0; i < 3; i++) {
+            Craft c = cabin().engineAlong(0, 2, 3).joint(Face.SOUTH, Face.UP, 0, 2, 2).plain(20, 0, 3, 2).ends(Face.UP, Face.DOWN, 0, 3, 2).rotor(Face.UP, all[i], 0, 4, 2)
+                    .ready(new GridPos(0, 2, 1), 0);
+            lift[i] = c.built.parts().engines().get(0).fullThrust(AirState.SEA_LEVEL_DENSITY);
+        }
+        assertTrue(lift[0] < lift[1] && lift[1] < lift[2], java.util.Arrays.toString(lift));
+    }
+
+    /** Dois rotores, um girando ao contrario do outro (coaxial): um anula a torcao do outro, sem rotor de cauda. */
+    @Test
+    void counterRotatingRotorsNeedNoTail() {
+        Craft c = cabin().engineAlong(0, 2, 3).joint(Face.SOUTH, Face.UP, 0, 2, 2).plain(20, 0, 3, 2).ends(Face.UP, Face.DOWN, 0, 3, 2)
+                .rotor(Face.UP, new RotorSpec(3, RotorSpec.Blade.STEEL, false), 0, 4, 2).rotor(Face.UP, new RotorSpec(3, RotorSpec.Blade.STEEL, true), 0, 5, 2).ready(new GridPos(0, 2, 1), 0);
+        assertEquals(VehicleBuilder.Advice.NONE, advice(c));
+        c.run(0, 0, 1, 6);
+        c.run(0, 0, 0, 4);
+        assertTrue(Math.abs(c.body.angularVelocity().y()) < 0.2 && c.body.position().y() > 6, c.body.angularVelocity() + " " + c.body.position());
     }
 
     /** Um segundo motor na cauda, longe do rotor: o jogo avisa antes de o piloto perder o controle. */

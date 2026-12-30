@@ -413,6 +413,17 @@ helicopter = dict(id='helicopter', yaw=-50, icon='propeller', items=['propeller'
     dict(turn=turning((*mast, *rotor), FAST), motion=dict(kind='slide', axis='y', at=[0, 0, 0], reach=2.0, seconds=6, blocks='all'), text=('R liga. Espaço sobe e Ctrl desce; solto, ele mantém a altura. W, S, A e D inclinam e viram. Pouse antes de levantar do assento.', 'R starts it. Space climbs and Ctrl descends; hands off, it holds its height. W, S, A and D tilt and turn. Land before leaving the seat.')),
 ])
 
+# ---------- helicoptero de rotor ----------
+hub_main = {at(2, 0, 4): 'rotor_hub[facing=up,blades=4,blade=1,reversed=false]'}
+boom = {**{at(b, 0, 2): 'shaft[axis=z]' for b in range(4, 9)}, at(9, 0, 2): 'cardan[facing=south,turn=side]'}
+hub_tail = {at(9, -1, 2): 'rotor_hub[facing=west,blades=2,blade=0,reversed=false]'}
+rotorcraft = dict(id='rotorcraft', yaw=-60, icon='rotor_hub', items=['rotor_hub', 'rotor_blade_wood', 'rotor_blade_steel', 'rotor_blade_composite'], title=('Rotor de verdade', 'A real rotor'), steps=[
+    dict(add={**hull, **mast, **hub_main}, mark=list(hub_main), text=('Cubo de rotor no alto do eixo. Clique nele com uma pá de cada vez: de 2 a 6, todas do mesmo tipo. Pás mais longas e em maior número levantam mais.', 'Rotor hub on top of the shaft. Click it with one blade at a time: 2 to 6, all of the same type. Longer and more blades lift more.')),
+    dict(turn=turning((*mast, *hub_main), FAST), text=('Um rotor só gira para um lado, e o motor torce o helicóptero para o outro. Sem nada para segurar, ele roda no lugar e o jogo avisa ao montar.', 'A lone rotor turns one way and the engine twists the helicopter the other way. With nothing to hold it, it spins on the spot, and the game warns you when assembling.')),
+    dict(add={**boom, **hub_tail}, mark=list(hub_tail), turn=turning((*mast, *hub_main, *boom, *hub_tail), FAST), text=('Rotor de cauda: um cubo virado para o lado, longe do rotor de cima, ligado ao mesmo motor. Ele empurra de lado e segura a torção; A e D mudam o quanto ele empurra, e o helicóptero vira.', 'Tail rotor: a hub facing sideways, far from the main rotor, linked to the same engine. It pushes sideways and holds the twist; A and D change how hard it pushes, and the helicopter turns.')),
+    dict(mark=list(hub_main), text=('Outra saída: dois rotores, um girando ao contrário (clique com a mão vazia troca o sentido). Um anula a torção do outro, sem rotor de cauda. Agachado com a mão vazia tira uma pá.', 'Another way: two rotors, one turning the other way (an empty-hand click flips it). Each cancels the other\'s twist, with no tail rotor. Sneak with an empty hand to take a blade off.')),
+])
+
 # ---------- 14 aviao ----------
 spine = {**{at(b, 0, 1): 'steering_rod' for b in range(8)}, at(0, 0, 2): 'cockpit[facing=north]', at(1, 0, 2): 'vehicle_seat[facing=south]'}
 wings = {at(b, s * i, 1): 'wing[facing=south,upright=false]' for b in (1, 2) for s in (-1, 1) for i in range(1, 6)}; gear = {at(1, -1, 0): 'vehicle_wheel[facing=west,spring=0,tire=0]', at(1, 1, 0): 'vehicle_wheel[facing=east,spring=0,tire=0]', at(6, 0, 0): 'vehicle_wheel[facing=east,spring=0,tire=0]'}
@@ -564,4 +575,4 @@ bodywork = dict(id='bodywork', yaw=-35, icon='hood', items=['bumper', 'fender', 
     dict(yaw=145, add={**STACKS, **{(x, 1, 12): 'tail_light[facing=south,glow=2]' for x in (-1, 1)}, (0, 1, 12): trim('bumper', 'south', finish='steel')}, mark=[*[(x, 1, 12) for x in (-1, 1)], (-1, 4, 3), (1, 4, 3)], text=('A lanterna acende com os faróis e brilha forte ao frear. Com um escapamento em qualquer lugar, a fumaça dos motores sai pela ponta dele.', 'The tail light comes on with the headlights and glows bright while braking. With an exhaust stack anywhere, engine smoke comes out of its tip.')),
 ])
 
-LESSONS = [power, free, gears, cardan, line, metal, machining, engine, engines, electricity, emotors, steam, core, bearing, piston, car, ecar, roadster, pickup, truck, hybrid, boat, ship, submarine, wheels, tires, suspension, drivetrain, brakes, tracks, joints, hydraulics, excavator, workshop, bodywork, helicopter, airplane, twin, wingshape, jet, craft, deliveries, trouble]
+LESSONS = [power, free, gears, cardan, line, metal, machining, engine, engines, electricity, emotors, steam, core, bearing, piston, car, ecar, roadster, pickup, truck, hybrid, boat, ship, submarine, wheels, tires, suspension, drivetrain, brakes, tracks, joints, hydraulics, excavator, workshop, bodywork, helicopter, rotorcraft, airplane, twin, wingshape, jet, craft, deliveries, trouble]

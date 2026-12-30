@@ -120,6 +120,12 @@ final class Garage {
             }
         }
 
+        /** Cubo de rotor ja com as pas. */
+        void hub(Direction facing, int blades, int blade, int back, int left, int up) {
+            put(state("rotor_hub").setValue(BlockStateProperties.FACING, facing).setValue(com.mechanica.structures.minecraft.RotorHubBlock.BLADES, blades)
+                    .setValue(com.mechanica.structures.minecraft.RotorHubBlock.BLADE, blade), back, left, up);
+        }
+
         void propeller(Direction facing, int size, int back, int left, int up) {
             put(state("propeller").setValue(BlockStateProperties.FACING, facing).setValue(PropellerBlock.SIZE, size), back, left, up);
         }
@@ -1323,6 +1329,35 @@ final class Garage {
                     y.put(Blocks.SMOOTH_STONE_SLAB.defaultBlockState(), -ahead, left, 0);
                 }
             }
+        }
+    }
+
+    /**
+     * Helicoptero de rotor de verdade: cubo com 4 pas de aco em cima e rotor de cauda de 2 pas de madeira na ponta de um
+     * eixo comprido, ligado ao mesmo motor. Com {@code tail} falso, o mesmo sem rotor de cauda: gira no lugar.
+     */
+    static void rotorcraft(Yard y, boolean tail) {
+        y.cabin();
+        for (int back = 0; back < 4; back++) {
+            y.put("vehicle_frame", back, 0, 1);
+        }
+        for (int left : new int[] {-1, 1}) {
+            y.put("vehicle_frame", 0, left, 0);
+            y.put("vehicle_frame", 0, left, 1);
+            y.put("vehicle_frame", 3, left, 0);
+            y.put("vehicle_frame", 3, left, 1);
+        }
+        y.engine(3, 2);
+        y.joint(Direction.NORTH, Direction.UP, 2, 0, 2);
+        y.along("shaft", Direction.Axis.Y, 2, 0, 3);
+        y.hub(Direction.UP, 4, 1, 2, 0, 4);
+        if (tail) {
+            for (int back = 4; back <= 8; back++) {
+                y.along("shaft", Direction.Axis.Z, back, 0, 2);
+            }
+            y.joint(Direction.SOUTH, Direction.WEST, 9, 0, 2);
+            y.hub(Direction.WEST, 2, 0, 9, -1, 2);
+            y.put(net.minecraft.world.level.block.Blocks.OAK_SLAB.defaultBlockState(), -1, 0, 1); // contrapeso no nariz
         }
     }
 

@@ -49,6 +49,9 @@ public final class Vehicle {
     private static final double TRIM_CYCLIC = 0.12;
     private static final double TURN_RATE = 0.6;
     private static final double TURN_GAIN = 1.5;
+    /** Torcao que sobra sem nada segurar, em relacao ao maior torque, e a folga que o rotor de cauda precisa ter. */
+    private static final double YAW_SLACK = 0.02;
+    private static final double YAW_MARGIN = 1.3;
     // dirigivel
     private static final double MAX_AIRSHIP_PITCH = Math.toRadians(18);
     private static final double PITCH_LEAD_SECONDS = 1.0;
@@ -822,6 +825,27 @@ public final class Vehicle {
         double toFront = Math.clamp(-moment.x / (height * totalLift), -MAX_CYCLIC, MAX_CYCLIC);
         double toRight = Math.clamp(moment.y / (height * totalLift), -MAX_CYCLIC, MAX_CYCLIC);
         return new Vector3d(e.mount().axis()).fma(toFront, axes.forward()).fma(toRight, axes.right());
+    }
+
+    /**
+     * Se algo segura a torcao dos rotores com eles em potencia plena: rotores contrarios que se anulam, ou um rotor de
+     * cauda que empurra de lado com forca bastante, com folga para ainda virar.
+     */
+    boolean yawHeld(Vector3dc center, double density) {
+        Vector3d down = axes.down();
+        double twist = 0.0;
+        double hold = 0.0;
+        double scale = 0.0;
+        for (Engine e : parts.engines()) {
+            double t = e.fullTorque(center, density).dot(down);
+            scale = Math.max(scale, Math.abs(t));
+            if (e.duty() == Engine.Duty.LIFT) {
+                twist += t;
+            } else if (e.duty() == Engine.Duty.YAW) {
+                hold += Math.abs(t);
+            }
+        }
+        return Math.abs(twist) <= YAW_SLACK * scale || hold >= YAW_MARGIN * Math.abs(twist);
     }
 
     /** Se o rotor consegue manter o helicoptero nivelado e ainda sobra inclinacao do disco para pilotar. */

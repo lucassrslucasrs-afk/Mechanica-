@@ -287,6 +287,8 @@ public final class VehicleBuilder {
         OPEN_HULL,
         /** Submarino que boia mesmo com os tanques cheios. */
         TOO_LIGHT,
+        /** Rotor sozinho torce o helicoptero e nada o segura: falta rotor de cauda, ou um segundo rotor girando ao contrario. */
+        NO_TAIL_ROTOR,
         /** O peso esta longe do eixo do rotor: inclinar o disco nao basta para segurar o helicoptero nivelado. */
         ROTOR_OFF_CENTER,
         /** Nave que nao se ergue: faltam propulsores para cima. */
@@ -428,7 +430,8 @@ public final class VehicleBuilder {
             return !hover.lifts(mass) ? Advice.WEAK_LIFT : vehicle.parts().gyros() == 0 ? Advice.NO_GYRO : hover.balanced(mass) ? Advice.NONE : Advice.LIFT_OFF_CENTER;
         }
         if (vehicle.kind() == VehicleKind.HELICOPTER) {
-            return vehicle.balanced(mass.center(), AirState.SEA_LEVEL_DENSITY) ? Advice.NONE : Advice.ROTOR_OFF_CENTER;
+            return !vehicle.yawHeld(mass.center(), AirState.SEA_LEVEL_DENSITY) ? Advice.NO_TAIL_ROTOR
+                    : vehicle.balanced(mass.center(), AirState.SEA_LEVEL_DENSITY) ? Advice.NONE : Advice.ROTOR_OFF_CENTER;
         }
         if (vehicle.kind() != VehicleKind.AIRPLANE) {
             return Advice.NONE;
@@ -491,9 +494,17 @@ public final class VehicleBuilder {
             }
             Face push = thrust(b);
             Vector3d axis = vector(push);
-            double d = b.propeller().diameter();
-            double watts = b.propeller().maxWatts() * e.getValue() / HALVES;
+            double d = b.propeller().diameterMeters();
             double pitch = Math.abs(axis.dot(axes.forward())) > 0.5 ? CRUISE_PITCH : HOVER_PITCH;
+            if (b.propeller() instanceof RotorSpec rotor) {
+                // um disco so, girando para um lado: a torcao do motor fica com o veiculo
+                double watts = rotor.maxWatts() * e.getValue();
+                double thrust = new Propeller(rotorSpec(rotor, pitch, 1.0)).staticThrust(watts, AirState.SEA_LEVEL_DENSITY);
+                out.add(new Engine(new RotorMount(new Propeller(rotorSpec(rotor, pitch, INERTIA_PER_THRUST * thrust * d * d)), center(e.getKey()), axis, rotor.reversed()), watts, axes));
+                used.add(e.getKey());
+                continue;
+            }
+            double watts = b.propeller().maxWatts() * e.getValue() / HALVES;
             double thrust = new Propeller(spec(d, pitch, 1.0)).staticThrust(watts, AirState.SEA_LEVEL_DENSITY);
             PropellerSpec half = spec(d, pitch, INERTIA_PER_THRUST * thrust * d * d);
             // dois pares de pas em sentidos opostos: um anula a reacao do outro, e a diferenca entre eles vira o veiculo
@@ -513,9 +524,9 @@ public final class VehicleBuilder {
         SortedMap<GridPos, Double> shares = new TreeMap<>();
         lines.stream().filter(l -> !l.jammed()).forEach(l -> l.propellers().forEach(p -> shares.put(p, l.share())));
         shares.forEach((pos, share) -> {
-            PropellerSize size = blocks.get(pos).propeller();
+            Rotor size = blocks.get(pos).propeller();
             if (size.marine()) {
-                out.add(new Screw(center(pos), axes.forward(), size.maxWatts() * share, size.diameter()));
+                out.add(new Screw(center(pos), axes.forward(), size.maxWatts() * share, size.diameterMeters()));
                 used.add(pos);
             }
         });
@@ -545,6 +556,12 @@ public final class VehicleBuilder {
 
     private List<Vector3dc> ballast() {
         return blocks.entrySet().stream().filter(e -> e.getValue().kind() == VehicleBlock.Kind.BALLAST).<Vector3dc>map(e -> center(e.getKey())).toList();
+    }
+
+    /** Rotor de pas avulsas: o numero e a largura delas sao as de verdade. */
+    private static PropellerSpec rotorSpec(RotorSpec r, double pitch, double inertia) {
+        double d = r.diameterMeters();
+        return new PropellerSpec(d, pitch * d, r.blades(), r.blade().chordRatio() * d, inertia, MAX_RPM);
     }
 
     private static PropellerSpec spec(double diameter, double pitch, double inertia) {

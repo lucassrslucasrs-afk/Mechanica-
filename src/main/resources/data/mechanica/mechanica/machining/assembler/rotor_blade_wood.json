@@ -1,0 +1,21 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "minecraft:stick",
+      "count": 4
+    },
+    {
+      "item": "minecraft:leather",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:rotor_blade_wood",
+      "count": 2
+    }
+  ],
+  "energy_j": 10000.0,
+  "tolerance_mm": 0.2
+}

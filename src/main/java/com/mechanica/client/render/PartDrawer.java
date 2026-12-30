@@ -10,6 +10,7 @@ import com.mechanica.structures.minecraft.AirfoilBlock;
 import com.mechanica.structures.minecraft.AssembledEngineBlock;
 import com.mechanica.structures.minecraft.CockpitBlock;
 import com.mechanica.structures.minecraft.PropellerBlock;
+import com.mechanica.structures.minecraft.RotorHubBlock;
 import com.mechanica.structures.minecraft.ScrewBlock;
 import com.mechanica.structures.minecraft.VehicleEngineBlock;
 import com.mechanica.structures.minecraft.SuspensionBlock;
@@ -109,6 +110,9 @@ public final class PartDrawer {
         event.register(location(CableRenderer.STUB));
         event.register(location(ScrewPistonRenderer.HEAD));
         event.register(location(ScrewPistonRenderer.ROD));
+        for (com.mechanica.structures.vehicle.RotorSpec.Blade b : com.mechanica.structures.vehicle.RotorSpec.Blade.values()) {
+            event.register(location("rotor_blade_" + b.name().toLowerCase(java.util.Locale.ROOT)));
+        }
     }
 
     private static ModelResourceLocation location(String model) {
@@ -208,6 +212,10 @@ public final class PartDrawer {
     }
 
     private static void draw(BlockState state, boolean odd, double shaft, double work, PoseStack poses, MultiBufferSource buffers, int light, int overlay, double distance) {
+        if (state.getBlock() instanceof RotorHubBlock) {
+            blades(state, shaft, poses, buffers, light, overlay, distance);
+            return;
+        }
         ResourceLocation id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
         List<MovingPart> parts = id.getNamespace().equals(MechanicaConstants.MOD_ID) ? MovingParts.of(shape(id.getPath(), state)) : List.of();
         if (parts.isEmpty()) {
@@ -397,6 +405,33 @@ public final class PartDrawer {
             poses.scale(scale, scale, 1.0F);
             poses.translate(-0.5F, -0.5F, 0.0F);
         }
+    }
+
+    /** Comprimento da pa no desenho, do meio do bloco a ponta (blocos). */
+    private static final float DRAWN_BLADE = 1.5F;
+
+    /** As pas do cubo, cada uma no seu angulo, esticadas ate o comprimento do tipo, girando com o eixo. */
+    private static void blades(BlockState state, double angle, PoseStack poses, MultiBufferSource buffers, int light, int overlay, double distance) {
+        int n = state.getValue(RotorHubBlock.BLADES);
+        if (n == 0) {
+            return;
+        }
+        Quaternionf turned = rotation(state);
+        float spin = (float) (angle * sign(Motion.spin(Motion.Axis.Z, 8, 8, 8, 1.0), turned));
+        float stretch = (0.5F + RotorHubBlock.blade(state).length()) / DRAWN_BLADE;
+        String model = "rotor_blade_" + RotorHubBlock.blade(state).name().toLowerCase(java.util.Locale.ROOT);
+        poses.pushPose();
+        around(poses, turned);
+        for (int i = 0; i < n; i++) {
+            poses.pushPose();
+            poses.translate(0.5F, 0.5F, 0.5F);
+            poses.mulPose(new Quaternionf().rotationZ(spin + (float) (i * 2.0 * Math.PI / n)));
+            poses.scale(stretch, 1.0F, 1.0F);
+            poses.translate(-0.5F, -0.5F, -0.5F);
+            model(model, poses, buffers, 1.0F, 1.0F, 1.0F, light, overlay, distance);
+            poses.popPose();
+        }
+        poses.popPose();
     }
 
     /** A junta cardan tem dois desenhos: virando de lado e virando para cima, que de ponta-cabeca vira para baixo. */

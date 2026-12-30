@@ -79,6 +79,7 @@ import com.mechanica.structures.minecraft.HornBlock;
 import com.mechanica.structures.minecraft.ModularChassisBlock;
 import com.mechanica.structures.minecraft.PhysicsCoreBlock;
 import com.mechanica.structures.minecraft.PropellerBlock;
+import com.mechanica.structures.minecraft.RotorHubBlock;
 import com.mechanica.structures.minecraft.RadiatorBlock;
 import com.mechanica.structures.minecraft.RudderBlock;
 import com.mechanica.structures.minecraft.ScrewBlock;
@@ -307,6 +308,9 @@ public final class ModBlocks {
     public static final DeferredBlock<TrunkBlock> CAR_TRUNK = REGISTER.registerBlock("car_trunk", TrunkBlock::new,
             vehicle());
     public static final DeferredBlock<PropellerBlock> PROPELLER = REGISTER.registerBlock("propeller", PropellerBlock::new,
+            vehicle());
+    /** Cubo de rotor: as pas entram uma a uma. */
+    public static final DeferredBlock<RotorHubBlock> ROTOR_HUB = REGISTER.registerBlock("rotor_hub", RotorHubBlock::new,
             vehicle());
     public static final DeferredBlock<AirfoilBlock> WING = REGISTER.registerBlock("wing", AirfoilBlock::new,
             vehicle());
