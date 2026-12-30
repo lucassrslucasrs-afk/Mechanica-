@@ -1,6 +1,7 @@
 package com.mechanica.structures.vehicle;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.mechanica.api.network.Face;
@@ -156,6 +157,41 @@ class AirplaneTest {
         assertEquals(0, a.dihedralDeg(), 1e-6);
         assertTrue(a.pitch() > 0 && a.yaw() > 0 && a.roll() >= 0 && a.marginMeters() > 0, a.toString());
         assertTrue(a.stallSpeed() > 10 && a.stallSpeed() < 40);
+    }
+
+    /** As asas dizem quanto o aviao pode levar: peso demais avisa ao montar; voando, o esforco cresce com o peso e com a manobra. */
+    @Test
+    void theWingsSetTheMaximumWeightAndFeelEveryPull() {
+        VehicleBuilderTest.Craft light = twin(true, 500, 7);
+        assertEquals(48 * AirframeLoad.KG_PER_M2, light.vehicle.maxTakeoffKg(), 1e-9);
+        VehicleSheet.Airframe sheet = VehicleSheet.airframe(light.vehicle, light.mass, light.drag);
+        assertEquals(light.vehicle.maxTakeoffKg() - light.mass.massKg(), sheet.payloadKg(), 1e-6);
+        assertTrue(sheet.payloadKg() > 0, sheet.toString());
+        VehicleBuilderTest.Craft heavy = twin(true, 500 + sheet.payloadKg() + 500, 7);
+        assertEquals(VehicleBuilder.Advice.TOO_HEAVY_FOR_WINGS, VehicleBuilder.advice(heavy.vehicle, heavy.mass, heavy.drag));
+        // em voo reto, o esforco e o peso sobre o que a asa aguenta no limite
+        double[] level = new double[2];
+        VehicleBuilderTest.Craft[] both = {light, twin(true, 500 + 0.5 * sheet.payloadKg(), 7)};
+        for (int k = 0; k < 2; k++) {
+            VehicleBuilderTest.Craft c = both[k];
+            c.body.moveTo(new BodyState(new Vector3d(0, 300, 0), new Quaterniond(), new Vector3d(c.vehicle.axes().forward()).mul(45), new Vector3d()));
+            c.run(0, 0, 1, 12);
+            level[k] = c.vehicle.instruments().strain();
+            double expected = c.mass.massKg() / (AirframeLoad.LIMIT_G * c.vehicle.maxTakeoffKg());
+            assertEquals(expected, level[k], 0.35 * expected, "voo reto: " + c.vehicle.instruments());
+            assertFalse(c.vehicle.instruments().warnings().contains(VehicleState.Warning.AIRFRAME_LIMIT));
+        }
+        assertTrue(level[1] > level[0]);
+        // muito depressa (430 km/h) e de nariz para cima: a asa passa do limite e o painel avisa
+        VehicleBuilderTest.Craft c = light;
+        Vector3d right = new Vector3d(c.vehicle.axes().forward()).cross(c.vehicle.axes().up());
+        c.body.moveTo(new BodyState(new Vector3d(0, 300, 0), new Quaterniond().fromAxisAngleRad(right.x, right.y, right.z, Math.toRadians(12)), new Vector3d(c.vehicle.axes().forward()).mul(120), new Vector3d()));
+        boolean warned = false;
+        for (int i = 0; i < 6; i++) {
+            c.run(0, 0, 1, 0.05);
+            warned |= c.vehicle.instruments().warnings().contains(VehicleState.Warning.AIRFRAME_LIMIT);
+        }
+        assertTrue(warned, "" + c.vehicle.instruments());
     }
 
     /** Peso demais na cauda: o centro de massa passa da asa, o aviao avisa, e no ar o nariz foge sem que nada o segure. */

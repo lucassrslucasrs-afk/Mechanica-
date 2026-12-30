@@ -85,7 +85,9 @@ public enum VehicleState {
         /** Peso demais numa esteira. */
         WEAK_TRACK,
         /** Esteira quase no fim. */
-        WORN_TRACK
+        WORN_TRACK,
+        /** A asa chegou ao fator de carga que aguenta: manobra forte demais para o peso. */
+        AIRFRAME_LIMIT
     }
 
     public String translationKey() {

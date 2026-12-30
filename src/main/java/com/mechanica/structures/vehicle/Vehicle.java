@@ -158,8 +158,13 @@ public final class Vehicle {
     private double trim;
     /** O que o desenho do aviao permite de ajuda, e a massa para a qual foi medido. */
     private StabilityAnalysis stability;
+    /** Esforco na asa agora (1 = no limite) e o peso maximo dela. */
+    private double airStress = Double.NaN;
+    private double maxTakeoff = Double.NaN;
     /** Velocidade em que a estabilidade e medida (m/s). */
     private static final double CRUISE = 25.0;
+    /** Tempo para o esforco mostrado alcancar o de verdade (s). */
+    private static final double STRESS_SMOOTHING = 0.3;
     private double stabilityKg = Double.NaN;
     private Instruments instruments;
     private double effort;
@@ -696,7 +701,7 @@ public final class Vehicle {
         if (kind == VehicleKind.SUBMARINE && ballast.level() == 1.0 && !around.submerged() && Math.abs(body.velocity().y()) < SETTLED_SPEED) {
             warnings.add(VehicleState.Warning.TOO_LIGHT);
         }
-        if (fly(body, keys, now, air, running() && supplyWatts > 0.0, seconds) && !grounded) {
+        if (fly(body, keys, now, air, running() && supplyWatts > 0.0, warnings, seconds) && !grounded) {
             warnings.add(VehicleState.Warning.STALL);
         }
         // raiz: um decimo da potencia ja se ouve bem
@@ -887,10 +892,23 @@ public final class Vehicle {
     }
 
     /** @return verdadeiro se alguma asa estolou em velocidade de voo */
-    private boolean fly(RigidBody body, PilotKeys keys, AttitudeReading now, AirState air, boolean powered, double seconds) {
+    private boolean fly(RigidBody body, PilotKeys keys, AttitudeReading now, AirState air, boolean powered, EnumSet<VehicleState.Warning> warningsNow, double seconds) {
         boolean stalled = false;
+        double lift = 0.0;
+        Vector3d up = body.orientation().transform(new Vector3d(axes.up()), new Vector3d());
         for (LiftingSurface s : parts.wings()) {
-            stalled |= s.load(body, air).stalled();
+            LiftingSurface.Load l = s.load(body, air);
+            stalled |= l.stalled();
+            lift += l.force().dot(up);
+        }
+        if (kind == VehicleKind.AIRPLANE) {
+            maxTakeoff = Double.isNaN(maxTakeoff) ? AirframeLoad.maxTakeoffKg(parts.wings(), axes) : maxTakeoff;
+            double stress = AirframeLoad.stress(lift, maxTakeoff);
+            // o painel mostra o esforco suavizado; o aviso vem do de agora
+            airStress = Double.isNaN(airStress) ? stress : airStress + (stress - airStress) * Math.min(1.0, seconds / STRESS_SMOOTHING);
+            if (stress > 1.0) {
+                warningsNow.add(VehicleState.Warning.AIRFRAME_LIMIT);
+            }
         }
         if (parts.controls() != null) {
             // nos demais tipos os lados viram, e nao inclinam
@@ -943,6 +961,11 @@ public final class Vehicle {
             stabilityKg = body.massKg();
         }
         return stability;
+    }
+
+    /** Peso maximo de decolagem que as asas aguentam (kg); zero se nao for aviao. */
+    public double maxTakeoffKg() {
+        return kind == VehicleKind.AIRPLANE ? AirframeLoad.maxTakeoffKg(parts.wings(), axes) : 0.0;
     }
 
     /** Envergadura: de uma ponta a outra das asas deitadas (m). */
@@ -1585,7 +1608,7 @@ public final class Vehicle {
         VehicleState state = cranking() ? VehicleState.STARTING : !running() ? VehicleState.OFF : spool < 1.0 ? VehicleState.STARTING
                 : body.velocity().length() < MOVING_SPEED ? VehicleState.READY : VehicleState.OPERATING;
         instruments = new Instruments(kind, state, warnings, speed, altitude, body.velocity().y(), heading < 0.0 ? heading + 360.0 : heading,
-                Math.toDegrees(now.pitch()), Math.toDegrees(now.roll()), throttle, watts / 1000.0, Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN, revs(body), kind == VehicleKind.SUBMARINE ? ballast.level() : Double.NaN, course() == null ? Double.NaN : Math.hypot(course().x() - body.position().x(), course().z() - body.position().z()), flight, new GearReading(gearbox.reading().gear(), gearbox.reading().automatic(), gearbox.reading().released(), locked, parked), parts.wheels().isEmpty() ? Double.NaN : frame.ratio(), worstTire(), springs, hasAir() ? pressure : hasStruts() ? struts : Double.NaN, ride, brakeHeat, oil == null ? OilReading.NONE : oil.reading());
+                Math.toDegrees(now.pitch()), Math.toDegrees(now.roll()), throttle, watts / 1000.0, Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN, revs(body), kind == VehicleKind.SUBMARINE ? ballast.level() : Double.NaN, course() == null ? Double.NaN : Math.hypot(course().x() - body.position().x(), course().z() - body.position().z()), flight, new GearReading(gearbox.reading().gear(), gearbox.reading().automatic(), gearbox.reading().released(), locked, parked), kind == VehicleKind.AIRPLANE ? airStress : parts.wheels().isEmpty() ? Double.NaN : frame.ratio(), worstTire(), springs, hasAir() ? pressure : hasStruts() ? struts : Double.NaN, ride, brakeHeat, oil == null ? OilReading.NONE : oil.reading());
     }
 
     /** Giro do motor de um carro: preso as rodas, segue a velocidade; solto ou parado, o acelerador. */

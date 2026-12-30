@@ -352,8 +352,8 @@ final class VehicleHud {
         if (i.kind() == VehicleKind.CRAFT && !Double.isNaN(i.course())) {
             rows.add(new Small(Icon.AUTOPILOT, Math.round(i.course()) + "°", "", ACTIVE, Double.NaN, 0));
         }
-        if (i.kind().drives() && i.strain() > 1.0) {
-            rows.add(new Small(Icon.FRAME, "", Math.round(100.0 * i.strain()) + "%", ALERT, 1.0, ALERT));
+        if ((i.kind().drives() || i.kind() == VehicleKind.AIRPLANE) && i.strain() > 1.0) {
+            rows.add(new Small(i.kind() == VehicleKind.AIRPLANE ? Icon.WING : Icon.FRAME, "", Math.round(100.0 * i.strain()) + "%", ALERT, 1.0, ALERT));
         }
         if (i.warnings().contains(VehicleState.Warning.HOT_BRAKES)) {
             rows.add(new Small(Icon.BRAKE, "", Math.round(100.0 * i.brakes()) + "%", ALERT, i.brakes(), ALERT));
@@ -509,6 +509,9 @@ final class VehicleHud {
         }
         if (g.parked()) {
             engine.add(new Line(Icon.PARK, Component.translatable("vehicle.mechanica.parked", VehicleInput.PARK.getTranslatedKeyMessage()), ALERT));
+        }
+        if (i.kind() == VehicleKind.AIRPLANE && i.strain() > SHOWN_STRAIN) {
+            body.add(new Line(Icon.WING, Component.translatable("vehicle.mechanica.wing_strain", Math.round(100.0 * i.strain())), i.strain() > 1.0 ? ALERT : NORMAL, ease("strain", i.strain()), i.strain() > 1.0 ? ALERT : LOAD));
         }
         if (i.kind().drives() && i.strain() > SHOWN_STRAIN) {
             body.add(new Line(Icon.FRAME, Component.translatable("vehicle.mechanica.strain", Math.round(100.0 * i.strain())), i.strain() > 1.0 ? ALERT : NORMAL, ease("strain", i.strain()), i.strain() > 1.0 ? ALERT : LOAD));

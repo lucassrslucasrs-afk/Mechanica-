@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.state.properties.Property;
 /** O que serve no lugar de que. Igual nos dois lados: a tela mostra, e o servidor confere de novo. */
 public final class PartSwap {
     /** Troca-se uma peca por outra da mesma familia, que encaixa no mesmo lugar. */
-    private enum Family { WHEEL, TRACK, CHASSIS, ENGINE, MOTOR, TRANSMISSION, DIFFERENTIAL, STEERING, BODY, LIGHT, BATTERY, RADIATOR }
+    private enum Family { WHEEL, TRACK, CHASSIS, ENGINE, MOTOR, TRANSMISSION, DIFFERENTIAL, STEERING, BODY, LIGHT, BATTERY, RADIATOR, ROTOR, WING }
 
     public enum Fit {
         /** Nao e peca disto. */
@@ -32,7 +32,7 @@ public final class PartSwap {
     }
 
     /** Propriedades que passam da peca velha para a nova, alem das direcoes. */
-    private static final Set<String> KEPT = Set.of("axis", "color", "upright", "turn", "finish", "north", "south", "east", "west", "up", "down");
+    private static final Set<String> KEPT = Set.of("axis", "color", "upright", "tilt", "turn", "finish", "north", "south", "east", "west", "up", "down");
 
     private PartSwap() {}
 
@@ -46,7 +46,8 @@ public final class PartSwap {
         return b instanceof ChassisBlock ? Family.CHASSIS : b instanceof VehicleEngineBlock || b instanceof AssembledEngineBlock ? Family.ENGINE : b instanceof AssembledMotorBlock ? Family.MOTOR
                 : b instanceof SpeedControllerBlock || b instanceof ClutchBlock || b instanceof GearCaseBlock ? Family.TRANSMISSION : b instanceof DifferentialBlock ? Family.DIFFERENTIAL
                 : b instanceof SteeringRodBlock || b instanceof SteeringBoxBlock ? Family.STEERING : b instanceof BodyPanelBlock || b instanceof TrimBlock ? Family.BODY
-                : b instanceof HeadlightBlock || b instanceof TailLightBlock ? Family.LIGHT : b instanceof BatteryBlock ? Family.BATTERY : b instanceof RadiatorBlock ? Family.RADIATOR : null;
+                : b instanceof HeadlightBlock || b instanceof TailLightBlock ? Family.LIGHT : b instanceof BatteryBlock ? Family.BATTERY : b instanceof RadiatorBlock ? Family.RADIATOR
+                : b instanceof PropellerBlock || b instanceof RotorHubBlock ? Family.ROTOR : b instanceof AirfoilBlock ? Family.WING : null;
     }
 
     public static Fit check(BlockState state, ItemStack stack) {
@@ -63,6 +64,13 @@ public final class PartSwap {
         }
         if (stack.getItem() instanceof BrakeItem) {
             return wheel ? Fit.FITS : Fit.UNRELATED;
+        }
+        if (stack.getItem() instanceof RotorBladeItem blade) {
+            if (!(b instanceof RotorHubBlock)) {
+                return Fit.UNRELATED;
+            }
+            int n = state.getValue(RotorHubBlock.BLADES);
+            return n < com.mechanica.structures.vehicle.RotorSpec.MAX_BLADES && (n == 0 || RotorHubBlock.blade(state) == blade.blade()) ? Fit.FITS : Fit.WRONG;
         }
         if (stack.getItem() instanceof TrackItem) {
             return !wheel ? Fit.UNRELATED : b instanceof TrackBlock ? Fit.FITS : Fit.WRONG;

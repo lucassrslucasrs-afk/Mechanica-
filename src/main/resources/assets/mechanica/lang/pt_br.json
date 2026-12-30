@@ -1371,6 +1371,14 @@
   "vehicle.mechanica.rotor.full": "Já tem %s pás",
   "vehicle.mechanica.rotor.normal": "no sentido normal",
   "vehicle.mechanica.rotor.reversed": "ao contrário",
+  "material.mechanica.use.rotor_blade_wood": "Encaixar no cubo de rotor: de 2 a 6 pás do mesmo tipo",
+  "material.mechanica.use.rotor_blade_steel": "Encaixar no cubo de rotor: de 2 a 6 pás do mesmo tipo",
+  "material.mechanica.use.rotor_blade_composite": "Encaixar no cubo de rotor: de 2 a 6 pás do mesmo tipo",
+  "vehicle.mechanica.warning.airframe_limit": "ASA NO LIMITE: puxe menos o manche ou leve menos peso",
+  "vehicle.mechanica.advice.too_heavy_for_wings": "Peso demais para as asas: tire carga ou ponha mais asa. A oficina mostra o peso máximo. Desmonte com G",
+  "vehicle.mechanica.wing_strain": "Esforço na asa: %s%%",
+  "workshop.mechanica.sheet.takeoff": "Peso máximo",
+  "workshop.mechanica.sheet.payload": "Carga útil",
   "manual.mechanica.power": "Motor, eixo e máquina",
   "manual.mechanica.power.1": "Tudo começa num motor a combustível. O eixo dele sai por trás, do lado oposto ao da fornalha.",
   "manual.mechanica.power.2": "Eixos levam a rotação em linha reta. Sem encostar ponta com ponta, nada gira.",
@@ -1564,7 +1572,7 @@
   "manual.mechanica.wingshape.2": "Agachado com a mão vazia, a asa inclina. Pontas para cima dos dois lados (diedro): numa derrapada, o avião se endireita sozinho.",
   "manual.mechanica.wingshape.3": "Cauda em V: duas superfícies a 45 graus fazem de profundor e de leme ao mesmo tempo, sem deriva em pé.",
   "manual.mechanica.wingshape.4": "Asa enflechada: pontas mais para trás. Sustenta menos por grau e estola mais tarde, e o centro de sustentação recua.",
-  "manual.mechanica.wingshape.5": "O peso precisa ficar um pouco à frente da asa. Na oficina, a ficha mostra envergadura, diedro, margem estática e se o avião é estável; peso atrás demais e ele empina sem controle.",
+  "manual.mechanica.wingshape.5": "O peso precisa ficar um pouco à frente da asa. Na oficina, a ficha mostra envergadura, diedro, margem estática, se o avião é estável e o peso máximo: cada metro quadrado de asa leva 200 kg. Peso atrás demais e ele empina sem controle.",
   "manual.mechanica.jet": "Um jato",
   "manual.mechanica.jet.1": "A fuselagem e o trem são como os do bimotor. A asa fica mais atrás, porque os motores também vão atrás. Bico e cauda inclinados deixam o ar escorregar.",
   "manual.mechanica.jet.2": "Ponha o motor a jato vazio olhando para a frente do avião: a entrada de ar fica para lá. Ele empurra sozinho: não leva eixo, engrenagem nem hélice.",
@@ -2382,8 +2390,5 @@
   "catalog.mechanica.search": "Buscar",
   "catalog.mechanica.open": "Catálogo",
   "catalog.mechanica.lessons": "Lição",
-  "catalog.mechanica.hint": "Shift + %s: catálogo",
-  "material.mechanica.use.rotor_blade_wood": "Encaixar no cubo de rotor: de 2 a 6 pás do mesmo tipo",
-  "material.mechanica.use.rotor_blade_steel": "Encaixar no cubo de rotor: de 2 a 6 pás do mesmo tipo",
-  "material.mechanica.use.rotor_blade_composite": "Encaixar no cubo de rotor: de 2 a 6 pás do mesmo tipo"
+  "catalog.mechanica.hint": "Shift + %s: catálogo"
 }

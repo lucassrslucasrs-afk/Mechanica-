@@ -503,6 +503,12 @@ Nada é escolhido num menu: o jogo lê o formato dos blocos.
 - **Estabilidade de verdade:** a ajuda do painel só suaviza o que o ar já faz. Peso atrás da asa (margem estática negativa) e o nariz foge, sem piloto automático para segurar; sem deriva, o avião não se alinha com o vento.
 - **Na oficina:** a ficha mostra envergadura, área, alongamento, enflechamento, diedro, estol, margem estática e se é estável em arfagem, rolagem e guinada.
 
+### Peso e carga
+- **Peso máximo:** quem segura o avião no ar é a asa principal. Cada metro quadrado dela (um bloco de asa curva) leva 200 kg. A ficha da oficina mostra o peso máximo e a carga útil que ainda cabe; passou disso, o jogo avisa ao montar.
+- **Esforço na asa:** a asa aguenta 3,8 vezes o peso máximo. Voando reto e cheio, ela trabalha a uns 26%; uma curva fechada ou puxar o manche com muita velocidade aperta mais. O painel mostra o esforço quando passa de 30%, e acima de 100% avisa "ASA NO LIMITE".
+- **Passageiros, carga e combustível** contam pelo que pesam: assentos, baús, caixas de frete e tanques entram no peso e saem da carga útil.
+- **Trocar peças na oficina:** motor por motor, hélice por cubo de rotor (as pás voltam para você), asa por superfície de controle mantendo a inclinação, e pás encaixadas no cubo. A transmissão (eixos, caixas e juntas) é peça separada do motor.
+
 ### Jatos
 - **Montar o motor:** ponha o bloco olhando para a frente do avião, porque a entrada de ar fica para onde você olha. Depois clique com ventoinha, compressor, câmara de combustão, turbina, alimentador e ignição, nessa ordem. O turbofan leva 4, 4, 3, 4, 2 e 2.
 - **Ligar:** ele não leva eixo nem hélice. Basta estar preso ao veículo. Parado no chão, fora de um veículo, não faz nada.

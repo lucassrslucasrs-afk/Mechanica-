@@ -1371,6 +1371,14 @@
   "vehicle.mechanica.rotor.full": "Already has %s blades",
   "vehicle.mechanica.rotor.normal": "the normal way",
   "vehicle.mechanica.rotor.reversed": "the other way",
+  "material.mechanica.use.rotor_blade_wood": "Fits the rotor hub: 2 to 6 blades of one type",
+  "material.mechanica.use.rotor_blade_steel": "Fits the rotor hub: 2 to 6 blades of one type",
+  "material.mechanica.use.rotor_blade_composite": "Fits the rotor hub: 2 to 6 blades of one type",
+  "vehicle.mechanica.warning.airframe_limit": "WING AT ITS LIMIT: pull less or carry less weight",
+  "vehicle.mechanica.advice.too_heavy_for_wings": "Too heavy for the wings: remove cargo or add more wing. The workshop shows the maximum weight. Disassemble with G",
+  "vehicle.mechanica.wing_strain": "Wing load: %s%%",
+  "workshop.mechanica.sheet.takeoff": "Max takeoff weight",
+  "workshop.mechanica.sheet.payload": "Payload",
   "manual.mechanica.power": "Engine, shaft and machine",
   "manual.mechanica.power.1": "Everything starts with a fuel engine. Its shaft comes out of the back, opposite the firebox.",
   "manual.mechanica.power.2": "Shafts carry rotation in a straight line. Nothing turns unless their ends touch.",
@@ -1564,7 +1572,7 @@
   "manual.mechanica.wingshape.2": "Sneak-click with an empty hand to tilt the wing. Tips up on both sides (dihedral): in a sideslip the plane levels itself.",
   "manual.mechanica.wingshape.3": "V-tail: two surfaces at 45 degrees work as elevator and rudder at once, with no upright fin.",
   "manual.mechanica.wingshape.4": "Swept wing: tips further back. It lifts less per degree and stalls later, and the centre of lift moves back.",
-  "manual.mechanica.wingshape.5": "The weight must sit a little ahead of the wing. In the workshop the sheet shows span, dihedral, static margin and stability; too much weight at the back and it pitches up out of control.",
+  "manual.mechanica.wingshape.5": "The weight must sit a little ahead of the wing. In the workshop the sheet shows span, dihedral, static margin, stability and maximum weight: each square metre of wing carries 200 kg. Too much weight at the back and it pitches up out of control.",
   "manual.mechanica.jet": "A jet",
   "manual.mechanica.jet.1": "The body and gear are like the twin. The wing sits further back, because the engines go at the back too. A sloped nose and tail let the air slip past.",
   "manual.mechanica.jet.2": "Place the empty jet engine while facing the front of the plane: its intake goes that way. It pushes by itself: no shaft, gears or propeller.",
@@ -2382,8 +2390,5 @@
   "catalog.mechanica.search": "Search",
   "catalog.mechanica.open": "Catalogue",
   "catalog.mechanica.lessons": "Lesson",
-  "catalog.mechanica.hint": "Shift + %s: catalogue",
-  "material.mechanica.use.rotor_blade_wood": "Fits the rotor hub: 2 to 6 blades of one type",
-  "material.mechanica.use.rotor_blade_steel": "Fits the rotor hub: 2 to 6 blades of one type",
-  "material.mechanica.use.rotor_blade_composite": "Fits the rotor hub: 2 to 6 blades of one type"
+  "catalog.mechanica.hint": "Shift + %s: catalogue"
 }

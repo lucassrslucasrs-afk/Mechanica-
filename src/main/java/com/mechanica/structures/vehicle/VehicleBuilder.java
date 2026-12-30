@@ -287,6 +287,8 @@ public final class VehicleBuilder {
         OPEN_HULL,
         /** Submarino que boia mesmo com os tanques cheios. */
         TOO_LIGHT,
+        /** Mais peso que as asas aguentam: tire carga ou ponha mais asa. */
+        TOO_HEAVY_FOR_WINGS,
         /** Rotor sozinho torce o helicoptero e nada o segura: falta rotor de cauda, ou um segundo rotor girando ao contrario. */
         NO_TAIL_ROTOR,
         /** O peso esta longe do eixo do rotor: inclinar o disco nao basta para segurar o helicoptero nivelado. */
@@ -442,6 +444,9 @@ public final class VehicleBuilder {
                 vehicle.axes().up(), CRUISE_SPEED, AirState.SEA_LEVEL_DENSITY);
         if (tips(vehicle, mass)) {
             return Advice.TIPS_OVER;
+        }
+        if (mass.massKg() > vehicle.maxTakeoffKg()) {
+            return Advice.TOO_HEAVY_FOR_WINGS;
         }
         return !s.pitchStable() ? Advice.WING_TOO_FAR_FORWARD : !s.yawStable() ? Advice.NEEDS_FIN : Advice.NONE;
     }

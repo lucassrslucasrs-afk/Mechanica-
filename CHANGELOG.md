@@ -2,6 +2,7 @@
 
 ## Em desenvolvimento
 
+- Aeronaves, módulo 3 (carga e estrutura): a asa principal define o peso máximo de decolagem (200 kg por m²) e a ficha da oficina mostra peso máximo e carga útil. Peso demais avisa ao montar. Em voo, o painel mostra o esforço na asa e avisa ao passar do fator de carga limite (3,8 g). Na oficina dá para trocar hélice por cubo de rotor, asa por superfície de controle e encaixar pás no cubo.
 - Aeronaves, módulo 2 (helicóptero de verdade): cubo de rotor com pás avulsas (madeira, aço e composta, de 2 a 6), que define o tamanho do disco e a potência que aguenta. Um rotor só torce o helicóptero: precisa de rotor de cauda (um cubo de lado, ligado ao motor) ou de um segundo rotor girando ao contrário, e o jogo avisa ao montar. A hélice antiga continua igual. Lição nova: "Rotor de verdade".
 - Aeronaves, módulo 1 (asas e cauda): asa e superfície de controle inclinam 22,5° e 45° para cada lado (diedro, anedro, cauda em V). Asa enflechada sustenta menos por grau e estola mais tarde; asas empilhadas perto uma da outra se atrapalham. A ajuda de voo agora depende da estabilidade do desenho: peso atrás da asa ou sem deriva, o avião diverge. A ficha da oficina mostra as medidas das asas e a estabilidade nos três eixos. Lição nova no manual: "O formato da asa".
 

@@ -337,6 +337,8 @@ public final class WorkshopScreen extends PanelScreen {
             line(lines, "sweep", air.sweepDeg(), number(air.sweepDeg(), 0) + "°", false);
             line(lines, "dihedral", air.dihedralDeg(), number(air.dihedralDeg(), 0) + "°", air.roll() < 0);
             line(lines, "stall", air.stallSpeed(), Double.isFinite(air.stallSpeed()) ? number(3.6 * air.stallSpeed(), 0) + " km/h" : "—", !Double.isFinite(air.stallSpeed()));
+            line(lines, "takeoff", air.maxTakeoffKg(), number(air.maxTakeoffKg() / 1000.0, 1) + " t", false);
+            line(lines, "payload", air.payloadKg(), number(air.payloadKg() / 1000.0, 2) + " t", air.payloadKg() < 0.0);
             line(lines, "margin", air.marginMeters(), number(air.marginMeters(), 1) + " m", air.pitch() < 0);
             lines.add(new Line(Component.translatable("workshop.mechanica.sheet.steady"), Component.translatable("workshop.mechanica.sheet.steady.axes",
                     steady(air.pitch()), steady(air.roll()), steady(air.yaw())).getString(), air.pitch() < 0 || air.yaw() < 0 || air.roll() < 0 ? BAD : TEXT));

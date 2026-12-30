@@ -62,15 +62,19 @@ public record VehicleSheet(VehicleKind kind, double massKg, double watts, double
      * @param stallSpeed abaixo disto a asa nao segura o peso (m/s)
      * @param marginMeters quanto o centro de sustentacao fica atras do de massa; negativo nao se sustenta
      * @param pitch, yaw, roll +1 o ar endireita sozinho, 0 neutro, -1 piora
+     * @param maxTakeoffKg o peso que as asas aguentam
+     * @param payloadKg o que ainda cabe ate esse peso; negativo se ja passou
      */
     public record Airframe(double spanMeters, double areaM2, double aspect, double sweepDeg, double dihedralDeg, double stallSpeed, double marginMeters,
-                           int pitch, int yaw, int roll) {
+                           int pitch, int yaw, int roll, double maxTakeoffKg, double payloadKg) {
+        public static final int SIZE = 12;
+
         public double[] values() {
-            return new double[] {spanMeters, areaM2, aspect, sweepDeg, dihedralDeg, stallSpeed, marginMeters, pitch, yaw, roll};
+            return new double[] {spanMeters, areaM2, aspect, sweepDeg, dihedralDeg, stallSpeed, marginMeters, pitch, yaw, roll, maxTakeoffKg, payloadKg};
         }
 
         public static Airframe of(double[] v) {
-            return new Airframe(v[0], v[1], v[2], v[3], v[4], v[5], v[6], (int) v[7], (int) v[8], (int) v[9]);
+            return new Airframe(v[0], v[1], v[2], v[3], v[4], v[5], v[6], (int) v[7], (int) v[8], (int) v[9], v[10], v[11]);
         }
     }
 
@@ -123,7 +127,7 @@ public record VehicleSheet(VehicleKind kind, double massKg, double watts, double
         double weight = mass.massKg() * Constants.STANDARD_GRAVITY;
         int roll = st.rollStable(weight, span) ? 1 : st.rollStiffness() < -0.05 * weight * span ? -1 : 0;
         return new Airframe(span, area, span * span / area, Math.toDegrees(sweep), Math.toDegrees(dihedral / area), Glide.stallSpeed(vehicle.parts(), still, axes, AirState.SEA_LEVEL_DENSITY),
-                st.marginMeters(), st.pitchStable() ? 1 : -1, st.yawStable() ? 1 : -1, roll);
+                st.marginMeters(), st.pitchStable() ? 1 : -1, st.yawStable() ? 1 : -1, roll, vehicle.maxTakeoffKg(), vehicle.maxTakeoffKg() - mass.massKg());
     }
 
     /**

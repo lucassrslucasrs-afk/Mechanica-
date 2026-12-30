@@ -86,7 +86,7 @@ public record WorkshopView(Map<BlockPos, BlockState> scene, Map<BlockPos, Intege
             int wheels = b.readVarInt();
             List<VehicleBuilder.Advice> problems = b.readCollection(ArrayList::new, c -> c.readEnum(VehicleBuilder.Advice.class));
             VehicleSheet.Airframe air = b.readOptional(c -> {
-                double[] a = new double[10];
+                double[] a = new double[VehicleSheet.Airframe.SIZE];
                 for (int i = 0; i < a.length; i++) {
                     a[i] = c.readDouble();
                 }
