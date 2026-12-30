@@ -43,5 +43,49 @@ public final class ClientConfig {
             .comment("Fumaca, vapor, faiscas e poeira das maquinas e dos veiculos.")
             .define("machineParticles", true);
 
+    public static final ModConfigSpec.BooleanValue HUD_FULL = BUILDER
+            .comment("Mostra sempre o painel completo do veiculo, sem precisar segurar Tab.")
+            .define("hudFull", false);
+
+    public static final ModConfigSpec.BooleanValue HUD_SPEED = BUILDER
+            .comment("Painel do veiculo: velocidade e marcha.")
+            .define("hudSpeed", true);
+
+    public static final ModConfigSpec.BooleanValue HUD_HEADING = BUILDER
+            .comment("Painel do veiculo: rumo e bussola.")
+            .define("hudHeading", true);
+
+    public static final ModConfigSpec.BooleanValue HUD_ALTITUDE = BUILDER
+            .comment("Painel do veiculo: altura, altitude, subida e profundidade.")
+            .define("hudAltitude", true);
+
+    public static final ModConfigSpec.BooleanValue HUD_ATTITUDE = BUILDER
+            .comment("Painel do veiculo: inclinacao (horizonte artificial).")
+            .define("hudAttitude", true);
+
+    public static final ModConfigSpec.BooleanValue HUD_THROTTLE = BUILDER
+            .comment("Painel do veiculo: acelerador e potencia.")
+            .define("hudThrottle", true);
+
+    public static final ModConfigSpec.BooleanValue HUD_FUEL = BUILDER
+            .comment("Painel do veiculo: combustivel, bateria e o tempo que resta (consumo).")
+            .define("hudFuel", true);
+
+    public static final ModConfigSpec.BooleanValue HUD_ENGINE = BUILDER
+            .comment("Painel do veiculo: giro, temperatura e estado do motor.")
+            .define("hudEngine", true);
+
+    public static final ModConfigSpec.BooleanValue HUD_STRUCTURE = BUILDER
+            .comment("Painel do veiculo: esforco na asa e no chassi, molas, pneus, freios e oleo.")
+            .define("hudStructure", true);
+
+    public static final ModConfigSpec.BooleanValue HUD_JOINTS = BUILDER
+            .comment("Painel do veiculo: juntas e bracos.")
+            .define("hudJoints", true);
+
+    public static final ModConfigSpec.BooleanValue HUD_ALERTS = BUILDER
+            .comment("Painel do veiculo: cartoes vermelhos de aviso.")
+            .define("hudAlerts", true);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 }

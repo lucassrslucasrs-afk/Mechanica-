@@ -120,7 +120,7 @@ final class VehicleHud {
         appear = Math.min(1.0, appear + step / ENTER);
         float fade = (float) (appear * appear * (3.0 - 2.0 * appear));
         Instruments i = entity.instruments();
-        boolean full = mc.options.keyPlayerList.isDown();
+        boolean full = mc.options.keyPlayerList.isDown() || ClientConfig.HUD_FULL.getAsBoolean();
         double depth = Math.max(0.0, entity.waterLevel() - entity.getBoundingBox().maxY);
         int slide = Math.round((1.0F - fade) * -16.0F);
         RenderSystem.enableBlend();
@@ -143,8 +143,8 @@ final class VehicleHud {
         }
         int top = MARGIN + EFFECT_ROW * (int) Math.min(2, mc.player.getActiveEffects().stream().map(e -> e.getEffect().value().isBeneficial()).distinct().count());
         int right = graphics.guiWidth() - MARGIN - slide;
-        int below = compass(graphics, mc, right - DIAL_SIZE, top, ease("heading", i.headingDegrees(), true), fade);
-        List<Line> arms = arms(entity, full);
+        int below = ClientConfig.HUD_HEADING.getAsBoolean() ? compass(graphics, mc, right - DIAL_SIZE, top, ease("heading", i.headingDegrees(), true), fade) : top - GAP * 2;
+        List<Line> arms = ClientConfig.HUD_JOINTS.getAsBoolean() ? arms(entity, full) : List.of();
         if (!arms.isEmpty()) {
             int w = full ? MIN_WIDTH : 0;
             for (Line l : arms) {
@@ -152,7 +152,9 @@ final class VehicleHud {
             }
             card(graphics, mc, arms, right - w, below + GAP * 2, w, fade, GLASS_TOP, GLASS_BOTTOM);
         }
-        warnings(graphics, mc, i, MARGIN + slide, fade);
+        if (ClientConfig.HUD_ALERTS.getAsBoolean()) {
+            warnings(graphics, mc, i, MARGIN + slide, fade);
+        }
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
@@ -313,25 +315,29 @@ final class VehicleHud {
         String state = i.state() == VehicleState.READY || i.state() == VehicleState.OPERATING ? "" : Component.translatable(i.state().translationKey()).getString();
         String speed = String.format(Locale.ROOT, "%.0f km/h", Math.abs(ease("speed", 3.6 * i.airspeed())));
         // parado ou ligando: o estado a esquerda e a velocidade na ponta; andando: velocidade e marcha
-        rows.add(state.isEmpty() ? new Small(kindIcon(i.kind()), speed, gear, slow ? ALERT : NORMAL, Double.NaN, 0)
-                : new Small(kindIcon(i.kind()), state, speed, stateColor(i.state()), Double.NaN, 0));
-        if (i.flight().shown()) {
+        boolean showSpeed = ClientConfig.HUD_SPEED.getAsBoolean();
+        if (showSpeed || !state.isEmpty()) {
+            rows.add(state.isEmpty() ? new Small(kindIcon(i.kind()), speed, gear, slow ? ALERT : NORMAL, Double.NaN, 0)
+                    : new Small(kindIcon(i.kind()), state, showSpeed ? speed : "", stateColor(i.state()), Double.NaN, 0));
+        }
+        boolean high = ClientConfig.HUD_ALTITUDE.getAsBoolean();
+        if (high && i.flight().shown()) {
             rows.add(new Small(Icon.GROUND, String.format(Locale.ROOT, i.flight().height() >= FAR ? "> %.0f m" : "%.0f m", Math.min(FAR, ease("height", i.flight().height()))), "", NORMAL, Double.NaN, 0));
-        } else if (!i.kind().drives()) {
+        } else if (high && !i.kind().drives()) {
             rows.add(new Small(Icon.ALTITUDE, String.format(Locale.ROOT, "%.0f m", ease("altitude", i.altitude())), String.format(Locale.ROOT, "%+.1f m/s", ease("climb", i.climb())), NORMAL, Double.NaN, 0));
         }
-        if (i.kind() == VehicleKind.SUBMARINE) {
+        if (i.kind() == VehicleKind.SUBMARINE && ClientConfig.HUD_ALTITUDE.getAsBoolean()) {
             rows.add(new Small(Icon.DEPTH, String.format(Locale.ROOT, "%.1f m", ease("depth", depth)), "", NORMAL, Double.NaN, 0));
         }
-        if (!Double.isNaN(i.fuel())) {
+        if (!Double.isNaN(i.fuel()) && ClientConfig.HUD_FUEL.getAsBoolean()) {
             double f = ease("fuel", i.fuel());
             rows.add(new Small(Icon.FUEL, "", Math.round(100.0 * f) + "%", f < LOW_FUEL ? ALERT : NORMAL, f, f < LOW_FUEL ? ALERT : FUEL));
         }
-        if (!Double.isNaN(i.charge())) {
+        if (!Double.isNaN(i.charge()) && ClientConfig.HUD_FUEL.getAsBoolean()) {
             double c = ease("charge", i.charge());
             rows.add(new Small(Icon.BATTERY, "", Math.round(100.0 * c) + "%", c < LOW_FUEL ? ALERT : NORMAL, c, c < LOW_FUEL ? ALERT : CHARGE));
         }
-        if (!Double.isNaN(i.revs())) {
+        if (!Double.isNaN(i.revs()) && ClientConfig.HUD_ENGINE.getAsBoolean()) {
             double r = ease("revs", i.revs());
             boolean red = i.revs() > RED_LINE;
             rows.add(new Small(Icon.REVS, "", String.valueOf(Math.round(r * Instruments.MAX_RPM)), red ? ALERT : NORMAL, r, red ? ALERT : r > 0.8 ? STARTING : ACTIVE));
@@ -357,6 +363,9 @@ final class VehicleHud {
         }
         if (i.warnings().contains(VehicleState.Warning.HOT_BRAKES)) {
             rows.add(new Small(Icon.BRAKE, "", Math.round(100.0 * i.brakes()) + "%", ALERT, i.brakes(), ALERT));
+        }
+        if (rows.isEmpty()) {
+            return;
         }
         int height = PAD * 2 - 2 + rows.size() * SMALL_ROW;
         glassBox(g, x, y, SMALL_WIDTH, height, fade, GLASS_TOP, GLASS_BOTTOM);
@@ -535,7 +544,23 @@ final class VehicleHud {
             boolean hot = i.warnings().contains(VehicleState.Warning.HOT_BRAKES);
             body.add(new Line(Icon.BRAKE, Component.translatable("vehicle.mechanica.brakes", Math.round(100.0 * i.brakes())), hot ? ALERT : NORMAL, ease("brakes", i.brakes()), hot ? ALERT : STARTING));
         }
-        return List.of(status, flight, energy, engine, body);
+        if (!ClientConfig.HUD_SPEED.getAsBoolean()) {
+            status.removeIf(l -> l.icon == Icon.SPEED);
+        }
+        if (!ClientConfig.HUD_HEADING.getAsBoolean()) {
+            status.removeIf(l -> l.icon == Icon.HEADING);
+        }
+        if (!ClientConfig.HUD_THROTTLE.getAsBoolean()) {
+            status.removeIf(l -> l.icon == Icon.THROTTLE || l.icon == Icon.POWER);
+        }
+        if (!ClientConfig.HUD_ALTITUDE.getAsBoolean()) {
+            flight.removeIf(l -> l.icon == Icon.GROUND || l.icon == Icon.ALTITUDE || l.icon == Icon.CLIMB || l.icon == Icon.DEPTH);
+        }
+        if (!ClientConfig.HUD_ATTITUDE.getAsBoolean()) {
+            flight.removeIf(l -> l.icon == Icon.HORIZON);
+        }
+        return List.of(status, flight, ClientConfig.HUD_FUEL.getAsBoolean() ? energy : List.of(), ClientConfig.HUD_ENGINE.getAsBoolean() ? engine : List.of(),
+                ClientConfig.HUD_STRUCTURE.getAsBoolean() ? body : List.of());
     }
 
     private static Line reading(Icon icon, String name, String format, double value) {

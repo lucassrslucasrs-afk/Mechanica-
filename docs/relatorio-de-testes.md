@@ -70,3 +70,14 @@ Cola aplicada por uma pessoa com o mouse, alguém em cima de algo que gira no ma
 Execução de 24/12/2026: github.com/lucassrslucasrs-afk/Mechanica-/actions/runs/51619971844. O `build.yml` repete tudo a cada envio.
 
 Falta abrir o jogo e jogar seguindo os roteiros dos módulos 55 e 56.
+
+## Aeronaves (módulos 1 a 5, em desenvolvimento)
+| O que | Resultado |
+|---|---|
+| Testes de cálculo no computador de desenvolvimento | **925 de 925** |
+| Compilação no GitHub, testes dentro do jogo e vitrine | **não rodaram**: as execuções ficaram paradas na fila do GitHub |
+| Asas inclinadas, cauda em V, enflechamento e biplano | testados só nos cálculos |
+| Helicóptero com cubo de rotor e rotor de cauda | testado só nos cálculos |
+| Peso máximo, esforço, asa rasgada e pouso duro | testados só nos cálculos |
+| Escolha do que o painel mostra | não testada |
+

@@ -2392,5 +2392,16 @@
   "catalog.mechanica.search": "Buscar",
   "catalog.mechanica.open": "Catálogo",
   "catalog.mechanica.lessons": "Lição",
-  "catalog.mechanica.hint": "Shift + %s: catálogo"
+  "catalog.mechanica.hint": "Shift + %s: catálogo",
+  "mechanica.configuration.hudFull": "Painel completo sempre",
+  "mechanica.configuration.hudSpeed": "Painel: velocidade",
+  "mechanica.configuration.hudHeading": "Painel: rumo e bússola",
+  "mechanica.configuration.hudAltitude": "Painel: altura",
+  "mechanica.configuration.hudAttitude": "Painel: inclinação",
+  "mechanica.configuration.hudThrottle": "Painel: acelerador e potência",
+  "mechanica.configuration.hudFuel": "Painel: combustível e consumo",
+  "mechanica.configuration.hudEngine": "Painel: motor",
+  "mechanica.configuration.hudStructure": "Painel: estrutura",
+  "mechanica.configuration.hudJoints": "Painel: juntas",
+  "mechanica.configuration.hudAlerts": "Painel: avisos"
 }

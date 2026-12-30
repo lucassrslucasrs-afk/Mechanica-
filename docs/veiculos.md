@@ -503,6 +503,9 @@ Nada é escolhido num menu: o jogo lê o formato dos blocos.
 - **Estabilidade de verdade:** a ajuda do painel só suaviza o que o ar já faz. Peso atrás da asa (margem estática negativa) e o nariz foge, sem piloto automático para segurar; sem deriva, o avião não se alinha com o vento.
 - **Na oficina:** a ficha mostra envergadura, área, alongamento, enflechamento, diedro, estol, margem estática e se é estável em arfagem, rolagem e guinada.
 
+### Escolher o que o painel mostra
+Esc → Mods → Mechanica → Configurar → cliente. Cada parte do painel liga e desliga: velocidade, rumo e bússola, altura, inclinação, acelerador e potência, combustível e consumo, motor, estrutura, juntas e avisos. "Painel completo sempre" deixa aberto o que normalmente aparece segurando Tab.
+
 ### Peso e carga
 - **Peso máximo:** quem segura o avião no ar é a asa principal. Cada metro quadrado dela (um bloco de asa curva) leva 200 kg. A ficha da oficina mostra o peso máximo e a carga útil que ainda cabe; passou disso, o jogo avisa ao montar.
 - **Esforço na asa:** a asa aguenta 3,8 vezes o peso máximo. Voando reto e cheio, ela trabalha a uns 26%; uma curva fechada ou puxar o manche com muita velocidade aperta mais. O painel mostra o esforço quando passa de 30%, e acima de 100% avisa "ASA NO LIMITE".
