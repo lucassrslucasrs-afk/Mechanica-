@@ -417,7 +417,7 @@ public final class PartDrawer {
             return;
         }
         Quaternionf turned = rotation(state);
-        float spin = (float) (angle * sign(Motion.spin(Motion.Axis.Z, 8, 8, 8, 1.0), turned));
+        float spin = (float) (angle * sign(Motion.spin(com.mechanica.api.network.Axis.Z, 8, 8, 8, 1.0), turned));
         float stretch = (0.5F + RotorHubBlock.blade(state).length()) / DRAWN_BLADE;
         String model = "rotor_blade_" + RotorHubBlock.blade(state).name().toLowerCase(java.util.Locale.ROOT);
         poses.pushPose();
