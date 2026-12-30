@@ -30,6 +30,8 @@ public class AirfoilBlock extends HorizontalDirectionalBlock implements VehicleP
     public static final BooleanProperty UPRIGHT = BooleanProperty.create("upright");
     /** 0 reta; 1 e 2 levantam o lado esquerdo 22,5 e 45 graus; 3 e 4, o direito. */
     public static final IntegerProperty TILT = IntegerProperty.create("tilt", 0, 4);
+    /** Rasgada ou torta: esforco demais no ar ou batida. So a troca conserta. */
+    public static final BooleanProperty TORN = BooleanProperty.create("torn");
     private static final double STEP = Math.toRadians(22.5);
     private static final double MASS_KG = 12.0;
     private static final VoxelShape FLAT = Block.box(0, 6, 0, 16, 10, 16);
@@ -38,7 +40,7 @@ public class AirfoilBlock extends HorizontalDirectionalBlock implements VehicleP
 
     public AirfoilBlock(BlockBehaviour.Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(UPRIGHT, false).setValue(TILT, 0));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(UPRIGHT, false).setValue(TILT, 0).setValue(TORN, false));
     }
 
     @Override
@@ -52,7 +54,7 @@ public class AirfoilBlock extends HorizontalDirectionalBlock implements VehicleP
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, UPRIGHT, TILT);
+        builder.add(FACING, UPRIGHT, TILT, TORN);
     }
 
     /** O bordo de ataque fica para onde o jogador olha. Encostada numa asa, continua como ela. */
@@ -96,8 +98,7 @@ public class AirfoilBlock extends HorizontalDirectionalBlock implements VehicleP
 
     @Override
     public VehicleBlock vehicleBlock(BlockState state) {
-        double tilt = tilt(state);
-        return tilt == 0.0 ? VehicleBlock.wing(kind(), state.getValue(UPRIGHT)) : VehicleBlock.wing(kind(), LevelStructureView.toFace(state.getValue(FACING)), tilt);
+        return VehicleBlock.wing(kind(), state.getValue(UPRIGHT), LevelStructureView.toFace(state.getValue(FACING)), tilt(state), state.getValue(TORN));
     }
 
     @Override

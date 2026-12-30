@@ -1,153 +1,303 @@
 {
   "variants": {
-    "facing=north,tilt=0,upright=false": {
+    "facing=north,tilt=0,torn=false,upright=false": {
       "model": "mechanica:block/wing"
     },
-    "facing=north,tilt=1,upright=false": {
+    "facing=north,tilt=0,torn=true,upright=false": {
+      "model": "mechanica:block/wing_torn"
+    },
+    "facing=north,tilt=1,torn=false,upright=false": {
       "model": "mechanica:block/wing_left_22"
     },
-    "facing=north,tilt=2,upright=false": {
+    "facing=north,tilt=1,torn=true,upright=false": {
+      "model": "mechanica:block/wing_left_22_torn"
+    },
+    "facing=north,tilt=2,torn=false,upright=false": {
       "model": "mechanica:block/wing_left_45"
     },
-    "facing=north,tilt=3,upright=false": {
+    "facing=north,tilt=2,torn=true,upright=false": {
+      "model": "mechanica:block/wing_left_45_torn"
+    },
+    "facing=north,tilt=3,torn=false,upright=false": {
       "model": "mechanica:block/wing_right_22"
     },
-    "facing=north,tilt=4,upright=false": {
+    "facing=north,tilt=3,torn=true,upright=false": {
+      "model": "mechanica:block/wing_right_22_torn"
+    },
+    "facing=north,tilt=4,torn=false,upright=false": {
       "model": "mechanica:block/wing_right_45"
     },
-    "facing=north,tilt=0,upright=true": {
+    "facing=north,tilt=4,torn=true,upright=false": {
+      "model": "mechanica:block/wing_right_45_torn"
+    },
+    "facing=north,tilt=0,torn=false,upright=true": {
       "model": "mechanica:block/wing_upright"
     },
-    "facing=north,tilt=1,upright=true": {
+    "facing=north,tilt=0,torn=true,upright=true": {
+      "model": "mechanica:block/wing_upright_torn"
+    },
+    "facing=north,tilt=1,torn=false,upright=true": {
       "model": "mechanica:block/wing_upright"
     },
-    "facing=north,tilt=2,upright=true": {
+    "facing=north,tilt=1,torn=true,upright=true": {
+      "model": "mechanica:block/wing_upright_torn"
+    },
+    "facing=north,tilt=2,torn=false,upright=true": {
       "model": "mechanica:block/wing_upright"
     },
-    "facing=north,tilt=3,upright=true": {
+    "facing=north,tilt=2,torn=true,upright=true": {
+      "model": "mechanica:block/wing_upright_torn"
+    },
+    "facing=north,tilt=3,torn=false,upright=true": {
       "model": "mechanica:block/wing_upright"
     },
-    "facing=north,tilt=4,upright=true": {
+    "facing=north,tilt=3,torn=true,upright=true": {
+      "model": "mechanica:block/wing_upright_torn"
+    },
+    "facing=north,tilt=4,torn=false,upright=true": {
       "model": "mechanica:block/wing_upright"
     },
-    "facing=east,tilt=0,upright=false": {
+    "facing=north,tilt=4,torn=true,upright=true": {
+      "model": "mechanica:block/wing_upright_torn"
+    },
+    "facing=east,tilt=0,torn=false,upright=false": {
       "model": "mechanica:block/wing",
       "y": 90
     },
-    "facing=east,tilt=1,upright=false": {
+    "facing=east,tilt=0,torn=true,upright=false": {
+      "model": "mechanica:block/wing_torn",
+      "y": 90
+    },
+    "facing=east,tilt=1,torn=false,upright=false": {
       "model": "mechanica:block/wing_left_22",
       "y": 90
     },
-    "facing=east,tilt=2,upright=false": {
+    "facing=east,tilt=1,torn=true,upright=false": {
+      "model": "mechanica:block/wing_left_22_torn",
+      "y": 90
+    },
+    "facing=east,tilt=2,torn=false,upright=false": {
       "model": "mechanica:block/wing_left_45",
       "y": 90
     },
-    "facing=east,tilt=3,upright=false": {
+    "facing=east,tilt=2,torn=true,upright=false": {
+      "model": "mechanica:block/wing_left_45_torn",
+      "y": 90
+    },
+    "facing=east,tilt=3,torn=false,upright=false": {
       "model": "mechanica:block/wing_right_22",
       "y": 90
     },
-    "facing=east,tilt=4,upright=false": {
+    "facing=east,tilt=3,torn=true,upright=false": {
+      "model": "mechanica:block/wing_right_22_torn",
+      "y": 90
+    },
+    "facing=east,tilt=4,torn=false,upright=false": {
       "model": "mechanica:block/wing_right_45",
       "y": 90
     },
-    "facing=east,tilt=0,upright=true": {
+    "facing=east,tilt=4,torn=true,upright=false": {
+      "model": "mechanica:block/wing_right_45_torn",
+      "y": 90
+    },
+    "facing=east,tilt=0,torn=false,upright=true": {
       "model": "mechanica:block/wing_upright",
       "y": 90
     },
-    "facing=east,tilt=1,upright=true": {
+    "facing=east,tilt=0,torn=true,upright=true": {
+      "model": "mechanica:block/wing_upright_torn",
+      "y": 90
+    },
+    "facing=east,tilt=1,torn=false,upright=true": {
       "model": "mechanica:block/wing_upright",
       "y": 90
     },
-    "facing=east,tilt=2,upright=true": {
+    "facing=east,tilt=1,torn=true,upright=true": {
+      "model": "mechanica:block/wing_upright_torn",
+      "y": 90
+    },
+    "facing=east,tilt=2,torn=false,upright=true": {
       "model": "mechanica:block/wing_upright",
       "y": 90
     },
-    "facing=east,tilt=3,upright=true": {
+    "facing=east,tilt=2,torn=true,upright=true": {
+      "model": "mechanica:block/wing_upright_torn",
+      "y": 90
+    },
+    "facing=east,tilt=3,torn=false,upright=true": {
       "model": "mechanica:block/wing_upright",
       "y": 90
     },
-    "facing=east,tilt=4,upright=true": {
+    "facing=east,tilt=3,torn=true,upright=true": {
+      "model": "mechanica:block/wing_upright_torn",
+      "y": 90
+    },
+    "facing=east,tilt=4,torn=false,upright=true": {
       "model": "mechanica:block/wing_upright",
       "y": 90
     },
-    "facing=south,tilt=0,upright=false": {
+    "facing=east,tilt=4,torn=true,upright=true": {
+      "model": "mechanica:block/wing_upright_torn",
+      "y": 90
+    },
+    "facing=south,tilt=0,torn=false,upright=false": {
       "model": "mechanica:block/wing",
       "y": 180
     },
-    "facing=south,tilt=1,upright=false": {
+    "facing=south,tilt=0,torn=true,upright=false": {
+      "model": "mechanica:block/wing_torn",
+      "y": 180
+    },
+    "facing=south,tilt=1,torn=false,upright=false": {
       "model": "mechanica:block/wing_left_22",
       "y": 180
     },
-    "facing=south,tilt=2,upright=false": {
+    "facing=south,tilt=1,torn=true,upright=false": {
+      "model": "mechanica:block/wing_left_22_torn",
+      "y": 180
+    },
+    "facing=south,tilt=2,torn=false,upright=false": {
       "model": "mechanica:block/wing_left_45",
       "y": 180
     },
-    "facing=south,tilt=3,upright=false": {
+    "facing=south,tilt=2,torn=true,upright=false": {
+      "model": "mechanica:block/wing_left_45_torn",
+      "y": 180
+    },
+    "facing=south,tilt=3,torn=false,upright=false": {
       "model": "mechanica:block/wing_right_22",
       "y": 180
     },
-    "facing=south,tilt=4,upright=false": {
+    "facing=south,tilt=3,torn=true,upright=false": {
+      "model": "mechanica:block/wing_right_22_torn",
+      "y": 180
+    },
+    "facing=south,tilt=4,torn=false,upright=false": {
       "model": "mechanica:block/wing_right_45",
       "y": 180
     },
-    "facing=south,tilt=0,upright=true": {
+    "facing=south,tilt=4,torn=true,upright=false": {
+      "model": "mechanica:block/wing_right_45_torn",
+      "y": 180
+    },
+    "facing=south,tilt=0,torn=false,upright=true": {
       "model": "mechanica:block/wing_upright",
       "y": 180
     },
-    "facing=south,tilt=1,upright=true": {
+    "facing=south,tilt=0,torn=true,upright=true": {
+      "model": "mechanica:block/wing_upright_torn",
+      "y": 180
+    },
+    "facing=south,tilt=1,torn=false,upright=true": {
       "model": "mechanica:block/wing_upright",
       "y": 180
     },
-    "facing=south,tilt=2,upright=true": {
+    "facing=south,tilt=1,torn=true,upright=true": {
+      "model": "mechanica:block/wing_upright_torn",
+      "y": 180
+    },
+    "facing=south,tilt=2,torn=false,upright=true": {
       "model": "mechanica:block/wing_upright",
       "y": 180
     },
-    "facing=south,tilt=3,upright=true": {
+    "facing=south,tilt=2,torn=true,upright=true": {
+      "model": "mechanica:block/wing_upright_torn",
+      "y": 180
+    },
+    "facing=south,tilt=3,torn=false,upright=true": {
       "model": "mechanica:block/wing_upright",
       "y": 180
     },
-    "facing=south,tilt=4,upright=true": {
+    "facing=south,tilt=3,torn=true,upright=true": {
+      "model": "mechanica:block/wing_upright_torn",
+      "y": 180
+    },
+    "facing=south,tilt=4,torn=false,upright=true": {
       "model": "mechanica:block/wing_upright",
       "y": 180
     },
-    "facing=west,tilt=0,upright=false": {
+    "facing=south,tilt=4,torn=true,upright=true": {
+      "model": "mechanica:block/wing_upright_torn",
+      "y": 180
+    },
+    "facing=west,tilt=0,torn=false,upright=false": {
       "model": "mechanica:block/wing",
       "y": 270
     },
-    "facing=west,tilt=1,upright=false": {
+    "facing=west,tilt=0,torn=true,upright=false": {
+      "model": "mechanica:block/wing_torn",
+      "y": 270
+    },
+    "facing=west,tilt=1,torn=false,upright=false": {
       "model": "mechanica:block/wing_left_22",
       "y": 270
     },
-    "facing=west,tilt=2,upright=false": {
+    "facing=west,tilt=1,torn=true,upright=false": {
+      "model": "mechanica:block/wing_left_22_torn",
+      "y": 270
+    },
+    "facing=west,tilt=2,torn=false,upright=false": {
       "model": "mechanica:block/wing_left_45",
       "y": 270
     },
-    "facing=west,tilt=3,upright=false": {
+    "facing=west,tilt=2,torn=true,upright=false": {
+      "model": "mechanica:block/wing_left_45_torn",
+      "y": 270
+    },
+    "facing=west,tilt=3,torn=false,upright=false": {
       "model": "mechanica:block/wing_right_22",
       "y": 270
     },
-    "facing=west,tilt=4,upright=false": {
+    "facing=west,tilt=3,torn=true,upright=false": {
+      "model": "mechanica:block/wing_right_22_torn",
+      "y": 270
+    },
+    "facing=west,tilt=4,torn=false,upright=false": {
       "model": "mechanica:block/wing_right_45",
       "y": 270
     },
-    "facing=west,tilt=0,upright=true": {
+    "facing=west,tilt=4,torn=true,upright=false": {
+      "model": "mechanica:block/wing_right_45_torn",
+      "y": 270
+    },
+    "facing=west,tilt=0,torn=false,upright=true": {
       "model": "mechanica:block/wing_upright",
       "y": 270
     },
-    "facing=west,tilt=1,upright=true": {
+    "facing=west,tilt=0,torn=true,upright=true": {
+      "model": "mechanica:block/wing_upright_torn",
+      "y": 270
+    },
+    "facing=west,tilt=1,torn=false,upright=true": {
       "model": "mechanica:block/wing_upright",
       "y": 270
     },
-    "facing=west,tilt=2,upright=true": {
+    "facing=west,tilt=1,torn=true,upright=true": {
+      "model": "mechanica:block/wing_upright_torn",
+      "y": 270
+    },
+    "facing=west,tilt=2,torn=false,upright=true": {
       "model": "mechanica:block/wing_upright",
       "y": 270
     },
-    "facing=west,tilt=3,upright=true": {
+    "facing=west,tilt=2,torn=true,upright=true": {
+      "model": "mechanica:block/wing_upright_torn",
+      "y": 270
+    },
+    "facing=west,tilt=3,torn=false,upright=true": {
       "model": "mechanica:block/wing_upright",
       "y": 270
     },
-    "facing=west,tilt=4,upright=true": {
+    "facing=west,tilt=3,torn=true,upright=true": {
+      "model": "mechanica:block/wing_upright_torn",
+      "y": 270
+    },
+    "facing=west,tilt=4,torn=false,upright=true": {
       "model": "mechanica:block/wing_upright",
+      "y": 270
+    },
+    "facing=west,tilt=4,torn=true,upright=true": {
+      "model": "mechanica:block/wing_upright_torn",
       "y": 270
     }
   }

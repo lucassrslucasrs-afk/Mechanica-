@@ -223,6 +223,7 @@ public final class StructureManager {
                 vehicle.setOil(built.oil());
                 vehicle.setStrutPressure(struts().stream().mapToDouble(p -> VehiclePartBlockEntity.read(structure.parts().get(p).block().data(), VehiclePartBlockEntity.AIR)).max().orElse(0.0));
                 this.reservoirs = blocks.entrySet().stream().filter(e -> e.getValue().spec() instanceof HydraulicSpec h && h.part() == HydraulicPart.RESERVOIR).map(Map.Entry::getKey).toList();
+                vehicle.setTornAtStart(blocks.values().stream().anyMatch(VehicleBlock::torn));
                 weigh();
             }
         }
@@ -255,6 +256,25 @@ public final class StructureManager {
             if (vehicle.kind() == VehicleKind.GROUND) {
                 vehicle.setFrame(FrameLoad.of(FrameStrength.of(structure), vehicle, mass), FrameStrength.anyBent(structure));
             }
+        }
+
+        /** Faixas de asa que rasgaram no voo: os blocos delas ficam rasgados, e assim voltam ao mundo. @return quais mudaram */
+        List<GridPos> tear() {
+            List<GridPos> out = new ArrayList<>();
+            for (int strip : vehicle.takeTorn()) {
+                if (strip >= built.wingCells().size()) {
+                    continue;
+                }
+                for (GridPos p : built.wingCells().get(strip)) {
+                    AssembledStructure.Part<BlockSnapshot> part = structure.parts().get(p);
+                    BlockSnapshot old = part == null ? null : part.block();
+                    if (old != null && old.state().hasProperty(AirfoilBlock.TORN) && !old.state().getValue(AirfoilBlock.TORN)) {
+                        structure.update(p, new BlockSnapshot(old.state().setValue(AirfoilBlock.TORN, true), old.data()));
+                        out.add(p);
+                    }
+                }
+            }
+            return out;
         }
 
         /** O chassi nao aguentou: as pecas do pior corte entortam. @return quais mudaram */
@@ -1138,6 +1158,13 @@ public final class StructureManager {
             a.stores.rest(TICK_SECONDS);
         }
         a.lastSpeed = a.body.velocity().length();
+        if (a.built != null) {
+            List<GridPos> torn = a.tear();
+            if (a.entity != null && !torn.isEmpty()) {
+                StructureNetwork.sendBlocks(a.entity, a.structure, torn);
+                Effects.play(level, new Vec3(a.body.position().x(), a.body.position().y(), a.body.position().z()), () -> SoundEvents.ANVIL_LAND, 0.9F, 0.5F);
+            }
+        }
         if (a.vehicle.frameGivesWay()) {
             List<GridPos> bent = a.bend();
             if (a.entity != null && !bent.isEmpty()) {

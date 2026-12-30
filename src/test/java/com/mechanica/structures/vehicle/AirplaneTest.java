@@ -8,6 +8,7 @@ import com.mechanica.api.network.Face;
 import com.mechanica.structures.selection.GridPos;
 import com.mechanica.structures.vehicle.VehicleBlock.Kind;
 import com.mechanica.physics.body.BodyState;
+import java.util.List;
 import org.joml.Quaterniond;
 import org.joml.Vector3d;
 import org.junit.jupiter.api.Test;
@@ -192,6 +193,71 @@ class AirplaneTest {
             warned |= c.vehicle.instruments().warnings().contains(VehicleState.Warning.AIRFRAME_LIMIT);
         }
         assertTrue(warned, "" + c.vehicle.instruments());
+    }
+
+    /** Alem da carga de ruptura, a faixa que mais sustenta rasga: o aviao avisa e sustenta menos dali em diante. */
+    @Test
+    void pullingPastTheUltimateLoadTearsAWing() {
+        VehicleBuilderTest.Craft c = twin(true, 500, 7);
+        Vector3d right = new Vector3d(c.vehicle.axes().forward()).cross(c.vehicle.axes().up());
+        c.body.moveTo(new BodyState(new Vector3d(0, 400, 0), new Quaterniond().fromAxisAngleRad(right.x, right.y, right.z, Math.toRadians(12)), new Vector3d(c.vehicle.axes().forward()).mul(150), new Vector3d()));
+        List<Integer> torn = new java.util.ArrayList<>();
+        for (int i = 0; i < 10 && torn.isEmpty(); i++) {
+            c.run(0, 0, 1, 0.05);
+            torn.addAll(c.vehicle.takeTorn());
+        }
+        assertFalse(torn.isEmpty(), "" + c.vehicle.instruments());
+        assertTrue(c.built.wingCells().get(torn.get(0)).size() > 0, "a faixa sabe seus blocos");
+        c.run(0, 0, 1, 0.05);
+        assertTrue(c.vehicle.instruments().warnings().contains(VehicleState.Warning.TORN_WING));
+        assertTrue(c.vehicle.takeTorn().stream().noneMatch(torn::contains), "a mesma faixa nao rasga duas vezes");
+    }
+
+    /** Montado com blocos de asa rasgados: estola mais depressa e leva menos peso. */
+    @Test
+    void tornBlocksMakeAWeakerWing() {
+        VehicleBuilderTest.Craft good = twin(true, 500, 7);
+        VehicleBuilderTest.Craft torn = new VehicleBuilderTest.Craft();
+        cabin(torn);
+        torn.plain(500, 0, 2, 5);
+        for (int side : new int[] {-1, 1}) {
+            torn.rod(side, 1, 8);
+            for (int i = 2; i <= 9; i++) {
+                for (int z = 5; z <= 7; z++) {
+                    torn.put(VehicleBlock.wing(Kind.WING, false, Face.NORTH, 0.0, i >= 6), 12, side * i, 1, z); // as pontas rasgadas
+                }
+                torn.wing(Kind.CONTROL_SURFACE, false, side * i, 1, 8);
+            }
+            torn.engineAlong(5 * side, 2, 5).propeller(Face.NORTH, PropellerSize.MEDIUM, 5 * side, 2, 4);
+            torn.gear(3 * side, 0, 7);
+        }
+        tail(torn, 3);
+        torn.gear(0, 0, 1);
+        torn = torn.ready(new GridPos(0, 2, 2), 0);
+        VehicleSheet.Airframe a = VehicleSheet.airframe(good.vehicle, good.mass, good.drag);
+        VehicleSheet.Airframe b = VehicleSheet.airframe(torn.vehicle, torn.mass, torn.drag);
+        assertTrue(b.stallSpeed() > a.stallSpeed() && b.maxTakeoffKg() < a.maxTakeoffKg(), a + " / " + b);
+    }
+
+    /** Toque depressa no chao gasta a suspensao e avisa; o pouso normal nao. */
+    @Test
+    void aHardLandingWearsTheGear() {
+        double[] worn = new double[2];
+        boolean[] warned = new boolean[2];
+        double[] drop = {1.0, 6.0};
+        for (int k = 0; k < 2; k++) {
+            VehicleBuilderTest.Craft c = twin(true, 500, 7);
+            c.run(0, 0, 0, 1); // assenta no chao
+            double before = c.vehicle.worstWear();
+            c.body.moveTo(new BodyState(new Vector3d(c.body.position()).add(0, 0.3, 0), new Quaterniond(c.body.orientation()), new Vector3d(0, -drop[k], 0), new Vector3d()));
+            for (int i = 0; i < 40; i++) {
+                c.run(0, 0, 0, 0.05);
+                warned[k] |= c.vehicle.instruments().warnings().contains(VehicleState.Warning.HARD_LANDING);
+            }
+            worn[k] = c.vehicle.worstWear() - before;
+        }
+        assertFalse(warned[0]);
+        assertTrue(warned[1] && worn[1] > 0.05 && worn[1] > 5 * worn[0], java.util.Arrays.toString(worn));
     }
 
     /** Peso demais na cauda: o centro de massa passa da asa, o aviao avisa, e no ar o nariz foge sem que nada o segure. */

@@ -20,6 +20,10 @@ public record Airfoil(double aspectRatio, double zeroLiftAngleRad, double stallA
     private static final double DEFLECTION_DRAG = 0.5;
     /** Parte da curvatura extra que vira mais sustentacao antes do estol. */
     private static final double DEFLECTION_LIFT = 0.6;
+    /** Asa toda estragada: quanto perde de inclinacao da sustentacao e de angulo de estol, e quanto arrasto ganha. */
+    private static final double TORN_LIFT = 0.7;
+    private static final double TORN_STALL = 0.4;
+    private static final double TORN_DRAG = 0.08;
 
     /** Placa plana comum, como uma asa feita de blocos. Valores representativos. */
     public static Airfoil flat(double aspectRatio) {
@@ -52,6 +56,16 @@ public record Airfoil(double aspectRatio, double zeroLiftAngleRad, double stallA
         // inclinacao de asa enflechada (formula de Helmbold/DATCOM), devolvida como a envergadura que daria a mesma inclinacao
         double slope = 2.0 * Math.PI * aspectRatio / (2.0 + Math.sqrt(4.0 + aspectRatio * aspectRatio / (c * c)));
         return new Airfoil(2.0 * slope / (2.0 * Math.PI - slope), zeroLiftAngleRad, Math.min(0.75, stallAngleRad / c), minimumDrag);
+    }
+
+    /**
+     * Asa rasgada ou torta: sustenta menos por grau, estola antes e arrasta mais.
+     *
+     * @param fraction parte da asa estragada, de 0 a 1
+     */
+    public Airfoil torn(double fraction) {
+        double f = Math.clamp(fraction, 0.0, 1.0);
+        return new Airfoil(aspectRatio * (1.0 - TORN_LIFT * f), zeroLiftAngleRad * (1.0 - f), Math.max(0.05, stallAngleRad * (1.0 - TORN_STALL * f)), minimumDrag + TORN_DRAG * f);
     }
 
     /** Coeficientes num angulo de ataque. */

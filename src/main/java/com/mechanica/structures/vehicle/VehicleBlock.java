@@ -64,7 +64,7 @@ public record VehicleBlock(Kind kind, Face facing, boolean upright, PartSpec spe
 
     public VehicleBlock {
         boolean measured = kind == Kind.PROPELLER ? (spec instanceof PropellerSize || spec instanceof RotorSpec) && facing != null
-                : kind == Kind.WHEEL ? spec instanceof WheelSpec : kind == Kind.ENGINE ? spec instanceof EngineSize size && (size.thrust() == 0.0 || facing != null) : kind == Kind.JOINT ? spec instanceof JointSpec && facing != null : kind == Kind.HYDRAULIC ? spec instanceof HydraulicSpec : (kind == Kind.WING || kind == Kind.CONTROL_SURFACE) && spec != null ? spec instanceof WingSpec && facing != null && !upright : spec == null && (kind != Kind.STEERING_SHAFT || facing != null);
+                : kind == Kind.WHEEL ? spec instanceof WheelSpec : kind == Kind.ENGINE ? spec instanceof EngineSize size && (size.thrust() == 0.0 || facing != null) : kind == Kind.JOINT ? spec instanceof JointSpec && facing != null : kind == Kind.HYDRAULIC ? spec instanceof HydraulicSpec : (kind == Kind.WING || kind == Kind.CONTROL_SURFACE) && spec != null ? spec instanceof WingSpec w && (w.tiltRad() == 0.0 || facing != null && !upright) : spec == null && (kind != Kind.STEERING_SHAFT || facing != null);
         if (kind == null || !measured) {
             throw new IllegalArgumentException("Peca invalida: " + kind + ", " + facing + ", " + spec);
         }
@@ -148,6 +148,17 @@ public record VehicleBlock(Kind kind, Face facing, boolean upright, PartSpec spe
     /** Asa inclinada: diedro, cauda em V. @param facing para onde aponta o bordo de ataque */
     public static VehicleBlock wing(Kind kind, Face facing, double tiltRad) {
         return new VehicleBlock(kind, facing, false, tiltRad == 0.0 ? null : new WingSpec(tiltRad));
+    }
+
+    /** Qualquer asa, estragada ou nao. */
+    public static VehicleBlock wing(Kind kind, boolean upright, Face facing, double tiltRad, boolean torn) {
+        double tilt = upright ? 0.0 : tiltRad;
+        return tilt == 0.0 && !torn ? new VehicleBlock(kind, null, upright, null) : new VehicleBlock(kind, facing, upright, new WingSpec(tilt, torn));
+    }
+
+    /** Asa rasgada ou torta. */
+    public boolean torn() {
+        return spec instanceof WingSpec w && w.torn();
     }
 
     /** Inclinacao da asa (rad), zero se reta ou em pe. */

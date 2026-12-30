@@ -507,6 +507,9 @@ Nada é escolhido num menu: o jogo lê o formato dos blocos.
 - **Peso máximo:** quem segura o avião no ar é a asa principal. Cada metro quadrado dela (um bloco de asa curva) leva 200 kg. A ficha da oficina mostra o peso máximo e a carga útil que ainda cabe; passou disso, o jogo avisa ao montar.
 - **Esforço na asa:** a asa aguenta 3,8 vezes o peso máximo. Voando reto e cheio, ela trabalha a uns 26%; uma curva fechada ou puxar o manche com muita velocidade aperta mais. O painel mostra o esforço quando passa de 30%, e acima de 100% avisa "ASA NO LIMITE".
 - **Passageiros, carga e combustível** contam pelo que pesam: assentos, baús, caixas de frete e tanques entram no peso e saem da carga útil.
+- **Asa rasgada:** passar de 1,5 vezes o limite (mais ou menos 5,7 g com o peso máximo) rasga a faixa de asa que mais sustenta. Ela fica com a lona rasgada, sustenta menos, estola antes e arrasta mais, e o painel avisa "ASA RASGADA". Batida no chão a mais de 8 m/s rasga a faixa mais baixa. O estrago fica nos blocos: desmontar e montar de novo não conserta.
+- **Pouso duro:** tocar o chão descendo a mais de 3,5 m/s gasta molas, amortecedores e pneus das rodas que tocaram, e o painel avisa "POUSO DURO". Abaixo disso, nada se gasta.
+- **Consertar:** na oficina, a asa rasgada aparece como peça gasta. Ponha uma asa nova no lugar dela; a velha, rasgada, só devolve a barra de aço. Pneus, molas e amortecedores se trocam como num carro.
 - **Trocar peças na oficina:** motor por motor, hélice por cubo de rotor (as pás voltam para você), asa por superfície de controle mantendo a inclinação, e pás encaixadas no cubo. A transmissão (eixos, caixas e juntas) é peça separada do motor.
 
 ### Jatos

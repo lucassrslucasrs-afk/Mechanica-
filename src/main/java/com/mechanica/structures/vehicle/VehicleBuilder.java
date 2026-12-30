@@ -79,6 +79,8 @@ public final class VehicleBuilder {
 
     private final SortedMap<GridPos, VehicleBlock> blocks;
     private final Drivetrain drivetrain;
+    /** Os blocos de cada faixa de asa, na ordem de {@link VehicleParts#wings}. */
+    private final List<List<GridPos>> wingCells = new ArrayList<>();
     private final Set<GridPos> solid;
     private final MassProperties mass;
     private final FlightAxes axes;
@@ -101,7 +103,8 @@ public final class VehicleBuilder {
      * @param powered articulacoes e bombas ligadas a um motor
      * @param oil circuitos de oleo, ou nulo
      */
-    public record Built(VehicleParts parts, List<GridPos> propellers, List<PropellerLine> lines, Map<GridPos, Integer> surfaces, Set<GridPos> wired, Set<GridPos> powered, Hydraulics oil) {
+    public record Built(VehicleParts parts, List<GridPos> propellers, List<PropellerLine> lines, Map<GridPos, Integer> surfaces, Set<GridPos> wired, Set<GridPos> powered, Hydraulics oil,
+                        List<List<GridPos>> wingCells) {
         /** Um braco leva comando e forca de uma junta dele para as outras; a de chassi precisa da propria barra. */
         public Set<Joint> reached(Limbs limbs, boolean force) {
             Set<Joint> out = new HashSet<>();
@@ -178,11 +181,11 @@ public final class VehicleBuilder {
         Map<GridPos, WingBlock> loose = new HashMap<>(movable);
         loose.keySet().removeAll(steered);
         // sem barra ate o painel, a superficie fica parada, como uma asa sem curvatura
-        List<LiftingSurface> wings = Stream.of(wingsOf(VehicleBlock.Kind.WING), loose).flatMap(m -> WingBuilder.build(m, solid).stream()).map(WingStrip::surface).map(this::tailplane).toList();
+        List<LiftingSurface> wings = Stream.of(wingsOf(VehicleBlock.Kind.WING), loose).flatMap(m -> WingBuilder.build(m, solid, torn()).stream()).peek(this::remember).map(WingStrip::surface).map(this::tailplane).toList();
         List<GridPos> wheels = blocks.keySet().stream().filter(p -> blocks.get(p).kind() == VehicleBlock.Kind.WHEEL).toList();
         VehicleParts parts = new VehicleParts(engines, jets(), thrusters(), count(VehicleBlock.Kind.GYRO), count(VehicleBlock.Kind.COMPRESSOR), wings, controls(movable, loose.keySet(), surfaces), aerostat(gasKg), null, wheels(wheels, steered, drive.geared(), drive.tied(steered)), screws, rudders(steered), ballast(), driveSet(drive, wheels, propellers), tracks(wheels, steered, union(drive.crossed(), drive.oiled())),
                 faults(lines, !loose.isEmpty()), watts);
-        return new Built(parts, List.copyOf(propellers), lines, Map.copyOf(surfaces), drive.wired(), drive.powered(), Hydraulics.of(blocks, drive.powered(), drive.wired()));
+        return new Built(parts, List.copyOf(propellers), lines, Map.copyOf(surfaces), drive.wired(), drive.powered(), Hydraulics.of(blocks, drive.powered(), drive.wired()), List.copyOf(wingCells));
     }
 
     private int count(VehicleBlock.Kind kind) {
@@ -582,6 +585,22 @@ public final class VehicleBuilder {
         return behind > Math.max(TAIL_FROM, 0.5 * tail) && s.airfoil().zeroLiftAngleRad() != 0.0 ? s.withAirfoil(Airfoil.flat(s.airfoil().aspectRatio())) : s;
     }
 
+    /** Blocos de asa estragados. */
+    private Set<GridPos> torn() {
+        Set<GridPos> out = new HashSet<>();
+        blocks.forEach((pos, b) -> {
+            if (b.torn()) {
+                out.add(pos);
+            }
+        });
+        return out;
+    }
+
+    /** Guarda de que blocos e cada faixa de asa, na ordem de {@link VehicleParts#wings}. */
+    private void remember(WingStrip s) {
+        wingCells.add(s.cells());
+    }
+
     private Map<GridPos, WingBlock> wingsOf(VehicleBlock.Kind kind) {
         Face forward = forward();
         Face side = null;
@@ -617,7 +636,7 @@ public final class VehicleBuilder {
         }
         Map<GridPos, WingBlock> found = new HashMap<>(movable);
         found.keySet().removeAll(loose);
-        List<ControlSurface> out = WingBuilder.build(found, solid).stream()
+        List<ControlSurface> out = WingBuilder.build(found, solid, torn()).stream()
                 .map(s -> new ControlSurface(s, FLAP, MAX_DEFLECTION, DEFLECTION_RATE, HINGE_TORQUE)).toList();
         found.forEach((pos, wing) -> {
             Vector3d up = vector(wing.up());

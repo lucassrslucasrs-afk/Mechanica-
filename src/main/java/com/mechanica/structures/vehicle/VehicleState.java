@@ -87,7 +87,11 @@ public enum VehicleState {
         /** Esteira quase no fim. */
         WORN_TRACK,
         /** A asa chegou ao fator de carga que aguenta: manobra forte demais para o peso. */
-        AIRFRAME_LIMIT
+        AIRFRAME_LIMIT,
+        /** Tocou o chao depressa demais: gastou molas, amortecedores e pneus. */
+        HARD_LANDING,
+        /** Ha asa rasgada ou torta: sustenta menos ate ser trocada. */
+        TORN_WING
     }
 
     public String translationKey() {

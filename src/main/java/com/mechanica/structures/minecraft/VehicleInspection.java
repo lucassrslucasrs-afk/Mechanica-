@@ -51,6 +51,9 @@ final class VehicleInspection {
         if (block.state().getBlock() instanceof ChassisBlock) {
             return block.state().getValue(ChassisBlock.BENT) ? 1.0 : 0.0;
         }
+        if (block.state().getBlock() instanceof AirfoilBlock) {
+            return block.state().getValue(AirfoilBlock.TORN) ? 1.0 : 0.0; // asa rasgada: so a troca conserta
+        }
         double worst = 0.0;
         for (String key : List.of(VehiclePartBlockEntity.WEAR, VehiclePartBlockEntity.SPRING_WEAR, VehiclePartBlockEntity.DAMPER_WEAR, VehiclePartBlockEntity.BRAKE_WEAR)) {
             worst = Math.max(worst, block.state().getBlock() instanceof WheelBlock ? VehiclePartBlockEntity.read(block.data(), key) : 0.0);

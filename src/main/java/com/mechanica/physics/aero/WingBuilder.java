@@ -63,13 +63,18 @@ public final class WingBuilder {
      * @param solid todos os blocos da estrutura: duas asas separadas so pela fuselagem trabalham como uma
      */
     public static List<WingStrip> build(Map<GridPos, WingBlock> wings, Set<GridPos> solid) {
+        return build(wings, solid, Set.of());
+    }
+
+    /** @param torn blocos rasgados ou tortos: a faixa deles sustenta menos e arrasta mais, na parte que tem deles */
+    public static List<WingStrip> build(Map<GridPos, WingBlock> wings, Set<GridPos> solid, Set<GridPos> torn) {
         List<Group> groups = group(wings);
         join(groups, solid);
         sweep(groups);
         stack(groups);
         List<WingStrip> out = new ArrayList<>();
         for (Group g : groups) {
-            strips(g, out);
+            strips(g, out, torn);
         }
         return out;
     }
@@ -184,7 +189,7 @@ public final class WingBuilder {
         }
     }
 
-    private static void strips(Group g, List<WingStrip> out) {
+    private static void strips(Group g, List<WingStrip> out, Set<GridPos> torn) {
         double aspect = g.stacking * g.effectiveSpan * g.effectiveSpan / g.area;
         Airfoil airfoil = (g.kind.cambered() ? Airfoil.cambered(aspect) : Airfoil.flat(aspect)).swept(g.sweep);
         Vector3d f = axis(g.kind.forward());
@@ -196,8 +201,10 @@ public final class WingBuilder {
             double area = 0.0;
             double leading = 0.0;
             double span = 0.0;
+            List<GridPos> blocks = new ArrayList<>();
             for (int s : part) {
                 List<Integer> cells = g.columns.get(s);
+                cells.forEach(c -> blocks.add(position(g.kind, g.height, s, c)));
                 area += cells.size();
                 leading += cells.size() * (cells.stream().mapToInt(Integer::intValue).max().orElseThrow() + 1.0);
                 span += cells.size() * (s + 0.5);
@@ -208,7 +215,8 @@ public final class WingBuilder {
                     .fma(leading / area - 0.25 * chord, axis(g.kind.forward()));
             // "along" mede no sentido da face, mas o bloco ocupa [p, p+1] no eixo: corrige faces negativas
             position.add(offset(g.kind.up())).add(offset(spanFace(g.kind))).add(offset(g.kind.forward()));
-            out.add(new WingStrip(new LiftingSurface(position, axis(g.kind.forward()), up, area, airfoil), chord, part.size(), g.sweep));
+            double broken = blocks.stream().filter(torn::contains).count() / (double) blocks.size();
+            out.add(new WingStrip(new LiftingSurface(position, axis(g.kind.forward()), up, area, broken > 0.0 ? airfoil.torn(broken) : airfoil), chord, part.size(), g.sweep, blocks));
         }
     }
 

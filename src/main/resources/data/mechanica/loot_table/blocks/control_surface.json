@@ -5,8 +5,26 @@
       "rolls": 1,
       "entries": [
         {
-          "type": "minecraft:item",
-          "name": "mechanica:control_surface"
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "name": "mechanica:steel_rod",
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "mechanica:control_surface",
+                  "properties": {
+                    "torn": "true"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "mechanica:control_surface"
+            }
+          ]
         }
       ],
       "conditions": [

@@ -161,10 +161,26 @@ public final class Vehicle {
     /** Esforco na asa agora (1 = no limite) e o peso maximo dela. */
     private double airStress = Double.NaN;
     private double maxTakeoff = Double.NaN;
+    /** Faixas de asa estragadas neste voo, que ainda nao foram para os blocos; e as estragadas desde a montagem. */
+    private final List<Integer> newlyTorn = new java.util.ArrayList<>();
+    private final java.util.Map<Integer, LiftingSurface> tornWings = new java.util.HashMap<>();
+    /** Segundos que o aviso de pouso duro ainda fica no painel. */
+    private double hardLanding;
+    private boolean wasGrounded = true;
+    /** Ja montado com asa estragada. */
+    private boolean tornAtStart;
     /** Velocidade em que a estabilidade e medida (m/s). */
     private static final double CRUISE = 25.0;
     /** Tempo para o esforco mostrado alcancar o de verdade (s). */
     private static final double STRESS_SMOOTHING = 0.3;
+    /** Carga de ruptura: alem do limite, a faixa que mais sustenta rasga (1,5 vezes o limite, como num aviao de verdade). */
+    static final double ULTIMATE = 1.5;
+    /** Descida no toque a partir da qual o pouso e duro, e a partir da qual e batida (m/s). */
+    static final double HARD_TOUCH = 3.5;
+    static final double CRASH_TOUCH = 8.0;
+    /** Desgaste da suspensao e do pneu por m/s acima do pouso duro. */
+    private static final double TOUCH_WEAR = 0.04;
+    private static final double HARD_LANDING_SHOWN = 4.0;
     private double stabilityKg = Double.NaN;
     private Instruments instruments;
     private double effort;
@@ -704,6 +720,13 @@ public final class Vehicle {
         if (fly(body, keys, now, air, running() && supplyWatts > 0.0, warnings, seconds) && !grounded) {
             warnings.add(VehicleState.Warning.STALL);
         }
+        if (hardLanding > 0.0) {
+            hardLanding -= seconds;
+            warnings.add(VehicleState.Warning.HARD_LANDING);
+        }
+        if (!tornWings.isEmpty() || tornAtStart) {
+            warnings.add(VehicleState.Warning.TORN_WING);
+        }
         // raiz: um decimo da potencia ja se ouve bem
         double share = parts.installedWatts() > 0.0 ? Math.min(1.0, Math.abs(watts) / parts.installedWatts()) : 0.0;
         effort = supplyWatts > 0.0 ? spool * (IDLE_EFFORT + (1.0 - IDLE_EFFORT) * Math.sqrt(share)) : 0.0;
@@ -896,10 +919,16 @@ public final class Vehicle {
         boolean stalled = false;
         double lift = 0.0;
         Vector3d up = body.orientation().transform(new Vector3d(axes.up()), new Vector3d());
-        for (LiftingSurface s : parts.wings()) {
-            LiftingSurface.Load l = s.load(body, air);
+        int strongest = -1;
+        double most = 0.0;
+        for (int i = 0; i < parts.wings().size(); i++) {
+            LiftingSurface.Load l = wing(i).load(body, air);
             stalled |= l.stalled();
             lift += l.force().dot(up);
+            if (!tornWings.containsKey(i) && l.force().dot(up) > most) {
+                most = l.force().dot(up);
+                strongest = i;
+            }
         }
         if (kind == VehicleKind.AIRPLANE) {
             maxTakeoff = Double.isNaN(maxTakeoff) ? AirframeLoad.maxTakeoffKg(parts.wings(), axes) : maxTakeoff;
@@ -908,6 +937,9 @@ public final class Vehicle {
             airStress = Double.isNaN(airStress) ? stress : airStress + (stress - airStress) * Math.min(1.0, seconds / STRESS_SMOOTHING);
             if (stress > 1.0) {
                 warningsNow.add(VehicleState.Warning.AIRFRAME_LIMIT);
+            }
+            if (stress > ULTIMATE && strongest >= 0) {
+                tear(strongest); // a faixa que mais sustenta nao aguenta
             }
         }
         if (parts.controls() != null) {
@@ -963,6 +995,34 @@ public final class Vehicle {
         return stability;
     }
 
+    /** A faixa de asa como ela esta agora: inteira, ou rasgada se quebrou neste voo. */
+    private LiftingSurface wing(int i) {
+        LiftingSurface torn = tornWings.get(i);
+        return torn != null ? torn : parts.wings().get(i);
+    }
+
+    /** Rasga uma faixa de asa: ela passa a sustentar menos e a arrastar mais, ate a troca na oficina. */
+    void tear(int strip) {
+        if (strip < 0 || strip >= parts.wings().size() || tornWings.containsKey(strip)) {
+            return;
+        }
+        LiftingSurface s = parts.wings().get(strip);
+        tornWings.put(strip, s.withAirfoil(s.airfoil().torn(1.0)));
+        newlyTorn.add(strip);
+    }
+
+    /** Montado com asa ja estragada: o painel avisa desde o comeco. */
+    public void setTornAtStart(boolean torn) {
+        tornAtStart = torn;
+    }
+
+    /** Faixas que rasgaram desde a ultima pergunta, para marcar os blocos delas; esvazia a lista. */
+    public List<Integer> takeTorn() {
+        List<Integer> out = List.copyOf(newlyTorn);
+        newlyTorn.clear();
+        return out;
+    }
+
     /** Peso maximo de decolagem que as asas aguentam (kg); zero se nao for aviao. */
     public double maxTakeoffKg() {
         return kind == VehicleKind.AIRPLANE ? AirframeLoad.maxTakeoffKg(parts.wings(), axes) : 0.0;
@@ -1003,7 +1063,9 @@ public final class Vehicle {
     }
 
     private void airLoads(RigidBody body, AirState air) {
-        parts.wings().forEach(s -> s.apply(body, air));
+        for (int i = 0; i < parts.wings().size(); i++) {
+            wing(i).apply(body, air);
+        }
         legDrag(body, air);
         if (parts.controls() != null) {
             parts.controls().apply(body, air);
@@ -1052,6 +1114,38 @@ public final class Vehicle {
             }, seconds);
         }
         return watts;
+    }
+
+    /**
+     * O toque no chao de quem voa: devagar, nada; pouso duro gasta molas, amortecedores e pneus das rodas que tocaram;
+     * batida tambem rasga a faixa de asa mais baixa.
+     */
+    private void land(RigidBody body, Wheel.Touch[] touches) {
+        double sink = -body.velocity().y();
+        if (sink <= HARD_TOUCH) {
+            return;
+        }
+        hardLanding = HARD_LANDING_SHOWN;
+        double wear = TOUCH_WEAR * (sink - HARD_TOUCH);
+        for (int i = 0; i < touches.length; i++) {
+            if (touches[i] != null) {
+                wheels[i].spring = Math.min(1.0, wheels[i].spring + wear);
+                wheels[i].damper = Math.min(1.0, wheels[i].damper + wear);
+                wheels[i].tire = Math.min(1.0, wheels[i].tire + wear);
+            }
+        }
+        if (sink > CRASH_TOUCH) {
+            int lowest = -1;
+            double low = Double.POSITIVE_INFINITY;
+            for (int i = 0; i < parts.wings().size(); i++) {
+                double at = parts.wings().get(i).position().dot(axes.up());
+                if (!tornWings.containsKey(i) && at < low) {
+                    low = at;
+                    lowest = i;
+                }
+            }
+            tear(lowest);
+        }
     }
 
     // ---------- rodas ----------
@@ -1126,6 +1220,10 @@ public final class Vehicle {
                 wheels[i].braked = 0.0;
             }
         }
+        if (grounded && !wasGrounded && !kind.drives()) {
+            land(body, touches);
+        }
+        wasGrounded = grounded;
         pairs.settle(touches, wheels, body, axes);
         // amortecedor e pneu sao fortes demais para um passo direto em veiculos leves
         double rub = Math.min(MOST_RUB, 1.0 + RUB * Math.max(0.0, frame.ratio() - 1.0));
