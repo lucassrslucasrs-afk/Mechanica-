@@ -4,6 +4,7 @@ import com.mechanica.physics.Constants;
 import com.mechanica.physics.aero.FlightAxes;
 import com.mechanica.physics.aero.LiftingSurface;
 import com.mechanica.physics.aero.PilotInput;
+import com.mechanica.physics.aero.StabilityAnalysis;
 import com.mechanica.physics.aero.StabilityAssist;
 import com.mechanica.physics.body.BodyState;
 import com.mechanica.physics.body.ImplicitLoad;
@@ -152,6 +153,11 @@ public final class Vehicle {
     /** Quanto falta para o chassi entortar: 1 = ja. */
     private double fatigue;
     private double trim;
+    /** O que o desenho do aviao permite de ajuda, e a massa para a qual foi medido. */
+    private StabilityAnalysis stability;
+    /** Velocidade em que a estabilidade e medida (m/s). */
+    private static final double CRUISE = 25.0;
+    private double stabilityKg = Double.NaN;
     private Instruments instruments;
     private double effort;
     private boolean pushed;
@@ -866,8 +872,10 @@ public final class Vehicle {
             // nos demais tipos os lados viram, e nao inclinam
             PilotInput input = kind == VehicleKind.AIRPLANE ? new PilotInput(limited(-keys.forward(), now.pitch(), now.rates().x, MAX_CLIMB_PITCH),
                     limited(keys.side(), now.roll(), now.rates().y, Glide.bank(new Vector3d(body.velocity()).sub(air.wind()).length(), flight.stall())), 0) : new PilotInput(0, 0, keys.side());
-            PilotInput assisted = StabilityAssist.STANDARD.apply(input, body, axes);
-            if (kind == VehicleKind.AIRPLANE && keys.forward() == 0 && !grounded) {
+            boolean airplane = kind == VehicleKind.AIRPLANE;
+            PilotInput assisted = (airplane ? assist(body) : StabilityAssist.STANDARD).apply(input, body, axes);
+            // aviao que o ar nao endireita em arfagem nao tem piloto automatico: segurar a altura e trabalho do jogador
+            if (airplane && keys.forward() == 0 && !grounded && stability.pitchStable()) {
                 // piloto soltou: ajusta o profundor aos poucos ate parar de subir ou descer
                 double off = body.velocity().y() - Glide.climb(powered, throttle, new Vector3d(body.velocity()).sub(air.wind()).length(), flight.stall(), flight.height());
                 if (throttle < Glide.LOW_THROTTLE) {
@@ -897,6 +905,48 @@ public final class Vehicle {
             ImplicitLoad.apply(body, b -> airLoads(b, air), seconds);
         }
         return stalled && new Vector3d(body.velocity()).sub(air.wind()).length() > MIN_AIRSPEED;
+    }
+
+    /** A estabilidade do desenho, medida de novo quando a massa muda bastante (carga, combustivel). */
+    public StabilityAnalysis stability(RigidBody body) {
+        if (stability == null || Math.abs(body.massKg() - stabilityKg) > 0.05 * stabilityKg) {
+            List<LiftingSurface> surfaces = new java.util.ArrayList<>(parts.wings());
+            if (parts.controls() != null) {
+                parts.controls().surfaces().forEach(c -> surfaces.add(c.strip().surface()));
+            }
+            RigidBody still = new RigidBody(body.mass(), com.mechanica.physics.body.BodyState.atRest(new Vector3d()));
+            stability = StabilityAnalysis.of(still, null, surfaces, axes.forward(), axes.up(), CRUISE, com.mechanica.physics.propulsion.AirState.SEA_LEVEL_DENSITY);
+            stabilityKg = body.massKg();
+        }
+        return stability;
+    }
+
+    /** Envergadura: de uma ponta a outra das asas deitadas (m). */
+    public double span() {
+        return span(parts.wings(), axes);
+    }
+
+    /**
+     * Envergadura das superficies deitadas: a distancia entre as faixas das pontas, mais a largura de uma faixa (o menor
+     * passo entre faixas vizinhas, que e onde a asa e continua).
+     */
+    public static double span(List<LiftingSurface> wings, FlightAxes axes) {
+        double[] at = wings.stream().filter(s -> Math.abs(s.up().dot(axes.up())) > 0.5).mapToDouble(s -> s.position().dot(axes.right())).sorted().toArray();
+        if (at.length == 0) {
+            return 0.0;
+        }
+        double step = 1.0;
+        double smallest = Double.POSITIVE_INFINITY;
+        for (int i = 1; i < at.length; i++) {
+            if (at[i] - at[i - 1] > 1.0e-6) {
+                smallest = Math.min(smallest, at[i] - at[i - 1]);
+            }
+        }
+        return at[at.length - 1] - at[0] + (Double.isFinite(smallest) ? smallest : step);
+    }
+
+    private StabilityAssist assist(RigidBody body) {
+        return StabilityAssist.of(stability(body), body.massKg() * com.mechanica.physics.Constants.STANDARD_GRAVITY, Math.max(1.0, span()));
     }
 
     /** Comando inteiro com o veiculo nivelado, nenhum ao chegar na inclinacao maxima daquele lado. */

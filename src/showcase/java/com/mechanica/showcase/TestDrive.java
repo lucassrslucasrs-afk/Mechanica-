@@ -148,9 +148,14 @@ final class TestDrive {
             new Ride("enfeitado", 1930, 2, 11.0F, 60.0F, List.of(new Leg(60, 0, 0, 0, 5), new Leg(100, 1, 0, 0, 30), new Leg(60, 0, 0, 1, 10), new Leg(40, 0, 0, 0, 10, GLFW.GLFW_KEY_N), new Leg(80, 1, 0, 0, 30), new Leg(60, 0, 0, 1, 20))),
             // a maquina completa: anda de esteira, gira no lugar, gira a torre, ergue o braco, desliga e fica montada para o fim
             new Ride("escavaesteira", 1980, 2, 13.0F, 60.0F, List.of(new Leg(60, 0, 0, 0, 5), new Leg(100, 1, 0, 0, 30), new Leg(70, 0, 1, 0, 20), Leg.arm(50, 25, 0, 1, 0), Leg.arm(30, 15, 1, 0, 0),
-                    new Leg(40, 0, 0, 0, 5, GLFW.GLFW_KEY_R), new Leg(20, 0, 0, 0, 0))));
+                    new Leg(40, 0, 0, 0, 5, GLFW.GLFW_KEY_R), new Leg(20, 0, 0, 0, 0))),
+            // asa enflechada com diedro e cauda em V: corre, sobe, recolhe o trem, solta o manche, vira e solta de novo
+            new Ride("caudav", 2100, 3, 22.0F, 40.0F, List.of(new Leg(40, 0, 0, 0, 5), new Leg(220, 0, 0, 1, 30), new Leg(160, -1, 0, 1, 30), new Leg(80, 0, 0, 0, 10, GLFW.GLFW_KEY_K), new Leg(120, 0, 0, 0, 15),
+                    new Leg(50, 0, 1, 0, 15), new Leg(160, 0, 0, 0, 20))),
+            // o bimotor com carvao na cauda: decola e, solto, o nariz foge sem que nada o segure
+            new Ride("caudapesada", 2250, 3, 22.0F, 40.0F, List.of(new Leg(40, 0, 0, 0, 5), new Leg(220, 0, 0, 1, 30), new Leg(100, -1, 0, 1, 30), new Leg(200, 0, 0, 1, 40))));
     /** Nestes, o painel aparece. */
-    private static final Set<String> PANEL = Set.of("escavaesteira", "basecarro", "basecaminhao", "basetrator", "basecompacta", "baseindustrial", "basemina", "marchas", "seco", "montado", "eletrico", "fervendo", "gerador", "submarino", "bimotor", "jato", "nave", "verga", "trator", "molas", "solto", "balanca", "ar", "atola", "preso", "quatro", "freia", "esteira", "duplo", "dobra", "basculante");
+    private static final Set<String> PANEL = Set.of("escavaesteira", "basecarro", "basecaminhao", "basetrator", "basecompacta", "baseindustrial", "basemina", "marchas", "seco", "montado", "eletrico", "fervendo", "gerador", "submarino", "bimotor", "caudav", "caudapesada", "jato", "nave", "verga", "trator", "molas", "solto", "balanca", "ar", "atola", "preso", "quatro", "freia", "esteira", "duplo", "dobra", "basculante");
     /** Roda so estes, se alguem pediu: a mensagem do envio tem [so:nome,nome]. */
     private static final Set<String> ONLY = only(System.getenv("VITRINE_MSG"));
 
@@ -403,6 +408,8 @@ final class TestDrive {
         }
         Garage.dressed(new Garage.Yard(level, player, RIDES.get(50).x(), parkZ));
         Garage.excavator(new Garage.Yard(level, player, RIDES.get(51).x(), parkZ), true, false);
+        Garage.shapedTwin(new Garage.Yard(level, player, RIDES.get(52).x(), parkZ + 1), false);
+        Garage.shapedTwin(new Garage.Yard(level, player, RIDES.get(53).x(), parkZ + 1), true);
         Shelf.build(level);
         Shelf.parts(level, player);
     }

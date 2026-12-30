@@ -6,6 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.mechanica.api.network.Face;
 import com.mechanica.structures.selection.GridPos;
 import com.mechanica.structures.vehicle.VehicleBlock.Kind;
+import com.mechanica.physics.body.BodyState;
+import org.joml.Quaterniond;
+import org.joml.Vector3d;
 import org.junit.jupiter.api.Test;
 
 /** Voos inteiros, da pista a pista, so com as teclas. A frente e o norte. */
@@ -96,6 +99,85 @@ class AirplaneTest {
         land(c);
         c.run(0, 0, -1, 4);
         assertTrue(Math.abs(c.vehicle.instruments().pitchDegrees()) < 3, "sentou na cauda: " + c.vehicle.instruments());
+    }
+
+    /** O bimotor com cauda em V: duas superficies moveis a 45 graus de cada lado, no lugar de estabilizador e deriva. */
+    private static VehicleBuilderTest.Craft vTail() {
+        VehicleBuilderTest.Craft c = new VehicleBuilderTest.Craft();
+        cabin(c);
+        c.plain(500, 0, 2, 5);
+        for (int side : new int[] {-1, 1}) {
+            c.rod(side, 1, 8);
+            for (int i = 2; i <= 9; i++) {
+                for (int z = 5; z <= 7; z++) {
+                    c.wing(Kind.WING, false, side * i, 1, z);
+                }
+                c.wing(Kind.CONTROL_SURFACE, false, side * i, 1, 8);
+            }
+            c.engineAlong(5 * side, 2, 5).propeller(Face.NORTH, PropellerSize.MEDIUM, 5 * side, 2, 4);
+            c.gear(3 * side, 0, 7);
+        }
+        c.rod(0, 1, 13).rod(0, 1, 14).rod(0, 1, 15);
+        double v = Math.toRadians(45);
+        for (int i = 1; i <= 4; i++) {
+            // a ponta sobe: a esquerda (oeste) com inclinacao positiva, a direita com negativa
+            c.tilted(Kind.WING, v, -i, 1, 14).tilted(Kind.CONTROL_SURFACE, v, -i, 1, 15);
+            c.tilted(Kind.WING, -v, i, 1, 14).tilted(Kind.CONTROL_SURFACE, -v, i, 1, 15);
+        }
+        c.gear(0, 0, 1);
+        return c.ready(new GridPos(0, 2, 2), 0);
+    }
+
+    /** A cauda em V segura o nariz e alinha com o vento sozinha, e o aviao sobe e vira com ela. */
+    @Test
+    void theVTailPlaneFliesAndTurns() {
+        VehicleBuilderTest.Craft c = vTail();
+        assertEquals(VehicleBuilder.Advice.NONE, VehicleBuilder.advice(c.vehicle, c.mass, c.drag));
+        c.run(0, 0, 1, 9);
+        c.run(-1, 0, 1, 8);
+        c.run(0, 0, 1, 10);
+        double high = c.body.position().y();
+        assertTrue(high > 20 && c.speed() > c.vehicle.instruments().flight().stall(), high + " m, " + c.vehicle.instruments());
+        double h = c.vehicle.instruments().headingDegrees();
+        c.run(0, 1, 1, 3);
+        c.run(0, 0, 1, 10);
+        double turned = Math.IEEEremainder(c.vehicle.instruments().headingDegrees() - h, 360);
+        assertTrue(turned > 15 && Math.abs(c.vehicle.instruments().pitchDegrees()) < 15 && c.body.position().y() > high - 15, turned + ", " + c.vehicle.instruments());
+    }
+
+    /** A ficha da oficina mede as asas: a do bimotor e reta, sem diedro, e ele e estavel nos tres eixos. */
+    @Test
+    void theWorkshopSheetMeasuresTheWings() {
+        VehicleBuilderTest.Craft c = twin(true, 500, 7);
+        VehicleSheet.Airframe a = VehicleSheet.airframe(c.vehicle, c.mass, c.drag);
+        assertEquals(19, a.spanMeters(), 1.5, a.toString());
+        assertEquals(48, a.areaM2(), 1e-9);
+        assertEquals(0, a.sweepDeg(), 3);
+        assertEquals(0, a.dihedralDeg(), 1e-6);
+        assertTrue(a.pitch() > 0 && a.yaw() > 0 && a.roll() >= 0 && a.marginMeters() > 0, a.toString());
+        assertTrue(a.stallSpeed() > 10 && a.stallSpeed() < 40);
+    }
+
+    /** Peso demais na cauda: o centro de massa passa da asa, o aviao avisa, e no ar o nariz foge sem que nada o segure. */
+    @Test
+    void aTailHeavyPlaneWarnsAndWillNotHoldItsNose() {
+        VehicleBuilderTest.Craft good = twin(true, 500, 7);
+        VehicleBuilderTest.Craft bad = twin(true, 500, 12);
+        bad.plain(2500, 0, 2, 12);
+        bad = bad.ready(new GridPos(0, 2, 2), 0);
+        assertEquals(VehicleBuilder.Advice.WING_TOO_FAR_FORWARD, VehicleBuilder.advice(bad.vehicle, bad.mass, bad.drag));
+        assertTrue(good.vehicle.stability(good.body).pitchStable() && !bad.vehicle.stability(bad.body).pitchStable());
+        double[] worst = new double[2];
+        VehicleBuilderTest.Craft[] both = {good, bad};
+        for (int k = 0; k < 2; k++) {
+            VehicleBuilderTest.Craft c = both[k];
+            c.body.moveTo(new BodyState(new Vector3d(0, 200, 0), new Quaterniond(), new Vector3d(c.vehicle.axes().forward()).mul(40), new Vector3d()));
+            for (int i = 0; i < 200; i++) {
+                c.run(0, 0, 1, 0.05);
+                worst[k] = Math.max(worst[k], Math.abs(c.vehicle.instruments().pitchDegrees()));
+            }
+        }
+        assertTrue(worst[0] < 15 && worst[1] > 2 * worst[0] && worst[1] > 20, worst[0] + " / " + worst[1]);
     }
 
     /** Solta o manche, corta o motor e confere o toque na pista. */

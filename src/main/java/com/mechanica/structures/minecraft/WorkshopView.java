@@ -50,6 +50,11 @@ public record WorkshopView(Map<BlockPos, BlockState> scene, Map<BlockPos, Intege
             b.writeVarInt(s.driven());
             b.writeVarInt(s.wheels());
             b.writeCollection(s.problems(), (c, a) -> c.writeEnum(a));
+            b.writeOptional(java.util.Optional.ofNullable(s.airframe()), (c, a) -> {
+                for (double v : a.values()) {
+                    c.writeDouble(v);
+                }
+            });
         });
         buf.writeCollection(projects, (b, e) -> {
             b.writeUUID(e.id);
@@ -80,7 +85,14 @@ public record WorkshopView(Map<BlockPos, BlockState> scene, Map<BlockPos, Intege
             int driven = b.readVarInt();
             int wheels = b.readVarInt();
             List<VehicleBuilder.Advice> problems = b.readCollection(ArrayList::new, c -> c.readEnum(VehicleBuilder.Advice.class));
-            return new VehicleSheet(kind, v[0], v[1], v[2], v[3], v[4], v[5], v[6], driven, wheels, v[7], v[8], v[9], v[10], problems);
+            VehicleSheet.Airframe air = b.readOptional(c -> {
+                double[] a = new double[10];
+                for (int i = 0; i < a.length; i++) {
+                    a[i] = c.readDouble();
+                }
+                return VehicleSheet.Airframe.of(a);
+            }).orElse(null);
+            return new VehicleSheet(kind, v[0], v[1], v[2], v[3], v[4], v[5], v[6], driven, wheels, v[7], v[8], v[9], v[10], problems, air);
         });
         List<Entry> projects = buf.readCollection(ArrayList::new, b -> new Entry(b.readUUID(), b.readUtf(), b.readUtf(), b.readVarInt(), b.readBoolean()));
         Optional<UUID> open = buf.readOptional(b -> b.readUUID());

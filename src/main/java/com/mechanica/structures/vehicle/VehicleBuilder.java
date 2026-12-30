@@ -572,10 +572,20 @@ public final class VehicleBuilder {
         Map<GridPos, WingBlock> out = new HashMap<>();
         blocks.forEach((pos, b) -> {
             if (b.kind() == kind) {
-                out.put(pos, b.upright() ? fin : flat);
+                out.put(pos, b.upright() ? fin : b.tilt() == 0.0 || b.facing() == null ? flat : new WingBlock(Face.UP, forward, flat.cambered(), roll(b)));
             }
         });
         return out;
+    }
+
+    /** Inclinacao da asa em torno da frente do veiculo, pela regra da mao direita: o bloco a mede em torno do proprio bordo de ataque. */
+    private double roll(VehicleBlock b) {
+        Vector3d up = new Vector3d(0, 1, 0);
+        Vector3d right = vector(b.facing()).cross(up, new Vector3d());
+        Vector3d normal = new Vector3d(up).mul(Math.cos(b.tilt())).fma(Math.sin(b.tilt()), right);
+        Vector3d f = new Vector3d(axes.forward());
+        double angle = Math.atan2(up.cross(normal, new Vector3d()).dot(f), up.dot(normal));
+        return Math.clamp(angle, -WingBlock.MAX_ROLL, WingBlock.MAX_ROLL);
     }
 
     /** Nulo se nao ha superficies moveis; vazio se nenhuma esta ligada: continua sendo um aviao, so que sem comando. */

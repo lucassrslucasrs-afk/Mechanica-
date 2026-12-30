@@ -472,6 +472,10 @@ public final class PartDrawer {
         }
         Direction front = state.hasProperty(BlockStateProperties.FACING) ? state.getValue(BlockStateProperties.FACING)
                 : state.hasProperty(BlockStateProperties.HORIZONTAL_FACING) ? state.getValue(BlockStateProperties.HORIZONTAL_FACING) : Direction.NORTH;
+        if (state.hasProperty(AirfoilBlock.TILT) && AirfoilBlock.tilt(state) != 0.0) {
+            // asa inclinada: o flape gira junto com ela em torno do bordo de ataque, como no modelo parado
+            return towards(front).mul(new Quaternionf().rotationZ((float) -AirfoilBlock.tilt(state)));
+        }
         return towards(front);
     }
 

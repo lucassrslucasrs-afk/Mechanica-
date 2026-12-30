@@ -38,6 +38,22 @@ public record Airfoil(double aspectRatio, double zeroLiftAngleRad, double stallA
         }
     }
 
+    /**
+     * Asa enflechada: so a parte do vento perpendicular ao bordo de ataque sustenta, entao ela sustenta menos por grau
+     * (como uma asa mais curta) e estola mais tarde.
+     *
+     * @param sweepRad para tras ou para a frente, tanto faz
+     */
+    public Airfoil swept(double sweepRad) {
+        double c = Math.cos(Math.clamp(Math.abs(sweepRad), 0.0, 1.2));
+        if (c > 0.999999) {
+            return this;
+        }
+        // inclinacao de asa enflechada (formula de Helmbold/DATCOM), devolvida como a envergadura que daria a mesma inclinacao
+        double slope = 2.0 * Math.PI * aspectRatio / (2.0 + Math.sqrt(4.0 + aspectRatio * aspectRatio / (c * c)));
+        return new Airfoil(2.0 * slope / (2.0 * Math.PI - slope), zeroLiftAngleRad, Math.min(0.75, stallAngleRad / c), minimumDrag);
+    }
+
     /** Coeficientes num angulo de ataque. */
     public record Coefficients(double lift, double drag, boolean stalled) {}
 

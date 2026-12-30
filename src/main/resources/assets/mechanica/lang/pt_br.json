@@ -2336,5 +2336,17 @@
   "vehicle.mechanica.hud.left": "≈ %s min",
   "vehicle.mechanica.hud.clutch": "Embreagem solta",
   "vehicle.mechanica.hud.parked": "Freio de mão",
-  "vehicle.mechanica.hud.locked": "Diferencial travado"
+  "vehicle.mechanica.hud.locked": "Diferencial travado",
+  "workshop.mechanica.sheet.span": "Envergadura",
+  "workshop.mechanica.sheet.wing_area": "Área da asa",
+  "workshop.mechanica.sheet.aspect": "Alongamento",
+  "workshop.mechanica.sheet.sweep": "Enflechamento",
+  "workshop.mechanica.sheet.dihedral": "Diedro",
+  "workshop.mechanica.sheet.stall": "Estol",
+  "workshop.mechanica.sheet.margin": "Margem estática",
+  "workshop.mechanica.sheet.steady": "Estável (arfagem/rolagem/guinada)",
+  "workshop.mechanica.sheet.steady.axes": "%s / %s / %s",
+  "workshop.mechanica.sheet.steady.yes": "sim",
+  "workshop.mechanica.sheet.steady.no": "não",
+  "workshop.mechanica.sheet.steady.neutral": "neutro"
 }

@@ -305,6 +305,11 @@ public final class WorkshopScreen extends PanelScreen {
         }
     }
 
+    /** Estavel, neutro ou instavel num eixo. */
+    private static String steady(int sign) {
+        return Component.translatable("workshop.mechanica.sheet.steady." + (sign > 0 ? "yes" : sign < 0 ? "no" : "neutral")).getString();
+    }
+
     private void sheet(GuiGraphics g) {
         VehicleSheet s = view.sheet().orElse(null);
         if (s == null) {
@@ -324,6 +329,18 @@ public final class WorkshopScreen extends PanelScreen {
         line(lines, "grip", s.roadGrip(), number(s.roadGrip(), 2) + " / " + number(s.soilGrip(), 2), false);
         line(lines, "frame", s.frame(), number(100.0 * s.frame(), 0) + "%", s.frame() > 1.0);
         line(lines, "wear", s.wear(), number(100.0 * s.wear(), 0) + "%", s.wear() > 0.8);
+        VehicleSheet.Airframe air = s.airframe();
+        if (air != null) {
+            line(lines, "span", air.spanMeters(), number(air.spanMeters(), 0) + " m", false);
+            line(lines, "wing_area", air.areaM2(), number(air.areaM2(), 0) + " m²", false);
+            line(lines, "aspect", air.aspect(), number(air.aspect(), 1), false);
+            line(lines, "sweep", air.sweepDeg(), number(air.sweepDeg(), 0) + "°", false);
+            line(lines, "dihedral", air.dihedralDeg(), number(air.dihedralDeg(), 0) + "°", air.roll() < 0);
+            line(lines, "stall", air.stallSpeed(), Double.isFinite(air.stallSpeed()) ? number(3.6 * air.stallSpeed(), 0) + " km/h" : "—", !Double.isFinite(air.stallSpeed()));
+            line(lines, "margin", air.marginMeters(), number(air.marginMeters(), 1) + " m", air.pitch() < 0);
+            lines.add(new Line(Component.translatable("workshop.mechanica.sheet.steady"), Component.translatable("workshop.mechanica.sheet.steady.axes",
+                    steady(air.pitch()), steady(air.roll()), steady(air.yaw())).getString(), air.pitch() < 0 || air.yaw() < 0 || air.roll() < 0 ? BAD : TEXT));
+        }
         int y = listTop() - scroll * LINE;
         for (Line l : lines) {
             text(g, l.text(), sideX(), y, SIDE - 60, DIM);

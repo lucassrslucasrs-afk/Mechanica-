@@ -127,6 +127,11 @@ final class Garage {
         void foil(String id, boolean upright, int back, int left, int up) {
             put(state(id).setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH).setValue(AirfoilBlock.UPRIGHT, upright), back, left, up);
         }
+
+        /** Asa inclinada: 1 e 2 levantam o lado esquerdo do piloto (o "left" daqui), 3 e 4 o direito. */
+        void foil(String id, int tilt, int back, int left, int up) {
+            put(state(id).setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH).setValue(AirfoilBlock.TILT, tilt), back, left, up);
+        }
     }
 
     private static BlockState state(String id) {
@@ -1409,6 +1414,68 @@ final class Garage {
         for (int up = 3; up <= 5; up++) {
             y.foil("wing", true, 14, 0, up);
             y.foil("control_surface", true, 15, 0, up);
+        }
+        y.put(facing("landing_gear", Direction.EAST), 1, 0, 1);
+    }
+
+    /**
+     * O bimotor com outro desenho: asa enflechada com diedro (as pontas recuam e sobem) e cauda em V. Com {@code heavy},
+     * o mesmo aviao de cauda reta com dois blocos de carvao na cauda, que passa o peso para tras da asa.
+     */
+    static void shapedTwin(Yard y, boolean heavy) {
+        for (int back = 0; back <= 12; back++) {
+            for (int left = -1; left <= 1; left++) {
+                for (int up = 2; up <= (back == 0 ? 3 : back == 1 ? 4 : 5); up++) {
+                    if (left == 0 && up == 2) {
+                        y.put("steering_rod", back, left, up);
+                    } else if (back == 0 && up == 3 || back == 1 && up == 4) {
+                        y.put(paint(facing(back == 0 ? "car_slope" : "windshield", Direction.SOUTH), DyeColor.WHITE), back, left, up);
+                    } else if (left != 0 || up == 5 || back == 12) {
+                        y.put(paint(facing("car_body", Direction.SOUTH), up == 3 ? (heavy ? DyeColor.BLACK : DyeColor.BLUE) : DyeColor.WHITE), back, left, up);
+                    }
+                }
+            }
+        }
+        y.put(facing("cockpit", Direction.NORTH), 1, 0, 3);
+        for (int back = 2; back <= 8; back += 2) {
+            y.put(facing("vehicle_seat", Direction.SOUTH), back, 0, 3);
+        }
+        for (int back = 13; back <= 15; back++) {
+            y.put("steering_rod", back, 0, 2);
+        }
+        if (heavy) {
+            for (int back = 10; back <= 11; back++) { // dois blocos de carvao: 2,6 toneladas
+                y.put(net.minecraft.world.level.block.Blocks.COAL_BLOCK.defaultBlockState(), back, 0, 3);
+            }
+        }
+        for (int side : new int[] {-1, 1}) {
+            y.put("steering_rod", 8, side, 2);
+            int dihedral = heavy ? 0 : side > 0 ? 1 : 3;
+            for (int i = 2; i <= 9; i++) {
+                int sweep = heavy ? 0 : (i - 2) / 3; // a ponta recua um bloco a cada tres
+                for (int back = 5; back <= 7; back++) {
+                    y.foil("wing", dihedral, back + sweep, side * i, 2);
+                }
+                if (sweep == 0) {
+                    y.foil("control_surface", dihedral, 8, side * i, 2);
+                } else {
+                    y.foil("wing", dihedral, 8 + sweep, side * i, 2);
+                }
+            }
+            for (int i = 1; i <= 3; i++) {
+                int v = heavy ? 0 : side > 0 ? 2 : 4;
+                y.foil("wing", v, 14, side * i, 2);
+                y.foil("control_surface", v, 15, side * i, 2);
+            }
+            y.engine(Direction.NORTH, 5, 5 * side, 3);
+            y.propeller(Direction.SOUTH, 1, 4, 5 * side, 3);
+            y.put(facing("landing_gear", side < 0 ? Direction.WEST : Direction.EAST), heavy ? 9 : 7, 3 * side, 1);
+        }
+        if (heavy) {
+            for (int up = 3; up <= 5; up++) {
+                y.foil("wing", true, 14, 0, up);
+                y.foil("control_surface", true, 15, 0, up);
+            }
         }
         y.put(facing("landing_gear", Direction.EAST), 1, 0, 1);
     }

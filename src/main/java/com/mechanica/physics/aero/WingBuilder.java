@@ -10,16 +10,25 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import org.joml.Quaterniond;
 import org.joml.Vector3d;
 
 /**
  * Transforma blocos de asa em superficies. O formato manda: a envergadura define o rendimento, a largura de cada trecho
  * define a area e o ponto de aplicacao. A asa e dividida em faixas, entao a ponta pode estolar antes da raiz, e rolar o
  * aviao muda o angulo de cada lado (amortecimento de rolagem).
+ *
+ * <p>O desenho tambem conta: asa inclinada (diedro, cauda em V) sustenta na direcao em que esta virada; asa enflechada
+ * sustenta menos por grau e estola mais tarde; duas asas empilhadas perto uma da outra se atrapalham.
  */
 public final class WingBuilder {
     /** Faixas por asa, no maximo. */
     private static final int MAX_STRIPS = 6;
+    /** Enflechamento maior que este conta como este. */
+    private static final double MAX_SWEEP = Math.toRadians(60);
+    /** Asas empilhadas: o pior rendimento, encostadas, e a folga, em cordas, a partir da qual nao se atrapalham. */
+    private static final double STACKED = 0.75;
+    private static final double CLEAR_GAP = 2.5;
 
     private WingBuilder() {}
 
@@ -32,6 +41,8 @@ public final class WingBuilder {
         final TreeMap<Integer, List<Integer>> columns = new TreeMap<>();
         int area;
         double effectiveSpan;
+        double sweep;
+        double stacking = 1.0;
 
         Group(WingBlock kind, int height) {
             this.kind = kind;
@@ -54,6 +65,8 @@ public final class WingBuilder {
     public static List<WingStrip> build(Map<GridPos, WingBlock> wings, Set<GridPos> solid) {
         List<Group> groups = group(wings);
         join(groups, solid);
+        sweep(groups);
+        stack(groups);
         List<WingStrip> out = new ArrayList<>();
         for (Group g : groups) {
             strips(g, out);
@@ -94,7 +107,7 @@ public final class WingBuilder {
             for (int j = 0; j < groups.size(); j++) {
                 Group a = groups.get(i);
                 Group b = groups.get(j);
-                if (i == j || !a.kind.equals(b.kind) || a.height != b.height || a.columns.lastKey() >= b.columns.firstKey()
+                if (i == j || !a.kind.mirrors(b.kind) || a.height != b.height || a.columns.lastKey() >= b.columns.firstKey()
                         || a.back() > b.front() || b.back() > a.front()) {
                     continue;
                 }
@@ -115,9 +128,67 @@ public final class WingBuilder {
         }
     }
 
+    /**
+     * Enflechamento de cada grupo: quanto o bordo de ataque recua por bloco de envergadura, medido a partir do meio de
+     * todas as asas iguais (o eixo do aviao, numa asa simetrica). Uma deriva nao tem.
+     */
+    private static void sweep(List<Group> groups) {
+        for (Group g : groups) {
+            if (g.kind.up().axis() != Face.UP.axis() || g.columns.size() < 2) {
+                continue;
+            }
+            double total = 0.0;
+            int count = 0;
+            for (Group o : groups) {
+                if (o.kind.forward() == g.kind.forward() && o.kind.up() == g.kind.up()) {
+                    for (var e : o.columns.entrySet()) {
+                        total += (e.getKey() + 0.5) * e.getValue().size();
+                        count += e.getValue().size();
+                    }
+                }
+            }
+            double middle = total / count;
+            // reta dos minimos quadrados: bordo de ataque contra a distancia ao meio
+            double sx = 0.0;
+            double sy = 0.0;
+            double sxx = 0.0;
+            double sxy = 0.0;
+            for (var e : g.columns.entrySet()) {
+                double x = Math.abs(e.getKey() + 0.5 - middle);
+                double y = e.getValue().stream().mapToInt(Integer::intValue).max().orElseThrow() + 1.0;
+                sx += x;
+                sy += y;
+                sxx += x * x;
+                sxy += x * y;
+            }
+            int n = g.columns.size();
+            double spread = n * sxx - sx * sx;
+            if (spread > 1.0e-9) {
+                g.sweep = Math.clamp(Math.atan(-(n * sxy - sx * sy) / spread), -MAX_SWEEP, MAX_SWEEP);
+            }
+        }
+    }
+
+    /** Biplano: uma asa logo acima da outra, sobre a mesma corda, desvia o ar da vizinha. */
+    private static void stack(List<Group> groups) {
+        for (Group a : groups) {
+            for (Group b : groups) {
+                if (a == b || a.kind.up() != b.kind.up() || a.kind.forward() != b.kind.forward() || a.height == b.height
+                        || a.columns.lastKey() < b.columns.firstKey() || b.columns.lastKey() < a.columns.firstKey() || a.back() > b.front() || b.back() > a.front()) {
+                    continue;
+                }
+                double chord = (double) a.area / a.columns.size();
+                double gap = (Math.abs(a.height - b.height) - 1.0) / chord;
+                a.stacking = Math.min(a.stacking, Math.clamp(STACKED + (1.0 - STACKED) * gap / CLEAR_GAP, STACKED, 1.0));
+            }
+        }
+    }
+
     private static void strips(Group g, List<WingStrip> out) {
-        double aspect = g.effectiveSpan * g.effectiveSpan / g.area;
-        Airfoil airfoil = g.kind.cambered() ? Airfoil.cambered(aspect) : Airfoil.flat(aspect);
+        double aspect = g.stacking * g.effectiveSpan * g.effectiveSpan / g.area;
+        Airfoil airfoil = (g.kind.cambered() ? Airfoil.cambered(aspect) : Airfoil.flat(aspect)).swept(g.sweep);
+        Vector3d f = axis(g.kind.forward());
+        Vector3d up = new Quaterniond().fromAxisAngleRad(f.x, f.y, f.z, g.kind.rollRad()).transform(axis(g.kind.up()));
         List<Integer> columns = List.copyOf(g.columns.keySet());
         int count = Math.min(MAX_STRIPS, columns.size());
         for (int i = 0; i < count; i++) {
@@ -137,7 +208,7 @@ public final class WingBuilder {
                     .fma(leading / area - 0.25 * chord, axis(g.kind.forward()));
             // "along" mede no sentido da face, mas o bloco ocupa [p, p+1] no eixo: corrige faces negativas
             position.add(offset(g.kind.up())).add(offset(spanFace(g.kind))).add(offset(g.kind.forward()));
-            out.add(new WingStrip(new LiftingSurface(position, axis(g.kind.forward()), axis(g.kind.up()), area, airfoil), chord, part.size()));
+            out.add(new WingStrip(new LiftingSurface(position, axis(g.kind.forward()), up, area, airfoil), chord, part.size(), g.sweep));
         }
     }
 

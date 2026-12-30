@@ -29,7 +29,20 @@ def turn(els):
     return out
 for n, els in (('wing', flat(16)), ('control_surface', flat(9))):
     model(n, W, els, canvas); model(n + '_upright', W, turn(els), canvas)
+def tilted(els, angle):
+    """Inclinada em torno do bordo de ataque (diedro, cauda em V); o lado e de quem olha para a frente da asa."""
+    out = []
+    for e in els:
+        e = dict(e); e['rotation'] = {'origin': [8, 8, 8], 'axis': 'z', 'angle': angle}
+        e['faces'] = {k: {kk: vv for kk, vv in v.items() if kk != 'cullface'} for k, v in e['faces'].items()}
+        out.append(e)
+    return out
+for n, els in (('wing', flat(16)), ('control_surface', flat(9))):
+    for side, a in (('left_22', -22.5), ('left_45', -45), ('right_22', 22.5), ('right_45', 45)):
+        model(f'{n}_{side}', W, tilted(els, a), canvas)
 PARTS_OF['wing'] = PARTS_OF['wing_upright'] = []
+for side in ('left_22', 'left_45', 'right_22', 'right_45'):
+    PARTS_OF[f'wing_{side}'] = []; PARTS_OF[f'control_surface_{side}'] = ['flap']
 FLAP = [box((.3, 7, 9), (15.7, 9, 15.6), '#a'), box((0, 6.8, 8.6), (16, 9.2, 9.6), '#t')]
 part('flap', {'a': flapt, 't': s_brass}, FLAP); part('flap_upright', {'a': flapt, 't': s_brass}, turn(FLAP))
 PARTS_OF['control_surface'] = ['flap']; PARTS_OF['control_surface_upright'] = ['flap_upright']

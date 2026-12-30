@@ -174,6 +174,11 @@ class VehicleBuilderTest {
             return put(VehicleBlock.wing(k, upright), 12, x, y, z);
         }
 
+        /** Asa inclinada, com o bordo de ataque para o norte. */
+        Craft tilted(Kind k, double tilt, int x, int y, int z) {
+            return put(VehicleBlock.wing(k, Face.NORTH, tilt), 12, x, y, z);
+        }
+
         Craft ready(GridPos seat, double gas) {
             MassProperties.Accumulator sum = new MassProperties.Accumulator();
             masses.forEach((p, kg) -> sum.addBlock(kg, p.x() + 0.5, p.y() + 0.5, p.z() + 0.5));

@@ -2336,5 +2336,17 @@
   "vehicle.mechanica.hud.left": "≈ %s min",
   "vehicle.mechanica.hud.clutch": "Clutch released",
   "vehicle.mechanica.hud.parked": "Parking brake",
-  "vehicle.mechanica.hud.locked": "Diff locked"
+  "vehicle.mechanica.hud.locked": "Diff locked",
+  "workshop.mechanica.sheet.span": "Wingspan",
+  "workshop.mechanica.sheet.wing_area": "Wing area",
+  "workshop.mechanica.sheet.aspect": "Aspect ratio",
+  "workshop.mechanica.sheet.sweep": "Sweep",
+  "workshop.mechanica.sheet.dihedral": "Dihedral",
+  "workshop.mechanica.sheet.stall": "Stall",
+  "workshop.mechanica.sheet.margin": "Static margin",
+  "workshop.mechanica.sheet.steady": "Stable (pitch/roll/yaw)",
+  "workshop.mechanica.sheet.steady.axes": "%s / %s / %s",
+  "workshop.mechanica.sheet.steady.yes": "yes",
+  "workshop.mechanica.sheet.steady.no": "no",
+  "workshop.mechanica.sheet.steady.neutral": "neutral"
 }
