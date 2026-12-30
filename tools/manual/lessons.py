@@ -450,6 +450,23 @@ twin = dict(id='twin', yaw=215, icon='landing_gear', items=['landing_gear'], tit
     dict(turn={p: FAST for p in (*motors16, *props16)}, text=('No ar, K recolhe o trem e o avião corre mais. Para pousar, baixe o trem, alinhe com a pista e segure Ctrl: ele desce devagar, arredonda e freia sozinho.', 'In the air, K folds the gear and the plane goes faster. To land, lower it, line up with the runway and hold Ctrl: it comes down gently, flares and brakes by itself.')),
 ])
 
+# ---------- formato da asa ----------
+def tilted(kind, tilt): return f"{kind}[facing=south,tilt={tilt},upright=false]"
+body_ws = {**{at(b, 0, 1): 'steering_rod' for b in range(9)}, at(0, 0, 2): 'cockpit[facing=north]', at(1, 0, 2): 'vehicle_seat[facing=south]', at(-1, 0, 1): 'vehicle_engine[facing=north]', at(-2, 0, 1): 'propeller[facing=south,size=1]',
+           at(1, -1, 0): 'vehicle_wheel[facing=west,spring=0,tire=0]', at(1, 1, 0): 'vehicle_wheel[facing=east,spring=0,tire=0]', at(8, 0, 0): 'vehicle_wheel[facing=east,spring=0,tire=0]'}
+straight_ws = {at(b, s * i, 1): foil('wing', False) for b in (2, 3) for s in (-1, 1) for i in range(1, 6)}
+dihedral_ws = {at(b, s * i, 1): tilted('wing', 1 if s > 0 else 3) for b in (2, 3) for s in (-1, 1) for i in range(1, 6)}
+swept_ws = {at(b + (i - 1) // 2, s * i, 1): tilted('wing', 1 if s > 0 else 3) for b in (2, 3) for s in (-1, 1) for i in range(1, 6)}
+tail_ws = {**{at(8, s * i, 1): foil('control_surface', False) for s in (-1, 1) for i in (1, 2)}, **{at(8, 0, u): foil('control_surface', True) for u in (2, 3)}}
+vtail_ws = {at(8, s * i, 1): tilted('control_surface', 2 if s > 0 else 4) for s in (-1, 1) for i in (1, 2, 3)}
+wingshape = dict(id='wingshape', yaw=200, icon='wing', items=['wing', 'control_surface'], title=('O formato da asa', 'Wing shape'), steps=[
+    dict(add={**body_ws, **straight_ws, **tail_ws}, mark=list(straight_ws), text=('Asa reta: segura o avião, mas não o endireita sozinha. A ajuda do painel nivela por você.', 'A straight wing holds the plane up but does not level it by itself. The cockpit assist levels it for you.')),
+    dict(remove=list(straight_ws), add=dihedral_ws, mark=list(dihedral_ws), text=('Agachado com a mão vazia, a asa inclina. Pontas para cima dos dois lados (diedro): numa derrapada, o avião se endireita sozinho.', 'Sneak-click with an empty hand to tilt the wing. Tips up on both sides (dihedral): in a sideslip the plane levels itself.')),
+    dict(remove=list(tail_ws), add=vtail_ws, mark=list(vtail_ws), text=('Cauda em V: duas superfícies a 45 graus fazem de profundor e de leme ao mesmo tempo, sem deriva em pé.', 'V-tail: two surfaces at 45 degrees work as elevator and rudder at once, with no upright fin.')),
+    dict(remove=list(dihedral_ws), add=swept_ws, mark=list(swept_ws), text=('Asa enflechada: pontas mais para trás. Sustenta menos por grau e estola mais tarde, e o centro de sustentação recua.', 'Swept wing: tips further back. It lifts less per degree and stalls later, and the centre of lift moves back.')),
+    dict(mark=[at(1, 0, 2)], text=('O peso precisa ficar um pouco à frente da asa. Na oficina, a ficha mostra envergadura, diedro, margem estática e se o avião é estável; peso atrás demais e ele empina sem controle.', 'The weight must sit a little ahead of the wing. In the workshop the sheet shows span, dihedral, static margin and stability; too much weight at the back and it pitches up out of control.')),
+])
+
 def cabinjet():
     out = {}
     for b in range(0, 13):
@@ -547,4 +564,4 @@ bodywork = dict(id='bodywork', yaw=-35, icon='hood', items=['bumper', 'fender', 
     dict(yaw=145, add={**STACKS, **{(x, 1, 12): 'tail_light[facing=south,glow=2]' for x in (-1, 1)}, (0, 1, 12): trim('bumper', 'south', finish='steel')}, mark=[*[(x, 1, 12) for x in (-1, 1)], (-1, 4, 3), (1, 4, 3)], text=('A lanterna acende com os faróis e brilha forte ao frear. Com um escapamento em qualquer lugar, a fumaça dos motores sai pela ponta dele.', 'The tail light comes on with the headlights and glows bright while braking. With an exhaust stack anywhere, engine smoke comes out of its tip.')),
 ])
 
-LESSONS = [power, free, gears, cardan, line, metal, machining, engine, engines, electricity, emotors, steam, core, bearing, piston, car, ecar, roadster, pickup, truck, hybrid, boat, ship, submarine, wheels, tires, suspension, drivetrain, brakes, tracks, joints, hydraulics, excavator, workshop, bodywork, helicopter, airplane, twin, jet, craft, deliveries, trouble]
+LESSONS = [power, free, gears, cardan, line, metal, machining, engine, engines, electricity, emotors, steam, core, bearing, piston, car, ecar, roadster, pickup, truck, hybrid, boat, ship, submarine, wheels, tires, suspension, drivetrain, brakes, tracks, joints, hydraulics, excavator, workshop, bodywork, helicopter, airplane, twin, wingshape, jet, craft, deliveries, trouble]

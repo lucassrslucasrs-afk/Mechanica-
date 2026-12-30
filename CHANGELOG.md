@@ -2,6 +2,8 @@
 
 ## Em desenvolvimento
 
+- Aeronaves, módulo 1 (asas e cauda): asa e superfície de controle inclinam 22,5° e 45° para cada lado (diedro, anedro, cauda em V). Asa enflechada sustenta menos por grau e estola mais tarde; asas empilhadas perto uma da outra se atrapalham. A ajuda de voo agora depende da estabilidade do desenho: peso atrás da asa ou sem deriva, o avião diverge. A ficha da oficina mostra as medidas das asas e a estabilidade nos três eixos. Lição nova no manual: "O formato da asa".
+
 - Painel dos veículos novo e pequeno: velocidade, marcha, combustível ou bateria e giro, com ícones e barras; o resto só aparece quando dá problema. Segurando Tab mostra tudo, em cartões. Bússola pequena que gira, juntas num cartão à parte e avisos em cartões vermelhos embaixo. Entra deslizando e os números mudam suaves.
 
 ## 0.13.1-beta.1

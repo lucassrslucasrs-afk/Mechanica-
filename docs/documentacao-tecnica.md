@@ -55,6 +55,7 @@ A lógica de cada parte fica em `structures/vehicle` (sem Minecraft, com testes 
 | VEH-09 Visual | — | `BodyPanelBlock`, `TrimBlock`, `HeadlightBlock`, `TailLightBlock`, `ExhaustStackBlock` |
 | VEH-10 Oficina | `VehicleSheet`, `VehicleBuilder.problems` | `WorkshopBlock`, `Workshop`, `PartSwap`, `ProjectRules`, `ProjectData`, `ChassisLibrary`; tela `client/structure/WorkshopScreen` |
 | VEH-11 Física e compatibilidade | `Vehicle`, `VehicleParts`, `PartSpec`, `VehicleBuilder.Advice`; corpos em `physics` | `VehicleBlocks` |
+| AER-01 Asas e cauda | `WingBuilder` (diedro, enflechamento, biplano), `WingBlock`, `Airfoil.swept`, `StabilityAnalysis` (com efeito diedro), `StabilityAssist.of`, `VehicleSheet.Airframe`, `WingSpec` | `AirfoilBlock` (`tilt`), `ControlSurfaceBlock` |
 | VEH-12 Otimização e multiplayer | — | `StructureManager` (veículo parado dorme; teto de tempo por tick), `StructureNetwork` e `sync` (o servidor calcula, os clientes só desenham), `PacketGuard` |
 
 Força: a rotação vem da mesma rede mecânica das máquinas (W, N·m, RPM, J). Não há um segundo sistema de energia; perdas de cada caixa e diferencial estão nos próprios tipos.

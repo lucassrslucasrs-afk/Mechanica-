@@ -8,7 +8,7 @@ Construa com blocos, clique no **painel de comando** e pilote. A frente do veíc
 - **Chassi:** segura o veículo e o peso dele. Seis tipos, do leve (a antiga armação, 25 kg) ao industrial; ver [Chassis](#chassis). Tábuas e metais também servem, mas pesam mais e aguentam pouco.
 - **Motores:** compacto, comum e pesado; ver [Motores](#motores). Clique com carvão para abastecer. O eixo sai pelas duas pontas.
 - **Hélice:** clique agachado troca o tamanho: 3, 5 ou 9 blocos. Na frente ou atrás, puxa o veículo; para cima, é rotor.
-- **Asa:** clique agachado a põe em pé, como cauda. **Superfície de controle:** igual, com a parte vermelha móvel; o lugar dela decide a função.
+- **Asa:** clique agachado com a mão vazia: ela inclina 22,5° e 45° para a esquerda, depois para a direita, fica em pé como cauda e volta a reta. Esquerda e direita são as do piloto. **Superfície de controle:** igual, com a parte vermelha móvel; o lugar dela decide a função.
 - **Roda:** o eixo entra pelo lado de dentro. Clique no fim de um eixo, ou na lateral do carro, para colocá-la. Vem em três tamanhos e aceita 15 pneus; ver [Rodas e suspensão](#rodas-e-suspensão) e [Pneus](#pneus).
 - **Barra de direção:** leva os comandos do painel até as rodas e as superfícies de controle. Liga-se sozinha ao que encosta.
 - **Lataria**, **lataria inclinada** e **para-brisa:** 10, 8 e 8 kg. Seguram o veículo como o chassi. Clique com um corante para pintar a peça; a cor vai com o bloco quebrado.
@@ -491,6 +491,16 @@ Lição do manual e da vitrine, com peças de todos os módulos: duas filas de e
 - **Pousar:** baixe trem e flapes, alinhe com uma pista de uns 200 blocos e segure `Ctrl`. Ele desce uns 3,5 m por segundo, arredonda perto do chão e freia. Aponte para o começo da pista: ele não a procura.
 - **Bimotor:** um motor em cada asa, à mesma distância do meio. Cada um leva o próprio carvão.
 - **Bimotor do manual:** quatro lugares, asa de 19 blocos, dois motores de 300 kW.
+
+### Formato da asa
+Nada é escolhido num menu: o jogo lê o formato dos blocos.
+- **Diedro:** pontas para cima nos dois lados (asa da esquerda inclinada para a esquerda, a da direita para a direita). Numa derrapada, a asa que entra no vento sustenta mais e o avião se endireita sozinho. Pontas para baixo (anedro) fazem o contrário, e a ajuda do painel deixa de nivelar.
+- **Cauda em V:** duas superfícies a 45°, uma para cada lado, no lugar de estabilizador e deriva. Elas viram profundor e leme ao mesmo tempo: com o manche as duas sobem juntas; com A e D, uma sobe e a outra desce.
+- **Enflechamento:** pontas mais para trás. Sustenta menos por grau e estola mais tarde, e o centro de sustentação recua (o peso pode ficar mais atrás).
+- **Asa alta, média ou baixa e cauda em T:** é só onde os blocos estão; a força de cada pedaço age no lugar dele.
+- **Biplano:** duas asas uma sobre a outra se atrapalham quando estão perto. Com 2 a 3 cordas de folga, cada uma rende como sozinha.
+- **Estabilidade de verdade:** a ajuda do painel só suaviza o que o ar já faz. Peso atrás da asa (margem estática negativa) e o nariz foge, sem piloto automático para segurar; sem deriva, o avião não se alinha com o vento.
+- **Na oficina:** a ficha mostra envergadura, área, alongamento, enflechamento, diedro, estol, margem estática e se é estável em arfagem, rolagem e guinada.
 
 ### Jatos
 - **Montar o motor:** ponha o bloco olhando para a frente do avião, porque a entrada de ar fica para onde você olha. Depois clique com ventoinha, compressor, câmara de combustão, turbina, alimentador e ignição, nessa ordem. O turbofan leva 4, 4, 3, 4, 2 e 2.
