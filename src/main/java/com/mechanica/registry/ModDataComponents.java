@@ -41,6 +41,21 @@ public final class ModDataComponents {
             () -> DataComponentType.<com.mechanica.exoarmor.core.ExoCondition>builder().persistent(com.mechanica.exoarmor.equipment.ExoCodecs.CONDITION)
                     .networkSynchronized(com.mechanica.exoarmor.equipment.ExoCodecs.CONDITION_STREAM).build());
 
+    /** Bateria do mod montada no peitoral da exoarmadura. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.mechanica.exoarmor.equipment.ExoCell>> EXO_CELL = REGISTER.register("exo_cell",
+            () -> DataComponentType.<com.mechanica.exoarmor.equipment.ExoCell>builder().persistent(com.mechanica.exoarmor.equipment.ExoCell.CODEC)
+                    .networkSynchronized(com.mechanica.exoarmor.equipment.ExoCell.STREAM).build());
+
+    /** Perfil e interruptores escolhidos no peitoral. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.mechanica.exoarmor.equipment.ExoSettings>> EXO_SETTINGS = REGISTER.register("exo_settings",
+            () -> DataComponentType.<com.mechanica.exoarmor.equipment.ExoSettings>builder().persistent(com.mechanica.exoarmor.equipment.ExoSettings.CODEC)
+                    .networkSynchronized(com.mechanica.exoarmor.equipment.ExoSettings.STREAM).build());
+
+    /** Ultima distribuicao de energia, para o visor. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.mechanica.exoarmor.equipment.ExoPowerState>> EXO_POWER = REGISTER.register("exo_power",
+            () -> DataComponentType.<com.mechanica.exoarmor.equipment.ExoPowerState>builder().persistent(com.mechanica.exoarmor.equipment.ExoPowerState.CODEC)
+                    .networkSynchronized(com.mechanica.exoarmor.equipment.ExoPowerState.STREAM).build());
+
     /** Pedido escrito numa guia de transporte. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Waybill>> WAYBILL = REGISTER.register("waybill",
             () -> DataComponentType.<Waybill>builder().persistent(Waybill.CODEC).networkSynchronized(Waybill.STREAM_CODEC).build());

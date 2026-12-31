@@ -49,6 +49,17 @@ public class ExoArmorItem extends ArmorItem {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        if (piece == ExoPiece.CHESTPLATE && player.isShiftKeyDown() && ExoStacks.cell(stack) != null) {
+            if (!level.isClientSide) {
+                ItemStack battery = ExoBatteries.unpack(ExoStacks.cell(stack));
+                ExoStacks.setCell(stack, null);
+                if (!player.getInventory().add(battery)) {
+                    player.drop(battery, false);
+                }
+                level.playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.PLAYERS, 1.0F, 1.2F);
+            }
+            return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+        }
         if (piece == ExoPiece.CHESTPLATE && player.isShiftKeyDown() && ExoStacks.arms(stack) != null) {
             if (!level.isClientSide) {
                 ItemStack arms = new ItemStack(ExoItems.ARMS.get());
@@ -86,6 +97,11 @@ public class ExoArmorItem extends ArmorItem {
             ExoCondition arms = ExoStacks.arms(stack);
             tooltip.add(arms == null ? Component.translatable("exoarmor.mechanica.no_arms").withStyle(ChatFormatting.DARK_GRAY)
                     : Component.translatable("exoarmor.mechanica.arms", Math.round(arms.integrity() * 100), Math.round(arms.mechanism() * 100)).withStyle(ChatFormatting.GRAY));
+            ExoCell cell = ExoStacks.cell(stack);
+            tooltip.add(cell == null ? Component.translatable("exoarmor.mechanica.no_battery").withStyle(ChatFormatting.DARK_GRAY)
+                    : Component.translatable("exoarmor.mechanica.battery", Component.translatable("block.mechanica." + com.mechanica.electrical.minecraft.BatteryBlock.id(cell.tier())),
+                            Math.round(com.mechanica.electrical.storage.Battery.stateOfCharge(cell.tier().spec(), cell.state()) * 100), Math.round(cell.massKg())).withStyle(ChatFormatting.GRAY));
+            tooltip.add(Component.translatable("exoarmor.mechanica.profile", Component.translatable("exoarmor.mechanica.profile." + ExoStacks.settings(stack).profile().id())).withStyle(ChatFormatting.DARK_GRAY));
         }
     }
 

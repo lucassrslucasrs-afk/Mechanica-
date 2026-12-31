@@ -30,6 +30,33 @@ public final class ExoStacks {
         return chest.get(ModDataComponents.EXO_ARMS.get());
     }
 
+    public static ExoCell cell(ItemStack chest) {
+        return chest.get(ModDataComponents.EXO_CELL.get());
+    }
+
+    public static void setCell(ItemStack chest, ExoCell cell) {
+        if (cell == null) {
+            chest.remove(ModDataComponents.EXO_CELL.get());
+            chest.remove(ModDataComponents.EXO_POWER.get());
+        } else {
+            chest.set(ModDataComponents.EXO_CELL.get(), cell);
+        }
+    }
+
+    public static ExoSettings settings(ItemStack chest) {
+        return chest.getOrDefault(ModDataComponents.EXO_SETTINGS.get(), ExoSettings.DEFAULT);
+    }
+
+    public static ExoPowerState power(ItemStack chest) {
+        return chest.getOrDefault(ModDataComponents.EXO_POWER.get(), ExoPowerState.OFF);
+    }
+
+    /** Peitoral da exoarmadura vestido, ou vazio. */
+    public static ItemStack wornChest(LivingEntity wearer) {
+        ItemStack chest = wearer.getItemBySlot(EquipmentSlot.CHEST);
+        return chest.getItem() instanceof ExoArmorItem item && item.piece() == ExoPiece.CHESTPLATE ? chest : ItemStack.EMPTY;
+    }
+
     public static void set(ItemStack stack, ExoCondition c) {
         stack.set(ModDataComponents.EXO_CONDITION.get(), c);
         refresh(stack);

@@ -57,7 +57,12 @@ public final class ExoWear {
 
     /** Massa total vestida e quanto dela o jogador sente (kg). */
     public static double felt(Map<ExoPiece, ExoCondition> worn) {
-        double kg = worn.keySet().stream().mapToDouble(ExoPiece::massKg).sum();
+        return felt(worn, 0.0);
+    }
+
+    /** Com carga extra presa na armadura (a bateria nas costas), que a estrutura tambem leva ao chao. */
+    public static double felt(Map<ExoPiece, ExoCondition> worn, double extraKg) {
+        double kg = worn.keySet().stream().mapToDouble(ExoPiece::massKg).sum() + Math.max(0.0, extraKg);
         return frameCarries(worn) ? kg * FRAME_SHARE : kg;
     }
 
@@ -74,7 +79,11 @@ public final class ExoWear {
 
     /** Fracao da velocidade de andar que o peso tira, sem assistencia motorizada (0 a 1). */
     public static double speedPenalty(Map<ExoPiece, ExoCondition> worn) {
-        return Math.min(0.5, felt(worn) * SLOW_PER_KG);
+        return speedPenalty(worn, 0.0);
+    }
+
+    public static double speedPenalty(Map<ExoPiece, ExoCondition> worn, double extraKg) {
+        return Math.min(0.5, felt(worn, extraKg) * SLOW_PER_KG);
     }
 
     /**

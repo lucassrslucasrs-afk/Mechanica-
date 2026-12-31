@@ -13,6 +13,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
@@ -29,11 +30,16 @@ public final class ExoEvents {
     private static final Map<Player, Double> WALKED = new WeakHashMap<>();
     private static final Map<Player, Vec3> LAST = new WeakHashMap<>();
     private static final double SAVE_EVERY_METERS = 25.0;
+    /** Energia que os geradores mandaram desde o ultimo passo eletrico, por jogador (J). */
+    private static final Map<Player, Double> REGEN = new WeakHashMap<>();
+    /** Visao noturna da armadura: mais de 10 s para nao piscar, renovada a cada segundo enquanto houver energia. */
+    private static final int NIGHT_TICKS = 220;
 
     public static void register() {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ExoEvents::onHurt);
         NeoForge.EVENT_BUS.addListener(ExoEvents::onFall);
         NeoForge.EVENT_BUS.addListener(ExoEvents::onTick);
+        ExoBatteries.register();
     }
 
     private static void onHurt(LivingIncomingDamageEvent event) {
@@ -61,6 +67,9 @@ public final class ExoEvents {
         event.setDistance((float) landing.fallBlocks());
         if (landing.absorbedJoules() > 0.0) {
             ExoStacks.store(event.getEntity(), landing.worn());
+            if (event.getEntity() instanceof Player player) {
+                REGEN.merge(player, com.mechanica.exoarmor.energy.ExoRegen.landing(landing.absorbedJoules()), Double::sum);
+            }
         }
     }
 
@@ -69,10 +78,22 @@ public final class ExoEvents {
         if (player.level().isClientSide || player.tickCount % 20 != 0) {
             return;
         }
+        second(player);
+    }
+
+    /** Um segundo da armadura no servidor: peso, energia e desgaste da caminhada. Publico para os testes no jogo. */
+    public static void second(Player player) {
         Map<ExoPiece, ExoCondition> worn = ExoStacks.worn(player);
-        weight(player, worn);
+        ItemStack chest = ExoStacks.wornChest(player);
+        ExoCell cell = chest.isEmpty() ? null : ExoStacks.cell(chest);
+        weight(player, worn, cell == null ? 0.0 : cell.massKg());
         Vec3 now = player.position();
         Vec3 before = LAST.put(player, now);
+        if (before != null && player.onGround() && before.y - now.y > 0.0 && before.y - now.y < 4.0 && (worn.containsKey(ExoPiece.LEGGINGS) || worn.containsKey(ExoPiece.BOOTS))) {
+            double kg = ExoWear.BODY_KG + worn.keySet().stream().mapToDouble(ExoPiece::massKg).sum() + (cell == null ? 0.0 : cell.massKg());
+            REGEN.merge(player, com.mechanica.exoarmor.energy.ExoRegen.descent(kg, before.y - now.y), Double::sum); // descida a pe
+        }
+        electrics(player, worn, chest, cell);
         if (before == null || worn.isEmpty() || !player.onGround()) {
             return;
         }
@@ -91,13 +112,57 @@ public final class ExoEvents {
         ExoStacks.store(player, after);
     }
 
-    /** Sem assistencia motorizada, o peso da armadura deixa o jogador mais lento. */
-    private static void weight(Player player, Map<ExoPiece, ExoCondition> worn) {
+    /**
+     * Um segundo da parte eletrica: o que pode ligar (peca vestida, inteira o bastante, interruptor), a bateria paga e os
+     * geradores devolvem. Peca com a estrutura abaixo de 15% tem a eletronica danificada e nao liga.
+     */
+    private static void electrics(Player player, Map<ExoPiece, ExoCondition> worn, ItemStack chest, ExoCell cell) {
+        double regen = REGEN.getOrDefault(player, 0.0);
+        REGEN.put(player, 0.0);
+        if (cell == null) {
+            nightVision(player, false);
+            return;
+        }
+        ExoSettings settings = ExoStacks.settings(chest);
+        java.util.Set<com.mechanica.exoarmor.energy.ExoLoad> wanted = java.util.EnumSet.noneOf(com.mechanica.exoarmor.energy.ExoLoad.class);
+        for (com.mechanica.exoarmor.energy.ExoLoad load : com.mechanica.exoarmor.energy.ExoLoad.values()) {
+            ExoCondition c = worn.get(load.piece());
+            if (c != null && c.integrity() >= ELECTRONICS_FAIL && (load != com.mechanica.exoarmor.energy.ExoLoad.NIGHT_VISION || settings.nightVision())) {
+                wanted.add(load);
+            }
+        }
+        com.mechanica.exoarmor.energy.ExoElectrics.Step step = com.mechanica.exoarmor.energy.ExoElectrics.step(cell.tier(), cell.state(), wanted, settings.profile(), regen, 1.0);
+        ExoStacks.setCell(chest, cell.with(step.battery()));
+        int shed = 0;
+        for (com.mechanica.exoarmor.energy.ExoLoad l : step.plan().shed()) {
+            shed |= l.bit();
+        }
+        ExoPowerState state = new ExoPowerState(step.plan().mask(), (float) step.plan().watts(), (float) regen, (float) step.charge(), shed);
+        if (state.differs(ExoStacks.power(chest))) {
+            chest.set(com.mechanica.registry.ModDataComponents.EXO_POWER.get(), state);
+        }
+        nightVision(player, step.plan().on().contains(com.mechanica.exoarmor.energy.ExoLoad.NIGHT_VISION));
+    }
+
+    /** Estrutura abaixo da qual a eletronica da peca falha. */
+    static final double ELECTRONICS_FAIL = 0.15;
+
+    private static void nightVision(Player player, boolean on) {
+        net.minecraft.world.effect.MobEffectInstance current = player.getEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION);
+        if (on) {
+            player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION, NIGHT_TICKS, 0, true, false, true));
+        } else if (current != null && current.isAmbient() && current.getDuration() <= NIGHT_TICKS) {
+            player.removeEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION); // so a nossa; pocao continua
+        }
+    }
+
+    /** Sem assistencia motorizada, o peso da armadura (e da bateria nas costas) deixa o jogador mais lento. */
+    private static void weight(Player player, Map<ExoPiece, ExoCondition> worn, double extraKg) {
         AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed == null) {
             return;
         }
-        double penalty = worn.isEmpty() ? 0.0 : ExoWear.speedPenalty(worn);
+        double penalty = worn.isEmpty() ? 0.0 : ExoWear.speedPenalty(worn, extraKg);
         if (penalty <= 0.0) {
             speed.removeModifier(WEIGHT);
         } else {

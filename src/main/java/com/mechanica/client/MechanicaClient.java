@@ -67,6 +67,7 @@ public final class MechanicaClient {
         modEventBus.addListener(this::registerRenderers);
         modEventBus.addListener(PartDrawer::registerModels);
         com.mechanica.client.exoarmor.ExoArmorClient.register(modEventBus);
+        com.mechanica.client.exoarmor.ExoHud.register(modEventBus);
         modEventBus.addListener(Particles::register);
         ClientMotion.register();
         StrokeSounds.register();

@@ -53,6 +53,7 @@ public final class Mechanica {
         DeliveryEvents.register(modEventBus);
         AccessControl.register();
         com.mechanica.exoarmor.equipment.ExoEvents.register();
+        modEventBus.addListener(com.mechanica.exoarmor.equipment.ExoNetwork::register);
         modEventBus.addListener(this::commonSetup);
         LOGGER.info("[{}] Construtor comum executado ({} sistema(s) registrado(s))",
                 MechanicaConstants.MOD_ID, SYSTEMS.size());

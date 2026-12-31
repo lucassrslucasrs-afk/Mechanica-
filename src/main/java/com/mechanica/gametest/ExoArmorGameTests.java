@@ -77,4 +77,45 @@ public final class ExoArmorGameTests {
         helper.assertTrue(ExoStacks.worn(player).size() == 3 && ExoStacks.worn(player).containsKey(ExoPiece.BOOTS), "pecas vestidas erradas");
         helper.succeed();
     }
+
+    /** A bateria do mod entra no peitoral, paga o consumo, liga a visao noturna e sai com a carga que sobrou. */
+    @GameTest(template = ContentGameTests.ROOM)
+    public static void batteryPowersTheElectronics(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ExoItems.HELMET.get()));
+        player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ExoItems.CHESTPLATE.get()));
+        ItemStack battery = new ItemStack(com.mechanica.registry.ModBlocks.BATTERIES.get(com.mechanica.electrical.storage.BatteryTier.BASIC).get());
+        battery.set(com.mechanica.registry.ModDataComponents.BATTERY.get(), new com.mechanica.electrical.minecraft.PackedBattery(5.0e5, 1.0, 0.0));
+        com.mechanica.exoarmor.equipment.ExoBatteries.mount(player, battery);
+        ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
+        helper.assertTrue(ExoStacks.cell(chest) != null && battery.isEmpty(), "a bateria nao entrou no peitoral");
+        ItemStack heavy = new ItemStack(com.mechanica.registry.ModBlocks.BATTERIES.get(com.mechanica.electrical.storage.BatteryTier.INDUSTRIAL).get());
+        com.mechanica.exoarmor.equipment.ExoBatteries.mount(player, heavy);
+        helper.assertTrue(!heavy.isEmpty(), "a industrial pesa 280 kg e nao devia entrar");
+        chest.set(com.mechanica.registry.ModDataComponents.EXO_SETTINGS.get(), new com.mechanica.exoarmor.equipment.ExoSettings(com.mechanica.exoarmor.energy.ExoProfile.BALANCED, true));
+        double before = ExoStacks.cell(chest).charge().joules();
+        com.mechanica.exoarmor.equipment.ExoEvents.second(player);
+        double after = ExoStacks.cell(chest).charge().joules();
+        com.mechanica.exoarmor.equipment.ExoPowerState power = ExoStacks.power(chest);
+        helper.assertTrue(Math.abs(power.watts() - 39.0F) < 0.01F, "processador, visor, termico, identificacao e visao noturna: 39 W, deu " + power.watts());
+        helper.assertTrue(before - after > 39.0 && before - after < 50.0, "1 s a 39 W com perdas: gastou " + (before - after) + " J");
+        helper.assertTrue(player.hasEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION), "visao noturna ligada sem efeito");
+        helper.assertTrue(com.mechanica.exoarmor.equipment.ExoEvents.slowdown(player) > 0.0, "a bateria de 40 kg devia pesar");
+        player.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+        com.mechanica.exoarmor.equipment.ExoEvents.second(player);
+        helper.assertTrue(Math.abs(ExoStacks.power(chest).watts() - 12.0F) < 0.01F, "sem capacete so o processador fica: " + ExoStacks.power(chest).watts());
+        helper.assertTrue(!player.hasEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION), "sem capacete a visao noturna devia apagar");
+        player.setShiftKeyDown(true);
+        player.setItemInHand(InteractionHand.MAIN_HAND, chest.copy());
+        player.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
+        player.getMainHandItem().use(player.level(), player, InteractionHand.MAIN_HAND);
+        helper.assertTrue(ExoStacks.cell(player.getMainHandItem()) == null, "agachado devia tirar a bateria");
+        boolean back = false;
+        for (ItemStack s : player.getInventory().items) {
+            com.mechanica.electrical.minecraft.PackedBattery c = s.get(com.mechanica.registry.ModDataComponents.BATTERY.get());
+            back |= c != null && Math.abs(c.joules() - after + 12.0) < 20.0;
+        }
+        helper.assertTrue(back, "a bateria devia voltar ao inventario com a carga que sobrou");
+        helper.succeed();
+    }
 }
