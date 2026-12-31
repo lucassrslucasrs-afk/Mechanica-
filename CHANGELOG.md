@@ -2,6 +2,7 @@
 
 ## Em desenvolvimento
 
+- Corrigido: o veículo com motor montado dizia "sem combustível" com os galões no controlador do motor. Agora o motor a combustão gasta os galões do próprio controlador, a turbina a gás também, e o núcleo gasta as células ou cilindros dele. Ao desmontar, o controlador fica só com o que sobrou. Os tanques de carvão do veículo continuam valendo para todos.
 - Corrigido: as pás do cubo de rotor sumiam quando o helicóptero era montado e voava.
 - O eixo agora atravessa o cubo de rotor: dá para pôr um segundo cubo em cima, girando ao contrário (rotor coaxial, sem rotor de cauda).
 - Pá de rotor gigante: doze blocos, encaixa no cubo de rotor como as outras (de 2 a 6). Seis fazem um rotor de helicóptero de 25 m que aguenta 9 MW, para os motores fortes. Feita na montadora (6 chapas de aço, 8 de borracha e 3 lingotes de aço temperado).

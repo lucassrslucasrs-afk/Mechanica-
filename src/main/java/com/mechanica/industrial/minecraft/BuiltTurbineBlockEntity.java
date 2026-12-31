@@ -413,6 +413,12 @@ public final class BuiltTurbineBlockEntity extends ShaftNodeBlockEntity implemen
         tag.putDouble("limit", limit);
         PanelText.save(tag, "wear", wear);
         com.mechanica.structures.minecraft.BuiltVehicleEngine.write(tag, vehicleSize(), layout.coupling() == null ? null : layout.coupling().opposite());
+        com.mechanica.structures.minecraft.BuiltVehicleEngine.writeFuel(tag, fuel, s -> layout.valid() && layout.kind() == TurbineKind.GAS ? canisterJoules(s) : 0.0);
+    }
+
+    /** A gas: o galao do controlador; a vapor queima o carvao do veiculo (a caldeira fica no chao). */
+    private static double canisterJoules(ItemStack stack) {
+        return stack.getItem() instanceof FuelCanisterItem canister ? canister.kind().heatingValueJPerKg() * FuelCanisterItem.KG : 0.0;
     }
 
     /** Num veiculo: a vapor e a gas queimam o combustivel do veiculo; a hidraulica nao tem queda d'agua andando. */
@@ -435,6 +441,7 @@ public final class BuiltTurbineBlockEntity extends ShaftNodeBlockEntity implemen
         if (tag.contains("fuel")) {
             fuel.deserializeNBT(registries, tag.getCompound("fuel"));
         }
+        com.mechanica.structures.minecraft.BuiltVehicleEngine.readFuel(tag, fuel, BuiltTurbineBlockEntity::canisterJoules);
         protect = !tag.contains("protect") || tag.getBoolean("protect");
         limit = tag.contains("limit") ? Math.clamp(tag.getDouble("limit"), 0.0, 1.0) : 1.0;
         PanelText.load(tag, "wear", wear);

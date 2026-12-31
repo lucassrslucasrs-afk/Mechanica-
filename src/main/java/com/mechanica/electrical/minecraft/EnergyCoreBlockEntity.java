@@ -404,6 +404,22 @@ public final class EnergyCoreBlockEntity extends ShaftNodeBlockEntity implements
         com.mechanica.structures.minecraft.BuiltVehicleEngine.write(tag, layout.valid() && CorePerformance.outputWatts(layout) > 0.0 ? com.mechanica.structures.vehicle.EngineSize.built(
                 com.mechanica.structures.vehicle.EngineSize.Built.CORE, CorePerformance.outputWatts(layout), mass, layout.kind().efficiency(), 0.0) : null,
                 LevelStructureView.toFace(getBlockState().getValue(EnergyCoreBlock.FACING).getOpposite()));
+        com.mechanica.structures.minecraft.BuiltVehicleEngine.writeFuel(tag, fuel, this::cellJoules);
+    }
+
+    /** Ao carregar ainda nao se sabe o tipo do nucleo: vale a energia do tipo de que o item e. */
+    private static double anyCellJoules(net.minecraft.world.item.ItemStack stack) {
+        for (CoreKind k : CoreKind.values()) {
+            if (stack.is(fuelOf(k))) {
+                return k.joulesPerItem();
+            }
+        }
+        return 0.0;
+    }
+
+    /** Energia de uma celula, cilindro ou barra do tipo deste nucleo (J). */
+    private double cellJoules(net.minecraft.world.item.ItemStack stack) {
+        return layout.kind() != null && stack.is(fuelOf(layout.kind())) ? layout.kind().joulesPerItem() : 0.0;
     }
 
     @Override
@@ -417,5 +433,6 @@ public final class EnergyCoreBlockEntity extends ShaftNodeBlockEntity implements
         }
         protect = !tag.contains("protect") || tag.getBoolean("protect");
         com.mechanica.industrial.minecraft.PanelText.load(tag, "wear", wear);
+        com.mechanica.structures.minecraft.BuiltVehicleEngine.readFuel(tag, fuel, EnergyCoreBlockEntity::anyCellJoules);
     }
 }

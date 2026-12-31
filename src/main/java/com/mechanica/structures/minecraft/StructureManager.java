@@ -698,6 +698,12 @@ public final class StructureManager {
         return a == null || a.vehicle == null ? 0.0 : a.vehicle.parts().installedWatts();
     }
 
+    /** Combustivel a bordo, de 0 a 1; NaN sem tanque nenhum. */
+    public double fuelFraction(UUID id) {
+        Active a = active.get(id);
+        return a == null || a.stores == null ? Double.NaN : a.stores.fuelFraction();
+    }
+
     public VehicleBuilder.Advice advice(UUID id) {
         Active a = active.get(id);
         VehicleBuilder.Advice joints = a.built == null ? VehicleBuilder.Advice.NONE : VehicleBuilder.joints(a.built, a.limbs, a.arms);

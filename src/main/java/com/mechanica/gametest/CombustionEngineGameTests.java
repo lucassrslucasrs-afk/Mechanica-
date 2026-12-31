@@ -175,6 +175,8 @@ public final class CombustionEngineGameTests {
         helper.runAfterDelay(60, () -> {
             CombustionEngineBlockEntity engine = (CombustionEngineBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(controller));
             helper.assertTrue(engine.layout() != null && engine.layout().valid(), "motor nao reconhecido");
+            net.neoforged.neoforge.items.IItemHandler input = helper.getLevel().getCapability(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, helper.absolutePos(controller), null);
+            helper.assertTrue(input != null && input.insertItem(0, new net.minecraft.world.item.ItemStack(com.mechanica.registry.ModItems.DIESEL.get(), 4), false).isEmpty(), "o diesel nao entrou");
             double expected = com.mechanica.industrial.combustion.EnginePerformance.watts(engine.layout());
             com.mechanica.structures.minecraft.StructureManager manager = com.mechanica.structures.minecraft.StructureManager.get(helper.getLevel());
             com.mechanica.structures.assembly.AssemblyResult<com.mechanica.structures.minecraft.BlockSnapshot> made = manager.assemble(
@@ -183,8 +185,16 @@ public final class CombustionEngineGameTests {
                             com.mechanica.structures.selection.StructureLimits.of(com.mechanica.config.MechanicaConfig.serverSettings())));
             helper.assertTrue(made.structure() != null, "montagem: " + made.status());
             double watts = manager.installedWatts(made.structure().id());
+            double fuel = manager.fuelFraction(made.structure().id());
             manager.disassemble(made.structure().id());
             helper.assertTrue(Math.abs(watts - expected) < 1.0, "o veiculo viu " + watts + " W, as pecas dao " + expected + " W");
+            helper.assertTrue(fuel > 0.99, "o veiculo nao viu o diesel do controlador: " + fuel); // galoes no motor = combustivel do veiculo
+            net.neoforged.neoforge.items.IItemHandler back = helper.getLevel().getCapability(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, helper.absolutePos(controller), null);
+            int left = 0;
+            for (int i = 0; back != null && i < back.getSlots(); i++) {
+                left += back.getStackInSlot(i).getCount();
+            }
+            helper.assertTrue(left == 4, "parado, o veiculo nao gasta: deviam voltar 4 galoes, voltaram " + left);
             helper.succeed();
         });
     }

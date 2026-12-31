@@ -148,6 +148,17 @@ public final class CombustionEngineBlockEntity extends EngineBlockEntity impleme
     protected void writeData(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
         super.writeData(tag, registries);
         com.mechanica.structures.minecraft.BuiltVehicleEngine.write(tag, vehicleSize(), layout.coupling() == null ? null : layout.coupling().opposite());
+        com.mechanica.structures.minecraft.BuiltVehicleEngine.writeFuel(tag, items, this::canisterJoules);
+    }
+
+    @Override
+    protected void readData(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) throws com.mechanica.data.DataCorruptionException {
+        super.readData(tag, registries);
+        com.mechanica.structures.minecraft.BuiltVehicleEngine.readFuel(tag, items, this::canisterJoules);
+    }
+
+    private double canisterJoules(ItemStack stack) {
+        return fuelOf(stack).map(com.mechanica.thermal.combustion.FuelSpec::energyJoules).orElse(0.0);
     }
 
     /** O motor como um veiculo o ve: potencia, peso, rendimento e calor pelas pecas; nulo se incompleto. */

@@ -38,6 +38,8 @@ final class VehicleStores {
 
     private final AssembledStructure<BlockSnapshot> structure;
     private final Map<GridPos, Double> tanks;
+    /** Combustivel guardado no controlador de cada motor montado (J): galoes, celulas, cilindros. */
+    private final Map<GridPos, Double> own;
     private final Map<GridPos, Double> reserves;
     /** Combustivel de cada reator de plasma (J). */
     private final Map<GridPos, Double> reactors;
@@ -86,6 +88,13 @@ final class VehicleStores {
         this.electric = new VehicleBatteries(structure, motors, generators, this::shaftWatts);
         this.cooling = EngineCooling.share(engines, radiators);
         this.tanks = read(VehicleEngineBlockEntity.FUEL, VehicleEngineBlockEntity::capacity);
+        this.own = new LinkedHashMap<>();
+        structure.parts().forEach((pos, part) -> {
+            CompoundTag data = part.block().data();
+            if (BuiltVehicleEngine.read(data) != null && data.contains(BuiltVehicleEngine.FUEL_FULL, Tag.TAG_DOUBLE) && data.getDouble(BuiltVehicleEngine.FUEL_FULL) > 0.0) {
+                own.put(pos, Math.clamp(data.getDouble(BuiltVehicleEngine.FUEL), 0.0, data.getDouble(BuiltVehicleEngine.FUEL_FULL)));
+            }
+        });
         this.reserves = read(CockpitBlockEntity.GAS, state -> CockpitBlockEntity.CAPACITY);
     }
 
@@ -193,12 +202,17 @@ final class VehicleStores {
 
     /** Tem carvao e ar para queima-lo. */
     boolean hasFuel() {
-        return air && sum(tanks) > 0.0;
+        return air && sum(tanks) + sum(own) > 0.0;
     }
 
     /** De 0 a 1; NaN sem tanque. */
     double fuelFraction() {
-        return tanks.isEmpty() ? reactors.isEmpty() ? Double.NaN : sum(reactors) / (reactors.size() * ReactorBlockEntity.CAPACITY) : sum(tanks) / tanks.keySet().stream().mapToDouble(p -> VehicleEngineBlockEntity.capacity(structure.parts().get(p).block().state())).sum();
+        if (tanks.isEmpty() && own.isEmpty()) {
+            return reactors.isEmpty() ? Double.NaN : sum(reactors) / (reactors.size() * ReactorBlockEntity.CAPACITY);
+        }
+        double room = tanks.keySet().stream().mapToDouble(p -> VehicleEngineBlockEntity.capacity(structure.parts().get(p).block().state())).sum()
+                + own.keySet().stream().mapToDouble(this::ownCapacity).sum();
+        return room > 0.0 ? (sum(tanks) + sum(own)) / room : 0.0;
     }
 
     double gasKg() {
@@ -207,7 +221,7 @@ final class VehicleStores {
 
     /** Quanto o tanque dura neste ritmo (min); NaN parado. */
     double fuelMinutes() {
-        return rate > 0.0 ? sum(tanks.isEmpty() ? reactors : tanks) / rate / MINUTE : Double.NaN;
+        return rate > 0.0 ? (tanks.isEmpty() && own.isEmpty() ? sum(reactors) : sum(tanks) + sum(own)) / rate / MINUTE : Double.NaN;
     }
 
     /** Motores desligados nao gastam, e esfriam. */
@@ -235,7 +249,7 @@ final class VehicleStores {
         if (!hasFuel()) {
             double before = rate;
             cool(seconds);
-            rate = drawn == 0.0 || !tanks.isEmpty() ? 0.0 : before == 0.0 ? drawn : before + (drawn - before) * Math.min(1.0, SMOOTHING * seconds);
+            rate = drawn == 0.0 || !tanks.isEmpty() || !own.isEmpty() ? 0.0 : before == 0.0 ? drawn : before + (drawn - before) * Math.min(1.0, SMOOTHING * seconds);
             return;
         }
         double installed = engines.entrySet().stream().filter(e -> !idle.contains(e.getKey())).mapToDouble(e -> e.getValue().watts()).sum();
@@ -264,6 +278,11 @@ final class VehicleStores {
         health.forEach((pos, h) -> h.step(loads.get(pos), cooling.get(pos), ambient(), seconds));
         rate = rate == 0.0 ? wanted : rate + (wanted - rate) * Math.min(1.0, SMOOTHING * seconds);
         double left = wanted * seconds;
+        for (Map.Entry<GridPos, Double> e : own.entrySet()) { // primeiro o que esta nos controladores
+            double taken = Math.min(left, e.getValue());
+            e.setValue(e.getValue() - taken);
+            left -= taken;
+        }
         for (Map.Entry<GridPos, Double> e : tanks.entrySet()) {
             double taken = Math.min(left, e.getValue());
             e.setValue(e.getValue() - taken);
@@ -304,7 +323,15 @@ final class VehicleStores {
         if (reactors.containsKey(pos)) {
             return reactors.get(pos) / ReactorBlockEntity.CAPACITY;
         }
+        if (own.containsKey(pos)) {
+            return own.get(pos) / ownCapacity(pos);
+        }
         return tanks.getOrDefault(pos, 0.0) / VehicleEngineBlockEntity.capacity(structure.parts().get(pos).block().state());
+    }
+
+    /** Quanto havia no controlador ao montar (J). */
+    private double ownCapacity(GridPos pos) {
+        return structure.parts().get(pos).block().data().getDouble(BuiltVehicleEngine.FUEL_FULL);
     }
 
     /**
@@ -315,6 +342,7 @@ final class VehicleStores {
      */
     List<GridPos> save(double gasKg) {
         write(VehicleEngineBlockEntity.FUEL, tanks);
+        write(BuiltVehicleEngine.FUEL, own);
         write(ReactorBlockEntity.FUEL, reactors);
         Map<GridPos, Double> kelvin = new HashMap<>();
         Map<GridPos, Double> wear = new HashMap<>();
