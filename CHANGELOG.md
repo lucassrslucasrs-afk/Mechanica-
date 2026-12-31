@@ -2,6 +2,7 @@
 
 ## Em desenvolvimento
 
+- Exoarmadura MK-I (módulo 1 de 6): capacete, peitoral, braçadeiras, calças e botas de aço, feitos na montadora. Cada peça tem integridade (as chapas) e mecanismos (pistões e amortecedores), separados: golpes amassam as chapas e a proteção cai até um mínimo passivo de 25% (a peça nunca quebra); andar gasta as juntas devagar. As braçadeiras montam no peitoral vestido. Sem motores ainda, o peso (39 kg) deixa o jogador mais lento, e com peitoral, calças e botas juntos a estrutura leva 30% dele ao chão. Os amortecedores das calças e das botas seguram 1500 J por queda sem energia. Modelo 3D próprio em cada espaço, com as hastes dos pistões e o calcanhar acompanhando o balanço dos braços e pernas.
 - Corrigido: ao montar o veículo pelo painel, só as peças do motor montado encostadas no chassi iam junto; cilindros, cabeçotes e o resto ficavam no lugar, e o veículo mostrava "motor sem rodas". Agora o controlador e todas as peças dos motores montados (combustão, elétrico, turbinas e núcleos) unem os blocos encostados como o chassi, e o motor inteiro vai com o veículo.
 - Corrigido: o veículo com motor montado dizia "sem combustível" com os galões no controlador do motor. Agora o motor a combustão gasta os galões do próprio controlador, a turbina a gás também, e o núcleo gasta as células ou cilindros dele. Ao desmontar, o controlador fica só com o que sobrou. Os tanques de carvão do veículo continuam valendo para todos.
 - Corrigido: as pás do cubo de rotor sumiam quando o helicóptero era montado e voava.

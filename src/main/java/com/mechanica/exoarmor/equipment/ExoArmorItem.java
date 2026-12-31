@@ -1,0 +1,101 @@
+package com.mechanica.exoarmor.equipment;
+
+import com.mechanica.exoarmor.core.ExoCondition;
+import com.mechanica.exoarmor.core.ExoPiece;
+import com.mechanica.exoarmor.core.ExoWear;
+import java.util.List;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.Level;
+
+/**
+ * Capacete, peitoral, calcas ou botas da exoarmadura. Nao tem durabilidade do jogo: a integridade e o estado dos mecanismos
+ * ficam no item e a peca nunca quebra, so perde protecao ate o minimo passivo.
+ */
+public class ExoArmorItem extends ArmorItem {
+    private final ExoPiece piece;
+
+    public ExoArmorItem(Holder<ArmorMaterial> material, ExoPiece piece, Item.Properties properties) {
+        super(material, type(piece), properties.stacksTo(1).attributes(ExoStacks.modifiers(piece, ExoCondition.NEW, null)));
+        this.piece = piece;
+    }
+
+    private static ArmorItem.Type type(ExoPiece piece) {
+        return switch (piece) {
+            case HELMET -> ArmorItem.Type.HELMET;
+            case CHESTPLATE, ARMS -> ArmorItem.Type.CHESTPLATE;
+            case LEGGINGS -> ArmorItem.Type.LEGGINGS;
+            case BOOTS -> ArmorItem.Type.BOOTS;
+        };
+    }
+
+    public ExoPiece piece() {
+        return piece;
+    }
+
+    /** Agachado com o peitoral na mao: solta as bracadeiras montadas nele. Sem agachar, veste como qualquer armadura. */
+    @Override
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (piece == ExoPiece.CHESTPLATE && player.isShiftKeyDown() && ExoStacks.arms(stack) != null) {
+            if (!level.isClientSide) {
+                ItemStack arms = new ItemStack(ExoItems.ARMS.get());
+                ExoStacks.set(arms, ExoStacks.arms(stack));
+                ExoStacks.setArms(stack, null);
+                if (!player.getInventory().add(arms)) {
+                    player.drop(arms, false);
+                }
+                level.playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_CHAIN.value(), SoundSource.PLAYERS, 1.0F, 0.8F);
+            }
+            return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+        }
+        return super.use(level, player, hand);
+    }
+
+    @Override
+    public boolean isBarVisible(ItemStack stack) {
+        return ExoStacks.condition(stack).integrity() < 1.0;
+    }
+
+    @Override
+    public int getBarWidth(ItemStack stack) {
+        return Math.round(13.0F * (float) ExoStacks.condition(stack).integrity());
+    }
+
+    @Override
+    public int getBarColor(ItemStack stack) {
+        return Mth.hsvToRgb((float) ExoStacks.condition(stack).integrity() / 3.0F, 1.0F, 1.0F);
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        tooltip(piece, ExoStacks.condition(stack), tooltip);
+        if (piece == ExoPiece.CHESTPLATE) {
+            ExoCondition arms = ExoStacks.arms(stack);
+            tooltip.add(arms == null ? Component.translatable("exoarmor.mechanica.no_arms").withStyle(ChatFormatting.DARK_GRAY)
+                    : Component.translatable("exoarmor.mechanica.arms", Math.round(arms.integrity() * 100), Math.round(arms.mechanism() * 100)).withStyle(ChatFormatting.GRAY));
+        }
+    }
+
+    static void tooltip(ExoPiece piece, ExoCondition c, List<Component> tooltip) {
+        tooltip.add(Component.translatable("exoarmor.mechanica.integrity", Math.round(c.integrity() * 100)).withStyle(c.wrecked() ? ChatFormatting.RED : ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("exoarmor.mechanica.mechanism", Math.round(c.mechanism() * 100)).withStyle(c.seized() ? ChatFormatting.RED : ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("exoarmor.mechanica.specs", String.format(java.util.Locale.ROOT, "%.1f", ExoWear.armor(piece, c)), Math.round(piece.massKg()),
+                piece.moduleSlots()).withStyle(ChatFormatting.DARK_GRAY));
+        if (piece.damperJoules() > 0.0) {
+            tooltip.add(Component.translatable("exoarmor.mechanica.damper", Math.round(piece.damperJoules() * c.mechanism())).withStyle(ChatFormatting.DARK_GRAY));
+        }
+    }
+}

@@ -51,6 +51,7 @@ public final class ModItems {
 
     static {
         com.mechanica.decoration.DecoBlocks.registerItems(REGISTER);
+        com.mechanica.exoarmor.equipment.ExoItems.init();
         REGISTER.registerSimpleBlockItem(ModBlocks.HAND_CRANK);
         REGISTER.registerSimpleBlockItem(ModBlocks.WATER_WHEEL);
         REGISTER.registerSimpleBlockItem(ModBlocks.LARGE_WATER_WHEEL);

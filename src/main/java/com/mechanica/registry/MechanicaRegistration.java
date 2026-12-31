@@ -19,6 +19,7 @@ public final class MechanicaRegistration {
         // Conteudo vanilla-registry
         ModDataComponents.REGISTER.register(modEventBus);
         ModBlocks.REGISTER.register(modEventBus);
+        com.mechanica.exoarmor.equipment.ExoArmorMaterials.REGISTER.register(modEventBus);
         ModItems.REGISTER.register(modEventBus);
         ModBlockEntities.REGISTER.register(modEventBus);
         ModEntities.REGISTER.register(modEventBus);

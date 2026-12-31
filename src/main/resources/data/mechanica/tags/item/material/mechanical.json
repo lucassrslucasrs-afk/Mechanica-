@@ -50,6 +50,11 @@
     "mechanica:rotor_blade_wood",
     "mechanica:rotor_blade_steel",
     "mechanica:rotor_blade_composite",
-    "mechanica:rotor_blade_giant"
+    "mechanica:rotor_blade_giant",
+    "mechanica:exo_helmet",
+    "mechanica:exo_chestplate",
+    "mechanica:exo_arms",
+    "mechanica:exo_leggings",
+    "mechanica:exo_boots"
   ]
 }

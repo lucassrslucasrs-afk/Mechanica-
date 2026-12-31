@@ -1,0 +1,111 @@
+package com.mechanica.exoarmor.equipment;
+
+import com.mechanica.core.MechanicaConstants;
+import com.mechanica.exoarmor.core.ExoCondition;
+import com.mechanica.exoarmor.core.ExoPiece;
+import com.mechanica.exoarmor.core.ExoWear;
+import com.mechanica.registry.ModDataComponents;
+import java.util.EnumMap;
+import java.util.Map;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+
+/** Le e grava o estado das pecas nos itens e monta a protecao que o jogo usa. */
+public final class ExoStacks {
+    private ExoStacks() {}
+
+    public static ExoCondition condition(ItemStack stack) {
+        return stack.getOrDefault(ModDataComponents.EXO_CONDITION.get(), ExoCondition.NEW);
+    }
+
+    /** Bracadeiras montadas no peitoral, ou nulo. */
+    public static ExoCondition arms(ItemStack chest) {
+        return chest.get(ModDataComponents.EXO_ARMS.get());
+    }
+
+    public static void set(ItemStack stack, ExoCondition c) {
+        stack.set(ModDataComponents.EXO_CONDITION.get(), c);
+        refresh(stack);
+    }
+
+    public static void setArms(ItemStack chest, ExoCondition arms) {
+        if (arms == null) {
+            chest.remove(ModDataComponents.EXO_ARMS.get());
+        } else {
+            chest.set(ModDataComponents.EXO_ARMS.get(), arms);
+        }
+        refresh(chest);
+    }
+
+    /** Peca da exoarmadura que o item e, ou nulo. */
+    public static ExoPiece piece(ItemStack stack) {
+        return stack.getItem() instanceof ExoArmorItem a ? a.piece() : stack.getItem() instanceof ExoArmsItem ? ExoPiece.ARMS : null;
+    }
+
+    /** Armadura e resistencia do item conforme o estado; no peitoral somam as bracadeiras montadas. */
+    public static void refresh(ItemStack stack) {
+        if (stack.getItem() instanceof ExoArmorItem item) {
+            stack.set(DataComponents.ATTRIBUTE_MODIFIERS, modifiers(item.piece(), condition(stack), item.piece() == ExoPiece.CHESTPLATE ? arms(stack) : null));
+        }
+    }
+
+    static ItemAttributeModifiers modifiers(ExoPiece piece, ExoCondition c, ExoCondition arms) {
+        double armor = ExoWear.armor(piece, c);
+        double tough = ExoWear.toughness(piece, c);
+        if (arms != null) {
+            armor += ExoWear.armor(ExoPiece.ARMS, arms);
+            tough += ExoWear.toughness(ExoPiece.ARMS, arms);
+        }
+        EquipmentSlotGroup group = EquipmentSlotGroup.bySlot(slot(piece));
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(MechanicaConstants.MOD_ID, "exo_" + piece.name().toLowerCase(java.util.Locale.ROOT));
+        return ItemAttributeModifiers.builder()
+                .add(Attributes.ARMOR, new AttributeModifier(id, armor, AttributeModifier.Operation.ADD_VALUE), group)
+                .add(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(id, tough, AttributeModifier.Operation.ADD_VALUE), group)
+                .build();
+    }
+
+    public static EquipmentSlot slot(ExoPiece piece) {
+        return switch (piece) {
+            case HELMET -> EquipmentSlot.HEAD;
+            case CHESTPLATE, ARMS -> EquipmentSlot.CHEST;
+            case LEGGINGS -> EquipmentSlot.LEGS;
+            case BOOTS -> EquipmentSlot.FEET;
+        };
+    }
+
+    /** As pecas vestidas e o estado de cada uma; as bracadeiras contam se estao no peitoral vestido. */
+    public static Map<ExoPiece, ExoCondition> worn(LivingEntity wearer) {
+        Map<ExoPiece, ExoCondition> out = new EnumMap<>(ExoPiece.class);
+        for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+            ItemStack stack = wearer.getItemBySlot(slot);
+            if (stack.getItem() instanceof ExoArmorItem item && slot(item.piece()) == slot) {
+                out.put(item.piece(), condition(stack));
+                if (item.piece() == ExoPiece.CHESTPLATE && arms(stack) != null) {
+                    out.put(ExoPiece.ARMS, arms(stack));
+                }
+            }
+        }
+        return out;
+    }
+
+    /** Grava de volta o estado novo de cada peca vestida. */
+    public static void store(LivingEntity wearer, Map<ExoPiece, ExoCondition> after) {
+        after.forEach((piece, c) -> {
+            ItemStack stack = wearer.getItemBySlot(slot(piece));
+            if (piece == ExoPiece.ARMS) {
+                if (arms(stack) != null && !arms(stack).equals(c)) {
+                    setArms(stack, c);
+                }
+            } else if (stack.getItem() instanceof ExoArmorItem && !condition(stack).equals(c)) {
+                set(stack, c);
+            }
+        });
+    }
+}

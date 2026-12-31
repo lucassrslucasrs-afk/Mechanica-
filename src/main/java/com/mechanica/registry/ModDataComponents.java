@@ -31,6 +31,16 @@ public final class ModDataComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Double>> ENGINE_WEAR = REGISTER.register("engine_wear",
             () -> DataComponentType.<Double>builder().persistent(Codec.DOUBLE).networkSynchronized(ByteBufCodecs.DOUBLE).build());
 
+    /** Integridade e mecanismo de uma peca da exoarmadura. So existe depois que ela levou dano ou trabalhou. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.mechanica.exoarmor.core.ExoCondition>> EXO_CONDITION = REGISTER.register("exo_condition",
+            () -> DataComponentType.<com.mechanica.exoarmor.core.ExoCondition>builder().persistent(com.mechanica.exoarmor.equipment.ExoCodecs.CONDITION)
+                    .networkSynchronized(com.mechanica.exoarmor.equipment.ExoCodecs.CONDITION_STREAM).build());
+
+    /** Bracadeiras montadas num peitoral da exoarmadura, com o estado delas. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.mechanica.exoarmor.core.ExoCondition>> EXO_ARMS = REGISTER.register("exo_arms",
+            () -> DataComponentType.<com.mechanica.exoarmor.core.ExoCondition>builder().persistent(com.mechanica.exoarmor.equipment.ExoCodecs.CONDITION)
+                    .networkSynchronized(com.mechanica.exoarmor.equipment.ExoCodecs.CONDITION_STREAM).build());
+
     /** Pedido escrito numa guia de transporte. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Waybill>> WAYBILL = REGISTER.register("waybill",
             () -> DataComponentType.<Waybill>builder().persistent(Waybill.CODEC).networkSynchronized(Waybill.STREAM_CODEC).build());

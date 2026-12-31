@@ -59,6 +59,9 @@ class ReleaseTest {
             if (p.startsWith(ASSETS.resolve("textures/gui"))) {
                 continue; // telas e painel: tamanho livre
             }
+            if (p.startsWith(ASSETS.resolve("textures/models"))) {
+                continue; // armaduras vestidas: a textura e desdobrada como a de um bicho, tamanho do modelo
+            }
             BufferedImage image = ImageIO.read(p.toFile());
             boolean animated = Files.exists(Path.of(p + ".mcmeta"));
             assertEquals(16, image.getWidth(), p.toString());

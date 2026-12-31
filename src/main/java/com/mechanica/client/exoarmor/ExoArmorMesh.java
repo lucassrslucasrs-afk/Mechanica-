@@ -1,0 +1,89 @@
+package com.mechanica.client.exoarmor;
+
+import java.util.List;
+import java.util.Map;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.geom.builders.PartDefinition;
+
+/**
+ * Pecas do modelo 3D da exoarmadura MK-I, presas aos ossos do jogador.
+ *
+ * <p>ARQUIVO GERADO por tools/art/exoarmor.py junto com a textura: mude la, nao aqui.
+ */
+public final class ExoArmorMesh {
+    private ExoArmorMesh() {}
+
+    public static final List<String> HEAD = List.of("helm_shell", "helm_visor", "helm_jaw", "helm_crest", "helm_ear_r", "helm_ear_l");
+    public static final List<String> CHEST = List.of("chest_plate", "chest_ring", "chest_core", "chest_back", "chest_spine", "chest_collar", "chest_belt");
+    public static final List<String> ARMS = List.of("arm_pauldron_r", "arm_pauldron_l", "arm_motor_r", "arm_motor_l", "arm_cyl_r", "arm_cyl_l", "arm_rod_r", "arm_rod_l", "arm_brace_r", "arm_brace_l", "arm_cuff_r", "arm_cuff_l");
+    public static final List<String> LEGS = List.of("leg_thigh_r", "leg_thigh_l", "leg_hip_r", "leg_hip_l", "leg_cyl_r", "leg_cyl_l", "leg_rod_r", "leg_rod_l", "leg_knee_r", "leg_knee_l", "leg_shin_r", "leg_shin_l");
+    public static final List<String> BOOTS = List.of("boot_shell_r", "boot_shell_l", "boot_toe_r", "boot_toe_l", "boot_sole_r", "boot_sole_l", "boot_heel_r", "boot_heel_l", "boot_ankle_r", "boot_ankle_l");
+    /** Hastes que se movem e o que as move (arm, leg, heel). */
+    public static final Map<String, String> MOVING = Map.of("arm_rod_r", "arm", "arm_rod_l", "arm", "leg_rod_r", "leg", "leg_rod_l", "leg", "boot_heel_r", "heel", "boot_heel_l", "heel");
+    /** Altura de repouso de cada haste. */
+    public static final Map<String, Float> REST = Map.of("arm_rod", 5.50F, "leg_rod", 6.00F, "boot_heel", 7.50F);
+
+    public static LayerDefinition create() {
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        PartDefinition head = root.addOrReplaceChild("head", CubeListBuilder.create(), PartPose.ZERO);
+        root.addOrReplaceChild("hat", CubeListBuilder.create(), PartPose.ZERO);
+        PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create(), PartPose.ZERO);
+        PartDefinition rarm = root.addOrReplaceChild("right_arm", CubeListBuilder.create(), PartPose.offset(-5.0F, 2.0F, 0.0F));
+        PartDefinition larm = root.addOrReplaceChild("left_arm", CubeListBuilder.create(), PartPose.offset(5.0F, 2.0F, 0.0F));
+        PartDefinition rleg = root.addOrReplaceChild("right_leg", CubeListBuilder.create(), PartPose.offset(-1.9F, 12.0F, 0.0F));
+        PartDefinition lleg = root.addOrReplaceChild("left_leg", CubeListBuilder.create(), PartPose.offset(1.9F, 12.0F, 0.0F));
+        head.addOrReplaceChild("helm_shell", CubeListBuilder.create().texOffs(0, 0).addBox(-4.00F, -8.00F, -4.00F, 8.00F, 8.00F, 8.00F, new CubeDeformation(1.00F)), PartPose.ZERO);
+        head.addOrReplaceChild("helm_visor", CubeListBuilder.create().texOffs(32, 0).addBox(-3.00F, -6.00F, -5.60F, 6.00F, 2.00F, 1.00F, new CubeDeformation(0.00F)), PartPose.ZERO);
+        head.addOrReplaceChild("helm_jaw", CubeListBuilder.create().texOffs(46, 0).addBox(-4.00F, -2.00F, -5.40F, 8.00F, 2.00F, 2.00F, new CubeDeformation(0.20F)), PartPose.ZERO);
+        head.addOrReplaceChild("helm_crest", CubeListBuilder.create().texOffs(66, 0).addBox(-1.00F, -10.20F, -4.00F, 2.00F, 2.00F, 7.00F, new CubeDeformation(0.00F)), PartPose.ZERO);
+        head.addOrReplaceChild("helm_ear_r", CubeListBuilder.create().texOffs(84, 0).addBox(-5.90F, -6.00F, -1.50F, 1.00F, 3.00F, 3.00F, new CubeDeformation(0.00F)), PartPose.ZERO);
+        head.addOrReplaceChild("helm_ear_l", CubeListBuilder.create().texOffs(84, 0).mirror().addBox(4.90F, -6.00F, -1.50F, 1.00F, 3.00F, 3.00F, new CubeDeformation(0.00F)), PartPose.ZERO);
+        body.addOrReplaceChild("chest_plate", CubeListBuilder.create().texOffs(92, 0).addBox(-4.00F, 0.00F, -2.00F, 8.00F, 12.00F, 4.00F, new CubeDeformation(1.01F)), PartPose.ZERO);
+        body.addOrReplaceChild("chest_ring", CubeListBuilder.create().texOffs(116, 0).addBox(-2.50F, 1.50F, -3.40F, 5.00F, 5.00F, 1.00F, new CubeDeformation(0.00F)), PartPose.ZERO);
+        body.addOrReplaceChild("chest_core", CubeListBuilder.create().texOffs(0, 16).addBox(-1.50F, 2.50F, -3.90F, 3.00F, 3.00F, 1.00F, new CubeDeformation(0.00F)), PartPose.ZERO);
+        body.addOrReplaceChild("chest_back", CubeListBuilder.create().texOffs(8, 16).addBox(-3.50F, 1.00F, 3.10F, 7.00F, 8.00F, 2.00F, new CubeDeformation(0.00F)), PartPose.ZERO);
+        body.addOrReplaceChild("chest_spine", CubeListBuilder.create().texOffs(26, 16).addBox(-1.00F, 9.00F, 3.10F, 2.00F, 3.00F, 1.00F, new CubeDeformation(0.00F)), PartPose.ZERO);
+        body.addOrReplaceChild("chest_collar", CubeListBuilder.create().texOffs(32, 16).addBox(-5.00F, -0.80F, -3.10F, 10.00F, 2.00F, 6.00F, new CubeDeformation(0.00F)), PartPose.ZERO);
+        body.addOrReplaceChild("chest_belt", CubeListBuilder.create().texOffs(64, 16).addBox(-4.50F, 10.00F, -3.20F, 9.00F, 2.00F, 6.00F, new CubeDeformation(0.10F)), PartPose.ZERO);
+        rarm.addOrReplaceChild("arm_pauldron_r", CubeListBuilder.create().texOffs(94, 16).addBox(-4.00F, -3.20F, -3.00F, 5.00F, 4.00F, 6.00F, new CubeDeformation(0.20F)), PartPose.ZERO);
+        larm.addOrReplaceChild("arm_pauldron_l", CubeListBuilder.create().texOffs(94, 16).mirror().addBox(-1.00F, -3.20F, -3.00F, 5.00F, 4.00F, 6.00F, new CubeDeformation(0.20F)), PartPose.ZERO);
+        rarm.addOrReplaceChild("arm_motor_r", CubeListBuilder.create().texOffs(116, 16).addBox(-4.90F, -1.50F, -1.50F, 1.00F, 3.00F, 3.00F, new CubeDeformation(0.00F)), PartPose.ZERO);
+        larm.addOrReplaceChild("arm_motor_l", CubeListBuilder.create().texOffs(116, 16).mirror().addBox(3.90F, -1.50F, -1.50F, 1.00F, 3.00F, 3.00F, new CubeDeformation(0.00F)), PartPose.ZERO);
+        rarm.addOrReplaceChild("arm_cyl_r", CubeListBuilder.create().texOffs(124, 16).addBox(-4.60F, 1.50F, -0.50F, 1.00F, 5.00F, 1.00F, new CubeDeformation(0.00F)), PartPose.ZERO);
+        larm.addOrReplaceChild("arm_cyl_l", CubeListBuilder.create().texOffs(124, 16).mirror().addBox(3.60F, 1.50F, -0.50F, 1.00F, 5.00F, 1.00F, new CubeDeformation(0.00F)), PartPose.ZERO);
+        rarm.addOrReplaceChild("arm_rod_r", CubeListBuilder.create().texOffs(0, 26).addBox(-4.50F, 0.00F, -0.40F, 1.00F, 3.00F, 1.00F, new CubeDeformation(-0.10F)), PartPose.offset(0.0F, 5.50F, 0.0F));
+        larm.addOrReplaceChild("arm_rod_l", CubeListBuilder.create().texOffs(0, 26).mirror().addBox(3.50F, 0.00F, -0.40F, 1.00F, 3.00F, 1.00F, new CubeDeformation(-0.10F)), PartPose.offset(0.0F, 5.50F, 0.0F));
+        rarm.addOrReplaceChild("arm_brace_r", CubeListBuilder.create().texOffs(4, 26).addBox(-3.50F, 5.00F, -2.50F, 5.00F, 5.00F, 5.00F, new CubeDeformation(0.10F)), PartPose.ZERO);
+        larm.addOrReplaceChild("arm_brace_l", CubeListBuilder.create().texOffs(4, 26).mirror().addBox(-1.50F, 5.00F, -2.50F, 5.00F, 5.00F, 5.00F, new CubeDeformation(0.10F)), PartPose.ZERO);
+        rarm.addOrReplaceChild("arm_cuff_r", CubeListBuilder.create().texOffs(24, 26).addBox(-3.60F, 9.50F, -2.60F, 5.00F, 1.00F, 5.00F, new CubeDeformation(0.15F)), PartPose.ZERO);
+        larm.addOrReplaceChild("arm_cuff_l", CubeListBuilder.create().texOffs(24, 26).mirror().addBox(-1.40F, 9.50F, -2.60F, 5.00F, 1.00F, 5.00F, new CubeDeformation(0.15F)), PartPose.ZERO);
+        rleg.addOrReplaceChild("leg_thigh_r", CubeListBuilder.create().texOffs(44, 26).addBox(-2.00F, 0.00F, -2.00F, 4.00F, 6.00F, 4.00F, new CubeDeformation(0.75F)), PartPose.ZERO);
+        lleg.addOrReplaceChild("leg_thigh_l", CubeListBuilder.create().texOffs(44, 26).mirror().addBox(-2.00F, 0.00F, -2.00F, 4.00F, 6.00F, 4.00F, new CubeDeformation(0.75F)), PartPose.ZERO);
+        rleg.addOrReplaceChild("leg_hip_r", CubeListBuilder.create().texOffs(60, 26).addBox(-3.30F, 0.00F, -1.50F, 1.00F, 3.00F, 3.00F, new CubeDeformation(0.00F)), PartPose.ZERO);
+        lleg.addOrReplaceChild("leg_hip_l", CubeListBuilder.create().texOffs(60, 26).mirror().addBox(2.30F, 0.00F, -1.50F, 1.00F, 3.00F, 3.00F, new CubeDeformation(0.00F)), PartPose.ZERO);
+        rleg.addOrReplaceChild("leg_cyl_r", CubeListBuilder.create().texOffs(68, 26).addBox(-3.10F, 2.50F, -0.50F, 1.00F, 4.00F, 1.00F, new CubeDeformation(0.00F)), PartPose.ZERO);
+        lleg.addOrReplaceChild("leg_cyl_l", CubeListBuilder.create().texOffs(68, 26).mirror().addBox(2.10F, 2.50F, -0.50F, 1.00F, 4.00F, 1.00F, new CubeDeformation(0.00F)), PartPose.ZERO);
+        rleg.addOrReplaceChild("leg_rod_r", CubeListBuilder.create().texOffs(72, 26).addBox(-3.00F, 0.00F, -0.40F, 1.00F, 4.00F, 1.00F, new CubeDeformation(-0.10F)), PartPose.offset(0.0F, 6.00F, 0.0F));
+        lleg.addOrReplaceChild("leg_rod_l", CubeListBuilder.create().texOffs(72, 26).mirror().addBox(2.00F, 0.00F, -0.40F, 1.00F, 4.00F, 1.00F, new CubeDeformation(-0.10F)), PartPose.offset(0.0F, 6.00F, 0.0F));
+        rleg.addOrReplaceChild("leg_knee_r", CubeListBuilder.create().texOffs(76, 26).addBox(-2.00F, 5.50F, -3.20F, 4.00F, 3.00F, 1.00F, new CubeDeformation(0.20F)), PartPose.ZERO);
+        lleg.addOrReplaceChild("leg_knee_l", CubeListBuilder.create().texOffs(76, 26).mirror().addBox(-2.00F, 5.50F, -3.20F, 4.00F, 3.00F, 1.00F, new CubeDeformation(0.20F)), PartPose.ZERO);
+        rleg.addOrReplaceChild("leg_shin_r", CubeListBuilder.create().texOffs(86, 26).addBox(-2.00F, 7.00F, -2.00F, 4.00F, 1.00F, 4.00F, new CubeDeformation(0.60F)), PartPose.ZERO);
+        lleg.addOrReplaceChild("leg_shin_l", CubeListBuilder.create().texOffs(86, 26).mirror().addBox(-2.00F, 7.00F, -2.00F, 4.00F, 1.00F, 4.00F, new CubeDeformation(0.60F)), PartPose.ZERO);
+        rleg.addOrReplaceChild("boot_shell_r", CubeListBuilder.create().texOffs(102, 26).addBox(-2.00F, 8.00F, -2.00F, 4.00F, 4.00F, 4.00F, new CubeDeformation(1.00F)), PartPose.ZERO);
+        lleg.addOrReplaceChild("boot_shell_l", CubeListBuilder.create().texOffs(102, 26).mirror().addBox(-2.00F, 8.00F, -2.00F, 4.00F, 4.00F, 4.00F, new CubeDeformation(1.00F)), PartPose.ZERO);
+        rleg.addOrReplaceChild("boot_toe_r", CubeListBuilder.create().texOffs(118, 26).addBox(-2.00F, 10.00F, -4.20F, 4.00F, 2.00F, 1.00F, new CubeDeformation(0.30F)), PartPose.ZERO);
+        lleg.addOrReplaceChild("boot_toe_l", CubeListBuilder.create().texOffs(118, 26).mirror().addBox(-2.00F, 10.00F, -4.20F, 4.00F, 2.00F, 1.00F, new CubeDeformation(0.30F)), PartPose.ZERO);
+        rleg.addOrReplaceChild("boot_sole_r", CubeListBuilder.create().texOffs(0, 36).addBox(-2.50F, 11.60F, -3.60F, 5.00F, 1.00F, 6.00F, new CubeDeformation(0.10F)), PartPose.ZERO);
+        lleg.addOrReplaceChild("boot_sole_l", CubeListBuilder.create().texOffs(0, 36).mirror().addBox(-2.50F, 11.60F, -3.60F, 5.00F, 1.00F, 6.00F, new CubeDeformation(0.10F)), PartPose.ZERO);
+        rleg.addOrReplaceChild("boot_heel_r", CubeListBuilder.create().texOffs(22, 36).addBox(-1.00F, 0.00F, 3.10F, 2.00F, 3.00F, 1.00F, new CubeDeformation(0.00F)), PartPose.offset(0.0F, 7.50F, 0.0F));
+        lleg.addOrReplaceChild("boot_heel_l", CubeListBuilder.create().texOffs(22, 36).mirror().addBox(-1.00F, 0.00F, 3.10F, 2.00F, 3.00F, 1.00F, new CubeDeformation(0.00F)), PartPose.offset(0.0F, 7.50F, 0.0F));
+        rleg.addOrReplaceChild("boot_ankle_r", CubeListBuilder.create().texOffs(28, 36).addBox(-3.30F, 9.00F, -1.00F, 1.00F, 2.00F, 2.00F, new CubeDeformation(0.00F)), PartPose.ZERO);
+        lleg.addOrReplaceChild("boot_ankle_l", CubeListBuilder.create().texOffs(28, 36).mirror().addBox(2.30F, 9.00F, -1.00F, 1.00F, 2.00F, 2.00F, new CubeDeformation(0.00F)), PartPose.ZERO);
+        return LayerDefinition.create(mesh, 128, 128);
+    }
+}

@@ -83,6 +83,9 @@ class MaterialRoleTest {
         for (String fuel : List.of("flux_cell", "aether_rod")) {
             out.computeIfAbsent("mechanica:" + fuel, k -> new TreeSet<>()).add("abastecer o nucleo energetico: " + fuel); // vai no controlador
         }
+        for (com.mechanica.exoarmor.core.ExoPiece piece : com.mechanica.exoarmor.core.ExoPiece.values()) {
+            out.computeIfAbsent("mechanica:" + piece.id(), k -> new TreeSet<>()).add("vestir: " + piece.id()); // equipamento, vai no corpo
+        }
         return out;
     }
 

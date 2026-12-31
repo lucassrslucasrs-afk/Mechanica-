@@ -1,0 +1,120 @@
+{
+ "order": 83,
+ "icon": "mechanica:exo_chestplate",
+ "items": [
+  "mechanica:exo_chestplate"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:assembler[facing=east]"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:fuel_engine[facing=west,lit=true]",
+    "1 0 0": "mechanica:shaft[axis=x]",
+    "2 0 0": "mechanica:shaft[axis=x]",
+    "3 0 0": "mechanica:assembler[facing=east]"
+   },
+   "turn": {
+    "0 0 0": [
+     20.0,
+     20.0
+    ],
+    "1 0 0": [
+     20.0,
+     20.0
+    ],
+    "2 0 0": [
+     20.0,
+     20.0
+    ],
+    "3 0 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "3 0 0"
+   ]
+  },
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:fuel_engine[facing=north,lit=true]",
+    "0 0 1": "mechanica:conveyor[facing=west]",
+    "0 0 2": "mechanica:saw[facing=south]",
+    "1 0 1": "mechanica:conveyor[facing=west]",
+    "1 0 2": "mechanica:lathe[facing=south]",
+    "2 0 1": "mechanica:conveyor[facing=west]",
+    "2 0 2": "mechanica:drill[facing=south]",
+    "3 0 1": "mechanica:conveyor[facing=west]",
+    "3 0 2": "mechanica:mill[facing=south]",
+    "4 0 1": "mechanica:conveyor[facing=west]",
+    "4 0 2": "mechanica:assembler[facing=south]"
+   },
+   "remove": [
+    "1 0 0",
+    "2 0 0",
+    "3 0 0"
+   ],
+   "turn": {
+    "0 0 0": [
+     20.0,
+     0
+    ],
+    "0 0 1": [
+     0,
+     1.2
+    ],
+    "0 0 2": [
+     20.0,
+     20.0
+    ],
+    "1 0 1": [
+     0,
+     1.2
+    ],
+    "1 0 2": [
+     20.0,
+     20.0
+    ],
+    "2 0 1": [
+     0,
+     1.2
+    ],
+    "2 0 2": [
+     20.0,
+     20.0
+    ],
+    "3 0 1": [
+     0,
+     1.2
+    ],
+    "3 0 2": [
+     20.0,
+     20.0
+    ],
+    "4 0 1": [
+     0,
+     1.2
+    ],
+    "4 0 2": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "4 0 2"
+   ]
+  }
+ ],
+ "stage": 2,
+ "item": "mechanica:exo_chestplate"
+}
