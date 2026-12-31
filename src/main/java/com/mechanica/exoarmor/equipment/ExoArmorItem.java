@@ -82,6 +82,28 @@ public class ExoArmorItem extends ArmorItem {
         return super.use(level, player, hand);
     }
 
+    /** O nome mostra a geracao: "Peitoral da exoarmadura MK-III". */
+    @Override
+    public Component getName(ItemStack stack) {
+        return name(this, stack, ExoStacks.gen(stack));
+    }
+
+    static Component name(Item item, ItemStack stack, com.mechanica.exoarmor.core.ExoGeneration gen) {
+        if (gen == com.mechanica.exoarmor.core.ExoGeneration.MK1) {
+            return Component.translatable(item.getDescriptionId(stack));
+        }
+        String id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).getPath();
+        return Component.translatable("exoarmor.mechanica.name." + id, gen.label());
+    }
+
+    /** Cada geracao tem a sua pintura: aco com cobre, cobre e azul, veridium verde, zenithium violeta. */
+    @Override
+    public net.minecraft.resources.ResourceLocation getArmorTexture(ItemStack stack, net.minecraft.world.entity.Entity entity, net.minecraft.world.entity.EquipmentSlot slot,
+            ArmorMaterial.Layer layer, boolean innerModel) {
+        return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.mechanica.core.MechanicaConstants.MOD_ID,
+                "textures/models/armor/exo_mk" + ExoStacks.gen(stack).level() + "_layer_" + (innerModel ? 2 : 1) + ".png");
+    }
+
     @Override
     public boolean isBarVisible(ItemStack stack) {
         return ExoStacks.condition(stack).integrity() < 1.0;
@@ -99,6 +121,7 @@ public class ExoArmorItem extends ArmorItem {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        generation(ExoStacks.gen(stack), tooltip);
         tooltip(piece, ExoStacks.condition(stack), tooltip);
         ExoInstall.tooltip(ExoStacks.parts(stack), piece, tooltip);
         if (piece == ExoPiece.CHESTPLATE) {
@@ -112,6 +135,14 @@ public class ExoArmorItem extends ArmorItem {
             tooltip.add(Component.translatable("exoarmor.mechanica.flywheel", Math.round(ExoStacks.mech(stack).flywheel() / 1000.0),
                     Math.round(com.mechanica.exoarmor.mechanics.ExoFlywheel.CAPACITY / 1000.0)).withStyle(ChatFormatting.DARK_GRAY));
             tooltip.add(Component.translatable("exoarmor.mechanica.profile", Component.translatable("exoarmor.mechanica.profile." + ExoStacks.settings(stack).profile().id())).withStyle(ChatFormatting.DARK_GRAY));
+        }
+    }
+
+    static void generation(com.mechanica.exoarmor.core.ExoGeneration g, List<Component> tooltip) {
+        tooltip.add(Component.translatable("exoarmor.mechanica.gen." + g.level(), g.label()).withStyle(ChatFormatting.AQUA));
+        if (g != com.mechanica.exoarmor.core.ExoGeneration.MK1) {
+            tooltip.add(Component.translatable("exoarmor.mechanica.gen_stats", Math.round((g.armor() - 1) * 100), Math.round((g.torque() - 1) * 100),
+                    Math.round((1 - g.mass()) * 100), Math.round(g.motorEfficiency() * 100)).withStyle(ChatFormatting.DARK_AQUA));
         }
     }
 

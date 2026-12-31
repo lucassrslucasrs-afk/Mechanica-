@@ -1,0 +1,53 @@
+{
+  "piece": "boots",
+  "from": 2,
+  "to": 3,
+  "stages": [
+    {
+      "name": "plates",
+      "inputs": [
+        {
+          "item": "mechanica:veridium_plate",
+          "count": 2
+        }
+      ],
+      "energy_j": 90000.0
+    },
+    {
+      "name": "actuators",
+      "inputs": [
+        {
+          "item": "mechanica:precision_gear",
+          "count": 2
+        },
+        {
+          "item": "mechanica:reinforced_coil",
+          "count": 1
+        },
+        {
+          "item": "mechanica:magnet",
+          "count": 1
+        }
+      ],
+      "energy_j": 90000.0
+    },
+    {
+      "name": "control",
+      "inputs": [
+        {
+          "item": "mechanica:veridium_ingot",
+          "count": 1
+        },
+        {
+          "item": "minecraft:quartz",
+          "count": 2
+        },
+        {
+          "item": "minecraft:redstone",
+          "count": 4
+        }
+      ],
+      "energy_j": 45000.0
+    }
+  ]
+}

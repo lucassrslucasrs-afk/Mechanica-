@@ -1,0 +1,30 @@
+{
+ "order": 180,
+ "icon": "mechanica:veridium_plate",
+ "items": [
+  "mechanica:veridium_plate"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:casting_table[facing=south]"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:foundry[facing=south,lit=true]",
+    "0 0 1": "mechanica:casting_table[facing=south]"
+   },
+   "mark": [
+    "0 0 1"
+   ]
+  }
+ ],
+ "stage": 3,
+ "item": "mechanica:veridium_plate"
+}

@@ -11,4 +11,8 @@ public final class ModMenus {
 
     public static final DeferredRegister<MenuType<?>> REGISTER =
             DeferredRegister.create(Registries.MENU, MechanicaConstants.MOD_ID);
+
+    /** Estacao de engenharia da exoarmadura. */
+    public static final net.neoforged.neoforge.registries.DeferredHolder<MenuType<?>, MenuType<com.mechanica.exoarmor.crafting.ExoStationMenu>> EXO_STATION =
+            REGISTER.register("exo_station", () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create(com.mechanica.exoarmor.crafting.ExoStationMenu::new));
 }

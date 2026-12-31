@@ -1,0 +1,10 @@
+{
+  "result": "mechanica:veridium",
+  "parts": {
+    "mechanica:steel": 0.7,
+    "mechanica:netherite": 0.2,
+    "mechanica:blaze": 0.1
+  },
+  "min_kelvin": 2050.0,
+  "rate": 0.2
+}

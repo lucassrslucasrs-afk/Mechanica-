@@ -174,8 +174,12 @@ public final class Economy {
 
     /** Fundir e vazar: o molde nao se gasta. Uma liga leva os metais na proporcao dela. */
     private void metallurgy() throws IOException {
-        Map<String, String> ingot = Map.of("mechanica:iron", "minecraft:raw_iron", "mechanica:copper", "minecraft:raw_copper", "mechanica:gold", "minecraft:raw_gold",
-                "mechanica:coal", "mechanica:coal_dust", "mechanica:redstone", "minecraft:redstone");
+        // o que entra na fundicao por material; as ligas das ligas (veridium leva aco, zenithium leva veridium) entram em lingote
+        Map<String, String> ingot = Map.ofEntries(Map.entry("mechanica:iron", "minecraft:raw_iron"), Map.entry("mechanica:copper", "minecraft:raw_copper"),
+                Map.entry("mechanica:gold", "minecraft:raw_gold"), Map.entry("mechanica:coal", "mechanica:coal_dust"), Map.entry("mechanica:redstone", "minecraft:redstone"),
+                Map.entry("mechanica:netherite", "minecraft:netherite_scrap"), Map.entry("mechanica:blaze", "minecraft:blaze_powder"),
+                Map.entry("mechanica:shulker", "minecraft:shulker_shell"), Map.entry("mechanica:chorus", "minecraft:popped_chorus_fruit"),
+                Map.entry("mechanica:steel", "mechanica:steel_ingot"), Map.entry("mechanica:veridium", "mechanica:veridium_ingot"));
         Map<String, Double> weight = new HashMap<>();
         for (String m : ingot.keySet()) {
             weight.put(m, material(m).density());

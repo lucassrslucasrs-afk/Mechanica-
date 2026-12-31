@@ -30,6 +30,8 @@ public final class ExoArmorClient {
         modBus.addListener(ExoArmorClient::layers);
         modBus.addListener(ExoArmorClient::extensions);
         modBus.addListener((EntityRenderersEvent.AddLayers e) -> MODELS.clear()); // recarga de recursos: assa de novo
+        modBus.addListener((net.neoforged.neoforge.client.event.RegisterMenuScreensEvent e) ->
+                e.register(com.mechanica.registry.ModMenus.EXO_STATION.get(), ExoStationScreen::new));
     }
 
     private static void layers(EntityRenderersEvent.RegisterLayerDefinitions event) {
@@ -56,7 +58,9 @@ public final class ExoArmorClient {
                         ExoStacks.armsParts(stack).modules().forEach(m -> keys.add("arms:" + m.name().toLowerCase(java.util.Locale.ROOT)));
                     }
                 }
-                return model.withArms(arms).withModules(keys);
+                int gen = ExoStacks.gen(stack).level();
+                int armsGen = arms ? ExoStacks.armsGen(stack).level() : 1;
+                return model.withArms(arms).withModules(keys).withGen(gen, armsGen);
             }
         }, ExoItems.HELMET.get(), ExoItems.CHESTPLATE.get(), ExoItems.LEGGINGS.get(), ExoItems.BOOTS.get());
     }

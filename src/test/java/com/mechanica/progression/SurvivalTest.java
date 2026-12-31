@@ -24,7 +24,7 @@ class SurvivalTest {
     private static final Path LOOT = Crafting.DATA.resolve("loot_table/chests");
 
     /** De onde vem cada coisa do jogo que o mod usa. */
-    private enum Source { SURFACE, MINING, ANIMALS, NETHER, FORTRESS }
+    private enum Source { SURFACE, MINING, ANIMALS, NETHER, FORTRESS, END }
 
     private static final Map<String, Source> SOURCES = sources();
 
@@ -36,7 +36,8 @@ class SurvivalTest {
                         + "glass glass_pane amethyst_shard obsidian compass",
                 Source.ANIMALS, "leather bone slime_ball book ender_pearl",
                 Source.NETHER, "quartz comparator soul_sand blackstone netherite_scrap",
-                Source.FORTRESS, "blaze_rod blaze_powder");
+                Source.FORTRESS, "blaze_rod blaze_powder",
+                Source.END, "shulker_shell chorus_fruit popped_chorus_fruit");
         Map<String, Source> out = new HashMap<>();
         lists.forEach((source, items) -> {
             for (String i : items.split(" ")) {

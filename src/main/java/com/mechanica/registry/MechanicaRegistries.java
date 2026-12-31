@@ -63,6 +63,9 @@ public final class MechanicaRegistries {
     public static final ResourceKey<Registry<MachiningDefinition>> MACHINING_KEY = ResourceKey.createRegistryKey(Ids.id("machining"));
     public static final ResourceKey<Registry<CuttingTool>> CUTTING_TOOL_KEY = ResourceKey.createRegistryKey(Ids.id("cutting_tool"));
 
+    /** Estacao de engenharia da exoarmadura: registry de DATAPACK (data/<ns>/mechanica/exo_station). */
+    public static final ResourceKey<Registry<com.mechanica.exoarmor.crafting.ExoBlueprint>> EXO_STATION_KEY = ResourceKey.createRegistryKey(Ids.id("exo_station"));
+
     // sync(true): sincroniza ids inteiros com clientes (necessario para rede). Ver docs de RegistryBuilder.
     public static final Registry<EnergyType> ENERGY_TYPES =
             new RegistryBuilder<>(ENERGY_TYPE_KEY).sync(true).create();
@@ -92,6 +95,7 @@ public final class MechanicaRegistries {
         event.dataPackRegistry(ALLOY_KEY, MetallurgyCodecs.ALLOY, MetallurgyCodecs.ALLOY);
         event.dataPackRegistry(CASTING_KEY, MetallurgyCodecs.CASTING, MetallurgyCodecs.CASTING);
         event.dataPackRegistry(TREATMENT_KEY, MetallurgyCodecs.TREATMENT, MetallurgyCodecs.TREATMENT);
+        event.dataPackRegistry(EXO_STATION_KEY, com.mechanica.exoarmor.crafting.ExoBlueprintCodecs.CODEC, com.mechanica.exoarmor.crafting.ExoBlueprintCodecs.CODEC);
     }
 
     /** Registry de materiais do mundo/servidor atual. */

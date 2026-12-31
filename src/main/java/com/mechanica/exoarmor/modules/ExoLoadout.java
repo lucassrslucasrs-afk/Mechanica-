@@ -13,20 +13,35 @@ import java.util.Map;
  * menos; um redutor 1:1,5 da 50% a mais de torque com ~5% de perda; um controle de motor melhor sobe o rendimento de 80% para
  * 86%; um amortecedor maior absorve ~55% a mais.
  */
-public record ExoLoadout(Map<ExoPiece, ExoParts> parts, boolean powered) {
+public record ExoLoadout(Map<ExoPiece, ExoParts> parts, boolean powered, Map<ExoPiece, com.mechanica.exoarmor.core.ExoGeneration> gens) {
     public static final ExoLoadout BASIC = new ExoLoadout(Map.of());
 
     public ExoLoadout {
         parts = Map.copyOf(parts);
+        gens = Map.copyOf(gens);
     }
 
     public ExoLoadout(Map<ExoPiece, ExoParts> parts) {
-        this(parts, true);
+        this(parts, true, Map.of());
+    }
+
+    public ExoLoadout(Map<ExoPiece, ExoParts> parts, boolean powered) {
+        this(parts, powered, Map.of());
     }
 
     /** O mesmo, com os modulos que gastam energia sem ela neste segundo. */
     public ExoLoadout unpowered() {
-        return new ExoLoadout(parts, false);
+        return new ExoLoadout(parts, false, gens);
+    }
+
+    /** Geracao da peca (MK-I se nao se sabe). */
+    public com.mechanica.exoarmor.core.ExoGeneration gen(ExoPiece p) {
+        return gens.getOrDefault(p, com.mechanica.exoarmor.core.ExoGeneration.MK1);
+    }
+
+    /** Quanto a estrutura da peca aguenta a mais pela geracao. */
+    public double structure(ExoPiece p) {
+        return gen(p).structure();
     }
 
     private ExoParts of(ExoPiece p) {
@@ -48,11 +63,11 @@ public record ExoLoadout(Map<ExoPiece, ExoParts> parts, boolean powered) {
     // ---------- eletronica
 
     public double processorWatts() {
-        return has(ExoUpgrade.PROCESSOR) ? 7.0 : 12.0;
+        return (has(ExoUpgrade.PROCESSOR) ? 7.0 : 12.0) * gen(ExoPiece.CHESTPLATE).electronics();
     }
 
     public double visorWatts() {
-        return has(ExoUpgrade.VISOR) ? 3.0 : 6.0;
+        return (has(ExoUpgrade.VISOR) ? 3.0 : 6.0) * gen(ExoPiece.HELMET).electronics();
     }
 
     /** Alcance da identificacao (blocos). */
@@ -92,18 +107,18 @@ public record ExoLoadout(Map<ExoPiece, ExoParts> parts, boolean powered) {
     // ---------- recuperacao
 
     public double landingRegen() {
-        return (has(ExoUpgrade.CORE) ? 0.40 : 0.30);
+        return (has(ExoUpgrade.CORE) ? 0.40 : 0.30) * gen(ExoPiece.CHESTPLATE).regen();
     }
 
     public double descentRegen() {
-        return has(ExoUpgrade.CORE) ? 0.14 : 0.10;
+        return (has(ExoUpgrade.CORE) ? 0.14 : 0.10) * gen(ExoPiece.CHESTPLATE).regen();
     }
 
     // ---------- mecanica
 
     /** Multiplicador do torque nominal da articulacao. */
     public double torque(ExoJoint j) {
-        double m = count(j.piece(), ExoModule.MECH_AMPLIFIER) > 0 ? 1.5 : 1.0;
+        double m = (count(j.piece(), ExoModule.MECH_AMPLIFIER) > 0 ? 1.5 : 1.0) * gen(j.piece()).torque();
         if (j.piece() == ExoPiece.ARMS && has(ExoUpgrade.ACTUATORS) || (j == ExoJoint.HIP || j == ExoJoint.KNEE) && has(ExoUpgrade.PISTONS)) {
             m *= 1.4;
         }
@@ -112,7 +127,8 @@ public record ExoLoadout(Map<ExoPiece, ExoParts> parts, boolean powered) {
 
     /** Rendimento do motor das articulacoes da peca. */
     public double motorEfficiency(ExoPiece piece) {
-        double base = piece == ExoPiece.LEGGINGS && has(ExoUpgrade.CONTROLLERS) ? 0.86 : 0.80;
+        double base = gen(piece).motorEfficiency() + (piece == ExoPiece.LEGGINGS && has(ExoUpgrade.CONTROLLERS) ? 0.06 : 0.0);
+        base = Math.min(0.95, base);
         return count(piece, ExoModule.MECH_AMPLIFIER) > 0 ? base * 0.95 : base;
     }
 
@@ -185,7 +201,12 @@ public record ExoLoadout(Map<ExoPiece, ExoParts> parts, boolean powered) {
         return count(ExoModule.AUTO_REPAIR) > 0;
     }
 
+    /** Massa dos modulos, menos o que as ligas leves das geracoes tiram das pecas (pode dar negativo). */
     public double massKg() {
-        return parts.values().stream().mapToDouble(ExoParts::massKg).sum();
+        double kg = parts.values().stream().mapToDouble(ExoParts::massKg).sum();
+        for (Map.Entry<ExoPiece, com.mechanica.exoarmor.core.ExoGeneration> e : gens.entrySet()) {
+            kg += (e.getValue().mass() - 1.0) * e.getKey().massKg();
+        }
+        return kg;
     }
 }

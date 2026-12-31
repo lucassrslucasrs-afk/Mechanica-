@@ -39,13 +39,18 @@ public final class ExoBatteries {
         return null;
     }
 
+    private static PackedBattery packed(ItemStack battery) {
+        PackedBattery charge = battery.get(ModDataComponents.BATTERY.get());
+        return charge == null ? new PackedBattery(0.0, 1.0, 0.0) : charge;
+    }
+
     public static ExoCell pack(ItemStack battery, BatteryTier tier) {
         PackedBattery charge = battery.get(ModDataComponents.BATTERY.get());
         return new ExoCell(tier, charge == null ? new PackedBattery(0.0, 1.0, 0.0) : charge);
     }
 
     public static ItemStack unpack(ExoCell cell) {
-        ItemStack out = new ItemStack(ModBlocks.BATTERIES.get(cell.tier()).get());
+        ItemStack out = cell.quantum() ? new ItemStack(ExoItems.QUANTUM_CELL.get()) : new ItemStack(ModBlocks.BATTERIES.get(cell.tier()).get());
         PackedBattery c = cell.charge();
         if (c.joules() > 0.0 || c.health() < 1.0) {
             out.set(ModDataComponents.BATTERY.get(), c);
@@ -55,7 +60,8 @@ public final class ExoBatteries {
 
     /** O que aconteceu ao tentar montar; nulo se o item nao e bateria. */
     public static Component mount(Player player, ItemStack battery) {
-        BatteryTier tier = tier(battery);
+        boolean quantum = battery.is(ExoItems.QUANTUM_CELL.get());
+        BatteryTier tier = quantum ? BatteryTier.INDUSTRIAL : tier(battery);
         if (tier == null) {
             return null;
         }
@@ -63,20 +69,25 @@ public final class ExoBatteries {
         if (chest.isEmpty()) {
             return Component.translatable("exoarmor.mechanica.need_chest_battery");
         }
-        if (!ExoElectrics.fits(tier)) {
+        if (!quantum && !ExoElectrics.fits(tier)) {
             return Component.translatable("exoarmor.mechanica.battery_heavy");
+        }
+        // a avancada pede a estrutura e os cabos da MK-II; a quantica, o involucro de zenithium da MK-IV
+        int needs = quantum ? 4 : tier == BatteryTier.ADVANCED ? 2 : 1;
+        if (ExoStacks.gen(chest).level() < needs) {
+            return Component.translatable("exoarmor.mechanica.battery_gen", com.mechanica.exoarmor.core.ExoGeneration.of(needs).label());
         }
         if (ExoStacks.cell(chest) != null) {
             return Component.translatable("exoarmor.mechanica.has_battery");
         }
-        ExoStacks.setCell(chest, pack(battery, tier));
+        ExoStacks.setCell(chest, quantum ? ExoCell.quantum(packed(battery)) : pack(battery, tier));
         battery.shrink(1);
         player.level().playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.PLAYERS, 1.0F, 0.9F);
         return Component.translatable("exoarmor.mechanica.battery_in");
     }
 
     private static void onUse(PlayerInteractEvent.RightClickItem event) {
-        if (tier(event.getItemStack()) == null || ExoStacks.wornChest(event.getEntity()).isEmpty()) {
+        if ((tier(event.getItemStack()) == null && !event.getItemStack().is(ExoItems.QUANTUM_CELL.get())) || ExoStacks.wornChest(event.getEntity()).isEmpty()) {
             return;
         }
         if (!event.getLevel().isClientSide) {

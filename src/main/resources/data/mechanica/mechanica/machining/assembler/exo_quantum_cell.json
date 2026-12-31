@@ -1,0 +1,29 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:zenithium_plate",
+      "count": 2
+    },
+    {
+      "item": "minecraft:amethyst_shard",
+      "count": 6
+    },
+    {
+      "item": "minecraft:ender_pearl",
+      "count": 2
+    },
+    {
+      "item": "mechanica:copper_coil",
+      "count": 2
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:exo_quantum_cell",
+      "count": 1
+    }
+  ],
+  "energy_j": 90000.0,
+  "tolerance_mm": 0.2
+}

@@ -100,6 +100,8 @@ public final class ModBlockEntities {
             () -> BlockEntityType.Builder.of(FluidValveBlockEntity::new, ModBlocks.FLUID_VALVE.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.mechanica.exoarmor.crafting.ExoChargerBlockEntity>> EXO_CHARGER = REGISTER.register("exo_charger",
             () -> BlockEntityType.Builder.of(com.mechanica.exoarmor.crafting.ExoChargerBlockEntity::new, ModBlocks.EXO_CHARGER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.mechanica.exoarmor.crafting.ExoStationBlockEntity>> EXO_STATION = REGISTER.register("exo_station",
+            () -> BlockEntityType.Builder.of(com.mechanica.exoarmor.crafting.ExoStationBlockEntity::new, ModBlocks.EXO_STATION.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FluidPumpBlockEntity>> FLUID_PUMP = REGISTER.register("fluid_pump",
             () -> BlockEntityType.Builder.of(FluidPumpBlockEntity::new, ModBlocks.FLUID_PUMP.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BoilerBlockEntity>> BOILER = REGISTER.register("boiler",

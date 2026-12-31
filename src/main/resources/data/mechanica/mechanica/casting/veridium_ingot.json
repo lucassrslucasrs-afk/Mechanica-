@@ -1,0 +1,6 @@
+{
+  "material": "mechanica:veridium",
+  "mold": "mechanica:ingot_mold",
+  "ingots": 1.0,
+  "output": "mechanica:veridium_ingot"
+}

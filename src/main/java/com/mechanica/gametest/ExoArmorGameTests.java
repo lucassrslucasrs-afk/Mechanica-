@@ -337,4 +337,167 @@ public final class ExoArmorGameTests {
         helper.assertTrue(ExoStacks.parts(player.getItemBySlot(EquipmentSlot.CHEST)).count(com.mechanica.exoarmor.modules.ExoModule.MAGNET) == 1, "ima de volta");
         helper.succeed();
     }
+
+    private static void fill(com.mechanica.exoarmor.crafting.ExoStationBlockEntity be, java.util.List<com.mechanica.exoarmor.crafting.ExoBlueprint.Stage> stages) {
+        int slot = 1;
+        java.util.Map<String, Integer> need = new java.util.LinkedHashMap<>();
+        for (var st : stages) {
+            for (var in : st.inputs()) {
+                need.merge(in.item(), in.count(), Integer::sum);
+            }
+        }
+        for (var e : need.entrySet()) {
+            be.items().setItem(slot++, new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(e.getKey())), e.getValue()));
+        }
+    }
+
+    /** A estacao constroi o capacete em quatro etapas, espera material, e evolui ele para MK-II com a armadura maior. */
+    @GameTest(template = ContentGameTests.ROOM)
+    public static void stationBuildsAndUpgrades(GameTestHelper helper) {
+        net.minecraft.core.BlockPos at = MachineGameTests.at(3);
+        helper.setBlock(at, com.mechanica.registry.ModBlocks.EXO_STATION.get());
+        var be = (com.mechanica.exoarmor.crafting.ExoStationBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(at));
+        var level = helper.getLevel();
+        var build = com.mechanica.exoarmor.crafting.ExoStationBlockEntity.registry(level).get(com.mechanica.exoarmor.crafting.ExoStationBlockEntity.find(level, ExoPiece.HELMET, 1));
+        helper.assertTrue(build != null && build.stages().size() == 4, "o capacete MK-I devia ter 4 etapas");
+        helper.assertTrue(be.build(ExoPiece.HELMET), "devia comecar");
+        helper.assertTrue(be.status() == com.mechanica.exoarmor.crafting.ExoStationBlockEntity.Status.NO_MATERIAL, "sem material devia esperar: " + be.status());
+        fill(be, build.stages());
+        for (var st : build.stages()) {
+            be.deliver(0.0); // tira o material da etapa
+            helper.assertTrue(be.work().fed(), "a etapa " + st.name() + " devia ter o material");
+            be.deliver(st.energyJoules());
+        }
+        ItemStack helmet = be.items().getItem(com.mechanica.exoarmor.crafting.ExoStationBlockEntity.PIECE);
+        helper.assertTrue(helmet.is(ExoItems.HELMET.get()), "o capacete devia sair pronto: " + helmet);
+        for (int i = 1; i <= 9; i++) {
+            helper.assertTrue(be.items().getItem(i).isEmpty(), "o material devia ser todo gasto");
+        }
+        var up = com.mechanica.exoarmor.crafting.ExoStationBlockEntity.registry(level).get(com.mechanica.exoarmor.crafting.ExoStationBlockEntity.find(level, ExoPiece.HELMET, 2));
+        fill(be, up.stages());
+        helper.assertTrue(be.upgrade(), "devia evoluir");
+        for (var st : up.stages()) {
+            be.deliver(0.0);
+            be.deliver(st.energyJoules());
+        }
+        helmet = be.items().getItem(com.mechanica.exoarmor.crafting.ExoStationBlockEntity.PIECE);
+        helper.assertTrue(ExoStacks.gen(helmet) == com.mechanica.exoarmor.core.ExoGeneration.MK2, "devia ser MK-II: " + ExoStacks.gen(helmet));
+        double[] sum = {0};
+        helmet.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, net.minecraft.world.item.component.ItemAttributeModifiers.EMPTY)
+                .forEach(EquipmentSlot.HEAD, (attr, mod) -> {
+                    if (attr.is(Attributes.ARMOR)) {
+                        sum[0] += mod.amount();
+                    }
+                });
+        helper.assertTrue(Math.abs(sum[0] - 3.0 * 1.15) < 1e-6, "MK-II protege 15% mais: " + sum[0]);
+        helper.assertTrue(helmet.getHoverName().getString().contains("MK-II"), "nome com a geracao: " + helmet.getHoverName().getString());
+        ExoStacks.set(helmet, new ExoCondition(0.5, 0.5));
+        fill(be, java.util.List.of(com.mechanica.exoarmor.crafting.ExoService.REPAIR.stage(com.mechanica.exoarmor.core.ExoGeneration.MK2)));
+        helper.assertTrue(be.service(com.mechanica.exoarmor.crafting.ExoService.REPAIR), "devia consertar");
+        be.deliver(0.0);
+        be.deliver(1.0e6);
+        helper.assertTrue(Math.abs(ExoStacks.condition(helmet).integrity() - 0.75) < 1e-9, "conserto devolve 25%: " + ExoStacks.condition(helmet));
+        helper.succeed();
+    }
+
+    /** O eixo de verdade da energia a estacao: uma manivela girando faz a etapa andar. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 1200)
+    public static void stationRunsOnTheShaft(GameTestHelper helper) {
+        net.minecraft.core.BlockPos crank = MachineGameTests.at(2);
+        net.minecraft.core.BlockPos at = MachineGameTests.at(3);
+        helper.setBlock(crank, com.mechanica.registry.ModBlocks.HAND_CRANK.get().defaultBlockState().setValue(com.mechanica.industrial.minecraft.HandCrankBlock.FACING, net.minecraft.core.Direction.WEST));
+        helper.setBlock(at, com.mechanica.registry.ModBlocks.EXO_STATION.get());
+        var be = (com.mechanica.exoarmor.crafting.ExoStationBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(at));
+        var level = helper.getLevel();
+        fill(be, com.mechanica.exoarmor.crafting.ExoStationBlockEntity.registry(level).get(com.mechanica.exoarmor.crafting.ExoStationBlockEntity.find(level, ExoPiece.BOOTS, 1)).stages());
+        be.build(ExoPiece.BOOTS);
+        helper.onEachTick(() -> ((com.mechanica.industrial.minecraft.HandCrankBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(crank))).turn(false));
+        helper.succeedWhen(() -> helper.assertTrue(be.work().energy() > 300.0 && be.watts() > 0.0, "a estacao recebeu " + be.work().energy() + " J do eixo"));
+    }
+
+    /** A geracao trava modulos e baterias; a bateria quantica so entra no peitoral MK-IV. */
+    @GameTest(template = ContentGameTests.ROOM)
+    public static void generationsGateModulesAndBatteries(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ExoItems.CHESTPLATE.get()));
+        ItemStack thruster = part(com.mechanica.exoarmor.modules.ExoModule.THRUSTER, 1);
+        player.setItemInHand(InteractionHand.MAIN_HAND, thruster);
+        helper.assertTrue(!com.mechanica.exoarmor.equipment.ExoInstall.install(player, InteractionHand.MAIN_HAND, thruster), "propulsor nao entra na MK-I");
+        ItemStack advanced = new ItemStack(com.mechanica.registry.ModBlocks.BATTERIES.get(com.mechanica.electrical.storage.BatteryTier.ADVANCED).get());
+        com.mechanica.exoarmor.equipment.ExoBatteries.mount(player, advanced);
+        helper.assertTrue(!advanced.isEmpty(), "a avancada pede MK-II");
+        ExoStacks.setGen(player.getItemBySlot(EquipmentSlot.CHEST), com.mechanica.exoarmor.core.ExoGeneration.MK3, false);
+        helper.assertTrue(com.mechanica.exoarmor.equipment.ExoInstall.install(player, InteractionHand.MAIN_HAND, thruster), "na MK-III entra");
+        ItemStack quantum = new ItemStack(ExoItems.QUANTUM_CELL.get());
+        com.mechanica.exoarmor.equipment.ExoBatteries.mount(player, quantum);
+        helper.assertTrue(!quantum.isEmpty(), "a quantica pede MK-IV");
+        ExoStacks.setGen(player.getItemBySlot(EquipmentSlot.CHEST), com.mechanica.exoarmor.core.ExoGeneration.MK4, false);
+        com.mechanica.exoarmor.equipment.ExoBatteries.mount(player, quantum);
+        com.mechanica.exoarmor.equipment.ExoCell cell = ExoStacks.cell(player.getItemBySlot(EquipmentSlot.CHEST));
+        helper.assertTrue(quantum.isEmpty() && cell != null && cell.quantum() && cell.massKg() == 25.0, "a quantica devia entrar: " + cell);
+        com.mechanica.exoarmor.modules.ExoLoadout l = ExoStacks.loadout(player);
+        helper.assertTrue(l.processorWatts() < 12.0 * 0.61 && l.massKg() < 0.0 + 4.0, "MK-IV gasta menos e pesa menos: " + l.processorWatts() + " W, " + l.massKg() + " kg");
+        helper.succeed();
+    }
+
+    /** Tudo o que a armadura guarda volta igual do disco e da rede. */
+    @GameTest(template = ContentGameTests.ROOM)
+    public static void stateSurvivesSaveAndNetwork(GameTestHelper helper) {
+        var ops = net.minecraft.nbt.NbtOps.INSTANCE;
+        com.mechanica.exoarmor.modules.ExoParts parts = com.mechanica.exoarmor.modules.ExoParts.EMPTY.with(com.mechanica.exoarmor.modules.ExoModule.PLATING)
+                .with(com.mechanica.exoarmor.modules.ExoModule.PLATING).with(com.mechanica.exoarmor.modules.ExoUpgrade.CORE);
+        roundTrip(helper, com.mechanica.exoarmor.equipment.ExoCodecs.PARTS, com.mechanica.exoarmor.equipment.ExoCodecs.PARTS_STREAM, parts);
+        roundTrip(helper, com.mechanica.exoarmor.equipment.ExoSettings.CODEC, com.mechanica.exoarmor.equipment.ExoSettings.STREAM,
+                new com.mechanica.exoarmor.equipment.ExoSettings(com.mechanica.exoarmor.energy.ExoProfile.MOBILITY, true, false, true, 3));
+        roundTrip(helper, com.mechanica.exoarmor.equipment.ExoThrustState.CODEC, com.mechanica.exoarmor.equipment.ExoThrustState.STREAM,
+                new com.mechanica.exoarmor.mechanics.ExoThrusters.State(1234.5, 333.0, 12.0, true));
+        roundTrip(helper, com.mechanica.exoarmor.equipment.ExoCell.CODEC, com.mechanica.exoarmor.equipment.ExoCell.STREAM,
+                com.mechanica.exoarmor.equipment.ExoCell.quantum(new com.mechanica.electrical.minecraft.PackedBattery(5.0e6, 0.9, 1.0e7)));
+        roundTrip(helper, com.mechanica.exoarmor.equipment.ExoPowerState.CODEC, com.mechanica.exoarmor.equipment.ExoPowerState.STREAM,
+                new com.mechanica.exoarmor.equipment.ExoPowerState(7, 31.0F, 2.0F, 0.8F, 8, 8.0F));
+        // e um item inteiro, com geracao, modulos e estado, pelo codigo de itens do jogo
+        ItemStack chest = poweredChest();
+        ExoStacks.setParts(chest, parts, false);
+        ExoStacks.setGen(chest, com.mechanica.exoarmor.core.ExoGeneration.MK3, false);
+        ExoStacks.set(chest, new ExoCondition(0.4, 0.7));
+        net.minecraft.nbt.Tag saved = ItemStack.CODEC.encodeStart(helper.getLevel().registryAccess().createSerializationContext(ops), chest).getOrThrow();
+        ItemStack back = ItemStack.CODEC.parse(helper.getLevel().registryAccess().createSerializationContext(ops), saved).getOrThrow();
+        helper.assertTrue(ExoStacks.gen(back) == com.mechanica.exoarmor.core.ExoGeneration.MK3 && ExoStacks.parts(back).equals(parts)
+                && ExoStacks.condition(back).equals(new ExoCondition(0.4, 0.7)) && ExoStacks.cell(back).equals(ExoStacks.cell(chest)), "o peitoral salvo voltou diferente");
+        net.minecraft.network.RegistryFriendlyByteBuf buf = new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(), helper.getLevel().registryAccess());
+        ItemStack.STREAM_CODEC.encode(buf, chest);
+        ItemStack sent = ItemStack.STREAM_CODEC.decode(buf);
+        helper.assertTrue(ExoStacks.gen(sent) == com.mechanica.exoarmor.core.ExoGeneration.MK3 && ExoStacks.parts(sent).equals(parts), "o peitoral pela rede voltou diferente");
+        helper.succeed();
+    }
+
+    private static <T> void roundTrip(GameTestHelper helper, com.mojang.serialization.Codec<T> codec, net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, T> stream, T value) {
+        T disk = codec.parse(net.minecraft.nbt.NbtOps.INSTANCE, codec.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, value).getOrThrow()).getOrThrow();
+        io.netty.buffer.ByteBuf buf = io.netty.buffer.Unpooled.buffer();
+        stream.encode(buf, value);
+        T net = stream.decode(buf);
+        helper.assertTrue(disk.equals(value) && net.equals(value), value + " -> disco " + disk + ", rede " + net);
+    }
+
+    /** Bateria vazia: a eletronica e os motores param, mas a protecao passiva continua. */
+    @GameTest(template = ContentGameTests.ROOM)
+    public static void emptyBatteryKeepsPassiveProtection(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack chest = poweredChest();
+        ExoStacks.setCell(chest, new com.mechanica.exoarmor.equipment.ExoCell(com.mechanica.electrical.storage.BatteryTier.BASIC,
+                new com.mechanica.electrical.minecraft.PackedBattery(0.0, 1.0, 0.0)));
+        player.setItemSlot(EquipmentSlot.CHEST, chest);
+        player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(ExoItems.LEGGINGS.get()));
+        player.setItemSlot(EquipmentSlot.FEET, new ItemStack(ExoItems.BOOTS.get()));
+        player.setOnGround(true);
+        com.mechanica.exoarmor.equipment.ExoEvents.second(player);
+        player.setPos(player.getX() + 4.0, player.getY(), player.getZ());
+        com.mechanica.exoarmor.equipment.ExoEvents.second(player);
+        com.mechanica.exoarmor.equipment.ExoPowerState power = ExoStacks.power(player.getItemBySlot(EquipmentSlot.CHEST));
+        helper.assertTrue(power.mask() == 0 && power.watts() == 0.0F, "bateria vazia: nada liga: " + power);
+        helper.assertTrue(ExoStacks.mech(player.getItemBySlot(EquipmentSlot.CHEST)).legs() < 0.01F, "sem energia os motores nao ajudam");
+        helper.assertTrue(com.mechanica.exoarmor.equipment.ExoEvents.slowdown(player) > 0.05, "o peso volta a pesar: " + com.mechanica.exoarmor.equipment.ExoEvents.slowdown(player));
+        helper.assertTrue(armor(player.getItemBySlot(EquipmentSlot.CHEST)) > 7.0, "a protecao passiva continua: " + armor(player.getItemBySlot(EquipmentSlot.CHEST)));
+        helper.succeed();
+    }
 }

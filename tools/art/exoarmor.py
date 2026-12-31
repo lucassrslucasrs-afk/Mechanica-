@@ -97,6 +97,33 @@ for key, bone, n, x, y, z, w, h, d, mat, mirror in MODS:
     else:
         part(bone, n, x, y, z, w, h, d, 0.0, mat, 'mod', key=key)
 
+# geracoes: pecas que so aparecem a partir de uma geracao (chave "gen:N:peca")
+GENS = [
+    (2, 'chest', 'body', 'g2_cable_r', -4.7, 1, -2.4, 0.6, 9, 0.6, 'cable', False),
+    (2, 'chest', 'body', 'g2_cable_l', 4.1, 1, -2.4, 0.6, 9, 0.6, 'cable', False),
+    (2, 'arms', 'right_arm', 'g2_acable', -4.4, 0.5, 1.4, 0.6, 8, 0.6, 'cable', True),
+    (2, 'legs', 'right_leg', 'g2_lcable', -2.6, 0.5, 2.0, 0.6, 6, 0.6, 'cable', True),
+    (2, 'head', 'head', 'g2_hcable', -4.6, -5, 2.5, 9.2, 0.6, 0.6, 'cable', False),
+    (3, 'head', 'head', 'g3_fin', -5.3, -9.5, -1, 1, 4, 3, 'plate', True),
+    (3, 'arms', 'right_arm', 'g3_crest', -4.5, -5.2, -1.5, 5, 1, 3, 'plate', True),
+    (3, 'legs', 'right_leg', 'g3_guard', -2.3, 4.3, -3.6, 4.6, 2.2, 1, 'plate', True),
+    (3, 'chest', 'body', 'g3_collar', -3, -2.2, -3.5, 6, 1.4, 1, 'plate', False),
+    (3, 'boots', 'right_leg', 'g3_spur', -1, 10, 3.0, 2, 1, 1.4, 'plate', True),
+    (4, 'head', 'head', 'g4_crest', -0.5, -10.9, -4.2, 1, 0.6, 7.4, 'glow', False),
+    (4, 'chest', 'body', 'g4_line', -3, 9.3, -3.4, 6, 0.6, 0.6, 'glow', False),
+    (4, 'chest', 'body', 'g4_spine', -0.5, 1.5, 5.15, 1, 7, 0.6, 'glow', False),
+    (4, 'arms', 'right_arm', 'g4_astrip', -3.8, 5.5, -2.9, 0.6, 3.5, 0.6, 'glow', True),
+    (4, 'legs', 'right_leg', 'g4_lstrip', -0.5, 1, -2.95, 1, 4, 0.6, 'glow', True),
+    (4, 'boots', 'right_leg', 'g4_bstrip', -1.5, 10.6, -4.3, 3, 0.6, 0.6, 'glow', True),
+]
+for n_, piece, bone, n, x, y, z, w, h, d, mat, mirror in GENS:
+    key = f'gen:{n_}:{piece}'
+    if mirror:
+        part(bone, n + '_r', x, y, z, w, h, d, 0.0, mat, 'mod', key=key)
+        part(bone.replace('right_', 'left_'), n + '_l', -x - w, y, z, w, h, d, 0.0, mat, 'mod', key=key)
+    else:
+        part(bone, n, x, y, z, w, h, d, 0.0, mat, 'mod', key=key)
+
 # ------------------------------------------------------------------ UV: prateleiras
 def net(p):
     w, h, d = math.ceil(p['w']), math.ceil(p['h']), math.ceil(p['d'])
@@ -119,6 +146,18 @@ for p in R:
         p['u'], p['v'], p['mirror'] = twin['u'], twin['v'], True
 
 # ------------------------------------------------------------------ pintura
+# paleta de cada geracao: chapas, detalhe das chapas, costas, metal quente (cobre) e luz (visor e nucleo)
+VERID = ramp('12302a 1d4c40 2b6e5a 3f9378 63b99b')    # veridium: verde-azulado de liga de netherita
+ZENIT = ramp('1c1530 2e2350 463a78 6a5aa8 a596dc')    # zenithium: violeta escuro
+WHITE = ramp('8a8f99 aab0b9 c8ced6 e2e7ec f6f8fa')
+LILAC = ramp('3a2a6e 5c45a8 8a6fe0 b79cff e3d6ff')
+PALETTES = {
+    1: dict(plate=STEELD, stripe=BLUE, back=BLUE, copper=COPPERR, glow=CYAN),
+    2: dict(plate=BLUE, stripe=COPPERR, back=STEELD, copper=COPPERR, glow=CYAN),
+    3: dict(plate=VERID, stripe=CYAN, back=STEELD, copper=SILVER, glow=CYAN),
+    4: dict(plate=ZENIT, stripe=WHITE, back=WHITE, copper=SILVER, glow=LILAC),
+}
+PAL = PALETTES[1]
 img = Image.new('RGBA', (W, H), (0, 0, 0, 0))
 def put(x, y, c):
     if 0 <= x < W and 0 <= y < H:
@@ -126,23 +165,27 @@ def put(x, y, c):
 
 def face(u, v, w, h, mat, which):
     """Uma face: material com borda clara em cima e a esquerda, escura embaixo e a direita, e o detalhe do material."""
-    r = {'plate': STEELD, 'dark': RUBBER, 'silver': SILVER, 'copper': COPPERR, 'rod': SILVER, 'sole': RUBBER, 'back': BLUE,
-         'visor': CYAN, 'core': CYAN, 'sensor': SILVER, 'nozzle': RUBBER, 'fins': SILVER}[mat]
+    r = {'plate': PAL['plate'], 'dark': RUBBER, 'silver': SILVER, 'copper': PAL['copper'], 'rod': SILVER, 'sole': RUBBER, 'back': PAL['back'],
+         'visor': PAL['glow'], 'core': PAL['glow'], 'sensor': SILVER, 'nozzle': RUBBER, 'fins': SILVER, 'cable': COPPERR, 'glow': PAL['glow']}[mat]
     for j in range(h):
         for i in range(w):
             c = r[2]
             if mat == 'plate':
-                c = BLUE[2] if (which == 'front' and 1 <= j < h - 1 and j % 4 == 2 and w > 3) else STEELD[2]
+                c = PAL['stripe'][2] if (which == 'front' and 1 <= j < h - 1 and j % 4 == 2 and w > 3) else PAL['plate'][2]
             if mat == 'back':
-                c = BLUE[2] if (i + j) % 5 else BLUE[1]
+                c = PAL['back'][2] if (i + j) % 5 else PAL['back'][1]
+            if mat == 'cable':
+                c = COPPERR[3] if (i + j) % 2 else RUBBER[2]
+            if mat == 'glow':
+                c = PAL['glow'][4] if (i + j) % 3 else PAL['glow'][3]
             if mat == 'rod':
                 c = SILVER[4] if i == 0 else SILVER[3]
             if mat == 'visor':
-                c = CYAN[4] if j == 0 else CYAN[3] if i % 3 else CYAN[2]
+                c = PAL['glow'][4] if j == 0 else PAL['glow'][3] if i % 3 else PAL['glow'][2]
             if mat == 'core':
-                c = CYAN[4] if 0 < i < w - 1 and 0 < j < h - 1 else CYAN[2]
+                c = PAL['glow'][4] if 0 < i < w - 1 and 0 < j < h - 1 else PAL['glow'][2]
             if mat == 'sensor' and which == 'side':
-                c = CYAN[3] if (i, j) != (0, 0) else SILVER[2]
+                c = PAL['glow'][3] if (i, j) != (0, 0) else SILVER[2]
             if mat == 'nozzle':
                 c = COPPERR[1] if which == 'bottom' else RUBBER[3] if j % 2 else RUBBER[2]
             if mat == 'fins':
@@ -158,9 +201,13 @@ def face(u, v, w, h, mat, which):
         for i, j in ((1, 1), (w - 2, 1), (1, h - 2), (w - 2, h - 2)):
             put(u + i, v + j, SILVER[3])
     if mat == 'copper' and which == 'side' and w >= 3:
-        put(u + w // 2, v + h // 2, COPPERR[0])
+        put(u + w // 2, v + h // 2, PAL['copper'][0])
 
-for p in R:
+def paint(gen):
+  global PAL, img
+  PAL = PALETTES[gen]
+  img = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+  for p in R:
     if p.get('mirror'):
         continue
     u, v = p['u'], p['v']
@@ -171,6 +218,7 @@ for p in R:
     face(u + d, v + d, w, h, p['mat'], 'front')
     face(u + d + w, v + d, d, h, p['mat'], 'side')
     face(u + 2 * d + w, v + d, w, h, p['mat'], 'back')
+  return img
 
 # ------------------------------------------------------------------ java
 def f(x):
@@ -273,8 +321,10 @@ def icon(kind):
 if __name__ == '__main__':
     java()
     os.makedirs(f'{ASSETS}/textures/models/armor', exist_ok=True)
-    for layer in (1, 2):   # calcas usam a camada 2 no jogo; o modelo e o mesmo
-        img.save(f'{ASSETS}/textures/models/armor/exo_mk1_layer_{layer}.png')
+    for gen in (1, 2, 3, 4):   # uma pintura por geracao
+        im = paint(gen)
+        for layer in (1, 2):   # calcas usam a camada 2 no jogo; o modelo e o mesmo
+            im.save(f'{ASSETS}/textures/models/armor/exo_mk{gen}_layer_{layer}.png')
     import json
     for kind in ('helmet', 'chestplate', 'arms', 'leggings', 'boots'):
         icon(kind).im.save(f'{ASSETS}/textures/item/exo_{kind}.png')

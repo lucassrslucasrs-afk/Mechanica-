@@ -16,21 +16,36 @@ public record ExoParts(List<ExoModule> modules, Set<ExoUpgrade> upgrades) {
     }
 
     /** Por que um modulo nao entra; nulo se entra. */
-    public enum Problem { WRONG_PIECE, FULL, LIMIT, HAS_IT }
+    public enum Problem { WRONG_PIECE, GENERATION, FULL, LIMIT, HAS_IT }
 
     public Problem check(ExoPiece piece, ExoModule module) {
+        return check(piece, null, module);
+    }
+
+    /** @param gen geracao da peca; nulo nao confere geracao (e usa os espacos da MK-I) */
+    public Problem check(ExoPiece piece, com.mechanica.exoarmor.core.ExoGeneration gen, ExoModule module) {
         if (!module.pieces().contains(piece)) {
             return Problem.WRONG_PIECE;
         }
-        if (modules.size() >= piece.moduleSlots()) {
+        if (gen != null && gen.ordinal() < module.minGeneration().ordinal()) {
+            return Problem.GENERATION;
+        }
+        if (modules.size() >= (gen == null ? piece.moduleSlots() : gen.slots(piece))) {
             return Problem.FULL;
         }
         return count(module) >= module.maxPerPiece() ? Problem.LIMIT : null;
     }
 
     public Problem check(ExoPiece piece, ExoUpgrade upgrade) {
+        return check(piece, null, upgrade);
+    }
+
+    public Problem check(ExoPiece piece, com.mechanica.exoarmor.core.ExoGeneration gen, ExoUpgrade upgrade) {
         if (upgrade.piece() != piece) {
             return Problem.WRONG_PIECE;
+        }
+        if (gen != null && gen.ordinal() < upgrade.minGeneration().ordinal()) {
+            return Problem.GENERATION;
         }
         return upgrades.contains(upgrade) ? Problem.HAS_IT : null;
     }

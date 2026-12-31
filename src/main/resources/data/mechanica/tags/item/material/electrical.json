@@ -1,6 +1,7 @@
 {
   "values": [
     "mechanica:copper_wire",
-    "mechanica:copper_coil"
+    "mechanica:copper_coil",
+    "mechanica:exo_quantum_cell"
   ]
 }

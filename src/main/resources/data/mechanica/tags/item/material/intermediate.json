@@ -29,6 +29,8 @@
     "mechanica:rubber",
     "mechanica:track_link",
     "mechanica:track_pin",
-    "mechanica:hydraulic_oil"
+    "mechanica:hydraulic_oil",
+    "mechanica:veridium_plate",
+    "mechanica:zenithium_plate"
   ]
 }

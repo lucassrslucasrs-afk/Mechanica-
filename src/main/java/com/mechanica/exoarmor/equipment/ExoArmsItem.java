@@ -56,6 +56,11 @@ public class ExoArmsItem extends Item {
     }
 
     @Override
+    public Component getName(ItemStack stack) {
+        return ExoArmorItem.name(this, stack, ExoStacks.gen(stack));
+    }
+
+    @Override
     public boolean isBarVisible(ItemStack stack) {
         return ExoStacks.condition(stack).integrity() < 1.0;
     }
@@ -72,6 +77,7 @@ public class ExoArmsItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        ExoArmorItem.generation(ExoStacks.gen(stack), tooltip);
         ExoArmorItem.tooltip(ExoPiece.ARMS, ExoStacks.condition(stack), tooltip);
         ExoInstall.tooltip(ExoStacks.parts(stack), ExoPiece.ARMS, tooltip);
         tooltip.add(Component.translatable("exoarmor.mechanica.mount_arms").withStyle(net.minecraft.ChatFormatting.DARK_GRAY));

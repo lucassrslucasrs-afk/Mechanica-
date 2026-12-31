@@ -1,0 +1,10 @@
+{
+  "result": "mechanica:zenithium",
+  "parts": {
+    "mechanica:veridium": 0.65,
+    "mechanica:shulker": 0.25,
+    "mechanica:chorus": 0.1
+  },
+  "min_kelvin": 2200.0,
+  "rate": 0.1
+}

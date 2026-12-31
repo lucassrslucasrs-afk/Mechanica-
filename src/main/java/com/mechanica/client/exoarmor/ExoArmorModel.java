@@ -24,6 +24,8 @@ public final class ExoArmorModel extends HumanoidModel<LivingEntity> {
     private final Map<String, ModelPart> parts = new HashMap<>();
     private boolean arms;
     private java.util.Set<String> modules = java.util.Set.of();
+    private int gen = 1;
+    private int armsGen = 1;
 
     public ExoArmorModel(ModelPart root, EquipmentSlot slot) {
         super(root);
@@ -53,6 +55,13 @@ public final class ExoArmorModel extends HumanoidModel<LivingEntity> {
         return this;
     }
 
+    /** Geracao da peca deste espaco e a das bracadeiras montadas: cada geracao acrescenta pecas ao modelo. */
+    public ExoArmorModel withGen(int gen, int armsGen) {
+        this.gen = gen;
+        this.armsGen = armsGen;
+        return this;
+    }
+
     /** Os modulos instalados que aparecem neste espaco ("peca:modulo"). */
     public ExoArmorModel withModules(java.util.Set<String> keys) {
         this.modules = keys;
@@ -74,7 +83,24 @@ public final class ExoArmorModel extends HumanoidModel<LivingEntity> {
         rightLeg.visible = leftLeg.visible = slot == EquipmentSlot.LEGS || slot == EquipmentSlot.FEET;
         ExoArmorMesh.LEGS.forEach(n -> parts.get(n).visible = slot == EquipmentSlot.LEGS);
         ExoArmorMesh.BOOTS.forEach(n -> parts.get(n).visible = slot == EquipmentSlot.FEET);
-        ExoArmorMesh.MODULES.forEach((key, names) -> names.forEach(n -> parts.get(n).visible = modules.contains(key)));
+        ExoArmorMesh.MODULES.forEach((key, names) -> {
+            boolean on;
+            if (key.startsWith("gen:")) { // "gen:N:peca": aparece da geracao N em diante, so no espaco da peca
+                String[] k = key.split(":");
+                int need = Integer.parseInt(k[1]);
+                on = switch (k[2]) {
+                    case "head" -> slot == EquipmentSlot.HEAD && gen >= need;
+                    case "chest" -> slot == EquipmentSlot.CHEST && gen >= need;
+                    case "arms" -> slot == EquipmentSlot.CHEST && arms && armsGen >= need;
+                    case "legs" -> slot == EquipmentSlot.LEGS && gen >= need;
+                    default -> slot == EquipmentSlot.FEET && gen >= need;
+                };
+            } else {
+                on = modules.contains(key);
+            }
+            boolean visible = on;
+            names.forEach(n -> parts.get(n).visible = visible);
+        });
     }
 
     /** Hastes: saem conforme o membro balanca, para a frente ou para tras; o calcanhar encolhe quando o pe vai para tras. */

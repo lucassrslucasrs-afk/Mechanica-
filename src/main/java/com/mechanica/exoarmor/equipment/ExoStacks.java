@@ -85,6 +85,26 @@ public final class ExoStacks {
         }
     }
 
+    /** Geracao da peca (MK-I se nunca evoluiu). */
+    public static com.mechanica.exoarmor.core.ExoGeneration gen(ItemStack stack) {
+        return com.mechanica.exoarmor.core.ExoGeneration.of(stack.getOrDefault(ModDataComponents.EXO_GEN.get(), 1));
+    }
+
+    /** Geracao das bracadeiras montadas no peitoral. */
+    public static com.mechanica.exoarmor.core.ExoGeneration armsGen(ItemStack chest) {
+        return com.mechanica.exoarmor.core.ExoGeneration.of(chest.getOrDefault(ModDataComponents.EXO_ARMS_GEN.get(), 1));
+    }
+
+    public static void setGen(ItemStack stack, com.mechanica.exoarmor.core.ExoGeneration gen, boolean arms) {
+        var type = arms ? ModDataComponents.EXO_ARMS_GEN.get() : ModDataComponents.EXO_GEN.get();
+        if (gen == com.mechanica.exoarmor.core.ExoGeneration.MK1) {
+            stack.remove(type);
+        } else {
+            stack.set(type, gen.level());
+        }
+        refresh(stack);
+    }
+
     public static double aux(ItemStack chest) {
         return chest.getOrDefault(ModDataComponents.EXO_AUX.get(), 0.0);
     }
@@ -92,26 +112,32 @@ public final class ExoStacks {
     /** O que os modulos e componentes das pecas vestidas somam. */
     public static com.mechanica.exoarmor.modules.ExoLoadout loadout(LivingEntity wearer) {
         Map<ExoPiece, com.mechanica.exoarmor.modules.ExoParts> out = new EnumMap<>(ExoPiece.class);
+        Map<ExoPiece, com.mechanica.exoarmor.core.ExoGeneration> gens = new EnumMap<>(ExoPiece.class);
         for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
             ItemStack stack = wearer.getItemBySlot(slot);
             if (stack.getItem() instanceof ExoArmorItem item && slot(item.piece()) == slot) {
                 out.put(item.piece(), parts(stack));
+                gens.put(item.piece(), gen(stack));
                 if (item.piece() == ExoPiece.CHESTPLATE && arms(stack) != null) {
                     out.put(ExoPiece.ARMS, armsParts(stack));
+                    gens.put(ExoPiece.ARMS, armsGen(stack));
                 }
             }
         }
-        return new com.mechanica.exoarmor.modules.ExoLoadout(out);
+        return new com.mechanica.exoarmor.modules.ExoLoadout(out, true, gens);
     }
 
     /** O que um peitoral sozinho soma (ele e as bracadeiras montadas). */
     public static com.mechanica.exoarmor.modules.ExoLoadout loadoutOfChest(ItemStack chest) {
         Map<ExoPiece, com.mechanica.exoarmor.modules.ExoParts> out = new EnumMap<>(ExoPiece.class);
         out.put(ExoPiece.CHESTPLATE, parts(chest));
+        Map<ExoPiece, com.mechanica.exoarmor.core.ExoGeneration> gens = new EnumMap<>(ExoPiece.class);
+        gens.put(ExoPiece.CHESTPLATE, gen(chest));
         if (arms(chest) != null) {
             out.put(ExoPiece.ARMS, armsParts(chest));
+            gens.put(ExoPiece.ARMS, armsGen(chest));
         }
-        return new com.mechanica.exoarmor.modules.ExoLoadout(out);
+        return new com.mechanica.exoarmor.modules.ExoLoadout(out, true, gens);
     }
 
     /** Peitoral da exoarmadura vestido, ou vazio. */
@@ -147,7 +173,8 @@ public final class ExoStacks {
             com.mechanica.exoarmor.modules.ExoParts arms = chest && arms(stack) != null ? armsParts(stack) : com.mechanica.exoarmor.modules.ExoParts.EMPTY;
             int plating = own.count(com.mechanica.exoarmor.modules.ExoModule.PLATING) + arms.count(com.mechanica.exoarmor.modules.ExoModule.PLATING);
             int stabilizers = own.count(com.mechanica.exoarmor.modules.ExoModule.STABILIZER);
-            stack.set(DataComponents.ATTRIBUTE_MODIFIERS, modifiers(item.piece(), condition(stack), chest ? arms(stack) : null, plating, stabilizers));
+            stack.set(DataComponents.ATTRIBUTE_MODIFIERS, modifiers(item.piece(), condition(stack), chest ? arms(stack) : null, plating, stabilizers,
+                    gen(stack), chest ? armsGen(stack) : com.mechanica.exoarmor.core.ExoGeneration.MK1));
         }
     }
 
@@ -157,11 +184,17 @@ public final class ExoStacks {
 
     /** Placa extra: +2 de armadura cada, que tambem amassam com a peca. Estabilizador: 15% de resistencia a empurrao cada. */
     static ItemAttributeModifiers modifiers(ExoPiece piece, ExoCondition c, ExoCondition arms, int plating, int stabilizers) {
-        double armor = ExoWear.armor(piece, c);
-        double tough = ExoWear.toughness(piece, c);
+        return modifiers(piece, c, arms, plating, stabilizers, com.mechanica.exoarmor.core.ExoGeneration.MK1, com.mechanica.exoarmor.core.ExoGeneration.MK1);
+    }
+
+    /** Com as geracoes: chapas de liga melhor protegem mais (armadura e resistencia vezes o fator da geracao). */
+    static ItemAttributeModifiers modifiers(ExoPiece piece, ExoCondition c, ExoCondition arms, int plating, int stabilizers,
+            com.mechanica.exoarmor.core.ExoGeneration gen, com.mechanica.exoarmor.core.ExoGeneration armsGen) {
+        double armor = ExoWear.armor(piece, c) * gen.armor();
+        double tough = ExoWear.toughness(piece, c) * gen.armor();
         if (arms != null) {
-            armor += ExoWear.armor(ExoPiece.ARMS, arms);
-            tough += ExoWear.toughness(ExoPiece.ARMS, arms);
+            armor += ExoWear.armor(ExoPiece.ARMS, arms) * armsGen.armor();
+            tough += ExoWear.toughness(ExoPiece.ARMS, arms) * armsGen.armor();
         }
         armor += plating * PLATE_ARMOR * ExoWear.protection(c);
         EquipmentSlotGroup group = EquipmentSlotGroup.bySlot(slot(piece));

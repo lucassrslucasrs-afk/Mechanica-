@@ -8,26 +8,33 @@ import java.util.Locale;
  * cada um fica em {@link ExoLoadout}.
  */
 public enum ExoUpgrade {
-    VISOR(ExoPiece.HELMET),
-    SENSORS(ExoPiece.HELMET),
-    PROCESSOR(ExoPiece.HELMET),
-    CORE(ExoPiece.CHESTPLATE),
-    COMPARTMENT(ExoPiece.CHESTPLATE),
-    DISTRIBUTOR(ExoPiece.CHESTPLATE),
-    ACTUATORS(ExoPiece.ARMS),
-    TOOLS(ExoPiece.ARMS),
-    ARM_STABILIZERS(ExoPiece.ARMS),
-    PISTONS(ExoPiece.LEGGINGS),
-    DAMPERS(ExoPiece.LEGGINGS),
-    CONTROLLERS(ExoPiece.LEGGINGS),
-    SOLES(ExoPiece.BOOTS),
-    CONTACT_SENSORS(ExoPiece.BOOTS),
-    AUX_THRUSTERS(ExoPiece.BOOTS);
+    VISOR(ExoPiece.HELMET, 2),
+    SENSORS(ExoPiece.HELMET, 3),
+    PROCESSOR(ExoPiece.HELMET, 3),
+    CORE(ExoPiece.CHESTPLATE, 3),
+    COMPARTMENT(ExoPiece.CHESTPLATE, 1),
+    DISTRIBUTOR(ExoPiece.CHESTPLATE, 2),
+    ACTUATORS(ExoPiece.ARMS, 2),
+    TOOLS(ExoPiece.ARMS, 1),
+    ARM_STABILIZERS(ExoPiece.ARMS, 1),
+    PISTONS(ExoPiece.LEGGINGS, 2),
+    DAMPERS(ExoPiece.LEGGINGS, 1),
+    CONTROLLERS(ExoPiece.LEGGINGS, 2),
+    SOLES(ExoPiece.BOOTS, 1),
+    CONTACT_SENSORS(ExoPiece.BOOTS, 2),
+    AUX_THRUSTERS(ExoPiece.BOOTS, 3);
 
     private final ExoPiece piece;
+    private final int minGeneration;
 
-    ExoUpgrade(ExoPiece piece) {
+    ExoUpgrade(ExoPiece piece, int minGeneration) {
         this.piece = piece;
+        this.minGeneration = minGeneration;
+    }
+
+    /** Geracao minima: o que e so mecanico entra na MK-I; o eletrico pede MK-II; o eletronico fino, MK-III. */
+    public com.mechanica.exoarmor.core.ExoGeneration minGeneration() {
+        return com.mechanica.exoarmor.core.ExoGeneration.of(minGeneration);
     }
 
     public ExoPiece piece() {

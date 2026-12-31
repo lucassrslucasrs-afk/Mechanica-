@@ -84,7 +84,7 @@ public final class ExoEvents {
         }
         Map<ExoPiece, ExoCondition> after = new EnumMap<>(ExoPiece.class);
         com.mechanica.exoarmor.modules.ExoLoadout loadout = ExoStacks.loadout(event.getEntity());
-        worn.forEach((piece, c) -> after.put(piece, ExoWear.hit(piece, c, event.getAmount() / (1.0 + loadout.plating(piece) / 3.0), worn.size()))); // placa extra: estrutura um terco maior
+        worn.forEach((piece, c) -> after.put(piece, ExoWear.hit(piece, c, event.getAmount() / ((1.0 + loadout.plating(piece) / 3.0) * loadout.structure(piece)), worn.size()))); // placa extra e liga melhor: estrutura maior
         ExoStacks.store(event.getEntity(), after);
     }
 

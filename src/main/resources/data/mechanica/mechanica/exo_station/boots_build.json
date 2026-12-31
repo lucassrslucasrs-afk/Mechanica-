@@ -1,0 +1,47 @@
+{
+  "piece": "boots",
+  "from": 0,
+  "to": 1,
+  "stages": [
+    {
+      "name": "structure",
+      "inputs": [
+        {
+          "item": "mechanica:steel_rod",
+          "count": 2
+        }
+      ],
+      "energy_j": 20000.0
+    },
+    {
+      "name": "plates",
+      "inputs": [
+        {
+          "item": "mechanica:steel_plate",
+          "count": 4
+        }
+      ],
+      "energy_j": 30000.0
+    },
+    {
+      "name": "mechanisms",
+      "inputs": [
+        {
+          "item": "mechanica:rubber",
+          "count": 4
+        }
+      ],
+      "energy_j": 25000.0
+    },
+    {
+      "name": "calibration",
+      "inputs": [
+        {
+          "item": "minecraft:redstone",
+          "count": 1
+        }
+      ],
+      "energy_j": 15000.0
+    }
+  ]
+}

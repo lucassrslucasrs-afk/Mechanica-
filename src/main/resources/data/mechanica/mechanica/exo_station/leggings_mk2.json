@@ -1,0 +1,53 @@
+{
+  "piece": "leggings",
+  "from": 1,
+  "to": 2,
+  "stages": [
+    {
+      "name": "plates",
+      "inputs": [
+        {
+          "item": "mechanica:steel_plate",
+          "count": 3
+        },
+        {
+          "item": "mechanica:copper_plate",
+          "count": 2
+        }
+      ],
+      "energy_j": 40000.0
+    },
+    {
+      "name": "electrics",
+      "inputs": [
+        {
+          "item": "mechanica:copper_wire",
+          "count": 4
+        },
+        {
+          "item": "mechanica:copper_coil",
+          "count": 1
+        },
+        {
+          "item": "mechanica:motor_controller",
+          "count": 1
+        }
+      ],
+      "energy_j": 40000.0
+    },
+    {
+      "name": "calibration",
+      "inputs": [
+        {
+          "item": "minecraft:redstone",
+          "count": 2
+        },
+        {
+          "item": "minecraft:quartz",
+          "count": 1
+        }
+      ],
+      "energy_j": 20000.0
+    }
+  ]
+}

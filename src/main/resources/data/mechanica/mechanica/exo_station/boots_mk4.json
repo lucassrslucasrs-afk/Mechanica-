@@ -1,0 +1,53 @@
+{
+  "piece": "boots",
+  "from": 3,
+  "to": 4,
+  "stages": [
+    {
+      "name": "plates",
+      "inputs": [
+        {
+          "item": "mechanica:zenithium_plate",
+          "count": 2
+        }
+      ],
+      "energy_j": 180000.0
+    },
+    {
+      "name": "experimental",
+      "inputs": [
+        {
+          "item": "mechanica:industrial_coil",
+          "count": 1
+        },
+        {
+          "item": "minecraft:amethyst_shard",
+          "count": 4
+        },
+        {
+          "item": "minecraft:ender_pearl",
+          "count": 2
+        }
+      ],
+      "energy_j": 180000.0
+    },
+    {
+      "name": "calibration",
+      "inputs": [
+        {
+          "item": "mechanica:zenithium_ingot",
+          "count": 1
+        },
+        {
+          "item": "minecraft:diamond",
+          "count": 1
+        },
+        {
+          "item": "minecraft:quartz",
+          "count": 4
+        }
+      ],
+      "energy_j": 90000.0
+    }
+  ]
+}

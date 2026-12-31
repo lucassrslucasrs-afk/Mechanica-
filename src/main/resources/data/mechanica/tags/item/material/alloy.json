@@ -2,6 +2,8 @@
   "values": [
     "mechanica:steel_ingot",
     "mechanica:hardened_steel_ingot",
-    "mechanica:red_alloy_ingot"
+    "mechanica:red_alloy_ingot",
+    "mechanica:veridium_ingot",
+    "mechanica:zenithium_ingot"
   ]
 }

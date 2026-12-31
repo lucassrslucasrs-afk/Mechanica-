@@ -19,6 +19,14 @@ public final class ExoItems {
         return ModItems.REGISTER.registerItem(piece.id(), p -> new ExoArmorItem(ExoArmorMaterials.MK1, piece, p), new Item.Properties());
     }
 
+    /** Ligas raras das geracoes MK-III e MK-IV: so saem da fundicao, quase no limite da temperatura dela. */
+    public static final DeferredItem<Item> VERIDIUM_INGOT = ModItems.REGISTER.registerSimpleItem("veridium_ingot");
+    public static final DeferredItem<Item> VERIDIUM_PLATE = ModItems.REGISTER.registerSimpleItem("veridium_plate");
+    public static final DeferredItem<Item> ZENITHIUM_INGOT = ModItems.REGISTER.registerSimpleItem("zenithium_ingot", new Item.Properties().fireResistant());
+    public static final DeferredItem<Item> ZENITHIUM_PLATE = ModItems.REGISTER.registerSimpleItem("zenithium_plate", new Item.Properties().fireResistant());
+    /** Bateria quantica da MK-IV: monta no peitoral como as outras baterias. */
+    public static final DeferredItem<Item> QUANTUM_CELL = ModItems.REGISTER.registerItem("exo_quantum_cell", ExoQuantumCellItem::new, new Item.Properties().stacksTo(1));
+
     private static final java.util.Map<com.mechanica.exoarmor.modules.ExoModule, DeferredItem<ExoPartItem>> MODULES = new java.util.EnumMap<>(com.mechanica.exoarmor.modules.ExoModule.class);
     private static final java.util.Map<com.mechanica.exoarmor.modules.ExoUpgrade, DeferredItem<ExoPartItem>> UPGRADES = new java.util.EnumMap<>(com.mechanica.exoarmor.modules.ExoUpgrade.class);
 

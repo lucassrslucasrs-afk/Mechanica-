@@ -1,0 +1,51 @@
+{
+  "piece": "helmet",
+  "from": 0,
+  "to": 1,
+  "stages": [
+    {
+      "name": "structure",
+      "inputs": [
+        {
+          "item": "mechanica:iron_plate",
+          "count": 2
+        }
+      ],
+      "energy_j": 20000.0
+    },
+    {
+      "name": "plates",
+      "inputs": [
+        {
+          "item": "mechanica:steel_plate",
+          "count": 5
+        }
+      ],
+      "energy_j": 30000.0
+    },
+    {
+      "name": "mechanisms",
+      "inputs": [
+        {
+          "item": "mechanica:rubber",
+          "count": 1
+        },
+        {
+          "item": "minecraft:glass_pane",
+          "count": 2
+        }
+      ],
+      "energy_j": 25000.0
+    },
+    {
+      "name": "calibration",
+      "inputs": [
+        {
+          "item": "minecraft:redstone",
+          "count": 1
+        }
+      ],
+      "energy_j": 15000.0
+    }
+  ]
+}

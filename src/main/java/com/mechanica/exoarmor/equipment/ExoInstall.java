@@ -24,6 +24,10 @@ public final class ExoInstall {
         ExoParts parts() {
             return arms ? ExoStacks.armsParts(stack) : ExoStacks.parts(stack);
         }
+
+        com.mechanica.exoarmor.core.ExoGeneration gen() {
+            return arms ? ExoStacks.armsGen(stack) : ExoStacks.gen(stack);
+        }
     }
 
     /** As pecas que o jogador tem para receber: as vestidas, e a da outra mao. */
@@ -70,7 +74,7 @@ public final class ExoInstall {
                     continue;
                 }
                 ExoParts parts = t.parts();
-                ExoParts.Problem p = item.module() != null ? parts.check(piece, item.module()) : parts.check(piece, item.upgrade());
+                ExoParts.Problem p = item.module() != null ? parts.check(piece, t.gen(), item.module()) : parts.check(piece, t.gen(), item.upgrade());
                 if (p != null) {
                     why = why == null || p.ordinal() > why.ordinal() ? p : why;
                     continue;
@@ -86,6 +90,7 @@ public final class ExoInstall {
         String key = why == null ? "no_piece" : switch (why) {
             case WRONG_PIECE -> "no_piece";
             case FULL -> "full";
+            case GENERATION -> "generation";
             case LIMIT, HAS_IT -> "has_it";
         };
         player.displayClientMessage(Component.translatable("exoarmor.mechanica.install." + key), true);
@@ -157,11 +162,14 @@ public final class ExoInstall {
         }
     }
 
-    /** Ao desmontar as bracadeiras: os modulos delas vao junto para o item. */
+    /** Ao montar ou desmontar as bracadeiras: os modulos e a geracao delas vao junto. */
     static void moveArmsParts(ItemStack from, boolean fromArms, ItemStack to, boolean toArms) {
         ExoParts p = fromArms ? ExoStacks.armsParts(from) : ExoStacks.parts(from);
+        com.mechanica.exoarmor.core.ExoGeneration g = fromArms ? ExoStacks.armsGen(from) : ExoStacks.gen(from);
         ExoStacks.setParts(from, ExoParts.EMPTY, fromArms);
+        ExoStacks.setGen(from, com.mechanica.exoarmor.core.ExoGeneration.MK1, fromArms);
         ExoStacks.setParts(to, p, toArms);
+        ExoStacks.setGen(to, g, toArms);
     }
 
     /** Descricao curta do que esta instalado, para a dica do item. */

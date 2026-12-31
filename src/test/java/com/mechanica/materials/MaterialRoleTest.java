@@ -86,6 +86,7 @@ class MaterialRoleTest {
         for (com.mechanica.exoarmor.core.ExoPiece piece : com.mechanica.exoarmor.core.ExoPiece.values()) {
             out.computeIfAbsent("mechanica:" + piece.id(), k -> new TreeSet<>()).add("vestir: " + piece.id()); // equipamento, vai no corpo
         }
+        out.computeIfAbsent("mechanica:exo_quantum_cell", k -> new TreeSet<>()).add("montar no peitoral MK-IV"); // bateria, vai direto no peitoral
         for (com.mechanica.exoarmor.modules.ExoModule m : com.mechanica.exoarmor.modules.ExoModule.values()) {
             out.computeIfAbsent("mechanica:" + m.id(), k -> new TreeSet<>()).add("instalar na exoarmadura: " + m.id()); // vai direto na peca
         }

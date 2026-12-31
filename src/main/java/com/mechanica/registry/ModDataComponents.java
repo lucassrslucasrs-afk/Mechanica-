@@ -80,6 +80,14 @@ public final class ModDataComponents {
             () -> DataComponentType.<com.mechanica.exoarmor.mechanics.ExoThrusters.State>builder().persistent(com.mechanica.exoarmor.equipment.ExoThrustState.CODEC)
                     .networkSynchronized(com.mechanica.exoarmor.equipment.ExoThrustState.STREAM).build());
 
+    /** Geracao de uma peca da exoarmadura (2 a 4; sem o componente, MK-I). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> EXO_GEN = REGISTER.register("exo_gen",
+            () -> DataComponentType.<Integer>builder().persistent(Codec.intRange(1, 4)).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+
+    /** Geracao das bracadeiras montadas num peitoral. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> EXO_ARMS_GEN = REGISTER.register("exo_arms_gen",
+            () -> DataComponentType.<Integer>builder().persistent(Codec.intRange(1, 4)).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+
     /** Pedido escrito numa guia de transporte. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Waybill>> WAYBILL = REGISTER.register("waybill",
             () -> DataComponentType.<Waybill>builder().persistent(Waybill.CODEC).networkSynchronized(Waybill.STREAM_CODEC).build());
