@@ -70,6 +70,34 @@ final class ExoTour {
             }
             return true;
         }
+        if (GEN) { // depois da volta, a tela da estacao
+            since++;
+            if (since == 2) {
+                game.getSingleplayerServer().execute(() -> {
+                    ServerPlayer p = game.getSingleplayerServer().getPlayerList().getPlayers().get(0);
+                    BlockPos st = o.offset(0, 0, 2);
+                    if (p.level().getBlockEntity(st) instanceof com.mechanica.exoarmor.crafting.ExoStationBlockEntity be) {
+                        p.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inv, pl) -> new com.mechanica.exoarmor.crafting.ExoStationMenu(id, inv, be),
+                                net.minecraft.network.chat.Component.translatable("block.mechanica.exo_station")), buf -> buf.writeBlockPos(st));
+                    }
+                });
+            }
+            if (since == 14) {
+                camera.accept(game, "exo_estacao_tela");
+            }
+            if (since == 16) {
+                game.setScreen(null);
+                game.getSingleplayerServer().execute(() -> {
+                    ServerPlayer p = game.getSingleplayerServer().getPlayerList().getPlayers().get(0);
+                    Vec3 eye = Vec3.atBottomCenterOf(o).add(0, 1.6, -3.4);
+                    p.connection.teleport(eye.x, eye.y - 1.62, eye.z, 0.0F, 15.0F);
+                });
+            }
+            if (since == 22) {
+                camera.accept(game, "exo_geracoes_frente");
+            }
+            return since < 24;
+        }
         return false;
     }
 
@@ -87,6 +115,34 @@ final class ExoTour {
                 level.setBlockAndUpdate(o.offset(x, -1, z), Blocks.SMOOTH_STONE.defaultBlockState());
             }
         }
+        if (GEN) {
+            for (int g = 1; g <= 4; g++) {
+                ArmorStand s = stand(level, o.offset(-3 + (g - 1) * 2, 0, 0), 0.0, true, g == 2);
+                for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+                    ExoStacks.setGen(s.getItemBySlot(slot), com.mechanica.exoarmor.core.ExoGeneration.of(g), false);
+                }
+                ExoStacks.setGen(s.getItemBySlot(EquipmentSlot.CHEST), com.mechanica.exoarmor.core.ExoGeneration.of(g), true);
+            }
+            BlockPos st = o.offset(0, 0, 2);
+            level.setBlockAndUpdate(st, com.mechanica.registry.ModBlocks.EXO_STATION.get().defaultBlockState());
+            level.setBlockAndUpdate(st.below(), com.mechanica.registry.ModBlocks.SHAFT.get().defaultBlockState()
+                    .setValue(com.mechanica.industrial.minecraft.AxisPartBlock.AXIS, net.minecraft.core.Direction.Axis.Y));
+            if (level.getBlockEntity(st) instanceof com.mechanica.exoarmor.crafting.ExoStationBlockEntity be) {
+                ItemStack chest = chest(true);
+                ExoStacks.setGen(chest, com.mechanica.exoarmor.core.ExoGeneration.MK2, false);
+                ExoStacks.setParts(chest, com.mechanica.exoarmor.modules.ExoParts.EMPTY.with(com.mechanica.exoarmor.modules.ExoModule.AUX_BATTERY)
+                        .with(com.mechanica.exoarmor.modules.ExoModule.COOLER).with(com.mechanica.exoarmor.modules.ExoUpgrade.COMPARTMENT), false);
+                ExoStacks.set(chest, new ExoCondition(0.82, 0.64));
+                be.items().setItem(0, chest);
+                be.items().setItem(1, new ItemStack(ExoItems.VERIDIUM_PLATE.get(), 8));
+                be.items().setItem(2, new ItemStack(ExoItems.VERIDIUM_INGOT.get(), 2));
+                be.items().setItem(3, new ItemStack(com.mechanica.registry.ModItems.PRECISION_GEAR.get(), 2));
+                be.items().setItem(4, new ItemStack(ExoItems.module(com.mechanica.exoarmor.modules.ExoModule.THRUSTER)));
+                be.upgrade();
+                be.deliver(37_000.0);
+            }
+            return;
+        }
         stand(level, o, 0.0, true, false);
         stand(level, o.offset(-2, 0, 1), 30.0, true, true);
         stand(level, o.offset(2, 0, 1), -30.0, false, false);
@@ -94,6 +150,8 @@ final class ExoTour {
 
     /** Com [exomod]: os suportes vestem modulos instalados. */
     private static final boolean MODS = String.valueOf(System.getenv("VITRINE_MSG")).contains("[exomod]");
+    /** Com [exogen]: as quatro geracoes lado a lado, a estacao e a tela dela. */
+    private static final boolean GEN = String.valueOf(System.getenv("VITRINE_MSG")).contains("[exogen]");
 
     private static ItemStack with(ItemStack stack, boolean arms, com.mechanica.exoarmor.modules.ExoModule... modules) {
         com.mechanica.exoarmor.modules.ExoParts p = com.mechanica.exoarmor.modules.ExoParts.EMPTY;
@@ -125,7 +183,7 @@ final class ExoTour {
         }
     }
 
-    private static void stand(ServerLevel level, BlockPos at, double yaw, boolean arms, boolean walking) {
+    private static ArmorStand stand(ServerLevel level, BlockPos at, double yaw, boolean arms, boolean walking) {
         ArmorStand s = EntityType.ARMOR_STAND.create(level);
         s.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, (float) yaw + 180.0F, 0.0F);
         s.setShowArms(true);
@@ -144,6 +202,7 @@ final class ExoTour {
             mods(s, yaw == 0.0);
         }
         level.addFreshEntity(s);
+        return s;
     }
 
     private boolean hud(Minecraft game) {
