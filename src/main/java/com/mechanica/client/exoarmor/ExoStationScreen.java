@@ -69,13 +69,13 @@ public final class ExoStationScreen extends AbstractContainerScreen<ExoStationMe
             addRenderableWidget(b);
         }
         boolean has = ExoStationBlockEntity.piece(piece) != null;
-        Button up = Button.builder(t("upgrade"), btn -> click(ExoStationMenu.UPGRADE)).bounds(x, y + 15, 52, 13).build();
+        Button up = Button.builder(t("upgrade"), btn -> click(ExoStationMenu.UPGRADE)).bounds(x, y + 15, 44, 13).build();
         up.active = idle && has && ExoStacks.gen(piece).next() != null;
         addRenderableWidget(up);
-        Button rep = Button.builder(t("repair"), btn -> click(ExoStationMenu.REPAIR)).bounds(x + 53, y + 15, 50, 13).build();
+        Button rep = Button.builder(t("repair"), btn -> click(ExoStationMenu.REPAIR)).bounds(x + 45, y + 15, 56, 13).build();
         rep.active = idle && has && ExoStacks.condition(piece).integrity() < 1.0;
         addRenderableWidget(rep);
-        Button cal = Button.builder(t("calibrate"), btn -> click(ExoStationMenu.CALIBRATE)).bounds(x + 104, y + 15, 50, 13).build();
+        Button cal = Button.builder(t("calibrate"), btn -> click(ExoStationMenu.CALIBRATE)).bounds(x + 102, y + 15, 52, 13).build();
         cal.active = idle && has && ExoStacks.condition(piece).mechanism() < 1.0;
         addRenderableWidget(cal);
         Button inst = Button.builder(t("install"), btn -> click(ExoStationMenu.INSTALL)).bounds(x, y + 30, 102, 13).build();
@@ -150,7 +150,7 @@ public final class ExoStationScreen extends AbstractContainerScreen<ExoStationMe
             }
         } else {
             String name = stages.isEmpty() || menu.stage() >= stages.size() ? "" : Component.translatable("exoarmor.mechanica.stage." + stages.get(menu.stage()).name()).getString();
-            g.drawString(font, t("job." + kind.name().toLowerCase(Locale.ROOT), Component.translatable("exoarmor.mechanica.hud.piece." + menu.piece().name().toLowerCase(Locale.ROOT))), x, y, TEXT, false);
+            g.drawString(font, t("job." + kind.name().toLowerCase(Locale.ROOT), Component.translatable("exoarmor.mechanica.ui.piece." + menu.piece().name().toLowerCase(Locale.ROOT))), x, y, TEXT, false);
             g.drawString(font, t("stage", menu.stage() + 1, Math.max(1, menu.stages()), name), x, y + 9, BRASS, false);
             g.fill(x, y + 19, x + 150, y + 23, 0xFF1E3130);
             g.fill(x, y + 19, x + (int) (150 * menu.progress()), y + 23, GOOD);
@@ -199,7 +199,7 @@ public final class ExoStationScreen extends AbstractContainerScreen<ExoStationMe
         }
         ExoGeneration gen = ExoStacks.gen(p);
         ExoCondition c = ExoStacks.condition(p);
-        g.drawString(font, font.plainSubstrByWidth(p.getHoverName().getString(), 120), x, y, BRASS, false);
+        g.drawString(font, Component.translatable("exoarmor.mechanica.ui.piece." + piece.name().toLowerCase(Locale.ROOT)).getString() + " " + gen.label(), x, y, BRASS, false);
         g.drawString(font, t("integrity", Math.round(c.integrity() * 100)), x, y + 9, c.integrity() < 0.3 ? BAD : TEXT, false);
         g.drawString(font, t("mechanism", Math.round(c.mechanism() * 100)), x, y + 18, c.mechanism() < 0.3 ? BAD : TEXT, false);
         g.drawString(font, t("stats", String.format(Locale.ROOT, "%.1f", ExoWear.armor(piece, c) * gen.armor()), String.format(Locale.ROOT, "%.1f", piece.massKg() * gen.mass())), x, y + 27, DIM, false);
