@@ -59,7 +59,8 @@ public final class ExoArmorGameTests {
     /** Um golpe amassa as chapas vestidas; uma queda gasta os amortecedores e chega mais fraca. */
     @GameTest(template = ContentGameTests.ROOM)
     public static void hitsAndFallsWearThePieces(GameTestHelper helper) {
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        // um zumbi parado veste a armadura: o jogador de teste do jogo nao recebe dano
+        net.minecraft.world.entity.monster.Zombie player = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.ZOMBIE, 2, 2, 2);
         player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ExoItems.HELMET.get()));
         player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(ExoItems.LEGGINGS.get()));
         player.setItemSlot(EquipmentSlot.FEET, new ItemStack(ExoItems.BOOTS.get()));
@@ -72,6 +73,7 @@ public final class ExoArmorGameTests {
         helper.assertTrue(legs.mechanism() < 1.0, "a queda devia gastar o amortecedor das calcas");
         float lost = before - player.getHealth();
         helper.assertTrue(lost < 3.0F, "6 blocos sem armadura tiram 3 de vida; com amortecedor tirou " + lost);
+        player.discard();
         helper.assertTrue(ExoStacks.worn(player).size() == 3 && ExoStacks.worn(player).containsKey(ExoPiece.BOOTS), "pecas vestidas erradas");
         helper.succeed();
     }
