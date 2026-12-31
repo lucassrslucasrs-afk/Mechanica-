@@ -192,6 +192,8 @@ public final class Showcase {
     /** So o catalogo, se a mensagem do envio pede: [catalogo] ou [catalogo:N]. */
     private CatalogTour catalog;
     private boolean catalogDone;
+    /** So o painel industrial, com [painel] na mensagem. */
+    private PanelTour panel;
 
     public Showcase() {
         String role = System.getProperty(DuoServer.ROLE);
@@ -216,6 +218,15 @@ public final class Showcase {
             return;
         }
         if (game.player == null || game.level == null || game.getSingleplayerServer() == null) {
+            return;
+        }
+        if (String.valueOf(System.getenv("VITRINE_MSG")).contains("[painel]")) {
+            if (panel == null && game.player.tickCount > 100) {
+                panel = new PanelTour(Showcase::save);
+            }
+            if (panel != null && !panel.run(game)) {
+                game.stop();
+            }
             return;
         }
         java.util.regex.Matcher wants = java.util.regex.Pattern.compile("\\[catalogo(?::(\\d))?]").matcher(String.valueOf(System.getenv("VITRINE_MSG")));
