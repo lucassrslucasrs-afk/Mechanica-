@@ -446,7 +446,7 @@ fam('pipe_column', 'Coluna de canos', None, 'Pipe Column', ('pillar',), {'side':
 # ---------- veiculo
 for dye, hexc, ptc, enc in DYES:
     fam(f'{dye}_painted_sheet', f'Chapa pintada {ptc}', f'chapa pintada {ptc}', f'{enc} Painted Sheet', ('block', 'slab'), {'all': t_painted(from_color(hexc), 1200 + len(FAM))},
-        group='vehicle', recipe=R(['PPP', 'PDP', 'PPP'], {'P': M('iron_plate'), 'D': I(f'{dye}_dye')}, 8), color='COLOR_' + dye.upper() if dye not in ('white', 'black', 'gray', 'light_gray') else {'white': 'SNOW', 'black': 'COLOR_BLACK', 'gray': 'COLOR_GRAY', 'light_gray': 'COLOR_LIGHT_GRAY'}[dye],
+        group='vehicle', recipe=R(['PPP', 'PDP', 'PPP'], {'P': M('iron_plate'), 'D': I(f'{dye}_dye')}, 8), color='COLOR_LIGHT_GREEN' if dye == 'lime' else 'COLOR_' + dye.upper() if dye not in ('white', 'black', 'gray', 'light_gray') else {'white': 'SNOW', 'black': 'COLOR_BLACK', 'gray': 'COLOR_GRAY', 'light_gray': 'COLOR_LIGHT_GRAY'}[dye],
         text=(f'Chapa lisa pintada ({ptc}), para lataria, cabines e fachadas.', f'Smooth {enc.lower()} painted sheet for bodywork, cabins and façades.'))
 fam('radiator_grille', 'Grade de radiador', None, 'Radiator Grille', ('facing',), {'front': t_radiator(), 'side': t_chrome(), 'top': t_chrome()},
     group='vehicle', recipe=R(['RR', 'RR'], {'R': M('steel_rod')}, 2), color='METAL',

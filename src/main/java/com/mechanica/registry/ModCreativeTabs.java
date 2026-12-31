@@ -20,10 +20,8 @@ public final class ModCreativeTabs {
                     .title(Component.translatable("itemGroup." + MechanicaConstants.MOD_ID))
                     .icon(() -> new ItemStack(ModItems.FUEL_ENGINE.get()))
                     .displayItems((parameters, output) ->
-                            ModItems.REGISTER.getEntries().stream().filter(h -> !DECO.contains(h.getId().getPath())).forEach(holder -> output.accept(holder.get())))
+                            ModItems.REGISTER.getEntries().stream().filter(h -> !com.mechanica.decoration.DecoBlocks.GROUPS.containsKey(h.getId().getPath())).forEach(holder -> output.accept(holder.get())))
                     .build());
-
-    private static final java.util.Set<String> DECO = com.mechanica.decoration.DecoBlocks.GROUPS.keySet();
 
     /** Decoracao: construcao, fabrica e motor, veiculo e fazenda, nessa ordem. */
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> DECORATION = REGISTER.register("deco",

@@ -163,9 +163,9 @@ public final class DecoBlocks {
     public static final DeferredBlock<SlabBlock> YELLOW_PAINTED_SHEET_SLAB = block("yellow_painted_sheet_slab", SlabBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(3.0F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops());
     public static final DeferredBlock<Block> LIME_PAINTED_SHEET = block("lime_painted_sheet", Block::new,
-            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIME).strength(3.0F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops());
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GREEN).strength(3.0F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops());
     public static final DeferredBlock<SlabBlock> LIME_PAINTED_SHEET_SLAB = block("lime_painted_sheet_slab", SlabBlock::new,
-            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIME).strength(3.0F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops());
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GREEN).strength(3.0F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops());
     public static final DeferredBlock<Block> PINK_PAINTED_SHEET = block("pink_painted_sheet", Block::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PINK).strength(3.0F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops());
     public static final DeferredBlock<SlabBlock> PINK_PAINTED_SHEET_SLAB = block("pink_painted_sheet_slab", SlabBlock::new,
