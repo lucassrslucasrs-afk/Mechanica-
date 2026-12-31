@@ -2,6 +2,7 @@
 
 ## Em desenvolvimento
 
+- Corrigido: ao montar o veículo pelo painel, só as peças do motor montado encostadas no chassi iam junto; cilindros, cabeçotes e o resto ficavam no lugar, e o veículo mostrava "motor sem rodas". Agora o controlador e todas as peças dos motores montados (combustão, elétrico, turbinas e núcleos) unem os blocos encostados como o chassi, e o motor inteiro vai com o veículo.
 - Corrigido: o veículo com motor montado dizia "sem combustível" com os galões no controlador do motor. Agora o motor a combustão gasta os galões do próprio controlador, a turbina a gás também, e o núcleo gasta as células ou cilindros dele. Ao desmontar, o controlador fica só com o que sobrou. Os tanques de carvão do veículo continuam valendo para todos.
 - Corrigido: as pás do cubo de rotor sumiam quando o helicóptero era montado e voava.
 - O eixo agora atravessa o cubo de rotor: dá para pôr um segundo cubo em cima, girando ao contrário (rotor coaxial, sem rotor de cauda).

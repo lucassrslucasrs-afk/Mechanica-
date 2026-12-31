@@ -184,9 +184,11 @@ public final class CombustionEngineGameTests {
             com.mechanica.structures.minecraft.StructureManager manager = com.mechanica.structures.minecraft.StructureManager.get(helper.getLevel());
             com.mechanica.structures.assembly.AssemblyResult<com.mechanica.structures.minecraft.BlockSnapshot> made = manager.assemble(
                     com.mechanica.structures.selection.SelectionRequest.of(com.mechanica.structures.minecraft.LevelStructureView.toGridPos(helper.absolutePos(controller)),
-                            com.mechanica.structures.selection.SelectionMode.CONNECTED,
+                            com.mechanica.structures.selection.SelectionMode.FRAME, // como o painel monta: so o chassi une os blocos
                             com.mechanica.structures.selection.StructureLimits.of(com.mechanica.config.MechanicaConfig.serverSettings())));
             helper.assertTrue(made.structure() != null, "montagem: " + made.status());
+            long parts = made.structure().parts().values().stream().filter(q -> q.block().state().getBlock() instanceof EnginePartBlock).count();
+            helper.assertTrue(parts == 17, "o motor tem 17 pecas, foram " + parts + " com o veiculo"); // cilindros e cabecotes nao podem ficar para tras
             double watts = manager.installedWatts(made.structure().id());
             double fuel = manager.fuelFraction(made.structure().id());
             com.mechanica.structures.vehicle.VehicleBuilder.Advice advice = manager.advice(made.structure().id());
