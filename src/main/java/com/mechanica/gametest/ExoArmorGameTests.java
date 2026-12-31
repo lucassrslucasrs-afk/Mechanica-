@@ -192,11 +192,15 @@ public final class ExoArmorGameTests {
         helper.assertTrue(ExoStacks.parts(chest).count(com.mechanica.exoarmor.modules.ExoModule.PLATING) == 2, "duas no peitoral (limite)");
         helper.assertTrue(ExoStacks.parts(player.getItemBySlot(EquipmentSlot.LEGS)).count(com.mechanica.exoarmor.modules.ExoModule.PLATING) == 1, "a terceira vai para as calcas");
         helper.assertTrue(Math.abs(armor(chest) - (7.0 + 1.0 + 4.0)) < 1e-6, "peitoral com bracadeiras e duas placas: 12, deu " + armor(chest));
+        ExoStacks.setGen(chest, com.mechanica.exoarmor.core.ExoGeneration.MK3, false); // propulsor e sensor pedem MK-III
         ItemStack sensor = part(com.mechanica.exoarmor.modules.ExoModule.ADV_SENSOR, 1);
         player.setItemInHand(InteractionHand.MAIN_HAND, sensor);
         helper.assertTrue(!com.mechanica.exoarmor.equipment.ExoInstall.install(player, InteractionHand.MAIN_HAND, sensor) && sensor.getCount() == 1, "sensor sem capacete nao entra");
-        player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ExoItems.HELMET.get()));
-        helper.assertTrue(com.mechanica.exoarmor.equipment.ExoInstall.install(player, InteractionHand.MAIN_HAND, sensor), "com capacete entra");
+        ItemStack helmet = new ItemStack(ExoItems.HELMET.get());
+        player.setItemSlot(EquipmentSlot.HEAD, helmet);
+        helper.assertTrue(!com.mechanica.exoarmor.equipment.ExoInstall.install(player, InteractionHand.MAIN_HAND, sensor), "capacete MK-I nao leva sensor avancado");
+        ExoStacks.setGen(helmet, com.mechanica.exoarmor.core.ExoGeneration.MK3, false);
+        helper.assertTrue(com.mechanica.exoarmor.equipment.ExoInstall.install(player, InteractionHand.MAIN_HAND, sensor), "com capacete MK-III entra");
         ItemStack visor = new ItemStack(ExoItems.upgrade(com.mechanica.exoarmor.modules.ExoUpgrade.VISOR));
         ItemStack processor = new ItemStack(ExoItems.upgrade(com.mechanica.exoarmor.modules.ExoUpgrade.PROCESSOR));
         player.setItemInHand(InteractionHand.MAIN_HAND, visor);
@@ -207,12 +211,12 @@ public final class ExoArmorGameTests {
         player.setItemInHand(InteractionHand.MAIN_HAND, thruster);
         com.mechanica.exoarmor.equipment.ExoInstall.install(player, InteractionHand.MAIN_HAND, thruster);
         com.mechanica.exoarmor.modules.ExoLoadout l = ExoStacks.loadout(player);
-        helper.assertTrue(l.visorWatts() == 3.0 && l.processorWatts() == 7.0 && l.thrust() == 1.0, "componentes nao valeram: " + l);
+        helper.assertTrue(Math.abs(l.visorWatts() - 3.0 * 0.75) < 1e-9 && Math.abs(l.processorWatts() - 7.0 * 0.75) < 1e-9 && l.thrust() == 1.0, "componentes nao valeram: " + l);
         com.mechanica.exoarmor.equipment.ExoEvents.second(player);
         com.mechanica.exoarmor.equipment.ExoEvents.second(player);
         com.mechanica.exoarmor.equipment.ExoPowerState power = ExoStacks.power(chest);
-        // processador 7 + visor 3 + termico 3 + identificacao 10, o sensor avancado 8 e o capacitor do propulsor carregando a 1 kW
-        helper.assertTrue(Math.abs(power.watts() - 1031.0F) < 0.01F && power.modules() >= 7.99F, "consumo com componentes e sensor: " + power);
+        // processador 7 e visor 3 vezes 0,75 da MK-III, termico 3, identificacao 10, o sensor avancado 8 e o capacitor a 1 kW
+        helper.assertTrue(Math.abs(power.watts() - 1028.5F) < 0.01F && power.modules() >= 7.99F, "consumo com componentes e sensor: " + power);
         double heavy = com.mechanica.exoarmor.core.ExoWear.felt(ExoStacks.worn(player), l.massKg());
         helper.assertTrue(heavy > com.mechanica.exoarmor.core.ExoWear.felt(ExoStacks.worn(player)), "os modulos deviam pesar");
         player.setShiftKeyDown(true);
@@ -313,6 +317,7 @@ public final class ExoArmorGameTests {
         ExoStacks.setParts(chest, com.mechanica.exoarmor.modules.ExoParts.EMPTY.with(com.mechanica.exoarmor.modules.ExoModule.AUTO_REPAIR)
                 .with(com.mechanica.exoarmor.modules.ExoModule.MAGNET).with(com.mechanica.exoarmor.modules.ExoUpgrade.CORE), false);
         ExoStacks.set(chest, new ExoCondition(0.5, 1.0));
+        ExoStacks.setGen(chest, com.mechanica.exoarmor.core.ExoGeneration.MK3, false); // reparador e ima pedem MK-III e MK-II
         chest.set(com.mechanica.registry.ModDataComponents.EXO_SETTINGS.get(), com.mechanica.exoarmor.equipment.ExoSettings.DEFAULT.withRepair(false));
         player.setItemSlot(EquipmentSlot.CHEST, chest);
         player.getInventory().add(new ItemStack(com.mechanica.registry.ModItems.STEEL_PLATE.get()));
