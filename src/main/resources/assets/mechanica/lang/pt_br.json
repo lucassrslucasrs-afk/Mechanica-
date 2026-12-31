@@ -2180,7 +2180,7 @@
   "exoarmor.mechanica.ui.temperature": "Temperatura",
   "exoarmor.mechanica.ui.temp.motors": "%s: %s °C",
   "exoarmor.mechanica.ui.temp.battery": "Bateria: %s °C",
-  "exoarmor.mechanica.ui.temp.thrusters": "Propulsores: %s °C · %s s de uso",
+  "exoarmor.mechanica.ui.temp.thrusters": "Propulsores: %s °C, uso %s s",
   "exoarmor.mechanica.ui.environment": "Ambiente",
   "exoarmor.mechanica.ui.env.air": "Ar: %s °C",
   "exoarmor.mechanica.ui.env.light": "Luz %s · altitude %s",
@@ -3374,5 +3374,10 @@
   "catalog.mechanica.search": "Buscar",
   "catalog.mechanica.open": "Catálogo",
   "catalog.mechanica.lessons": "Lição",
-  "catalog.mechanica.hint": "Shift + %s: catálogo"
+  "catalog.mechanica.hint": "Shift + %s: catálogo",
+  "exoarmor.mechanica.ui.piece.helmet": "Capacete",
+  "exoarmor.mechanica.ui.piece.chestplate": "Peitoral",
+  "exoarmor.mechanica.ui.piece.arms": "Braçadeiras",
+  "exoarmor.mechanica.ui.piece.leggings": "Calças",
+  "exoarmor.mechanica.ui.piece.boots": "Botas"
 }

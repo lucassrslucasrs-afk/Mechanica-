@@ -39,10 +39,12 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * servidor ja mandou nos itens vestidos; botoes so pedem, o servidor confere e muda.
  */
 public final class ExoScreen extends PanelScreen {
-    private static final int W = 320;
+    private static final int W = 360;
     private static final int H = 206;
     private static final int TOP = 28;
     private static final int WARN = 0xFFF2C230;
+    /** Largura de uma coluna de texto. */
+    private static final int COL = 172;
 
     enum Tab { STATUS, ENERGY, MECHANICS, MODULES, DIAGNOSTICS, SETTINGS }
 
@@ -136,7 +138,7 @@ public final class ExoScreen extends PanelScreen {
             Button b = Button.builder(Component.translatable("exoarmor.mechanica.hud.piece." + p.name().toLowerCase(Locale.ROOT)), btn -> {
                 piece = p;
                 rebuildWidgets();
-            }).bounds(x + p.ordinal() * 38, y, 36, 14).build();
+            }).bounds(x + p.ordinal() * 44, y, 42, 14).build();
             b.active = p != piece && partsOf(p) != null;
             addRenderableWidget(b);
         }
@@ -146,14 +148,14 @@ public final class ExoScreen extends PanelScreen {
         }
         for (int i = 0; i < parts.modules().size(); i++) {
             int code = piece.ordinal() * 100 + i;
-            addRenderableWidget(Button.builder(Component.literal("x"), btn -> send(ExoNetwork.Action.REMOVE, code)).bounds(x + 136, rowY(3 + i) - 2, 12, 11).build());
+            addRenderableWidget(Button.builder(Component.literal("x"), btn -> send(ExoNetwork.Action.REMOVE, code)).bounds(x + 156, rowY(3 + i) - 2, 12, 11).build());
         }
         int urow = 4 + piece.moduleSlots();
         int k = 0;
         for (ExoUpgrade u : ExoUpgrade.values()) {
             if (u.piece() == piece && parts.has(u)) {
                 int code = piece.ordinal() * 100 + 50 + u.ordinal();
-                addRenderableWidget(Button.builder(Component.literal("x"), btn -> send(ExoNetwork.Action.REMOVE, code)).bounds(x + 136, rowY(urow + k) - 2, 12, 11).build());
+                addRenderableWidget(Button.builder(Component.literal("x"), btn -> send(ExoNetwork.Action.REMOVE, code)).bounds(x + 156, rowY(urow + k) - 2, 12, 11).build());
             }
             if (u.piece() == piece) {
                 k++;
@@ -186,16 +188,16 @@ public final class ExoScreen extends PanelScreen {
         int y = top() + TOP + 14;
         for (ExoProfile p : ExoProfile.values()) {
             Button b = Button.builder(Component.translatable("exoarmor.mechanica.profile." + p.id()), btn -> send(ExoNetwork.Action.SET_PROFILE, p.ordinal()))
-                    .bounds(x + (p.ordinal() % 3) * 100, y + (p.ordinal() / 3) * 18, 98, 16).build();
+                    .bounds(x + (p.ordinal() % 3) * 114, y + (p.ordinal() / 3) * 18, 110, 16).build();
             b.active = p != s.profile();
             addRenderableWidget(b);
         }
         int ty = y + 76;
-        addRenderableWidget(Button.builder(onOff("night", s.nightVision()), btn -> send(ExoNetwork.Action.NIGHT_VISION, 0)).bounds(x, ty, 148, 16).build());
-        addRenderableWidget(Button.builder(onOff("thrusters", s.thrusters()), btn -> send(ExoNetwork.Action.THRUSTERS, 0)).bounds(x + 152, ty, 148, 16).build());
-        addRenderableWidget(Button.builder(onOff("repair", s.repair()), btn -> send(ExoNetwork.Action.REPAIR, 0)).bounds(x, ty + 20, 148, 16).build());
-        addRenderableWidget(Button.builder(Component.literal("-"), btn -> send(ExoNetwork.Action.MAGNET, s.magnetRange() - 1)).bounds(x + 152, ty + 20, 16, 16).build());
-        addRenderableWidget(Button.builder(Component.literal("+"), btn -> send(ExoNetwork.Action.MAGNET, s.magnetRange() + 1)).bounds(x + 284, ty + 20, 16, 16).build());
+        addRenderableWidget(Button.builder(onOff("night", s.nightVision()), btn -> send(ExoNetwork.Action.NIGHT_VISION, 0)).bounds(x, ty, 166, 16).build());
+        addRenderableWidget(Button.builder(onOff("thrusters", s.thrusters()), btn -> send(ExoNetwork.Action.THRUSTERS, 0)).bounds(x + COL, ty, 166, 16).build());
+        addRenderableWidget(Button.builder(onOff("repair", s.repair()), btn -> send(ExoNetwork.Action.REPAIR, 0)).bounds(x, ty + 20, 166, 16).build());
+        addRenderableWidget(Button.builder(Component.literal("-"), btn -> send(ExoNetwork.Action.MAGNET, s.magnetRange() - 1)).bounds(x + COL, ty + 20, 16, 16).build());
+        addRenderableWidget(Button.builder(Component.literal("+"), btn -> send(ExoNetwork.Action.MAGNET, s.magnetRange() + 1)).bounds(x + COL + 150, ty + 20, 16, 16).build());
     }
 
     private static Component onOff(String key, boolean on) {
@@ -239,12 +241,12 @@ public final class ExoScreen extends PanelScreen {
             if (fail > 0.0 && l.reading()) { // sensores amassados: leituras falham
                 s = scramble(s, fail, noise + row * 31 + col * 7);
             }
-            g.drawString(font, font.plainSubstrByWidth(s, l.width() > 0 ? l.width() : 150), x + col * 152 + l.indent(), y + row * 11 + l.dy(), l.color(), false);
+            g.drawString(font, font.plainSubstrByWidth(s, l.width() > 0 ? l.width() : 168), x + col * COL + l.indent(), y + row * 11 + l.dy(), l.color(), false);
             if (l.bar() >= 0.0) {
-                int bx = x + col * 152 + 100;
+                int bx = x + col * COL + 112;
                 int by = y + row * 11 + l.dy() + 2;
-                g.fill(bx, by, bx + 46, by + 5, 0xFF1E3130);
-                g.fill(bx, by, bx + (int) Math.round(46 * Math.clamp(l.bar(), 0.0, 1.0)), by + 5, l.color());
+                g.fill(bx, by, bx + 52, by + 5, 0xFF1E3130);
+                g.fill(bx, by, bx + (int) Math.round(52 * Math.clamp(l.bar(), 0.0, 1.0)), by + 5, l.color());
             }
             row++;
         }
@@ -277,7 +279,7 @@ public final class ExoScreen extends PanelScreen {
         }
 
         static Line bar(Component c, int color, double v) {
-            return new Line(c, color, v, true, 0, 0, 96);
+            return new Line(c, color, v, true, 0, 0, 108);
         }
     }
 
@@ -294,7 +296,7 @@ public final class ExoScreen extends PanelScreen {
     }
 
     private Component pieceName(ExoPiece p) {
-        return Component.translatable("item.mechanica." + p.id());
+        return Component.translatable("exoarmor.mechanica.ui.piece." + p.name().toLowerCase(Locale.ROOT));
     }
 
     private List<Line> status(ItemStack chest) {
@@ -468,16 +470,16 @@ public final class ExoScreen extends PanelScreen {
             if (i < parts.modules().size()) {
                 ExoModule m = parts.modules().get(i);
                 String watts = m.watts() > 0.0 ? " · " + Math.round(m.watts()) + " W" : "";
-                out.add(new Line(Component.literal(Component.translatable("item.mechanica." + m.id()).getString().replaceFirst("^[^:]*: ", "") + " · " + Math.round(m.massKg()) + " kg" + watts), TEXT, -1, false, 0, 0, 132));
+                out.add(new Line(Component.literal(Component.translatable("item.mechanica." + m.id()).getString().replaceFirst("^[^:]*: ", "") + " · " + Math.round(m.massKg()) + " kg" + watts), TEXT, -1, false, 0, 0, 150));
             } else {
-                out.add(new Line(t("free_slot"), DIM, -1, false, 0, 0, 132));
+                out.add(new Line(t("free_slot"), DIM, -1, false, 0, 0, 150));
             }
         }
         out.add(Line.head(t("parts")));
         for (ExoUpgrade u : ExoUpgrade.values()) {
             if (u.piece() == piece) {
                 String name = Component.translatable("item.mechanica." + u.id()).getString().replaceFirst("^[^:]*: ", "");
-                out.add(new Line(Component.literal((parts.has(u) ? "✔ " : "· ") + name), parts.has(u) ? GOOD : DIM, -1, false, 0, 0, 132));
+                out.add(new Line(Component.literal((parts.has(u) ? "✔ " : "· ") + name), parts.has(u) ? GOOD : DIM, -1, false, 0, 0, 150));
             }
         }
         out.add(Line.BREAK);
@@ -490,7 +492,7 @@ public final class ExoScreen extends PanelScreen {
             if (s.getItem() instanceof ExoPartItem item && fits(item, piece)) {
                 ExoParts.Problem why = item.module() != null ? parts.check(piece, item.module()) : parts.check(piece, item.upgrade());
                 String name = s.getHoverName().getString().replaceFirst("^[^:]*: ", "") + (s.getCount() > 1 ? " ×" + s.getCount() : "");
-                out.add(new Line(Component.literal(name), why == null ? TEXT : DIM, -1, false, 0, 0, 120));
+                out.add(new Line(Component.literal(name), why == null ? TEXT : DIM, -1, false, 0, 0, 140));
                 shown++;
             }
         }
@@ -566,11 +568,11 @@ public final class ExoScreen extends PanelScreen {
         for (int i = 0; i < 4; i++) {
             out.add(new Line(Component.empty(), TEXT, -1, false, 0, 0, 0));
         }
-        out.add(Line.of(t("profile_info", Component.translatable("exoarmor.mechanica.profile." + s.profile().id()), pct(s.profile().reserve()), pct(s.profile().actuators())), TEXT));
-        out.add(new Line(t("profile_note"), DIM, -1, false, 0, 0, 300));
+        out.add(new Line(t("profile_info", Component.translatable("exoarmor.mechanica.profile." + s.profile().id()), pct(s.profile().reserve()), pct(s.profile().actuators())), TEXT, -1, false, 0, 0, 336));
+        out.add(new Line(t("profile_note"), DIM, -1, false, 0, 0, 336));
         out.add(new Line(Component.empty(), TEXT, -1, false, 0, 0, 0));
         out.add(new Line(Component.empty(), TEXT, -1, false, 0, 0, 0));
-        out.add(new Line(t("magnet_range", s.magnetRange()), TEXT, -1, false, 172, 10, 108));
+        out.add(new Line(t("magnet_range", s.magnetRange()), TEXT, -1, false, COL + 22, 10, 120));
         return out;
     }
 
