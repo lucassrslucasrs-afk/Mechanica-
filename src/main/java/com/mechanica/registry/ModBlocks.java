@@ -546,5 +546,6 @@ public final class ModBlocks {
             MACHINE_TOOLS.put(kind, REGISTER.registerBlock(kind.id(), p -> new MachineToolBlock(kind, p),
                     BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops()));
         }
+        com.mechanica.decoration.DecoBlocks.init();
     }
 }

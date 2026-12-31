@@ -1,0 +1,20 @@
+{
+ "order": 374,
+ "icon": "mechanica:riveted_steel_stairs",
+ "items": [
+  "mechanica:riveted_steel_stairs"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:riveted_steel_stairs[facing=south,half=bottom,shape=straight]"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  }
+ ],
+ "stage": 9,
+ "item": "mechanica:riveted_steel_stairs"
+}

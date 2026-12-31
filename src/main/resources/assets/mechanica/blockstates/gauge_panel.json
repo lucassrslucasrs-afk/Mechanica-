@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mechanica:block/gauge_panel"
+    },
+    "facing=east": {
+      "model": "mechanica:block/gauge_panel",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mechanica:block/gauge_panel",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanica:block/gauge_panel",
+      "y": 270
+    }
+  }
+}

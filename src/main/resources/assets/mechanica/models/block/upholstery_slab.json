@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "mechanica:block/upholstery",
+    "top": "mechanica:block/upholstery",
+    "side": "mechanica:block/upholstery"
+  }
+}

@@ -91,7 +91,7 @@ def page(order, e):
 
 
 STAGES = [('Força e processamento', 'Power and processing'), ('Metalurgia e usinagem', 'Metalwork and machining'), ('Energia', 'Energy'), ('Automação e transporte', 'Automation and transport'),
-          ('Primeiros veículos', 'First vehicles'), ('Engenharia veicular', 'Vehicle engineering'), ('Água e ar', 'Water and air'), ('Naves', 'Spacecraft')]
+          ('Primeiros veículos', 'First vehicles'), ('Engenharia veicular', 'Vehicle engineering'), ('Água e ar', 'Water and air'), ('Naves', 'Spacecraft'), ('Decoração', 'Decoration')]
 UI = {'title': ('Catálogo de peças', 'Parts catalogue'), 'search': ('Buscar', 'Search'), 'open': ('Catálogo', 'Catalogue'), 'lessons': ('Lição', 'Lesson'),
       'hint': ('Shift + %s: catálogo', 'Shift + %s: catalogue')}
 

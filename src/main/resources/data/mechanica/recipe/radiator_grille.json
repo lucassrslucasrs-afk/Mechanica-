@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "RR",
+    "RR"
+  ],
+  "key": {
+    "R": {
+      "item": "mechanica:steel_rod"
+    }
+  },
+  "result": {
+    "id": "mechanica:radiator_grille",
+    "count": 2
+  }
+}

@@ -1,0 +1,20 @@
+{
+ "order": 435,
+ "icon": "mechanica:radiator_grille",
+ "items": [
+  "mechanica:radiator_grille"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:radiator_grille[facing=south]"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  }
+ ],
+ "stage": 9,
+ "item": "mechanica:radiator_grille"
+}

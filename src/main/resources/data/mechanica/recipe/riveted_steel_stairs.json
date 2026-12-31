@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "B  ",
+    "BB ",
+    "BBB"
+  ],
+  "key": {
+    "B": {
+      "item": "mechanica:riveted_steel"
+    }
+  },
+  "result": {
+    "id": "mechanica:riveted_steel_stairs",
+    "count": 4
+  }
+}

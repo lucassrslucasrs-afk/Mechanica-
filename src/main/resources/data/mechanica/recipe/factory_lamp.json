@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "P",
+    "G",
+    "R"
+  ],
+  "key": {
+    "P": {
+      "item": "mechanica:iron_plate"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "id": "mechanica:factory_lamp",
+    "count": 2
+  }
+}

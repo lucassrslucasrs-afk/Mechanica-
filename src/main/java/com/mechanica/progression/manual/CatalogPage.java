@@ -13,7 +13,7 @@ import net.minecraft.world.item.Item;
  * @param stage de 1 a {@link #STAGES}
  */
 public record CatalogPage(ResourceLocation id, int stage, Item item, Lesson lesson) {
-    public static final int STAGES = 8;
+    public static final int STAGES = 9;
 
     public String textKey(int step) {
         return "catalog." + id.getNamespace() + "." + id.getPath() + "." + (step + 1);

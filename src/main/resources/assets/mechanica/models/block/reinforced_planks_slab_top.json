@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "mechanica:block/reinforced_planks",
+    "top": "mechanica:block/reinforced_planks",
+    "side": "mechanica:block/reinforced_planks"
+  }
+}

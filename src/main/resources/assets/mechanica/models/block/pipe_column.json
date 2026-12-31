@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "mechanica:block/pipe_column_end",
+    "side": "mechanica:block/pipe_column_side"
+  }
+}

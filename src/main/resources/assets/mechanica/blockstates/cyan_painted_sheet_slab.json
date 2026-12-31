@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "mechanica:block/cyan_painted_sheet_slab"
+    },
+    "type=top": {
+      "model": "mechanica:block/cyan_painted_sheet_slab_top"
+    },
+    "type=double": {
+      "model": "mechanica:block/cyan_painted_sheet"
+    }
+  }
+}

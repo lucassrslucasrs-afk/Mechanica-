@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "mechanica:block/oil_drum_top",
+    "side": "mechanica:block/oil_drum_side",
+    "bottom": "mechanica:block/oil_drum_top"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "mechanica:block/warning_stripes",
+    "top": "mechanica:block/warning_stripes",
+    "side": "mechanica:block/warning_stripes"
+  }
+}

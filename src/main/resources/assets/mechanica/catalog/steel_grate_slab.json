@@ -1,0 +1,20 @@
+{
+ "order": 393,
+ "icon": "mechanica:steel_grate_slab",
+ "items": [
+  "mechanica:steel_grate_slab"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:steel_grate_slab[type=bottom]"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  }
+ ],
+ "stage": 9,
+ "item": "mechanica:steel_grate_slab"
+}

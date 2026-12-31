@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "P",
+    "R",
+    "P"
+  ],
+  "key": {
+    "P": {
+      "item": "mechanica:steel_plate"
+    },
+    "R": {
+      "item": "mechanica:steel_rod"
+    }
+  },
+  "result": {
+    "id": "mechanica:steel_beam",
+    "count": 3
+  }
+}

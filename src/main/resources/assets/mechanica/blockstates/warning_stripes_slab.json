@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "mechanica:block/warning_stripes_slab"
+    },
+    "type=top": {
+      "model": "mechanica:block/warning_stripes_slab_top"
+    },
+    "type=double": {
+      "model": "mechanica:block/warning_stripes"
+    }
+  }
+}

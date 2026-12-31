@@ -1,0 +1,28 @@
+{
+ "order": 446,
+ "icon": "mechanica:corrugated_iron",
+ "items": [
+  "mechanica:corrugated_iron"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:corrugated_iron"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": 215,
+   "add": {
+    "-1 0 0": "mechanica:corrugated_iron_slab[type=bottom]",
+    "0 1 0": "mechanica:corrugated_iron",
+    "1 0 0": "mechanica:corrugated_iron_stairs[facing=west,half=bottom,shape=straight]"
+   }
+  }
+ ],
+ "stage": 9,
+ "item": "mechanica:corrugated_iron"
+}

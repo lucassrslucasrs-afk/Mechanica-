@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SS",
+    "SS"
+  ],
+  "key": {
+    "S": {
+      "item": "mechanica:riveted_steel"
+    }
+  },
+  "result": {
+    "id": "mechanica:tread_plate",
+    "count": 4
+  }
+}

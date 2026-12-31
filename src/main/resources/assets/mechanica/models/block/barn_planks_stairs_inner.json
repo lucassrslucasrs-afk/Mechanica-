@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "mechanica:block/barn_planks_end",
+    "top": "mechanica:block/barn_planks_end",
+    "side": "mechanica:block/barn_planks_side"
+  }
+}

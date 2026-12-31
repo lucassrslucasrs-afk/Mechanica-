@@ -1,0 +1,20 @@
+{
+ "order": 450,
+ "icon": "mechanica:feed_sacks",
+ "items": [
+  "mechanica:feed_sacks"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:feed_sacks"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  }
+ ],
+ "stage": 9,
+ "item": "mechanica:feed_sacks"
+}

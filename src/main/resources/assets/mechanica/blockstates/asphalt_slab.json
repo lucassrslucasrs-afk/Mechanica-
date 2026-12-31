@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "mechanica:block/asphalt_slab"
+    },
+    "type=top": {
+      "model": "mechanica:block/asphalt_slab_top"
+    },
+    "type=double": {
+      "model": "mechanica:block/asphalt"
+    }
+  }
+}

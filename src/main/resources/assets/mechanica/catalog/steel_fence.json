@@ -1,0 +1,20 @@
+{
+ "order": 451,
+ "icon": "mechanica:steel_fence",
+ "items": [
+  "mechanica:steel_fence"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:steel_fence"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  }
+ ],
+ "stage": 9,
+ "item": "mechanica:steel_fence"
+}

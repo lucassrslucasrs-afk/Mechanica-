@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "mechanica:block/lime_painted_sheet",
+    "top": "mechanica:block/lime_painted_sheet",
+    "side": "mechanica:block/lime_painted_sheet"
+  }
+}

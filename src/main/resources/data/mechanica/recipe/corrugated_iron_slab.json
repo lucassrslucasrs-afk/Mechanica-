@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BBB"
+  ],
+  "key": {
+    "B": {
+      "item": "mechanica:corrugated_iron"
+    }
+  },
+  "result": {
+    "id": "mechanica:corrugated_iron_slab",
+    "count": 6
+  }
+}

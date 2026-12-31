@@ -1,0 +1,27 @@
+{
+ "order": 413,
+ "icon": "mechanica:lime_painted_sheet",
+ "items": [
+  "mechanica:lime_painted_sheet"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:lime_painted_sheet"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": 215,
+   "add": {
+    "-1 0 0": "mechanica:lime_painted_sheet_slab[type=bottom]",
+    "0 1 0": "mechanica:lime_painted_sheet"
+   }
+  }
+ ],
+ "stage": 9,
+ "item": "mechanica:lime_painted_sheet"
+}

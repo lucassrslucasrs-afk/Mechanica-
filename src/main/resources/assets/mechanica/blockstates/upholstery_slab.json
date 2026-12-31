@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "mechanica:block/upholstery_slab"
+    },
+    "type=top": {
+      "model": "mechanica:block/upholstery_slab_top"
+    },
+    "type=double": {
+      "model": "mechanica:block/upholstery"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "B  ",
+    "BB ",
+    "BBB"
+  ],
+  "key": {
+    "B": {
+      "item": "mechanica:corrugated_iron"
+    }
+  },
+  "result": {
+    "id": "mechanica:corrugated_iron_stairs",
+    "count": 4
+  }
+}

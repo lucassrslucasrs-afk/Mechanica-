@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "mechanica:block/warning_lamp_end",
+    "side": "mechanica:block/warning_lamp_side"
+  }
+}

@@ -1,0 +1,20 @@
+{
+ "order": 375,
+ "icon": "mechanica:riveted_steel_slab",
+ "items": [
+  "mechanica:riveted_steel_slab"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:riveted_steel_slab[type=bottom]"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  }
+ ],
+ "stage": 9,
+ "item": "mechanica:riveted_steel_slab"
+}

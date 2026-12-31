@@ -4,6 +4,13 @@
     "mechanica:freight_crate",
     "mechanica:hand_crank",
     "mechanica:large_water_wheel",
-    "mechanica:water_wheel"
+    "mechanica:water_wheel",
+    "mechanica:reinforced_planks",
+    "mechanica:reinforced_planks_stairs",
+    "mechanica:reinforced_planks_slab",
+    "mechanica:barn_planks",
+    "mechanica:barn_planks_stairs",
+    "mechanica:barn_planks_slab",
+    "mechanica:wooden_crate"
   ]
 }

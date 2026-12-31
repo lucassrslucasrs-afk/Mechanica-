@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "mechanica:block/pipe_column"
+    },
+    "axis=z": {
+      "model": "mechanica:block/pipe_column_horizontal",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "mechanica:block/pipe_column_horizontal",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

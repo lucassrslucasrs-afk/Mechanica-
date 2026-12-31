@@ -1,0 +1,20 @@
+{
+ "order": 439,
+ "icon": "mechanica:upholstery_slab",
+ "items": [
+  "mechanica:upholstery_slab"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:upholstery_slab[type=bottom]"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  }
+ ],
+ "stage": 9,
+ "item": "mechanica:upholstery_slab"
+}

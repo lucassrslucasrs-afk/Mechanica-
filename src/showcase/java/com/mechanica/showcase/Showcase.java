@@ -196,6 +196,8 @@ public final class Showcase {
     private PanelTour panel;
     /** So os motores montados funcionando, com [motores] na mensagem. */
     private AssemblyTour assembly;
+    /** So os blocos de decoracao, com [deco] na mensagem. */
+    private DecoTour deco;
 
     public Showcase() {
         String role = System.getProperty(DuoServer.ROLE);
@@ -220,6 +222,15 @@ public final class Showcase {
             return;
         }
         if (game.player == null || game.level == null || game.getSingleplayerServer() == null) {
+            return;
+        }
+        if (String.valueOf(System.getenv("VITRINE_MSG")).contains("[deco]")) {
+            if (deco == null && game.player.tickCount > 100) {
+                deco = new DecoTour(Showcase::save);
+            }
+            if (deco != null && !deco.run(game)) {
+                game.stop();
+            }
             return;
         }
         if (String.valueOf(System.getenv("VITRINE_MSG")).contains("[motores]")) {

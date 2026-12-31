@@ -1,0 +1,20 @@
+{
+ "order": 358,
+ "icon": "mechanica:sooty_bricks_stairs",
+ "items": [
+  "mechanica:sooty_bricks_stairs"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:sooty_bricks_stairs[facing=south,half=bottom,shape=straight]"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  }
+ ],
+ "stage": 9,
+ "item": "mechanica:sooty_bricks_stairs"
+}

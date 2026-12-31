@@ -1,0 +1,802 @@
+[
+  {
+    "id": "industrial_bricks",
+    "pt": "Tijolos compridos e escuros de galpão e chaminé. Decoração de construção: feita na bancada.",
+    "en": "Long, dark bricks for sheds and chimneys. Building decoration: made on the crafting table.",
+    "host": "industrial_bricks",
+    "family": "industrial_bricks",
+    "kind": "block"
+  },
+  {
+    "id": "industrial_bricks_stairs",
+    "pt": "Escada de tijolos industriais. Tijolos compridos e escuros de galpão e chaminé. Decoração de construção: feita na bancada.",
+    "en": "Industrial Bricks stairs. Long, dark bricks for sheds and chimneys. Building decoration: made on the crafting table.",
+    "host": "industrial_bricks_stairs[facing=south,half=bottom,shape=straight]",
+    "family": "industrial_bricks",
+    "kind": "stairs"
+  },
+  {
+    "id": "industrial_bricks_slab",
+    "pt": "Laje de tijolos industriais. Tijolos compridos e escuros de galpão e chaminé. Decoração de construção: feita na bancada.",
+    "en": "Industrial Bricks slab. Long, dark bricks for sheds and chimneys. Building decoration: made on the crafting table.",
+    "host": "industrial_bricks_slab[type=bottom]",
+    "family": "industrial_bricks",
+    "kind": "slab"
+  },
+  {
+    "id": "industrial_bricks_wall",
+    "pt": "Muro de tijolos industriais. Tijolos compridos e escuros de galpão e chaminé. Decoração de construção: feita na bancada.",
+    "en": "Industrial Bricks wall. Long, dark bricks for sheds and chimneys. Building decoration: made on the crafting table.",
+    "host": "industrial_bricks_wall",
+    "family": "industrial_bricks",
+    "kind": "wall"
+  },
+  {
+    "id": "sooty_bricks",
+    "pt": "Tijolos escurecidos pela fumaça: bons perto de fornos e caldeiras. Decoração de construção: feita na bancada.",
+    "en": "Bricks darkened by smoke: good near furnaces and boilers. Building decoration: made on the crafting table.",
+    "host": "sooty_bricks",
+    "family": "sooty_bricks",
+    "kind": "block"
+  },
+  {
+    "id": "sooty_bricks_stairs",
+    "pt": "Escada de tijolos com fuligem. Tijolos escurecidos pela fumaça: bons perto de fornos e caldeiras. Decoração de construção: feita na bancada.",
+    "en": "Sooty Bricks stairs. Bricks darkened by smoke: good near furnaces and boilers. Building decoration: made on the crafting table.",
+    "host": "sooty_bricks_stairs[facing=south,half=bottom,shape=straight]",
+    "family": "sooty_bricks",
+    "kind": "stairs"
+  },
+  {
+    "id": "sooty_bricks_slab",
+    "pt": "Laje de tijolos com fuligem. Tijolos escurecidos pela fumaça: bons perto de fornos e caldeiras. Decoração de construção: feita na bancada.",
+    "en": "Sooty Bricks slab. Bricks darkened by smoke: good near furnaces and boilers. Building decoration: made on the crafting table.",
+    "host": "sooty_bricks_slab[type=bottom]",
+    "family": "sooty_bricks",
+    "kind": "slab"
+  },
+  {
+    "id": "sooty_bricks_wall",
+    "pt": "Muro de tijolos com fuligem. Tijolos escurecidos pela fumaça: bons perto de fornos e caldeiras. Decoração de construção: feita na bancada.",
+    "en": "Sooty Bricks wall. Bricks darkened by smoke: good near furnaces and boilers. Building decoration: made on the crafting table.",
+    "host": "sooty_bricks_wall",
+    "family": "sooty_bricks",
+    "kind": "wall"
+  },
+  {
+    "id": "concrete_block",
+    "pt": "Placa de concreto com os furos da fôrma. Paredes e pisos de fábrica. Decoração de construção: feita na bancada.",
+    "en": "Concrete slab with the formwork holes. Factory walls and floors. Building decoration: made on the crafting table.",
+    "host": "concrete_block",
+    "family": "concrete_block",
+    "kind": "block"
+  },
+  {
+    "id": "concrete_block_stairs",
+    "pt": "Escada de concreto industrial. Placa de concreto com os furos da fôrma. Paredes e pisos de fábrica. Decoração de construção: feita na bancada.",
+    "en": "Industrial Concrete stairs. Concrete slab with the formwork holes. Factory walls and floors. Building decoration: made on the crafting table.",
+    "host": "concrete_block_stairs[facing=south,half=bottom,shape=straight]",
+    "family": "concrete_block",
+    "kind": "stairs"
+  },
+  {
+    "id": "concrete_block_slab",
+    "pt": "Laje de concreto industrial. Placa de concreto com os furos da fôrma. Paredes e pisos de fábrica. Decoração de construção: feita na bancada.",
+    "en": "Industrial Concrete slab. Concrete slab with the formwork holes. Factory walls and floors. Building decoration: made on the crafting table.",
+    "host": "concrete_block_slab[type=bottom]",
+    "family": "concrete_block",
+    "kind": "slab"
+  },
+  {
+    "id": "concrete_block_wall",
+    "pt": "Muro de concreto industrial. Placa de concreto com os furos da fôrma. Paredes e pisos de fábrica. Decoração de construção: feita na bancada.",
+    "en": "Industrial Concrete wall. Concrete slab with the formwork holes. Factory walls and floors. Building decoration: made on the crafting table.",
+    "host": "concrete_block_wall",
+    "family": "concrete_block",
+    "kind": "wall"
+  },
+  {
+    "id": "concrete_tiles",
+    "pt": "Piso de ladrilhos em quadros. Decoração de construção: feita na bancada.",
+    "en": "A floor of square tiles. Building decoration: made on the crafting table.",
+    "host": "concrete_tiles",
+    "family": "concrete_tiles",
+    "kind": "block"
+  },
+  {
+    "id": "concrete_tiles_stairs",
+    "pt": "Escada de ladrilho de concreto. Piso de ladrilhos em quadros. Decoração de construção: feita na bancada.",
+    "en": "Concrete Tiles stairs. A floor of square tiles. Building decoration: made on the crafting table.",
+    "host": "concrete_tiles_stairs[facing=south,half=bottom,shape=straight]",
+    "family": "concrete_tiles",
+    "kind": "stairs"
+  },
+  {
+    "id": "concrete_tiles_slab",
+    "pt": "Laje de ladrilho de concreto. Piso de ladrilhos em quadros. Decoração de construção: feita na bancada.",
+    "en": "Concrete Tiles slab. A floor of square tiles. Building decoration: made on the crafting table.",
+    "host": "concrete_tiles_slab[type=bottom]",
+    "family": "concrete_tiles",
+    "kind": "slab"
+  },
+  {
+    "id": "asphalt",
+    "pt": "Asfalto para ruas, pistas e pátios de veículos. Decoração de construção: feita na bancada.",
+    "en": "Asphalt for streets, tracks and vehicle yards. Building decoration: made on the crafting table.",
+    "host": "asphalt",
+    "family": "asphalt",
+    "kind": "block"
+  },
+  {
+    "id": "asphalt_stairs",
+    "pt": "Escada de asfalto. Asfalto para ruas, pistas e pátios de veículos. Decoração de construção: feita na bancada.",
+    "en": "Asphalt stairs. Asphalt for streets, tracks and vehicle yards. Building decoration: made on the crafting table.",
+    "host": "asphalt_stairs[facing=south,half=bottom,shape=straight]",
+    "family": "asphalt",
+    "kind": "stairs"
+  },
+  {
+    "id": "asphalt_slab",
+    "pt": "Laje de asfalto. Asfalto para ruas, pistas e pátios de veículos. Decoração de construção: feita na bancada.",
+    "en": "Asphalt slab. Asphalt for streets, tracks and vehicle yards. Building decoration: made on the crafting table.",
+    "host": "asphalt_slab[type=bottom]",
+    "family": "asphalt",
+    "kind": "slab"
+  },
+  {
+    "id": "asphalt_line",
+    "pt": "Faixa amarela no meio da rua. Gira com o lado em que você olha ao pôr. Decoração de construção: feita na bancada.",
+    "en": "A yellow line down the road. It turns to the way you face when placing it. Building decoration: made on the crafting table.",
+    "host": "asphalt_line[axis=z]",
+    "family": "asphalt_line",
+    "kind": "axis"
+  },
+  {
+    "id": "asphalt_crossing",
+    "pt": "Listras brancas de faixa de pedestres. Decoração de construção: feita na bancada.",
+    "en": "White pedestrian crossing stripes. Building decoration: made on the crafting table.",
+    "host": "asphalt_crossing[axis=z]",
+    "family": "asphalt_crossing",
+    "kind": "axis"
+  },
+  {
+    "id": "riveted_steel",
+    "pt": "Chapa de aço com rebites: casca de motor, cabine e máquina. Decoração de fábrica e motor: feita na bancada.",
+    "en": "Riveted steel plating: engine casings, cabins and machines. Factory and engine decoration: made on the crafting table.",
+    "host": "riveted_steel",
+    "family": "riveted_steel",
+    "kind": "block"
+  },
+  {
+    "id": "riveted_steel_stairs",
+    "pt": "Escada de chapa de aço rebitada. Chapa de aço com rebites: casca de motor, cabine e máquina. Decoração de fábrica e motor: feita na bancada.",
+    "en": "Riveted Steel Plating stairs. Riveted steel plating: engine casings, cabins and machines. Factory and engine decoration: made on the crafting table.",
+    "host": "riveted_steel_stairs[facing=south,half=bottom,shape=straight]",
+    "family": "riveted_steel",
+    "kind": "stairs"
+  },
+  {
+    "id": "riveted_steel_slab",
+    "pt": "Laje de chapa de aço rebitada. Chapa de aço com rebites: casca de motor, cabine e máquina. Decoração de fábrica e motor: feita na bancada.",
+    "en": "Riveted Steel Plating slab. Riveted steel plating: engine casings, cabins and machines. Factory and engine decoration: made on the crafting table.",
+    "host": "riveted_steel_slab[type=bottom]",
+    "family": "riveted_steel",
+    "kind": "slab"
+  },
+  {
+    "id": "tread_plate",
+    "pt": "Chapa antiderrapante para pisos, degraus e caçambas. Decoração de fábrica e motor: feita na bancada.",
+    "en": "Non-slip plate for floors, steps and truck beds. Factory and engine decoration: made on the crafting table.",
+    "host": "tread_plate",
+    "family": "tread_plate",
+    "kind": "block"
+  },
+  {
+    "id": "tread_plate_stairs",
+    "pt": "Escada de chapa xadrez. Chapa antiderrapante para pisos, degraus e caçambas. Decoração de fábrica e motor: feita na bancada.",
+    "en": "Tread Plate stairs. Non-slip plate for floors, steps and truck beds. Factory and engine decoration: made on the crafting table.",
+    "host": "tread_plate_stairs[facing=south,half=bottom,shape=straight]",
+    "family": "tread_plate",
+    "kind": "stairs"
+  },
+  {
+    "id": "tread_plate_slab",
+    "pt": "Laje de chapa xadrez. Chapa antiderrapante para pisos, degraus e caçambas. Decoração de fábrica e motor: feita na bancada.",
+    "en": "Tread Plate slab. Non-slip plate for floors, steps and truck beds. Factory and engine decoration: made on the crafting table.",
+    "host": "tread_plate_slab[type=bottom]",
+    "family": "tread_plate",
+    "kind": "slab"
+  },
+  {
+    "id": "rusty_steel",
+    "pt": "Chapa velha e enferrujada, para fábricas abandonadas e sucata. Decoração de fábrica e motor: feita na bancada.",
+    "en": "Old rusty plating, for abandoned factories and scrap. Factory and engine decoration: made on the crafting table.",
+    "host": "rusty_steel",
+    "family": "rusty_steel",
+    "kind": "block"
+  },
+  {
+    "id": "rusty_steel_stairs",
+    "pt": "Escada de chapa enferrujada. Chapa velha e enferrujada, para fábricas abandonadas e sucata. Decoração de fábrica e motor: feita na bancada.",
+    "en": "Rusty Plating stairs. Old rusty plating, for abandoned factories and scrap. Factory and engine decoration: made on the crafting table.",
+    "host": "rusty_steel_stairs[facing=south,half=bottom,shape=straight]",
+    "family": "rusty_steel",
+    "kind": "stairs"
+  },
+  {
+    "id": "rusty_steel_slab",
+    "pt": "Laje de chapa enferrujada. Chapa velha e enferrujada, para fábricas abandonadas e sucata. Decoração de fábrica e motor: feita na bancada.",
+    "en": "Rusty Plating slab. Old rusty plating, for abandoned factories and scrap. Factory and engine decoration: made on the crafting table.",
+    "host": "rusty_steel_slab[type=bottom]",
+    "family": "rusty_steel",
+    "kind": "slab"
+  },
+  {
+    "id": "copper_sheet",
+    "pt": "Chapa de cobre com emenda no meio. Decoração de fábrica e motor: feita na bancada.",
+    "en": "Copper sheet with a seam in the middle. Factory and engine decoration: made on the crafting table.",
+    "host": "copper_sheet",
+    "family": "copper_sheet",
+    "kind": "block"
+  },
+  {
+    "id": "copper_sheet_stairs",
+    "pt": "Escada de chapa de cobre. Chapa de cobre com emenda no meio. Decoração de fábrica e motor: feita na bancada.",
+    "en": "Copper Sheet stairs. Copper sheet with a seam in the middle. Factory and engine decoration: made on the crafting table.",
+    "host": "copper_sheet_stairs[facing=south,half=bottom,shape=straight]",
+    "family": "copper_sheet",
+    "kind": "stairs"
+  },
+  {
+    "id": "copper_sheet_slab",
+    "pt": "Laje de chapa de cobre. Chapa de cobre com emenda no meio. Decoração de fábrica e motor: feita na bancada.",
+    "en": "Copper Sheet slab. Copper sheet with a seam in the middle. Factory and engine decoration: made on the crafting table.",
+    "host": "copper_sheet_slab[type=bottom]",
+    "family": "copper_sheet",
+    "kind": "slab"
+  },
+  {
+    "id": "patina_copper_sheet",
+    "pt": "Cobre esverdeado pelo tempo. Não muda sozinho: fica como está. Decoração de fábrica e motor: feita na bancada.",
+    "en": "Copper turned green by time. It does not change on its own. Factory and engine decoration: made on the crafting table.",
+    "host": "patina_copper_sheet",
+    "family": "patina_copper_sheet",
+    "kind": "block"
+  },
+  {
+    "id": "patina_copper_sheet_stairs",
+    "pt": "Escada de chapa de cobre com azinhavre. Cobre esverdeado pelo tempo. Não muda sozinho: fica como está. Decoração de fábrica e motor: feita na bancada.",
+    "en": "Weathered Copper Sheet stairs. Copper turned green by time. It does not change on its own. Factory and engine decoration: made on the crafting table.",
+    "host": "patina_copper_sheet_stairs[facing=south,half=bottom,shape=straight]",
+    "family": "patina_copper_sheet",
+    "kind": "stairs"
+  },
+  {
+    "id": "patina_copper_sheet_slab",
+    "pt": "Laje de chapa de cobre com azinhavre. Cobre esverdeado pelo tempo. Não muda sozinho: fica como está. Decoração de fábrica e motor: feita na bancada.",
+    "en": "Weathered Copper Sheet slab. Copper turned green by time. It does not change on its own. Factory and engine decoration: made on the crafting table.",
+    "host": "patina_copper_sheet_slab[type=bottom]",
+    "family": "patina_copper_sheet",
+    "kind": "slab"
+  },
+  {
+    "id": "hazard_stripes",
+    "pt": "Listras amarelas e pretas: marque prensas, eixos que giram e beiradas. Decoração de fábrica e motor: feita na bancada.",
+    "en": "Yellow and black stripes: mark presses, spinning shafts and edges. Factory and engine decoration: made on the crafting table.",
+    "host": "hazard_stripes",
+    "family": "hazard_stripes",
+    "kind": "block"
+  },
+  {
+    "id": "hazard_stripes_slab",
+    "pt": "Laje de faixa de perigo. Listras amarelas e pretas: marque prensas, eixos que giram e beiradas. Decoração de fábrica e motor: feita na bancada.",
+    "en": "Hazard Stripes slab. Yellow and black stripes: mark presses, spinning shafts and edges. Factory and engine decoration: made on the crafting table.",
+    "host": "hazard_stripes_slab[type=bottom]",
+    "family": "hazard_stripes",
+    "kind": "slab"
+  },
+  {
+    "id": "warning_stripes",
+    "pt": "Listras vermelhas e brancas de saída e obstáculo. Decoração de fábrica e motor: feita na bancada.",
+    "en": "Red and white stripes for exits and obstacles. Factory and engine decoration: made on the crafting table.",
+    "host": "warning_stripes",
+    "family": "warning_stripes",
+    "kind": "block"
+  },
+  {
+    "id": "warning_stripes_slab",
+    "pt": "Laje de faixa de alerta. Listras vermelhas e brancas de saída e obstáculo. Decoração de fábrica e motor: feita na bancada.",
+    "en": "Warning Stripes slab. Red and white stripes for exits and obstacles. Factory and engine decoration: made on the crafting table.",
+    "host": "warning_stripes_slab[type=bottom]",
+    "family": "warning_stripes",
+    "kind": "slab"
+  },
+  {
+    "id": "steel_grate",
+    "pt": "Piso vazado de passarela: dá para ver por baixo. A laje faz passarelas finas. Decoração de fábrica e motor: feita na bancada.",
+    "en": "Open walkway floor you can see through. The slab makes thin catwalks. Factory and engine decoration: made on the crafting table.",
+    "host": "steel_grate",
+    "family": "steel_grate",
+    "kind": "grate"
+  },
+  {
+    "id": "steel_grate_slab",
+    "pt": "Laje de grade de piso. Piso vazado de passarela: dá para ver por baixo. A laje faz passarelas finas. Decoração de fábrica e motor: feita na bancada.",
+    "en": "Steel Grating slab. Open walkway floor you can see through. The slab makes thin catwalks. Factory and engine decoration: made on the crafting table.",
+    "host": "steel_grate_slab[type=bottom]",
+    "family": "steel_grate",
+    "kind": "slab"
+  },
+  {
+    "id": "steel_beam",
+    "pt": "Viga em I. Fica em pé ou deitada, como um tronco. Decoração de fábrica e motor: feita na bancada.",
+    "en": "An I-beam. It stands or lies down, like a log. Factory and engine decoration: made on the crafting table.",
+    "host": "steel_beam[axis=y]",
+    "family": "steel_beam",
+    "kind": "pillar"
+  },
+  {
+    "id": "vent_grille",
+    "pt": "Grelha de respiro para paredes de casa de máquinas. Decoração de fábrica e motor: feita na bancada.",
+    "en": "Vent grille for engine room walls. Factory and engine decoration: made on the crafting table.",
+    "host": "vent_grille",
+    "family": "vent_grille",
+    "kind": "block"
+  },
+  {
+    "id": "steel_railing",
+    "pt": "Guarda-corpo para passarelas e escadas. Liga com os vizinhos como uma vidraça. Decoração de fábrica e motor: feita na bancada.",
+    "en": "Railing for catwalks and stairs. Joins its neighbours like a glass pane. Factory and engine decoration: made on the crafting table.",
+    "host": "steel_railing",
+    "family": "steel_railing",
+    "kind": "pane"
+  },
+  {
+    "id": "reinforced_glass",
+    "pt": "Vidro com tela de arame, de janela de fábrica. Decoração de fábrica e motor: feita na bancada.",
+    "en": "Glass with wire mesh, for factory windows. Factory and engine decoration: made on the crafting table.",
+    "host": "reinforced_glass",
+    "family": "reinforced_glass",
+    "kind": "glass"
+  },
+  {
+    "id": "reinforced_glass_pane",
+    "pt": "Vidraça de vidro aramado. Decoração de fábrica e motor: feita na bancada.",
+    "en": "A pane of wired glass. Factory and engine decoration: made on the crafting table.",
+    "host": "reinforced_glass_pane",
+    "family": "reinforced_glass_pane",
+    "kind": "pane"
+  },
+  {
+    "id": "factory_lamp",
+    "pt": "Luz de gaiola, sempre acesa e sem gastar energia. Decoração de fábrica e motor: feita na bancada.",
+    "en": "A caged light, always on and using no power. Factory and engine decoration: made on the crafting table.",
+    "host": "factory_lamp",
+    "family": "factory_lamp",
+    "kind": "block"
+  },
+  {
+    "id": "warning_lamp",
+    "pt": "Luz laranja de alerta para portões e máquinas. Decoração de fábrica e motor: feita na bancada.",
+    "en": "An orange warning light for gates and machines. Factory and engine decoration: made on the crafting table.",
+    "host": "warning_lamp",
+    "family": "warning_lamp",
+    "kind": "block"
+  },
+  {
+    "id": "gauge_panel",
+    "pt": "Só enfeite: manômetros e luzes para salas de controle. Não lê nada; para ler a máquina use o painel industrial. Decoração de fábrica e motor: feita na bancada.",
+    "en": "Decoration only: gauges and lights for control rooms. It reads nothing; to read a machine use the industrial panel. Factory and engine decoration: made on the crafting table.",
+    "host": "gauge_panel[facing=south]",
+    "family": "gauge_panel",
+    "kind": "facing"
+  },
+  {
+    "id": "pipe_column",
+    "pt": "Feixe de canos de cobre presos por abraçadeiras. Só enfeite: não leva fluido. Decoração de fábrica e motor: feita na bancada.",
+    "en": "A bundle of copper pipes held by clamps. Decoration only: carries no fluid. Factory and engine decoration: made on the crafting table.",
+    "host": "pipe_column[axis=y]",
+    "family": "pipe_column",
+    "kind": "pillar"
+  },
+  {
+    "id": "white_painted_sheet",
+    "pt": "Chapa lisa pintada (branca), para lataria, cabines e fachadas. Decoração de veículo: feita na bancada.",
+    "en": "Smooth white painted sheet for bodywork, cabins and façades. Vehicle decoration: made on the crafting table.",
+    "host": "white_painted_sheet",
+    "family": "white_painted_sheet",
+    "kind": "block"
+  },
+  {
+    "id": "white_painted_sheet_slab",
+    "pt": "Laje de chapa pintada branca. Chapa lisa pintada (branca), para lataria, cabines e fachadas. Decoração de veículo: feita na bancada.",
+    "en": "White Painted Sheet slab. Smooth white painted sheet for bodywork, cabins and façades. Vehicle decoration: made on the crafting table.",
+    "host": "white_painted_sheet_slab[type=bottom]",
+    "family": "white_painted_sheet",
+    "kind": "slab"
+  },
+  {
+    "id": "orange_painted_sheet",
+    "pt": "Chapa lisa pintada (laranja), para lataria, cabines e fachadas. Decoração de veículo: feita na bancada.",
+    "en": "Smooth orange painted sheet for bodywork, cabins and façades. Vehicle decoration: made on the crafting table.",
+    "host": "orange_painted_sheet",
+    "family": "orange_painted_sheet",
+    "kind": "block"
+  },
+  {
+    "id": "orange_painted_sheet_slab",
+    "pt": "Laje de chapa pintada laranja. Chapa lisa pintada (laranja), para lataria, cabines e fachadas. Decoração de veículo: feita na bancada.",
+    "en": "Orange Painted Sheet slab. Smooth orange painted sheet for bodywork, cabins and façades. Vehicle decoration: made on the crafting table.",
+    "host": "orange_painted_sheet_slab[type=bottom]",
+    "family": "orange_painted_sheet",
+    "kind": "slab"
+  },
+  {
+    "id": "magenta_painted_sheet",
+    "pt": "Chapa lisa pintada (magenta), para lataria, cabines e fachadas. Decoração de veículo: feita na bancada.",
+    "en": "Smooth magenta painted sheet for bodywork, cabins and façades. Vehicle decoration: made on the crafting table.",
+    "host": "magenta_painted_sheet",
+    "family": "magenta_painted_sheet",
+    "kind": "block"
+  },
+  {
+    "id": "magenta_painted_sheet_slab",
+    "pt": "Laje de chapa pintada magenta. Chapa lisa pintada (magenta), para lataria, cabines e fachadas. Decoração de veículo: feita na bancada.",
+    "en": "Magenta Painted Sheet slab. Smooth magenta painted sheet for bodywork, cabins and façades. Vehicle decoration: made on the crafting table.",
+    "host": "magenta_painted_sheet_slab[type=bottom]",
+    "family": "magenta_painted_sheet",
+    "kind": "slab"
+  },
+  {
+    "id": "light_blue_painted_sheet",
+    "pt": "Chapa lisa pintada (azul-clara), para lataria, cabines e fachadas. Decoração de veículo: feita na bancada.",
+    "en": "Smooth light blue painted sheet for bodywork, cabins and façades. Vehicle decoration: made on the crafting table.",
+    "host": "light_blue_painted_sheet",
+    "family": "light_blue_painted_sheet",
+    "kind": "block"
+  },
+  {
+    "id": "light_blue_painted_sheet_slab",
+    "pt": "Laje de chapa pintada azul-clara. Chapa lisa pintada (azul-clara), para lataria, cabines e fachadas. Decoração de veículo: feita na bancada.",
+    "en": "Light Blue Painted Sheet slab. Smooth light blue painted sheet for bodywork, cabins and façades. Vehicle decoration: made on the crafting table.",
+    "host": "light_blue_painted_sheet_slab[type=bottom]",
+    "family": "light_blue_painted_sheet",
+    "kind": "slab"
+  },
+  {
+    "id": "yellow_painted_sheet",
+    "pt": "Chapa lisa pintada (amarela), para lataria, cabines e fachadas. Decoração de veículo: feita na bancada.",
+    "en": "Smooth yellow painted sheet for bodywork, cabins and façades. Vehicle decoration: made on the crafting table.",
+    "host": "yellow_painted_sheet",
+    "family": "yellow_painted_sheet",
+    "kind": "block"
+  },
+  {
+    "id": "yellow_painted_sheet_slab",
+    "pt": "Laje de chapa pintada amarela. Chapa lisa pintada (amarela), para lataria, cabines e fachadas. Decoração de veículo: feita na bancada.",
+    "en": "Yellow Painted Sheet slab. Smooth yellow painted sheet for bodywork, cabins and façades. Vehicle decoration: made on the crafting table.",
+    "host": "yellow_painted_sheet_slab[type=bottom]",
+    "family": "yellow_painted_sheet",
+    "kind": "slab"
+  },
+  {
+    "id": "lime_painted_sheet",
+    "pt": "Chapa lisa pintada (verde-limão), para lataria, cabines e fachadas. Decoração de veículo: feita na bancada.",
+    "en": "Smooth lime painted sheet for bodywork, cabins and façades. Vehicle decoration: made on the crafting table.",
+    "host": "lime_painted_sheet",
+    "family": "lime_painted_sheet",
+    "kind": "block"
+  },
+  {
+    "id": "lime_painted_sheet_slab",
+    "pt": "Laje de chapa pintada verde-limão. Chapa lisa pintada (verde-limão), para lataria, cabines e fachadas. Decoração de veículo: feita na bancada.",
+    "en": "Lime Painted Sheet slab. Smooth lime painted sheet for bodywork, cabins and façades. Vehicle decoration: made on the crafting table.",
+    "host": "lime_painted_sheet_slab[type=bottom]",
+    "family": "lime_painted_sheet",
+    "kind": "slab"
+  },
+  {
+    "id": "pink_painted_sheet",
+    "pt": "Chapa lisa pintada (rosa), para lataria, cabines e fachadas. Decoração de veículo: feita na bancada.",
+    "en": "Smooth pink painted sheet for bodywork, cabins and façades. Vehicle decoration: made on the crafting table.",
+    "host": "pink_painted_sheet",
+    "family": "pink_painted_sheet",
+    "kind": "block"
+  },
+  {
+    "id": "pink_painted_sheet_slab",
+    "pt": "Laje de chapa pintada rosa. Chapa lisa pintada (rosa), para lataria, cabines e fachadas. Decoração de veículo: feita na bancada.",
+    "en": "Pink Painted Sheet slab. Smooth pink painted sheet for bodywork, cabins and façades. Vehicle decoration: made on the crafting table.",
+    "host": "pink_painted_sheet_slab[type=bottom]",
+    "family": "pink_painted_sheet",
+    "kind": "slab"
+  },
+  {
+    "id": "gray_painted_sheet",
+    "pt": "Chapa lisa pintada (cinza), para lataria, cabines e fachadas. Decoração de veículo: feita na bancada.",
+    "en": "Smooth gray painted sheet for bodywork, cabins and façades. Vehicle decoration: made on the crafting table.",
+    "host": "gray_painted_sheet",
+    "family": "gray_painted_sheet",
+    "kind": "block"
+  },
+  {
+    "id": "gray_painted_sheet_slab",
+    "pt": "Laje de chapa pintada cinza. Chapa lisa pintada (cinza), para lataria, cabines e fachadas. Decoração de veículo: feita na bancada.",
+    "en": "Gray Painted Sheet slab. Smooth gray painted sheet for bodywork, cabins and façades. Vehicle decoration: made on the crafting table.",
+    "host": "gray_painted_sheet_slab[type=bottom]",
+    "family": "gray_painted_sheet",
+    "kind": "slab"
+  },
+  {
+    "id": "light_gray_painted_sheet",
+    "pt": "Chapa lisa pintada (cinza-clara), para lataria, cabines e fachadas. Decoração de veículo: feita na bancada.",
+    "en": "Smooth light gray painted sheet for bodywork, cabins and façades. Vehicle decoration: made on the crafting table.",
+    "host": "light_gray_painted_sheet",
+    "family": "light_gray_painted_sheet",
+    "kind": "block"
+  },
+  {
+    "id": "light_gray_painted_sheet_slab",
+    "pt": "Laje de chapa pintada cinza-clara. Chapa lisa pintada (cinza-clara), para lataria, cabines e fachadas. Decoração de veículo: feita na bancada.",
+    "en": "Light Gray Painted Sheet slab. Smooth light gray painted sheet for bodywork, cabins and façades. Vehicle decoration: made on the crafting table.",
+    "host": "light_gray_painted_sheet_slab[type=bottom]",
+    "family": "light_gray_painted_sheet",
+    "kind": "slab"
+  },
+  {
+    "id": "cyan_painted_sheet",
+    "pt": "Chapa lisa pintada (ciano), para lataria, cabines e fachadas. Decoração de veículo: feita na bancada.",
+    "en": "Smooth cyan painted sheet for bodywork, cabins and façades. Vehicle decoration: made on the crafting table.",
+    "host": "cyan_painted_sheet",
+    "family": "cyan_painted_sheet",
+    "kind": "block"
+  },
+  {
+    "id": "cyan_painted_sheet_slab",
+    "pt": "Laje de chapa pintada ciano. Chapa lisa pintada (ciano), para lataria, cabines e fachadas. Decoração de veículo: feita na bancada.",
+    "en": "Cyan Painted Sheet slab. Smooth cyan painted sheet for bodywork, cabins and façades. Vehicle decoration: made on the crafting table.",
+    "host": "cyan_painted_sheet_slab[type=bottom]",
+    "family": "cyan_painted_sheet",
+    "kind": "slab"
+  },
+  {
+    "id": "purple_painted_sheet",
+    "pt": "Chapa lisa pintada (roxa), para lataria, cabines e fachadas. Decoração de veículo: feita na bancada.",
+    "en": "Smooth purple painted sheet for bodywork, cabins and façades. Vehicle decoration: made on the crafting table.",
+    "host": "purple_painted_sheet",
+    "family": "purple_painted_sheet",
+    "kind": "block"
+  },
+  {
+    "id": "purple_painted_sheet_slab",
+    "pt": "Laje de chapa pintada roxa. Chapa lisa pintada (roxa), para lataria, cabines e fachadas. Decoração de veículo: feita na bancada.",
+    "en": "Purple Painted Sheet slab. Smooth purple painted sheet for bodywork, cabins and façades. Vehicle decoration: made on the crafting table.",
+    "host": "purple_painted_sheet_slab[type=bottom]",
+    "family": "purple_painted_sheet",
+    "kind": "slab"
+  },
+  {
+    "id": "blue_painted_sheet",
+    "pt": "Chapa lisa pintada (azul), para lataria, cabines e fachadas. Decoração de veículo: feita na bancada.",
+    "en": "Smooth blue painted sheet for bodywork, cabins and façades. Vehicle decoration: made on the crafting table.",
+    "host": "blue_painted_sheet",
+    "family": "blue_painted_sheet",
+    "kind": "block"
+  },
+  {
+    "id": "blue_painted_sheet_slab",
+    "pt": "Laje de chapa pintada azul. Chapa lisa pintada (azul), para lataria, cabines e fachadas. Decoração de veículo: feita na bancada.",
+    "en": "Blue Painted Sheet slab. Smooth blue painted sheet for bodywork, cabins and façades. Vehicle decoration: made on the crafting table.",
+    "host": "blue_painted_sheet_slab[type=bottom]",
+    "family": "blue_painted_sheet",
+    "kind": "slab"
+  },
+  {
+    "id": "brown_painted_sheet",
+    "pt": "Chapa lisa pintada (marrom), para lataria, cabines e fachadas. Decoração de veículo: feita na bancada.",
+    "en": "Smooth brown painted sheet for bodywork, cabins and façades. Vehicle decoration: made on the crafting table.",
+    "host": "brown_painted_sheet",
+    "family": "brown_painted_sheet",
+    "kind": "block"
+  },
+  {
+    "id": "brown_painted_sheet_slab",
+    "pt": "Laje de chapa pintada marrom. Chapa lisa pintada (marrom), para lataria, cabines e fachadas. Decoração de veículo: feita na bancada.",
+    "en": "Brown Painted Sheet slab. Smooth brown painted sheet for bodywork, cabins and façades. Vehicle decoration: made on the crafting table.",
+    "host": "brown_painted_sheet_slab[type=bottom]",
+    "family": "brown_painted_sheet",
+    "kind": "slab"
+  },
+  {
+    "id": "green_painted_sheet",
+    "pt": "Chapa lisa pintada (verde), para lataria, cabines e fachadas. Decoração de veículo: feita na bancada.",
+    "en": "Smooth green painted sheet for bodywork, cabins and façades. Vehicle decoration: made on the crafting table.",
+    "host": "green_painted_sheet",
+    "family": "green_painted_sheet",
+    "kind": "block"
+  },
+  {
+    "id": "green_painted_sheet_slab",
+    "pt": "Laje de chapa pintada verde. Chapa lisa pintada (verde), para lataria, cabines e fachadas. Decoração de veículo: feita na bancada.",
+    "en": "Green Painted Sheet slab. Smooth green painted sheet for bodywork, cabins and façades. Vehicle decoration: made on the crafting table.",
+    "host": "green_painted_sheet_slab[type=bottom]",
+    "family": "green_painted_sheet",
+    "kind": "slab"
+  },
+  {
+    "id": "red_painted_sheet",
+    "pt": "Chapa lisa pintada (vermelha), para lataria, cabines e fachadas. Decoração de veículo: feita na bancada.",
+    "en": "Smooth red painted sheet for bodywork, cabins and façades. Vehicle decoration: made on the crafting table.",
+    "host": "red_painted_sheet",
+    "family": "red_painted_sheet",
+    "kind": "block"
+  },
+  {
+    "id": "red_painted_sheet_slab",
+    "pt": "Laje de chapa pintada vermelha. Chapa lisa pintada (vermelha), para lataria, cabines e fachadas. Decoração de veículo: feita na bancada.",
+    "en": "Red Painted Sheet slab. Smooth red painted sheet for bodywork, cabins and façades. Vehicle decoration: made on the crafting table.",
+    "host": "red_painted_sheet_slab[type=bottom]",
+    "family": "red_painted_sheet",
+    "kind": "slab"
+  },
+  {
+    "id": "black_painted_sheet",
+    "pt": "Chapa lisa pintada (preta), para lataria, cabines e fachadas. Decoração de veículo: feita na bancada.",
+    "en": "Smooth black painted sheet for bodywork, cabins and façades. Vehicle decoration: made on the crafting table.",
+    "host": "black_painted_sheet",
+    "family": "black_painted_sheet",
+    "kind": "block"
+  },
+  {
+    "id": "black_painted_sheet_slab",
+    "pt": "Laje de chapa pintada preta. Chapa lisa pintada (preta), para lataria, cabines e fachadas. Decoração de veículo: feita na bancada.",
+    "en": "Black Painted Sheet slab. Smooth black painted sheet for bodywork, cabins and façades. Vehicle decoration: made on the crafting table.",
+    "host": "black_painted_sheet_slab[type=bottom]",
+    "family": "black_painted_sheet",
+    "kind": "slab"
+  },
+  {
+    "id": "radiator_grille",
+    "pt": "Frente cromada de carro e caminhão. Só enfeite: o arrefecimento vem do radiador do motor. Decoração de veículo: feita na bancada.",
+    "en": "Chrome front for cars and trucks. Decoration only: cooling comes from the engine radiator. Vehicle decoration: made on the crafting table.",
+    "host": "radiator_grille[facing=south]",
+    "family": "radiator_grille",
+    "kind": "facing"
+  },
+  {
+    "id": "chrome_block",
+    "pt": "Metal polido para frisos, para-choques e detalhes. Decoração de veículo: feita na bancada.",
+    "en": "Polished metal for trims, bumpers and details. Vehicle decoration: made on the crafting table.",
+    "host": "chrome_block",
+    "family": "chrome_block",
+    "kind": "block"
+  },
+  {
+    "id": "chrome_block_slab",
+    "pt": "Laje de bloco cromado. Metal polido para frisos, para-choques e detalhes. Decoração de veículo: feita na bancada.",
+    "en": "Chrome Block slab. Polished metal for trims, bumpers and details. Vehicle decoration: made on the crafting table.",
+    "host": "chrome_block_slab[type=bottom]",
+    "family": "chrome_block",
+    "kind": "slab"
+  },
+  {
+    "id": "upholstery",
+    "pt": "Couro capitonê para interiores de cabine, bancos e painéis. Decoração de veículo: feita na bancada.",
+    "en": "Tufted leather for cabin interiors, seats and dashboards. Vehicle decoration: made on the crafting table.",
+    "host": "upholstery",
+    "family": "upholstery",
+    "kind": "block"
+  },
+  {
+    "id": "upholstery_slab",
+    "pt": "Laje de estofado. Couro capitonê para interiores de cabine, bancos e painéis. Decoração de veículo: feita na bancada.",
+    "en": "Upholstery slab. Tufted leather for cabin interiors, seats and dashboards. Vehicle decoration: made on the crafting table.",
+    "host": "upholstery_slab[type=bottom]",
+    "family": "upholstery",
+    "kind": "slab"
+  },
+  {
+    "id": "reinforced_planks",
+    "pt": "Tábuas com cintas de ferro: celeiros, porteiras e carrocerias. Decoração de fazenda: feita na bancada.",
+    "en": "Planks with iron straps: barns, gates and truck beds. Farm decoration: made on the crafting table.",
+    "host": "reinforced_planks",
+    "family": "reinforced_planks",
+    "kind": "block"
+  },
+  {
+    "id": "reinforced_planks_stairs",
+    "pt": "Escada de tábuas reforçadas. Tábuas com cintas de ferro: celeiros, porteiras e carrocerias. Decoração de fazenda: feita na bancada.",
+    "en": "Reinforced Planks stairs. Planks with iron straps: barns, gates and truck beds. Farm decoration: made on the crafting table.",
+    "host": "reinforced_planks_stairs[facing=south,half=bottom,shape=straight]",
+    "family": "reinforced_planks",
+    "kind": "stairs"
+  },
+  {
+    "id": "reinforced_planks_slab",
+    "pt": "Laje de tábuas reforçadas. Tábuas com cintas de ferro: celeiros, porteiras e carrocerias. Decoração de fazenda: feita na bancada.",
+    "en": "Reinforced Planks slab. Planks with iron straps: barns, gates and truck beds. Farm decoration: made on the crafting table.",
+    "host": "reinforced_planks_slab[type=bottom]",
+    "family": "reinforced_planks",
+    "kind": "slab"
+  },
+  {
+    "id": "barn_planks",
+    "pt": "Tábuas em pé pintadas de vermelho, de celeiro. Decoração de fazenda: feita na bancada.",
+    "en": "Upright red-painted barn boards. Farm decoration: made on the crafting table.",
+    "host": "barn_planks",
+    "family": "barn_planks",
+    "kind": "block"
+  },
+  {
+    "id": "barn_planks_stairs",
+    "pt": "Escada de tábuas de celeiro. Tábuas em pé pintadas de vermelho, de celeiro. Decoração de fazenda: feita na bancada.",
+    "en": "Barn Planks stairs. Upright red-painted barn boards. Farm decoration: made on the crafting table.",
+    "host": "barn_planks_stairs[facing=south,half=bottom,shape=straight]",
+    "family": "barn_planks",
+    "kind": "stairs"
+  },
+  {
+    "id": "barn_planks_slab",
+    "pt": "Laje de tábuas de celeiro. Tábuas em pé pintadas de vermelho, de celeiro. Decoração de fazenda: feita na bancada.",
+    "en": "Barn Planks slab. Upright red-painted barn boards. Farm decoration: made on the crafting table.",
+    "host": "barn_planks_slab[type=bottom]",
+    "family": "barn_planks",
+    "kind": "slab"
+  },
+  {
+    "id": "corrugated_iron",
+    "pt": "Chapa ondulada de telhado de galpão, silo e garagem. Decoração de fazenda: feita na bancada.",
+    "en": "Corrugated sheet for shed, silo and garage roofs. Farm decoration: made on the crafting table.",
+    "host": "corrugated_iron",
+    "family": "corrugated_iron",
+    "kind": "block"
+  },
+  {
+    "id": "corrugated_iron_stairs",
+    "pt": "Escada de telha de zinco. Chapa ondulada de telhado de galpão, silo e garagem. Decoração de fazenda: feita na bancada.",
+    "en": "Corrugated Iron stairs. Corrugated sheet for shed, silo and garage roofs. Farm decoration: made on the crafting table.",
+    "host": "corrugated_iron_stairs[facing=south,half=bottom,shape=straight]",
+    "family": "corrugated_iron",
+    "kind": "stairs"
+  },
+  {
+    "id": "corrugated_iron_slab",
+    "pt": "Laje de telha de zinco. Chapa ondulada de telhado de galpão, silo e garagem. Decoração de fazenda: feita na bancada.",
+    "en": "Corrugated Iron slab. Corrugated sheet for shed, silo and garage roofs. Farm decoration: made on the crafting table.",
+    "host": "corrugated_iron_slab[type=bottom]",
+    "family": "corrugated_iron",
+    "kind": "slab"
+  },
+  {
+    "id": "wooden_crate",
+    "pt": "Caixote fechado para empilhar. Só enfeite: não guarda nada. Decoração de fazenda: feita na bancada.",
+    "en": "A closed crate to stack. Decoration only: stores nothing. Farm decoration: made on the crafting table.",
+    "host": "wooden_crate",
+    "family": "wooden_crate",
+    "kind": "block"
+  },
+  {
+    "id": "feed_sacks",
+    "pt": "Pilha de sacos de juta para depósitos e estábulos. Decoração de fazenda: feita na bancada.",
+    "en": "A pile of burlap sacks for storerooms and stables. Farm decoration: made on the crafting table.",
+    "host": "feed_sacks",
+    "family": "feed_sacks",
+    "kind": "block"
+  },
+  {
+    "id": "steel_fence",
+    "pt": "Cerca de aço para currais, pátios e pistas. Decoração de fazenda: feita na bancada.",
+    "en": "Steel fence for pens, yards and tracks. Farm decoration: made on the crafting table.",
+    "host": "steel_fence",
+    "family": "steel_fence",
+    "kind": "fence"
+  },
+  {
+    "id": "oil_drum",
+    "pt": "Tambor de 200 litros, vazio. Só enfeite: o combustível vai nos tanques e galões. Decoração de fazenda: feita na bancada.",
+    "en": "A 200-litre drum, empty. Decoration only: fuel goes in tanks and canisters. Farm decoration: made on the crafting table.",
+    "host": "oil_drum",
+    "family": "oil_drum",
+    "kind": "block"
+  }
+]

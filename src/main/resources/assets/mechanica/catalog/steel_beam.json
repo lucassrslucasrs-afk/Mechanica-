@@ -1,0 +1,20 @@
+{
+ "order": 394,
+ "icon": "mechanica:steel_beam",
+ "items": [
+  "mechanica:steel_beam"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:steel_beam[axis=y]"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  }
+ ],
+ "stage": 9,
+ "item": "mechanica:steel_beam"
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "mechanica:block/patina_copper_sheet",
+    "top": "mechanica:block/patina_copper_sheet",
+    "side": "mechanica:block/patina_copper_sheet"
+  }
+}

@@ -1,0 +1,20 @@
+{
+ "order": 384,
+ "icon": "mechanica:copper_sheet_slab",
+ "items": [
+  "mechanica:copper_sheet_slab"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:copper_sheet_slab[type=bottom]"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  }
+ ],
+ "stage": 9,
+ "item": "mechanica:copper_sheet_slab"
+}

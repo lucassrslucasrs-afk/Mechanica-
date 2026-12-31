@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "B  ",
+    "BB ",
+    "BBB"
+  ],
+  "key": {
+    "B": {
+      "item": "mechanica:asphalt"
+    }
+  },
+  "result": {
+    "id": "mechanica:asphalt_stairs",
+    "count": 4
+  }
+}

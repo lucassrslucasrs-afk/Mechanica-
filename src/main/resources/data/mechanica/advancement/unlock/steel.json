@@ -23,7 +23,21 @@
   },
   "rewards": {
     "recipes": [
-      "mechanica:steel_tool_bit"
+      "mechanica:steel_tool_bit",
+      "mechanica:riveted_steel",
+      "mechanica:riveted_steel_stairs",
+      "mechanica:riveted_steel_slab",
+      "mechanica:tread_plate",
+      "mechanica:tread_plate_stairs",
+      "mechanica:tread_plate_slab",
+      "mechanica:rusty_steel",
+      "mechanica:rusty_steel_stairs",
+      "mechanica:rusty_steel_slab",
+      "mechanica:hazard_stripes",
+      "mechanica:hazard_stripes_slab",
+      "mechanica:warning_stripes",
+      "mechanica:warning_stripes_slab",
+      "mechanica:vent_grille"
     ]
   }
 }

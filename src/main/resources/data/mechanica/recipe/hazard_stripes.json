@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SY",
+    "KS"
+  ],
+  "key": {
+    "S": {
+      "item": "mechanica:riveted_steel"
+    },
+    "Y": {
+      "item": "minecraft:yellow_dye"
+    },
+    "K": {
+      "item": "minecraft:black_dye"
+    }
+  },
+  "result": {
+    "id": "mechanica:hazard_stripes",
+    "count": 2
+  }
+}

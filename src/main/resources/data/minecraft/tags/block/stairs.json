@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "mechanica:industrial_bricks_stairs",
+    "mechanica:sooty_bricks_stairs",
+    "mechanica:concrete_block_stairs",
+    "mechanica:concrete_tiles_stairs",
+    "mechanica:asphalt_stairs",
+    "mechanica:riveted_steel_stairs",
+    "mechanica:tread_plate_stairs",
+    "mechanica:rusty_steel_stairs",
+    "mechanica:copper_sheet_stairs",
+    "mechanica:patina_copper_sheet_stairs",
+    "mechanica:reinforced_planks_stairs",
+    "mechanica:barn_planks_stairs",
+    "mechanica:corrugated_iron_stairs"
+  ]
+}

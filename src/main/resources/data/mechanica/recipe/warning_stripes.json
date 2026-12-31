@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SR",
+    "WS"
+  ],
+  "key": {
+    "S": {
+      "item": "mechanica:riveted_steel"
+    },
+    "R": {
+      "item": "minecraft:red_dye"
+    },
+    "W": {
+      "item": "minecraft:white_dye"
+    }
+  },
+  "result": {
+    "id": "mechanica:warning_stripes",
+    "count": 2
+  }
+}

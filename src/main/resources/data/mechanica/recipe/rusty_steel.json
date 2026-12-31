@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SSS",
+    "SWS",
+    "SSS"
+  ],
+  "key": {
+    "S": {
+      "item": "mechanica:riveted_steel"
+    },
+    "W": {
+      "item": "minecraft:dirt"
+    }
+  },
+  "result": {
+    "id": "mechanica:rusty_steel",
+    "count": 8
+  }
+}

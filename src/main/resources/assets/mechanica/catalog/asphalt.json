@@ -1,0 +1,28 @@
+{
+ "order": 368,
+ "icon": "mechanica:asphalt",
+ "items": [
+  "mechanica:asphalt"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:asphalt"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": 215,
+   "add": {
+    "-1 0 0": "mechanica:asphalt_slab[type=bottom]",
+    "0 1 0": "mechanica:asphalt",
+    "1 0 0": "mechanica:asphalt_stairs[facing=west,half=bottom,shape=straight]"
+   }
+  }
+ ],
+ "stage": 9,
+ "item": "mechanica:asphalt"
+}

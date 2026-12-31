@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BBB",
+    "BBB"
+  ],
+  "key": {
+    "B": {
+      "item": "mechanica:concrete_block"
+    }
+  },
+  "result": {
+    "id": "mechanica:concrete_block_wall",
+    "count": 6
+  }
+}

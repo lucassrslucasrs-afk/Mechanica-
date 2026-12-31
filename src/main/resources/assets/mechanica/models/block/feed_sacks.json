@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "mechanica:block/feed_sacks_top",
+    "side": "mechanica:block/feed_sacks_side",
+    "bottom": "mechanica:block/feed_sacks_top"
+  }
+}

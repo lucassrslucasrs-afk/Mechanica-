@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SSS",
+    "SWS",
+    "SSS"
+  ],
+  "key": {
+    "S": {
+      "item": "mechanica:copper_sheet"
+    },
+    "W": {
+      "item": "minecraft:dried_kelp"
+    }
+  },
+  "result": {
+    "id": "mechanica:patina_copper_sheet",
+    "count": 8
+  }
+}

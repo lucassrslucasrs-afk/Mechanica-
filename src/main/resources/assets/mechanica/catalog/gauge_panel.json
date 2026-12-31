@@ -1,0 +1,20 @@
+{
+ "order": 401,
+ "icon": "mechanica:gauge_panel",
+ "items": [
+  "mechanica:gauge_panel"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:gauge_panel[facing=south]"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  }
+ ],
+ "stage": 9,
+ "item": "mechanica:gauge_panel"
+}

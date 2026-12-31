@@ -5,6 +5,7 @@ E(id, etapa, pt, en, host=..., spin=..., ex=[...]):
 - spin: as pecas do host giram.
 - ex: exemplos montados a mao, alem dos que vem das licoes do manual. Cada um: dict(add={pos: bloco}, text=(pt, en), turn=..., mark=..., belts=..., yaw=...).
 """
+import json, os
 FAST = 20.0
 ENTRIES = []
 
@@ -648,3 +649,17 @@ E('aether_rod', 3, 'Barra de éter (fictícia): 3 GJ para o núcleo de éter. Sa
 # ===================================================== painel industrial
 E('industrial_panel', 3, 'Painel industrial: encoste num controlador de motor montado (combustão, elétrico, turbina ou núcleo) e clique. Mostra RPM, torque, potência, consumo, temperatura, eficiência, carga, desgaste, componentes, o que falta e alertas. Liga, desliga, inicializa, regula potência, RPM e prioridade, liga a proteção automática e faz a manutenção (gasta uma barra de ferro).', 'Industrial panel: place it against a built engine controller (combustion, electric, turbine or core) and click. It shows RPM, torque, power, consumption, temperature, efficiency, load, wear, components, what is missing and alerts. It switches on and off, starts, sets power, RPM and priority, toggles automatic protection and services the engine (uses one iron ingot).', host={(0, 0, 0): 'industrial_panel[facing=south]'})
 ex('industrial_panel', {(0, 0, 0): 'built_motor[facing=south]', (0, 1, 0): 'industrial_panel[facing=south]', (-1, 0, 0): 'shaft[axis=x]', **{(x, 0, 0): 'motor_rotor[facing=east]' for x in range(1, 3)}, **{(x, 1, 0): 'motor_stator[facing=up]' for x in range(1, 3)}, **{(x, 2, 0): 'motor_coil[facing=up]' for x in range(1, 3)}, (1, 1, -1): 'motor_casing[facing=north]', (1, -1, 0): 'motor_bearing[facing=down]'}, 'Painel em cima do controlador do motor elétrico.', 'Panel on top of the electric motor controller.', mark=[(0, 1, 0)], yaw=215)
+
+# ===================================================== decoracao (gerado por tools/art/deco.py)
+DECO = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'deco_entries.json')))
+for d in DECO:
+    E(d['id'], 9, d['pt'], d['en'], host={(0, 0, 0): d['host']})
+for fam in dict.fromkeys(d['family'] for d in DECO):
+    kinds = {d['kind']: d['id'] for d in DECO if d['family'] == fam}
+    if not ({'stairs', 'slab', 'wall'} & set(kinds)):
+        continue
+    scene = {(0, 0, 0): fam, (0, 1, 0): fam}
+    if 'stairs' in kinds: scene[(1, 0, 0)] = f"{kinds['stairs']}[facing=west,half=bottom,shape=straight]"
+    if 'slab' in kinds: scene[(-1, 0, 0)] = f"{kinds['slab']}[type=bottom]"
+    if 'wall' in kinds: scene.update({(0, 0, 1): f"{kinds['wall']}[up=true,north=low]", (0, 0, 2): f"{kinds['wall']}[up=true,south=low]"})
+    ex(fam, scene, 'O bloco cheio com as variantes da família.', 'The full block with the family variants.', yaw=215)

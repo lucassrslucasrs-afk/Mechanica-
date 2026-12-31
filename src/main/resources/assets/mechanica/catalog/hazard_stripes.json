@@ -1,0 +1,27 @@
+{
+ "order": 388,
+ "icon": "mechanica:hazard_stripes",
+ "items": [
+  "mechanica:hazard_stripes"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:hazard_stripes"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": 215,
+   "add": {
+    "-1 0 0": "mechanica:hazard_stripes_slab[type=bottom]",
+    "0 1 0": "mechanica:hazard_stripes"
+   }
+  }
+ ],
+ "stage": 9,
+ "item": "mechanica:hazard_stripes"
+}

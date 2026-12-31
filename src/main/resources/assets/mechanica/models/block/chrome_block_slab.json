@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "mechanica:block/chrome_block",
+    "top": "mechanica:block/chrome_block",
+    "side": "mechanica:block/chrome_block"
+  }
+}

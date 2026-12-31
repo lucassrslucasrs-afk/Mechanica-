@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "mechanica:block/factory_lamp_end",
+    "side": "mechanica:block/factory_lamp_side"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "CC",
+    "CC"
+  ],
+  "key": {
+    "C": {
+      "item": "mechanica:concrete_block"
+    }
+  },
+  "result": {
+    "id": "mechanica:concrete_tiles",
+    "count": 4
+  }
+}

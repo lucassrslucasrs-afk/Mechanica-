@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "mechanica:block/asphalt",
+    "top": "mechanica:block/asphalt",
+    "side": "mechanica:block/asphalt"
+  }
+}

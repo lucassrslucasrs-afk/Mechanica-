@@ -25,7 +25,11 @@
     "recipes": [
       "mechanica:lathe",
       "mechanica:drill",
-      "mechanica:assembler"
+      "mechanica:assembler",
+      "mechanica:steel_beam",
+      "mechanica:steel_railing",
+      "mechanica:radiator_grille",
+      "mechanica:steel_fence"
     ]
   }
 }

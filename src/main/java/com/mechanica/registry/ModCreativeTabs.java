@@ -20,6 +20,23 @@ public final class ModCreativeTabs {
                     .title(Component.translatable("itemGroup." + MechanicaConstants.MOD_ID))
                     .icon(() -> new ItemStack(ModItems.FUEL_ENGINE.get()))
                     .displayItems((parameters, output) ->
-                            ModItems.REGISTER.getEntries().forEach(holder -> output.accept(holder.get())))
+                            ModItems.REGISTER.getEntries().stream().filter(h -> !DECO.contains(h.getId().getPath())).forEach(holder -> output.accept(holder.get())))
+                    .build());
+
+    private static final java.util.Set<String> DECO = com.mechanica.decoration.DecoBlocks.GROUPS.keySet();
+
+    /** Decoracao: construcao, fabrica e motor, veiculo e fazenda, nessa ordem. */
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> DECORATION = REGISTER.register("deco",
+            () -> CreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup." + MechanicaConstants.MOD_ID + ".deco"))
+                    .icon(() -> new ItemStack(com.mechanica.decoration.DecoBlocks.HAZARD_STRIPES.get()))
+                    .withTabsBefore(MAIN.getKey())
+                    .displayItems((parameters, output) -> {
+                        for (String group : java.util.List.of("build", "factory", "vehicle", "farm")) {
+                            com.mechanica.decoration.DecoBlocks.items().stream()
+                                    .filter(i -> group.equals(com.mechanica.decoration.DecoBlocks.GROUPS.get(i.getId().getPath())))
+                                    .forEach(i -> output.accept(i.get()));
+                        }
+                    })
                     .build());
 }

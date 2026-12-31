@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BBB"
+  ],
+  "key": {
+    "B": {
+      "item": "mechanica:orange_painted_sheet"
+    }
+  },
+  "result": {
+    "id": "mechanica:orange_painted_sheet_slab",
+    "count": 6
+  }
+}

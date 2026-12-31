@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "mechanica:block/barn_planks_slab"
+    },
+    "type=top": {
+      "model": "mechanica:block/barn_planks_slab_top"
+    },
+    "type=double": {
+      "model": "mechanica:block/barn_planks"
+    }
+  }
+}

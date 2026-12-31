@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=z": {
+      "model": "mechanica:block/asphalt_line"
+    },
+    "axis=x": {
+      "model": "mechanica:block/asphalt_line",
+      "y": 90
+    }
+  }
+}

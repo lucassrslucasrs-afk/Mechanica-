@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "mechanica:block/radiator_grille_front",
+    "side": "mechanica:block/radiator_grille_side",
+    "top": "mechanica:block/radiator_grille_top"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BBB"
+  ],
+  "key": {
+    "B": {
+      "item": "mechanica:copper_sheet"
+    }
+  },
+  "result": {
+    "id": "mechanica:copper_sheet_slab",
+    "count": 6
+  }
+}

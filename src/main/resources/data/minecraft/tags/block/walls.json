@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "mechanica:industrial_bricks_wall",
+    "mechanica:sooty_bricks_wall",
+    "mechanica:concrete_block_wall"
+  ]
+}

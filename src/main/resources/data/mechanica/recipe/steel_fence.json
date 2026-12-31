@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "RPR",
+    "RPR"
+  ],
+  "key": {
+    "R": {
+      "item": "mechanica:steel_rod"
+    },
+    "P": {
+      "item": "mechanica:iron_plate"
+    }
+  },
+  "result": {
+    "id": "mechanica:steel_fence",
+    "count": 6
+  }
+}

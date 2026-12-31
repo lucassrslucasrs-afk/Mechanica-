@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "mechanica:block/sooty_bricks",
+    "top": "mechanica:block/sooty_bricks",
+    "side": "mechanica:block/sooty_bricks"
+  }
+}

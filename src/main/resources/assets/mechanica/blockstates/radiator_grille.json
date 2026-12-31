@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mechanica:block/radiator_grille"
+    },
+    "facing=east": {
+      "model": "mechanica:block/radiator_grille",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mechanica:block/radiator_grille",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanica:block/radiator_grille",
+      "y": 270
+    }
+  }
+}

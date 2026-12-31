@@ -50,6 +50,7 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> FUEL_ENGINE = REGISTER.registerSimpleBlockItem(ModBlocks.FUEL_ENGINE);
 
     static {
+        com.mechanica.decoration.DecoBlocks.registerItems(REGISTER);
         REGISTER.registerSimpleBlockItem(ModBlocks.HAND_CRANK);
         REGISTER.registerSimpleBlockItem(ModBlocks.WATER_WHEEL);
         REGISTER.registerSimpleBlockItem(ModBlocks.LARGE_WATER_WHEEL);

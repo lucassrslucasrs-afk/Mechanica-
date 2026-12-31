@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "mechanica:block/steel_grate",
+    "top": "mechanica:block/steel_grate",
+    "side": "mechanica:block/steel_grate"
+  },
+  "render_type": "minecraft:cutout"
+}

@@ -1,0 +1,20 @@
+{
+ "order": 418,
+ "icon": "mechanica:gray_painted_sheet_slab",
+ "items": [
+  "mechanica:gray_painted_sheet_slab"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:gray_painted_sheet_slab[type=bottom]"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  }
+ ],
+ "stage": 9,
+ "item": "mechanica:gray_painted_sheet_slab"
+}

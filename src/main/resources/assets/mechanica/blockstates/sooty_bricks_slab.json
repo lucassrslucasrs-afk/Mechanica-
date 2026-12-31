@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "mechanica:block/sooty_bricks_slab"
+    },
+    "type=top": {
+      "model": "mechanica:block/sooty_bricks_slab_top"
+    },
+    "type=double": {
+      "model": "mechanica:block/sooty_bricks"
+    }
+  }
+}

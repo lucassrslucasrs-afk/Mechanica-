@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "RRR",
+    "RRR"
+  ],
+  "key": {
+    "R": {
+      "item": "mechanica:steel_rod"
+    }
+  },
+  "result": {
+    "id": "mechanica:steel_railing",
+    "count": 12
+  }
+}

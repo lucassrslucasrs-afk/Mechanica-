@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "B  ",
+    "BB ",
+    "BBB"
+  ],
+  "key": {
+    "B": {
+      "item": "mechanica:sooty_bricks"
+    }
+  },
+  "result": {
+    "id": "mechanica:sooty_bricks_stairs",
+    "count": 4
+  }
+}

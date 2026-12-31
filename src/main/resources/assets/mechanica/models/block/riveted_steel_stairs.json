@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "mechanica:block/riveted_steel",
+    "top": "mechanica:block/riveted_steel",
+    "side": "mechanica:block/riveted_steel"
+  }
+}
