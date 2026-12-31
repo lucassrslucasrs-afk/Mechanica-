@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * Controlador e acoplamento do motor montado: encosta na ponta do virabrequim, na linha dele, e a forca sai pelo lado
  * oposto. Guarda o combustivel e reconhece o motor ligado a ele.
  */
-public final class CombustionEngineBlock extends LitMachineBlock {
+public final class CombustionEngineBlock extends LitMachineBlock implements com.mechanica.structures.minecraft.BuiltVehicleEngine, com.mechanica.structures.minecraft.FixedMass {
     public static final MapCodec<CombustionEngineBlock> CODEC = simpleCodec(CombustionEngineBlock::new);
 
     public CombustionEngineBlock(BlockBehaviour.Properties properties) {
@@ -34,5 +34,11 @@ public final class CombustionEngineBlock extends LitMachineBlock {
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         return level.isClientSide ? null : createTickerHelper(type, ModBlockEntities.COMBUSTION_ENGINE.get(), MachineBlockEntity::serverTick);
+    }
+
+    /** So o controlador: as pecas do motor pesam por si (kg). */
+    @Override
+    public double massKg(BlockState state) {
+        return CONTROLLER_KG;
     }
 }

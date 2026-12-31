@@ -29,11 +29,21 @@ final class VehicleBlocks {
         return b != null && b.spec() instanceof EngineSize size ? size : null;
     }
 
+    /** O mesmo, contando os motores montados bloco a bloco, que guardam as medidas nos dados. */
+    static EngineSize engine(BlockState state, net.minecraft.nbt.CompoundTag data) {
+        return state.getBlock() instanceof BuiltVehicleEngine ? BuiltVehicleEngine.read(data) : engine(state);
+    }
+
+    static EngineSize engine(BlockSnapshot block) {
+        return engine(block.state(), block.data());
+    }
+
     static SortedMap<GridPos, VehicleBlock> partsOf(AssembledStructure<BlockSnapshot> structure) {
         SortedMap<GridPos, VehicleBlock> out = new TreeMap<>();
         structure.parts().forEach((pos, part) -> {
             BlockState state = part.block().state();
-            VehicleBlock block = state.getBlock() instanceof WheelBlock w ? w.vehicleBlock(state, part.block().data()) : state.getBlock() instanceof HydraulicBlock h ? h.vehicleBlock(state, part.block().data()) : state.getBlock() instanceof VehiclePart p ? p.vehicleBlock(state) : null;
+            EngineSize built = state.getBlock() instanceof BuiltVehicleEngine ? BuiltVehicleEngine.read(part.block().data()) : null;
+            VehicleBlock block = built != null ? VehicleBlock.engine(built) : state.getBlock() instanceof BuiltVehicleEngine ? null : state.getBlock() instanceof WheelBlock w ? w.vehicleBlock(state, part.block().data()) : state.getBlock() instanceof HydraulicBlock h ? h.vehicleBlock(state, part.block().data()) : state.getBlock() instanceof VehiclePart p ? p.vehicleBlock(state) : null;
             if (block != null) {
                 out.put(pos, block);
             }

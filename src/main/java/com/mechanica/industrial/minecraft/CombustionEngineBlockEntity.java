@@ -145,6 +145,18 @@ public final class CombustionEngineBlockEntity extends EngineBlockEntity impleme
     }
 
     @Override
+    protected void writeData(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.writeData(tag, registries);
+        com.mechanica.structures.minecraft.BuiltVehicleEngine.write(tag, vehicleSize(), layout.coupling() == null ? null : layout.coupling().opposite());
+    }
+
+    /** O motor como um veiculo o ve: potencia, peso, rendimento e calor pelas pecas; nulo se incompleto. */
+    private com.mechanica.structures.vehicle.EngineSize vehicleSize() {
+        return layout.valid() ? com.mechanica.structures.vehicle.EngineSize.built(com.mechanica.structures.vehicle.EngineSize.Built.COMBUSTION, EnginePerformance.watts(layout),
+                EnginePerformance.massKg(layout), layout.ignition().efficiency(), EnginePerformance.conductance(layout)) : null;
+    }
+
+    @Override
     public PanelView panel() {
         boolean ok = layout.valid();
         double omega = shaftState().omega();

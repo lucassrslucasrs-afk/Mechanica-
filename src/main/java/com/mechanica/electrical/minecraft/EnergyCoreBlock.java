@@ -26,7 +26,7 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
  * pelos cabos quando ha transmissor. Recebe o combustivel (clique com ele ou funil). Clicar diz o que reconheceu ou o que
  * falta; agachado liga e desliga.
  */
-public final class EnergyCoreBlock extends ShaftPartBlock implements WireEnd {
+public final class EnergyCoreBlock extends ShaftPartBlock implements WireEnd, com.mechanica.structures.minecraft.BuiltVehicleEngine, com.mechanica.structures.minecraft.FixedMass {
     public static final MapCodec<EnergyCoreBlock> CODEC = simpleCodec(EnergyCoreBlock::new);
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
 
@@ -104,5 +104,11 @@ public final class EnergyCoreBlock extends ShaftPartBlock implements WireEnd {
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         return level.isClientSide ? null : createTickerHelper(type, ModBlockEntities.ENERGY_CORE.get(), EnergyCoreBlockEntity::serverTick);
+    }
+
+    /** So o controlador: as pecas do motor pesam por si (kg). */
+    @Override
+    public double massKg(BlockState state) {
+        return CONTROLLER_KG;
     }
 }

@@ -502,7 +502,7 @@ public final class StructureNetwork {
         List<StructureEntity.EngineSpot> out = new ArrayList<>();
         Map<GridPos, Integer> spins = motions.spins();
         s.parts().forEach((pos, part) -> {
-            EngineSize size = VehicleBlocks.engine(part.block().state());
+            EngineSize size = VehicleBlocks.engine(part.block());
             if (size != null) {
                 out.add(new StructureEntity.EngineSpot(pos, size, front(part.block().state()), spins.getOrDefault(pos, -1)));
             }
@@ -528,9 +528,34 @@ public final class StructureNetwork {
         return out;
     }
 
+    /** As pecas de um motor montado bloco a bloco giram junto com o controlador dele, que e o que esta na transmissao. */
+    private static Map<GridPos, Integer> withEngineParts(AssembledStructure<BlockSnapshot> s, Map<GridPos, Integer> spins) {
+        Map<GridPos, Integer> out = new java.util.HashMap<>(spins);
+        s.parts().forEach((pos, part) -> {
+            Integer spin = spins.get(pos);
+            if (spin == null || !(part.block().state().getBlock() instanceof BuiltVehicleEngine)) {
+                return;
+            }
+            java.util.ArrayDeque<GridPos> open = new java.util.ArrayDeque<>(List.of(pos));
+            java.util.Set<GridPos> seen = new java.util.HashSet<>(List.of(pos));
+            while (!open.isEmpty() && seen.size() < 400) {
+                GridPos p = open.poll();
+                for (Direction d : Direction.values()) {
+                    GridPos next = new GridPos(p.x() + d.getStepX(), p.y() + d.getStepY(), p.z() + d.getStepZ());
+                    AssembledStructure.Part<BlockSnapshot> n = s.parts().get(next);
+                    if (n != null && seen.add(next) && com.mechanica.industrial.minecraft.EngineParts.isPart(n.block().state().getBlock())) {
+                        out.putIfAbsent(next, spin);
+                        open.add(next);
+                    }
+                }
+            }
+        });
+        return out;
+    }
+
     /** Blocos com pelo menos um lado a mostra. */
     private static List<StructureEntity.VisibleBlock> visible(AssembledStructure<BlockSnapshot> s, VehicleMotions motions) {
-        Map<GridPos, Integer> spins = motions.spins();
+        Map<GridPos, Integer> spins = withEngineParts(s, motions.spins());
         Map<GridPos, Integer> turns = motions.turns();
         Map<GridPos, Integer> springs = motions.springs();
         List<StructureEntity.VisibleBlock> out = new ArrayList<>();

@@ -664,6 +664,26 @@ class VehicleBuilderTest {
         assertThrows(IllegalArgumentException.class, () -> new VehicleBlock(Kind.ENGINE, null, false, WheelSpec.DEFAULT));
     }
 
+    @Test
+    void builtEnginesDriveLikeTheOthers() {
+        EngineSize v8 = EngineSize.built(EngineSize.Built.COMBUSTION, 160_000.0, 1_900.0, 0.36, 2_040.0);
+        EngineSize motor = EngineSize.built(EngineSize.Built.ELECTRIC, 36_000.0, 900.0, 0.88, 0.0);
+        assertEquals(v8, EngineSize.built(EngineSize.Built.COMBUSTION, 160_000.0, 1_900.0, 0.36, 2_040.0)); // mesmas medidas, mesmo motor
+        assertFalse(v8.equals(EngineSize.HEAVY));
+        assertTrue(v8.needsCare() && !v8.electric() && v8.tank() >= 64);
+        assertTrue(motor.electric() && motor.volts() == 480.0 && !motor.jet() && !motor.plasma());
+        assertTrue(v8.compareTo(EngineSize.ASSEMBLED) > 0 && motor.compareTo(EngineSize.COMPACT) < 0);
+        assertEquals(-1, v8.ordinal());
+        assertFalse(java.util.Arrays.asList(EngineSize.values()).contains(v8));
+        Craft c = geared(spec(WheelSize.SMALL));
+        c.blocks.put(new GridPos(1, 1, 3), VehicleBlock.engine(v8));
+        double force = finished(c).built.parts().lines().get(0).maxForce();
+        assertEquals(160_000.0, c.built.parts().installedWatts(), 1.0e-6);
+        Craft small = geared(spec(WheelSize.SMALL));
+        small.blocks.put(new GridPos(1, 1, 3), VehicleBlock.engine(EngineSize.COMPACT));
+        assertEquals(1.6, force / finished(small).built.parts().lines().get(0).maxForce(), 1.0e-9); // 160 kW contra 100 kW
+    }
+
     /** Chao plano com um degrau de 1 bloco 8 m a frente. */
     private static final TerrainView STEP = new TerrainView() {
         @Override

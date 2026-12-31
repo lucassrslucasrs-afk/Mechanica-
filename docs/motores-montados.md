@@ -156,3 +156,20 @@ Encoste o painel industrial em qualquer controlador montado e clique. A tela ped
 - Adaptador para o Create: não dá para fazer sem colocar o Create como dependência de compilação, e eu não consigo testá-lo aqui.
 - Animações novas (pistões, pás, ventiladores) e luzes indicadoras nos controladores.
 - Desgaste por peça no motor a combustão.
+
+# Motores montados nos veículos
+
+Monte o motor no chão, confira no controlador que ele foi reconhecido e monte o veículo em volta (eixo, câmbio, rodas ou hélice no lado de saída do eixo).
+
+| Motor | No veículo |
+|---|---|
+| Combustão | potência e rendimento das peças; esquenta como os motores por peças (arrefecedores contam como resfriamento próprio, radiadores do veículo ajudam) |
+| Elétrico | gasta das baterias do veículo, como os motores elétricos por peças |
+| Turbina a vapor ou pistões | queima o combustível do veículo; caldeira e ciclo deixam chegar ao eixo uns 20% do rendimento da turbina |
+| Turbina a gás | queima o combustível do veículo, com o rendimento da turbina |
+| Núcleos | entregam a potência de saída; no veículo também gastam o combustível do veículo |
+| Turbina hidráulica | não serve: andando não há queda d'água |
+
+- O eixo sai pelo mesmo lado que no chão. Saídas extras do motor elétrico e o transmissor dos núcleos não contam no veículo.
+- As peças pesam o que valem (um cilindro 140 kg, um rotor 150 kg...). O controlador pesa 80 kg.
+- Precisa de tanque de combustível do veículo para os que queimam combustível, e de baterias para o elétrico.

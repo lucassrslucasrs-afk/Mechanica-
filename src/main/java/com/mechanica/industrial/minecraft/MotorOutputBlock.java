@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** Saida extra do motor eletrico montado: na outra ponta do rotor, na linha dele, solta parte da forca para fora. */
-public final class MotorOutputBlock extends ShaftPartBlock {
+public final class MotorOutputBlock extends ShaftPartBlock implements com.mechanica.structures.minecraft.FixedMass {
     public static final MapCodec<MotorOutputBlock> CODEC = simpleCodec(MotorOutputBlock::new);
 
     public MotorOutputBlock(BlockBehaviour.Properties properties) {
@@ -31,5 +31,10 @@ public final class MotorOutputBlock extends ShaftPartBlock {
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         return level.isClientSide ? null : createTickerHelper(type, ModBlockEntities.MOTOR_OUTPUT.get(), MotorOutputBlockEntity::serverTick);
+    }
+
+    @Override
+    public double massKg(BlockState state) {
+        return 60.0;
     }
 }

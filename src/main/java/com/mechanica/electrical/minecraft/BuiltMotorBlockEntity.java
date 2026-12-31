@@ -381,6 +381,9 @@ public final class BuiltMotorBlockEntity extends ShaftNodeBlockEntity implements
         tag.putDouble("limit", limit);
         tag.putInt("priority", priority);
         com.mechanica.industrial.minecraft.PanelText.save(tag, "wear", wear);
+        com.mechanica.structures.minecraft.BuiltVehicleEngine.write(tag, layout.valid() ? com.mechanica.structures.vehicle.EngineSize.built(
+                com.mechanica.structures.vehicle.EngineSize.Built.ELECTRIC, MotorPerformance.ratedWatts(layout), MotorPerformance.massKg(layout), MotorPerformance.efficiency(layout), 0.0)
+                : null, layout.coupling() == null ? null : layout.coupling().opposite());
     }
 
     @Override

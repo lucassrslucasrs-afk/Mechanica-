@@ -140,14 +140,28 @@ public final class Soundscape {
     }
 
     private static Noise noise(EngineSize size) {
-        return switch (size) {
-            case ELECTRIC_COPPER, ELECTRIC_MAGNET, LARGE_ELECTRIC_COPPER, LARGE_ELECTRIC_MAGNET -> Noise.ENGINE_ELECTRIC;
-            case COMPACT, ASSEMBLED -> Noise.ENGINE_COMPACT;
-            case STANDARD, V_BLOCK -> Noise.ENGINE;
-            case HEAVY, INDUSTRIAL, MARINE -> Noise.ENGINE_HEAVY;
-            case JET, TURBOFAN -> Noise.JET;
-            case THRUSTER, LARGE_THRUSTER, REACTOR -> Noise.PLASMA;
-        };
+        if (size.builtFamily() != null) { // montados bloco a bloco
+            return switch (size.builtFamily()) {
+                case ELECTRIC -> Noise.ENGINE_ELECTRIC;
+                case COMBUSTION -> size.watts() < 150_000.0 ? Noise.ENGINE_COMPACT : size.watts() < 500_000.0 ? Noise.ENGINE : Noise.ENGINE_HEAVY;
+                case STEAM -> Noise.ENGINE_HEAVY;
+                case GAS -> Noise.JET;
+                case CORE -> Noise.PLASMA;
+            };
+        }
+        if (size.motor() != null) {
+            return Noise.ENGINE_ELECTRIC;
+        }
+        if (size == EngineSize.COMPACT || size == EngineSize.ASSEMBLED) {
+            return Noise.ENGINE_COMPACT;
+        }
+        if (size == EngineSize.STANDARD || size == EngineSize.V_BLOCK) {
+            return Noise.ENGINE;
+        }
+        if (size == EngineSize.JET || size == EngineSize.TURBOFAN) {
+            return Noise.JET;
+        }
+        return size.thrust() > 0.0 || size == EngineSize.REACTOR ? Noise.PLASMA : Noise.ENGINE_HEAVY;
     }
 
     private static void add(StructureEntity vehicle, Noise noise, GridPos pos, double rate, Vec3 ear, List<VoicePicker.Source> out) {

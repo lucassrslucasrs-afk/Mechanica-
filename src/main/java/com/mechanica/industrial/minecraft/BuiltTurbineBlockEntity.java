@@ -412,6 +412,19 @@ public final class BuiltTurbineBlockEntity extends ShaftNodeBlockEntity implemen
         tag.putBoolean("protect", protect);
         tag.putDouble("limit", limit);
         PanelText.save(tag, "wear", wear);
+        com.mechanica.structures.minecraft.BuiltVehicleEngine.write(tag, vehicleSize(), layout.coupling() == null ? null : layout.coupling().opposite());
+    }
+
+    /** Num veiculo: a vapor e a gas queimam o combustivel do veiculo; a hidraulica nao tem queda d'agua andando. */
+    private com.mechanica.structures.vehicle.EngineSize vehicleSize() {
+        if (!layout.valid() || layout.kind() == TurbineKind.HYDRAULIC) {
+            return null;
+        }
+        double mass = layout.blocks().values().stream().mapToDouble(TurbinePart::massKg).sum();
+        boolean steam = layout.kind().steam();
+        // a vapor: a caldeira e o ciclo deixam chegar ao eixo so uns 20% do que a turbina aproveita do vapor
+        return com.mechanica.structures.vehicle.EngineSize.built(steam ? com.mechanica.structures.vehicle.EngineSize.Built.STEAM : com.mechanica.structures.vehicle.EngineSize.Built.GAS,
+                TurbinePerformance.shaftWatts(layout, 0), mass, TurbinePerformance.efficiency(layout) * (steam ? 0.2 : 1.0), 0.0);
     }
 
     @Override

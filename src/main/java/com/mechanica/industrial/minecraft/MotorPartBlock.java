@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
  * Peca do motor eletrico montado: um bloco comum, com a funcao dele. Fica virado para o lado clicado; o jogo so olha onde ele esta
  * e no que encosta, entao a direcao e so para o desenho.
  */
-public final class MotorPartBlock extends Block {
+public final class MotorPartBlock extends Block implements com.mechanica.structures.minecraft.FixedMass {
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
     private final MotorPart part;
 
@@ -42,5 +42,11 @@ public final class MotorPartBlock extends Block {
     @Override
     protected BlockState rotate(BlockState state, Rotation rotation) {
         return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+    }
+
+    /** Peso da peca de verdade, nao de um bloco macico de aco: conta num veiculo. */
+    @Override
+    public double massKg(BlockState state) {
+        return part.massKg();
     }
 }

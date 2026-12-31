@@ -63,7 +63,7 @@ final class VehicleStores {
         Map<GridPos, Double> radiators = new HashMap<>();
         Map<GridPos, EngineSize> motors = new LinkedHashMap<>();
         structure.parts().forEach((pos, p) -> {
-            EngineSize size = VehicleBlocks.engine(p.block().state());
+            EngineSize size = VehicleBlocks.engine(p.block());
             if (size != null && size.electric()) {
                 motors.put(pos, size);
             } else if (size != null) {
@@ -131,8 +131,8 @@ final class VehicleStores {
         }
         for (GeneratorSet s : sets) {
             if (s.generators().contains(generator)) {
-                double all = s.generators().stream().mapToDouble(p -> VehicleBlocks.engine(structure.parts().get(p).block().state()).watts()).sum();
-                return watts(s.engines()) * VehicleBlocks.engine(structure.parts().get(generator).block().state()).watts() / all;
+                double all = s.generators().stream().mapToDouble(p -> VehicleBlocks.engine(structure.parts().get(p).block()).watts()).sum();
+                return watts(s.engines()) * VehicleBlocks.engine(structure.parts().get(generator).block()).watts() / all;
             }
         }
         return 0.0;

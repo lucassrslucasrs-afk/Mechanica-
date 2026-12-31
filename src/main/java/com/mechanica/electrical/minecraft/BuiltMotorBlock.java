@@ -25,7 +25,7 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
  * Controlador do motor eletrico montado: encosta na ponta do rotor, na linha dele, e a forca sai pelo lado oposto. Recebe a
  * rede por cabos em qualquer lado. Clicar diz o motor reconhecido ou o que falta; agachado liga e desliga.
  */
-public final class BuiltMotorBlock extends ShaftPartBlock implements WireEnd {
+public final class BuiltMotorBlock extends ShaftPartBlock implements WireEnd, com.mechanica.structures.minecraft.BuiltVehicleEngine, com.mechanica.structures.minecraft.FixedMass {
     public static final MapCodec<BuiltMotorBlock> CODEC = simpleCodec(BuiltMotorBlock::new);
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
 
@@ -80,5 +80,11 @@ public final class BuiltMotorBlock extends ShaftPartBlock implements WireEnd {
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         return level.isClientSide ? null : createTickerHelper(type, ModBlockEntities.BUILT_MOTOR.get(), BuiltMotorBlockEntity::serverTick);
+    }
+
+    /** So o controlador: as pecas do motor pesam por si (kg). */
+    @Override
+    public double massKg(BlockState state) {
+        return CONTROLLER_KG;
     }
 }

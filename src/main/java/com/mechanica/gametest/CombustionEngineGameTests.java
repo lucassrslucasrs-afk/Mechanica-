@@ -154,6 +154,38 @@ public final class CombustionEngineGameTests {
         return ModBlocks.CORE_PARTS.get(part).get().defaultBlockState();
     }
 
+    /** O mesmo diesel montado vira o motor de um veiculo: a montagem reconhece a potencia que as pecas dao. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 400)
+    public static void builtEngineIsAVehicleEngine(GameTestHelper helper) {
+        BlockPos controller = new BlockPos(2, Y, Z);
+        helper.setBlock(controller, ModBlocks.COMBUSTION_ENGINE.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
+        for (int x = 3; x <= 6; x++) {
+            part(helper, new BlockPos(x, Y, Z), EnginePart.CRANKSHAFT, Direction.EAST);
+            part(helper, new BlockPos(x, Y + 1, Z), EnginePart.CYLINDER, Direction.UP);
+            part(helper, new BlockPos(x, Y + 2, Z), EnginePart.DIESEL_HEAD, Direction.UP);
+        }
+        part(helper, new BlockPos(3, Y + 3, Z), EnginePart.INTAKE, Direction.UP);
+        part(helper, new BlockPos(4, Y + 3, Z), EnginePart.EXHAUST, Direction.UP);
+        part(helper, new BlockPos(2, Y - 1, Z), EnginePart.FUEL_TANK, Direction.DOWN);
+        part(helper, new BlockPos(3, Y - 1, Z), EnginePart.STARTER, Direction.DOWN);
+        part(helper, new BlockPos(5, Y - 1, Z), EnginePart.COOLER, Direction.DOWN);
+        helper.runAfterDelay(60, () -> {
+            CombustionEngineBlockEntity engine = (CombustionEngineBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(controller));
+            helper.assertTrue(engine.layout() != null && engine.layout().valid(), "motor nao reconhecido");
+            double expected = com.mechanica.industrial.combustion.EnginePerformance.watts(engine.layout());
+            com.mechanica.structures.minecraft.StructureManager manager = com.mechanica.structures.minecraft.StructureManager.get(helper.getLevel());
+            com.mechanica.structures.assembly.AssemblyResult<com.mechanica.structures.minecraft.BlockSnapshot> made = manager.assemble(
+                    com.mechanica.structures.selection.SelectionRequest.of(com.mechanica.structures.minecraft.LevelStructureView.toGridPos(helper.absolutePos(controller)),
+                            com.mechanica.structures.selection.SelectionMode.CONNECTED,
+                            com.mechanica.structures.selection.StructureLimits.of(com.mechanica.config.MechanicaConfig.serverSettings())));
+            helper.assertTrue(made.structure() != null, "montagem: " + made.status());
+            double watts = manager.installedWatts(made.structure().id());
+            manager.disassemble(made.structure().id());
+            helper.assertTrue(Math.abs(watts - expected) < 1.0, "o veiculo viu " + watts + " W, as pecas dao " + expected + " W");
+            helper.succeed();
+        });
+    }
+
     private static double omega(GameTestHelper helper, BlockPos pos) {
         return helper.getLevel().getBlockEntity(helper.absolutePos(pos)) instanceof ShaftNodeBlockEntity part ? Math.abs(part.shaftState().omega()) : 0;
     }

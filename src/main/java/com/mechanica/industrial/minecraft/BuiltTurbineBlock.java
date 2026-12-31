@@ -29,7 +29,7 @@ import net.minecraft.world.phys.BlockHitResult;
  * oposto. Na turbina a gas recebe os galoes (clique com o galao ou funil). Clicar diz o que reconheceu ou o que falta;
  * agachado liga e desliga.
  */
-public final class BuiltTurbineBlock extends ShaftPartBlock {
+public final class BuiltTurbineBlock extends ShaftPartBlock implements com.mechanica.structures.minecraft.BuiltVehicleEngine, com.mechanica.structures.minecraft.FixedMass {
     public static final MapCodec<BuiltTurbineBlock> CODEC = simpleCodec(BuiltTurbineBlock::new);
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
 
@@ -101,5 +101,11 @@ public final class BuiltTurbineBlock extends ShaftPartBlock {
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         return level.isClientSide ? null : createTickerHelper(type, ModBlockEntities.BUILT_TURBINE.get(), BuiltTurbineBlockEntity::serverTick);
+    }
+
+    /** So o controlador: as pecas do motor pesam por si (kg). */
+    @Override
+    public double massKg(BlockState state) {
+        return CONTROLLER_KG;
     }
 }

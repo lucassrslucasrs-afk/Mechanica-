@@ -400,6 +400,10 @@ public final class EnergyCoreBlockEntity extends ShaftNodeBlockEntity implements
         tag.put("fuel", fuel.serializeNBT(registries));
         tag.putBoolean("protect", protect);
         com.mechanica.industrial.minecraft.PanelText.save(tag, "wear", wear);
+        double mass = layout.parts().entrySet().stream().mapToDouble(e -> e.getValue() * (e.getKey().core() != null ? 150.0 : 90.0)).sum();
+        com.mechanica.structures.minecraft.BuiltVehicleEngine.write(tag, layout.valid() && CorePerformance.outputWatts(layout) > 0.0 ? com.mechanica.structures.vehicle.EngineSize.built(
+                com.mechanica.structures.vehicle.EngineSize.Built.CORE, CorePerformance.outputWatts(layout), mass, layout.kind().efficiency(), 0.0) : null,
+                LevelStructureView.toFace(getBlockState().getValue(EnergyCoreBlock.FACING).getOpposite()));
     }
 
     @Override

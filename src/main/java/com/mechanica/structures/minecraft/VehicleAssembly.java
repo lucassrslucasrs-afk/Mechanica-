@@ -69,7 +69,7 @@ final class VehicleAssembly {
         manager.boardWhenReady(r.structure().id(), player);
         VehicleBuilder.Advice advice = manager.advice(r.structure().id());
         boolean machine = r.structure().parts().values().stream().anyMatch(p -> p.block().state().getBlock() instanceof FuelEngineBlock || p.block().state().getBlock() instanceof ElectricMotorBlock);
-        boolean engine = r.structure().parts().values().stream().anyMatch(p -> VehicleBlocks.engine(p.block().state()) != null);
+        boolean engine = r.structure().parts().values().stream().anyMatch(p -> VehicleBlocks.engine(p.block()) != null);
         if (!engine && r.structure().parts().values().stream().anyMatch(p -> p.block().state().getBlock() instanceof VehicleEngineBlock || p.block().state().getBlock() instanceof AssembledMotorBlock)) {
             return Component.translatable("vehicle.mechanica.advice.unfinished_engine");
         }

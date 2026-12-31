@@ -692,6 +692,12 @@ public final class StructureManager {
         return true;
     }
 
+    /** Potencia dos motores que o veiculo reconheceu (W); zero se nao e um veiculo. Para os testes no jogo. */
+    public double installedWatts(UUID id) {
+        Active a = active.get(id);
+        return a == null || a.vehicle == null ? 0.0 : a.vehicle.parts().installedWatts();
+    }
+
     public VehicleBuilder.Advice advice(UUID id) {
         Active a = active.get(id);
         VehicleBuilder.Advice joints = a.built == null ? VehicleBuilder.Advice.NONE : VehicleBuilder.joints(a.built, a.limbs, a.arms);
