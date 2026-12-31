@@ -1404,6 +1404,7 @@ final class Garage {
             y.put("vehicle_frame", 3, left, 1);
         }
         y.put(facing("marine_engine", Direction.NORTH), 3, 0, 2);
+        y.put(net.minecraft.world.level.block.Blocks.OAK_PLANKS.defaultBlockState(), -1, 0, 1); // contrapeso no nariz: o motor fica atras do rotor
         if (y.level().getBlockEntity(y.at(3, 0, 2)) instanceof Operable tank) {
             tank.useItem(new ItemStack(Items.COAL, 64), y.player());
         }
