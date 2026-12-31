@@ -99,6 +99,21 @@ public final class ExoHud {
             }
         }
         add(lines, colors, Component.literal(pieces.toString().trim()), bad ? WARN : DIM);
+        com.mechanica.exoarmor.equipment.ExoMechState mech = ExoStacks.mech(chest);
+        add(lines, colors, Component.translatable("exoarmor.mechanica.hud.mech", Math.round(mech.watts()), Math.round(mech.legs() * 100),
+                Math.round(mech.flywheel() / com.mechanica.exoarmor.mechanics.ExoFlywheel.CAPACITY * 100)), mech.legs() < 0.5F ? WARN : TEXT);
+        float hottest = 0.0F;
+        for (ExoPiece p : worn.keySet()) {
+            hottest = Math.max(hottest, mech.kelvinOf(p.ordinal()));
+        }
+        if (mech.joint() >= 0) {
+            com.mechanica.exoarmor.mechanics.ExoJoint j = com.mechanica.exoarmor.mechanics.ExoJoint.values()[mech.joint()];
+            add(lines, colors, Component.translatable("exoarmor.mechanica.hud.joint", Component.translatable("exoarmor.mechanica.joint." + j.name().toLowerCase(java.util.Locale.ROOT)),
+                    String.format(java.util.Locale.ROOT, "%.1f", mech.torque()), Math.round(mech.rpm()), Math.round(hottest - 273.15F)), DIM);
+        }
+        if (hottest > com.mechanica.exoarmor.mechanics.ExoActuators.DERATE_START) {
+            add(lines, colors, Component.translatable("exoarmor.mechanica.hud.hot", Math.round(hottest - 273.15F)), ALERT);
+        }
         if (ExoPower.on(power.mask(), ExoLoad.THERMAL)) {
             float biome = mc.level.getBiome(mc.player.blockPosition()).value().getBaseTemperature();
             int celsius = Math.round(biome * 25.0F); // escala do jogo: 0,8 (planicie) ~ 20 C, 2,0 (deserto) ~ 50 C

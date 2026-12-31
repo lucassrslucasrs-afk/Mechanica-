@@ -101,6 +101,8 @@ public class ExoArmorItem extends ArmorItem {
             tooltip.add(cell == null ? Component.translatable("exoarmor.mechanica.no_battery").withStyle(ChatFormatting.DARK_GRAY)
                     : Component.translatable("exoarmor.mechanica.battery", Component.translatable("block.mechanica." + com.mechanica.electrical.minecraft.BatteryBlock.id(cell.tier())),
                             Math.round(com.mechanica.electrical.storage.Battery.stateOfCharge(cell.tier().spec(), cell.state()) * 100), Math.round(cell.massKg())).withStyle(ChatFormatting.GRAY));
+            tooltip.add(Component.translatable("exoarmor.mechanica.flywheel", Math.round(ExoStacks.mech(stack).flywheel() / 1000.0),
+                    Math.round(com.mechanica.exoarmor.mechanics.ExoFlywheel.CAPACITY / 1000.0)).withStyle(ChatFormatting.DARK_GRAY));
             tooltip.add(Component.translatable("exoarmor.mechanica.profile", Component.translatable("exoarmor.mechanica.profile." + ExoStacks.settings(stack).profile().id())).withStyle(ChatFormatting.DARK_GRAY));
         }
     }

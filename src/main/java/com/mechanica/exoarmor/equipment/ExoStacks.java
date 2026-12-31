@@ -43,6 +43,10 @@ public final class ExoStacks {
         }
     }
 
+    public static ExoMechState mech(ItemStack chest) {
+        return chest.getOrDefault(com.mechanica.registry.ModDataComponents.EXO_MECH.get(), ExoMechState.IDLE);
+    }
+
     public static ExoSettings settings(ItemStack chest) {
         return chest.getOrDefault(ModDataComponents.EXO_SETTINGS.get(), ExoSettings.DEFAULT);
     }

@@ -327,6 +327,7 @@
     "mechanica:corrugated_iron_slab",
     "mechanica:feed_sacks",
     "mechanica:steel_fence",
-    "mechanica:oil_drum"
+    "mechanica:oil_drum",
+    "mechanica:exo_charger"
   ]
 }

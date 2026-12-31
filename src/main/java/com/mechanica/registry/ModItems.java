@@ -175,6 +175,7 @@ public final class ModItems {
         REGISTER.registerSimpleBlockItem(ModBlocks.FLUID_PIPE);
         REGISTER.registerSimpleBlockItem(ModBlocks.FLUID_VALVE);
         REGISTER.registerSimpleBlockItem(ModBlocks.FLUID_PUMP);
+        REGISTER.registerSimpleBlockItem(ModBlocks.EXO_CHARGER);
         REGISTER.registerSimpleBlockItem(ModBlocks.STEAM_PIPE);
         REGISTER.registerSimpleBlockItem(ModBlocks.BOILER);
         REGISTER.registerSimpleBlockItem(ModBlocks.STEAM_TURBINE);

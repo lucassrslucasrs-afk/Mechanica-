@@ -28,13 +28,27 @@ public final class ExoElectrics {
      * @return o novo estado da bateria, o plano e quanto da recuperacao entrou
      */
     public static Step step(BatteryTier tier, BatteryState battery, Set<ExoLoad> wanted, ExoProfile profile, double regenJoules, double dt) {
+        return step(tier, battery, wanted, profile, regenJoules, dt, 0.0);
+    }
+
+    /**
+     * Como acima, com os motores dos atuadores: eles ficam com o que sobra depois da eletronica, ate a parte que o perfil deixa,
+     * e nada abaixo da reserva.
+     *
+     * @param actuatorWanted watts eletricos que os atuadores pedem
+     */
+    public static Step step(BatteryTier tier, BatteryState battery, Set<ExoLoad> wanted, ExoProfile profile, double regenJoules, double dt, double actuatorWanted) {
         BatterySpec spec = tier.spec();
         double charge = Battery.stateOfCharge(spec, battery);
         double energyCap = battery.storedJoules() * spec.dischargeEfficiency() / dt;
         double regenWatts = Math.max(0.0, regenJoules) / dt;
         double available = Math.min(Battery.maxDischargePower(spec, battery), energyCap) + regenWatts; // o que chega dos geradores ja serve
         ExoPower.Plan plan = ExoPower.plan(wanted, profile, available, charge);
-        double net = plan.watts() - regenWatts; // + descarga, - carga
+        double actuators = 0.0;
+        if (plan.on().contains(ExoLoad.PROCESSOR) && charge >= profile.reserve()) { // sem processador, sem controle dos motores
+            actuators = Math.min(Math.max(0.0, actuatorWanted) * profile.actuators(), Math.max(0.0, available - plan.watts()));
+        }
+        double net = plan.watts() + actuators - regenWatts; // + descarga, - carga
         BatteryState after = battery;
         double regenIn = 0.0;
         if (net != 0.0) {
@@ -44,11 +58,12 @@ public final class ExoElectrics {
         } else {
             after = Battery.step(spec, battery, 0.0, PortMode.BIDIRECTIONAL, dt, BACK_KELVIN, 0.0).newState();
         }
-        if (net <= 0.0 && plan.watts() > 0.0) {
-            regenIn += plan.watts() * dt; // a parte da recuperacao que alimentou as cargas direto
+        if (net <= 0.0 && plan.watts() + actuators > 0.0) {
+            regenIn += (plan.watts() + actuators) * dt; // a parte da recuperacao que alimentou as cargas direto
         }
-        return new Step(after, plan, Math.min(regenIn, Math.max(0.0, regenJoules)), Battery.stateOfCharge(spec, after));
+        return new Step(after, plan, Math.min(regenIn, Math.max(0.0, regenJoules)), Battery.stateOfCharge(spec, after), actuators);
     }
 
-    public record Step(BatteryState battery, ExoPower.Plan plan, double regenUsedJoules, double charge) {}
+    /** @param actuatorWatts watts que os motores dos atuadores receberam */
+    public record Step(BatteryState battery, ExoPower.Plan plan, double regenUsedJoules, double charge, double actuatorWatts) {}
 }

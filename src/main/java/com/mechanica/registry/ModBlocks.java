@@ -181,6 +181,9 @@ public final class ModBlocks {
     public static final DeferredBlock<FluidPipeBlock> FLUID_PIPE = REGISTER.registerBlock("fluid_pipe", FluidPipeBlock::new, transmission());
     public static final DeferredBlock<FluidValveBlock> FLUID_VALVE = REGISTER.registerBlock("fluid_valve", FluidValveBlock::new, transmission());
     public static final DeferredBlock<FluidPumpBlock> FLUID_PUMP = REGISTER.registerBlock("fluid_pump", FluidPumpBlock::new, transmission());
+    /** Carregador mecanico da exoarmadura: plataforma que carrega o volante das costas pelo eixo. */
+    public static final DeferredBlock<com.mechanica.exoarmor.crafting.ExoChargerBlock> EXO_CHARGER = REGISTER.registerBlock("exo_charger",
+            com.mechanica.exoarmor.crafting.ExoChargerBlock::new, transmission());
     public static final DeferredBlock<SteamPipeBlock> STEAM_PIPE = REGISTER.registerBlock("steam_pipe", SteamPipeBlock::new, transmission());
     public static final DeferredBlock<BoilerBlock> BOILER = REGISTER.registerBlock("boiler", BoilerBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops()

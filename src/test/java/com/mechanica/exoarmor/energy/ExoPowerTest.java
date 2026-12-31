@@ -80,4 +80,15 @@ class ExoPowerTest {
         assertTrue(ExoElectrics.step(tier, empty, ALL, ExoProfile.BALANCED, 40.0, 1.0).plan().on().contains(ExoLoad.PROCESSOR), "vazia, mas o gerador segura o processador");
         assertTrue(ExoElectrics.fits(tier) && !ExoElectrics.fits(com.mechanica.electrical.storage.BatteryTier.INDUSTRIAL));
     }
+
+    @Test
+    void actuatorsGetWhatIsLeftByProfile() {
+        com.mechanica.electrical.storage.BatteryTier tier = com.mechanica.electrical.storage.BatteryTier.BASIC;
+        com.mechanica.electrical.storage.BatteryState full = new com.mechanica.electrical.storage.BatteryState(9.0e5, 298.15, 1.0, 0.0);
+        assertEquals(400.0, ExoElectrics.step(tier, full, ALL, ExoProfile.BALANCED, 0.0, 1.0, 400.0).actuatorWatts(), 1e-9);
+        assertEquals(160.0, ExoElectrics.step(tier, full, ALL, ExoProfile.ECONOMY, 0.0, 1.0, 400.0).actuatorWatts(), 1e-9); // economia: 40%
+        assertEquals(2000.0 - 39.0, ExoElectrics.step(tier, full, ALL, ExoProfile.BALANCED, 0.0, 1.0, 5000.0).actuatorWatts(), 1e-6, "limite de descarga");
+        com.mechanica.electrical.storage.BatteryState low = new com.mechanica.electrical.storage.BatteryState(1.0e5, 298.15, 1.0, 0.0);
+        assertEquals(0.0, ExoElectrics.step(tier, low, ALL, ExoProfile.BALANCED, 0.0, 1.0, 400.0).actuatorWatts(), "abaixo da reserva os motores param");
+    }
 }

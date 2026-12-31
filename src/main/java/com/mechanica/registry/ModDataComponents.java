@@ -56,6 +56,11 @@ public final class ModDataComponents {
             () -> DataComponentType.<com.mechanica.exoarmor.equipment.ExoPowerState>builder().persistent(com.mechanica.exoarmor.equipment.ExoPowerState.CODEC)
                     .networkSynchronized(com.mechanica.exoarmor.equipment.ExoPowerState.STREAM).build());
 
+    /** Volante, temperatura dos motores e ultimo resultado dos atuadores da exoarmadura. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.mechanica.exoarmor.equipment.ExoMechState>> EXO_MECH = REGISTER.register("exo_mech",
+            () -> DataComponentType.<com.mechanica.exoarmor.equipment.ExoMechState>builder().persistent(com.mechanica.exoarmor.equipment.ExoMechState.CODEC)
+                    .networkSynchronized(com.mechanica.exoarmor.equipment.ExoMechState.STREAM).build());
+
     /** Pedido escrito numa guia de transporte. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Waybill>> WAYBILL = REGISTER.register("waybill",
             () -> DataComponentType.<Waybill>builder().persistent(Waybill.CODEC).networkSynchronized(Waybill.STREAM_CODEC).build());

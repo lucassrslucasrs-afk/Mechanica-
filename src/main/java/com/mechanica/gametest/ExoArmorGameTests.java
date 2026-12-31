@@ -118,4 +118,56 @@ public final class ExoArmorGameTests {
         helper.assertTrue(back, "a bateria devia voltar ao inventario com a carga que sobrou");
         helper.succeed();
     }
+
+    private static ItemStack poweredChest() {
+        ItemStack chest = new ItemStack(ExoItems.CHESTPLATE.get());
+        ExoStacks.setArms(chest, ExoCondition.NEW);
+        ExoStacks.setCell(chest, new com.mechanica.exoarmor.equipment.ExoCell(com.mechanica.electrical.storage.BatteryTier.BASIC,
+                new com.mechanica.electrical.minecraft.PackedBattery(9.0e5, 1.0, 0.0)));
+        return chest;
+    }
+
+    /** Andando com a bateria, os motores das pernas cobrem o peso: a lentidao some, o visor ve torque e rotacao e a bateria paga. */
+    @GameTest(template = ContentGameTests.ROOM)
+    public static void motorsCarryTheWeight(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setItemSlot(EquipmentSlot.CHEST, poweredChest());
+        player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(ExoItems.LEGGINGS.get()));
+        player.setItemSlot(EquipmentSlot.FEET, new ItemStack(ExoItems.BOOTS.get()));
+        player.setOnGround(true);
+        com.mechanica.exoarmor.equipment.ExoEvents.second(player); // primeira leitura da posicao
+        double charge = ExoStacks.cell(player.getItemBySlot(EquipmentSlot.CHEST)).charge().joules();
+        player.setPos(player.getX() + 4.3, player.getY(), player.getZ());
+        com.mechanica.exoarmor.equipment.ExoEvents.second(player);
+        ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
+        com.mechanica.exoarmor.equipment.ExoMechState mech = ExoStacks.mech(chest);
+        helper.assertTrue(mech.legs() > 0.99F, "a bateria devia cobrir as pernas: " + mech.legs());
+        helper.assertTrue(mech.joint() == com.mechanica.exoarmor.mechanics.ExoJoint.KNEE.ordinal() && mech.rpm() > 80.0F && mech.torque() > 1.0F, "joelho no visor: " + mech);
+        double used = charge - ExoStacks.cell(chest).charge().joules();
+        helper.assertTrue(used > mech.watts() / 0.80, "a bateria pagou " + used + " J por " + mech.watts() + " W mecanicos");
+        helper.assertTrue(com.mechanica.exoarmor.equipment.ExoEvents.slowdown(player) < 0.01, "com os motores o peso nao devia pesar: " + com.mechanica.exoarmor.equipment.ExoEvents.slowdown(player));
+        helper.assertTrue(mech.kelvinOf(ExoPiece.LEGGINGS.ordinal()) > 0.0F, "temperatura dos motores nao gravada");
+        helper.succeed();
+    }
+
+    /** Uma manivela girando o carregador enche o volante de quem esta em cima. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * MachineGameTests.ONE_MINUTE)
+    public static void chargerFillsTheFlywheel(GameTestHelper helper) {
+        net.minecraft.core.BlockPos crank = MachineGameTests.at(2);
+        net.minecraft.core.BlockPos charger = MachineGameTests.at(3);
+        helper.setBlock(crank, com.mechanica.registry.ModBlocks.HAND_CRANK.get().defaultBlockState().setValue(com.mechanica.industrial.minecraft.HandCrankBlock.FACING, net.minecraft.core.Direction.WEST));
+        helper.setBlock(charger, com.mechanica.registry.ModBlocks.EXO_CHARGER.get());
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        net.minecraft.core.BlockPos top = helper.absolutePos(charger.above());
+        player.teleportTo(top.getX() + 0.5, top.getY(), top.getZ() + 0.5);
+        player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ExoItems.CHESTPLATE.get()));
+        helper.onEachTick(() -> {
+            ((com.mechanica.industrial.minecraft.HandCrankBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(crank))).turn(false);
+            player.teleportTo(top.getX() + 0.5, top.getY(), top.getZ() + 0.5);
+        });
+        helper.succeedWhen(() -> {
+            float fly = ExoStacks.mech(player.getItemBySlot(EquipmentSlot.CHEST)).flywheel();
+            helper.assertTrue(fly > 200.0F, "o volante tem " + fly + " J");
+        });
+    }
 }
