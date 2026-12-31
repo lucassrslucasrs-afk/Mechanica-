@@ -68,3 +68,36 @@ Todos os cilindros para cima: em linha. Para baixo: invertido. Deitados: horizon
 - Divisão de força ajustável entre as saídas (é sempre igual).
 - Tela própria do controlador (módulo 5).
 - Animação do rotor girando dentro do motor.
+
+# Turbinas e máquina a vapor montadas (módulo 3)
+
+Um controlador só, na ponta do rotor. A alimentação e o que gira o rotor decidem o tipo:
+
+| Alimentação | Pás | Pistões |
+|---|---|---|
+| Câmara de vapor | Turbina a vapor (rotor a 3000 RPM) | Máquina a vapor (300 RPM) |
+| Tomada d'água | Turbina hidráulica (500 RPM) | não serve |
+| Câmara de combustão | Turbina a gás (6000 RPM) | não serve |
+
+Todas têm redutor embutido: o eixo do mundo gira a 240 RPM no melhor ponto, o regulador fecha entre 260 e 300 RPM e a máquina desarma acima de 420 RPM.
+
+## Regras
+
+- Rotor em fila reta; pás do lado (até 4 por bloco) ou pistões (até 2 por bloco), nunca os dois.
+- Carcaça: 1 a cada 4 pás. Distribuidor: 1 a cada 4 pistões.
+- Vapor precisa de regulador de pressão.
+- Só uma alimentação por máquina.
+- Estágios = blocos de rotor com pás ou pistões.
+
+## Contas
+
+- Vapor: 0,05 kg/s por conjunto de pás, 0,035 kg/s por pistão. Usa a física de vapor que já existia (caldeira a 25 bar, escape no ar ou no condensador). Várias caldeiras dividem os bocais.
+- Rendimento: turbina a vapor 62% + 6% por estágio extra (até 88%); pistões 55% + 10% por câmara de expansão (até 2); hidráulica 75% + 4% por estágio (até 92%); gás 26% + 3% por estágio (até 40%).
+- Hidráulica: potência = 1000 × 9,81 × altura da coluna (até 32) × 0,05 m³/s por pás × rendimento.
+- Gás: 12 kW por conjunto de pás; queima galões a potência ÷ (rendimento × poder calorífico). 12% do calor vai para a carcaça: cada carcaça tira 3 kW, cada refrigeração 15 kW; sem o bastante, a potência cai na mesma proporção.
+
+## O que ainda não tem (módulo 3)
+
+- A água da turbina hidráulica não é gasta nem precisa de saída: só conta a altura da coluna.
+- Geradores auxiliares, controladores adicionais e alimentação elétrica do controlador (módulo 5).
+- Animação das pás girando.

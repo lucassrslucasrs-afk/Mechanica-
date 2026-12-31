@@ -16,6 +16,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -73,6 +74,44 @@ public final class CombustionEngineGameTests {
                 helper.succeed();
             }
         });
+    }
+
+    /** Turbina hidraulica montada: a coluna de agua em cima da tomada gira o eixo; tirar as pas a para. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 1200)
+    public static void builtHydraulicTurbineTurnsWithAWaterColumn(GameTestHelper helper) {
+        BlockPos controller = new BlockPos(2, Y, Z);
+        BlockPos output = new BlockPos(1, Y, Z);
+        BlockPos rotor = new BlockPos(3, Y, Z);
+        helper.setBlock(controller, ModBlocks.BUILT_TURBINE.get().defaultBlockState().setValue(com.mechanica.industrial.minecraft.BuiltTurbineBlock.FACING, Direction.NORTH));
+        helper.setBlock(output, ModBlocks.SHAFT.get().defaultBlockState().setValue(AxisPartBlock.AXIS, Direction.Axis.X));
+        helper.setBlock(rotor, turbine(com.mechanica.industrial.turbine.TurbinePart.ROTOR));
+        helper.setBlock(rotor.above(), turbine(com.mechanica.industrial.turbine.TurbinePart.BLADES));
+        helper.setBlock(rotor.below(), turbine(com.mechanica.industrial.turbine.TurbinePart.BLADES));
+        helper.setBlock(rotor.above(2), turbine(com.mechanica.industrial.turbine.TurbinePart.CASING));
+        BlockPos intake = rotor.south();
+        helper.setBlock(intake, turbine(com.mechanica.industrial.turbine.TurbinePart.WATER_INTAKE));
+        for (int h = 1; h <= 4; h++) {
+            helper.setBlock(intake.above(h), net.minecraft.world.level.block.Blocks.WATER);
+        }
+        boolean[] cut = {false};
+        helper.onEachTick(() -> {
+            if (!(helper.getLevel().getBlockEntity(helper.absolutePos(controller)) instanceof com.mechanica.industrial.minecraft.BuiltTurbineBlockEntity turbine)) {
+                return;
+            }
+            if (!cut[0] && turbine.layout().valid() && omega(helper, output) > 10) {
+                helper.assertTrue(turbine.layout().kind() == com.mechanica.industrial.turbine.TurbineKind.HYDRAULIC, "esperava hidraulica: " + turbine.layout().kind());
+                helper.assertTrue(turbine.head() >= 4, "queda de " + turbine.head());
+                helper.setBlock(rotor.above(), net.minecraft.world.level.block.Blocks.AIR);
+                helper.setBlock(rotor.below(), net.minecraft.world.level.block.Blocks.AIR);
+                cut[0] = true;
+            } else if (cut[0] && !turbine.layout().valid()) {
+                helper.succeed();
+            }
+        });
+    }
+
+    private static BlockState turbine(com.mechanica.industrial.turbine.TurbinePart part) {
+        return ModBlocks.TURBINE_PARTS.get(part).get().defaultBlockState();
     }
 
     private static double omega(GameTestHelper helper, BlockPos pos) {

@@ -406,6 +406,20 @@ public final class ModBlocks {
         }
     }
 
+    /** Turbina ou maquina a vapor montada bloco a bloco: o controlador e uma peca de cada tipo. */
+    public static final DeferredBlock<com.mechanica.industrial.minecraft.BuiltTurbineBlock> BUILT_TURBINE = REGISTER.registerBlock("built_turbine",
+            com.mechanica.industrial.minecraft.BuiltTurbineBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops());
+    public static final java.util.Map<com.mechanica.industrial.turbine.TurbinePart, DeferredBlock<com.mechanica.industrial.minecraft.TurbinePartBlock>> TURBINE_PARTS =
+            new java.util.EnumMap<>(com.mechanica.industrial.turbine.TurbinePart.class);
+
+    static {
+        for (com.mechanica.industrial.turbine.TurbinePart part : com.mechanica.industrial.turbine.TurbinePart.values()) {
+            TURBINE_PARTS.put(part, REGISTER.registerBlock("turbine_" + part.name().toLowerCase(java.util.Locale.ROOT), p -> new com.mechanica.industrial.minecraft.TurbinePartBlock(part, p),
+                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops()));
+        }
+    }
+
     /** Motor eletrico montado bloco a bloco: o controlador, a saida extra e uma peca de cada tipo. */
     public static final DeferredBlock<com.mechanica.electrical.minecraft.BuiltMotorBlock> BUILT_MOTOR = REGISTER.registerBlock("built_motor",
             com.mechanica.electrical.minecraft.BuiltMotorBlock::new,

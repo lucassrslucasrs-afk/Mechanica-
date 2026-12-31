@@ -1,0 +1,85 @@
+{
+ "order": 13,
+ "icon": "mechanica:built_turbine",
+ "items": [
+  "mechanica:built_turbine",
+  "mechanica:turbine_rotor",
+  "mechanica:turbine_blades",
+  "mechanica:turbine_casing",
+  "mechanica:turbine_steam_inlet",
+  "mechanica:turbine_regulator",
+  "mechanica:turbine_piston",
+  "mechanica:turbine_distributor",
+  "mechanica:turbine_expansion_chamber",
+  "mechanica:turbine_water_intake",
+  "mechanica:turbine_combustor",
+  "mechanica:turbine_cooling"
+ ],
+ "steps": [
+  {
+   "yaw": 215,
+   "add": {
+    "-1 0 0": "mechanica:shaft[axis=x]",
+    "0 0 0": "mechanica:built_turbine[facing=south]",
+    "1 0 0": "mechanica:turbine_rotor[facing=east]",
+    "2 0 0": "mechanica:turbine_rotor[facing=east]",
+    "3 0 0": "mechanica:turbine_rotor[facing=east]"
+   },
+   "turn": {
+    "-1 0 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "1 0 0",
+    "2 0 0",
+    "3 0 0"
+   ]
+  },
+  {
+   "yaw": 215,
+   "add": {
+    "1 -1 0": "mechanica:turbine_blades[facing=down]",
+    "1 1 0": "mechanica:turbine_blades[facing=up]",
+    "1 2 0": "mechanica:turbine_casing[facing=up]",
+    "2 -1 0": "mechanica:turbine_blades[facing=down]",
+    "2 1 0": "mechanica:turbine_blades[facing=up]",
+    "3 -1 0": "mechanica:turbine_blades[facing=down]",
+    "3 1 0": "mechanica:turbine_blades[facing=up]",
+    "3 2 0": "mechanica:turbine_casing[facing=up]"
+   },
+   "mark": [
+    "1 1 0",
+    "2 1 0",
+    "3 1 0",
+    "1 -1 0",
+    "2 -1 0",
+    "3 -1 0",
+    "1 2 0",
+    "3 2 0"
+   ]
+  },
+  {
+   "yaw": 215,
+   "add": {
+    "1 0 1": "mechanica:turbine_steam_inlet[facing=south]",
+    "1 0 2": "mechanica:steam_pipe[down=false,east=false,north=false,south=false,up=false,west=false]",
+    "1 0 3": "mechanica:boiler[facing=south,lit=true]",
+    "2 0 1": "mechanica:turbine_regulator[facing=south]"
+   },
+   "mark": [
+    "1 0 1",
+    "2 0 1",
+    "1 0 2",
+    "1 0 3"
+   ]
+  },
+  {
+   "yaw": 215,
+   "mark": [
+    "1 0 1"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "mechanica:block/built_turbine_side",
+    "north": "mechanica:block/built_turbine_front",
+    "south": "mechanica:block/built_turbine_back",
+    "east": "mechanica:block/built_turbine_side",
+    "west": "mechanica:block/built_turbine_side",
+    "up": "mechanica:block/built_turbine_side",
+    "down": "mechanica:block/built_turbine_side"
+  }
+}

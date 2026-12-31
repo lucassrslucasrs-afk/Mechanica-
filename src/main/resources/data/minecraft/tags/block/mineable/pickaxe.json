@@ -207,6 +207,18 @@
     "mechanica:motor_inverter",
     "mechanica:motor_exciter",
     "mechanica:motor_starter",
-    "mechanica:motor_fan"
+    "mechanica:motor_fan",
+    "mechanica:built_turbine",
+    "mechanica:turbine_rotor",
+    "mechanica:turbine_blades",
+    "mechanica:turbine_piston",
+    "mechanica:turbine_casing",
+    "mechanica:turbine_distributor",
+    "mechanica:turbine_expansion_chamber",
+    "mechanica:turbine_regulator",
+    "mechanica:turbine_cooling",
+    "mechanica:turbine_steam_inlet",
+    "mechanica:turbine_water_intake",
+    "mechanica:turbine_combustor"
   ]
 }

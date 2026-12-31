@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "mechanica:block/turbine_combustor"
+    },
+    "facing=down": {
+      "model": "mechanica:block/turbine_combustor",
+      "x": 180
+    },
+    "facing=north": {
+      "model": "mechanica:block/turbine_combustor",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "mechanica:block/turbine_combustor",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanica:block/turbine_combustor",
+      "x": 90,
+      "y": 270
+    },
+    "facing=east": {
+      "model": "mechanica:block/turbine_combustor",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

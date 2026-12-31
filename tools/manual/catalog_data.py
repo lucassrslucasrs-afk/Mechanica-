@@ -536,3 +536,57 @@ E('motor_fan', 3, 'Ventilador de motor: tira calor dos bobinados. Acima de 155 �
 motor_ex('motor_fan', ('motor_fan', 'motor_starter', 'motor_inverter'), 'Ventilador em cima; partida suave e inversor embaixo do rotor.', 'Fan on top; soft starter and inverter under the rotor.')
 E('motor_output', 3, 'Saída extra: encoste na outra ponta do rotor, na linha dele. A força se divide igual entre o controlador e as saídas (até 2), cada uma no seu eixo. Dois motores no mesmo eixo somam a força.', 'Extra output: put it at the other end of the rotor, in line with it. Power splits equally between the controller and the outputs (up to 2), each on its own shaft. Two motors on the same shaft add their power.', host={(0, 0, 0): 'motor_output'})
 motor_ex('motor_output', ('motor_output',), 'Saída extra na outra ponta: metade da força sai de cada lado.', 'Extra output at the other end: half the power leaves each side.')
+
+# ===================================================== turbinas e maquina a vapor montadas
+def built_turbine(kind='steam'):
+    s = {(0, 0, 0): 'built_turbine[facing=south]', (-1, 0, 0): 'shaft[axis=x]'}
+    for x in range(1, 4):
+        s[(x, 0, 0)] = 'turbine_rotor[facing=east]'
+        if kind == 'engine':
+            s[(x, 1, 0)] = 'turbine_piston[facing=up]'
+            s[(x, 0, -1)] = 'turbine_piston[facing=north]'
+        else:
+            s[(x, 1, 0)] = 'turbine_blades[facing=up]'
+            s[(x, -1, 0)] = 'turbine_blades[facing=down]'
+    if kind == 'engine':
+        s[(1, 2, 0)] = 'turbine_distributor[facing=up]'
+        s[(2, 2, 0)] = 'turbine_distributor[facing=up]'
+        s[(3, 2, 0)] = 'turbine_expansion_chamber[facing=up]'
+    else:
+        s[(1, 2, 0)] = 'turbine_casing[facing=up]'
+        s[(3, 2, 0)] = 'turbine_casing[facing=up]'
+    feed = {'steam': 'turbine_steam_inlet', 'engine': 'turbine_steam_inlet', 'water': 'turbine_water_intake', 'gas': 'turbine_combustor'}[kind]
+    s[(1, 0, 1)] = feed + '[facing=south]'
+    if kind in ('steam', 'engine'):
+        s[(2, 0, 1)] = 'turbine_regulator[facing=south]'
+        s[(1, 0, 2)] = 'steam_pipe'
+        s[(1, 0, 3)] = 'boiler[facing=south,lit=true]'
+    if kind == 'gas':
+        for x in range(1, 4):
+            s[(x, 0, -1)] = 'turbine_cooling[facing=north]'
+    return s
+TURB = {k: built_turbine(k) for k in ('steam', 'engine', 'water', 'gas')}
+def turb_ex(page, mark, pt, en, kind='steam'):
+    scene = TURB[kind]
+    ex(page, scene, pt, en, mark=[p for p, b in scene.items() if b.split('[')[0] in mark], turn=spin([p for p, b in scene.items() if b.split('[')[0] in ('turbine_rotor', 'shaft')]), yaw=215)
+
+E('built_turbine', 3, 'Controlador de turbina montada: encoste na ponta do rotor, na linha dele; a força sai pelo outro lado. A alimentação decide o tipo: câmara de vapor com pás é turbina a vapor, com pistões é máquina a vapor; tomada d\'água faz turbina hidráulica; câmara de combustão, turbina a gás (ponha os galões no controlador). Clique para ver tipo, estágios, kW, giro do rotor e rendimento; agachado liga e desliga.', 'Built turbine controller: put it at the end of the rotor, in line with it; power leaves through the other side. The feed decides the type: steam chamber with blades is a steam turbine, with pistons a steam engine; a water intake makes a hydraulic turbine; a combustion chamber, a gas turbine (put canisters in the controller). Click to see type, stages, kW, rotor speed and efficiency; sneak to switch on and off.', host={(0, 0, 0): 'built_turbine[facing=south]'})
+turb_ex('built_turbine', ('built_turbine',), 'Turbina a vapor de 3 estágios ligada a uma caldeira por cano.', 'A 3-stage steam turbine connected to a boiler by pipe.')
+E('turbine_rotor', 3, 'Rotor de turbina: uma fila reta. Cada bloco com pás ou pistões é um estágio de expansão; mais estágios, mais rendimento.', 'Turbine rotor: a straight row. Each block with blades or pistons is an expansion stage; more stages, more efficiency.', host={(0, 0, 0): 'turbine_rotor[facing=east]'})
+E('turbine_blades', 3, 'Conjunto de pás: do lado do rotor, até 4 por bloco. Cada um engole 0,05 kg/s de vapor, 0,05 m³/s de água ou dá 12 kW na turbina a gás.', 'Blade set: beside the rotor, up to 4 per block. Each one takes 0.05 kg/s of steam, 0.05 m³/s of water or gives 12 kW in a gas turbine.', host={(0, 0, 0): 'turbine_blades[facing=up]'})
+turb_ex('turbine_blades', ('turbine_blades',), 'Pás em cima e embaixo de cada bloco de rotor: 6 conjuntos, 3 estágios.', 'Blades above and below each rotor block: 6 sets, 3 stages.')
+E('turbine_casing', 3, 'Carcaça de turbina: uma a cada 4 conjuntos de pás, tocando as pás. Também tira um pouco do calor da turbina a gás.', 'Turbine casing: one for every 4 blade sets, touching the blades. It also removes a little heat from the gas turbine.', host={(0, 0, 0): 'turbine_casing[facing=up]'})
+E('turbine_steam_inlet', 3, 'Câmara de alimentação de vapor: ligue canos das caldeiras nela. Várias caldeiras dividem o trabalho. O condensador vai num cano ligado a uma carcaça (ou a um distribuidor, na máquina de pistões).', 'Steam feed chamber: connect boiler pipes to it. Several boilers share the work. The condenser goes on a pipe connected to a casing (or a distributor, on the piston engine).', host={(0, 0, 0): 'turbine_steam_inlet[facing=up]'})
+turb_ex('turbine_steam_inlet', ('turbine_steam_inlet', 'steam_pipe', 'boiler'), 'Câmara de vapor ligada à caldeira por um cano.', 'Steam chamber connected to the boiler by a pipe.')
+E('turbine_regulator', 3, 'Regulador de pressão: obrigatório nas máquinas a vapor. Fecha o vapor quando o eixo passa de 260 RPM; acima de 420 RPM a máquina desarma.', 'Pressure regulator: required on steam machines. It closes the steam when the shaft passes 260 RPM; above 420 RPM the machine trips.', host={(0, 0, 0): 'turbine_regulator[facing=up]'})
+E('turbine_piston', 3, 'Conjunto de pistões a vapor: do lado do rotor, até 2 por bloco. Com câmara de vapor vira a máquina a vapor clássica: gira devagar e rende 55%.', 'Steam piston set: beside the rotor, up to 2 per block. With a steam chamber it makes the classic steam engine: slow-turning, 55% efficient.', host={(0, 0, 0): 'turbine_piston[facing=up]'})
+turb_ex('turbine_piston', ('turbine_piston',), 'Máquina a vapor de 6 pistões.', 'A 6-piston steam engine.', 'engine')
+E('turbine_distributor', 3, 'Distribuidor de vapor: leva vapor aos pistões, um a cada 4, tocando os pistões.', 'Steam distributor: carries steam to the pistons, one for every 4, touching them.', host={(0, 0, 0): 'turbine_distributor[facing=up]'})
+E('turbine_expansion_chamber', 3, 'Câmara de expansão: o vapor que sai dos pistões se expande de novo. Cada uma soma 10% de rendimento, até 2.', 'Expansion chamber: steam leaving the pistons expands again. Each adds 10% efficiency, up to 2.', host={(0, 0, 0): 'turbine_expansion_chamber[facing=up]'})
+turb_ex('turbine_expansion_chamber', ('turbine_distributor', 'turbine_expansion_chamber'), 'Distribuidores e câmara de expansão em cima dos pistões.', 'Distributors and expansion chamber above the pistons.', 'engine')
+E('turbine_water_intake', 3, 'Tomada d\'água: a coluna de água em cima dela (até 32 blocos) é a queda. Potência = 1000 × 9,81 × altura × vazão × rendimento.', 'Water intake: the water column above it (up to 32 blocks) is the head. Power = 1000 × 9.81 × height × flow × efficiency.', host={(0, 0, 0): 'turbine_water_intake[facing=up]'})
+turb_ex('turbine_water_intake', ('turbine_water_intake',), 'Turbina hidráulica: ponha água em cima da tomada.', 'Hydraulic turbine: put water above the intake.', 'water')
+E('turbine_combustor', 3, 'Câmara de combustão: queima os galões guardados no controlador (gasolina, diesel ou biocombustível). Turbina a gás gira rápido e rende de 26% a 40%.', 'Combustion chamber: burns the canisters kept in the controller (gasoline, diesel or biofuel). A gas turbine spins fast and is 26% to 40% efficient.', host={(0, 0, 0): 'turbine_combustor[facing=up]'})
+turb_ex('turbine_combustor', ('turbine_combustor',), 'Turbina a gás de 3 estágios.', 'A 3-stage gas turbine.', 'gas')
+E('turbine_cooling', 3, 'Refrigeração de turbina: tira 15 kW de calor da turbina a gás. Sem o bastante, a turbina só libera parte da potência; o controlador diz quantas faltam.', 'Turbine cooling: removes 15 kW of heat from the gas turbine. Without enough, the turbine releases only part of its power; the controller says how many are missing.', host={(0, 0, 0): 'turbine_cooling[facing=up]'})
+turb_ex('turbine_cooling', ('turbine_cooling',), 'Três refrigerações atrás do rotor seguram a turbina a gás.', 'Three coolers behind the rotor keep the gas turbine cool.', 'gas')

@@ -1,0 +1,95 @@
+{
+ "order": 128,
+ "icon": "mechanica:turbine_expansion_chamber",
+ "items": [
+  "mechanica:turbine_expansion_chamber"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:turbine_expansion_chamber[facing=up]"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": 215,
+   "add": {
+    "-1 0 0": "mechanica:shaft[axis=x]",
+    "0 0 0": "mechanica:built_turbine[facing=south]",
+    "1 0 -1": "mechanica:turbine_piston[facing=north]",
+    "1 0 0": "mechanica:turbine_rotor[facing=east]",
+    "1 0 1": "mechanica:turbine_steam_inlet[facing=south]",
+    "1 0 2": "mechanica:steam_pipe[down=false,east=false,north=false,south=false,up=false,west=false]",
+    "1 0 3": "mechanica:boiler[facing=south,lit=true]",
+    "1 1 0": "mechanica:turbine_piston[facing=up]",
+    "1 2 0": "mechanica:turbine_distributor[facing=up]",
+    "2 0 -1": "mechanica:turbine_piston[facing=north]",
+    "2 0 0": "mechanica:turbine_rotor[facing=east]",
+    "2 0 1": "mechanica:turbine_regulator[facing=south]",
+    "2 1 0": "mechanica:turbine_piston[facing=up]",
+    "2 2 0": "mechanica:turbine_distributor[facing=up]",
+    "3 0 -1": "mechanica:turbine_piston[facing=north]",
+    "3 0 0": "mechanica:turbine_rotor[facing=east]",
+    "3 1 0": "mechanica:turbine_piston[facing=up]",
+    "3 2 0": "mechanica:turbine_expansion_chamber[facing=up]"
+   },
+   "turn": {
+    "-1 0 0": [
+     20.0,
+     20.0
+    ],
+    "1 0 0": [
+     20.0,
+     20.0
+    ],
+    "2 0 0": [
+     20.0,
+     20.0
+    ],
+    "3 0 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "1 2 0",
+    "2 2 0",
+    "3 2 0"
+   ]
+  },
+  {
+   "yaw": 215,
+   "remove": [
+    "1 0 -1",
+    "1 0 1",
+    "1 0 2",
+    "1 0 3",
+    "1 1 0",
+    "1 2 0",
+    "2 0 -1",
+    "2 0 1",
+    "2 1 0",
+    "2 2 0",
+    "3 0 -1",
+    "3 1 0",
+    "3 2 0"
+   ],
+   "turn": {
+    "-1 0 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "1 0 0",
+    "2 0 0",
+    "3 0 0"
+   ]
+  }
+ ],
+ "stage": 3,
+ "item": "mechanica:turbine_expansion_chamber"
+}

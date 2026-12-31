@@ -168,6 +168,8 @@ public final class ModBlockEntities {
                     .toArray(MachineToolBlock[]::new)).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.mechanica.industrial.minecraft.CombustionEngineBlockEntity>> COMBUSTION_ENGINE = REGISTER.register("combustion_engine",
             () -> BlockEntityType.Builder.of(com.mechanica.industrial.minecraft.CombustionEngineBlockEntity::new, ModBlocks.COMBUSTION_ENGINE.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.mechanica.industrial.minecraft.BuiltTurbineBlockEntity>> BUILT_TURBINE = REGISTER.register("built_turbine",
+            () -> BlockEntityType.Builder.of(com.mechanica.industrial.minecraft.BuiltTurbineBlockEntity::new, ModBlocks.BUILT_TURBINE.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.mechanica.electrical.minecraft.BuiltMotorBlockEntity>> BUILT_MOTOR = REGISTER.register("built_motor",
             () -> BlockEntityType.Builder.of(com.mechanica.electrical.minecraft.BuiltMotorBlockEntity::new, ModBlocks.BUILT_MOTOR.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.mechanica.industrial.minecraft.MotorOutputBlockEntity>> MOTOR_OUTPUT = REGISTER.register("motor_output",

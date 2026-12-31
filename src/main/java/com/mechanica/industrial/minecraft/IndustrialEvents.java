@@ -56,11 +56,13 @@ public final class IndustrialEvents {
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.CONDENSER.get(), (condenser, side) -> condenser.waterAutomation());
         event.registerBlockEntity(MechanicaCapabilities.MACHINE, ModBlockEntities.BOILER.get(), (boiler, side) -> boiler);
         event.registerBlockEntity(MechanicaCapabilities.CONTROLLABLE, ModBlockEntities.STEAM_TURBINE.get(), (turbine, side) -> turbine);
+        event.registerBlockEntity(MechanicaCapabilities.CONTROLLABLE, ModBlockEntities.BUILT_TURBINE.get(), (turbine, side) -> turbine);
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.BUILT_TURBINE.get(), (turbine, side) -> turbine.fuel());
         for (BlockEntityType<? extends BlockEntity> type : List.of(ModBlockEntities.SHAFT.get(), ModBlockEntities.HAND_CRANK.get(), ModBlockEntities.WATER_WHEEL.get(), ModBlockEntities.DRIVE_JOINT.get(), ModBlockEntities.TRANSMISSION.get(), ModBlockEntities.PULLEY.get(),
                 ModBlockEntities.BOILER.get(), ModBlockEntities.STEAM_TURBINE.get(), ModBlockEntities.CONDENSER.get(),
                 ModBlockEntities.FUEL_ENGINE.get(),
                 ModBlockEntities.PROCESSING.get(), ModBlockEntities.MACHINE_TOOL.get(), ModBlockEntities.ENGINE_CORE.get(), ModBlockEntities.COMBUSTION_ENGINE.get(), ModBlockEntities.PROCESSOR_CORE.get(),
-                ModBlockEntities.FOUNDRY.get(), ModBlockEntities.HEAT_TREATER.get(), ModBlockEntities.CASTING_TABLE.get())) {
+                ModBlockEntities.FOUNDRY.get(), ModBlockEntities.HEAT_TREATER.get(), ModBlockEntities.CASTING_TABLE.get(), ModBlockEntities.BUILT_TURBINE.get())) {
             event.registerBlockEntity(MechanicaCapabilities.MEASURABLE, type, (block, side) -> (IMeasurable) block);
         }
         for (BlockEntityType<? extends MachineBlockEntity> type : List.of(ModBlockEntities.BOILER.get(), ModBlockEntities.FUEL_ENGINE.get(), ModBlockEntities.PROCESSING.get(), ModBlockEntities.MACHINE_TOOL.get(),

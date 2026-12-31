@@ -1,0 +1,41 @@
+{
+ "order": 121,
+ "icon": "mechanica:turbine_rotor",
+ "items": [
+  "mechanica:turbine_rotor"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:turbine_rotor[facing=east]"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": 215,
+   "add": {
+    "-1 0 0": "mechanica:shaft[axis=x]",
+    "0 0 0": "mechanica:built_turbine[facing=south]",
+    "1 0 0": "mechanica:turbine_rotor[facing=east]",
+    "2 0 0": "mechanica:turbine_rotor[facing=east]",
+    "3 0 0": "mechanica:turbine_rotor[facing=east]"
+   },
+   "turn": {
+    "-1 0 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "1 0 0",
+    "2 0 0",
+    "3 0 0"
+   ]
+  }
+ ],
+ "stage": 3,
+ "item": "mechanica:turbine_rotor"
+}
