@@ -25,7 +25,8 @@ import net.minecraft.world.phys.AABB;
 
 /**
  * Carrega o volante de quem esta em cima. A conta e a do eixo: pede o torque {@code P / ω} para a potencia que falta (ate
- * 2 kW), e o volante recebe {@code T ω × 0,9} do que o eixo de fato entregou. Sem rotacao, nada entra.
+ * 2 kW, e no maximo o torque da embreagem), e o volante recebe {@code T ω × 0,9} do que o eixo de fato entregou. Sem rotacao,
+ * nada entra.
  */
 public final class ExoChargerBlockEntity extends ShaftNodeBlockEntity {
     private static final MigrationChain<CompoundTag> MIGRATIONS = MigrationChain.<CompoundTag>builder(1).build();
@@ -33,6 +34,11 @@ public final class ExoChargerBlockEntity extends ShaftNodeBlockEntity {
     /** Abaixo disso (rad/s) o torque nao cresce mais: parado, o carregador nao trava o eixo com torque infinito. */
     private static final double START_OMEGA = 5.0;
     private static final int EVERY = 10;
+    /**
+     * Torque maximo da embreagem de mola (N·m): acima disso ela patina e nao trava o eixo. Uma manivela carrega devagar; para os
+     * 2 kW inteiros o eixo precisa de ~1300 rpm, coisa de motor com engrenagens.
+     */
+    public static final double CLUTCH_TORQUE = 15.0;
     private static final double DT = EVERY / 20.0;
 
     private double torque;
@@ -84,7 +90,7 @@ public final class ExoChargerBlockEntity extends ShaftNodeBlockEntity {
             }
             want += ExoFlywheel.chargeWatts(ExoStacks.mech(chest).flywheel(), DT);
         }
-        double now = want / Math.max(START_OMEGA, omega);
+        double now = Math.min(CLUTCH_TORQUE, want / Math.max(START_OMEGA, omega));
         if ((now == 0.0) != (torque == 0.0) || Math.abs(now - torque) > 0.05 * torque) {
             torque = now;
             setShaftLoad(load());

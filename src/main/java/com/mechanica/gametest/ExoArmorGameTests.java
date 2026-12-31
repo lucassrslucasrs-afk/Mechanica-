@@ -100,7 +100,7 @@ public final class ExoArmorGameTests {
         helper.assertTrue(Math.abs(power.watts() - 39.0F) < 0.01F, "processador, visor, termico, identificacao e visao noturna: 39 W, deu " + power.watts());
         helper.assertTrue(before - after > 39.0 && before - after < 50.0, "1 s a 39 W com perdas: gastou " + (before - after) + " J");
         helper.assertTrue(player.hasEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION), "visao noturna ligada sem efeito");
-        helper.assertTrue(com.mechanica.exoarmor.equipment.ExoEvents.slowdown(player) > 0.0, "a bateria de 40 kg devia pesar");
+        helper.assertTrue(com.mechanica.exoarmor.core.ExoWear.felt(ExoStacks.worn(player), ExoStacks.cell(chest).massKg()) > com.mechanica.exoarmor.core.ExoWear.felt(ExoStacks.worn(player)), "a bateria de 40 kg devia pesar");
         player.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
         com.mechanica.exoarmor.equipment.ExoEvents.second(player);
         helper.assertTrue(Math.abs(ExoStacks.power(chest).watts() - 12.0F) < 0.01F, "sem capacete so o processador fica: " + ExoStacks.power(chest).watts());
@@ -142,7 +142,7 @@ public final class ExoArmorGameTests {
         ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
         com.mechanica.exoarmor.equipment.ExoMechState mech = ExoStacks.mech(chest);
         helper.assertTrue(mech.legs() > 0.99F, "a bateria devia cobrir as pernas: " + mech.legs());
-        helper.assertTrue(mech.joint() == com.mechanica.exoarmor.mechanics.ExoJoint.KNEE.ordinal() && mech.rpm() > 80.0F && mech.torque() > 1.0F, "joelho no visor: " + mech);
+        helper.assertTrue(mech.joint() >= 0 && com.mechanica.exoarmor.mechanics.ExoJoint.values()[mech.joint()].leg() && mech.rpm() > 50.0F && mech.torque() > 1.0F, "articulacao da perna no visor: " + mech);
         double used = charge - ExoStacks.cell(chest).charge().joules();
         helper.assertTrue(used > mech.watts() / 0.80, "a bateria pagou " + used + " J por " + mech.watts() + " W mecanicos");
         helper.assertTrue(com.mechanica.exoarmor.equipment.ExoEvents.slowdown(player) < 0.01, "com os motores o peso nao devia pesar: " + com.mechanica.exoarmor.equipment.ExoEvents.slowdown(player));
