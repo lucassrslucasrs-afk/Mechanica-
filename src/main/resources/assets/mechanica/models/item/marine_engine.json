@@ -1,0 +1,6 @@
+{
+  "parent": "mechanica:item/heavy_engine",
+  "textures": {
+    "c": "mechanica:block/marine_block"
+  }
+}

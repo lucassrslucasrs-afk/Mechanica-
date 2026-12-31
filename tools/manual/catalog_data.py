@@ -590,3 +590,57 @@ E('turbine_combustor', 3, 'Câmara de combustão: queima os galões guardados no
 turb_ex('turbine_combustor', ('turbine_combustor',), 'Turbina a gás de 3 estágios.', 'A 3-stage gas turbine.', 'gas')
 E('turbine_cooling', 3, 'Refrigeração de turbina: tira 15 kW de calor da turbina a gás. Sem o bastante, a turbina só libera parte da potência; o controlador diz quantas faltam.', 'Turbine cooling: removes 15 kW of heat from the gas turbine. Without enough, the turbine releases only part of its power; the controller says how many are missing.', host={(0, 0, 0): 'turbine_cooling[facing=up]'})
 turb_ex('turbine_cooling', ('turbine_cooling',), 'Três refrigerações atrás do rotor seguram a turbina a gás.', 'Three coolers behind the rotor keep the gas turbine cool.', 'gas')
+
+# ===================================================== motor naval e nucleos energeticos
+E('marine_engine', 7, 'Motor naval: 1500 kW, 1100 kg, 1024 carvões. Grande, lento e econômico; o trocador de calor com a água do mar o esfria sem radiador. Liga na hélice de barco do mesmo jeito que os outros motores.', 'Marine engine: 1500 kW, 1100 kg, 1024 coal. Large, slow and economical; the seawater heat exchanger cools it without a radiator. It drives the boat screw just like the other engines.', host={(0, 0, 0): 'marine_engine[facing=north]'})
+def energy_core(kind='flux', electric=False):
+    core = {'hydrogen': 'core_hydrogen_core', 'flux': 'core_flux_core', 'aether': 'core_aether_core'}[kind]
+    s = {(0, 0, 0): 'energy_core[facing=south]', (0, 0, -1): 'shaft[axis=z]'}
+    for x in range(1, 3):
+        s[(x, 0, 0)] = core + '[facing=up]'
+        s[(x, 1, 0)] = 'core_chamber[facing=up]'
+        s[(x, 0, 1)] = 'core_cooling[facing=south]'
+    s[(1, -1, 0)] = 'core_converter[facing=down]'
+    s[(2, -1, 0)] = 'core_converter[facing=down]'
+    if kind == 'hydrogen':
+        s[(3, 0, 0)] = 'core_feed[facing=east]'
+    else:
+        s[(3, 0, 0)] = 'core_safety[facing=east]'
+        s[(1, 0, -1)] = 'core_stabilizer[facing=north]'
+        s[(2, 0, -1)] = 'core_stabilizer[facing=north]'
+        s[(1, 2, 0)] = 'core_monitor[facing=up]'
+    if kind == 'aether':
+        for x in range(1, 3):
+            s[(x, 1, 1)] = 'core_cooling[facing=up]'
+            s[(x, -1, 1)] = 'core_cooling[facing=down]'
+    if electric:
+        s[(0, 1, 0)] = 'core_transmitter[facing=up]'
+        del s[(0, 0, -1)]
+    return s
+CORES = {k: energy_core(k) for k in ('hydrogen', 'flux', 'aether')}
+CORES['wire'] = energy_core('flux', electric=True)
+def core_ex(page, mark, pt, en, kind='flux'):
+    scene = CORES[kind]
+    ex(page, scene, pt, en, mark=[p for p, b in scene.items() if b.split('[')[0] in mark], yaw=215)
+
+E('energy_core', 3, 'Controlador de núcleo energético: os blocos do núcleo encostam nele. O bloco de núcleo decide o tipo: hidrogênio, fluxo experimental ou éter (fictício). A força sai num eixo atrás do controlador, ou nos cabos com um transmissor. Ponha o combustível nele; um painel de controle escolhe o nível de 10% a 100%.', 'Energy core controller: the core blocks attach to it. The core block decides the type: hydrogen, experimental flux or aether (fictional). Power leaves on a shaft behind the controller, or on the cables with a transmitter. Put fuel in it; a control panel picks the level from 10% to 100%.', host={(0, 0, 0): 'energy_core[facing=south]'})
+core_ex('energy_core', ('energy_core',), 'Núcleo de fluxo com 2 núcleos: 160 kW no eixo.', 'A flux core with 2 cores: 160 kW on the shaft.')
+E('core_hydrogen_core', 3, 'Núcleo de conversão a hidrogênio: 20 kW de saída cada, rendimento 55%, sem chama. Gasta cilindros de hidrogênio (60 MJ cada) e precisa do módulo de alimentação.', 'Hydrogen conversion core: 20 kW of output each, 55% efficient, no flame. Burns hydrogen cylinders (60 MJ each) and needs the feed module.', host={(0, 0, 0): 'core_hydrogen_core[facing=up]'})
+core_ex('core_hydrogen_core', ('core_hydrogen_core', 'core_feed'), 'Célula de hidrogênio: núcleos, câmaras e o módulo de alimentação.', 'Hydrogen cell: cores, chambers and the feed module.', 'hydrogen')
+E('core_flux_core', 3, 'Núcleo de potência experimental: 80 kW cada, rendimento 80%. Gasta células de fluxo (200 MJ). É instável: pede um estabilizador por núcleo e o controle de segurança.', 'Experimental power core: 80 kW each, 80% efficient. Burns flux cells (200 MJ). It is unstable: needs one stabilizer per core and the safety control.', host={(0, 0, 0): 'core_flux_core[facing=up]'})
+E('core_aether_core', 3, 'Núcleo de éter: uma fonte inteiramente fictícia do jogo. 300 kW de calor cada, 105 kW de saída (35%). Uma barra de éter dura quase 3 horas a plena carga. Pede meio estabilizador por núcleo, controle de segurança e muita refrigeração.', 'Aether core: a fully fictional energy source of the game. 300 kW of heat each, 105 kW of output (35%). One aether rod lasts almost 3 hours at full load. Needs half a stabilizer per core, safety control and plenty of cooling.', host={(0, 0, 0): 'core_aether_core[facing=up]'})
+core_ex('core_aether_core', ('core_aether_core', 'core_cooling'), 'Núcleo de éter: 6 refrigerações para 2 núcleos.', 'Aether core: 6 coolers for 2 cores.', 'aether')
+E('core_chamber', 3, 'Câmara do núcleo (de conversão, experimental ou de contenção): cada bloco de núcleo precisa encostar numa.', 'Core chamber (conversion, experimental or containment): every core block must touch one.', host={(0, 0, 0): 'core_chamber[facing=up]'})
+core_ex('core_chamber', ('core_chamber',), 'Uma câmara em cima de cada núcleo.', 'One chamber on top of each core.')
+E('core_stabilizer', 3, 'Estabilizador: segura a instabilidade. Faltando, ela sobe 4% por segundo para cada um que falta; em 100% o controle de segurança desliga o núcleo por 30 s. Nada explode.', 'Stabilizer: holds instability down. When some are missing it rises 4% per second for each one; at 100% the safety control shuts the core down for 30 s. Nothing explodes.', host={(0, 0, 0): 'core_stabilizer[facing=up]'})
+core_ex('core_stabilizer', ('core_stabilizer', 'core_safety'), 'Dois estabilizadores para dois núcleos de fluxo, e o controle de segurança na ponta.', 'Two stabilizers for two flux cores, and the safety control at the end.')
+E('core_cooling', 3, 'Refrigeração avançada: tira 60 kW de calor. Sem o bastante, o núcleo só libera parte da potência.', 'Advanced cooling: removes 60 kW of heat. Without enough, the core releases only part of its power.', host={(0, 0, 0): 'core_cooling[facing=up]'})
+E('core_converter', 3, 'Conversor energético: passa até 100 kW para a saída. Ponha quantos a potência pedir.', 'Energy converter: passes up to 100 kW to the output. Add as many as the power needs.', host={(0, 0, 0): 'core_converter[facing=up]'})
+core_ex('core_converter', ('core_converter',), 'Dois conversores embaixo dos núcleos.', 'Two converters under the cores.')
+E('core_transmitter', 3, 'Transmissor de potência: com ele a saída vai para os cabos ligados no controlador, em vez do eixo. Uma fonte de 126 V que cai uns 10% na potência nominal.', 'Power transmitter: with it the output goes to the cables connected to the controller instead of the shaft. A 126 V source that sags about 10% at rated power.', host={(0, 0, 0): 'core_transmitter[facing=up]'})
+core_ex('core_transmitter', ('core_transmitter',), 'Com o transmissor em cima do controlador, a saída vai para os cabos.', 'With the transmitter on the controller, the output goes to the cables.', 'wire')
+E('core_monitor', 3, 'Monitoramento do núcleo: o controlador passa a mostrar instabilidade, combustível guardado e quanto dura o item aberto.', 'Core monitor: the controller also shows instability, stored fuel and how long the open item lasts.', host={(0, 0, 0): 'core_monitor[facing=up]'})
+E('core_safety', 3, 'Controle de segurança: obrigatório nos núcleos instáveis (fluxo e éter). Desliga o núcleo antes de passar do limite.', 'Safety control: required on unstable cores (flux and aether). It shuts the core down before it goes over the limit.', host={(0, 0, 0): 'core_safety[facing=up]'})
+E('core_feed', 3, 'Módulo de alimentação: leva o hidrogênio até a célula. Obrigatório no núcleo de hidrogênio.', 'Feed module: carries hydrogen to the cell. Required on the hydrogen core.', host={(0, 0, 0): 'core_feed[facing=up]'})
+E('flux_cell', 3, 'Célula de fluxo: 200 MJ para o núcleo de potência experimental. Sai do misturador.', 'Flux cell: 200 MJ for the experimental power core. Made in the mixer.', host={(0, 0, 0): 'energy_core[facing=south]'})
+E('aether_rod', 3, 'Barra de éter (fictícia): 3 GJ para o núcleo de éter. Sai do misturador, com ametista, pérola do fim e ouro.', 'Aether rod (fictional): 3 GJ for the aether core. Made in the mixer, from amethyst, ender pearl and gold.', host={(0, 0, 0): 'energy_core[facing=south]'})

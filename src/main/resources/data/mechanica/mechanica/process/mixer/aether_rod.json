@@ -1,0 +1,29 @@
+{
+  "machine": "mixer",
+  "inputs": [
+    {
+      "item": "minecraft:amethyst_shard",
+      "count": 4
+    },
+    {
+      "item": "minecraft:ender_pearl",
+      "count": 1
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 2
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:aether_rod",
+      "count": 1
+    }
+  ],
+  "properties": {
+    "density": 3000,
+    "hardness": 0,
+    "tensile_mpa": 0
+  },
+  "volume": 1
+}

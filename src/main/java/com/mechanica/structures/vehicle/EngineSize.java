@@ -16,6 +16,8 @@ public enum EngineSize implements PartSpec {
     HEAVY(900_000.0, 380.0, 640, 0.13, 0.06, 0.0),
     /** Montado por pecas, oito cilindros: pede dois radiadores industriais. */
     INDUSTRIAL(1_200_000.0, 700.0, 896, 0.26, 0.04, 3_500.0),
+    /** Motor naval: grande, lento e economico; o trocador de calor com a agua do mar o esfria sem radiador. */
+    MARINE(1_500_000.0, 1_100.0, 1_024, 0.30, 0.04, 400_000.0),
     /** Eletricos montados por pecas: sem tanque, com o rotor de cobre ou de imas. */
     ELECTRIC_COPPER(new MotorDesign(MotorDesign.Casing.COMPACT, MotorDesign.Rotor.COPPER), 90.0),
     ELECTRIC_MAGNET(new MotorDesign(MotorDesign.Casing.COMPACT, MotorDesign.Rotor.MAGNET), 90.0),

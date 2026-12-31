@@ -101,3 +101,30 @@ Todas têm redutor embutido: o eixo do mundo gira a 240 RPM no melhor ponto, o r
 - A água da turbina hidráulica não é gasta nem precisa de saída: só conta a altura da coluna.
 - Geradores auxiliares, controladores adicionais e alimentação elétrica do controlador (módulo 5).
 - Animação das pás girando.
+
+# Motor naval e núcleos energéticos (módulo 4)
+
+## Motor naval
+
+Um bloco de motor de veículo: 1500 kW, 1100 kg, tanque de 1024 carvões, rendimento 30%. O trocador de calor com a água do mar tira 400 kW de calor, então não precisa de radiador (simplificado: vale também fora da água). Liga na hélice de barco como os outros motores. Os outros componentes navais pedidos já existiam: hélice de barco, leme, eixos de transmissão, caixa de câmbio e cabine com painel.
+
+## Núcleos energéticos
+
+| Núcleo | Calor/entrada por bloco | Rendimento | Saída por bloco | Combustível |
+|---|---|---|---|---|
+| Hidrogênio | 36 kW | 55% | 19,8 kW | cilindro de hidrogênio, 60 MJ |
+| Fluxo (experimental) | 100 kW | 80% | 80 kW | célula de fluxo, 200 MJ |
+| Éter (fictício) | 300 kW | 35% | 105 kW | barra de éter, 3 GJ |
+
+- Cada núcleo encosta numa câmara. Conversores: 1 a cada 100 kW de saída.
+- Refrigeração avançada: 60 kW de calor cada. Sem o bastante, a potência cai na mesma proporção.
+- Hidrogênio pede módulo de alimentação. Fluxo e éter pedem controle de segurança e estabilizadores (1 por núcleo de fluxo, 1 a cada 2 de éter).
+- Instabilidade: sobe 4%/s por estabilizador que falta (no nível escolhido); em 100% desliga 30 s.
+- Saída no eixo de trás do controlador (redutor e regulador das turbinas montadas) ou nos cabos com transmissor (fonte de 126 V).
+- O núcleo de éter é inventado para o jogo: não imita nenhuma instalação nuclear real.
+
+## O que ainda não tem (módulo 4)
+
+- O motor naval é um bloco único, não uma estrutura montada.
+- Animações e efeitos de luz pulsando nos núcleos.
+- A tela própria do controlador (módulo 5).

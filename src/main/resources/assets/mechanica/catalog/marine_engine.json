@@ -1,0 +1,20 @@
+{
+ "order": 344,
+ "icon": "mechanica:marine_engine",
+ "items": [
+  "mechanica:marine_engine"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:marine_engine[facing=north]"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  }
+ ],
+ "stage": 7,
+ "item": "mechanica:marine_engine"
+}

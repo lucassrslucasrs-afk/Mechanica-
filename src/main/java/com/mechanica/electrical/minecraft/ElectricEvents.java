@@ -26,12 +26,14 @@ public final class ElectricEvents {
     private static void onCapabilities(RegisterCapabilitiesEvent event) {
         for (BlockEntityType<? extends BlockEntity> type : List.of(ModBlockEntities.ELECTRIC_CABLE.get(), ModBlockEntities.GENERATOR.get(),
                 ModBlockEntities.ELECTRIC_MOTOR.get(), ModBlockEntities.ASSEMBLED_MOTOR.get(), ModBlockEntities.BATTERY.get(), ModBlockEntities.PROTECTION.get(), ModBlockEntities.TRANSFORMER.get(),
-                ModBlockEntities.ELECTRIC_LAMP.get(), ModBlockEntities.BUILT_MOTOR.get(), ModBlockEntities.MOTOR_OUTPUT.get())) {
+                ModBlockEntities.ELECTRIC_LAMP.get(), ModBlockEntities.BUILT_MOTOR.get(), ModBlockEntities.MOTOR_OUTPUT.get(), ModBlockEntities.ENERGY_CORE.get())) {
             event.registerBlockEntity(MechanicaCapabilities.MEASURABLE, type, (block, side) -> (IMeasurable) block);
         }
         event.registerBlockEntity(MechanicaCapabilities.CONTROLLABLE, ModBlockEntities.ELECTRIC_MOTOR.get(), (motor, side) -> motor);
         event.registerBlockEntity(MechanicaCapabilities.CONTROLLABLE, ModBlockEntities.ASSEMBLED_MOTOR.get(), (motor, side) -> motor);
         event.registerBlockEntity(MechanicaCapabilities.CONTROLLABLE, ModBlockEntities.BUILT_MOTOR.get(), (motor, side) -> motor);
+        event.registerBlockEntity(MechanicaCapabilities.CONTROLLABLE, ModBlockEntities.ENERGY_CORE.get(), (core, side) -> core);
+        event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, ModBlockEntities.ENERGY_CORE.get(), (core, side) -> core.fuel());
     }
 
     private static void onLevelTick(LevelTickEvent.Post event) {

@@ -144,7 +144,7 @@ public final class Soundscape {
             case ELECTRIC_COPPER, ELECTRIC_MAGNET, LARGE_ELECTRIC_COPPER, LARGE_ELECTRIC_MAGNET -> Noise.ENGINE_ELECTRIC;
             case COMPACT, ASSEMBLED -> Noise.ENGINE_COMPACT;
             case STANDARD, V_BLOCK -> Noise.ENGINE;
-            case HEAVY, INDUSTRIAL -> Noise.ENGINE_HEAVY;
+            case HEAVY, INDUSTRIAL, MARINE -> Noise.ENGINE_HEAVY;
             case JET, TURBOFAN -> Noise.JET;
             case THRUSTER, LARGE_THRUSTER, REACTOR -> Noise.PLASMA;
         };

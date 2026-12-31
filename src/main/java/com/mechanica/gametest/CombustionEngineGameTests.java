@@ -114,6 +114,41 @@ public final class CombustionEngineGameTests {
         return ModBlocks.TURBINE_PARTS.get(part).get().defaultBlockState();
     }
 
+    /** Celula de hidrogenio montada: com cilindros, gira o eixo de tras; sem a camara, para. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 1200)
+    public static void hydrogenCoreTurnsItsShaft(GameTestHelper helper) {
+        BlockPos controller = new BlockPos(2, Y, Z);
+        BlockPos output = controller.south();
+        BlockPos cell = controller.east();
+        helper.setBlock(controller, ModBlocks.ENERGY_CORE.get().defaultBlockState().setValue(com.mechanica.electrical.minecraft.EnergyCoreBlock.FACING, Direction.NORTH));
+        helper.setBlock(output, ModBlocks.SHAFT.get().defaultBlockState().setValue(AxisPartBlock.AXIS, Direction.Axis.Z));
+        helper.setBlock(cell, core(com.mechanica.industrial.core.CorePart.HYDROGEN_CORE));
+        helper.setBlock(cell.above(), core(com.mechanica.industrial.core.CorePart.CHAMBER));
+        helper.setBlock(cell.below(), core(com.mechanica.industrial.core.CorePart.CONVERTER));
+        helper.setBlock(cell.east(), core(com.mechanica.industrial.core.CorePart.FEED));
+        helper.setBlock(cell.north(), core(com.mechanica.industrial.core.CorePart.COOLING));
+        IItemHandler fuel = helper.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, helper.absolutePos(controller), Direction.UP);
+        helper.assertTrue(fuel != null, "controlador sem inventario");
+        helper.assertTrue(ItemHandlerHelper.insertItem(fuel, new ItemStack(ModItems.HYDROGEN_CYLINDER.get(), 4), false).isEmpty(), "o hidrogenio nao entrou");
+        boolean[] cut = {false};
+        helper.onEachTick(() -> {
+            if (!(helper.getLevel().getBlockEntity(helper.absolutePos(controller)) instanceof com.mechanica.electrical.minecraft.EnergyCoreBlockEntity core)) {
+                return;
+            }
+            if (!cut[0] && core.layout().valid() && Math.abs(omega(helper, output)) > 10) {
+                helper.assertTrue(core.layout().kind() == com.mechanica.industrial.core.CoreKind.HYDROGEN, "esperava hidrogenio");
+                helper.setBlock(cell.above(), net.minecraft.world.level.block.Blocks.AIR);
+                cut[0] = true;
+            } else if (cut[0] && !core.layout().valid()) {
+                helper.succeed();
+            }
+        });
+    }
+
+    private static BlockState core(com.mechanica.industrial.core.CorePart part) {
+        return ModBlocks.CORE_PARTS.get(part).get().defaultBlockState();
+    }
+
     private static double omega(GameTestHelper helper, BlockPos pos) {
         return helper.getLevel().getBlockEntity(helper.absolutePos(pos)) instanceof ShaftNodeBlockEntity part ? Math.abs(part.shaftState().omega()) : 0;
     }

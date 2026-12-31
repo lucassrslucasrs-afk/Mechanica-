@@ -22,7 +22,7 @@ final class Exhausts {
             case THRUSTER, LARGE_THRUSTER, REACTOR -> List.of(); // ver VehicleTrail.plasma
             case JET -> List.of(pixels(8.0, 8.0, 18.0));
             case TURBOFAN -> List.of(pixels(8.0, 8.0, 34.0));
-            case HEAVY -> List.of(pixels(8.0, 16.0, 4.2), pixels(8.0, 16.0, 11.8));
+            case HEAVY, MARINE -> List.of(pixels(8.0, 16.0, 4.2), pixels(8.0, 16.0, 11.8));
         };
     }
 

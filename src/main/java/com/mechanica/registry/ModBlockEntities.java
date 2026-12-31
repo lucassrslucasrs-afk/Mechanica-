@@ -136,7 +136,7 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ScrewPistonBlockEntity>> SCREW_PISTON = REGISTER.register("screw_piston",
             () -> BlockEntityType.Builder.of(ScrewPistonBlockEntity::new, ModBlocks.SCREW_PISTON.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VehicleEngineBlockEntity>> VEHICLE_ENGINE = REGISTER.register("vehicle_engine",
-            () -> BlockEntityType.Builder.of(VehicleEngineBlockEntity::new, ModBlocks.VEHICLE_ENGINE.get(), ModBlocks.COMPACT_ENGINE.get(), ModBlocks.HEAVY_ENGINE.get()).build(null));
+            () -> BlockEntityType.Builder.of(VehicleEngineBlockEntity::new, ModBlocks.VEHICLE_ENGINE.get(), ModBlocks.COMPACT_ENGINE.get(), ModBlocks.HEAVY_ENGINE.get(), ModBlocks.MARINE_ENGINE.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VehicleEngineBlockEntity>> FUEL_TANK = REGISTER.register("fuel_tank",
             () -> BlockEntityType.Builder.of(VehicleEngineBlockEntity::tank, ModBlocks.FUEL_TANK.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AssembledEngineBlockEntity>> ASSEMBLED_ENGINE = REGISTER.register("assembled_engine",
@@ -168,6 +168,8 @@ public final class ModBlockEntities {
                     .toArray(MachineToolBlock[]::new)).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.mechanica.industrial.minecraft.CombustionEngineBlockEntity>> COMBUSTION_ENGINE = REGISTER.register("combustion_engine",
             () -> BlockEntityType.Builder.of(com.mechanica.industrial.minecraft.CombustionEngineBlockEntity::new, ModBlocks.COMBUSTION_ENGINE.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.mechanica.electrical.minecraft.EnergyCoreBlockEntity>> ENERGY_CORE = REGISTER.register("energy_core",
+            () -> BlockEntityType.Builder.of(com.mechanica.electrical.minecraft.EnergyCoreBlockEntity::new, ModBlocks.ENERGY_CORE.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.mechanica.industrial.minecraft.BuiltTurbineBlockEntity>> BUILT_TURBINE = REGISTER.register("built_turbine",
             () -> BlockEntityType.Builder.of(com.mechanica.industrial.minecraft.BuiltTurbineBlockEntity::new, ModBlocks.BUILT_TURBINE.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.mechanica.electrical.minecraft.BuiltMotorBlockEntity>> BUILT_MOTOR = REGISTER.register("built_motor",

@@ -1,0 +1,35 @@
+{
+ "order": 134,
+ "icon": "mechanica:core_flux_core",
+ "items": [
+  "mechanica:core_flux_core"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:core_flux_core[facing=up]"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": 215,
+   "add": {
+    "0 0 -1": "mechanica:shaft[axis=z]",
+    "0 0 0": "mechanica:energy_core[facing=south]",
+    "1 0 0": "mechanica:core_flux_core[facing=up]",
+    "1 1 0": "mechanica:core_chamber[facing=up]",
+    "2 0 0": "mechanica:core_flux_core[facing=up]",
+    "2 1 0": "mechanica:core_chamber[facing=up]"
+   },
+   "mark": [
+    "1 0 0",
+    "2 0 0"
+   ]
+  }
+ ],
+ "stage": 3,
+ "item": "mechanica:core_flux_core"
+}

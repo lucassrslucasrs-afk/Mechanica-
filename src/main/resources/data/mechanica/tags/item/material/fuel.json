@@ -4,6 +4,8 @@
     "mechanica:fuel_briquette",
     "mechanica:gasoline_canister",
     "mechanica:diesel_canister",
-    "mechanica:biofuel_canister"
+    "mechanica:biofuel_canister",
+    "mechanica:flux_cell",
+    "mechanica:aether_rod"
   ]
 }

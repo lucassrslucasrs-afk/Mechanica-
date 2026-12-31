@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "mechanica:block/core_flux_core"
+    },
+    "facing=down": {
+      "model": "mechanica:block/core_flux_core",
+      "x": 180
+    },
+    "facing=north": {
+      "model": "mechanica:block/core_flux_core",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "mechanica:block/core_flux_core",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanica:block/core_flux_core",
+      "x": 90,
+      "y": 270
+    },
+    "facing=east": {
+      "model": "mechanica:block/core_flux_core",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

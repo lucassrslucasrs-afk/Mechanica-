@@ -152,6 +152,10 @@ public final class ModItems {
     public static final DeferredItem<Item> MAGNET_ROTOR = REGISTER.registerSimpleItem("magnet_rotor");
     public static final DeferredItem<Item> MOTOR_CONTROLLER = REGISTER.registerSimpleItem("motor_controller");
     public static final DeferredItem<Item> HYDROGEN_CYLINDER = REGISTER.registerSimpleItem("hydrogen_cylinder");
+    /** Combustivel do nucleo experimental de fluxo. */
+    public static final DeferredItem<Item> FLUX_CELL = REGISTER.registerSimpleItem("flux_cell");
+    /** Combustivel do nucleo de eter, ficticio: dura muito. */
+    public static final DeferredItem<Item> AETHER_ROD = REGISTER.registerSimpleItem("aether_rod");
     public static final DeferredItem<StrongGlueItem> STRONG_GLUE = REGISTER.registerItem("strong_glue", StrongGlueItem::new, new Item.Properties().durability(128));
     public static final DeferredItem<ManualItem> ENGINEER_MANUAL = REGISTER.registerItem("engineer_manual", ManualItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<WaybillItem> WAYBILL = REGISTER.registerItem("waybill", WaybillItem::new, new Item.Properties().stacksTo(1));
@@ -212,6 +216,7 @@ public final class ModItems {
         REGISTER.registerSimpleBlockItem(ModBlocks.COMPACT_ENGINE);
         REGISTER.registerSimpleBlockItem(ModBlocks.VEHICLE_ENGINE);
         REGISTER.registerSimpleBlockItem(ModBlocks.HEAVY_ENGINE);
+        REGISTER.registerSimpleBlockItem(ModBlocks.MARINE_ENGINE);
         REGISTER.registerSimpleBlockItem(ModBlocks.CAR_BODY);
         REGISTER.registerSimpleBlockItem(ModBlocks.CAR_SLOPE);
         REGISTER.registerSimpleBlockItem(ModBlocks.WINDSHIELD);
@@ -281,6 +286,8 @@ public final class ModItems {
         ModBlocks.MOTOR_PARTS.values().forEach(REGISTER::registerSimpleBlockItem);
         REGISTER.registerSimpleBlockItem(ModBlocks.BUILT_TURBINE);
         ModBlocks.TURBINE_PARTS.values().forEach(REGISTER::registerSimpleBlockItem);
+        REGISTER.registerSimpleBlockItem(ModBlocks.ENERGY_CORE);
+        ModBlocks.CORE_PARTS.values().forEach(REGISTER::registerSimpleBlockItem);
         REGISTER.registerSimpleBlockItem(ModBlocks.PROCESSOR_CORE);
         ModBlocks.MODULES.values().forEach(REGISTER::registerSimpleBlockItem);
         ModBlocks.PROCESSING.values().forEach(REGISTER::registerSimpleBlockItem);

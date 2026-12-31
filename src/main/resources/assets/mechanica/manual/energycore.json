@@ -1,0 +1,69 @@
+{
+ "order": 14,
+ "icon": "mechanica:energy_core",
+ "items": [
+  "mechanica:energy_core",
+  "mechanica:core_hydrogen_core",
+  "mechanica:core_flux_core",
+  "mechanica:core_aether_core",
+  "mechanica:core_chamber",
+  "mechanica:core_stabilizer",
+  "mechanica:core_cooling",
+  "mechanica:core_converter",
+  "mechanica:core_transmitter",
+  "mechanica:core_monitor",
+  "mechanica:core_safety",
+  "mechanica:core_feed",
+  "mechanica:flux_cell",
+  "mechanica:aether_rod"
+ ],
+ "steps": [
+  {
+   "yaw": 215,
+   "add": {
+    "0 0 -1": "mechanica:shaft[axis=z]",
+    "0 0 0": "mechanica:energy_core[facing=south]",
+    "1 0 0": "mechanica:core_flux_core[facing=up]",
+    "1 1 0": "mechanica:core_chamber[facing=up]",
+    "2 0 0": "mechanica:core_flux_core[facing=up]",
+    "2 1 0": "mechanica:core_chamber[facing=up]"
+   },
+   "mark": [
+    "1 0 0",
+    "2 0 0",
+    "1 1 0",
+    "2 1 0"
+   ]
+  },
+  {
+   "yaw": 215,
+   "add": {
+    "1 -1 0": "mechanica:core_converter[facing=down]",
+    "1 0 1": "mechanica:core_cooling[facing=south]",
+    "2 -1 0": "mechanica:core_converter[facing=down]",
+    "2 0 1": "mechanica:core_cooling[facing=south]"
+   },
+   "mark": [
+    "1 -1 0",
+    "2 -1 0",
+    "1 0 1",
+    "2 0 1"
+   ]
+  },
+  {
+   "yaw": 215,
+   "add": {
+    "1 0 -1": "mechanica:core_stabilizer[facing=north]",
+    "1 2 0": "mechanica:core_monitor[facing=up]",
+    "2 0 -1": "mechanica:core_stabilizer[facing=north]",
+    "3 0 0": "mechanica:core_safety[facing=east]"
+   },
+   "mark": [
+    "1 0 -1",
+    "2 0 -1",
+    "3 0 0",
+    "1 2 0"
+   ]
+  }
+ ]
+}

@@ -80,6 +80,9 @@ class MaterialRoleTest {
         for (String fuel : List.of("gasoline", "diesel", "biofuel")) {
             out.computeIfAbsent("mechanica:" + fuel + "_canister", k -> new TreeSet<>()).add("abastecer o motor montado: " + fuel); // vai no controlador
         }
+        for (String fuel : List.of("flux_cell", "aether_rod")) {
+            out.computeIfAbsent("mechanica:" + fuel, k -> new TreeSet<>()).add("abastecer o nucleo energetico: " + fuel); // vai no controlador
+        }
         return out;
     }
 

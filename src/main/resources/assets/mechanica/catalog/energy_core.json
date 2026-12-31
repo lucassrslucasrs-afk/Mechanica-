@@ -1,0 +1,57 @@
+{
+ "order": 132,
+ "icon": "mechanica:energy_core",
+ "items": [
+  "mechanica:energy_core"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:energy_core[facing=south]"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": 215,
+   "add": {
+    "0 0 -1": "mechanica:shaft[axis=z]",
+    "1 -1 0": "mechanica:core_converter[facing=down]",
+    "1 0 -1": "mechanica:core_stabilizer[facing=north]",
+    "1 0 0": "mechanica:core_flux_core[facing=up]",
+    "1 0 1": "mechanica:core_cooling[facing=south]",
+    "1 1 0": "mechanica:core_chamber[facing=up]",
+    "1 2 0": "mechanica:core_monitor[facing=up]",
+    "2 -1 0": "mechanica:core_converter[facing=down]",
+    "2 0 -1": "mechanica:core_stabilizer[facing=north]",
+    "2 0 0": "mechanica:core_flux_core[facing=up]",
+    "2 0 1": "mechanica:core_cooling[facing=south]",
+    "2 1 0": "mechanica:core_chamber[facing=up]",
+    "3 0 0": "mechanica:core_safety[facing=east]"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": 215,
+   "remove": [
+    "1 -1 0",
+    "1 0 -1",
+    "1 0 1",
+    "1 2 0",
+    "2 -1 0",
+    "2 0 -1",
+    "2 0 1",
+    "3 0 0"
+   ],
+   "mark": [
+    "0 0 0"
+   ]
+  }
+ ],
+ "stage": 3,
+ "item": "mechanica:energy_core"
+}

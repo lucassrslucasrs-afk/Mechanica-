@@ -239,6 +239,8 @@ public final class ModBlocks {
             vehicle());
     public static final DeferredBlock<VehicleEngineBlock> HEAVY_ENGINE = REGISTER.registerBlock("heavy_engine", p -> new VehicleEngineBlock(EngineSize.HEAVY, p),
             vehicle());
+    public static final DeferredBlock<VehicleEngineBlock> MARINE_ENGINE = REGISTER.registerBlock("marine_engine", p -> new VehicleEngineBlock(EngineSize.MARINE, p),
+            vehicle());
     public static final DeferredBlock<AssembledEngineBlock> ENGINE_BLOCK = REGISTER.registerBlock("engine_block", p -> new AssembledEngineBlock(EnginePlan.BASIC, p),
             vehicle());
     public static final DeferredBlock<AssembledEngineBlock> V_ENGINE_BLOCK = REGISTER.registerBlock("v_engine_block", p -> new AssembledEngineBlock(EnginePlan.V_BLOCK, p),
@@ -403,6 +405,21 @@ public final class ModBlocks {
         for (EnginePart part : EnginePart.values()) {
             ENGINE_PARTS.put(part, REGISTER.registerBlock("engine_" + part.name().toLowerCase(java.util.Locale.ROOT), p -> new EnginePartBlock(part, p),
                     BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops()));
+        }
+    }
+
+    /** Nucleo energetico montado: hidrogenio, fluxo experimental e eter ficticio. */
+    public static final DeferredBlock<com.mechanica.electrical.minecraft.EnergyCoreBlock> ENERGY_CORE = REGISTER.registerBlock("energy_core",
+            com.mechanica.electrical.minecraft.EnergyCoreBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(4.0F, 8.0F).sound(SoundType.METAL).requiresCorrectToolForDrops());
+    public static final java.util.Map<com.mechanica.industrial.core.CorePart, DeferredBlock<com.mechanica.industrial.minecraft.CorePartBlock>> CORE_PARTS =
+            new java.util.EnumMap<>(com.mechanica.industrial.core.CorePart.class);
+
+    static {
+        for (com.mechanica.industrial.core.CorePart part : com.mechanica.industrial.core.CorePart.values()) {
+            CORE_PARTS.put(part, REGISTER.registerBlock("core_" + part.name().toLowerCase(java.util.Locale.ROOT), p -> new com.mechanica.industrial.minecraft.CorePartBlock(part, p),
+                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 8.0F).sound(SoundType.METAL).requiresCorrectToolForDrops()
+                            .lightLevel(state -> part.core() == null ? 0 : 10)));
         }
     }
 

@@ -1,0 +1,29 @@
+{
+  "machine": "mixer",
+  "inputs": [
+    {
+      "item": "minecraft:redstone",
+      "count": 4
+    },
+    {
+      "item": "minecraft:quartz",
+      "count": 2
+    },
+    {
+      "item": "minecraft:iron_nugget",
+      "count": 2
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:flux_cell",
+      "count": 1
+    }
+  ],
+  "properties": {
+    "density": 2400,
+    "hardness": 0,
+    "tensile_mpa": 0
+  },
+  "volume": 1
+}

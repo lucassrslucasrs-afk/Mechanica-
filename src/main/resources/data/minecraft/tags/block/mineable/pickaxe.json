@@ -219,6 +219,19 @@
     "mechanica:turbine_cooling",
     "mechanica:turbine_steam_inlet",
     "mechanica:turbine_water_intake",
-    "mechanica:turbine_combustor"
+    "mechanica:turbine_combustor",
+    "mechanica:energy_core",
+    "mechanica:marine_engine",
+    "mechanica:core_hydrogen_core",
+    "mechanica:core_flux_core",
+    "mechanica:core_aether_core",
+    "mechanica:core_chamber",
+    "mechanica:core_stabilizer",
+    "mechanica:core_cooling",
+    "mechanica:core_converter",
+    "mechanica:core_transmitter",
+    "mechanica:core_monitor",
+    "mechanica:core_safety",
+    "mechanica:core_feed"
   ]
 }

@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "mechanica:block/energy_core_side",
+    "north": "mechanica:block/energy_core_front",
+    "south": "mechanica:block/energy_core_back",
+    "east": "mechanica:block/energy_core_side",
+    "west": "mechanica:block/energy_core_side",
+    "up": "mechanica:block/energy_core_side",
+    "down": "mechanica:block/energy_core_side"
+  }
+}
