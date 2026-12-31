@@ -90,6 +90,39 @@ final class ExoTour {
         stand(level, o.offset(2, 0, 1), -30.0, false, false);
     }
 
+    /** Com [exomod]: os suportes vestem modulos instalados. */
+    private static final boolean MODS = String.valueOf(System.getenv("VITRINE_MSG")).contains("[exomod]");
+
+    private static ItemStack with(ItemStack stack, boolean arms, com.mechanica.exoarmor.modules.ExoModule... modules) {
+        com.mechanica.exoarmor.modules.ExoParts p = com.mechanica.exoarmor.modules.ExoParts.EMPTY;
+        for (com.mechanica.exoarmor.modules.ExoModule m : modules) {
+            p = p.with(m);
+        }
+        ExoStacks.setParts(stack, p, arms);
+        return stack;
+    }
+
+    private static void mods(ArmorStand s, boolean first) {
+        if (first) {
+            with(s.getItemBySlot(EquipmentSlot.HEAD), false, com.mechanica.exoarmor.modules.ExoModule.ADV_SENSOR, com.mechanica.exoarmor.modules.ExoModule.PLATING);
+            ItemStack chest = with(s.getItemBySlot(EquipmentSlot.CHEST), false, com.mechanica.exoarmor.modules.ExoModule.AUX_BATTERY, com.mechanica.exoarmor.modules.ExoModule.THRUSTER,
+                    com.mechanica.exoarmor.modules.ExoModule.COOLER, com.mechanica.exoarmor.modules.ExoModule.PLATING);
+            if (ExoStacks.arms(chest) != null) {
+                with(chest, true, com.mechanica.exoarmor.modules.ExoModule.MAGNET, com.mechanica.exoarmor.modules.ExoModule.PLATING);
+            }
+            with(s.getItemBySlot(EquipmentSlot.LEGS), false, com.mechanica.exoarmor.modules.ExoModule.PLATING, com.mechanica.exoarmor.modules.ExoModule.STABILIZER);
+            with(s.getItemBySlot(EquipmentSlot.FEET), false, com.mechanica.exoarmor.modules.ExoModule.THRUSTER, com.mechanica.exoarmor.modules.ExoModule.PLATING);
+        } else {
+            ItemStack chest = with(s.getItemBySlot(EquipmentSlot.CHEST), false, com.mechanica.exoarmor.modules.ExoModule.STORAGE, com.mechanica.exoarmor.modules.ExoModule.MAGNET,
+                    com.mechanica.exoarmor.modules.ExoModule.AUTO_REPAIR);
+            if (ExoStacks.arms(chest) != null) {
+                with(chest, true, com.mechanica.exoarmor.modules.ExoModule.MECH_AMPLIFIER);
+            }
+            with(s.getItemBySlot(EquipmentSlot.LEGS), false, com.mechanica.exoarmor.modules.ExoModule.COOLER, com.mechanica.exoarmor.modules.ExoModule.MECH_AMPLIFIER);
+            with(s.getItemBySlot(EquipmentSlot.FEET), false, com.mechanica.exoarmor.modules.ExoModule.STABILIZER, com.mechanica.exoarmor.modules.ExoModule.MECH_AMPLIFIER);
+        }
+    }
+
     private static void stand(ServerLevel level, BlockPos at, double yaw, boolean arms, boolean walking) {
         ArmorStand s = EntityType.ARMOR_STAND.create(level);
         s.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, (float) yaw + 180.0F, 0.0F);
@@ -104,6 +137,9 @@ final class ExoTour {
             s.setLeftLegPose(new Rotations(30, 0, 0));
             s.setRightArmPose(new Rotations(30, 0, 0));
             s.setLeftArmPose(new Rotations(-35, 0, 0));
+        }
+        if (MODS) {
+            mods(s, yaw == 0.0);
         }
         level.addFreshEntity(s);
     }
