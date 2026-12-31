@@ -1357,7 +1357,7 @@ final class Garage {
             }
             y.joint(Direction.SOUTH, Direction.WEST, 9, 0, 2);
             y.hub(Direction.WEST, 2, 0, 9, -1, 2);
-            y.put(net.minecraft.world.level.block.Blocks.OAK_SLAB.defaultBlockState(), -1, 0, 1); // contrapeso no nariz
+            y.put(net.minecraft.world.level.block.Blocks.OAK_PLANKS.defaultBlockState(), -1, 0, 1); // contrapeso no nariz
         }
     }
 
@@ -1504,7 +1504,7 @@ final class Garage {
             }
             y.engine(Direction.NORTH, 5, 5 * side, 3);
             y.propeller(Direction.SOUTH, 1, 4, 5 * side, 3);
-            y.put(facing("landing_gear", side < 0 ? Direction.WEST : Direction.EAST), heavy ? 9 : 7, 3 * side, 1);
+            y.put(facing("landing_gear", side < 0 ? Direction.WEST : Direction.EAST), 9, 3 * side, 1); // atras do peso, que a asa enflechada puxa para tras
         }
         if (heavy) {
             for (int up = 3; up <= 5; up++) {
