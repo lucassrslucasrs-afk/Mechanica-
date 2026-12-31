@@ -31,7 +31,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Helice de barco. Clicar agachado com a mao vazia troca o tamanho. */
-public final class ScrewBlock extends DirectionalBlock implements VehiclePart, EntityBlock, SimpleWaterloggedBlock {
+public class ScrewBlock extends DirectionalBlock implements VehiclePart, EntityBlock, SimpleWaterloggedBlock {
     public static final MapCodec<ScrewBlock> CODEC = simpleCodec(ScrewBlock::new);
     /** 0 = um bloco, 1 = tres. */
     public static final IntegerProperty SIZE = IntegerProperty.create("size", 0, 1);
@@ -44,11 +44,14 @@ public final class ScrewBlock extends DirectionalBlock implements VehiclePart, E
     }
 
     public static PropellerSize size(BlockState state) {
+        if (state.getBlock() instanceof ShipScrewBlock) {
+            return PropellerSize.SHIP_SCREW;
+        }
         return state.getValue(SIZE) == 0 ? PropellerSize.SCREW : PropellerSize.LARGE_SCREW;
     }
 
     @Override
-    protected MapCodec<ScrewBlock> codec() {
+    protected MapCodec<? extends ScrewBlock> codec() {
         return CODEC;
     }
 

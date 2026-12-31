@@ -152,6 +152,7 @@ final class MovingParts {
             Map.entry("vehicle_wheel_large", List.of(part("wheel_tire_large", SHAFT, spin(Z, 8, 7, 8, 1.0)))),
             Map.entry("stern_tube", List.of(AXLE)),
             Map.entry("boat_screw", List.of(part("screw_blades", SHAFT, spin(Z, 8, 8, 8, SLOW)))),
+            Map.entry("ship_screw", List.of(part("ship_screw_blades", SHAFT, spin(Z, 8, 8, 8, SLOW)))),
             Map.entry("boat_rudder", List.of(part("rudder_blade", WORK, spin(Y, 8, 8, 8, 1.0)))),
             Map.entry("control_surface", List.of(part("flap", WORK, spin(X, 8, 8, 9, 1.0)))),
             Map.entry("control_surface_upright", List.of(part("flap_upright", WORK, spin(Y, 8, 8, 9, -1.0)))),

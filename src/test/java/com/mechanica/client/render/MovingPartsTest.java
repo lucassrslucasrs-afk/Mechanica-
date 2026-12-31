@@ -61,7 +61,7 @@ class MovingPartsTest {
     /** O trabalho para com a maquina: so o que e do eixo segue o eixo. */
     @Test
     void toolsFollowTheWork() {
-        Set<String> onShaft = Set.of("stub", "shaft", "crank_arm", "joint_yoke", "water_wheel", "large_water_wheel", "clutch_in", "manual_in", "automatic_in", "multi_in", "industrial_in", "reduction_in", "multiplier_in", "coupling_disc", "diff_line", "split_side", "split_top", "speed_in", "heavy_gear_in", "screw_blades", "flywheel", "piston", "cogwheel", "large_cogwheel", "pulley_wheel",
+        Set<String> onShaft = Set.of("stub", "shaft", "crank_arm", "joint_yoke", "water_wheel", "large_water_wheel", "clutch_in", "manual_in", "automatic_in", "multi_in", "industrial_in", "reduction_in", "multiplier_in", "coupling_disc", "diff_line", "split_side", "split_top", "speed_in", "heavy_gear_in", "screw_blades", "ship_screw_blades", "flywheel", "piston", "cogwheel", "large_cogwheel", "pulley_wheel",
                 "reverser_in", "reverser_idler", "cardan_north", "pump_axle_x", "pump_axle_y", "dynamo_rotor",
                 "motor_fan", "engine_axle", "engine_crank", "engine_piston_front", "engine_piston_back", "engine_turbo", "motor_copper_rotor", "motor_magnet_rotor", "industrial_motor_copper_rotor", "industrial_motor_magnet_rotor", "v_rockers_front", "v_rockers_back", "industrial_rockers_a", "industrial_rockers_b", "propeller_front", "propeller_back", "wheel_tire", "wheel_tire_medium", "wheel_tire_large", "jet_fan_blades", "turbofan_blades", "thruster_ring", "large_thruster_ring", "gyro_rotor", "gyro_ring", "compressor_wheel", "hydraulic_axle");
         for (String block : MovingParts.blocks()) {

@@ -1,0 +1,32 @@
+{
+ "order": 323,
+ "icon": "mechanica:ship_screw",
+ "items": [
+  "mechanica:ship_screw"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:ship_screw[facing=north]"
+   },
+   "turn": {
+    "0 0 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": 200,
+   "add": {
+    "0 0 1": "mechanica:stern_tube[axis=z]"
+   }
+  }
+ ],
+ "stage": 7,
+ "item": "mechanica:ship_screw"
+}

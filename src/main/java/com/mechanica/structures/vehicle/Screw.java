@@ -53,7 +53,7 @@ public final class Screw {
 
     /** Giro (rad/s), positivo empurrando para a frente. */
     public double omega() {
-        return FULL_OMEGA * effort;
+        return FULL_OMEGA * Math.min(1.0, 3.0 / Math.max(1.0, 2.0 * radius)) * effort; // a grande gira devagar, como as de navio
     }
 
     double radius() {

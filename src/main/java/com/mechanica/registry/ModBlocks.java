@@ -281,6 +281,8 @@ public final class ModBlocks {
             vehicle());
     public static final DeferredBlock<ScrewBlock> BOAT_SCREW = REGISTER.registerBlock("boat_screw", ScrewBlock::new,
             vehicle().forceSolidOn());
+    public static final DeferredBlock<com.mechanica.structures.minecraft.ShipScrewBlock> SHIP_SCREW = REGISTER.registerBlock("ship_screw", com.mechanica.structures.minecraft.ShipScrewBlock::new,
+            vehicle().forceSolidOn());
     public static final DeferredBlock<RudderBlock> BOAT_RUDDER = REGISTER.registerBlock("boat_rudder", RudderBlock::new,
             vehicle().forceSolidOn());
     public static final DeferredBlock<BodyPanelBlock> HULL_WINDOW = REGISTER.registerBlock("hull_window", p -> new BodyPanelBlock(BodyPanelBlock.Form.WINDOW, 30.0, p),

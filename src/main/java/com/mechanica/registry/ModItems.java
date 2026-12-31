@@ -225,6 +225,7 @@ public final class ModItems {
         REGISTER.registerSimpleBlockItem(ModBlocks.BOAT_BOW);
         REGISTER.registerSimpleBlockItem(ModBlocks.STERN_TUBE);
         REGISTER.registerSimpleBlockItem(ModBlocks.BOAT_SCREW);
+        REGISTER.registerSimpleBlockItem(ModBlocks.SHIP_SCREW);
         REGISTER.registerSimpleBlockItem(ModBlocks.BOAT_RUDDER);
         REGISTER.registerSimpleBlockItem(ModBlocks.HULL_WINDOW);
         REGISTER.registerSimpleBlockItem(ModBlocks.HATCH);

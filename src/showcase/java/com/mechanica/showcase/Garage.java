@@ -512,8 +512,17 @@ final class Garage {
      * helices de 3 blocos e quatro lemes empilhados de cada lado. O painel fica no conves, em (0, 0, 10).
      */
     static void ship(Yard y) {
-        lake(y, 45, 24, -330, 7);
-        int keel = 4;
+        ship(y, false);
+    }
+
+    /**
+     * Com {@code big}: o mesmo navio mais fundo na agua, com uma quilha embaixo da popa onde vai um motor naval e a helice de navio de
+     * sete blocos, no meio, alem das duas helices dos lados.
+     */
+    static void ship(Yard y, boolean big) {
+        lake(y, 45, 24, -330, big ? 13 : 7);
+        int keel = big ? 9 : 4;
+        int d = keel - 4;
         for (int z = 0; z < 44; z++) {
             int back = z - 32;
             for (int up = 0; up <= 5; up++) {
@@ -541,32 +550,32 @@ final class Garage {
         }
         // ponte
         for (int left = -3; left <= 3; left++) {
-            y.put(paint(facing("windshield", Direction.SOUTH), DyeColor.WHITE), -1, left, 10);
-            y.put(paint(facing("boat_hull", Direction.SOUTH), DyeColor.WHITE), 4, left, 10);
-            y.put(paint(facing("boat_hull", Direction.SOUTH), DyeColor.WHITE), 4, left, 11);
+            y.put(paint(facing("windshield", Direction.SOUTH), DyeColor.WHITE), -1, left, 10 + d);
+            y.put(paint(facing("boat_hull", Direction.SOUTH), DyeColor.WHITE), 4, left, 10 + d);
+            y.put(paint(facing("boat_hull", Direction.SOUTH), DyeColor.WHITE), 4, left, 11 + d);
         }
         for (int back = 0; back <= 3; back++) {
             for (int side : new int[] {-3, 3}) {
-                y.put(paint(facing("boat_hull", Direction.SOUTH), DyeColor.WHITE), back, side, 10);
+                y.put(paint(facing("boat_hull", Direction.SOUTH), DyeColor.WHITE), back, side, 10 + d);
             }
         }
-        y.put(facing("cockpit", Direction.NORTH), 0, 0, 10);
-        y.put(facing("vehicle_seat", Direction.SOUTH), 1, 0, 10);
-        y.put(facing("car_horn", Direction.SOUTH), 0, 2, 10);
-        y.put(facing("headlight", Direction.SOUTH), -32, 0, 10);
+        y.put(facing("cockpit", Direction.NORTH), 0, 0, 10 + d);
+        y.put(facing("vehicle_seat", Direction.SOUTH), 1, 0, 10 + d);
+        y.put(facing("car_horn", Direction.SOUTH), 0, 2, 10 + d);
+        y.put(facing("headlight", Direction.SOUTH), -32, 0, 10 + d);
         // direcao: por dentro da ponte, por cima da parede de tras, e pela popa ate os lemes
         for (int[] at : new int[][] {{0, -1, 10}, {1, -1, 10}, {2, -1, 10}, {3, -1, 10}, {3, -1, 11}, {3, -1, 12}, {4, -1, 12}, {5, -1, 12}, {5, -1, 11}, {5, -1, 10}, {5, 0, 10}, {6, 0, 10}, {7, 0, 10}, {8, 0, 10},
                 {9, 0, 10}, {10, 0, 10}, {11, 0, 10}, {12, 0, 10}, {13, 0, 10}}) {
-            y.put("steering_rod", at[0], at[1], at[2]);
+            y.put("steering_rod", at[0], at[1], at[2] + d);
         }
         for (int side : new int[] {-1, 1}) {
             int left = 3 * side;
             for (int k = 1; k <= 3; k++) {
-                y.put("steering_rod", 13, k * side, 10);
+                y.put("steering_rod", 13, k * side, 10 + d);
             }
-            y.put("steering_rod", 13, left, 9);
-            y.put("steering_rod", 13, left, 8);
-            for (int up = 4; up <= 7; up++) {
+            y.put("steering_rod", 13, left, 9 + d);
+            y.put("steering_rod", 13, left, 8 + d);
+            for (int up = 4 + d; up <= 7 + d; up++) {
                 y.put(facing("boat_rudder", Direction.SOUTH), 13, left, up);
             }
             assembled(y, "industrial_engine_block", Direction.NORTH, 8, left, keel + 1);
@@ -575,6 +584,27 @@ final class Garage {
             y.along("shaft", Direction.Axis.Z, 9, left, keel + 1);
             y.along("shaft", Direction.Axis.Z, 10, left, keel + 1);
             y.put(state("boat_screw").setValue(BlockStateProperties.FACING, Direction.NORTH).setValue(ScrewBlock.SIZE, 1), 12, left, keel + 1);
+        }
+        if (big) { // quilha da popa: casco fechado, motor naval, eixo, tubo vedado e a helice de navio
+            int line = keel - 3;
+            for (int back = 4; back <= 11; back++) {
+                for (int left = -1; left <= 1; left++) {
+                    for (int up = line - 1; up < keel; up++) {
+                        boolean drive = left == 0 && up == line && back >= 8;
+                        if (!drive) {
+                            y.put(paint(facing("boat_hull", Direction.SOUTH), DyeColor.RED), back, left, up);
+                        }
+                    }
+                }
+            }
+            y.put(facing("marine_engine", Direction.NORTH), 8, 0, line);
+            if (y.level().getBlockEntity(y.at(8, 0, line)) instanceof Operable tank) {
+                tank.useItem(new ItemStack(Items.COAL, 64), y.player());
+            }
+            y.along("shaft", Direction.Axis.Z, 9, 0, line);
+            y.along("shaft", Direction.Axis.Z, 10, 0, line);
+            y.along("stern_tube", Direction.Axis.Z, 11, 0, line);
+            y.put(state("ship_screw").setValue(BlockStateProperties.FACING, Direction.NORTH), 12, 0, line);
         }
     }
 

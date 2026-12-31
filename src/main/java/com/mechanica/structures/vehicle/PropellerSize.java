@@ -8,7 +8,9 @@ public enum PropellerSize implements PartSpec, Rotor {
     LARGE(9, 900_000.0, 90.0),
     /** Helices de barco: so empurram dentro d'agua. */
     SCREW(1, 200_000.0, 40.0),
-    LARGE_SCREW(3, 1_500_000.0, 350.0);
+    LARGE_SCREW(3, 1_500_000.0, 350.0),
+    /** Helice de navio: sete blocos de bronze para os motores grandes. */
+    SHIP_SCREW(7, 12_000_000.0, 12_000.0);
 
     private final int diameter;
     private final double maxWatts;
@@ -32,7 +34,7 @@ public enum PropellerSize implements PartSpec, Rotor {
 
     @Override
     public boolean marine() {
-        return this == SCREW || this == LARGE_SCREW;
+        return this == SCREW || this == LARGE_SCREW || this == SHIP_SCREW;
     }
 
     /** O que as pas aguentam. */

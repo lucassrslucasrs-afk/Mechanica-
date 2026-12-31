@@ -403,7 +403,7 @@ public final class PartDrawer {
             poses.scale(scale, scale, 1.0F);
             poses.translate(-0.5F, -AXLE, -0.5F);
         } else if (state.getBlock() instanceof ScrewBlock) {
-            float scale = ScrewBlock.size(state).diameter();
+            float scale = ScrewBlock.size(state).diameter() / (state.getBlock() instanceof com.mechanica.structures.minecraft.ShipScrewBlock ? 3.0F : 1.0F); // a de navio ja e desenhada em tres blocos
             poses.translate(0.5F, 0.5F, 0.0F);
             poses.scale(scale, scale, 1.0F);
             poses.translate(-0.5F, -0.5F, 0.0F);
