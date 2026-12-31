@@ -17,4 +17,15 @@ public final class ExoCodecs {
 
     public static final StreamCodec<ByteBuf, ExoCondition> CONDITION_STREAM = StreamCodec.composite(
             ByteBufCodecs.DOUBLE, ExoCondition::integrity, ByteBufCodecs.DOUBLE, ExoCondition::mechanism, ExoCondition::new);
+
+    private static final Codec<com.mechanica.exoarmor.modules.ExoModule> MODULE = Codec.STRING.xmap(com.mechanica.exoarmor.modules.ExoModule::valueOf, Enum::name);
+    private static final Codec<com.mechanica.exoarmor.modules.ExoUpgrade> UPGRADE = Codec.STRING.xmap(com.mechanica.exoarmor.modules.ExoUpgrade::valueOf, Enum::name);
+
+    /** Modulos e componentes instalados numa peca. */
+    public static final Codec<com.mechanica.exoarmor.modules.ExoParts> PARTS = RecordCodecBuilder.create(i -> i.group(
+            MODULE.listOf().optionalFieldOf("modules", java.util.List.of()).forGetter(com.mechanica.exoarmor.modules.ExoParts::modules),
+            UPGRADE.listOf().optionalFieldOf("upgrades", java.util.List.of()).forGetter(p -> java.util.List.copyOf(p.upgrades())))
+            .apply(i, (m, u) -> new com.mechanica.exoarmor.modules.ExoParts(m, java.util.Set.copyOf(u))));
+
+    public static final StreamCodec<ByteBuf, com.mechanica.exoarmor.modules.ExoParts> PARTS_STREAM = ByteBufCodecs.fromCodec(PARTS);
 }

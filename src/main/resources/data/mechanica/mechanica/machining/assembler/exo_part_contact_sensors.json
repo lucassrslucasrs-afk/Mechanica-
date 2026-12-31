@@ -1,0 +1,25 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "minecraft:redstone",
+      "count": 3
+    },
+    {
+      "item": "mechanica:copper_wire",
+      "count": 2
+    },
+    {
+      "item": "mechanica:rubber",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:exo_part_contact_sensors",
+      "count": 1
+    }
+  ],
+  "energy_j": 30000.0,
+  "tolerance_mm": 0.2
+}

@@ -15,24 +15,29 @@ public final class ExoPower {
      * @param charge carga da bateria, de 0 a 1
      */
     public static Plan plan(Set<ExoLoad> wanted, ExoProfile profile, double maxWatts, double charge) {
+        return plan(wanted, profile, maxWatts, charge, ExoLoad::watts);
+    }
+
+    /** Como acima, com o consumo de cada carga dado (componentes melhores gastam menos). */
+    public static Plan plan(Set<ExoLoad> wanted, ExoProfile profile, double maxWatts, double charge, java.util.function.ToDoubleFunction<ExoLoad> watts) {
         Set<ExoLoad> on = EnumSet.noneOf(ExoLoad.class);
         List<ExoLoad> shed = new ArrayList<>();
-        if (!wanted.contains(ExoLoad.PROCESSOR) || maxWatts < ExoLoad.PROCESSOR.watts()) {
+        if (!wanted.contains(ExoLoad.PROCESSOR) || maxWatts < watts.applyAsDouble(ExoLoad.PROCESSOR)) {
             wanted.forEach(shed::add);
             return new Plan(on, shed, 0.0);
         }
         on.add(ExoLoad.PROCESSOR);
-        double used = ExoLoad.PROCESSOR.watts();
+        double used = watts.applyAsDouble(ExoLoad.PROCESSOR);
         boolean low = charge < profile.reserve();
         for (ExoLoad load : profile.order()) {
             if (!wanted.contains(load)) {
                 continue;
             }
-            if ((low && !load.essential()) || used + load.watts() > maxWatts) {
+            if ((low && !load.essential()) || used + watts.applyAsDouble(load) > maxWatts) {
                 shed.add(load);
             } else {
                 on.add(load);
-                used += load.watts();
+                used += watts.applyAsDouble(load);
             }
         }
         for (ExoLoad load : wanted) { // o que o perfil nao aceita fica desligado

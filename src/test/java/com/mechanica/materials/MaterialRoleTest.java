@@ -86,6 +86,12 @@ class MaterialRoleTest {
         for (com.mechanica.exoarmor.core.ExoPiece piece : com.mechanica.exoarmor.core.ExoPiece.values()) {
             out.computeIfAbsent("mechanica:" + piece.id(), k -> new TreeSet<>()).add("vestir: " + piece.id()); // equipamento, vai no corpo
         }
+        for (com.mechanica.exoarmor.modules.ExoModule m : com.mechanica.exoarmor.modules.ExoModule.values()) {
+            out.computeIfAbsent("mechanica:" + m.id(), k -> new TreeSet<>()).add("instalar na exoarmadura: " + m.id()); // vai direto na peca
+        }
+        for (com.mechanica.exoarmor.modules.ExoUpgrade u : com.mechanica.exoarmor.modules.ExoUpgrade.values()) {
+            out.computeIfAbsent("mechanica:" + u.id(), k -> new TreeSet<>()).add("instalar na exoarmadura: " + u.id());
+        }
         return out;
     }
 

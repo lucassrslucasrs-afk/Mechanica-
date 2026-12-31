@@ -1,0 +1,25 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:precision_gear",
+      "count": 3
+    },
+    {
+      "item": "mechanica:bearing",
+      "count": 2
+    },
+    {
+      "item": "mechanica:steel_plate",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:exo_module_mech_amplifier",
+      "count": 1
+    }
+  ],
+  "energy_j": 60000.0,
+  "tolerance_mm": 0.2
+}

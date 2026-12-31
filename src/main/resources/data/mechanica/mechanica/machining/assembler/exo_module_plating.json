@@ -1,0 +1,21 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:steel_plate",
+      "count": 5
+    },
+    {
+      "item": "mechanica:rubber",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:exo_module_plating",
+      "count": 1
+    }
+  ],
+  "energy_j": 45000.0,
+  "tolerance_mm": 0.2
+}

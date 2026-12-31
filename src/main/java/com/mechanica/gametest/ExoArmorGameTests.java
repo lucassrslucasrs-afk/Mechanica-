@@ -170,4 +170,106 @@ public final class ExoArmorGameTests {
             helper.assertTrue(fly > 200.0F, "o volante tem " + fly + " J");
         });
     }
+
+    private static ItemStack part(com.mechanica.exoarmor.modules.ExoModule m, int count) {
+        return new ItemStack(ExoItems.module(m), count);
+    }
+
+    /** Modulos entram so onde cabem, mudam a armadura e o consumo, aparecem nos componentes e voltam agachando. */
+    @GameTest(template = ContentGameTests.ROOM)
+    public static void modulesInstallAndComeBack(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setItemSlot(EquipmentSlot.CHEST, poweredChest());
+        player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(ExoItems.LEGGINGS.get()));
+        player.setItemSlot(EquipmentSlot.FEET, new ItemStack(ExoItems.BOOTS.get()));
+        ItemStack plates = part(com.mechanica.exoarmor.modules.ExoModule.PLATING, 3);
+        player.setItemInHand(InteractionHand.MAIN_HAND, plates);
+        for (int i = 0; i < 3; i++) {
+            com.mechanica.exoarmor.equipment.ExoInstall.install(player, InteractionHand.MAIN_HAND, plates);
+        }
+        ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
+        helper.assertTrue(plates.isEmpty(), "as tres placas deviam entrar");
+        helper.assertTrue(ExoStacks.parts(chest).count(com.mechanica.exoarmor.modules.ExoModule.PLATING) == 2, "duas no peitoral (limite)");
+        helper.assertTrue(ExoStacks.parts(player.getItemBySlot(EquipmentSlot.LEGS)).count(com.mechanica.exoarmor.modules.ExoModule.PLATING) == 1, "a terceira vai para as calcas");
+        helper.assertTrue(Math.abs(armor(chest) - (7.0 + 1.0 + 4.0)) < 1e-6, "peitoral com bracadeiras e duas placas: 12, deu " + armor(chest));
+        ItemStack sensor = part(com.mechanica.exoarmor.modules.ExoModule.ADV_SENSOR, 1);
+        player.setItemInHand(InteractionHand.MAIN_HAND, sensor);
+        helper.assertTrue(!com.mechanica.exoarmor.equipment.ExoInstall.install(player, InteractionHand.MAIN_HAND, sensor) && sensor.getCount() == 1, "sensor sem capacete nao entra");
+        player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ExoItems.HELMET.get()));
+        helper.assertTrue(com.mechanica.exoarmor.equipment.ExoInstall.install(player, InteractionHand.MAIN_HAND, sensor), "com capacete entra");
+        ItemStack visor = new ItemStack(ExoItems.upgrade(com.mechanica.exoarmor.modules.ExoUpgrade.VISOR));
+        ItemStack processor = new ItemStack(ExoItems.upgrade(com.mechanica.exoarmor.modules.ExoUpgrade.PROCESSOR));
+        player.setItemInHand(InteractionHand.MAIN_HAND, visor);
+        com.mechanica.exoarmor.equipment.ExoInstall.install(player, InteractionHand.MAIN_HAND, visor);
+        player.setItemInHand(InteractionHand.MAIN_HAND, processor);
+        com.mechanica.exoarmor.equipment.ExoInstall.install(player, InteractionHand.MAIN_HAND, processor);
+        ItemStack thruster = part(com.mechanica.exoarmor.modules.ExoModule.THRUSTER, 1);
+        player.setItemInHand(InteractionHand.MAIN_HAND, thruster);
+        com.mechanica.exoarmor.equipment.ExoInstall.install(player, InteractionHand.MAIN_HAND, thruster);
+        com.mechanica.exoarmor.modules.ExoLoadout l = ExoStacks.loadout(player);
+        helper.assertTrue(l.visorWatts() == 3.0 && l.processorWatts() == 7.0 && l.thrust() == 1.0, "componentes nao valeram: " + l);
+        com.mechanica.exoarmor.equipment.ExoEvents.second(player);
+        com.mechanica.exoarmor.equipment.ExoEvents.second(player);
+        com.mechanica.exoarmor.equipment.ExoPowerState power = ExoStacks.power(chest);
+        // processador 7 + visor 3 + termico 3 + identificacao 10, e o sensor avancado 8
+        helper.assertTrue(Math.abs(power.watts() - 31.0F) < 0.01F && power.modules() >= 7.99F, "consumo com componentes e sensor: " + power);
+        double heavy = com.mechanica.exoarmor.core.ExoWear.felt(ExoStacks.worn(player), l.massKg());
+        helper.assertTrue(heavy > com.mechanica.exoarmor.core.ExoWear.felt(ExoStacks.worn(player)), "os modulos deviam pesar");
+        player.setShiftKeyDown(true);
+        player.setItemInHand(InteractionHand.MAIN_HAND, chest.copy());
+        player.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
+        player.getMainHandItem().use(player.level(), player, InteractionHand.MAIN_HAND); // primeiro a bateria
+        player.getMainHandItem().use(player.level(), player, InteractionHand.MAIN_HAND); // depois o ultimo modulo
+        helper.assertTrue(ExoStacks.parts(player.getMainHandItem()).count(com.mechanica.exoarmor.modules.ExoModule.THRUSTER) == 0, "agachado devia tirar o propulsor");
+        helper.assertTrue(player.getInventory().contains(new ItemStack(ExoItems.module(com.mechanica.exoarmor.modules.ExoModule.THRUSTER))), "o propulsor devia voltar ao inventario");
+        helper.succeed();
+    }
+
+    /** A bateria auxiliar segura a principal; o reparador conserta gastando chapa de aco. */
+    @GameTest(template = ContentGameTests.ROOM)
+    public static void auxBatteryAndRepair(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack chest = poweredChest();
+        ExoStacks.setCell(chest, new com.mechanica.exoarmor.equipment.ExoCell(com.mechanica.electrical.storage.BatteryTier.BASIC,
+                new com.mechanica.electrical.minecraft.PackedBattery(5.0e5, 1.0, 0.0)));
+        ExoStacks.setParts(chest, com.mechanica.exoarmor.modules.ExoParts.EMPTY.with(com.mechanica.exoarmor.modules.ExoModule.AUX_BATTERY)
+                .with(com.mechanica.exoarmor.modules.ExoModule.AUTO_REPAIR), false);
+        chest.set(com.mechanica.registry.ModDataComponents.EXO_AUX.get(), 1.0e5);
+        ExoStacks.set(chest, new ExoCondition(0.5, 1.0));
+        player.setItemSlot(EquipmentSlot.CHEST, chest);
+        player.getInventory().add(new ItemStack(com.mechanica.registry.ModItems.STEEL_PLATE.get()));
+        com.mechanica.exoarmor.equipment.ExoEvents.second(player); // liga a eletronica
+        double aux = ExoStacks.aux(player.getItemBySlot(EquipmentSlot.CHEST));
+        helper.assertTrue(Math.abs(aux - (1.0e5 - 400.0)) < 1.0, "a auxiliar devia mandar 400 J para a principal a 50%: tem " + aux);
+        com.mechanica.exoarmor.equipment.ExoEvents.second(player); // agora o reparador trabalha
+        ExoCondition after = ExoStacks.condition(player.getItemBySlot(EquipmentSlot.CHEST));
+        helper.assertTrue(Math.abs(after.integrity() - 0.505) < 1e-6, "0,5% por segundo: " + after);
+        helper.assertTrue(!player.getInventory().contains(new ItemStack(com.mechanica.registry.ModItems.STEEL_PLATE.get())), "a chapa devia ser gasta");
+        helper.succeed();
+    }
+
+    /** O ima puxa itens soltos; o armazenamento guarda os itens dentro da peca. */
+    @GameTest(template = ContentGameTests.ROOM)
+    public static void magnetAndStorage(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        net.minecraft.core.BlockPos at = helper.absolutePos(new net.minecraft.core.BlockPos(1, 2, 1));
+        player.teleportTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+        ItemStack chest = poweredChest();
+        ExoStacks.setParts(chest, com.mechanica.exoarmor.modules.ExoParts.EMPTY.with(com.mechanica.exoarmor.modules.ExoModule.MAGNET)
+                .with(com.mechanica.exoarmor.modules.ExoModule.STORAGE), false);
+        player.setItemSlot(EquipmentSlot.CHEST, chest);
+        net.minecraft.world.entity.item.ItemEntity item = new net.minecraft.world.entity.item.ItemEntity(helper.getLevel(), at.getX() + 4.5, at.getY(), at.getZ() + 0.5, new ItemStack(net.minecraft.world.item.Items.COBBLESTONE));
+        item.setNoPickUpDelay();
+        helper.getLevel().addFreshEntity(item);
+        com.mechanica.exoarmor.equipment.ExoEvents.magnet(player, ExoStacks.loadout(player).magnetRange());
+        helper.assertTrue(item.getDeltaMovement().x < -0.2, "o ima devia puxar o item para o jogador: " + item.getDeltaMovement());
+        com.mechanica.exoarmor.equipment.ExoStorage.open(player);
+        helper.assertTrue(player.containerMenu instanceof net.minecraft.world.inventory.ChestMenu, "o armazenamento nao abriu");
+        player.containerMenu.getSlot(0).set(new ItemStack(net.minecraft.world.item.Items.DIAMOND, 3));
+        net.minecraft.world.item.component.ItemContainerContents held = player.getItemBySlot(EquipmentSlot.CHEST).get(DataComponents.CONTAINER);
+        helper.assertTrue(held != null && held.copyOne().is(net.minecraft.world.item.Items.DIAMOND) && held.copyOne().getCount() == 3, "os diamantes deviam ficar na peca");
+        player.closeContainer();
+        item.discard();
+        helper.succeed();
+    }
 }

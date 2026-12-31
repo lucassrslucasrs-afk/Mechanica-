@@ -61,6 +61,20 @@ public final class ModDataComponents {
             () -> DataComponentType.<com.mechanica.exoarmor.equipment.ExoMechState>builder().persistent(com.mechanica.exoarmor.equipment.ExoMechState.CODEC)
                     .networkSynchronized(com.mechanica.exoarmor.equipment.ExoMechState.STREAM).build());
 
+    /** Modulos e componentes instalados numa peca da exoarmadura. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.mechanica.exoarmor.modules.ExoParts>> EXO_PARTS = REGISTER.register("exo_parts",
+            () -> DataComponentType.<com.mechanica.exoarmor.modules.ExoParts>builder().persistent(com.mechanica.exoarmor.equipment.ExoCodecs.PARTS)
+                    .networkSynchronized(com.mechanica.exoarmor.equipment.ExoCodecs.PARTS_STREAM).build());
+
+    /** Modulos e componentes das bracadeiras montadas num peitoral. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.mechanica.exoarmor.modules.ExoParts>> EXO_ARMS_PARTS = REGISTER.register("exo_arms_parts",
+            () -> DataComponentType.<com.mechanica.exoarmor.modules.ExoParts>builder().persistent(com.mechanica.exoarmor.equipment.ExoCodecs.PARTS)
+                    .networkSynchronized(com.mechanica.exoarmor.equipment.ExoCodecs.PARTS_STREAM).build());
+
+    /** Energia nas baterias auxiliares do peitoral (J). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Double>> EXO_AUX = REGISTER.register("exo_aux",
+            () -> DataComponentType.<Double>builder().persistent(Codec.DOUBLE).networkSynchronized(ByteBufCodecs.DOUBLE).build());
+
     /** Pedido escrito numa guia de transporte. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Waybill>> WAYBILL = REGISTER.register("waybill",
             () -> DataComponentType.<Waybill>builder().persistent(Waybill.CODEC).networkSynchronized(Waybill.STREAM_CODEC).build());

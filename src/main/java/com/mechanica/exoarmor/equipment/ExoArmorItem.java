@@ -60,10 +60,17 @@ public class ExoArmorItem extends ArmorItem {
             }
             return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
         }
+        if (player.isShiftKeyDown() && !ExoStacks.parts(stack).isEmpty()) { // no peitoral: bateria, modulos, depois as bracadeiras (com os delas)
+            if (!level.isClientSide) {
+                ExoInstall.removeLast(player, stack, false);
+            }
+            return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+        }
         if (piece == ExoPiece.CHESTPLATE && player.isShiftKeyDown() && ExoStacks.arms(stack) != null) {
             if (!level.isClientSide) {
                 ItemStack arms = new ItemStack(ExoItems.ARMS.get());
                 ExoStacks.set(arms, ExoStacks.arms(stack));
+                ExoInstall.moveArmsParts(stack, true, arms, false);
                 ExoStacks.setArms(stack, null);
                 if (!player.getInventory().add(arms)) {
                     player.drop(arms, false);
@@ -93,6 +100,7 @@ public class ExoArmorItem extends ArmorItem {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         tooltip(piece, ExoStacks.condition(stack), tooltip);
+        ExoInstall.tooltip(ExoStacks.parts(stack), piece, tooltip);
         if (piece == ExoPiece.CHESTPLATE) {
             ExoCondition arms = ExoStacks.arms(stack);
             tooltip.add(arms == null ? Component.translatable("exoarmor.mechanica.no_arms").withStyle(ChatFormatting.DARK_GRAY)

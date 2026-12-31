@@ -1,0 +1,21 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:motor_controller",
+      "count": 1
+    },
+    {
+      "item": "mechanica:copper_wire",
+      "count": 2
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:exo_part_controllers",
+      "count": 1
+    }
+  ],
+  "energy_j": 45000.0,
+  "tolerance_mm": 0.2
+}

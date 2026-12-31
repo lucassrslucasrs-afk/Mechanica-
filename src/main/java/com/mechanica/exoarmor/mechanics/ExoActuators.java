@@ -85,6 +85,12 @@ public final class ExoActuators {
      * e quantos watts eletricos faltam.
      */
     public static Request request(List<Need> needs, Map<ExoPiece, ExoCondition> worn, Map<ExoPiece, Double> kelvin, double flywheelJoules, double dt) {
+        return request(needs, worn, kelvin, flywheelJoules, dt, com.mechanica.exoarmor.modules.ExoLoadout.BASIC);
+    }
+
+    /** Como acima, com os modulos e componentes instalados (torque, rendimento). */
+    public static Request request(List<Need> needs, Map<ExoPiece, ExoCondition> worn, Map<ExoPiece, Double> kelvin, double flywheelJoules, double dt,
+            com.mechanica.exoarmor.modules.ExoLoadout loadout) {
         Map<ExoJoint, Double> can = new EnumMap<>(ExoJoint.class);
         double total = 0.0;
         double electricWanted = 0.0;
@@ -93,7 +99,7 @@ public final class ExoActuators {
             if (c == null || c.seized()) {
                 continue;
             }
-            double cap = power(Math.min(n.torque(), n.joint().ratedTorque()), n.rpm()) * derate(kelvin.getOrDefault(n.joint().piece(), 300.0));
+            double cap = power(Math.min(n.torque(), n.joint().ratedTorque() * loadout.torque(n.joint())), n.rpm()) * derate(kelvin.getOrDefault(n.joint().piece(), 300.0));
             double w = Math.min(n.watts(), cap);
             can.put(n.joint(), w);
             total += w;
@@ -102,9 +108,9 @@ public final class ExoActuators {
         double rest = total - fromFly;
         for (Map.Entry<ExoJoint, Double> e : can.entrySet()) {
             double part = total > 0.0 ? e.getValue() / total * rest : 0.0;
-            electricWanted += part / wornEfficiency(MOTOR_EFFICIENCY, worn.get(e.getKey().piece()));
+            electricWanted += part / wornEfficiency(loadout.motorEfficiency(e.getKey().piece()), worn.get(e.getKey().piece()));
         }
-        return new Request(needs, can, total, fromFly, electricWanted);
+        return new Request(needs, can, total, fromFly, electricWanted, loadout);
     }
 
     /**
@@ -112,7 +118,8 @@ public final class ExoActuators {
      * @param fromFly potencia mecanica que o volante cobre (W)
      * @param electricWanted watts eletricos para o resto
      */
-    public record Request(List<Need> needs, Map<ExoJoint, Double> can, double total, double fromFly, double electricWanted) {}
+    public record Request(List<Need> needs, Map<ExoJoint, Double> can, double total, double fromFly, double electricWanted,
+            com.mechanica.exoarmor.modules.ExoLoadout loadout) {}
 
     /**
      * Segunda metade: com os watts eletricos que a bateria liberou, entrega, esquenta e gasta.
@@ -137,7 +144,7 @@ public final class ExoActuators {
             ExoPiece p = n.joint().piece();
             ExoCondition c = worn.get(p);
             if (c != null && got > 0.0) {
-                double motorEff = wornEfficiency(MOTOR_EFFICIENCY, c);
+                double motorEff = wornEfficiency(r.loadout().motorEfficiency(p), c);
                 heat.merge(p, fly * (1.0 / GEAR_EFFICIENCY - 1.0) + elec * (1.0 / motorEff - 1.0), Double::sum);
                 work.merge(p, got * dt, Double::sum);
             }
@@ -154,11 +161,11 @@ public final class ExoActuators {
         for (ExoPiece p : worn.keySet()) {
             double t = kelvin.getOrDefault(p, ambientKelvin);
             double h = heat.getOrDefault(p, 0.0);
-            t += (h - COOLING * (t - ambientKelvin)) * dt / HEAT_CAPACITY;
+            t += (h - (COOLING + r.loadout().extraCooling()) * (t - ambientKelvin)) * dt / HEAT_CAPACITY;
             temps.put(p, t);
             double joules = work.getOrDefault(p, 0.0);
             if (joules > 0.0) {
-                after.put(p, worn.get(p).withMechanism(worn.get(p).mechanism() - joules * WEAR_PER_JOULE));
+                after.put(p, worn.get(p).withMechanism(worn.get(p).mechanism() - joules * WEAR_PER_JOULE * r.loadout().wear(p)));
             }
         }
         Need peak = r.needs().stream().max(java.util.Comparator.comparingDouble(Need::torque)).orElse(null);

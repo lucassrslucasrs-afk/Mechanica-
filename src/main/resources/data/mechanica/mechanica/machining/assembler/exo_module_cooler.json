@@ -1,0 +1,25 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:radiator",
+      "count": 1
+    },
+    {
+      "item": "mechanica:copper_plate",
+      "count": 2
+    },
+    {
+      "item": "mechanica:copper_wire",
+      "count": 2
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:exo_module_cooler",
+      "count": 1
+    }
+  ],
+  "energy_j": 45000.0,
+  "tolerance_mm": 0.2
+}

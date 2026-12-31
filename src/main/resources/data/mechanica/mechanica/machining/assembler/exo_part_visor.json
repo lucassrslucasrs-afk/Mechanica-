@@ -1,0 +1,25 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "minecraft:glass_pane",
+      "count": 2
+    },
+    {
+      "item": "minecraft:quartz",
+      "count": 2
+    },
+    {
+      "item": "minecraft:redstone",
+      "count": 2
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:exo_part_visor",
+      "count": 1
+    }
+  ],
+  "energy_j": 30000.0,
+  "tolerance_mm": 0.2
+}

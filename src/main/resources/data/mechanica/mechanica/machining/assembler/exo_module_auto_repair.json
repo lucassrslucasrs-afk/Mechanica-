@@ -1,0 +1,29 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:motor_controller",
+      "count": 1
+    },
+    {
+      "item": "mechanica:copper_coil",
+      "count": 2
+    },
+    {
+      "item": "mechanica:precision_gear",
+      "count": 2
+    },
+    {
+      "item": "mechanica:steel_plate",
+      "count": 2
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:exo_module_auto_repair",
+      "count": 1
+    }
+  ],
+  "energy_j": 90000.0,
+  "tolerance_mm": 0.2
+}

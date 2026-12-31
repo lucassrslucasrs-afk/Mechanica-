@@ -23,6 +23,7 @@ public final class ExoArmorModel extends HumanoidModel<LivingEntity> {
     private final EquipmentSlot slot;
     private final Map<String, ModelPart> parts = new HashMap<>();
     private boolean arms;
+    private java.util.Set<String> modules = java.util.Set.of();
 
     public ExoArmorModel(ModelPart root, EquipmentSlot slot) {
         super(root);
@@ -34,7 +35,9 @@ public final class ExoArmorModel extends HumanoidModel<LivingEntity> {
     private void collect(ModelPart root) {
         for (String bone : List.of("head", "body", "right_arm", "left_arm", "right_leg", "left_leg")) {
             ModelPart b = root.getChild(bone);
-            for (List<String> group : List.of(ExoArmorMesh.HEAD, ExoArmorMesh.CHEST, ExoArmorMesh.ARMS, ExoArmorMesh.LEGS, ExoArmorMesh.BOOTS)) {
+            List<List<String>> groups = new java.util.ArrayList<>(List.of(ExoArmorMesh.HEAD, ExoArmorMesh.CHEST, ExoArmorMesh.ARMS, ExoArmorMesh.LEGS, ExoArmorMesh.BOOTS));
+            groups.addAll(ExoArmorMesh.MODULES.values());
+            for (List<String> group : groups) {
                 for (String name : group) {
                     if (b.hasChild(name)) {
                         parts.put(name, b.getChild(name));
@@ -47,6 +50,12 @@ public final class ExoArmorModel extends HumanoidModel<LivingEntity> {
     /** O peitoral mostra as bracadeiras so quando elas estao montadas nele. */
     public ExoArmorModel withArms(boolean mounted) {
         this.arms = mounted;
+        return this;
+    }
+
+    /** Os modulos instalados que aparecem neste espaco ("peca:modulo"). */
+    public ExoArmorModel withModules(java.util.Set<String> keys) {
+        this.modules = keys;
         return this;
     }
 
@@ -65,6 +74,7 @@ public final class ExoArmorModel extends HumanoidModel<LivingEntity> {
         rightLeg.visible = leftLeg.visible = slot == EquipmentSlot.LEGS || slot == EquipmentSlot.FEET;
         ExoArmorMesh.LEGS.forEach(n -> parts.get(n).visible = slot == EquipmentSlot.LEGS);
         ExoArmorMesh.BOOTS.forEach(n -> parts.get(n).visible = slot == EquipmentSlot.FEET);
+        ExoArmorMesh.MODULES.forEach((key, names) -> names.forEach(n -> parts.get(n).visible = modules.contains(key)));
     }
 
     /** Hastes: saem conforme o membro balanca, para a frente ou para tras; o calcanhar encolhe quando o pe vai para tras. */

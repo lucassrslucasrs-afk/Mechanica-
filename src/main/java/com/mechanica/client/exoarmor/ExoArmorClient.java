@@ -42,7 +42,21 @@ public final class ExoArmorClient {
             public HumanoidModel<?> getHumanoidArmorModel(LivingEntity wearer, ItemStack stack, EquipmentSlot slot, HumanoidModel<?> original) {
                 ExoArmorModel model = MODELS.computeIfAbsent(slot, s -> new ExoArmorModel(Minecraft.getInstance().getEntityModels().bakeLayer(LAYER), s));
                 boolean arms = stack.getItem() instanceof ExoArmorItem item && item.piece() == ExoPiece.CHESTPLATE && ExoStacks.arms(stack) != null;
-                return model.withArms(arms);
+                java.util.Set<String> keys = new java.util.HashSet<>();
+                if (stack.getItem() instanceof ExoArmorItem item) {
+                    String own = switch (item.piece()) {
+                        case HELMET -> "head";
+                        case CHESTPLATE -> "chest";
+                        case LEGGINGS -> "legs";
+                        case BOOTS -> "boots";
+                        case ARMS -> "arms";
+                    };
+                    ExoStacks.parts(stack).modules().forEach(m -> keys.add(own + ":" + m.name().toLowerCase(java.util.Locale.ROOT)));
+                    if (arms) {
+                        ExoStacks.armsParts(stack).modules().forEach(m -> keys.add("arms:" + m.name().toLowerCase(java.util.Locale.ROOT)));
+                    }
+                }
+                return model.withArms(arms).withModules(keys);
             }
         }, ExoItems.HELMET.get(), ExoItems.CHESTPLATE.get(), ExoItems.LEGGINGS.get(), ExoItems.BOOTS.get());
     }

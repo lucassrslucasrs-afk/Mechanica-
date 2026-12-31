@@ -55,6 +55,55 @@ public final class ExoStacks {
         return chest.getOrDefault(ModDataComponents.EXO_POWER.get(), ExoPowerState.OFF);
     }
 
+    /** Modulos e componentes de uma peca (para o peitoral, os dele; as bracadeiras montadas ficam em {@link #armsParts}). */
+    public static com.mechanica.exoarmor.modules.ExoParts parts(ItemStack stack) {
+        return stack.getOrDefault(ModDataComponents.EXO_PARTS.get(), com.mechanica.exoarmor.modules.ExoParts.EMPTY);
+    }
+
+    public static com.mechanica.exoarmor.modules.ExoParts armsParts(ItemStack chest) {
+        return chest.getOrDefault(ModDataComponents.EXO_ARMS_PARTS.get(), com.mechanica.exoarmor.modules.ExoParts.EMPTY);
+    }
+
+    /** Grava os modulos de uma peca; {@code arms} para as bracadeiras montadas no peitoral. */
+    public static void setParts(ItemStack stack, com.mechanica.exoarmor.modules.ExoParts parts, boolean arms) {
+        var type = arms ? ModDataComponents.EXO_ARMS_PARTS.get() : ModDataComponents.EXO_PARTS.get();
+        if (parts.isEmpty()) {
+            stack.remove(type);
+        } else {
+            stack.set(type, parts);
+        }
+        refresh(stack);
+    }
+
+    public static double aux(ItemStack chest) {
+        return chest.getOrDefault(ModDataComponents.EXO_AUX.get(), 0.0);
+    }
+
+    /** O que os modulos e componentes das pecas vestidas somam. */
+    public static com.mechanica.exoarmor.modules.ExoLoadout loadout(LivingEntity wearer) {
+        Map<ExoPiece, com.mechanica.exoarmor.modules.ExoParts> out = new EnumMap<>(ExoPiece.class);
+        for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+            ItemStack stack = wearer.getItemBySlot(slot);
+            if (stack.getItem() instanceof ExoArmorItem item && slot(item.piece()) == slot) {
+                out.put(item.piece(), parts(stack));
+                if (item.piece() == ExoPiece.CHESTPLATE && arms(stack) != null) {
+                    out.put(ExoPiece.ARMS, armsParts(stack));
+                }
+            }
+        }
+        return new com.mechanica.exoarmor.modules.ExoLoadout(out);
+    }
+
+    /** O que um peitoral sozinho soma (ele e as bracadeiras montadas). */
+    public static com.mechanica.exoarmor.modules.ExoLoadout loadoutOfChest(ItemStack chest) {
+        Map<ExoPiece, com.mechanica.exoarmor.modules.ExoParts> out = new EnumMap<>(ExoPiece.class);
+        out.put(ExoPiece.CHESTPLATE, parts(chest));
+        if (arms(chest) != null) {
+            out.put(ExoPiece.ARMS, armsParts(chest));
+        }
+        return new com.mechanica.exoarmor.modules.ExoLoadout(out);
+    }
+
     /** Peitoral da exoarmadura vestido, ou vazio. */
     public static ItemStack wornChest(LivingEntity wearer) {
         ItemStack chest = wearer.getItemBySlot(EquipmentSlot.CHEST);
@@ -83,24 +132,40 @@ public final class ExoStacks {
     /** Armadura e resistencia do item conforme o estado; no peitoral somam as bracadeiras montadas. */
     public static void refresh(ItemStack stack) {
         if (stack.getItem() instanceof ExoArmorItem item) {
-            stack.set(DataComponents.ATTRIBUTE_MODIFIERS, modifiers(item.piece(), condition(stack), item.piece() == ExoPiece.CHESTPLATE ? arms(stack) : null));
+            boolean chest = item.piece() == ExoPiece.CHESTPLATE;
+            com.mechanica.exoarmor.modules.ExoParts own = parts(stack);
+            com.mechanica.exoarmor.modules.ExoParts arms = chest && arms(stack) != null ? armsParts(stack) : com.mechanica.exoarmor.modules.ExoParts.EMPTY;
+            int plating = own.count(com.mechanica.exoarmor.modules.ExoModule.PLATING) + arms.count(com.mechanica.exoarmor.modules.ExoModule.PLATING);
+            int stabilizers = own.count(com.mechanica.exoarmor.modules.ExoModule.STABILIZER);
+            stack.set(DataComponents.ATTRIBUTE_MODIFIERS, modifiers(item.piece(), condition(stack), chest ? arms(stack) : null, plating, stabilizers));
         }
     }
 
     static ItemAttributeModifiers modifiers(ExoPiece piece, ExoCondition c, ExoCondition arms) {
+        return modifiers(piece, c, arms, 0, 0);
+    }
+
+    /** Placa extra: +2 de armadura cada, que tambem amassam com a peca. Estabilizador: 15% de resistencia a empurrao cada. */
+    static ItemAttributeModifiers modifiers(ExoPiece piece, ExoCondition c, ExoCondition arms, int plating, int stabilizers) {
         double armor = ExoWear.armor(piece, c);
         double tough = ExoWear.toughness(piece, c);
         if (arms != null) {
             armor += ExoWear.armor(ExoPiece.ARMS, arms);
             tough += ExoWear.toughness(ExoPiece.ARMS, arms);
         }
+        armor += plating * PLATE_ARMOR * ExoWear.protection(c);
         EquipmentSlotGroup group = EquipmentSlotGroup.bySlot(slot(piece));
         ResourceLocation id = ResourceLocation.fromNamespaceAndPath(MechanicaConstants.MOD_ID, "exo_" + piece.name().toLowerCase(java.util.Locale.ROOT));
-        return ItemAttributeModifiers.builder()
+        ItemAttributeModifiers.Builder b = ItemAttributeModifiers.builder()
                 .add(Attributes.ARMOR, new AttributeModifier(id, armor, AttributeModifier.Operation.ADD_VALUE), group)
-                .add(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(id, tough, AttributeModifier.Operation.ADD_VALUE), group)
-                .build();
+                .add(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(id, tough, AttributeModifier.Operation.ADD_VALUE), group);
+        if (stabilizers > 0) {
+            b.add(Attributes.KNOCKBACK_RESISTANCE, new AttributeModifier(id, 0.15 * stabilizers, AttributeModifier.Operation.ADD_VALUE), group);
+        }
+        return b.build();
     }
+
+    public static final double PLATE_ARMOR = 2.0;
 
     public static EquipmentSlot slot(ExoPiece piece) {
         return switch (piece) {

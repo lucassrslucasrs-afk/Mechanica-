@@ -18,7 +18,7 @@ public final class ExoNetwork {
 
     private static final String VERSION = "1";
 
-    public enum Action { PROFILE, NIGHT_VISION }
+    public enum Action { PROFILE, NIGHT_VISION, STORAGE }
 
     public record Command(Action action) implements CustomPacketPayload {
         public static final Type<Command> TYPE = new Type<>(Ids.id("exo_command"));
@@ -36,6 +36,10 @@ public final class ExoNetwork {
 
     private static void receive(Command c, IPayloadContext context) {
         if (!(context.player() instanceof ServerPlayer player) || !PacketGuard.allowRequest(player)) {
+            return;
+        }
+        if (c.action == Action.STORAGE) {
+            ExoStorage.open(player);
             return;
         }
         ItemStack chest = ExoStacks.wornChest(player);

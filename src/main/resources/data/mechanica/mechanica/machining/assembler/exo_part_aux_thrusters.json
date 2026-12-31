@@ -1,0 +1,25 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:nozzle",
+      "count": 2
+    },
+    {
+      "item": "mechanica:copper_coil",
+      "count": 1
+    },
+    {
+      "item": "mechanica:steel_plate",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:exo_part_aux_thrusters",
+      "count": 1
+    }
+  ],
+  "energy_j": 60000.0,
+  "tolerance_mm": 0.2
+}

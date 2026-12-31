@@ -94,16 +94,24 @@ public final class ExoWear {
      * @return a queda que sobra para o jogo cobrar dano e o novo estado das pecas
      */
     public static Landing land(double fallBlocks, Map<ExoPiece, ExoCondition> worn) {
-        double kg = BODY_KG + worn.keySet().stream().mapToDouble(ExoPiece::massKg).sum();
+        return land(fallBlocks, worn, Map.of(), 0.0);
+    }
+
+    /**
+     * Como acima, com amortecedores melhores ({@code dampers}: quanto a mais cada peca segura) e a massa dos modulos.
+     */
+    public static Landing land(double fallBlocks, Map<ExoPiece, ExoCondition> worn, Map<ExoPiece, Double> dampers, double extraKg) {
+        double kg = BODY_KG + extraKg + worn.keySet().stream().mapToDouble(ExoPiece::massKg).sum();
         double energy = kg * GRAVITY * Math.max(0.0, fallBlocks);
-        double capacity = worn.entrySet().stream().mapToDouble(e -> e.getKey().damperJoules() * e.getValue().mechanism()).sum();
+        double capacity = worn.entrySet().stream().mapToDouble(e -> e.getKey().damperJoules() * dampers.getOrDefault(e.getKey(), 1.0) * e.getValue().mechanism()).sum();
         double absorbed = Math.min(energy, capacity);
         java.util.EnumMap<ExoPiece, ExoCondition> after = new java.util.EnumMap<>(ExoPiece.class);
         worn.forEach((piece, c) -> {
-            double mine = piece.damperJoules() * c.mechanism();
+            double size = piece.damperJoules() * dampers.getOrDefault(piece, 1.0);
+            double mine = size * c.mechanism();
             if (mine > 0.0 && capacity > 0.0) {
                 double used = absorbed * mine / capacity; // cada amortecedor leva a sua parte
-                after.put(piece, c.withMechanism(c.mechanism() - WEAR_PER_FULL_LANDING * used / piece.damperJoules()));
+                after.put(piece, c.withMechanism(c.mechanism() - WEAR_PER_FULL_LANDING * used / size));
             } else {
                 after.put(piece, c);
             }

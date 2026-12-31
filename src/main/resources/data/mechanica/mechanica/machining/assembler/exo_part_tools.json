@@ -1,0 +1,21 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:hardened_steel_ingot",
+      "count": 2
+    },
+    {
+      "item": "mechanica:steel_gear",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:exo_part_tools",
+      "count": 1
+    }
+  ],
+  "energy_j": 45000.0,
+  "tolerance_mm": 0.2
+}

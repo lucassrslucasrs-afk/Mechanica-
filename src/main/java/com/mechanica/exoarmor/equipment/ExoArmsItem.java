@@ -27,6 +27,12 @@ public class ExoArmsItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        if (player.isShiftKeyDown() && !ExoStacks.parts(stack).isEmpty()) {
+            if (!level.isClientSide) {
+                ExoInstall.removeLast(player, stack, false);
+            }
+            return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+        }
         ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
         if (!(chest.getItem() instanceof ExoArmorItem item) || item.piece() != ExoPiece.CHESTPLATE) {
             if (!level.isClientSide) {
@@ -42,6 +48,7 @@ public class ExoArmsItem extends Item {
         }
         if (!level.isClientSide) {
             ExoStacks.setArms(chest, ExoStacks.condition(stack));
+            ExoInstall.moveArmsParts(stack, false, chest, true);
             stack.shrink(1);
             level.playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_NETHERITE.value(), SoundSource.PLAYERS, 1.0F, 0.9F);
         }
@@ -66,6 +73,7 @@ public class ExoArmsItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         ExoArmorItem.tooltip(ExoPiece.ARMS, ExoStacks.condition(stack), tooltip);
+        ExoInstall.tooltip(ExoStacks.parts(stack), ExoPiece.ARMS, tooltip);
         tooltip.add(Component.translatable("exoarmor.mechanica.mount_arms").withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
     }
 }

@@ -25,8 +25,8 @@ RUBBER = ramp('121314 1c1d1f 262729 323335 3f4043')
 # (osso, nome, x, y, z, w, h, d, inflar, material, grupo, animacao)
 # grupo: head | chest | arms | legs | boots ; animacao: None | arm | leg | heel
 R = []
-def part(bone, name, x, y, z, w, h, d, inf, mat, group, anim=None):
-    R.append(dict(bone=bone, name=name, x=x, y=y, z=z, w=w, h=h, d=d, inf=inf, mat=mat, group=group, anim=anim))
+def part(bone, name, x, y, z, w, h, d, inf, mat, group, anim=None, key=None):
+    R.append(dict(bone=bone, name=name, x=x, y=y, z=z, w=w, h=h, d=d, inf=inf, mat=mat, group=group, anim=anim, key=key))
 
 # capacete
 part('head', 'helm_shell', -4, -8, -4, 8, 8, 8, 1.0, 'plate', 'head')
@@ -62,6 +62,41 @@ for n, x, y, z, w, h, d, inf, mat, grp, anim in LEG:
     part('right_leg', n + '_r', x, y, z, w, h, d, inf, mat, grp, anim)
     part('left_leg', n + '_l', -x - w, y, z, w, h, d, inf, mat, grp, anim)
 
+# modulos instalados: so aparecem com o modulo na peca (chave "peca:modulo")
+# (chave, osso, nome, x, y, z, w, h, d, material, espelha)
+MODS = [
+    ('chest:aux_battery', 'body', 'm_pack', -3, 2, 5.1, 6, 5.5, 2, 'copper', False),
+    ('legs:aux_battery', 'right_leg', 'm_lpack', -3.4, 3.2, 1.6, 1, 2.5, 1.5, 'copper', True),
+    ('chest:thruster', 'body', 'm_jet_r', -3.2, 8, 5.1, 2, 3, 2, 'nozzle', False),
+    ('chest:thruster', 'body', 'm_jet_l', 1.2, 8, 5.1, 2, 3, 2, 'nozzle', False),
+    ('boots:thruster', 'right_leg', 'm_bjet', -1.5, 10.4, 3.2, 3, 1.5, 1.5, 'nozzle', True),
+    ('chest:cooler', 'body', 'm_fins', -3, -0.2, 5.1, 6, 1.6, 1.6, 'fins', False),
+    ('legs:cooler', 'right_leg', 'm_lfins', -1.5, 3, -3.1, 3, 2, 1, 'fins', True),
+    ('head:adv_sensor', 'head', 'm_antenna', 3.2, -12, 1, 1, 4, 1, 'sensor', False),
+    ('chest:magnet', 'body', 'm_coil', -2, 6.5, -3.4, 4, 2, 1, 'copper', False),
+    ('arms:magnet', 'right_arm', 'm_acoil', -4.4, 7, -1, 1, 2, 2, 'copper', True),
+    ('chest:plating', 'body', 'm_plate', -3.5, 7, -3.7, 7, 2.6, 1, 'plate', False),
+    ('head:plating', 'head', 'm_hplate', -3, -9, -4.6, 6, 1.2, 1, 'plate', False),
+    ('legs:plating', 'right_leg', 'm_lplate', -1.5, 1, -3.0, 3, 3, 1, 'plate', True),
+    ('boots:plating', 'right_leg', 'm_bplate', -2, 8.6, -3.0, 4, 1.4, 1, 'plate', True),
+    ('arms:plating', 'right_arm', 'm_aplate', -4, -4.3, -2.5, 5, 1, 5, 'plate', True),
+    ('chest:storage', 'body', 'm_pouch', 4.2, 8, -1.5, 1.5, 3, 3, 'dark', False),
+    ('legs:storage', 'right_leg', 'm_lpouch', -1.5, 1, 2.2, 3, 3, 1, 'dark', True),
+    ('chest:auto_repair', 'body', 'm_welder', 3.3, -1.9, -1, 1.5, 1, 1.5, 'copper', False),
+    ('legs:stabilizer', 'right_leg', 'm_gyro', -1, 5, 2.2, 2, 2, 1, 'core', True),
+    ('boots:stabilizer', 'right_leg', 'm_bgyro', -3.2, 10.6, 0.8, 1, 1, 2, 'core', True),
+    ('legs:mech_amplifier', 'right_leg', 'm_lgear', -3.6, 0.2, 1.6, 1, 2, 1.5, 'copper', True),
+    ('arms:mech_amplifier', 'right_arm', 'm_agear', -4.9, 4, 0.7, 1, 2, 1.5, 'copper', True),
+    ('boots:mech_amplifier', 'right_leg', 'm_bgear', -3.3, 11, 1.2, 1, 1, 1.5, 'copper', True),
+]
+for key, bone, n, x, y, z, w, h, d, mat, mirror in MODS:
+    if mirror:
+        other = bone.replace('right_', 'left_')
+        part(bone, n + '_r', x, y, z, w, h, d, 0.0, mat, 'mod', key=key)
+        part(other, n + '_l', -x - w, y, z, w, h, d, 0.0, mat, 'mod', key=key)
+    else:
+        part(bone, n, x, y, z, w, h, d, 0.0, mat, 'mod', key=key)
+
 # ------------------------------------------------------------------ UV: prateleiras
 def net(p):
     w, h, d = math.ceil(p['w']), math.ceil(p['h']), math.ceil(p['d'])
@@ -92,7 +127,7 @@ def put(x, y, c):
 def face(u, v, w, h, mat, which):
     """Uma face: material com borda clara em cima e a esquerda, escura embaixo e a direita, e o detalhe do material."""
     r = {'plate': STEELD, 'dark': RUBBER, 'silver': SILVER, 'copper': COPPERR, 'rod': SILVER, 'sole': RUBBER, 'back': BLUE,
-         'visor': CYAN, 'core': CYAN, 'sensor': SILVER}[mat]
+         'visor': CYAN, 'core': CYAN, 'sensor': SILVER, 'nozzle': RUBBER, 'fins': SILVER}[mat]
     for j in range(h):
         for i in range(w):
             c = r[2]
@@ -108,6 +143,10 @@ def face(u, v, w, h, mat, which):
                 c = CYAN[4] if 0 < i < w - 1 and 0 < j < h - 1 else CYAN[2]
             if mat == 'sensor' and which == 'side':
                 c = CYAN[3] if (i, j) != (0, 0) else SILVER[2]
+            if mat == 'nozzle':
+                c = COPPERR[1] if which == 'bottom' else RUBBER[3] if j % 2 else RUBBER[2]
+            if mat == 'fins':
+                c = SILVER[4] if i % 2 == 0 else SILVER[1]
             if mat == 'sole':
                 c = RUBBER[1] if (i + j) % 2 else RUBBER[2]
             if i == 0 or j == 0:
@@ -152,6 +191,11 @@ def java():
     def arr(n): return 'List.of(' + ', '.join(f'"{x}"' for x in groups[n]) + ')'
     anims = ', '.join(f'"{p["name"]}", "{p["anim"]}"' for p in R if p['anim'])
     rest = ', '.join(f'"{k}", {f(v)}' for k, v in ROD_Y.items())
+    keys = {}
+    for p in R:
+        if p['key']:
+            keys.setdefault(p['key'], []).append(p['name'])
+    mods = ',\n            '.join(f'Map.entry("{k}", List.of(' + ', '.join(f'"{x}"' for x in v) + '))' for k, v in keys.items())
     src = f'''package com.mechanica.client.exoarmor;
 
 import java.util.List;
@@ -176,6 +220,9 @@ public final class ExoArmorMesh {{
     public static final List<String> ARMS = {arr('arms')};
     public static final List<String> LEGS = {arr('legs')};
     public static final List<String> BOOTS = {arr('boots')};
+    /** Pecas dos modulos, por "peca:modulo": so aparecem com o modulo instalado. */
+    public static final Map<String, List<String>> MODULES = Map.ofEntries(
+            {mods});
     /** Hastes que se movem e o que as move (arm, leg, heel). */
     public static final Map<String, String> MOVING = Map.of({anims});
     /** Altura de repouso de cada haste. */

@@ -41,17 +41,18 @@ public final class ExoHud {
 
     static final KeyMapping PROFILE = new KeyMapping("key.mechanica.exo_profile", GLFW.GLFW_KEY_COMMA, "key.categories.mechanica");
     static final KeyMapping NIGHT = new KeyMapping("key.mechanica.exo_night", GLFW.GLFW_KEY_PERIOD, "key.categories.mechanica");
+    static final KeyMapping STORAGE = new KeyMapping("key.mechanica.exo_storage", GLFW.GLFW_KEY_SEMICOLON, "key.categories.mechanica");
     private static final int TEXT = 0xFFD8F6FB;
     private static final int DIM = 0xFF7FB8C4;
     private static final int ALERT = 0xFFFF6A5A;
     private static final int WARN = 0xFFF2C230;
     private static final int GOOD = 0xFF6CD8C8;
-    private static final double ID_RANGE = 24.0;
 
     public static void register(IEventBus modBus) {
         modBus.addListener((RegisterKeyMappingsEvent e) -> {
             e.register(PROFILE);
             e.register(NIGHT);
+            e.register(STORAGE);
         });
         modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAboveAll(Ids.id("exo_visor"), ExoHud::render));
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> keys());
@@ -63,6 +64,9 @@ public final class ExoHud {
         }
         while (NIGHT.consumeClick()) {
             PacketDistributor.sendToServer(new ExoNetwork.Command(ExoNetwork.Action.NIGHT_VISION));
+        }
+        while (STORAGE.consumeClick()) {
+            PacketDistributor.sendToServer(new ExoNetwork.Command(ExoNetwork.Action.STORAGE));
         }
     }
 
@@ -119,6 +123,22 @@ public final class ExoHud {
             int celsius = Math.round(biome * 25.0F); // escala do jogo: 0,8 (planicie) ~ 20 C, 2,0 (deserto) ~ 50 C
             add(lines, colors, Component.translatable("exoarmor.mechanica.hud.thermal", celsius, Math.round(cell.state().temperatureKelvin() - 273.15)), DIM);
         }
+        com.mechanica.exoarmor.modules.ExoLoadout loadout = ExoStacks.loadout(mc.player);
+        boolean modulesOn = power.modules() + 0.5F >= loadout.moduleWatts();
+        if (!modulesOn) {
+            loadout = loadout.unpowered();
+        }
+        int used = 0;
+        int slots = 0;
+        for (Map.Entry<ExoPiece, com.mechanica.exoarmor.modules.ExoParts> e : loadout.parts().entrySet()) {
+            used += e.getValue().modules().size();
+            slots += e.getKey().moduleSlots();
+        }
+        if (used > 0) {
+            double auxCap = loadout.auxCapacity();
+            Component aux = auxCap > 0.0 ? Component.translatable("exoarmor.mechanica.hud.aux", Math.round(ExoStacks.aux(chest) / auxCap * 100)) : Component.empty();
+            add(lines, colors, Component.translatable("exoarmor.mechanica.hud.modules", used, slots, Math.round(loadout.massKg()), aux), modulesOn ? DIM : WARN);
+        }
         if (power.shed() != 0) {
             StringBuilder off = new StringBuilder();
             for (ExoLoad l : ExoLoad.values()) {
@@ -149,7 +169,7 @@ public final class ExoHud {
             g.drawString(mc.font, lines.get(i), x, y + i * 10, colors.get(i), false);
         }
         if (ExoPower.on(power.mask(), ExoLoad.ENTITY_ID)) {
-            target(g, mc);
+            target(g, mc, loadout);
         }
     }
 
@@ -159,7 +179,8 @@ public final class ExoHud {
     }
 
     /** Identificacao: o que esta na mira ate 24 blocos, com vida e distancia, logo abaixo da mira. */
-    private static void target(GuiGraphics g, Minecraft mc) {
+    private static void target(GuiGraphics g, Minecraft mc, com.mechanica.exoarmor.modules.ExoLoadout loadout) {
+        double range = loadout.idRange();
         Entity seen = null;
         HitResult hit = mc.hitResult;
         if (hit instanceof EntityHitResult e) {
@@ -167,15 +188,26 @@ public final class ExoHud {
         } else {
             Entity cam = mc.getCameraEntity();
             net.minecraft.world.phys.Vec3 eye = cam.getEyePosition();
-            net.minecraft.world.phys.Vec3 end = eye.add(cam.getViewVector(1.0F).scale(ID_RANGE));
+            net.minecraft.world.phys.Vec3 end = eye.add(cam.getViewVector(1.0F).scale(range));
             EntityHitResult far = net.minecraft.world.entity.projectile.ProjectileUtil.getEntityHitResult(cam, eye, end,
-                    cam.getBoundingBox().expandTowards(cam.getViewVector(1.0F).scale(ID_RANGE)).inflate(1.0), en -> !en.isSpectator() && en.isPickable(), ID_RANGE * ID_RANGE);
+                    cam.getBoundingBox().expandTowards(cam.getViewVector(1.0F).scale(range)).inflate(1.0), en -> !en.isSpectator() && en.isPickable(), range * range);
             seen = far == null ? null : far.getEntity();
+        }
+        if (loadout.advancedSensor()) { // sensor avancado: hostis em volta, mesmo sem nada na mira
+            int hostile = mc.level.getEntitiesOfClass(LivingEntity.class, mc.player.getBoundingBox().inflate(16.0), en -> en instanceof net.minecraft.world.entity.monster.Enemy && en.isAlive()).size();
+            if (hostile > 0) {
+                Component warn = Component.translatable("exoarmor.mechanica.hud.hostiles", hostile);
+                int w = mc.font.width(warn);
+                g.drawString(mc.font, warn, g.guiWidth() / 2 - w / 2, g.guiHeight() / 2 + 24, ALERT, true);
+            }
         }
         if (seen == null) {
             return;
         }
         String health = seen instanceof LivingEntity l ? String.format(java.util.Locale.ROOT, "  %.0f/%.0f", l.getHealth(), l.getMaxHealth()) : "";
+        if (loadout.advancedSensor() && seen instanceof LivingEntity l && l.getArmorValue() > 0) {
+            health += "  arm " + l.getArmorValue(); // armadura do alvo
+        }
         Component text = Component.translatable("exoarmor.mechanica.hud.target", seen.getDisplayName(), health, Math.round(seen.distanceTo(mc.player)));
         int w = mc.font.width(text);
         int x = g.guiWidth() / 2 - w / 2;

@@ -41,6 +41,25 @@ public final class ExoEvents {
     private static final double WEAR_STEP = 1.0e-4;
     /** Quanto a mineracao fica mais rapida com os atuadores dos bracos no maximo: ajuda, nao torna instantaneo. */
     public static final double MINING_ASSIST = 0.30;
+    /** Energia gasta por uso desde o ultimo passo eletrico (propulsores, ima, reparo), por jogador (J): paga no proximo segundo. */
+    private static final Map<Player, Double> DRAW = new WeakHashMap<>();
+    /** Alcance do ima de cada jogador neste segundo (0 desligado). */
+    private static final Map<Player, Double> MAGNET = new WeakHashMap<>();
+    /** Integridade que o reparador ainda pode devolver com as chapas ja gastas, por jogador. */
+    private static final Map<Player, Double> REPAIR_CREDIT = new WeakHashMap<>();
+    /** Rendimento do propulsor (ventoinha eletrica de alta rotacao): de cada joule, 30% vira altura. */
+    public static final double THRUST_EFFICIENCY = 0.30;
+    /** Velocidade de salto a mais por propulsor (blocos/tick): o salto normal e 0,42. */
+    public static final double THRUST_JUMP = 0.12;
+    /** Altura de queda que cada propulsor freia (blocos). */
+    public static final double THRUST_BRAKE = 4.0;
+    /** Reparo: 0,5% da estrutura por segundo, 10% por chapa de aco, 150 W. */
+    public static final double REPAIR_RATE = 0.005;
+    public static final double REPAIR_PER_PLATE = 0.10;
+    public static final double REPAIR_WATTS = 150.0;
+    /** A bateria auxiliar entrega ate 400 W para a principal abaixo de 90% e recarrega a 150 W acima de 97%. */
+    public static final double AUX_FEED = 400.0;
+    public static final double AUX_CHARGE = 150.0;
 
     public static void register() {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ExoEvents::onHurt);
@@ -48,6 +67,7 @@ public final class ExoEvents {
         NeoForge.EVENT_BUS.addListener(ExoEvents::onTick);
         NeoForge.EVENT_BUS.addListener(ExoEvents::onBreakSpeed);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.AttackEntityEvent e) -> WORKED.put(e.getEntity(), e.getEntity().level().getGameTime()));
+        NeoForge.EVENT_BUS.addListener(ExoEvents::onJump);
         ExoBatteries.register();
     }
 
@@ -60,7 +80,8 @@ public final class ExoEvents {
             return;
         }
         Map<ExoPiece, ExoCondition> after = new EnumMap<>(ExoPiece.class);
-        worn.forEach((piece, c) -> after.put(piece, ExoWear.hit(piece, c, event.getAmount(), worn.size())));
+        com.mechanica.exoarmor.modules.ExoLoadout loadout = ExoStacks.loadout(event.getEntity());
+        worn.forEach((piece, c) -> after.put(piece, ExoWear.hit(piece, c, event.getAmount() / (1.0 + loadout.plating(piece) / 3.0), worn.size()))); // placa extra: estrutura um terco maior
         ExoStacks.store(event.getEntity(), after);
     }
 
@@ -72,22 +93,98 @@ public final class ExoEvents {
         if (worn.isEmpty()) {
             return;
         }
-        ExoWear.Landing landing = ExoWear.land(event.getDistance(), worn);
+        com.mechanica.exoarmor.modules.ExoLoadout loadout = ExoStacks.loadout(event.getEntity());
+        double distance = event.getDistance();
+        if (event.getEntity() instanceof Player player && loadout.thrust() > 0.0 && powered(ExoStacks.wornChest(player))) { // propulsores freiam antes do chao
+            double brake = Math.min(Math.max(0.0, distance - 3.0), THRUST_BRAKE * loadout.thrust());
+            DRAW.merge(player, carriedKg(player, worn, loadout) * ExoWear.GRAVITY * brake / THRUST_EFFICIENCY, Double::sum);
+            distance -= brake;
+        }
+        ExoWear.Landing landing = ExoWear.land(distance, worn, loadout.dampers(), loadout.massKg());
         event.setDistance((float) landing.fallBlocks());
         if (landing.absorbedJoules() > 0.0) {
             ExoStacks.store(event.getEntity(), landing.worn());
             if (event.getEntity() instanceof Player player) {
-                REGEN.merge(player, com.mechanica.exoarmor.energy.ExoRegen.landing(landing.absorbedJoules()), Double::sum);
+                REGEN.merge(player, com.mechanica.exoarmor.energy.ExoRegen.landing(landing.absorbedJoules()) * loadout.landingRegen() / 0.30, Double::sum);
             }
         }
     }
 
     private static void onTick(PlayerTickEvent.Post event) {
         Player player = event.getEntity();
-        if (player.level().isClientSide || player.tickCount % 20 != 0) {
+        if (player.level().isClientSide) {
             return;
         }
-        second(player);
+        if (player.tickCount % 2 == 0 && MAGNET.getOrDefault(player, 0.0) > 0.0) {
+            magnet(player, MAGNET.get(player));
+        }
+        if (player.tickCount % 20 == 0) {
+            second(player);
+        }
+    }
+
+    /** Ima: puxa os itens soltos que cabem no inventario. Os que acabaram de ser jogados (com espera de coleta) ficam. */
+    public static void magnet(Player player, double range) {
+        int pulled = 0;
+        for (net.minecraft.world.entity.item.ItemEntity item : player.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, player.getBoundingBox().inflate(range))) {
+            if (item.hasPickUpDelay() || !item.isAlive() || (player.getInventory().getFreeSlot() < 0 && player.getInventory().getSlotWithRemainingSpace(item.getItem()) < 0)) {
+                continue;
+            }
+            Vec3 to = player.position().add(0.0, 0.8, 0.0).subtract(item.position());
+            if (to.lengthSqr() > range * range) {
+                continue;
+            }
+            item.setDeltaMovement(to.normalize().scale(0.35));
+            item.hasImpulse = true;
+            pulled++;
+        }
+        if (pulled > 0) {
+            DRAW.merge(player, 3.0 * pulled, Double::sum); // ~30 W por item puxado
+        }
+    }
+
+    /** Salto com propulsores: velocidade a mais e a energia da altura ganha (m g h) sobre o rendimento. Cliente e servidor fazem o mesmo. */
+    private static void onJump(net.neoforged.neoforge.event.entity.living.LivingEvent.LivingJumpEvent event) {
+        if (!(event.getEntity() instanceof Player player) || player.isShiftKeyDown()) {
+            return;
+        }
+        com.mechanica.exoarmor.modules.ExoLoadout loadout = ExoStacks.loadout(player);
+        if (loadout.thrust() <= 0.0 || !powered(ExoStacks.wornChest(player))) {
+            return;
+        }
+        double base = player.getDeltaMovement().y;
+        double boosted = base + THRUST_JUMP * loadout.thrust();
+        player.setDeltaMovement(player.getDeltaMovement().x, boosted, player.getDeltaMovement().z);
+        if (!player.level().isClientSide) {
+            double extraHeight = jumpHeight(boosted) - jumpHeight(base);
+            DRAW.merge(player, carriedKg(player, ExoStacks.worn(player), loadout) * ExoWear.GRAVITY * extraHeight / THRUST_EFFICIENCY, Double::sum);
+        }
+    }
+
+    /** Altura de um salto pela velocidade inicial, com a gravidade e o arrasto do jogo (0,08 e 0,98 por tick). */
+    static double jumpHeight(double v) {
+        double h = 0.0;
+        while (v > 0.0) {
+            h += v;
+            v = (v - 0.08) * 0.98;
+        }
+        return h;
+    }
+
+    /** Massa que sobe ou desce com o jogador: corpo, armadura, bateria e modulos. */
+    static double carriedKg(Player player, Map<ExoPiece, ExoCondition> worn, com.mechanica.exoarmor.modules.ExoLoadout loadout) {
+        ItemStack chest = ExoStacks.wornChest(player);
+        ExoCell cell = chest.isEmpty() ? null : ExoStacks.cell(chest);
+        return ExoWear.BODY_KG + worn.keySet().stream().mapToDouble(ExoPiece::massKg).sum() + (cell == null ? 0.0 : cell.massKg()) + loadout.massKg();
+    }
+
+    /** A eletronica esta ligada e acima da reserva do perfil: o que os propulsores precisam. Le o ultimo passo, no cliente tambem. */
+    public static boolean powered(ItemStack chest) {
+        if (chest.isEmpty() || ExoStacks.cell(chest) == null) {
+            return false;
+        }
+        ExoPowerState p = ExoStacks.power(chest);
+        return com.mechanica.exoarmor.energy.ExoPower.on(p.mask(), com.mechanica.exoarmor.energy.ExoLoad.PROCESSOR) && p.charge() >= ExoStacks.settings(chest).profile().reserve();
     }
 
     /** Um segundo da armadura no servidor: peso, energia e desgaste da caminhada. Publico para os testes no jogo. */
@@ -95,15 +192,24 @@ public final class ExoEvents {
         Map<ExoPiece, ExoCondition> worn = ExoStacks.worn(player);
         ItemStack chest = ExoStacks.wornChest(player);
         ExoCell cell = chest.isEmpty() ? null : ExoStacks.cell(chest);
+        com.mechanica.exoarmor.modules.ExoLoadout loadout = ExoStacks.loadout(player);
+        boolean modulesOn = !chest.isEmpty() && ExoStacks.power(chest).modules() > 0.0F && ExoStacks.power(chest).modules() + 0.5F >= loadout.moduleWatts();
+        MAGNET.put(player, modulesOn || loadout.moduleWatts() == 0.0 && powered(chest) ? loadout.magnetRange() : 0.0);
+        if (loadout.autoRepair() && powered(chest)) {
+            repair(player, worn);
+            worn = ExoStacks.worn(player);
+        }
+        // a bateria pesa nas costas; o suporte reforcado passa metade para a estrutura
+        double backKg = (cell == null ? 0.0 : cell.massKg() * (loadout.heavyBattery() ? 0.5 : 1.0)) + loadout.massKg();
         Vec3 now = player.position();
         Vec3 before = LAST.put(player, now);
         if (before != null && player.onGround() && before.y - now.y > 0.0 && before.y - now.y < 4.0 && (worn.containsKey(ExoPiece.LEGGINGS) || worn.containsKey(ExoPiece.BOOTS))) {
-            double kg = ExoWear.BODY_KG + worn.keySet().stream().mapToDouble(ExoPiece::massKg).sum() + (cell == null ? 0.0 : cell.massKg());
-            REGEN.merge(player, com.mechanica.exoarmor.energy.ExoRegen.descent(kg, before.y - now.y), Double::sum); // descida a pe
+            double kg = carriedKg(player, worn, loadout);
+            REGEN.merge(player, com.mechanica.exoarmor.energy.ExoRegen.descent(kg, before.y - now.y) * loadout.descentRegen() / 0.10, Double::sum); // descida a pe
         }
         double speed = before == null || !player.onGround() ? 0.0 : Math.min(12.0, Math.hypot(now.x - before.x, now.z - before.z));
-        double legsAssist = mechanics(player, worn, chest, cell, speed);
-        weight(player, worn, cell == null ? 0.0 : cell.massKg(), legsAssist);
+        double legsAssist = mechanics(player, worn, chest, cell, speed, modulesOn ? loadout : loadout.unpowered(), backKg);
+        weight(player, worn, backKg, legsAssist);
         if (before == null || worn.isEmpty() || !player.onGround()) {
             return;
         }
@@ -127,9 +233,12 @@ public final class ExoEvents {
      * Um segundo da parte eletrica: o que pode ligar (peca vestida, inteira o bastante, interruptor), a bateria paga e os
      * geradores devolvem. Peca com a estrutura abaixo de 15% tem a eletronica danificada e nao liga.
      */
-    private static double electrics(Player player, Map<ExoPiece, ExoCondition> worn, ItemStack chest, ExoCell cell, double actuatorWanted) {
+    private static double electrics(Player player, Map<ExoPiece, ExoCondition> worn, ItemStack chest, ExoCell cell, double actuatorWanted,
+            com.mechanica.exoarmor.modules.ExoLoadout loadout) {
         double regen = REGEN.getOrDefault(player, 0.0);
         REGEN.put(player, 0.0);
+        double draw = DRAW.getOrDefault(player, 0.0);
+        DRAW.put(player, 0.0);
         if (cell == null) {
             nightVision(player, false);
             return 0.0;
@@ -142,13 +251,36 @@ public final class ExoEvents {
                 wanted.add(load);
             }
         }
-        com.mechanica.exoarmor.energy.ExoElectrics.Step step = com.mechanica.exoarmor.energy.ExoElectrics.step(cell.tier(), cell.state(), wanted, settings.profile(), regen, 1.0, actuatorWanted);
+        // bateria auxiliar: segura a principal acima de 90% e recarrega dela quando esta cheia (conversor de 95%)
+        double auxCap = loadout.auxCapacity();
+        double aux = Math.min(ExoStacks.aux(chest), auxCap);
+        double soc = com.mechanica.electrical.storage.Battery.stateOfCharge(cell.tier().spec(), cell.state());
+        double feed = 0.0;
+        double auxCharge = 0.0;
+        if (aux > 0.0 && soc < 0.9) {
+            feed = Math.min(aux, AUX_FEED);
+            aux -= feed;
+        } else if (auxCap > 0.0 && soc > 0.97 && aux < auxCap) {
+            auxCharge = Math.min(AUX_CHARGE, (auxCap - aux) / 0.95);
+        }
+        double fixed = loadout.moduleWatts();
+        com.mechanica.exoarmor.energy.ExoElectrics.Extras extras = new com.mechanica.exoarmor.energy.ExoElectrics.Extras(
+                load -> load == com.mechanica.exoarmor.energy.ExoLoad.PROCESSOR ? loadout.processorWatts() : load == com.mechanica.exoarmor.energy.ExoLoad.HUD ? loadout.visorWatts() : load.watts(),
+                loadout.distributorBonus(), fixed + draw + auxCharge);
+        com.mechanica.exoarmor.energy.ExoElectrics.Step step = com.mechanica.exoarmor.energy.ExoElectrics.step(cell.tier(), cell.state(), wanted, settings.profile(), regen + feed * 0.95, 1.0, actuatorWanted, extras);
         ExoStacks.setCell(chest, cell.with(step.battery()));
+        aux += Math.max(0.0, step.moduleWatts() - fixed - draw) * 0.95;
+        if (auxCap > 0.0 || ExoStacks.aux(chest) > 0.0) {
+            if (Math.abs(aux - ExoStacks.aux(chest)) >= 1.0 || aux > auxCap) {
+                chest.set(com.mechanica.registry.ModDataComponents.EXO_AUX.get(), Math.min(aux, auxCap));
+            }
+        }
         int shed = 0;
         for (com.mechanica.exoarmor.energy.ExoLoad l : step.plan().shed()) {
             shed |= l.bit();
         }
-        ExoPowerState state = new ExoPowerState(step.plan().mask(), (float) (step.plan().watts() + step.actuatorWatts()), (float) regen, (float) step.charge(), shed);
+        ExoPowerState state = new ExoPowerState(step.plan().mask(), (float) (step.plan().watts() + step.actuatorWatts() + step.moduleWatts()), (float) regen, (float) step.charge(), shed,
+                (float) Math.min(step.moduleWatts(), Math.max(fixed, 0.01)));
         if (state.differs(ExoStacks.power(chest))) {
             chest.set(com.mechanica.registry.ModDataComponents.EXO_POWER.get(), state);
         }
@@ -160,9 +292,10 @@ public final class ExoEvents {
      * Os atuadores num segundo: o que as pernas e os bracos pedem, o volante paga primeiro, a bateria o resto (pelo perfil);
      * esquenta, gasta e guarda o resultado no peitoral. Devolve a parte do esforco das pernas feita pelos motores.
      */
-    private static double mechanics(Player player, Map<ExoPiece, ExoCondition> worn, ItemStack chest, ExoCell cell, double speed) {
+    private static double mechanics(Player player, Map<ExoPiece, ExoCondition> worn, ItemStack chest, ExoCell cell, double speed,
+            com.mechanica.exoarmor.modules.ExoLoadout loadout, double backKg) {
         if (chest.isEmpty()) {
-            electrics(player, worn, chest, cell, 0.0);
+            electrics(player, worn, chest, cell, 0.0, loadout);
             return 0.0;
         }
         ExoMechState mech = ExoStacks.mech(chest);
@@ -173,11 +306,11 @@ public final class ExoEvents {
             kelvin.put(p, k > 0.0F ? k : ambient);
         }
         boolean working = player.level().getGameTime() - WORKED.getOrDefault(player, -1000L) < 40;
-        double carried = ExoWear.felt(worn, cell == null ? 0.0 : cell.massKg());
+        double carried = ExoWear.felt(worn, backKg);
         java.util.List<com.mechanica.exoarmor.mechanics.ExoActuators.Need> needs = com.mechanica.exoarmor.mechanics.ExoActuators.needs(speed, carried, working, worn.keySet());
         double fly = com.mechanica.exoarmor.mechanics.ExoFlywheel.coast(mech.flywheel(), 1.0);
-        com.mechanica.exoarmor.mechanics.ExoActuators.Request request = com.mechanica.exoarmor.mechanics.ExoActuators.request(needs, worn, kelvin, fly, 1.0);
-        double granted = electrics(player, worn, chest, cell, request.electricWanted());
+        com.mechanica.exoarmor.mechanics.ExoActuators.Request request = com.mechanica.exoarmor.mechanics.ExoActuators.request(needs, worn, kelvin, fly, 1.0, loadout);
+        double granted = electrics(player, worn, chest, cell, request.electricWanted(), loadout);
         com.mechanica.exoarmor.mechanics.ExoActuators.Step step = com.mechanica.exoarmor.mechanics.ExoActuators.finish(request, granted, worn, kelvin, 1.0, ambient);
         fly = Math.max(0.0, fly - step.flywheelUsed());
         java.util.List<Float> temps = new java.util.ArrayList<>();
@@ -224,8 +357,46 @@ public final class ExoEvents {
         }
         double arms = ExoStacks.mech(chest).arms();
         if (arms > 0.0) {
-            event.setNewSpeed((float) (event.getNewSpeed() * (1.0 + MINING_ASSIST * arms)));
+            event.setNewSpeed((float) (event.getNewSpeed() * (1.0 + ExoStacks.loadout(player).miningAssist() * arms)));
         }
+    }
+
+    /**
+     * Reparador automatico: a peca mais amassada recupera 0,5% por segundo, gastando chapas de aco do inventario (10% cada) e
+     * 150 W. Sem chapa, para.
+     */
+    static void repair(Player player, Map<ExoPiece, ExoCondition> worn) {
+        ExoPiece worst = null;
+        for (Map.Entry<ExoPiece, ExoCondition> e : worn.entrySet()) {
+            if (e.getValue().integrity() < 1.0 && (worst == null || e.getValue().integrity() < worn.get(worst).integrity())) {
+                worst = e.getKey();
+            }
+        }
+        if (worst == null) {
+            return;
+        }
+        double credit = REPAIR_CREDIT.getOrDefault(player, 0.0);
+        if (credit < REPAIR_RATE) {
+            net.minecraft.world.item.Item plate = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(MechanicaConstants.MOD_ID, "steel_plate"));
+            int slot = -1;
+            for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+                if (player.getInventory().getItem(i).is(plate)) {
+                    slot = i;
+                    break;
+                }
+            }
+            if (slot < 0) {
+                return;
+            }
+            player.getInventory().removeItem(slot, 1);
+            credit += REPAIR_PER_PLATE;
+        }
+        double gain = Math.min(REPAIR_RATE, 1.0 - worn.get(worst).integrity());
+        REPAIR_CREDIT.put(player, credit - gain);
+        DRAW.merge(player, REPAIR_WATTS, Double::sum);
+        Map<ExoPiece, ExoCondition> after = new EnumMap<>(worn);
+        after.put(worst, worn.get(worst).withIntegrity(worn.get(worst).integrity() + gain));
+        ExoStacks.store(player, after);
     }
 
     /** Estrutura abaixo da qual a eletronica da peca falha. */

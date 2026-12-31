@@ -19,6 +19,26 @@ public final class ExoItems {
         return ModItems.REGISTER.registerItem(piece.id(), p -> new ExoArmorItem(ExoArmorMaterials.MK1, piece, p), new Item.Properties());
     }
 
+    private static final java.util.Map<com.mechanica.exoarmor.modules.ExoModule, DeferredItem<ExoPartItem>> MODULES = new java.util.EnumMap<>(com.mechanica.exoarmor.modules.ExoModule.class);
+    private static final java.util.Map<com.mechanica.exoarmor.modules.ExoUpgrade, DeferredItem<ExoPartItem>> UPGRADES = new java.util.EnumMap<>(com.mechanica.exoarmor.modules.ExoUpgrade.class);
+
+    static {
+        for (com.mechanica.exoarmor.modules.ExoModule m : com.mechanica.exoarmor.modules.ExoModule.values()) {
+            MODULES.put(m, ModItems.REGISTER.registerItem(m.id(), p -> new ExoPartItem(m, null, p), new Item.Properties()));
+        }
+        for (com.mechanica.exoarmor.modules.ExoUpgrade u : com.mechanica.exoarmor.modules.ExoUpgrade.values()) {
+            UPGRADES.put(u, ModItems.REGISTER.registerItem(u.id(), p -> new ExoPartItem(null, u, p), new Item.Properties()));
+        }
+    }
+
+    public static ExoPartItem module(com.mechanica.exoarmor.modules.ExoModule m) {
+        return MODULES.get(m).get();
+    }
+
+    public static ExoPartItem upgrade(com.mechanica.exoarmor.modules.ExoUpgrade u) {
+        return UPGRADES.get(u).get();
+    }
+
     /** Chamado no registro de itens: so garante que esta classe carregou a tempo. */
     public static void init() {}
 }

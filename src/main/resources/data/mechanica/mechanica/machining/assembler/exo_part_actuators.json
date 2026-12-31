@@ -1,0 +1,25 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:copper_coil",
+      "count": 2
+    },
+    {
+      "item": "mechanica:precision_gear",
+      "count": 2
+    },
+    {
+      "item": "mechanica:steel_plate",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:exo_part_actuators",
+      "count": 1
+    }
+  ],
+  "energy_j": 45000.0,
+  "tolerance_mm": 0.2
+}
