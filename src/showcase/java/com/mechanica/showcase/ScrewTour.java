@@ -40,8 +40,11 @@ final class ScrewTour {
                     }
                 }
                 l.setBlockAndUpdate(at, ModBlocks.SHIP_SCREW.get().defaultBlockState().setValue(BlockStateProperties.FACING, Direction.NORTH));
+                // rotor gigante parado no chao, ao lado
+                l.setBlockAndUpdate(at.offset(16, -3, 6), ModBlocks.ROTOR_HUB.get().defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP)
+                        .setValue(com.mechanica.structures.minecraft.RotorHubBlock.BLADES, 6).setValue(com.mechanica.structures.minecraft.RotorHubBlock.BLADE, com.mechanica.structures.vehicle.RotorSpec.Blade.GIANT.ordinal()));
             });
-            eyes = List.of(Vec3.atCenterOf(o.offset(-6, 1, -7)), Vec3.atCenterOf(o.offset(7, 0, -4)), Vec3.atCenterOf(o.offset(0, 0, -9)));
+            eyes = List.of(Vec3.atCenterOf(o.offset(-6, 1, -7)), Vec3.atCenterOf(o.offset(7, 0, -4)), Vec3.atCenterOf(o.offset(0, 0, -9)), Vec3.atCenterOf(o.offset(16, 10, -14)));
             return true;
         }
         if (tick < 100) {
@@ -59,7 +62,7 @@ final class ScrewTour {
         }
         since++;
         if (since == 4) {
-            game.player.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(o));
+            game.player.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(shot == 3 ? o.offset(16, -3, 6) : o));
         }
         if (since == 14) {
             camera.accept(game, "helice_navio_" + shot);

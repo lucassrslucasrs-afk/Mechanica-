@@ -70,8 +70,9 @@ public final class DriveBlocks {
             Face front = LevelStructureView.toFace(state.getValue(PropellerBlock.FACING));
             return DriveTrace.Node.of(Map.of(front, Transmission.DIRECT, front.opposite(), Transmission.DIRECT));
         }
-        if (state.getBlock() instanceof RotorHubBlock) { // o cubo so recebe o eixo por tras
-            return DriveTrace.Node.of(Map.of(LevelStructureView.toFace(state.getValue(RotorHubBlock.FACING)).opposite(), Transmission.DIRECT));
+        if (state.getBlock() instanceof RotorHubBlock) { // o eixo atravessa o cubo: um segundo rotor pode vir em cima (coaxial)
+            Face front = LevelStructureView.toFace(state.getValue(RotorHubBlock.FACING));
+            return DriveTrace.Node.of(Map.of(front, Transmission.DIRECT, front.opposite(), Transmission.DIRECT));
         }
         if (state.getBlock() instanceof ScrewBlock) {
             Face front = LevelStructureView.toFace(state.getValue(ScrewBlock.FACING));
