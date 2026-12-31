@@ -228,7 +228,7 @@ public final class Showcase {
         if (game.player == null || game.level == null || game.getSingleplayerServer() == null) {
             return;
         }
-        if (String.valueOf(System.getenv("VITRINE_MSG")).contains("[exo]")) {
+        if (String.valueOf(System.getenv("VITRINE_MSG")).contains("[exo")) {
             if (exo == null && game.player.tickCount > 100) {
                 exo = new ExoTour(Showcase::save);
             }

@@ -30,7 +30,13 @@ final class ExoTour {
         this.camera = camera;
     }
 
+    /** Com [exohud]: o jogador veste tudo com bateria e visao noturna, de noite, olhando um aldeao. */
+    private static final boolean HUD = String.valueOf(System.getenv("VITRINE_MSG")).contains("[exohud]");
+
     boolean run(Minecraft game) {
+        if (HUD) {
+            return hud(game);
+        }
         tick++;
         if (tick == 1) {
             o = game.player.blockPosition().offset(0, 0, 8);
@@ -100,5 +106,47 @@ final class ExoTour {
             s.setLeftArmPose(new Rotations(-35, 0, 0));
         }
         level.addFreshEntity(s);
+    }
+
+    private boolean hud(Minecraft game) {
+        tick++;
+        if (tick == 1) {
+            game.getSingleplayerServer().execute(() -> {
+                ServerLevel level = game.getSingleplayerServer().overworld();
+                ServerPlayer p = game.getSingleplayerServer().getPlayerList().getPlayers().get(0);
+                level.setDayTime(18000);
+                p.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ExoItems.HELMET.get()));
+                ItemStack chest = chest(true);
+                ItemStack battery = new ItemStack(com.mechanica.registry.ModBlocks.BATTERIES.get(com.mechanica.electrical.storage.BatteryTier.BASIC).get());
+                battery.set(com.mechanica.registry.ModDataComponents.BATTERY.get(), new com.mechanica.electrical.minecraft.PackedBattery(7.6e5, 1.0, 0.0));
+                ExoStacks.setCell(chest, com.mechanica.exoarmor.equipment.ExoBatteries.pack(battery, com.mechanica.electrical.storage.BatteryTier.BASIC));
+                chest.set(com.mechanica.registry.ModDataComponents.EXO_SETTINGS.get(), new com.mechanica.exoarmor.equipment.ExoSettings(com.mechanica.exoarmor.energy.ExoProfile.EXPLORATION, true));
+                p.setItemSlot(EquipmentSlot.CHEST, chest);
+                p.setItemSlot(EquipmentSlot.LEGS, new ItemStack(ExoItems.LEGGINGS.get()));
+                ItemStack boots = new ItemStack(ExoItems.BOOTS.get());
+                ExoStacks.set(boots, new ExoCondition(0.62, 0.9));
+                p.setItemSlot(EquipmentSlot.FEET, boots);
+                p.getInventory().setItem(p.getInventory().selected, ItemStack.EMPTY);
+                BlockPos at = p.blockPosition().offset(0, 0, 6);
+                net.minecraft.world.entity.npc.Villager v = EntityType.VILLAGER.create(level);
+                v.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 180.0F, 0.0F);
+                v.setNoAi(true);
+                level.addFreshEntity(v);
+                o = at;
+            });
+            return true;
+        }
+        if (tick == 70) {
+            game.player.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atBottomCenterOf(o).add(0, 1.4, 0));
+        }
+        if (tick == 90) {
+            camera.accept(game, "exo_visor_noite");
+            game.getSingleplayerServer().execute(() -> game.getSingleplayerServer().overworld().setDayTime(6000));
+        }
+        if (tick == 130) {
+            game.player.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atBottomCenterOf(o).add(0, 1.4, 0));
+            camera.accept(game, "exo_visor_dia");
+        }
+        return tick < 140;
     }
 }
