@@ -75,6 +75,11 @@ public final class ModDataComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Double>> EXO_AUX = REGISTER.register("exo_aux",
             () -> DataComponentType.<Double>builder().persistent(Codec.DOUBLE).networkSynchronized(ByteBufCodecs.DOUBLE).build());
 
+    /** Capacitor e temperatura dos propulsores da exoarmadura. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.mechanica.exoarmor.mechanics.ExoThrusters.State>> EXO_THRUST = REGISTER.register("exo_thrust",
+            () -> DataComponentType.<com.mechanica.exoarmor.mechanics.ExoThrusters.State>builder().persistent(com.mechanica.exoarmor.equipment.ExoThrustState.CODEC)
+                    .networkSynchronized(com.mechanica.exoarmor.equipment.ExoThrustState.STREAM).build());
+
     /** Pedido escrito numa guia de transporte. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Waybill>> WAYBILL = REGISTER.register("waybill",
             () -> DataComponentType.<Waybill>builder().persistent(Waybill.CODEC).networkSynchronized(Waybill.STREAM_CODEC).build());

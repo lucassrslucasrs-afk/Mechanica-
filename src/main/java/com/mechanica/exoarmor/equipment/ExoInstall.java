@@ -47,6 +47,15 @@ public final class ExoInstall {
         }
     }
 
+    /** Instala o modulo de um espaco do inventario (pela tela). */
+    public static boolean installFromSlot(Player player, int slot) {
+        if (slot < 0 || slot >= player.getInventory().getContainerSize()) {
+            return false;
+        }
+        ItemStack stack = player.getInventory().getItem(slot);
+        return stack.getItem() instanceof ExoPartItem && install(player, InteractionHand.MAIN_HAND, stack);
+    }
+
     /** @return se instalou */
     public static boolean install(Player player, InteractionHand hand, ItemStack stack) {
         if (!(stack.getItem() instanceof ExoPartItem item)) {
@@ -90,7 +99,38 @@ public final class ExoInstall {
      */
     public static boolean removeLast(Player player, ItemStack stack, boolean arms) {
         ExoParts parts = arms ? ExoStacks.armsParts(stack) : ExoStacks.parts(stack);
-        ExoParts.Removal r = parts.removeLast();
+        return apply(player, stack, arms, parts.removeLast());
+    }
+
+    /**
+     * Tira um modulo ou componente escolhido de uma peca vestida (pela tela).
+     *
+     * @param code peca × 100 + posicao do modulo, ou peca × 100 + 50 + componente
+     */
+    public static boolean remove(Player player, int code) {
+        int pieceIndex = code / 100;
+        int rest = code % 100;
+        if (pieceIndex < 0 || pieceIndex >= ExoPiece.values().length) {
+            return false;
+        }
+        ExoPiece piece = ExoPiece.values()[pieceIndex];
+        ItemStack stack = player.getItemBySlot(ExoStacks.slot(piece));
+        boolean arms = piece == ExoPiece.ARMS;
+        if (!(stack.getItem() instanceof ExoArmorItem a) || (arms ? ExoStacks.arms(stack) == null : a.piece() != piece)) {
+            return false;
+        }
+        ExoParts parts = arms ? ExoStacks.armsParts(stack) : ExoStacks.parts(stack);
+        ExoParts.Removal r;
+        if (rest >= 50) {
+            int u = rest - 50;
+            r = u < ExoUpgrade.values().length && ExoUpgrade.values()[u].piece() == piece ? parts.removeUpgrade(ExoUpgrade.values()[u]) : null;
+        } else {
+            r = parts.removeModule(rest);
+        }
+        return apply(player, stack, arms, r);
+    }
+
+    private static boolean apply(Player player, ItemStack stack, boolean arms, ExoParts.Removal r) {
         if (r == null) {
             return false;
         }

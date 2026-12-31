@@ -272,4 +272,69 @@ public final class ExoArmorGameTests {
         item.discard();
         helper.succeed();
     }
+
+    /** O capacitor carrega da bateria; o impulso e o planar gastam dele pela fisica e param quando os propulsores sao desligados. */
+    @GameTest(template = ContentGameTests.ROOM)
+    public static void thrustersDashAndHover(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ItemStack chest = poweredChest();
+        ExoStacks.setParts(chest, com.mechanica.exoarmor.modules.ExoParts.EMPTY.with(com.mechanica.exoarmor.modules.ExoModule.THRUSTER), false);
+        ExoStacks.setThrust(chest, new com.mechanica.exoarmor.mechanics.ExoThrusters.State(10_000.0, 298.15, 0.0, false));
+        player.setItemSlot(EquipmentSlot.CHEST, chest);
+        com.mechanica.exoarmor.equipment.ExoEvents.second(player);
+        double cap = com.mechanica.exoarmor.equipment.ExoEvents.thrust(player, chest).capacitor();
+        helper.assertTrue(Math.abs(cap - 10_950.0) < 1.0, "1 s a 1 kW com 95%: devia ter 10950 J, tem " + cap);
+        player.setYRot(0.0F);
+        player.setXRot(0.0F);
+        player.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        helper.assertTrue(com.mechanica.exoarmor.equipment.ExoEvents.dash(player), "o impulso devia sair");
+        double kg = 70.0 + 14.0 + 6.0 + 40.0 + 4.0; // corpo, peitoral, bracadeiras, bateria, propulsor
+        double dashCost = com.mechanica.exoarmor.mechanics.ExoThrusters.dashCost(kg, 5.0);
+        double after = com.mechanica.exoarmor.equipment.ExoEvents.thrust(player, chest).capacitor();
+        helper.assertTrue(Math.abs(cap - after - dashCost) < 1.0, "impulso de 5 m/s com " + kg + " kg custa " + dashCost + " J, gastou " + (cap - after));
+        helper.assertTrue(player.getDeltaMovement().z > 0.24, "devia ir para a frente a 0,25 bloco/tick: " + player.getDeltaMovement());
+        helper.assertTrue(!com.mechanica.exoarmor.equipment.ExoEvents.dash(player), "um impulso por segundo");
+        player.fallDistance = 8.0F;
+        helper.assertTrue(com.mechanica.exoarmor.equipment.ExoEvents.hover(player, 5), "planar devia sair");
+        helper.assertTrue(player.fallDistance == 0.0F, "planar controla a queda");
+        double hovered = after - com.mechanica.exoarmor.equipment.ExoEvents.thrust(player, chest).capacitor();
+        helper.assertTrue(Math.abs(hovered - com.mechanica.exoarmor.mechanics.ExoThrusters.hoverCost(kg, 0.25)) < 1.0, "planar 0,25 s gastou " + hovered);
+        helper.assertTrue(com.mechanica.exoarmor.equipment.ExoEvents.thrust(player, chest).kelvin() > 300.0, "as perdas deviam esquentar os propulsores");
+        chest.set(com.mechanica.registry.ModDataComponents.EXO_SETTINGS.get(), ExoStacks.settings(chest).withThrusters(false));
+        helper.assertTrue(!com.mechanica.exoarmor.equipment.ExoEvents.hover(player, 5), "desligados nao planam");
+        helper.succeed();
+    }
+
+    /** O painel tira o modulo escolhido, instala do inventario e o reparador desligado nao gasta chapa. */
+    @GameTest(template = ContentGameTests.ROOM)
+    public static void panelActions(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack chest = poweredChest();
+        ExoStacks.setParts(chest, com.mechanica.exoarmor.modules.ExoParts.EMPTY.with(com.mechanica.exoarmor.modules.ExoModule.AUTO_REPAIR)
+                .with(com.mechanica.exoarmor.modules.ExoModule.MAGNET).with(com.mechanica.exoarmor.modules.ExoUpgrade.CORE), false);
+        ExoStacks.set(chest, new ExoCondition(0.5, 1.0));
+        chest.set(com.mechanica.registry.ModDataComponents.EXO_SETTINGS.get(), com.mechanica.exoarmor.equipment.ExoSettings.DEFAULT.withRepair(false));
+        player.setItemSlot(EquipmentSlot.CHEST, chest);
+        player.getInventory().add(new ItemStack(com.mechanica.registry.ModItems.STEEL_PLATE.get()));
+        com.mechanica.exoarmor.equipment.ExoEvents.second(player);
+        com.mechanica.exoarmor.equipment.ExoEvents.second(player);
+        helper.assertTrue(ExoStacks.condition(player.getItemBySlot(EquipmentSlot.CHEST)).integrity() == 0.5, "reparador desligado nao conserta");
+        helper.assertTrue(player.getInventory().contains(new ItemStack(com.mechanica.registry.ModItems.STEEL_PLATE.get())), "nem gasta chapa");
+        int magnet = ExoPiece.CHESTPLATE.ordinal() * 100 + 1;
+        helper.assertTrue(com.mechanica.exoarmor.equipment.ExoInstall.remove(player, magnet), "o painel devia tirar o ima");
+        com.mechanica.exoarmor.modules.ExoParts left = ExoStacks.parts(player.getItemBySlot(EquipmentSlot.CHEST));
+        helper.assertTrue(left.modules().equals(java.util.List.of(com.mechanica.exoarmor.modules.ExoModule.AUTO_REPAIR)), "so o ima sai: " + left);
+        int core = ExoPiece.CHESTPLATE.ordinal() * 100 + 50 + com.mechanica.exoarmor.modules.ExoUpgrade.CORE.ordinal();
+        helper.assertTrue(com.mechanica.exoarmor.equipment.ExoInstall.remove(player, core) && !ExoStacks.parts(player.getItemBySlot(EquipmentSlot.CHEST)).has(com.mechanica.exoarmor.modules.ExoUpgrade.CORE), "componente escolhido sai");
+        int slot = -1;
+        for (int i = 0; i < 36; i++) {
+            if (player.getInventory().getItem(i).is(ExoItems.module(com.mechanica.exoarmor.modules.ExoModule.MAGNET))) {
+                slot = i;
+            }
+        }
+        helper.assertTrue(slot >= 0, "o ima devia estar no inventario");
+        helper.assertTrue(com.mechanica.exoarmor.equipment.ExoInstall.installFromSlot(player, slot), "instalar do inventario");
+        helper.assertTrue(ExoStacks.parts(player.getItemBySlot(EquipmentSlot.CHEST)).count(com.mechanica.exoarmor.modules.ExoModule.MAGNET) == 1, "ima de volta");
+        helper.succeed();
+    }
 }

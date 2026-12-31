@@ -71,6 +71,26 @@ public record ExoParts(List<ExoModule> modules, Set<ExoUpgrade> upgrades) {
         return null;
     }
 
+    /** Tira um modulo escolhido (pela posicao na lista), ou nulo se nao existe. */
+    public Removal removeModule(int index) {
+        if (index < 0 || index >= modules.size()) {
+            return null;
+        }
+        List<ExoModule> m = new ArrayList<>(modules);
+        ExoModule out = m.remove(index);
+        return new Removal(new ExoParts(m, upgrades), out, null);
+    }
+
+    /** Tira um componente, ou nulo se nao esta instalado. */
+    public Removal removeUpgrade(ExoUpgrade upgrade) {
+        if (!upgrades.contains(upgrade)) {
+            return null;
+        }
+        EnumSet<ExoUpgrade> u = EnumSet.copyOf(upgrades);
+        u.remove(upgrade);
+        return new Removal(new ExoParts(modules, u), null, upgrade);
+    }
+
     public record Removal(ExoParts parts, ExoModule module, ExoUpgrade upgrade) {}
 
     public double massKg() {

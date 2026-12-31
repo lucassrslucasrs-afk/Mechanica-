@@ -42,6 +42,10 @@ public final class ExoHud {
     static final KeyMapping PROFILE = new KeyMapping("key.mechanica.exo_profile", GLFW.GLFW_KEY_COMMA, "key.categories.mechanica");
     static final KeyMapping NIGHT = new KeyMapping("key.mechanica.exo_night", GLFW.GLFW_KEY_PERIOD, "key.categories.mechanica");
     static final KeyMapping STORAGE = new KeyMapping("key.mechanica.exo_storage", GLFW.GLFW_KEY_SEMICOLON, "key.categories.mechanica");
+    static final KeyMapping MENU = new KeyMapping("key.mechanica.exo_menu", GLFW.GLFW_KEY_J, "key.categories.mechanica");
+    static final KeyMapping DASH = new KeyMapping("key.mechanica.exo_dash", GLFW.GLFW_KEY_R, "key.categories.mechanica");
+    /** Ticks de planar ainda nao avisados ao servidor. */
+    private static int hovered;
     private static final int TEXT = 0xFFD8F6FB;
     private static final int DIM = 0xFF7FB8C4;
     private static final int ALERT = 0xFFFF6A5A;
@@ -53,6 +57,8 @@ public final class ExoHud {
             e.register(PROFILE);
             e.register(NIGHT);
             e.register(STORAGE);
+            e.register(MENU);
+            e.register(DASH);
         });
         modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAboveAll(Ids.id("exo_visor"), ExoHud::render));
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> keys());
@@ -67,6 +73,66 @@ public final class ExoHud {
         }
         while (STORAGE.consumeClick()) {
             PacketDistributor.sendToServer(new ExoNetwork.Command(ExoNetwork.Action.STORAGE));
+        }
+        Minecraft mc = Minecraft.getInstance();
+        while (MENU.consumeClick()) {
+            if (mc.player != null && mc.screen == null) {
+                if (mc.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).getItem() instanceof com.mechanica.exoarmor.equipment.ExoArmorItem) {
+                    mc.setScreen(new ExoScreen());
+                } else {
+                    mc.player.displayClientMessage(Component.translatable("exoarmor.mechanica.need_helmet"), true);
+                }
+            }
+        }
+        while (DASH.consumeClick()) {
+            if (mc.player != null && ExoStacks.loadout(mc.player).thrust() > 0.0) {
+                PacketDistributor.sendToServer(new ExoNetwork.Command(ExoNetwork.Action.DASH));
+                com.mechanica.exoarmor.equipment.ExoEvents.flames(mc.player, 16);
+            }
+        }
+        hover(mc);
+    }
+
+    /**
+     * Planar: no ar, caindo, com o pulo apertado, os propulsores seguram a descida em 2 m/s enquanto o capacitor tiver
+     * energia. O movimento e do cliente; o servidor cobra a cada 5 ticks e zera a queda controlada.
+     */
+    private static void hover(Minecraft mc) {
+        net.minecraft.client.player.LocalPlayer p = mc.player;
+        if (p == null || mc.screen != null || p.onGround() || p.isFallFlying() || p.getAbilities().flying || p.isInWater() || !mc.options.keyJump.isDown()) {
+            flush();
+            return;
+        }
+        com.mechanica.exoarmor.modules.ExoLoadout loadout = ExoStacks.loadout(p);
+        ItemStack chest = ExoStacks.wornChest(p);
+        double sink = -com.mechanica.exoarmor.mechanics.ExoThrusters.HOVER_SINK / 20.0;
+        if (loadout.thrust() <= 0.0 || chest.isEmpty() || !ExoStacks.settings(chest).thrusters() || !com.mechanica.exoarmor.equipment.ExoEvents.powered(chest)
+                || p.getDeltaMovement().y > sink) {
+            flush();
+            return;
+        }
+        com.mechanica.exoarmor.mechanics.ExoThrusters.State st = ExoStacks.thrust(chest);
+        double kg = 70.0 + ExoStacks.worn(p).keySet().stream().mapToDouble(ExoPiece::massKg).sum() + loadout.massKg()
+                + (ExoStacks.cell(chest) == null ? 0.0 : ExoStacks.cell(chest).massKg());
+        double spent = com.mechanica.exoarmor.mechanics.ExoThrusters.hoverCost(kg, (hovered + 1) / 20.0);
+        if (!com.mechanica.exoarmor.mechanics.ExoThrusters.canFire(st, spent)) {
+            flush();
+            return;
+        }
+        p.setDeltaMovement(p.getDeltaMovement().x, sink, p.getDeltaMovement().z);
+        p.resetFallDistance();
+        if (++hovered >= 5) {
+            flush();
+        }
+        if (p.tickCount % 2 == 0) {
+            com.mechanica.exoarmor.equipment.ExoEvents.flames(p, 4);
+        }
+    }
+
+    private static void flush() {
+        if (hovered > 0) {
+            PacketDistributor.sendToServer(new ExoNetwork.Command(ExoNetwork.Action.HOVER, hovered));
+            hovered = 0;
         }
     }
 
@@ -139,6 +205,12 @@ public final class ExoHud {
             Component aux = auxCap > 0.0 ? Component.translatable("exoarmor.mechanica.hud.aux", Math.round(ExoStacks.aux(chest) / auxCap * 100)) : Component.empty();
             add(lines, colors, Component.translatable("exoarmor.mechanica.hud.modules", used, slots, Math.round(loadout.massKg()), aux), modulesOn ? DIM : WARN);
         }
+        if (loadout.thrust() > 0.0) {
+            com.mechanica.exoarmor.mechanics.ExoThrusters.State th = ExoStacks.thrust(chest);
+            double cap = th.capacitor() / com.mechanica.exoarmor.mechanics.ExoThrusters.capacity(loadout.thrust());
+            add(lines, colors, Component.translatable(th.locked() ? "exoarmor.mechanica.hud.thrust_locked" : "exoarmor.mechanica.hud.thrust", Math.round(cap * 100), Math.round(th.kelvin() - 273.15)),
+                    th.locked() ? ALERT : th.kelvin() > com.mechanica.exoarmor.mechanics.ExoThrusters.WARN_KELVIN || !ExoStacks.settings(chest).thrusters() ? WARN : DIM);
+        }
         if (power.shed() != 0) {
             StringBuilder off = new StringBuilder();
             for (ExoLoad l : ExoLoad.values()) {
@@ -156,6 +228,18 @@ public final class ExoHud {
                 add(lines, colors, Component.translatable("exoarmor.mechanica.hud.seized", Component.translatable("exoarmor.mechanica.hud.piece." + p.name().toLowerCase(java.util.Locale.ROOT))), ALERT);
             }
         }
+        ExoCondition helmet = worn.get(ExoPiece.HELMET);
+        double fail = helmet == null ? 0.0 : Math.max(0.0, (0.4 - helmet.integrity()) / 0.4);
+        if (fail > 0.0) { // capacete amassado: o visor falha, linhas somem e voltam
+            java.util.Random r = new java.util.Random(mc.level.getGameTime() / 10);
+            for (int i = lines.size() - 1; i >= 1; i--) {
+                if (r.nextDouble() < fail * 0.7) {
+                    lines.remove(i);
+                    colors.remove(i);
+                }
+            }
+            add(lines, colors, Component.translatable("exoarmor.mechanica.hud.sensor_fail"), ALERT);
+        }
         int w = 0;
         for (Component c : lines) {
             w = Math.max(w, mc.font.width(c));
@@ -168,7 +252,7 @@ public final class ExoHud {
         for (int i = 0; i < lines.size(); i++) {
             g.drawString(mc.font, lines.get(i), x, y + i * 10, colors.get(i), false);
         }
-        if (ExoPower.on(power.mask(), ExoLoad.ENTITY_ID)) {
+        if (ExoPower.on(power.mask(), ExoLoad.ENTITY_ID) && (fail <= 0.0 || new java.util.Random(mc.level.getGameTime() / 10 + 7).nextDouble() > fail)) {
             target(g, mc, loadout);
         }
     }

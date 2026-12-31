@@ -47,8 +47,11 @@ public final class ExoEvents {
     private static final Map<Player, Double> MAGNET = new WeakHashMap<>();
     /** Integridade que o reparador ainda pode devolver com as chapas ja gastas, por jogador. */
     private static final Map<Player, Double> REPAIR_CREDIT = new WeakHashMap<>();
-    /** Rendimento do propulsor (ventoinha eletrica de alta rotacao): de cada joule, 30% vira altura. */
-    public static final double THRUST_EFFICIENCY = 0.30;
+    /** Estado exato dos propulsores no servidor, por jogador e peitoral (o item so recebe quando muda o bastante). */
+    private static final Map<Player, Held> THRUST = new WeakHashMap<>();
+    private record Held(ItemStack chest, com.mechanica.exoarmor.mechanics.ExoThrusters.State state) {}
+    /** Quando o jogador usou o impulso pela ultima vez (tick): um por segundo. */
+    private static final Map<Player, Long> DASHED = new WeakHashMap<>();
     /** Velocidade de salto a mais por propulsor (blocos/tick): o salto normal e 0,42. */
     public static final double THRUST_JUMP = 0.12;
     /** Altura de queda que cada propulsor freia (blocos). */
@@ -95,10 +98,16 @@ public final class ExoEvents {
         }
         com.mechanica.exoarmor.modules.ExoLoadout loadout = ExoStacks.loadout(event.getEntity());
         double distance = event.getDistance();
-        if (event.getEntity() instanceof Player player && loadout.thrust() > 0.0 && powered(ExoStacks.wornChest(player))) { // propulsores freiam antes do chao
-            double brake = Math.min(Math.max(0.0, distance - 3.0), THRUST_BRAKE * loadout.thrust());
-            DRAW.merge(player, carriedKg(player, worn, loadout) * ExoWear.GRAVITY * brake / THRUST_EFFICIENCY, Double::sum);
-            distance -= brake;
+        if (event.getEntity() instanceof Player player && thrustReady(player, loadout)) { // propulsores freiam antes do chao, com o que o capacitor tem
+            ItemStack chest = ExoStacks.wornChest(player);
+            com.mechanica.exoarmor.mechanics.ExoThrusters.State st = thrust(player, chest);
+            double kg = carriedKg(player, worn, loadout);
+            double brake = Math.min(Math.min(Math.max(0.0, distance - 3.0), THRUST_BRAKE * loadout.thrust()),
+                    st.locked() ? 0.0 : st.capacitor() * com.mechanica.exoarmor.mechanics.ExoThrusters.EFFICIENCY / (kg * ExoWear.GRAVITY));
+            if (brake > 0.0) {
+                setThrust(player, chest, com.mechanica.exoarmor.mechanics.ExoThrusters.fire(st, com.mechanica.exoarmor.mechanics.ExoThrusters.jumpCost(kg, brake), 1.0));
+                distance -= brake;
+            }
         }
         ExoWear.Landing landing = ExoWear.land(distance, worn, loadout.dampers(), loadout.massKg());
         event.setDistance((float) landing.fallBlocks());
@@ -149,16 +158,97 @@ public final class ExoEvents {
             return;
         }
         com.mechanica.exoarmor.modules.ExoLoadout loadout = ExoStacks.loadout(player);
-        if (loadout.thrust() <= 0.0 || !powered(ExoStacks.wornChest(player))) {
+        if (!thrustReady(player, loadout)) {
             return;
         }
+        ItemStack chest = ExoStacks.wornChest(player);
         double base = player.getDeltaMovement().y;
         double boosted = base + THRUST_JUMP * loadout.thrust();
-        player.setDeltaMovement(player.getDeltaMovement().x, boosted, player.getDeltaMovement().z);
-        if (!player.level().isClientSide) {
-            double extraHeight = jumpHeight(boosted) - jumpHeight(base);
-            DRAW.merge(player, carriedKg(player, ExoStacks.worn(player), loadout) * ExoWear.GRAVITY * extraHeight / THRUST_EFFICIENCY, Double::sum);
+        double cost = com.mechanica.exoarmor.mechanics.ExoThrusters.jumpCost(carriedKg(player, ExoStacks.worn(player), loadout), jumpHeight(boosted) - jumpHeight(base));
+        com.mechanica.exoarmor.mechanics.ExoThrusters.State st = thrust(player, chest);
+        if (!com.mechanica.exoarmor.mechanics.ExoThrusters.canFire(st, cost)) {
+            return; // capacitor vazio ou quente demais: salto normal
         }
+        player.setDeltaMovement(player.getDeltaMovement().x, boosted, player.getDeltaMovement().z);
+        if (player.level().isClientSide) {
+            flames(player, 12);
+        } else {
+            setThrust(player, chest, com.mechanica.exoarmor.mechanics.ExoThrusters.fire(st, cost, 0.5));
+        }
+    }
+
+    /** Propulsores instalados, ligados nos ajustes e a eletronica de pe. */
+    static boolean thrustReady(Player player, com.mechanica.exoarmor.modules.ExoLoadout loadout) {
+        ItemStack chest = ExoStacks.wornChest(player);
+        return loadout.thrust() > 0.0 && powered(chest) && ExoStacks.settings(chest).thrusters();
+    }
+
+    /** O estado dos propulsores: no servidor o exato da memoria, no cliente o do item. */
+    public static com.mechanica.exoarmor.mechanics.ExoThrusters.State thrust(Player player, ItemStack chest) {
+        Held h = player.level().isClientSide ? null : THRUST.get(player);
+        return h != null && h.chest() == chest ? h.state() : ExoStacks.thrust(chest);
+    }
+
+    static void setThrust(Player player, ItemStack chest, com.mechanica.exoarmor.mechanics.ExoThrusters.State s) {
+        THRUST.put(player, new Held(chest, s));
+        ExoStacks.setThrust(chest, s);
+    }
+
+    /** Fogo e fumaca saindo das costas e dos pes. So no cliente. */
+    public static void flames(Player player, int count) {
+        net.minecraft.util.RandomSource r = player.getRandom();
+        for (int i = 0; i < count; i++) {
+            double a = Math.toRadians(player.yBodyRot);
+            double back = i % 2 == 0 ? 0.35 : 0.0; // metade nas costas, metade nos pes
+            double x = player.getX() + Math.sin(a) * back + (r.nextDouble() - 0.5) * 0.3;
+            double z = player.getZ() - Math.cos(a) * back + (r.nextDouble() - 0.5) * 0.3;
+            double y = player.getY() + (i % 2 == 0 ? 0.9 : 0.05);
+            player.level().addParticle(i % 3 == 0 ? net.minecraft.core.particles.ParticleTypes.SMOKE : net.minecraft.core.particles.ParticleTypes.SMALL_FLAME, x, y, z, 0.0, -0.15, 0.0);
+        }
+    }
+
+    /** Impulso horizontal para onde o jogador olha: ½·m·Δv² do capacitor, um por segundo. O servidor manda a velocidade. */
+    public static boolean dash(Player player) {
+        com.mechanica.exoarmor.modules.ExoLoadout loadout = ExoStacks.loadout(player);
+        long now = player.level().getGameTime();
+        if (!thrustReady(player, loadout) || now - DASHED.getOrDefault(player, -100L) < 20) {
+            return false;
+        }
+        ItemStack chest = ExoStacks.wornChest(player);
+        double dv = com.mechanica.exoarmor.mechanics.ExoThrusters.DASH_PER_UNIT * loadout.thrust();
+        double cost = com.mechanica.exoarmor.mechanics.ExoThrusters.dashCost(carriedKg(player, ExoStacks.worn(player), loadout), dv);
+        com.mechanica.exoarmor.mechanics.ExoThrusters.State st = thrust(player, chest);
+        if (!com.mechanica.exoarmor.mechanics.ExoThrusters.canFire(st, cost)) {
+            return false;
+        }
+        Vec3 look = player.getLookAngle();
+        Vec3 flat = new Vec3(look.x, 0.0, look.z);
+        if (flat.lengthSqr() < 1.0e-4) {
+            return false;
+        }
+        flat = flat.normalize().scale(dv / 20.0); // m/s em blocos por tick
+        player.setDeltaMovement(player.getDeltaMovement().add(flat.x, 0.12, flat.z));
+        player.hurtMarked = true;
+        DASHED.put(player, now);
+        setThrust(player, chest, com.mechanica.exoarmor.mechanics.ExoThrusters.fire(st, cost, 0.5));
+        return true;
+    }
+
+    /** Planar: o cliente segura a descida e avisa a cada poucos ticks; o servidor cobra do capacitor e zera a queda controlada. */
+    public static boolean hover(Player player, int ticks) {
+        com.mechanica.exoarmor.modules.ExoLoadout loadout = ExoStacks.loadout(player);
+        if (!thrustReady(player, loadout) || ticks <= 0 || ticks > 10) {
+            return false;
+        }
+        ItemStack chest = ExoStacks.wornChest(player);
+        double cost = com.mechanica.exoarmor.mechanics.ExoThrusters.hoverCost(carriedKg(player, ExoStacks.worn(player), loadout), ticks / 20.0);
+        com.mechanica.exoarmor.mechanics.ExoThrusters.State st = thrust(player, chest);
+        if (!com.mechanica.exoarmor.mechanics.ExoThrusters.canFire(st, cost)) {
+            return false;
+        }
+        setThrust(player, chest, com.mechanica.exoarmor.mechanics.ExoThrusters.fire(st, cost, ticks / 20.0));
+        player.resetFallDistance();
+        return true;
     }
 
     /** Altura de um salto pela velocidade inicial, com a gravidade e o arrasto do jogo (0,08 e 0,98 por tick). */
@@ -194,8 +284,9 @@ public final class ExoEvents {
         ExoCell cell = chest.isEmpty() ? null : ExoStacks.cell(chest);
         com.mechanica.exoarmor.modules.ExoLoadout loadout = ExoStacks.loadout(player);
         boolean modulesOn = !chest.isEmpty() && ExoStacks.power(chest).modules() > 0.0F && ExoStacks.power(chest).modules() + 0.5F >= loadout.moduleWatts();
-        MAGNET.put(player, modulesOn || loadout.moduleWatts() == 0.0 && powered(chest) ? loadout.magnetRange() : 0.0);
-        if (loadout.autoRepair() && powered(chest)) {
+        ExoSettings settings = chest.isEmpty() ? ExoSettings.DEFAULT : ExoStacks.settings(chest);
+        MAGNET.put(player, modulesOn || loadout.moduleWatts() == 0.0 && powered(chest) ? Math.min(loadout.magnetRange(), settings.magnetRange()) : 0.0);
+        if (loadout.autoRepair() && settings.repair() && powered(chest)) {
             repair(player, worn);
             worn = ExoStacks.worn(player);
         }
@@ -239,7 +330,12 @@ public final class ExoEvents {
         REGEN.put(player, 0.0);
         double draw = DRAW.getOrDefault(player, 0.0);
         DRAW.put(player, 0.0);
+        double thrustUnits = loadout.thrust();
+        com.mechanica.exoarmor.mechanics.ExoThrusters.State thrust = chest.isEmpty() ? null : thrust(player, chest);
         if (cell == null) {
+            if (thrust != null && (thrustUnits > 0.0 || thrust.kelvin() > ambientKelvin(player) + 1.0)) {
+                setThrust(player, chest, com.mechanica.exoarmor.mechanics.ExoThrusters.step(thrust, thrustUnits, 0.0, ambientKelvin(player), loadout.extraCooling(), 1.0));
+            }
             nightVision(player, false);
             return 0.0;
         }
@@ -264,12 +360,18 @@ public final class ExoEvents {
             auxCharge = Math.min(AUX_CHARGE, (auxCap - aux) / 0.95);
         }
         double fixed = loadout.moduleWatts();
+        double capWant = thrustUnits > 0.0 && settings.thrusters() ? com.mechanica.exoarmor.mechanics.ExoThrusters.wants(thrust, thrustUnits, 1.0) : 0.0;
         com.mechanica.exoarmor.energy.ExoElectrics.Extras extras = new com.mechanica.exoarmor.energy.ExoElectrics.Extras(
                 load -> load == com.mechanica.exoarmor.energy.ExoLoad.PROCESSOR ? loadout.processorWatts() : load == com.mechanica.exoarmor.energy.ExoLoad.HUD ? loadout.visorWatts() : load.watts(),
-                loadout.distributorBonus(), fixed + draw + auxCharge);
+                loadout.distributorBonus(), fixed + draw + capWant + auxCharge);
         com.mechanica.exoarmor.energy.ExoElectrics.Step step = com.mechanica.exoarmor.energy.ExoElectrics.step(cell.tier(), cell.state(), wanted, settings.profile(), regen + feed * 0.95, 1.0, actuatorWanted, extras);
         ExoStacks.setCell(chest, cell.with(step.battery()));
-        aux += Math.max(0.0, step.moduleWatts() - fixed - draw) * 0.95;
+        double spare = Math.max(0.0, step.moduleWatts() - fixed - draw);
+        double capIn = Math.min(spare, capWant);
+        aux += (spare - capIn) * 0.95;
+        if (thrustUnits > 0.0 || thrust.kelvin() > ambientKelvin(player) + 1.0) {
+            setThrust(player, chest, com.mechanica.exoarmor.mechanics.ExoThrusters.step(thrust, thrustUnits, capIn, ambientKelvin(player), loadout.extraCooling(), 1.0));
+        }
         if (auxCap > 0.0 || ExoStacks.aux(chest) > 0.0) {
             if (Math.abs(aux - ExoStacks.aux(chest)) >= 1.0 || aux > auxCap) {
                 chest.set(com.mechanica.registry.ModDataComponents.EXO_AUX.get(), Math.min(aux, auxCap));

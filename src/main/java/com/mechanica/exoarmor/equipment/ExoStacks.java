@@ -75,6 +75,16 @@ public final class ExoStacks {
         refresh(stack);
     }
 
+    public static com.mechanica.exoarmor.mechanics.ExoThrusters.State thrust(ItemStack chest) {
+        return chest.getOrDefault(ModDataComponents.EXO_THRUST.get(), com.mechanica.exoarmor.mechanics.ExoThrusters.State.COLD);
+    }
+
+    public static void setThrust(ItemStack chest, com.mechanica.exoarmor.mechanics.ExoThrusters.State s) {
+        if (com.mechanica.exoarmor.equipment.ExoThrustState.differs(s, chest.get(ModDataComponents.EXO_THRUST.get()))) {
+            chest.set(ModDataComponents.EXO_THRUST.get(), s);
+        }
+    }
+
     public static double aux(ItemStack chest) {
         return chest.getOrDefault(ModDataComponents.EXO_AUX.get(), 0.0);
     }
