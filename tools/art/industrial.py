@@ -179,7 +179,7 @@ model('built_motor', CC, cabinet('#p', '#O', [lit(box((2.4, 9, 1.6), (13.6, 13, 
 # ---------------- turbinas e maquina a vapor ----------------
 model('turbine_rotor', C, [box((5, 5, 0), (11, 11, 1.4), '#p'), box((5, 5, 14.6), (11, 11, 16), '#p')], steel)
 part('ind_turbine_shaft', C, wheel('z', (8, 8, 8), 2, 16, '#h') + wheel('z', (8, 8, 8), 3, 4, '#s'))
-part('ind_blade_disc', C, wheel('z', (8, 8, 8), 3.4, 6, '#p') + [b for ang in (0, 22.5, 45, -22.5, -45) for b in [box((7.4, -15.4, 6.4), (8.6, 31.4, 9.6), '#s', rot=('z', ang, (8, 8, 8))), box((-15.4, 7.4, 6.4), (31.4, 8.6, 9.6), '#s', rot=('z', ang, (8, 8, 8)))]])
+part('ind_blade_disc', C, wheel('z', (8, 8, 8), 3.4, 6, '#p') + [b for ang in (0, 22.5, 45, -22.5, -45) for b in [box((7.4, -12.8, 6.4), (8.6, 28.8, 9.6), '#s', rot=('z', ang, (8, 8, 8))), box((-12.8, 7.4, 6.4), (28.8, 8.6, 9.6), '#s', rot=('z', ang, (8, 8, 8)))]])
 PARTS_OF['turbine_rotor'] = ['ind_turbine_shaft']
 model('turbine_blades', C, frame((0, 0, 0), (16, 16, 16), '#k', 1.6) + [box((1.6, 1.6, 0), (14.4, 2.6, 16), '#p'), box((1.6, 13.4, 0), (14.4, 14.4, 16), '#p')] + [box((x, 2.6, 7.4), (x + .8, 13.4, 8.6), '#s') for x in (3, 6, 9, 12)], dark)
 model('turbine_casing', C, [box((0, 0, 9), (16, 16, 16), '#p'), box((0, 0, 4), (16, 3, 9), '#k'), box((0, 13, 4), (16, 16, 9), '#k')] + bolts('#b', ((2, 2), (6, 2), (10, 2), (14, 2), (2, 14), (6, 14), (10, 14), (14, 14)), 3.4, 4), steel)
