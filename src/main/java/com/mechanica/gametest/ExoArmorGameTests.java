@@ -211,8 +211,8 @@ public final class ExoArmorGameTests {
         com.mechanica.exoarmor.equipment.ExoEvents.second(player);
         com.mechanica.exoarmor.equipment.ExoEvents.second(player);
         com.mechanica.exoarmor.equipment.ExoPowerState power = ExoStacks.power(chest);
-        // processador 7 + visor 3 + termico 3 + identificacao 10, e o sensor avancado 8
-        helper.assertTrue(Math.abs(power.watts() - 31.0F) < 0.01F && power.modules() >= 7.99F, "consumo com componentes e sensor: " + power);
+        // processador 7 + visor 3 + termico 3 + identificacao 10, o sensor avancado 8 e o capacitor do propulsor carregando a 1 kW
+        helper.assertTrue(Math.abs(power.watts() - 1031.0F) < 0.01F && power.modules() >= 7.99F, "consumo com componentes e sensor: " + power);
         double heavy = com.mechanica.exoarmor.core.ExoWear.felt(ExoStacks.worn(player), l.massKg());
         helper.assertTrue(heavy > com.mechanica.exoarmor.core.ExoWear.felt(ExoStacks.worn(player)), "os modulos deviam pesar");
         player.setShiftKeyDown(true);
