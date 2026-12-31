@@ -49,6 +49,7 @@
     "mechanica:high_grip_track",
     "mechanica:rotor_blade_wood",
     "mechanica:rotor_blade_steel",
-    "mechanica:rotor_blade_composite"
+    "mechanica:rotor_blade_composite",
+    "mechanica:rotor_blade_giant"
   ]
 }

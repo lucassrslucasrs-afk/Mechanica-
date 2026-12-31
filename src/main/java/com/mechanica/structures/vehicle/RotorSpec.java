@@ -21,7 +21,9 @@ public record RotorSpec(int blades, Blade blade, boolean reversed) implements Pa
         /** Aco: o rotor de um helicoptero comum. */
         STEEL(4, 0.055, 55.0, 120_000.0),
         /** Composto: longa e leve para o tamanho, para helicoptero grande. */
-        COMPOSITE(6, 0.05, 70.0, 220_000.0);
+        COMPOSITE(6, 0.05, 70.0, 220_000.0),
+        /** Gigante: doze blocos, de helicoptero de carga pesada, para os motores fortes. Seis fazem um rotor de 25 m e 9 MW. */
+        GIANT(12, 0.035, 600.0, 1_500_000.0);
 
         private final int length;
         private final double chordRatio;

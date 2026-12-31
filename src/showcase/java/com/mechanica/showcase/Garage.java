@@ -1391,6 +1391,30 @@ final class Garage {
         }
     }
 
+    /** Helicoptero de carga com dois rotores gigantes no mesmo eixo, um girando ao contrario do outro, e um motor naval de 1,5 MW. */
+    static void heavyLift(Yard y) {
+        y.cabin();
+        for (int back = 0; back < 4; back++) {
+            y.put("vehicle_frame", back, 0, 1);
+        }
+        for (int left : new int[] {-1, 1}) {
+            y.put("vehicle_frame", 0, left, 0);
+            y.put("vehicle_frame", 0, left, 1);
+            y.put("vehicle_frame", 3, left, 0);
+            y.put("vehicle_frame", 3, left, 1);
+        }
+        y.put(facing("marine_engine", Direction.NORTH), 3, 0, 2);
+        if (y.level().getBlockEntity(y.at(3, 0, 2)) instanceof Operable tank) {
+            tank.useItem(new ItemStack(Items.COAL, 64), y.player());
+        }
+        y.joint(Direction.NORTH, Direction.UP, 2, 0, 2);
+        y.along("shaft", Direction.Axis.Y, 2, 0, 3);
+        int giant = com.mechanica.structures.vehicle.RotorSpec.Blade.GIANT.ordinal();
+        y.hub(Direction.UP, 3, giant, 2, 0, 4);
+        y.put(state("rotor_hub").setValue(BlockStateProperties.FACING, Direction.UP).setValue(com.mechanica.structures.minecraft.RotorHubBlock.BLADES, 3)
+                .setValue(com.mechanica.structures.minecraft.RotorHubBlock.BLADE, giant).setValue(com.mechanica.structures.minecraft.RotorHubBlock.REVERSED, true), 2, 0, 5);
+    }
+
     static void helicopter(Yard y) {
         y.cabin();
         for (int back = 0; back < 4; back++) {

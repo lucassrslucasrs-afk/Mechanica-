@@ -159,7 +159,9 @@ final class TestDrive {
             new Ride("semcauda", 2450, 2, 13.0F, 35.0F, List.of(new Leg(60, 0, 0, 0, 5), new Leg(120, 0, 0, 1, 24), new Leg(80, 0, 0, 0, 16))),
             new Ride("caudapesada", 2250, 3, 22.0F, 40.0F, List.of(new Leg(40, 0, 0, 0, 5), new Leg(220, 0, 0, 1, 30), new Leg(100, -1, 0, 1, 30), new Leg(200, 0, 0, 1, 40))),
             // o navio com a helice de navio de sete blocos no meio, alem das duas dos lados
-            new Ride("naviogrande", 2750, 15, 40.0F, 150.0F, List.of(new Leg(100, 0, 0, 0, 5), new Leg(500, 1, 0, 0, 50), new Leg(160, 1, 1, 0, 25))));
+            new Ride("naviogrande", 2750, 15, 40.0F, 150.0F, List.of(new Leg(100, 0, 0, 0, 5), new Leg(500, 1, 0, 0, 50), new Leg(160, 1, 1, 0, 25))),
+            // dois rotores gigantes coaxiais: sobe, para no ar e anda para a frente
+            new Ride("rotorgigante", 2850, 2, 34.0F, 35.0F, List.of(new Leg(60, 0, 0, 0, 5), new Leg(200, 0, 0, 1, 40), new Leg(120, 0, 0, 0, 15), new Leg(120, 1, 0, 0, 20))));
     /** Nestes, o painel aparece. */
     private static final Set<String> PANEL = Set.of("escavaesteira", "basecarro", "basecaminhao", "basetrator", "basecompacta", "baseindustrial", "basemina", "marchas", "seco", "montado", "eletrico", "fervendo", "gerador", "submarino", "bimotor", "caudav", "caudapesada", "rotor", "semcauda", "jato", "nave", "verga", "trator", "molas", "solto", "balanca", "ar", "atola", "preso", "quatro", "freia", "esteira", "duplo", "dobra", "basculante");
     /** Roda so estes, se alguem pediu: a mensagem do envio tem [so:nome,nome]. */
@@ -419,6 +421,7 @@ final class TestDrive {
         Garage.rotorcraft(new Garage.Yard(level, player, RIDES.get(54).x(), parkZ), false);
         Garage.shapedTwin(new Garage.Yard(level, player, RIDES.get(55).x(), parkZ + 1), true);
         Garage.ship(new Garage.Yard(level, player, RIDES.get(56).x(), parkZ), true);
+        Garage.heavyLift(new Garage.Yard(level, player, RIDES.get(57).x(), parkZ));
         Shelf.build(level);
         Shelf.parts(level, player);
     }

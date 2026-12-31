@@ -934,6 +934,10 @@ class VehicleBuilderTest {
         assertEquals(5, small.diameterMeters(), 1e-9);
         assertEquals(9, mid.diameterMeters(), 1e-9);
         assertEquals(13, big.diameterMeters(), 1e-9);
+        RotorSpec giant = new RotorSpec(6, RotorSpec.Blade.GIANT, false);
+        assertEquals(25, giant.diameterMeters(), 1e-9);
+        assertEquals(9.0e6, giant.maxWatts(), 1.0); // aguenta os motores fortes
+        assertTrue(giant.maxWatts() > 5 * big.maxWatts());
         assertTrue(small.maxWatts() < mid.maxWatts() && mid.maxWatts() < big.maxWatts());
         assertThrows(IllegalArgumentException.class, () -> new RotorSpec(1, RotorSpec.Blade.WOOD, false));
         assertThrows(IllegalArgumentException.class, () -> new RotorSpec(7, RotorSpec.Blade.WOOD, false));
