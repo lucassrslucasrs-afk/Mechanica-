@@ -240,6 +240,7 @@ class MultiplayerTest {
         });
         // um pacote novo do cliente precisa ser revisto e acrescentado aqui
         // o painel industrial manda pedidos e ordens de liga, desliga e regulagem: o servidor confere alcance, dono e limites
-        assertEquals(List.of("MonitorNetwork.java:Request", "IndustrialPanelNetwork.java:Request", "IndustrialPanelNetwork.java:Order", "ProductionNetwork.java:Request", "GlueNetwork.java:CorePayload", "RiderNetwork.java:StandPayload", "StructureNetwork.java:HandPayload", "StructureNetwork.java:DockPayload", "StructureNetwork.java:SitPayload", "StructureNetwork.java:FuelPayload", "StructureNetwork.java:KeysPayload", "WorkshopNetwork.java:Request", "DeliveryNetwork.java:Choice"), sent);
+        // a exoarmadura manda so "troca o perfil" e "liga a visao noturna": o servidor confere o peitoral vestido
+        assertEquals(List.of("MonitorNetwork.java:Request", "ExoNetwork.java:Command", "IndustrialPanelNetwork.java:Request", "IndustrialPanelNetwork.java:Order", "ProductionNetwork.java:Request", "GlueNetwork.java:CorePayload", "RiderNetwork.java:StandPayload", "StructureNetwork.java:HandPayload", "StructureNetwork.java:DockPayload", "StructureNetwork.java:SitPayload", "StructureNetwork.java:FuelPayload", "StructureNetwork.java:KeysPayload", "WorkshopNetwork.java:Request", "DeliveryNetwork.java:Choice"), sent);
     }
 }
