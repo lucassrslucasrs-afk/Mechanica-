@@ -64,7 +64,7 @@ public final class ExoArmorGameTests {
         player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ExoItems.HELMET.get()));
         player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(ExoItems.LEGGINGS.get()));
         player.setItemSlot(EquipmentSlot.FEET, new ItemStack(ExoItems.BOOTS.get()));
-        player.hurt(player.damageSources().generic(), 6.0F);
+        player.hurt(player.damageSources().cactus(), 6.0F); // generico e queda passam por cima da armadura no jogo; cacto nao
         ExoCondition helmet = ExoStacks.condition(player.getItemBySlot(EquipmentSlot.HEAD));
         helper.assertTrue(helmet.integrity() < 1.0 && helmet.mechanism() == 1.0, "o golpe devia amassar so as chapas: " + helmet);
         float before = player.getHealth();
