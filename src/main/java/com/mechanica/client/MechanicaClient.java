@@ -81,6 +81,7 @@ public final class MechanicaClient {
         NeoForge.EVENT_BUS.addListener(GlueOverlay::onRender);
         NeoForge.EVENT_BUS.addListener(MaterialTooltips::onTooltip);
         MonitorNetwork.setScreen(MonitorScreen::receive);
+        com.mechanica.industrial.minecraft.IndustrialPanelNetwork.setScreen(com.mechanica.client.industrial.IndustrialPanelScreen::receive);
         ProductionNetwork.setScreen(ProductionScreen::receive);
         DeliveryNetwork.setScreen(ContractScreen::receive);
         WorkshopNetwork.setScreen(WorkshopScreen::receive);

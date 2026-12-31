@@ -44,7 +44,7 @@ import net.neoforged.neoforge.items.ItemStackHandler;
  * canos da camara de vapor, condensadores pelos canos das carcacas e distribuidores, a coluna de agua em cima da tomada
  * d'agua. A turbina a gas queima os galoes guardados no controlador.
  */
-public final class BuiltTurbineBlockEntity extends ShaftNodeBlockEntity implements IControllable {
+public final class BuiltTurbineBlockEntity extends ShaftNodeBlockEntity implements IControllable, IndustrialController {
     private static final MigrationChain<CompoundTag> MIGRATIONS = MigrationChain.<CompoundTag>builder(1).build();
     private static final Friction BEARINGS = new Friction(5.0, 0.1);
     private static final int INTERVAL = 20;
@@ -65,6 +65,10 @@ public final class BuiltTurbineBlockEntity extends ShaftNodeBlockEntity implemen
     private double fuelJoules;
     private double pressure;
     private boolean condensing;
+    private final com.mechanica.industrial.panel.PartWear wear = new com.mechanica.industrial.panel.PartWear();
+    private boolean protect = true;
+    private double limit = 1.0;
+    private double consumed;
     private final ItemStackHandler fuel = new ItemStackHandler(1) {
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
@@ -137,13 +141,20 @@ public final class BuiltTurbineBlockEntity extends ShaftNodeBlockEntity implemen
                 / TurbinePerformance.RATED_RPM);
         double watts = 0.0;
         pressure = 0.0;
-        if (layout.valid() && on && !blocked && !tripped) {
-            double open = TurbinePerformance.governor(omega);
+        if (layout.valid() && on && !blocked && !tripped && !stopped()) {
+            double open = Math.min(limit, TurbinePerformance.governor(omega));
             watts = switch (layout.kind()) {
-                case STEAM_TURBINE, STEAM_ENGINE -> steam(server, omega);
+                case STEAM_TURBINE, STEAM_ENGINE -> steam(server, omega, open);
                 case HYDRAULIC -> TurbinePerformance.waterWatts(layout, head) * open;
                 case GAS -> burn(TurbinePerformance.inputWatts(layout, 0) * open);
             };
+        }
+        consumed = watts;
+        if (layout.valid()) {
+            double rated = Math.max(1.0, TurbinePerformance.inputWatts(layout, head));
+            double heat = layout.kind() == TurbineKind.GAS ? 0.6 + 0.4 * (1.0 - TurbinePerformance.coolingLimit(layout)) : 0.5;
+            wear.work(watts > 0.0, watts / rated, heat, TICK);
+            watts *= wear.factor();
         }
         if ((watts == 0.0) != (inputWatts == 0.0) || Math.abs(watts - inputWatts) > STEP * inputWatts) {
             inputWatts = watts;
@@ -152,7 +163,7 @@ public final class BuiltTurbineBlockEntity extends ShaftNodeBlockEntity implemen
     }
 
     /** Cada caldeira com vapor alimenta a sua parte dos bocais. */
-    private double steam(ServerLevel server, double omega) {
+    private double steam(ServerLevel server, double omega, double open) {
         List<BoilerBlockEntity> live = new ArrayList<>();
         for (BlockPos p : boilers) {
             if (server.isLoaded(p) && server.getBlockEntity(p) instanceof BoilerBlockEntity b) {
@@ -174,7 +185,7 @@ public final class BuiltTurbineBlockEntity extends ShaftNodeBlockEntity implemen
         double watts = 0.0;
         boolean vented = false;
         for (BoilerBlockEntity b : live) {
-            TurbineStep step = new SteamTurbine(spec, false).run(b.vessel(), exhaust, omega, TurbinePerformance.governor(omega), TICK);
+            TurbineStep step = new SteamTurbine(spec, false).run(b.vessel(), exhaust, omega, open, TICK);
             watts += step.inputWatts();
             vented |= step.exhaust().massKg() > 0.0;
         }
@@ -215,6 +226,9 @@ public final class BuiltTurbineBlockEntity extends ShaftNodeBlockEntity implemen
         }
         boolean changed = !now.get().equals(layout);
         layout = now.get();
+        java.util.Set<GridPos> working = new java.util.HashSet<>(layout.where(TurbinePart.BLADES));
+        working.addAll(layout.where(TurbinePart.PISTON));
+        wear.track(working);
         if (layout.valid()) {
             boilers = find(level, TurbinePart.STEAM_INLET, BoilerBlock.class);
             condensers = find(level, layout.kind() == TurbineKind.STEAM_ENGINE ? TurbinePart.DISTRIBUTOR : TurbinePart.CASING, CondenserBlock.class);
@@ -284,6 +298,75 @@ public final class BuiltTurbineBlockEntity extends ShaftNodeBlockEntity implemen
         return text;
     }
 
+    private boolean stopped() {
+        return wear.damaged() || protect && wear.worst() >= 0.95;
+    }
+
+    @Override
+    public PanelView panel() {
+        boolean ok = layout.valid();
+        double omega = shaftState().omega();
+        double out = Math.abs(shaftState().powerWatts());
+        double rated = ok ? TurbinePerformance.shaftWatts(layout, head) : 0.0;
+        java.util.List<Component> missing = new java.util.ArrayList<>();
+        for (TurbineLayout.Problem p : layout.problems()) {
+            missing.add(p.part() == null ? Component.translatable(p.kind().translationKey(), p.count())
+                    : Component.translatable(p.kind().translationKey(), p.count(), Component.translatable(p.part().translationKey())));
+        }
+        java.util.List<Component> alerts = new java.util.ArrayList<>();
+        if (tripped) {
+            alerts.add(Component.translatable("turbine.mechanica.tripped"));
+        }
+        if (ok && TurbinePerformance.coolingShort(layout) > 0) {
+            alerts.add(Component.translatable("turbine.mechanica.cooling_short", TurbinePerformance.coolingShort(layout), Math.round(100.0 * TurbinePerformance.coolingLimit(layout))));
+        }
+        if (ok && layout.kind().steam() && boilers.isEmpty()) {
+            alerts.add(Component.translatable("turbine.mechanica.no_boiler"));
+        }
+        if (ok && layout.kind() == TurbineKind.GAS && fuel.getStackInSlot(0).isEmpty() && fuelJoules <= 0.0) {
+            alerts.add(Component.translatable("turbine.mechanica.no_fuel"));
+        }
+        if (ok && layout.kind() == TurbineKind.HYDRAULIC && head == 0) {
+            alerts.add(Component.translatable("turbine.mechanica.head", 0));
+        }
+        if (wear.damaged()) {
+            alerts.add(Component.translatable("panel.mechanica.damaged"));
+        } else if (protect && wear.worst() >= 0.95) {
+            alerts.add(Component.translatable("panel.mechanica.protect_stop"));
+        }
+        com.mechanica.api.machine.MachineState state = !ok ? com.mechanica.api.machine.MachineState.BLOCKED : wear.damaged() ? com.mechanica.api.machine.MachineState.DAMAGED
+                : tripped ? com.mechanica.api.machine.MachineState.OVERLOADED : !on || blocked || stopped() ? com.mechanica.api.machine.MachineState.OFF
+                : consumed > 0.0 ? com.mechanica.api.machine.MachineState.OPERATING : com.mechanica.api.machine.MachineState.IDLE;
+        Component part = Component.translatable((layout.kind() == TurbineKind.STEAM_ENGINE ? TurbinePart.PISTON : TurbinePart.BLADES).translationKey());
+        java.util.Map<TurbinePart, Integer> counts = new java.util.EnumMap<>(TurbinePart.class);
+        layout.blocks().values().forEach(p -> counts.merge(p, 1, Integer::sum));
+        return new PanelView(ok ? Component.translatable(layout.kind().translationKey()) : Component.translatable("block.mechanica.built_turbine"),
+                ok ? Component.translatable("panel.mechanica.config.turbine", TurbinePerformance.capacity(layout, head).name(), layout.stages(), layout.working(),
+                        Math.round(TurbinePerformance.rotorRpm(layout, omega))) : Component.translatable("panel.mechanica.incomplete"),
+                state, on, (float) (Math.abs(omega) * 60.0 / (2.0 * Math.PI)), (float) (Math.abs(omega) > 0.1 ? out / Math.abs(omega) : 0.0), (float) out, (float) rated,
+                (float) consumed, Float.NaN, Float.NaN, ok ? (float) (TurbinePerformance.efficiency(layout) * wear.factor()) : 0.0F, rated > 0.0 ? (float) (out / rated) : 0.0F,
+                (float) wear.worst(), PanelText.parts(counts, TurbinePart::translationKey), missing, alerts, PanelText.worn(wear, part), PanelView.POWER, (float) limit, 1.0F, 0, protect);
+    }
+
+    @Override
+    public void command(Command command, double value) {
+        switch (command) {
+            case ON -> switchOn(true);
+            case OFF -> switchOn(false);
+            case START -> {
+                switchOn(true);
+                if (!TurbinePerformance.overspeed(shaftState().omega())) {
+                    tripped = false;
+                }
+            }
+            case POWER -> limit = Math.clamp(value, 0.0, 1.0);
+            case PROTECT -> protect = value > 0.5;
+            case SERVICE -> wear.service();
+            default -> { }
+        }
+        setChanged();
+    }
+
     // ---------- IControllable ----------
 
     @Override
@@ -326,6 +409,9 @@ public final class BuiltTurbineBlockEntity extends ShaftNodeBlockEntity implemen
         tag.putBoolean("tripped", tripped);
         tag.putDouble("fuel_joules", fuelJoules);
         tag.put("fuel", fuel.serializeNBT(registries));
+        tag.putBoolean("protect", protect);
+        tag.putDouble("limit", limit);
+        PanelText.save(tag, "wear", wear);
     }
 
     @Override
@@ -336,5 +422,8 @@ public final class BuiltTurbineBlockEntity extends ShaftNodeBlockEntity implemen
         if (tag.contains("fuel")) {
             fuel.deserializeNBT(registries, tag.getCompound("fuel"));
         }
+        protect = !tag.contains("protect") || tag.getBoolean("protect");
+        limit = tag.contains("limit") ? Math.clamp(tag.getDouble("limit"), 0.0, 1.0) : 1.0;
+        PanelText.load(tag, "wear", wear);
     }
 }

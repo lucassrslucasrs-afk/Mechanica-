@@ -23,6 +23,7 @@ public final class IndustrialEvents {
     public static void register(IEventBus modEventBus) {
         modEventBus.addListener(IndustrialEvents::onCapabilities);
         modEventBus.addListener(MotionNetwork::register);
+        modEventBus.addListener(IndustrialPanelNetwork::register);
         NeoForge.EVENT_BUS.addListener(IndustrialEvents::onCommands);
         NeoForge.EVENT_BUS.addListener(IndustrialEvents::onChunkSent);
         NeoForge.EVENT_BUS.addListener(IndustrialEvents::onLevelTick);

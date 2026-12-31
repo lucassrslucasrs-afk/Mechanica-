@@ -54,6 +54,14 @@ public final class MotorDrive {
         resetIn = RESET_SECONDS;
     }
 
+    /** Inicializar pelo painel: limpa sobrecarga e perda de sincronismo; o calor so sai esfriando. */
+    public void reset() {
+        if (trip == Trip.OVERLOAD || trip == Trip.PULLOUT) {
+            trip = Trip.NONE;
+            strain = 0.0;
+        }
+    }
+
     /** O maximo que os cabos deixam passar nesta tensao (W). */
     public static double cableLimit(double volts, int cables) {
         return AMPERES_PER_CABLE * Math.max(1, cables) * volts;

@@ -25,7 +25,7 @@ public final class EnginePerformance {
     private static final double IDLE_FRACTION = 0.06;
     /** Parte da potencia do combustivel que vira calor no bloco (o resto sai pelo escape e pelo eixo). */
     private static final double HEAT_FRACTION = 0.25;
-    private static final double MAX_KELVIN = 393.15;
+    public static final double MAX_KELVIN = 393.15;
     private static final double BASE_CONDUCTANCE = 40.0;
     private static final double PER_CYLINDER_CONDUCTANCE = 25.0;
     /** O que cada arrefecedor tira, por grau acima do ar (W/K). */

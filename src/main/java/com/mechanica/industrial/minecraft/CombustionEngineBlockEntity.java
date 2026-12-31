@@ -25,13 +25,16 @@ import net.minecraft.world.level.block.state.BlockState;
  * Motor montado: refaz o reconhecimento quando as pecas mudam e roda pela fisica de motor de sempre. Com a montagem
  * incompleta nada queima, e o clique diz o que falta.
  */
-public final class CombustionEngineBlockEntity extends EngineBlockEntity {
+public final class CombustionEngineBlockEntity extends EngineBlockEntity implements IndustrialController {
     private static final int FUEL_SLOTS = 9;
     /** Ticks entre buscas: as pecas sao blocos comuns e nao avisam quando mudam. */
     private static final int INTERVAL = 20;
+    private static final double PROTECT_WEAR = 0.95;
 
     private EngineLayout layout = EngineLayout.empty();
     private int wait;
+    private boolean protect = true;
+    private boolean protectStop;
 
     public CombustionEngineBlockEntity(BlockPos pos, BlockState blockState) {
         super(ModBlockEntities.COMBUSTION_ENGINE.get(), pos, blockState, FUEL_SLOTS, FuelEngineSpecs.MACHINE, EngineSpec.STANDARD, 10.0);
@@ -65,6 +68,10 @@ public final class CombustionEngineBlockEntity extends EngineBlockEntity {
     protected void run(ServerLevel server) {
         if (refresh(server) && layout.valid()) {
             resize(EnginePerformance.machine(layout), EnginePerformance.engine(layout), EnginePerformance.inertia(layout));
+        }
+        if (protect && isOn() && machine().wear().effectiveWear() >= PROTECT_WEAR) {
+            switchOn(false); // para antes de quebrar
+            protectStop = true;
         }
         if (layout.valid()) {
             super.run(server);
@@ -135,5 +142,63 @@ public final class CombustionEngineBlockEntity extends EngineBlockEntity {
     /** Pecas do motor, para a ficha: quantas de cada. */
     public int count(EnginePart part) {
         return layout.count(part);
+    }
+
+    @Override
+    public PanelView panel() {
+        boolean ok = layout.valid();
+        double omega = shaftState().omega();
+        double out = Math.abs(shaftState().powerWatts());
+        double rated = ok ? EnginePerformance.watts(layout) : 0.0;
+        java.util.List<Component> missing = new java.util.ArrayList<>();
+        for (EngineLayout.Problem p : layout.problems()) {
+            missing.add(p.part() == null ? Component.translatable(p.kind().translationKey(), p.count())
+                    : Component.translatable(p.kind().translationKey(), p.count(), Component.translatable(p.part().translationKey())));
+        }
+        java.util.List<Component> alerts = new java.util.ArrayList<>();
+        MachineIssue issue = issue();
+        if (issue != null) {
+            alerts.add(statusText());
+        }
+        if (ok && EnginePerformance.coolersShort(layout) > 0) {
+            alerts.add(Component.translatable("engine.mechanica.coolers_short", EnginePerformance.coolersShort(layout)));
+        }
+        if (protectStop && !isOn()) {
+            alerts.add(Component.translatable("panel.mechanica.protect_stop"));
+        }
+        double wear = machine().wear().effectiveWear();
+        java.util.List<Component> care = wear >= 0.3 ? java.util.List.of(Component.translatable("panel.mechanica.engine_wear", Math.round(100.0 * wear))) : java.util.List.of();
+        double eff = ok ? layout.ignition().efficiency() : 0.0;
+        java.util.Map<EnginePart, Integer> counts = new java.util.EnumMap<>(EnginePart.class);
+        for (EnginePart p : EnginePart.values()) {
+            counts.put(p, layout.count(p));
+        }
+        return new PanelView(Component.translatable("block.mechanica.combustion_engine"),
+                ok ? Component.translatable("panel.mechanica.config.engine", Component.translatable("engine.mechanica.ignition." + layout.ignition().name().toLowerCase(Locale.ROOT)),
+                        Component.translatable(layout.configuration().translationKey()), layout.cylinders(), EnginePerformance.capacity(layout).name())
+                        : Component.translatable("panel.mechanica.incomplete"),
+                state(), isOn(), (float) (Math.abs(omega) * 60.0 / (2.0 * Math.PI)), (float) (Math.abs(omega) > 0.1 ? out / Math.abs(omega) : 0.0), (float) out, (float) rated,
+                eff > 0.0 ? (float) (out / eff) : 0.0F, (float) machine().kelvin(), (float) EnginePerformance.MAX_KELVIN, (float) eff, rated > 0.0 ? (float) (out / rated) : 0.0F,
+                (float) wear, PanelText.parts(counts, EnginePart::translationKey), missing, alerts, care, canThrottle() ? PanelView.POWER : 0, (float) throttle(), 1.0F, 0, protect);
+    }
+
+    @Override
+    public void command(Command command, double value) {
+        switch (command) {
+            case ON, START -> {
+                switchOn(true);
+                protectStop = false;
+            }
+            case OFF -> switchOn(false);
+            case POWER -> {
+                if (canThrottle()) {
+                    setThrottle(value);
+                }
+            }
+            case PROTECT -> protect = value > 0.5;
+            case SERVICE -> machine().repair(1.0);
+            default -> { }
+        }
+        setChanged();
     }
 }

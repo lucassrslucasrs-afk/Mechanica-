@@ -1,0 +1,35 @@
+{
+ "order": 15,
+ "icon": "mechanica:industrial_panel",
+ "items": [
+  "mechanica:industrial_panel"
+ ],
+ "steps": [
+  {
+   "yaw": 215,
+   "add": {
+    "-1 0 0": "mechanica:shaft[axis=x]",
+    "0 0 0": "mechanica:built_motor[facing=south]",
+    "0 1 0": "mechanica:industrial_panel[facing=south]",
+    "1 -1 0": "mechanica:motor_bearing[facing=down]",
+    "1 0 0": "mechanica:motor_rotor[facing=east]",
+    "1 1 -1": "mechanica:motor_casing[facing=north]",
+    "1 1 0": "mechanica:motor_stator[facing=up]",
+    "1 2 0": "mechanica:motor_coil[facing=up]",
+    "2 0 0": "mechanica:motor_rotor[facing=east]",
+    "2 1 0": "mechanica:motor_stator[facing=up]",
+    "2 2 0": "mechanica:motor_coil[facing=up]"
+   },
+   "mark": [
+    "0 1 0"
+   ]
+  },
+  {
+   "yaw": 215,
+   "mark": [
+    "1 2 0",
+    "2 2 0"
+   ]
+  }
+ ]
+}

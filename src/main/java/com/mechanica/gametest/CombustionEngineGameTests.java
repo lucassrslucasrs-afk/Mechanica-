@@ -137,6 +137,11 @@ public final class CombustionEngineGameTests {
             }
             if (!cut[0] && core.layout().valid() && Math.abs(omega(helper, output)) > 10) {
                 helper.assertTrue(core.layout().kind() == com.mechanica.industrial.core.CoreKind.HYDROGEN, "esperava hidrogenio");
+                com.mechanica.industrial.minecraft.PanelView view = core.panel();
+                helper.assertTrue(view.state() == com.mechanica.api.machine.MachineState.OPERATING, "painel diz " + view.state());
+                helper.assertTrue(view.consumption() > 0 && view.available() > 0 && view.installed().size() >= 5, "painel vazio: " + view);
+                core.command(com.mechanica.industrial.minecraft.IndustrialController.Command.POWER, 0.5);
+                helper.assertTrue(Math.abs(core.panel().power() - 0.5F) < 1e-6, "nivel nao mudou");
                 helper.setBlock(cell.above(), net.minecraft.world.level.block.Blocks.AIR);
                 cut[0] = true;
             } else if (cut[0] && !core.layout().valid()) {

@@ -43,7 +43,7 @@ import net.neoforged.neoforge.items.ItemStackHandler;
  * (com o redutor e o regulador das turbinas montadas) ou, com transmissor, nos cabos, como uma fonte de 126 V que cai uns
  * 10% na potencia nominal. O combustivel gasto e o que a saida pediu, dividido pelo rendimento.
  */
-public final class EnergyCoreBlockEntity extends ShaftNodeBlockEntity implements IControllable {
+public final class EnergyCoreBlockEntity extends ShaftNodeBlockEntity implements IControllable, com.mechanica.industrial.minecraft.IndustrialController {
     private static final MigrationChain<CompoundTag> MIGRATIONS = MigrationChain.<CompoundTag>builder(1).build();
     private static final Friction BEARINGS = new Friction(4.0, 0.08);
     private static final int INTERVAL = 20;
@@ -62,6 +62,9 @@ public final class EnergyCoreBlockEntity extends ShaftNodeBlockEntity implements
     private double inputWatts;
     private double delivered;
     private SourceModel source;
+    private final com.mechanica.industrial.panel.PartWear wear = new com.mechanica.industrial.panel.PartWear();
+    private boolean protect = true;
+    private double burned;
     private final ItemStackHandler fuel = new ItemStackHandler(1) {
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
@@ -155,19 +158,26 @@ public final class EnergyCoreBlockEntity extends ShaftNodeBlockEntity implements
                 rejoin();
             }
         }
-        boolean running = layout.valid() && on && !blocked && !drive.scrammed() && CorePerformance.inputWatts(layout, powerLevel) > 0.0 && hasFuel();
+        boolean running = layout.valid() && on && !blocked && !drive.scrammed() && !stopped() && CorePerformance.inputWatts(layout, powerLevel) > 0.0 && hasFuel();
         double draw = 0.0;
         if (running && shaftOut()) {
             draw = burn(CorePerformance.inputWatts(layout, powerLevel) * TurbinePerformance.governor(shaftState().omega()));
+            burned = draw;
+            draw *= wear.factor(); // o que o desgaste perde vira calor
             delivered = Math.abs(shaftState().powerWatts());
         } else if (running) {
-            double out = CorePerformance.inputWatts(layout, powerLevel) * layout.kind().efficiency();
+            double out = CorePerformance.inputWatts(layout, powerLevel) * layout.kind().efficiency() * Math.max(0.01, wear.factor());
             setSource(wires, new SourceModel(EMF, SAG * EMF * EMF / out));
             delivered = source == null ? 0.0 : Math.max(0.0, wires.volts(worldPosition) * wires.amperes(worldPosition));
-            burn(delivered / layout.kind().efficiency());
+            burned = burn(delivered / layout.kind().efficiency() / Math.max(0.01, wear.factor()));
         } else {
             setSource(wires, null);
             delivered = 0.0;
+            burned = 0.0;
+        }
+        if (layout.valid()) {
+            double heat = 0.5 + 0.5 * Math.max(1.0 - CorePerformance.coolingLimit(layout), drive.instability());
+            wear.work(running, burned / Math.max(1.0, CorePerformance.inputWatts(layout, 1.0)), heat, TICK);
         }
         drive.update(layout, running, powerLevel, TICK);
         if ((draw == 0.0) != (inputWatts == 0.0) || Math.abs(draw - inputWatts) > STEP * inputWatts) {
@@ -201,15 +211,22 @@ public final class EnergyCoreBlockEntity extends ShaftNodeBlockEntity implements
     }
 
     private boolean refresh(ServerLevel world) {
+        java.util.Set<com.mechanica.structures.selection.GridPos> cores = new java.util.HashSet<>();
         Optional<CoreLayout> now = CoreLayout.scan(LevelStructureView.toGridPos(worldPosition), p -> {
             BlockPos at = LevelStructureView.toBlockPos(p);
             if (!world.isLoaded(at)) {
                 return null;
             }
             Block block = world.getBlockState(at).getBlock();
+            if (block instanceof CorePartBlock part && part.part().core() != null) {
+                cores.add(p);
+            }
             return block instanceof CorePartBlock part ? Optional.of(Optional.of(part.part()))
                     : block instanceof EnergyCoreBlock ? Optional.of(Optional.empty()) : Optional.empty();
         });
+        if (now.isPresent()) {
+            wear.track(cores);
+        }
         if (now.isEmpty() || now.get().equals(layout)) {
             return false;
         }
@@ -265,6 +282,65 @@ public final class EnergyCoreBlockEntity extends ShaftNodeBlockEntity implements
         return out;
     }
 
+    private boolean stopped() {
+        return wear.damaged() || protect && (wear.worst() >= 0.95 || drive.instability() >= 0.9);
+    }
+
+    @Override
+    public com.mechanica.industrial.minecraft.PanelView panel() {
+        boolean ok = layout.valid();
+        double omega = shaftState().omega();
+        double rated = ok ? CorePerformance.outputWatts(layout) : 0.0;
+        java.util.List<Component> missing = new java.util.ArrayList<>();
+        for (CoreLayout.Problem p : layout.problems()) {
+            missing.add(p.part() == null ? Component.translatable(p.kind().translationKey(), p.count())
+                    : Component.translatable(p.kind().translationKey(), p.count(), Component.translatable(p.part().translationKey())));
+        }
+        java.util.List<Component> alerts = new java.util.ArrayList<>();
+        if (drive.scrammed()) {
+            alerts.add(Component.translatable("core.mechanica.scram", Math.round(drive.scramLeft())));
+        }
+        if (ok && CorePerformance.coolingShort(layout) > 0) {
+            alerts.add(Component.translatable("core.mechanica.cooling_short", CorePerformance.coolingShort(layout), Math.round(100.0 * CorePerformance.coolingLimit(layout))));
+        }
+        if (ok && layout.kind().unstable()) {
+            alerts.add(Component.translatable("panel.mechanica.instability", Math.round(100.0 * drive.instability())));
+        }
+        if (ok && !hasFuel()) {
+            alerts.add(Component.translatable("core.mechanica.no_fuel", Component.translatable(fuelOf(layout.kind()).getDescriptionId())));
+        }
+        if (wear.damaged()) {
+            alerts.add(Component.translatable("panel.mechanica.damaged"));
+        } else if (stopped()) {
+            alerts.add(Component.translatable("panel.mechanica.protect_stop"));
+        }
+        com.mechanica.api.machine.MachineState state = !ok ? com.mechanica.api.machine.MachineState.BLOCKED : wear.damaged() ? com.mechanica.api.machine.MachineState.DAMAGED
+                : drive.scrammed() ? com.mechanica.api.machine.MachineState.OVERHEATED : !on || blocked || stopped() ? com.mechanica.api.machine.MachineState.OFF
+                : burned > 0.0 ? com.mechanica.api.machine.MachineState.OPERATING : com.mechanica.api.machine.MachineState.IDLE;
+        return new com.mechanica.industrial.minecraft.PanelView(ok ? Component.translatable(layout.kind().translationKey()) : Component.translatable("block.mechanica.energy_core"),
+                ok ? Component.translatable("panel.mechanica.config.core", CorePerformance.capacity(layout).name(), layout.cores(),
+                        Component.translatable(layout.electric() ? "core.mechanica.out.electric" : "core.mechanica.out.shaft")) : Component.translatable("panel.mechanica.incomplete"),
+                state, on, layout.electric() ? 0.0F : (float) (Math.abs(omega) * 60.0 / (2.0 * Math.PI)),
+                !layout.electric() && Math.abs(omega) > 0.1 ? (float) (delivered / Math.abs(omega)) : 0.0F, (float) delivered, (float) rated, (float) burned, Float.NaN, Float.NaN,
+                ok ? (float) (layout.kind().efficiency() * wear.factor()) : 0.0F, rated > 0.0 ? (float) (delivered / rated) : 0.0F, (float) wear.worst(),
+                com.mechanica.industrial.minecraft.PanelText.parts(layout.parts(), CorePart::translationKey), missing, alerts,
+                com.mechanica.industrial.minecraft.PanelText.worn(wear, Component.translatable("panel.mechanica.core_block")), com.mechanica.industrial.minecraft.PanelView.POWER,
+                (float) powerLevel, 1.0F, 0, protect);
+    }
+
+    @Override
+    public void command(Command command, double value) {
+        switch (command) {
+            case ON, START -> switchOn(true);
+            case OFF -> switchOn(false);
+            case POWER -> setThrottle(value);
+            case PROTECT -> protect = value > 0.5;
+            case SERVICE -> wear.service();
+            default -> { }
+        }
+        setChanged();
+    }
+
     // ---------- IControllable ----------
 
     @Override
@@ -316,6 +392,8 @@ public final class EnergyCoreBlockEntity extends ShaftNodeBlockEntity implements
         tag.putDouble("instability", drive.instability());
         tag.putDouble("scram", drive.scramLeft());
         tag.put("fuel", fuel.serializeNBT(registries));
+        tag.putBoolean("protect", protect);
+        com.mechanica.industrial.minecraft.PanelText.save(tag, "wear", wear);
     }
 
     @Override
@@ -327,5 +405,7 @@ public final class EnergyCoreBlockEntity extends ShaftNodeBlockEntity implements
         if (tag.contains("fuel")) {
             fuel.deserializeNBT(registries, tag.getCompound("fuel"));
         }
+        protect = !tag.contains("protect") || tag.getBoolean("protect");
+        com.mechanica.industrial.minecraft.PanelText.load(tag, "wear", wear);
     }
 }

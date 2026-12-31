@@ -128,3 +128,31 @@ Um bloco de motor de veículo: 1500 kW, 1100 kg, tanque de 1024 carvões, rendim
 - O motor naval é um bloco único, não uma estrutura montada.
 - Animações e efeitos de luz pulsando nos núcleos.
 - A tela própria do controlador (módulo 5).
+
+# Painel industrial e manutenção (módulo 5)
+
+Encoste o painel industrial em qualquer controlador montado e clique. A tela pede dados ao servidor a cada meio segundo; os comandos também passam pelo servidor, que confere distância e dono.
+
+| Controle | Combustão | Elétrico | Turbina | Núcleo |
+|---|---|---|---|---|
+| Potência / carga | acelerador, se o motor tiver | limite do pedido à rede | limite da abertura | nível de potência |
+| RPM | — | com inversor | — | — |
+| Prioridade | — | sai primeiro se a tensão cair abaixo de 92% (prioridade 0 e 1) | — | — |
+| Proteção automática | para com 95% de desgaste | para com 95% de desgaste | para com 95% de desgaste | para com 95% de desgaste ou 90% de instabilidade |
+| Inicializar | liga | liga e limpa sobrecarga e perda de sincronismo | liga e limpa o disparo se o giro baixou | liga |
+| Manutenção (1 barra de ferro) | conserta o desgaste da máquina | zera o desgaste | zera o desgaste | zera o desgaste |
+
+## Desgaste
+
+- Gastam as peças que mais trabalham: bobinados (elétrico), pás ou pistões (turbina), blocos de núcleo.
+- A plena carga e frio, uma peça dura 20 horas ligada. Parado não gasta; carga baixa gasta 20%; calor perto do limite gasta até 4 vezes mais.
+- Cada bloco gasta entre 80% e 120% do normal, para um quebrar antes.
+- Média acima de 50%: até 20% de força a menos (no núcleo, o combustível que sobra vira calor).
+- Uma peça em 100%: danificada, o motor para. Quebre aquele bloco e ponha outro (o painel diz onde), ou faça a manutenção.
+- O motor a combustão usa o desgaste de máquina que já existia (geral, não por peça).
+
+## O que não entrou no módulo 5
+
+- Adaptador para o Create: não dá para fazer sem colocar o Create como dependência de compilação, e eu não consigo testá-lo aqui.
+- Animações novas (pistões, pás, ventiladores) e luzes indicadoras nos controladores.
+- Desgaste por peça no motor a combustão.

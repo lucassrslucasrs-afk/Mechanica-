@@ -408,6 +408,10 @@ public final class ModBlocks {
         }
     }
 
+    /** Painel industrial: tela dos motores montados. */
+    public static final DeferredBlock<com.mechanica.industrial.minecraft.IndustrialPanelBlock> INDUSTRIAL_PANEL = REGISTER.registerBlock("industrial_panel",
+            com.mechanica.industrial.minecraft.IndustrialPanelBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.5F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops().lightLevel(state -> 6));
     /** Nucleo energetico montado: hidrogenio, fluxo experimental e eter ficticio. */
     public static final DeferredBlock<com.mechanica.electrical.minecraft.EnergyCoreBlock> ENERGY_CORE = REGISTER.registerBlock("energy_core",
             com.mechanica.electrical.minecraft.EnergyCoreBlock::new,
