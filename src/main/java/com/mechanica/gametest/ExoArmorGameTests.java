@@ -151,7 +151,7 @@ public final class ExoArmorGameTests {
     }
 
     /** Uma manivela girando o carregador enche o volante de quem esta em cima. */
-    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * MachineGameTests.ONE_MINUTE)
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2400)
     public static void chargerFillsTheFlywheel(GameTestHelper helper) {
         net.minecraft.core.BlockPos crank = MachineGameTests.at(2);
         net.minecraft.core.BlockPos charger = MachineGameTests.at(3);
