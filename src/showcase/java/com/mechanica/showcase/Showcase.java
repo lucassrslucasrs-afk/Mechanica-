@@ -200,6 +200,8 @@ public final class Showcase {
     private DecoTour deco;
     /** So a helice de navio fora d'agua, com [helice] na mensagem. */
     private ScrewTour screw;
+    /** So a exoarmadura em suportes, com [exo] na mensagem. */
+    private ExoTour exo;
 
     public Showcase() {
         String role = System.getProperty(DuoServer.ROLE);
@@ -224,6 +226,15 @@ public final class Showcase {
             return;
         }
         if (game.player == null || game.level == null || game.getSingleplayerServer() == null) {
+            return;
+        }
+        if (String.valueOf(System.getenv("VITRINE_MSG")).contains("[exo]")) {
+            if (exo == null && game.player.tickCount > 100) {
+                exo = new ExoTour(Showcase::save);
+            }
+            if (exo != null && !exo.run(game)) {
+                game.stop();
+            }
             return;
         }
         if (String.valueOf(System.getenv("VITRINE_MSG")).contains("[helice]")) {
