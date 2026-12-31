@@ -198,6 +198,8 @@ public final class Showcase {
     private AssemblyTour assembly;
     /** So os blocos de decoracao, com [deco] na mensagem. */
     private DecoTour deco;
+    /** So a helice de navio fora d'agua, com [helice] na mensagem. */
+    private ScrewTour screw;
 
     public Showcase() {
         String role = System.getProperty(DuoServer.ROLE);
@@ -222,6 +224,15 @@ public final class Showcase {
             return;
         }
         if (game.player == null || game.level == null || game.getSingleplayerServer() == null) {
+            return;
+        }
+        if (String.valueOf(System.getenv("VITRINE_MSG")).contains("[helice]")) {
+            if (screw == null && game.player.tickCount > 100) {
+                screw = new ScrewTour(Showcase::save);
+            }
+            if (screw != null && !screw.run(game)) {
+                game.stop();
+            }
             return;
         }
         if (String.valueOf(System.getenv("VITRINE_MSG")).contains("[deco]")) {
