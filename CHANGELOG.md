@@ -2,6 +2,8 @@
 
 ## Em desenvolvimento
 
+- Corrigido: as pás do cubo de rotor sumiam quando o helicóptero era montado e voava.
+- O eixo agora atravessa o cubo de rotor: dá para pôr um segundo cubo em cima, girando ao contrário (rotor coaxial, sem rotor de cauda).
 - Pá de rotor gigante: doze blocos, encaixa no cubo de rotor como as outras (de 2 a 6). Seis fazem um rotor de helicóptero de 25 m que aguenta 9 MW, para os motores fortes. Feita na montadora (6 chapas de aço, 8 de borracha e 3 lingotes de aço temperado).
 - Hélice de navio: sete blocos de diâmetro, quatro pás de bronze torcidas, até 12 MW e 12 t. O disco maior tira mais empuxo da mesma força e gira devagar, como a de navio. Feita na montadora (32 chapas de cobre, 8 de aço, 4 barras de aço e 2 rolamentos). Precisa de água em volta do disco inteiro: vai abaixo e atrás do casco, com o eixo vedado atravessando a popa.
 - Decoração: 100 blocos novos numa aba própria do criativo. Construção (tijolos industriais e com fuligem, concreto, ladrilho, asfalto com faixa e faixa de pedestres), fábrica e motor (chapas de aço rebitada, xadrez e enferrujada, cobre e cobre com azinhavre, faixas de perigo e de alerta, grade de piso, viga em I, respiro, guarda-corpo, vidro aramado, luminária, lâmpada de alerta, painel de manômetros, coluna de canos), veículo (chapa pintada em 16 cores, grade de radiador, bloco cromado, estofado) e fazenda (tábuas reforçadas e de celeiro, telha de zinco, caixote, sacos de ração, cerca de aço, tambor de óleo). Com escadas, lajes e muros onde cabe; tudo na bancada e no catálogo. Ver docs/decoracao.md.

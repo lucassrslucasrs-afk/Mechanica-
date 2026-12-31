@@ -183,6 +183,9 @@ public final class PartDrawer {
     /** Verdadeiro se o bloco tem alguma peca desenhada por aqui. */
     public static boolean moves(BlockState state) {
         ResourceLocation id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        if (state.getBlock() instanceof RotorHubBlock) { // as pas nao estao na lista de pecas: sem isto sumiam no veiculo montado
+            return state.getValue(RotorHubBlock.BLADES) > 0;
+        }
         return state.getBlock() instanceof WheelBlock || state.getBlock() instanceof JointBlock || id.getNamespace().equals(MechanicaConstants.MOD_ID)
                 && (!MovingParts.of(shape(id.getPath(), state)).isEmpty() || !AssemblyParts.of(id.getPath()).isEmpty());
     }
