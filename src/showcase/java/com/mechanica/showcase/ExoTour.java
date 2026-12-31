@@ -133,10 +133,19 @@ final class ExoTour {
                 v.setNoAi(true);
                 level.addFreshEntity(v);
                 o = at;
+                level.setBlockAndUpdate(at.offset(-2, 0, -2), com.mechanica.registry.ModBlocks.EXO_CHARGER.get().defaultBlockState());
+                level.setBlockAndUpdate(at.offset(-2, 0, -1), com.mechanica.registry.ModBlocks.SHAFT.get().defaultBlockState()
+                        .setValue(com.mechanica.industrial.minecraft.AxisPartBlock.AXIS, net.minecraft.core.Direction.Axis.Z));
             });
             return true;
         }
-        if (tick == 70) {
+        if (tick >= 40 && tick <= 90) { // anda de lado a 4,3 m/s para os motores trabalharem
+            game.getSingleplayerServer().execute(() -> {
+                ServerPlayer p = game.getSingleplayerServer().getPlayerList().getPlayers().get(0);
+                p.connection.teleport(p.getX() + 0.215, p.getY(), p.getZ(), p.getYRot(), p.getXRot());
+            });
+        }
+        if (tick == 88) {
             game.player.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atBottomCenterOf(o).add(0, 1.4, 0));
         }
         if (tick == 90) {
