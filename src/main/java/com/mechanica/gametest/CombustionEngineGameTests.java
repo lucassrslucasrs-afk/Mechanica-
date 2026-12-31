@@ -169,6 +169,9 @@ public final class CombustionEngineGameTests {
         part(helper, new BlockPos(2, Y - 1, Z), EnginePart.FUEL_TANK, Direction.DOWN);
         part(helper, new BlockPos(3, Y - 1, Z), EnginePart.STARTER, Direction.DOWN);
         part(helper, new BlockPos(5, Y - 1, Z), EnginePart.COOLER, Direction.DOWN);
+        // eixo na saida (lado oposto ao virabrequim) e uma roda na ponta: o veiculo tem que achar o caminho do motor a roda
+        helper.setBlock(new BlockPos(1, Y, Z), ModBlocks.SHAFT.get().defaultBlockState().setValue(AxisPartBlock.AXIS, Direction.Axis.X));
+        helper.setBlock(new BlockPos(0, Y, Z), ModBlocks.VEHICLE_WHEEL.get().defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
         helper.setBlock(new BlockPos(2, Y, Z - 1), ModBlocks.VEHICLE_FRAME.get()); // sem banco de piloto nao e veiculo
         helper.setBlock(new BlockPos(2, Y + 1, Z - 1), ModBlocks.VEHICLE_SEAT.get());
         helper.setBlock(new BlockPos(1, Y + 1, Z - 1), ModBlocks.COCKPIT.get());
@@ -186,8 +189,10 @@ public final class CombustionEngineGameTests {
             helper.assertTrue(made.structure() != null, "montagem: " + made.status());
             double watts = manager.installedWatts(made.structure().id());
             double fuel = manager.fuelFraction(made.structure().id());
+            com.mechanica.structures.vehicle.VehicleBuilder.Advice advice = manager.advice(made.structure().id());
             manager.disassemble(made.structure().id());
             helper.assertTrue(Math.abs(watts - expected) < 1.0, "o veiculo viu " + watts + " W, as pecas dao " + expected + " W");
+            helper.assertTrue(advice != com.mechanica.structures.vehicle.VehicleBuilder.Advice.NO_DRIVE, "motor sem rodas com o eixo na saida: " + advice);
             helper.assertTrue(fuel > 0.99, "o veiculo nao viu o diesel do controlador: " + fuel); // galoes no motor = combustivel do veiculo
             net.neoforged.neoforge.items.IItemHandler back = helper.getLevel().getCapability(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, helper.absolutePos(controller), null);
             int left = 0;
