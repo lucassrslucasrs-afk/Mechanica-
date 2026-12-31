@@ -275,6 +275,12 @@ public final class EnergyCoreBlockEntity extends ShaftNodeBlockEntity implements
         return text;
     }
 
+    /** Os nucleos, aneis e ventiladores andam com o que o nucleo esta queimando. */
+    @Override
+    public double workRate() {
+        return layout.valid() && burned > 0.0 ? 2.0 * burned / Math.max(1.0, CorePerformance.inputWatts(layout, 1.0)) : 0.0;
+    }
+
     @Override
     public Map<Quantity, Double> measurements() {
         Map<Quantity, Double> out = super.measurements();

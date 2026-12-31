@@ -1,7 +1,1 @@
-{
-  "parent": "minecraft:block/cube_column",
-  "textures": {
-    "end": "mechanica:block/turbine_rotor_end",
-    "side": "mechanica:block/turbine_rotor_side"
-  }
-}
+{"parent":"minecraft:block/block","render_type":"minecraft:cutout","textures":{"p":"mechanica:block/casing_steel","particle":"mechanica:block/casing_steel"},"elements":[{"from":[5,5,0],"to":[11,11,1.4],"faces":{"north":{"texture":"#p","cullface":"north","uv":[5,5,11,11]},"south":{"texture":"#p","uv":[5,5,11,11]},"east":{"texture":"#p","uv":[14.6,5,16.0,11]},"west":{"texture":"#p","uv":[0,5,1.4,11]},"up":{"texture":"#p","uv":[5,0,11,1.4]},"down":{"texture":"#p","uv":[5,14.6,11,16.0]}}},{"from":[5,5,14.6],"to":[11,11,16],"faces":{"north":{"texture":"#p","uv":[5,5,11,11]},"south":{"texture":"#p","cullface":"south","uv":[5,5,11,11]},"east":{"texture":"#p","uv":[0,5,1.4,11]},"west":{"texture":"#p","uv":[14.6,5,16.0,11]},"up":{"texture":"#p","uv":[5,14.6,11,16.0]},"down":{"texture":"#p","uv":[5,0,11,1.4]}}}]}

@@ -245,6 +245,11 @@ public final class BuiltMotorBlockEntity extends ShaftNodeBlockEntity implements
     }
 
     @Override
+    public double workRate() {
+        return asked > 0.0 ? Math.abs(shaftRate()) : 0.0;
+    }
+
+    @Override
     public Map<Quantity, Double> measurements() {
         Map<Quantity, Double> out = super.measurements();
         out.putAll(Meter.read(level, worldPosition));

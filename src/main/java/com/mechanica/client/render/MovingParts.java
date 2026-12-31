@@ -110,6 +110,7 @@ final class MovingParts {
             Map.entry("vehicle_engine", List.of(part("engine_axle", SHAFT, spin(Z, 8, 8, 8, SLOW)))),
             Map.entry("compact_engine", List.of(part("engine_axle", SHAFT, spin(Z, 8, 8, 8, SLOW)))),
             Map.entry("heavy_engine", List.of(part("engine_axle", SHAFT, spin(Z, 8, 8, 8, SLOW)))),
+            Map.entry("marine_engine", List.of(part("engine_axle", SHAFT, spin(Z, 8, 8, 8, SLOW)))),
             Map.entry("engine_block_1", CRANK),
             Map.entry("engine_block_2", List.of(CRANK.get(0), CRANK.get(1), part("engine_piston_front", SHAFT, slide(Y, SLOW, THROW)))),
             Map.entry("engine_block_3", CYLINDERS),

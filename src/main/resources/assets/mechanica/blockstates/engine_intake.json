@@ -1,30 +1,27 @@
 {
   "variants": {
-    "facing=up": {
+    "facing=north": {
       "model": "mechanica:block/engine_intake"
     },
-    "facing=down": {
+    "facing=east": {
       "model": "mechanica:block/engine_intake",
-      "x": 180
-    },
-    "facing=north": {
-      "model": "mechanica:block/engine_intake",
-      "x": 90
+      "y": 90
     },
     "facing=south": {
       "model": "mechanica:block/engine_intake",
-      "x": 90,
       "y": 180
     },
     "facing=west": {
       "model": "mechanica:block/engine_intake",
-      "x": 90,
       "y": 270
     },
-    "facing=east": {
+    "facing=up": {
       "model": "mechanica:block/engine_intake",
-      "x": 90,
-      "y": 90
+      "x": 270
+    },
+    "facing=down": {
+      "model": "mechanica:block/engine_intake",
+      "x": 90
     }
   }
 }

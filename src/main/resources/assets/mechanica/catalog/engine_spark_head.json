@@ -10,6 +10,12 @@
    "add": {
     "0 0 0": "mechanica:engine_spark_head[facing=up]"
    },
+   "turn": {
+    "0 0 0": [
+     20.0,
+     20.0
+    ]
+   },
    "mark": [
     "0 0 0"
    ]

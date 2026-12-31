@@ -43,6 +43,7 @@ class MovingPartsTest {
         try (Stream<Path> files = Files.list(ASSETS.resolve("models/block/part"))) {
             files.forEach(p -> made.add(p.getFileName().toString().replace(".json", "")));
         }
+        made.removeIf(n -> n.startsWith("ind_")); // pecas dos motores montados: AssemblyParts, desenhadas a partir do controlador
         assertEquals(made, drawn);
         MovingParts.blocks().forEach(b -> assertTrue(Files.exists(ASSETS.resolve("blockstates/" + b.replaceFirst("^cardan_.*", "cardan").replace("_upright", "").replaceFirst("^vehicle_wheel_.*", "vehicle_wheel").replaceFirst("engine_block_.*", "engine_block").replaceFirst("motor_housing_.*", "motor_housing") + ".json")), b));
     }

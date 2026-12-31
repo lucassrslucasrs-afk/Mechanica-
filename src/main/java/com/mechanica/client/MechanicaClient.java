@@ -116,6 +116,10 @@ public final class MechanicaClient {
         event.registerBlockEntityRenderer(ModBlockEntities.PROCESSING.get(), MovingPartRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.MACHINE_TOOL.get(), MovingPartRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.ENGINE_CORE.get(), MovingPartRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.COMBUSTION_ENGINE.get(), com.mechanica.client.render.AssemblyRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.BUILT_MOTOR.get(), com.mechanica.client.render.AssemblyRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.BUILT_TURBINE.get(), com.mechanica.client.render.AssemblyRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.ENERGY_CORE.get(), com.mechanica.client.render.AssemblyRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.PROCESSOR_CORE.get(), MovingPartRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.ROTOR.get(), MovingPartRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.STEAM_TURBINE.get(), MovingPartRenderer::new);

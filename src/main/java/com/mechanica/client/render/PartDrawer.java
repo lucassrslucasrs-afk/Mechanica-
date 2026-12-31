@@ -98,6 +98,7 @@ public final class PartDrawer {
     /** Os modelos das pecas nao pertencem a nenhum estado de bloco: sem isto o jogo nao os carrega. */
     public static void registerModels(ModelEvent.RegisterAdditional event) {
         MovingParts.models().forEach(m -> event.register(location(m)));
+        AssemblyParts.models().forEach(m -> event.register(location(m)));
         event.register(location(CAST_METAL));
         event.register(location(KNUCKLE));
         event.register(location(STRUT));
@@ -182,7 +183,8 @@ public final class PartDrawer {
     /** Verdadeiro se o bloco tem alguma peca desenhada por aqui. */
     public static boolean moves(BlockState state) {
         ResourceLocation id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
-        return state.getBlock() instanceof WheelBlock || state.getBlock() instanceof JointBlock || id.getNamespace().equals(MechanicaConstants.MOD_ID) && !MovingParts.of(shape(id.getPath(), state)).isEmpty();
+        return state.getBlock() instanceof WheelBlock || state.getBlock() instanceof JointBlock || id.getNamespace().equals(MechanicaConstants.MOD_ID)
+                && (!MovingParts.of(shape(id.getPath(), state)).isEmpty() || !AssemblyParts.of(id.getPath()).isEmpty());
     }
 
     /** Giro de um eixo como aparece na tela: ver {@link MovingParts#SLOW}. */
@@ -197,6 +199,7 @@ public final class PartDrawer {
      * @param work caminho da ferramenta ou da esteira; juntas e inversores o calculam sozinhos
      */
     public static void drawModel(BlockState state, boolean odd, double shaft, double work, PoseStack poses, MultiBufferSource buffers, int light, int overlay) {
+        AssemblyRenderer.drawLoose(state, shaft, work, poses, buffers, light, overlay); // pecas de motor montado, fora do mundo
         if (state.getBlock() instanceof JointBlock) {
             joint(state, 0.0, poses, buffers, light, overlay, EVERY_FACE);
             return;
