@@ -22,7 +22,7 @@ import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.registries.DeferredBlock;
 
-/** Com [deco] na mensagem do envio: monta uma fabrica, uma rua e um celeiro so com blocos de decoracao e da uma volta fotografando. */
+/** Com [vitrine] [deco] na mensagem do envio: monta uma fabrica, uma rua e um celeiro so com blocos de decoracao e da uma volta fotografando. */
 final class DecoTour {
     private static final int SETTLE = 120;
     private static final int FRAMES = 24;
