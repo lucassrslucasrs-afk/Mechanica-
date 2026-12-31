@@ -168,6 +168,10 @@ public final class ModBlockEntities {
                     .toArray(MachineToolBlock[]::new)).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.mechanica.industrial.minecraft.CombustionEngineBlockEntity>> COMBUSTION_ENGINE = REGISTER.register("combustion_engine",
             () -> BlockEntityType.Builder.of(com.mechanica.industrial.minecraft.CombustionEngineBlockEntity::new, ModBlocks.COMBUSTION_ENGINE.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.mechanica.electrical.minecraft.BuiltMotorBlockEntity>> BUILT_MOTOR = REGISTER.register("built_motor",
+            () -> BlockEntityType.Builder.of(com.mechanica.electrical.minecraft.BuiltMotorBlockEntity::new, ModBlocks.BUILT_MOTOR.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.mechanica.industrial.minecraft.MotorOutputBlockEntity>> MOTOR_OUTPUT = REGISTER.register("motor_output",
+            () -> BlockEntityType.Builder.of(com.mechanica.industrial.minecraft.MotorOutputBlockEntity::new, ModBlocks.MOTOR_OUTPUT.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EngineCoreBlockEntity>> ENGINE_CORE = REGISTER.register("engine_core",
             () -> BlockEntityType.Builder.of(EngineCoreBlockEntity::new, ModBlocks.ENGINE_CORE.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ProcessorCoreBlockEntity>> PROCESSOR_CORE = REGISTER.register("processor_core",

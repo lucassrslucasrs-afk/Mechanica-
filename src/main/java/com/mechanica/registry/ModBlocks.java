@@ -406,6 +406,23 @@ public final class ModBlocks {
         }
     }
 
+    /** Motor eletrico montado bloco a bloco: o controlador, a saida extra e uma peca de cada tipo. */
+    public static final DeferredBlock<com.mechanica.electrical.minecraft.BuiltMotorBlock> BUILT_MOTOR = REGISTER.registerBlock("built_motor",
+            com.mechanica.electrical.minecraft.BuiltMotorBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops());
+    public static final DeferredBlock<com.mechanica.industrial.minecraft.MotorOutputBlock> MOTOR_OUTPUT = REGISTER.registerBlock("motor_output",
+            com.mechanica.industrial.minecraft.MotorOutputBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops());
+    public static final java.util.Map<com.mechanica.industrial.electric.MotorPart, DeferredBlock<com.mechanica.industrial.minecraft.MotorPartBlock>> MOTOR_PARTS =
+            new java.util.EnumMap<>(com.mechanica.industrial.electric.MotorPart.class);
+
+    static {
+        for (com.mechanica.industrial.electric.MotorPart part : com.mechanica.industrial.electric.MotorPart.values()) {
+            MOTOR_PARTS.put(part, REGISTER.registerBlock("motor_" + part.name().toLowerCase(java.util.Locale.ROOT), p -> new com.mechanica.industrial.minecraft.MotorPartBlock(part, p),
+                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops()));
+        }
+    }
+
     public static final DeferredBlock<ProcessorCoreBlock> PROCESSOR_CORE = REGISTER.registerBlock("processor_core", ProcessorCoreBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops());
     public static final DeferredBlock<SensorBlock> SENSOR = REGISTER.registerBlock("sensor", SensorBlock::new,

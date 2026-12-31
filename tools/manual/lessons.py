@@ -590,4 +590,19 @@ builtengine = dict(id='builtengine', yaw=215, icon='combustion_engine', items=['
     dict(add=_rest, mark=list(_rest), text=('Por fim: tanque, motor de partida no virabrequim, arrefecedores para o calor e bases contra a vibração. Ponha galões no controlador e clique nele: ele mostra tipo, cilindros, classe, kW, RPM e torque, ou o que falta.', 'Finally: fuel tank, starter on the crankshaft, coolers for the heat and mounts against vibration. Put canisters in the controller and click it: it shows type, cylinders, class, kW, RPM and torque, or what is missing.')),
 ])
 
-LESSONS = [power, free, gears, cardan, line, metal, machining, engine, engines, builtengine, electricity, emotors, steam, core, bearing, piston, car, ecar, roadster, pickup, truck, hybrid, boat, ship, submarine, wheels, tires, suspension, drivetrain, brakes, tracks, joints, hydraulics, excavator, workshop, bodywork, helicopter, rotorcraft, airplane, twin, wingshape, jet, craft, deliveries, trouble]
+# ---------- motor eletrico montado ----------
+_mc = {(0, 0, 0): 'built_motor[facing=south]', (-1, 0, 0): 'shaft[axis=x]'}
+_mr = {(x, 0, 0): 'motor_rotor[facing=east]' for x in range(1, 4)}
+_ms = {(x, 1, 0): 'motor_stator[facing=up]' for x in range(1, 4)}
+_mw = {**{(x, 2, 0): 'motor_coil[facing=up]' for x in range(1, 4)}, **{(x, 1, 1): 'motor_coil[facing=south]' for x in range(1, 4)}}
+_mx = {(1, 1, -1): 'motor_casing[facing=north]', (1, -1, 0): 'motor_bearing[facing=down]', (2, -1, 0): 'motor_starter[facing=down]'}
+_mo = {(3, -1, 0): 'motor_inverter[facing=down]', (2, 3, 0): 'motor_fan[facing=up]', (4, 0, 0): 'motor_output', (5, 0, 0): 'shaft[axis=x]'}
+builtmotor = dict(id='builtmotor', yaw=215, icon='built_motor', items=['built_motor', 'motor_rotor', 'motor_stator', 'motor_coil', 'motor_casing', 'motor_bearing', 'motor_inverter', 'motor_exciter', 'motor_starter', 'motor_fan', 'motor_output'], title=('Motor elétrico montado', 'Built electric motor'), steps=[
+    dict(add={**_mc, **_mr}, mark=list(_mr), text=('O rotor é uma fila reta de blocos. Ponha o controlador na ponta, na mesma linha: a força sai pelo outro lado dele.', 'The rotor is a straight row of blocks. Put the controller at the end, in the same line: power leaves through its other side.')),
+    dict(add=_ms, mark=list(_ms), text=('Encoste estatores do lado do rotor, até um em cada lado de cada bloco.', 'Put stators beside the rotor, up to one on each side of each block.')),
+    dict(add=_mw, mark=list(_mw), text=('Cada estator segura até 2 bobinados de cobre. Cada bobinado soma 6 kW: aqui são 6, 36 kW.', 'Each stator holds up to 2 copper windings. Each winding adds 6 kW: here there are 6, 36 kW.')),
+    dict(add=_mx, mark=list(_mx), text=('Uma carcaça magnética a cada 4 estatores, um mancal no rotor e, acima de 30 kW, a partida suave.', 'One magnetic casing for every 4 stators, a bearing on the rotor and, above 30 kW, the soft starter.')),
+    dict(add=_mo, mark=list(_mo), text=('Opcionais: inversor para escolher o giro, ventilador contra o calor, excitatriz para virar síncrono e saída extra na outra ponta, que divide a força. Ligue cabos no controlador e clique nele.', 'Optional: inverter to choose the speed, fan against heat, exciter to make it synchronous and an extra output at the other end, which splits the power. Connect cables to the controller and click it.')),
+])
+
+LESSONS = [power, free, gears, cardan, line, metal, machining, engine, engines, builtengine, electricity, emotors, builtmotor, steam, core, bearing, piston, car, ecar, roadster, pickup, truck, hybrid, boat, ship, submarine, wheels, tires, suspension, drivetrain, brakes, tracks, joints, hydraulics, excavator, workshop, bodywork, helicopter, rotorcraft, airplane, twin, wingshape, jet, craft, deliveries, trouble]

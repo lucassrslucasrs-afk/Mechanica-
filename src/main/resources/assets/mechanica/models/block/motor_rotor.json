@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "mechanica:block/motor_rotor_end",
+    "side": "mechanica:block/motor_rotor_side"
+  }
+}

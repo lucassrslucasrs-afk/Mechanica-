@@ -1,0 +1,21 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:copper_rotor",
+      "count": 1
+    },
+    {
+      "item": "mechanica:steel_rod",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:motor_rotor",
+      "count": 1
+    }
+  ],
+  "energy_j": 40000.0,
+  "tolerance_mm": 0.2
+}

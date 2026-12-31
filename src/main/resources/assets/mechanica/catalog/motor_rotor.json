@@ -1,0 +1,103 @@
+{
+ "order": 110,
+ "icon": "mechanica:motor_rotor",
+ "items": [
+  "mechanica:motor_rotor"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:motor_rotor[facing=east]"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": 215,
+   "add": {
+    "-1 0 0": "mechanica:shaft[axis=x]",
+    "0 0 0": "mechanica:built_motor[facing=south]",
+    "1 -1 0": "mechanica:motor_bearing[facing=down]",
+    "1 0 0": "mechanica:motor_rotor[facing=east]",
+    "1 1 -1": "mechanica:motor_casing[facing=north]",
+    "1 1 0": "mechanica:motor_stator[facing=up]",
+    "1 1 1": "mechanica:motor_coil[facing=south]",
+    "1 2 0": "mechanica:motor_coil[facing=up]",
+    "2 -1 0": "mechanica:motor_starter[facing=down]",
+    "2 0 0": "mechanica:motor_rotor[facing=east]",
+    "2 1 0": "mechanica:motor_stator[facing=up]",
+    "2 1 1": "mechanica:motor_coil[facing=south]",
+    "2 2 0": "mechanica:motor_coil[facing=up]",
+    "2 3 0": "mechanica:motor_fan[facing=up]",
+    "3 -1 0": "mechanica:motor_inverter[facing=down]",
+    "3 0 0": "mechanica:motor_rotor[facing=east]",
+    "3 1 0": "mechanica:motor_stator[facing=up]",
+    "3 1 1": "mechanica:motor_coil[facing=south]",
+    "3 2 0": "mechanica:motor_coil[facing=up]",
+    "4 0 0": "mechanica:motor_output",
+    "5 0 0": "mechanica:shaft[axis=x]"
+   },
+   "turn": {
+    "-1 0 0": [
+     20.0,
+     20.0
+    ],
+    "1 0 0": [
+     20.0,
+     20.0
+    ],
+    "2 0 0": [
+     20.0,
+     20.0
+    ],
+    "3 0 0": [
+     20.0,
+     20.0
+    ],
+    "4 0 0": [
+     20.0,
+     20.0
+    ],
+    "5 0 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "1 0 0",
+    "2 0 0",
+    "3 0 0"
+   ]
+  },
+  {
+   "yaw": 215,
+   "remove": [
+    "1 -1 0",
+    "1 1 -1",
+    "1 1 0",
+    "1 1 1",
+    "1 2 0",
+    "2 -1 0",
+    "2 1 0",
+    "2 1 1",
+    "2 2 0",
+    "2 3 0",
+    "3 -1 0",
+    "3 1 0",
+    "3 1 1",
+    "3 2 0",
+    "4 0 0",
+    "5 0 0"
+   ],
+   "mark": [
+    "1 0 0",
+    "2 0 0",
+    "3 0 0"
+   ]
+  }
+ ],
+ "stage": 3,
+ "item": "mechanica:motor_rotor"
+}

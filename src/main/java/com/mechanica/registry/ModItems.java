@@ -276,6 +276,9 @@ public final class ModItems {
         REGISTER.registerSimpleBlockItem(ModBlocks.ENGINE_CORE);
         REGISTER.registerSimpleBlockItem(ModBlocks.COMBUSTION_ENGINE);
         ModBlocks.ENGINE_PARTS.values().forEach(REGISTER::registerSimpleBlockItem);
+        REGISTER.registerSimpleBlockItem(ModBlocks.BUILT_MOTOR);
+        REGISTER.registerSimpleBlockItem(ModBlocks.MOTOR_OUTPUT);
+        ModBlocks.MOTOR_PARTS.values().forEach(REGISTER::registerSimpleBlockItem);
         REGISTER.registerSimpleBlockItem(ModBlocks.PROCESSOR_CORE);
         ModBlocks.MODULES.values().forEach(REGISTER::registerSimpleBlockItem);
         ModBlocks.PROCESSING.values().forEach(REGISTER::registerSimpleBlockItem);

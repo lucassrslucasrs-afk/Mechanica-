@@ -382,6 +382,42 @@ public final class MachineGameTests {
         });
     }
 
+    /** Motor eletrico montado bloco a bloco: reconhecido, alimentado por cabo, gira o eixo da saida extra e para ao perder o estator. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
+    public static void builtElectricMotorDrivesItsExtraOutput(GameTestHelper helper) {
+        BlockPos controller = at(4);
+        BlockPos rotor = at(5);
+        engine(helper);
+        helper.setBlock(at(2), rotary(ModBlocks.GENERATOR.get(), Direction.EAST));
+        helper.setBlock(at(3), cable(Direction.WEST, Direction.EAST));
+        helper.setBlock(controller, rotary(ModBlocks.BUILT_MOTOR.get(), Direction.NORTH));
+        helper.setBlock(rotor, motorPart(com.mechanica.industrial.electric.MotorPart.ROTOR));
+        helper.setBlock(rotor.above(), motorPart(com.mechanica.industrial.electric.MotorPart.STATOR));
+        helper.setBlock(rotor.above(2), motorPart(com.mechanica.industrial.electric.MotorPart.COIL));
+        helper.setBlock(rotor.above().south(), motorPart(com.mechanica.industrial.electric.MotorPart.COIL));
+        helper.setBlock(rotor.above().north(), motorPart(com.mechanica.industrial.electric.MotorPart.CASING));
+        helper.setBlock(rotor.below(), motorPart(com.mechanica.industrial.electric.MotorPart.BEARING));
+        helper.setBlock(at(6), ModBlocks.MOTOR_OUTPUT.get());
+        helper.setBlock(at(7), ModBlocks.SHAFT.get().defaultBlockState().setValue(AxisPartBlock.AXIS, Direction.Axis.X));
+        boolean[] cut = {false};
+        helper.onEachTick(() -> {
+            if (!(helper.getLevel().getBlockEntity(helper.absolutePos(controller)) instanceof com.mechanica.electrical.minecraft.BuiltMotorBlockEntity motor)) {
+                return;
+            }
+            if (!cut[0] && motor.layout().valid() && Math.abs(omega(helper, at(7))) > 10.0) {
+                helper.assertTrue(motor.layout().coils() == 2 && motor.layout().outputs().size() == 1, "motor errado: " + motor.layout());
+                helper.setBlock(rotor.above(), net.minecraft.world.level.block.Blocks.AIR); // tira o estator
+                cut[0] = true;
+            } else if (cut[0] && !motor.layout().valid()) {
+                helper.succeed();
+            }
+        });
+    }
+
+    private static BlockState motorPart(com.mechanica.industrial.electric.MotorPart part) {
+        return ModBlocks.MOTOR_PARTS.get(part).get().defaultBlockState();
+    }
+
     /** O motor eletrico por pecas: ordem, os dois rotores, tirar e guardar pecas, ligar, girar um eixo pelo cabo e parar com redstone. */
     @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 2 * ONE_MINUTE)
     public static void electricMotorIsBuiltPartByPart(GameTestHelper helper) {

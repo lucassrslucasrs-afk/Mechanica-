@@ -1,0 +1,94 @@
+{
+ "order": 12,
+ "icon": "mechanica:built_motor",
+ "items": [
+  "mechanica:built_motor",
+  "mechanica:motor_rotor",
+  "mechanica:motor_stator",
+  "mechanica:motor_coil",
+  "mechanica:motor_casing",
+  "mechanica:motor_bearing",
+  "mechanica:motor_inverter",
+  "mechanica:motor_exciter",
+  "mechanica:motor_starter",
+  "mechanica:motor_fan",
+  "mechanica:motor_output"
+ ],
+ "steps": [
+  {
+   "yaw": 215,
+   "add": {
+    "-1 0 0": "mechanica:shaft[axis=x]",
+    "0 0 0": "mechanica:built_motor[facing=south]",
+    "1 0 0": "mechanica:motor_rotor[facing=east]",
+    "2 0 0": "mechanica:motor_rotor[facing=east]",
+    "3 0 0": "mechanica:motor_rotor[facing=east]"
+   },
+   "mark": [
+    "1 0 0",
+    "2 0 0",
+    "3 0 0"
+   ]
+  },
+  {
+   "yaw": 215,
+   "add": {
+    "1 1 0": "mechanica:motor_stator[facing=up]",
+    "2 1 0": "mechanica:motor_stator[facing=up]",
+    "3 1 0": "mechanica:motor_stator[facing=up]"
+   },
+   "mark": [
+    "1 1 0",
+    "2 1 0",
+    "3 1 0"
+   ]
+  },
+  {
+   "yaw": 215,
+   "add": {
+    "1 1 1": "mechanica:motor_coil[facing=south]",
+    "1 2 0": "mechanica:motor_coil[facing=up]",
+    "2 1 1": "mechanica:motor_coil[facing=south]",
+    "2 2 0": "mechanica:motor_coil[facing=up]",
+    "3 1 1": "mechanica:motor_coil[facing=south]",
+    "3 2 0": "mechanica:motor_coil[facing=up]"
+   },
+   "mark": [
+    "1 2 0",
+    "2 2 0",
+    "3 2 0",
+    "1 1 1",
+    "2 1 1",
+    "3 1 1"
+   ]
+  },
+  {
+   "yaw": 215,
+   "add": {
+    "1 -1 0": "mechanica:motor_bearing[facing=down]",
+    "1 1 -1": "mechanica:motor_casing[facing=north]",
+    "2 -1 0": "mechanica:motor_starter[facing=down]"
+   },
+   "mark": [
+    "1 1 -1",
+    "1 -1 0",
+    "2 -1 0"
+   ]
+  },
+  {
+   "yaw": 215,
+   "add": {
+    "2 3 0": "mechanica:motor_fan[facing=up]",
+    "3 -1 0": "mechanica:motor_inverter[facing=down]",
+    "4 0 0": "mechanica:motor_output",
+    "5 0 0": "mechanica:shaft[axis=x]"
+   },
+   "mark": [
+    "3 -1 0",
+    "2 3 0",
+    "4 0 0",
+    "5 0 0"
+   ]
+  }
+ ]
+}

@@ -196,6 +196,17 @@
     "mechanica:engine_cooler",
     "mechanica:engine_fuel_tank",
     "mechanica:engine_starter",
-    "mechanica:engine_mount"
+    "mechanica:engine_mount",
+    "mechanica:built_motor",
+    "mechanica:motor_output",
+    "mechanica:motor_rotor",
+    "mechanica:motor_stator",
+    "mechanica:motor_coil",
+    "mechanica:motor_casing",
+    "mechanica:motor_bearing",
+    "mechanica:motor_inverter",
+    "mechanica:motor_exciter",
+    "mechanica:motor_starter",
+    "mechanica:motor_fan"
   ]
 }

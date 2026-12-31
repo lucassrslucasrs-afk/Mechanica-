@@ -495,3 +495,44 @@ E('engine_mount', 5, 'Base de motor: encostada no motor, corta 10% da vibração
 E('gasoline_canister', 5, 'Galão de gasolina: 3 kg, para motor com cabeçote de vela. Sai do misturador.', 'Gasoline canister: 3 kg, for engines with spark-plug heads. Made in the mixer.', host={(0, 0, 0): 'combustion_engine[facing=south,lit=true]'})
 E('diesel_canister', 5, 'Galão de diesel: 3 kg, para motor com cabeçote de injetor. Sai do misturador.', 'Diesel canister: 3 kg, for engines with injector heads. Made in the mixer.', host={(0, 0, 0): 'combustion_engine[facing=south,lit=true]'})
 E('biofuel_canister', 5, 'Galão de biocombustível: de cana e sementes no misturador. Serve nos dois tipos de motor, com 15% menos força.', 'Biofuel canister: from sugar cane and seeds in the mixer. Works in both engine types, with 15% less power.', host={(0, 0, 0): 'combustion_engine[facing=south,lit=true]'})
+
+# ===================================================== motor eletrico montado bloco a bloco
+def built_motor(sync=False, output=True):
+    """Motor de inducao com 3 blocos de rotor, controlador em x = 0 e eixo saindo por oeste; saida extra em x = 4."""
+    s = {(0, 0, 0): 'built_motor[facing=south]', (-1, 0, 0): 'shaft[axis=x]', (1, 1, -1): 'motor_casing[facing=north]',
+         (1, -1, 0): 'motor_bearing[facing=down]', (2, -1, 0): 'motor_starter[facing=down]', (3, -1, 0): 'motor_inverter[facing=down]', (2, 3, 0): 'motor_fan[facing=up]'}
+    for x in range(1, 4):
+        s[(x, 0, 0)] = 'motor_rotor[facing=east]'
+        s[(x, 1, 0)] = 'motor_stator[facing=up]'
+        s[(x, 2, 0)] = 'motor_coil[facing=up]'
+        s[(x, 1, 1)] = 'motor_coil[facing=south]'
+    if sync:
+        s[(1, 0, -1)] = 'motor_exciter[facing=north]'
+    if output:
+        s[(4, 0, 0)] = 'motor_output'
+        s[(5, 0, 0)] = 'shaft[axis=x]'
+    return s
+MOTOR = built_motor()
+MOTOR_SYNC = built_motor(sync=True)
+def motor_ex(page, mark, pt, en, scene=MOTOR):
+    ex(page, scene, pt, en, mark=[p for p, b in scene.items() if b.split('[')[0] in mark], turn=spin([p for p, b in scene.items() if b.split('[')[0] in ('motor_rotor', 'shaft', 'motor_output')]), yaw=215)
+
+E('built_motor', 3, 'Controlador do motor elétrico montado: encoste na ponta do rotor, na linha dele; a força sai pelo outro lado. Ligue cabos em qualquer lado: cada cabo deixa passar uns 16 kW na rede comum, então motor grande pede vários cabos ou alta tensão. Clique e ele diz tipo, classe, kW, RPM, torque e temperatura, ou o que falta; agachado liga e desliga.', 'Built electric motor controller: put it at the end of the rotor, in line with it; power leaves through the other side. Connect cables on any side: each cable carries about 16 kW on the common grid, so a big motor needs several cables or high voltage. Click it to see type, class, kW, RPM, torque and temperature, or what is missing; sneak to switch it on and off.', host={(0, 0, 0): 'built_motor[facing=south]'})
+motor_ex('built_motor', ('built_motor',), 'Motor de indução de 36 kW: controlador na ponta do rotor, eixo saindo por fora.', 'A 36 kW induction motor: controller at the end of the rotor, shaft leaving outward.')
+E('motor_rotor', 3, 'Bloco de rotor: uma fila reta deles é o eixo do motor. Cada bloco aguenta 120 N·m (uns 22 kW a 1800 RPM); rotor mais comprido segura mais bobinados.', 'Rotor block: a straight row of them is the motor\'s shaft. Each block takes 120 N·m (about 22 kW at 1800 RPM); a longer rotor holds more windings.', host={(0, 0, 0): 'motor_rotor[facing=east]'})
+motor_ex('motor_rotor', ('motor_rotor',), 'Três blocos de rotor em fila.', 'Three rotor blocks in a row.')
+E('motor_stator', 3, 'Estator: encoste do lado do rotor (até 4 por bloco de rotor, um em cada lado). Ele segura até 2 bobinados.', 'Stator: put it beside the rotor (up to 4 per rotor block, one on each side). It holds up to 2 windings.', host={(0, 0, 0): 'motor_stator[facing=up]'})
+motor_ex('motor_stator', ('motor_stator',), 'Um estator em cima de cada bloco de rotor.', 'One stator on top of each rotor block.')
+E('motor_coil', 3, 'Bobinado de cobre: encoste num estator. Cada um soma 6 kW, consumo e calor; até 2 por estator.', 'Copper winding: put it against a stator. Each adds 6 kW, power draw and heat; up to 2 per stator.', host={(0, 0, 0): 'motor_coil[facing=up]'})
+motor_ex('motor_coil', ('motor_coil',), 'Dois bobinados em cada estator: 6 ao todo, 36 kW.', 'Two windings on each stator: 6 in all, 36 kW.')
+E('motor_casing', 3, 'Carcaça magnética: fecha o campo. Precisa de 1 a cada 4 estatores, tocando estator ou bobinado.', 'Magnetic casing: closes the field. Needs 1 for every 4 stators, touching a stator or winding.', host={(0, 0, 0): 'motor_casing[facing=up]'})
+E('motor_bearing', 3, 'Mancal de motor: pelo menos um encostado no rotor.', 'Motor bearing: at least one touching the rotor.', host={(0, 0, 0): 'motor_bearing[facing=up]'})
+motor_ex('motor_bearing', ('motor_bearing', 'motor_casing'), 'Mancal embaixo do rotor e carcaça ao lado dos estatores.', 'Bearing under the rotor and casing beside the stators.')
+E('motor_inverter', 3, 'Inversor de frequência: deixa escolher o giro de 25% a 100% num painel de controle ou controlador programável. O torque fica igual e a potência cai junto com o giro. Também ganha 3% de rendimento.', 'Frequency inverter: lets you choose the speed from 25% to 100% with a control panel or programmable controller. Torque stays the same and power drops with speed. It also adds 3% efficiency.', host={(0, 0, 0): 'motor_inverter[facing=up]'})
+E('motor_exciter', 3, 'Excitatriz: encostada no rotor, o motor vira síncrono: giro firme e 91% de rendimento (de indução: 85%). Mas forçado abaixo de 85% do giro, perde o sincronismo em 1 s e desarma por 10 s.', 'Exciter: touching the rotor, the motor becomes synchronous: steady speed and 91% efficiency (induction: 85%). But forced below 85% of its speed, it loses synchronism in 1 s and trips for 10 s.', host={(0, 0, 0): 'motor_exciter[facing=up]'})
+motor_ex('motor_exciter', ('motor_exciter',), 'Com a excitatriz no rotor, o mesmo motor fica síncrono.', 'With the exciter on the rotor, the same motor becomes synchronous.', MOTOR_SYNC)
+E('motor_starter', 3, 'Partida suave: acima de 30 kW é obrigatória. Sobe a potência em 3 s em vez de 1, para não derrubar a rede.', 'Soft starter: required above 30 kW. It ramps power up over 3 s instead of 1, so the grid does not drop.', host={(0, 0, 0): 'motor_starter[facing=up]'})
+E('motor_fan', 3, 'Ventilador de motor: tira calor dos bobinados. Acima de 155 °C o motor desarma até esfriar; o controlador diz quantos faltam para plena carga.', 'Motor fan: removes heat from the windings. Above 155 °C the motor trips until it cools; the controller says how many are missing for full load.', host={(0, 0, 0): 'motor_fan[facing=up]'})
+motor_ex('motor_fan', ('motor_fan', 'motor_starter', 'motor_inverter'), 'Ventilador em cima; partida suave e inversor embaixo do rotor.', 'Fan on top; soft starter and inverter under the rotor.')
+E('motor_output', 3, 'Saída extra: encoste na outra ponta do rotor, na linha dele. A força se divide igual entre o controlador e as saídas (até 2), cada uma no seu eixo. Dois motores no mesmo eixo somam a força.', 'Extra output: put it at the other end of the rotor, in line with it. Power splits equally between the controller and the outputs (up to 2), each on its own shaft. Two motors on the same shaft add their power.', host={(0, 0, 0): 'motor_output'})
+motor_ex('motor_output', ('motor_output',), 'Saída extra na outra ponta: metade da força sai de cada lado.', 'Extra output at the other end: half the power leaves each side.')

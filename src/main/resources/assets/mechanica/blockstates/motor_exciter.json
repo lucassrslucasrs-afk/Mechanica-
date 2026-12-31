@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "mechanica:block/motor_exciter"
+    },
+    "facing=down": {
+      "model": "mechanica:block/motor_exciter",
+      "x": 180
+    },
+    "facing=north": {
+      "model": "mechanica:block/motor_exciter",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "mechanica:block/motor_exciter",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanica:block/motor_exciter",
+      "x": 90,
+      "y": 270
+    },
+    "facing=east": {
+      "model": "mechanica:block/motor_exciter",
+      "x": 90,
+      "y": 90
+    }
+  }
+}
