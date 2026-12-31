@@ -445,3 +445,53 @@ ex('hydraulic_steering', {(0, 1, 0): 'cockpit[facing=north]', (0, 0, 0): oil('st
    'A direção hidráulica fica no caminho das barras, entre o painel e as rodas, com uma mangueira até a bomba.', 'The hydraulic steering sits on the rod line, between the cockpit and the wheels, with a hose to the pump.', mark=[(0, 0, 0)])
 ex('hydraulic_suspension', {(-1, 0, 0): hub('hydraulic', 0, 'true').replace('north', 'west'), (1, 0, 0): hub('hydraulic', 0, 'true').replace('north', 'east'), (-1, 1, 0): 'hydraulic_hose', (1, 1, 0): 'hydraulic_hose', (0, 1, 0): 'hydraulic_hose', (0, 1, 1): oil('reservoir'), (0, 0, 1): oil('pump', 'south'), (0, 0, 2): 'vehicle_engine[facing=north]'},
    'Cada suspensão hidráulica precisa de uma mangueira até ela, com óleo sob pressão da bomba.', 'Each hydraulic suspension needs a hose to it, with pressurised oil from the pump.', mark=[(-1, 0, 0), (1, 0, 0)])
+
+# ===================================================== motor montado bloco a bloco
+def built_engine(v=True, cooled=True):
+    """Diesel em V de 8 (ou em linha de 4) virado para leste: controlador em x = 0 e o eixo saindo por oeste."""
+    s = {(0, 0, 0): 'combustion_engine[facing=south,lit=true]', (-1, 0, 0): 'shaft[axis=x]', (0, -1, 0): 'engine_fuel_tank[facing=up]', (2, -1, 0): 'engine_starter[facing=down]'}
+    for x in range(1, 5):
+        s[(x, 0, 0)] = 'engine_crankshaft[facing=east]'
+        s[(x, 1, 0)] = 'engine_cylinder[facing=up]'
+        s[(x, 2, 0)] = 'engine_diesel_head[facing=up]'
+        if v:
+            s[(x, 0, -1)] = 'engine_cylinder[facing=north]'
+            s[(x, 0, -2)] = 'engine_diesel_head[facing=north]'
+    s[(1, 3, 0)] = 'engine_intake[facing=up]'
+    s[(2, 3, 0)] = 'engine_exhaust[facing=up]'
+    if v:
+        s[(1, 0, -3)] = 'engine_intake[facing=north]'
+        s[(2, 0, -3)] = 'engine_exhaust[facing=north]'
+    if cooled:
+        s[(3, -1, 0)] = 'engine_cooler[facing=down]'
+        s[(4, -1, 0)] = 'engine_cooler[facing=down]'
+        s[(1, -1, 0)] = 'engine_mount[facing=down]'
+    return s
+ENGINE_V8 = built_engine()
+ENGINE_I4 = built_engine(v=False)
+def engine_ex(page, mark, pt, en, scene=ENGINE_V8):
+    ex(page, scene, pt, en, mark=[p for p, b in scene.items() if b.split('[')[0] in mark], turn=spin([p for p, b in scene.items() if b.split('[')[0] in ('engine_crankshaft', 'shaft')]), yaw=215)
+
+E('combustion_engine', 5, 'Controlador do motor montado: encoste na ponta do virabrequim, na linha dele; a força sai pelo outro lado. Ponha galões de combustível nele. Clique e ele diz o motor reconhecido (tipo, cilindros, classe M1 a M5, kW, RPM e torque) ou o que falta.', 'Built engine controller: put it at the end of the crankshaft, in line with it; power leaves through the other side. Put fuel canisters in it. Click it to see the recognised engine (type, cylinders, class M1 to M5, kW, RPM and torque) or what is missing.', host={(0, 0, 0): 'combustion_engine[facing=south,lit=false]'})
+engine_ex('combustion_engine', ('combustion_engine',), 'Um diesel em V de 8: controlador na ponta do virabrequim, eixo saindo por fora.', 'A diesel V8: controller at the end of the crankshaft, shaft leaving outward.')
+E('engine_crankshaft', 5, 'Bloco de virabrequim: uma fila reta deles é o eixo do motor. Cada bloco leva até 2 cilindros, um de cada lado, e aguenta um torque; virabrequim mais comprido segura mais cilindros e mais força.', 'Crankshaft block: a straight row of them is the engine\'s shaft. Each block carries up to 2 cylinders, one per side, and takes a set torque; a longer crankshaft holds more cylinders and more power.', host={(0, 0, 0): 'engine_crankshaft[facing=east]'})
+engine_ex('engine_crankshaft', ('engine_crankshaft',), 'Quatro blocos em fila: oito cilindros, dois em cada bloco.', 'Four blocks in a row: eight cylinders, two on each block.')
+E('engine_cylinder', 5, 'Cilindro com pistão e biela: encoste de lado no virabrequim e feche a ponta com um cabeçote. Todos para o mesmo lado fazem motor em linha; dois lados em ângulo reto, em V; lados opostos, contrapostos. Cada um soma potência, consumo e calor.', 'Cylinder with piston and rod: put it beside the crankshaft and close the end with a head. All on one side make an inline engine; two sides at right angles, a V; opposite sides, an opposed engine. Each adds power, fuel use and heat.', host={(0, 0, 0): 'engine_cylinder[facing=up]'})
+engine_ex('engine_cylinder', ('engine_cylinder',), 'Em linha de 4: os cilindros todos para cima.', 'Inline four: every cylinder pointing up.', ENGINE_I4)
+engine_ex('engine_cylinder', ('engine_cylinder',), 'Em V de 8: uma fileira para cima e outra para o lado.', 'V8: one bank up and the other sideways.')
+E('engine_spark_head', 5, 'Cabeçote com vela: na ponta de cada cilindro, faz o motor a gasolina (gira alto, a 3000 RPM). Aceita biocombustível também. Não misture com cabeçote de injetor.', 'Spark-plug head: on the end of each cylinder, it makes a gasoline engine (revving high, 3000 RPM). Takes biofuel too. Do not mix with injector heads.', host={(0, 0, 0): 'engine_spark_head[facing=up]'})
+E('engine_diesel_head', 5, 'Cabeçote com injetor: na ponta de cada cilindro, faz o motor diesel (1800 RPM, mais torque e rendimento). Aceita biocombustível também.', 'Injector head: on the end of each cylinder, it makes a diesel engine (1800 RPM, more torque and efficiency). Takes biofuel too.', host={(0, 0, 0): 'engine_diesel_head[facing=up]'})
+engine_ex('engine_diesel_head', ('engine_diesel_head',), 'Um cabeçote na ponta de cada cilindro.', 'One head on the end of every cylinder.')
+E('engine_intake', 5, 'Coletor de admissão: encostado nos cabeçotes, dá ar para até 4 cilindros.', 'Intake manifold: against the heads, it feeds air to up to 4 cylinders.', host={(0, 0, 0): 'engine_intake[facing=up]'})
+engine_ex('engine_intake', ('engine_intake',), 'Um por fileira de até 4 cilindros, tocando os cabeçotes.', 'One per bank of up to 4 cylinders, touching the heads.')
+E('engine_exhaust', 5, 'Coletor de escape: encostado nos cabeçotes, leva os gases de até 4 cilindros.', 'Exhaust manifold: against the heads, it carries the gases of up to 4 cylinders.', host={(0, 0, 0): 'engine_exhaust[facing=up]'})
+engine_ex('engine_exhaust', ('engine_exhaust',), 'Um por fileira de até 4 cilindros, tocando os cabeçotes.', 'One per bank of up to 4 cylinders, touching the heads.')
+E('engine_cooler', 5, 'Arrefecedor: encostado em qualquer peça do motor, tira calor. Sem o bastante, o motor passa de 120 °C a plena carga e desliga para se proteger; o controlador diz quantos faltam.', 'Cooler: against any part of the engine, it removes heat. Without enough, the engine passes 120 °C at full load and shuts down to protect itself; the controller says how many are missing.', host={(0, 0, 0): 'engine_cooler[facing=up]'})
+engine_ex('engine_cooler', ('engine_cooler',), 'Dois arrefecedores embaixo do virabrequim seguram o V8 a plena carga.', 'Two coolers under the crankshaft keep the V8 cool at full load.')
+E('engine_fuel_tank', 5, 'Tanque do motor: pelo menos um encostado no motor. O combustível entra no controlador, em galões.', 'Engine fuel tank: at least one touching the engine. Fuel goes into the controller, in canisters.', host={(0, 0, 0): 'engine_fuel_tank[facing=up]'})
+E('engine_starter', 5, 'Motor de partida: encostado no virabrequim. Sem ele o motor não é reconhecido.', 'Starter motor: against the crankshaft. Without it the engine is not recognised.', host={(0, 0, 0): 'engine_starter[facing=up]'})
+engine_ex('engine_starter', ('engine_starter', 'engine_fuel_tank'), 'Partida embaixo do virabrequim e tanque embaixo do controlador.', 'Starter under the crankshaft and tank under the controller.')
+E('engine_mount', 5, 'Base de motor: encostada no motor, corta 10% da vibração (até a metade). Motor que vibra gasta mais depressa: em linha com poucos cilindros vibra mais; V8 e contrapostos são lisos.', 'Engine mount: touching the engine, it cuts 10% of the vibration (up to half). A shaking engine wears faster: inline engines with few cylinders shake most; V8s and opposed engines are smooth.', host={(0, 0, 0): 'engine_mount[facing=up]'})
+E('gasoline_canister', 5, 'Galão de gasolina: 3 kg, para motor com cabeçote de vela. Sai do misturador.', 'Gasoline canister: 3 kg, for engines with spark-plug heads. Made in the mixer.', host={(0, 0, 0): 'combustion_engine[facing=south,lit=true]'})
+E('diesel_canister', 5, 'Galão de diesel: 3 kg, para motor com cabeçote de injetor. Sai do misturador.', 'Diesel canister: 3 kg, for engines with injector heads. Made in the mixer.', host={(0, 0, 0): 'combustion_engine[facing=south,lit=true]'})
+E('biofuel_canister', 5, 'Galão de biocombustível: de cana e sementes no misturador. Serve nos dois tipos de motor, com 15% menos força.', 'Biofuel canister: from sugar cane and seeds in the mixer. Works in both engine types, with 15% less power.', host={(0, 0, 0): 'combustion_engine[facing=south,lit=true]'})

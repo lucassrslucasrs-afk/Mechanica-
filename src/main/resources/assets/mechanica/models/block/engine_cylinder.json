@@ -1,0 +1,1 @@
+{"parent": "minecraft:block/cube_column", "textures": {"end": "mechanica:block/engine_cylinder_end", "side": "mechanica:block/engine_cylinder_side"}}

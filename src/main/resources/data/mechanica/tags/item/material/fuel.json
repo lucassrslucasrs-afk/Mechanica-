@@ -1,6 +1,9 @@
 {
   "values": [
     "mechanica:sawdust",
-    "mechanica:fuel_briquette"
+    "mechanica:fuel_briquette",
+    "mechanica:gasoline_canister",
+    "mechanica:diesel_canister",
+    "mechanica:biofuel_canister"
   ]
 }

@@ -77,6 +77,9 @@ class MaterialRoleTest {
             out.computeIfAbsent("mechanica:rotor_blade_" + b.name().toLowerCase(java.util.Locale.ROOT), k -> new TreeSet<>()).add("encaixar no cubo de rotor: " + b.name()); // direto no cubo; cada tipo faz um rotor de tamanho diferente
         }
         out.computeIfAbsent("mechanica:hydrogen_cylinder", k -> new TreeSet<>()).add("encher envelopes"); // usado direto no painel
+        for (String fuel : List.of("gasoline", "diesel", "biofuel")) {
+            out.computeIfAbsent("mechanica:" + fuel + "_canister", k -> new TreeSet<>()).add("abastecer o motor montado: " + fuel); // vai no controlador
+        }
         return out;
     }
 

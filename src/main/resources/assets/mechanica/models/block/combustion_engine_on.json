@@ -1,0 +1,1 @@
+{"parent": "minecraft:block/orientable", "textures": {"front": "mechanica:block/combustion_engine_front", "side": "mechanica:block/combustion_engine_side", "top": "mechanica:block/combustion_engine_side"}}

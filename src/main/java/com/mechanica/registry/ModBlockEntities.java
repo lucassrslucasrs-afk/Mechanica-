@@ -166,6 +166,8 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MachineToolBlockEntity>> MACHINE_TOOL = REGISTER.register("machine_tool",
             () -> BlockEntityType.Builder.of(MachineToolBlockEntity::new, ModBlocks.MACHINE_TOOLS.values().stream().map(DeferredBlock::get)
                     .toArray(MachineToolBlock[]::new)).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.mechanica.industrial.minecraft.CombustionEngineBlockEntity>> COMBUSTION_ENGINE = REGISTER.register("combustion_engine",
+            () -> BlockEntityType.Builder.of(com.mechanica.industrial.minecraft.CombustionEngineBlockEntity::new, ModBlocks.COMBUSTION_ENGINE.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EngineCoreBlockEntity>> ENGINE_CORE = REGISTER.register("engine_core",
             () -> BlockEntityType.Builder.of(EngineCoreBlockEntity::new, ModBlocks.ENGINE_CORE.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ProcessorCoreBlockEntity>> PROCESSOR_CORE = REGISTER.register("processor_core",

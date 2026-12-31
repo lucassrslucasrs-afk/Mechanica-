@@ -1,0 +1,81 @@
+package com.mechanica.gametest;
+
+import com.mechanica.core.MechanicaConstants;
+import com.mechanica.industrial.combustion.EngineLayout;
+import com.mechanica.industrial.combustion.EnginePart;
+import com.mechanica.industrial.combustion.Ignition;
+import com.mechanica.industrial.minecraft.AxisPartBlock;
+import com.mechanica.industrial.minecraft.CombustionEngineBlockEntity;
+import com.mechanica.industrial.minecraft.EnginePartBlock;
+import com.mechanica.industrial.minecraft.MachineBlock;
+import com.mechanica.industrial.minecraft.ShaftNodeBlockEntity;
+import com.mechanica.registry.ModBlocks;
+import com.mechanica.registry.ModItems;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
+
+/** Motor montado bloco a bloco no mundo: reconhecimento, forca no eixo e desmontagem. */
+@GameTestHolder(MechanicaConstants.MOD_ID)
+@PrefixGameTestTemplate(false)
+public final class CombustionEngineGameTests {
+    private static final int Y = 4;
+    private static final int Z = 4;
+
+    private CombustionEngineGameTests() {}
+
+    private static void part(GameTestHelper helper, BlockPos pos, EnginePart part, Direction facing) {
+        helper.setBlock(pos, ModBlocks.ENGINE_PARTS.get(part).get().defaultBlockState().setValue(EnginePartBlock.FACING, facing));
+    }
+
+    /** Diesel em linha de 4: controlador em x = 2, virabrequim de x = 3 a 6 e o eixo de saida em x = 1. */
+    @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 1200)
+    public static void builtDieselTurnsTheShaftAndStopsWhenBroken(GameTestHelper helper) {
+        BlockPos controller = new BlockPos(2, Y, Z);
+        BlockPos output = new BlockPos(1, Y, Z);
+        helper.setBlock(controller, ModBlocks.COMBUSTION_ENGINE.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
+        helper.setBlock(output, ModBlocks.SHAFT.get().defaultBlockState().setValue(AxisPartBlock.AXIS, Direction.Axis.X));
+        for (int x = 3; x <= 6; x++) {
+            part(helper, new BlockPos(x, Y, Z), EnginePart.CRANKSHAFT, Direction.EAST);
+            part(helper, new BlockPos(x, Y + 1, Z), EnginePart.CYLINDER, Direction.UP);
+            part(helper, new BlockPos(x, Y + 2, Z), EnginePart.DIESEL_HEAD, Direction.UP);
+        }
+        part(helper, new BlockPos(3, Y + 3, Z), EnginePart.INTAKE, Direction.UP);
+        part(helper, new BlockPos(4, Y + 3, Z), EnginePart.EXHAUST, Direction.UP);
+        part(helper, new BlockPos(2, Y - 1, Z), EnginePart.FUEL_TANK, Direction.DOWN);
+        part(helper, new BlockPos(3, Y - 1, Z), EnginePart.STARTER, Direction.DOWN);
+        part(helper, new BlockPos(5, Y - 1, Z), EnginePart.COOLER, Direction.DOWN);
+
+        IItemHandler fuel = helper.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, helper.absolutePos(controller), Direction.UP);
+        helper.assertTrue(fuel != null, "controlador sem inventario");
+        helper.assertTrue(ItemHandlerHelper.insertItem(fuel, new ItemStack(ModItems.DIESEL.get(), 8), false).isEmpty(), "o diesel nao entrou");
+
+        int[] phase = {0};
+        helper.onEachTick(() -> {
+            if (phase[0] == 0 && helper.getLevel().getBlockEntity(helper.absolutePos(controller)) instanceof CombustionEngineBlockEntity engine) {
+                EngineLayout layout = engine.layout();
+                if (layout != null && layout.valid() && omega(helper, output) > 5) {
+                    helper.assertTrue(layout.cylinders() == 4, "esperava 4 cilindros, veio " + layout.cylinders());
+                    helper.assertTrue(layout.ignition() == Ignition.DIESEL, "esperava diesel");
+                    helper.setBlock(new BlockPos(4, Y + 1, Z), net.minecraft.world.level.block.Blocks.AIR); // tira um cilindro
+                    phase[0] = 1;
+                }
+            } else if (phase[0] == 1 && helper.getLevel().getBlockEntity(helper.absolutePos(controller)) instanceof CombustionEngineBlockEntity engine
+                    && engine.layout() != null && !engine.layout().valid()) {
+                phase[0] = 2;
+                helper.succeed();
+            }
+        });
+    }
+
+    private static double omega(GameTestHelper helper, BlockPos pos) {
+        return helper.getLevel().getBlockEntity(helper.absolutePos(pos)) instanceof ShaftNodeBlockEntity part ? Math.abs(part.shaftState().omega()) : 0;
+    }
+}

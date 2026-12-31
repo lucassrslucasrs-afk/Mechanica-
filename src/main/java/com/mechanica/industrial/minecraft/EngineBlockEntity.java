@@ -74,7 +74,12 @@ public abstract class EngineBlockEntity extends MachineBlockEntity {
 
     @Override
     protected boolean accepts(int slot, ItemStack stack) {
-        return VanillaFuels.of(stack).filter(f -> f.kind().burns()).isPresent();
+        return fuelOf(stack).filter(f -> f.kind().burns()).isPresent();
+    }
+
+    /** O combustivel de um item; vazio se nao serve. Motores de combustivel liquido trocam isto. */
+    protected Optional<FuelSpec> fuelOf(ItemStack stack) {
+        return VanillaFuels.of(stack);
     }
 
     /** So recebe: um funil embaixo nao rouba o combustivel. */
@@ -121,7 +126,7 @@ public abstract class EngineBlockEntity extends MachineBlockEntity {
 
             @Override
             public Optional<FuelSpec> peek() {
-                return VanillaFuels.of(items.getStackInSlot(slot()));
+                return fuelOf(items.getStackInSlot(slot()));
             }
 
             @Override

@@ -96,6 +96,13 @@ public final class ModItems {
     public static final Map<Spring, DeferredItem<SpringItem>> SPRINGS = new EnumMap<>(Spring.class);
     public static final Map<Damper, DeferredItem<DamperItem>> DAMPERS = new EnumMap<>(Damper.class);
     public static final Map<Brake, DeferredItem<BrakeItem>> BRAKES = new EnumMap<>(Brake.class);
+    /** Galoes de combustivel liquido do motor montado. */
+    public static final DeferredItem<com.mechanica.industrial.minecraft.FuelCanisterItem> GASOLINE = REGISTER.registerItem("gasoline_canister",
+            p -> new com.mechanica.industrial.minecraft.FuelCanisterItem(com.mechanica.thermal.combustion.FuelKind.GASOLINE, p));
+    public static final DeferredItem<com.mechanica.industrial.minecraft.FuelCanisterItem> DIESEL = REGISTER.registerItem("diesel_canister",
+            p -> new com.mechanica.industrial.minecraft.FuelCanisterItem(com.mechanica.thermal.combustion.FuelKind.DIESEL, p));
+    public static final DeferredItem<com.mechanica.industrial.minecraft.FuelCanisterItem> BIOFUEL = REGISTER.registerItem("biofuel_canister",
+            p -> new com.mechanica.industrial.minecraft.FuelCanisterItem(com.mechanica.thermal.combustion.FuelKind.BIOFUEL, p));
     /** Pas de rotor, uma por tipo. */
     public static final Map<RotorSpec.Blade, DeferredItem<RotorBladeItem>> ROTOR_BLADES = new EnumMap<>(RotorSpec.Blade.class);
 
@@ -267,6 +274,8 @@ public final class ModItems {
         ModBlocks.STORAGES.values().forEach(REGISTER::registerSimpleBlockItem);
         ModBlocks.TRANSPORTS.values().forEach(REGISTER::registerSimpleBlockItem);
         REGISTER.registerSimpleBlockItem(ModBlocks.ENGINE_CORE);
+        REGISTER.registerSimpleBlockItem(ModBlocks.COMBUSTION_ENGINE);
+        ModBlocks.ENGINE_PARTS.values().forEach(REGISTER::registerSimpleBlockItem);
         REGISTER.registerSimpleBlockItem(ModBlocks.PROCESSOR_CORE);
         ModBlocks.MODULES.values().forEach(REGISTER::registerSimpleBlockItem);
         ModBlocks.PROCESSING.values().forEach(REGISTER::registerSimpleBlockItem);

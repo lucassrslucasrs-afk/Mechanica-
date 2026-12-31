@@ -80,6 +80,9 @@ import com.mechanica.structures.minecraft.ModularChassisBlock;
 import com.mechanica.structures.minecraft.PhysicsCoreBlock;
 import com.mechanica.structures.minecraft.PropellerBlock;
 import com.mechanica.structures.minecraft.RotorHubBlock;
+import com.mechanica.industrial.minecraft.CombustionEngineBlock;
+import com.mechanica.industrial.minecraft.EnginePartBlock;
+import com.mechanica.industrial.combustion.EnginePart;
 import com.mechanica.structures.minecraft.RadiatorBlock;
 import com.mechanica.structures.minecraft.RudderBlock;
 import com.mechanica.structures.minecraft.ScrewBlock;
@@ -390,6 +393,19 @@ public final class ModBlocks {
     public static final DeferredBlock<EngineCoreBlock> ENGINE_CORE = REGISTER.registerBlock("engine_core", EngineCoreBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops()
                     .lightLevel(s -> s.getValue(EngineCoreBlock.LIT) ? FIRE_LIGHT : 0));
+    /** Motor montado bloco a bloco: o controlador e acoplamento, e uma peca de cada tipo. */
+    public static final DeferredBlock<CombustionEngineBlock> COMBUSTION_ENGINE = REGISTER.registerBlock("combustion_engine", CombustionEngineBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops()
+                    .lightLevel(s -> s.getValue(CombustionEngineBlock.LIT) ? FIRE_LIGHT : 0));
+    public static final java.util.Map<EnginePart, DeferredBlock<EnginePartBlock>> ENGINE_PARTS = new java.util.EnumMap<>(EnginePart.class);
+
+    static {
+        for (EnginePart part : EnginePart.values()) {
+            ENGINE_PARTS.put(part, REGISTER.registerBlock("engine_" + part.name().toLowerCase(java.util.Locale.ROOT), p -> new EnginePartBlock(part, p),
+                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops()));
+        }
+    }
+
     public static final DeferredBlock<ProcessorCoreBlock> PROCESSOR_CORE = REGISTER.registerBlock("processor_core", ProcessorCoreBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops());
     public static final DeferredBlock<SensorBlock> SENSOR = REGISTER.registerBlock("sensor", SensorBlock::new,

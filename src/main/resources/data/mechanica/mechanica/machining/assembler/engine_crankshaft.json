@@ -1,0 +1,21 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:crankshaft",
+      "count": 1
+    },
+    {
+      "item": "mechanica:bearing",
+      "count": 2
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:engine_crankshaft",
+      "count": 1
+    }
+  ],
+  "energy_j": 40000.0,
+  "tolerance_mm": 0.2
+}

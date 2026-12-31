@@ -1,0 +1,29 @@
+{
+  "machine": "mixer",
+  "inputs": [
+    {
+      "item": "minecraft:sugar_cane",
+      "count": 6
+    },
+    {
+      "item": "minecraft:wheat_seeds",
+      "count": 4
+    },
+    {
+      "item": "minecraft:iron_nugget",
+      "count": 3
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:biofuel_canister",
+      "count": 1
+    }
+  ],
+  "properties": {
+    "density": 750,
+    "hardness": 0,
+    "tensile_mpa": 0
+  },
+  "volume": 1
+}

@@ -1,0 +1,123 @@
+{
+ "order": 159,
+ "icon": "mechanica:engine_crankshaft",
+ "items": [
+  "mechanica:engine_crankshaft"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:engine_crankshaft[facing=east]"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  },
+  {
+   "yaw": 215,
+   "add": {
+    "-1 0 0": "mechanica:shaft[axis=x]",
+    "0 -1 0": "mechanica:engine_fuel_tank[facing=up]",
+    "0 0 0": "mechanica:combustion_engine[facing=south,lit=true]",
+    "1 -1 0": "mechanica:engine_mount[facing=down]",
+    "1 0 -3": "mechanica:engine_intake[facing=north]",
+    "1 0 -2": "mechanica:engine_diesel_head[facing=north]",
+    "1 0 -1": "mechanica:engine_cylinder[facing=north]",
+    "1 0 0": "mechanica:engine_crankshaft[facing=east]",
+    "1 1 0": "mechanica:engine_cylinder[facing=up]",
+    "1 2 0": "mechanica:engine_diesel_head[facing=up]",
+    "1 3 0": "mechanica:engine_intake[facing=up]",
+    "2 -1 0": "mechanica:engine_starter[facing=down]",
+    "2 0 -3": "mechanica:engine_exhaust[facing=north]",
+    "2 0 -2": "mechanica:engine_diesel_head[facing=north]",
+    "2 0 -1": "mechanica:engine_cylinder[facing=north]",
+    "2 0 0": "mechanica:engine_crankshaft[facing=east]",
+    "2 1 0": "mechanica:engine_cylinder[facing=up]",
+    "2 2 0": "mechanica:engine_diesel_head[facing=up]",
+    "2 3 0": "mechanica:engine_exhaust[facing=up]",
+    "3 -1 0": "mechanica:engine_cooler[facing=down]",
+    "3 0 -2": "mechanica:engine_diesel_head[facing=north]",
+    "3 0 -1": "mechanica:engine_cylinder[facing=north]",
+    "3 0 0": "mechanica:engine_crankshaft[facing=east]",
+    "3 1 0": "mechanica:engine_cylinder[facing=up]",
+    "3 2 0": "mechanica:engine_diesel_head[facing=up]",
+    "4 -1 0": "mechanica:engine_cooler[facing=down]",
+    "4 0 -2": "mechanica:engine_diesel_head[facing=north]",
+    "4 0 -1": "mechanica:engine_cylinder[facing=north]",
+    "4 0 0": "mechanica:engine_crankshaft[facing=east]",
+    "4 1 0": "mechanica:engine_cylinder[facing=up]",
+    "4 2 0": "mechanica:engine_diesel_head[facing=up]"
+   },
+   "turn": {
+    "-1 0 0": [
+     20.0,
+     20.0
+    ],
+    "1 0 0": [
+     20.0,
+     20.0
+    ],
+    "2 0 0": [
+     20.0,
+     20.0
+    ],
+    "3 0 0": [
+     20.0,
+     20.0
+    ],
+    "4 0 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "1 0 0",
+    "2 0 0",
+    "3 0 0",
+    "4 0 0"
+   ]
+  },
+  {
+   "yaw": 215,
+   "add": {
+    "0 0 0": "mechanica:combustion_engine[facing=south,lit=false]"
+   },
+   "remove": [
+    "0 -1 0",
+    "1 -1 0",
+    "1 0 -3",
+    "1 0 -2",
+    "1 0 -1",
+    "1 1 0",
+    "1 2 0",
+    "1 3 0",
+    "2 -1 0",
+    "2 0 -3",
+    "2 0 -2",
+    "2 0 -1",
+    "2 1 0",
+    "2 2 0",
+    "2 3 0",
+    "3 -1 0",
+    "3 0 -2",
+    "3 0 -1",
+    "3 1 0",
+    "3 2 0",
+    "4 -1 0",
+    "4 0 -2",
+    "4 0 -1",
+    "4 1 0",
+    "4 2 0"
+   ],
+   "mark": [
+    "1 0 0",
+    "2 0 0",
+    "3 0 0",
+    "4 0 0"
+   ]
+  }
+ ],
+ "stage": 5,
+ "item": "mechanica:engine_crankshaft"
+}

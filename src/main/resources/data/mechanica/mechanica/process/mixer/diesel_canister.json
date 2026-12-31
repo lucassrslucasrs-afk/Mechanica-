@@ -1,0 +1,29 @@
+{
+  "machine": "mixer",
+  "inputs": [
+    {
+      "item": "mechanica:coal_dust",
+      "count": 3
+    },
+    {
+      "item": "minecraft:dried_kelp",
+      "count": 3
+    },
+    {
+      "item": "minecraft:iron_nugget",
+      "count": 3
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:diesel_canister",
+      "count": 1
+    }
+  ],
+  "properties": {
+    "density": 750,
+    "hardness": 0,
+    "tensile_mpa": 0
+  },
+  "volume": 1
+}

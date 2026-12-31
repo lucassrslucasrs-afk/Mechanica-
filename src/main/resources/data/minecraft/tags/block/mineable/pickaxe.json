@@ -185,6 +185,17 @@
     "mechanica:dashboard",
     "mechanica:tail_light",
     "mechanica:exhaust_stack",
-    "mechanica:vehicle_workshop"
+    "mechanica:vehicle_workshop",
+    "mechanica:combustion_engine",
+    "mechanica:engine_crankshaft",
+    "mechanica:engine_cylinder",
+    "mechanica:engine_spark_head",
+    "mechanica:engine_diesel_head",
+    "mechanica:engine_intake",
+    "mechanica:engine_exhaust",
+    "mechanica:engine_cooler",
+    "mechanica:engine_fuel_tank",
+    "mechanica:engine_starter",
+    "mechanica:engine_mount"
   ]
 }

@@ -11,7 +11,11 @@ public enum FuelKind {
     BIOMASS(16.0e6, 0.0),
     BLAZE(45.0e6, 0.0),
     /** Nao queima: cede calor por contato, sem ar nem fumaca, e nao aquece nada acima da propria temperatura. */
-    LAVA(0.0, 1400.0);
+    LAVA(0.0, 1400.0),
+    /** Combustiveis liquidos dos motores montados: gasolina (vela), diesel (injetor) e biocombustivel (os dois). */
+    GASOLINE(46.0e6, 0.0),
+    DIESEL(45.0e6, 0.0),
+    BIOFUEL(37.0e6, 0.0);
 
     private final double heatingValue;
     private final double contactKelvin;
