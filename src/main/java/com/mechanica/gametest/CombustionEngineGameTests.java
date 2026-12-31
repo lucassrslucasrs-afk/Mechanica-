@@ -169,6 +169,9 @@ public final class CombustionEngineGameTests {
         part(helper, new BlockPos(2, Y - 1, Z), EnginePart.FUEL_TANK, Direction.DOWN);
         part(helper, new BlockPos(3, Y - 1, Z), EnginePart.STARTER, Direction.DOWN);
         part(helper, new BlockPos(5, Y - 1, Z), EnginePart.COOLER, Direction.DOWN);
+        helper.setBlock(new BlockPos(2, Y, Z - 1), ModBlocks.VEHICLE_FRAME.get()); // sem banco de piloto nao e veiculo
+        helper.setBlock(new BlockPos(2, Y + 1, Z - 1), ModBlocks.VEHICLE_SEAT.get());
+        helper.setBlock(new BlockPos(1, Y + 1, Z - 1), ModBlocks.COCKPIT.get());
         helper.runAfterDelay(60, () -> {
             CombustionEngineBlockEntity engine = (CombustionEngineBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(controller));
             helper.assertTrue(engine.layout() != null && engine.layout().valid(), "motor nao reconhecido");
