@@ -57,12 +57,13 @@ final class AssemblyTour {
         if (tick == 1) {
             BlockPos o = game.player.blockPosition().offset(0, 0, 8);
             stops = List.of(
-                    new Stop("combustao", Vec3.atCenterOf(o.offset(2, 2, -5)), Vec3.atCenterOf(o.offset(2, 0, 0))),
-                    new Stop("eletrico", Vec3.atCenterOf(o.offset(20, 2, -5)), Vec3.atCenterOf(o.offset(19, 0, 0))),
-                    new Stop("hidraulica", Vec3.atCenterOf(o.offset(34, 2, -5)), Vec3.atCenterOf(o.offset(35, 0, 0))),
-                    new Stop("gas", Vec3.atCenterOf(o.offset(46, 2, -5)), Vec3.atCenterOf(o.offset(47, 0, 0))),
-                    new Stop("fluxo", Vec3.atCenterOf(o.offset(58, 2, -5)), Vec3.atCenterOf(o.offset(59, 0, 0))),
-                    new Stop("eter", Vec3.atCenterOf(o.offset(70, 2, -5)), Vec3.atCenterOf(o.offset(71, 0, 0))));
+                    new Stop("combustao", Vec3.atCenterOf(o.offset(-2, 4, -6)), Vec3.atCenterOf(o.offset(2, 0, 0))),
+                    new Stop("combustao_lado", Vec3.atCenterOf(o.offset(7, 3, 7)), Vec3.atCenterOf(o.offset(2, 0, 1))),
+                    new Stop("eletrico", Vec3.atCenterOf(o.offset(16, 4, -6)), Vec3.atCenterOf(o.offset(19, 0, 0))),
+                    new Stop("hidraulica", Vec3.atCenterOf(o.offset(30, 4, -6)), Vec3.atCenterOf(o.offset(35, 0, 0))),
+                    new Stop("gas", Vec3.atCenterOf(o.offset(42, 4, -6)), Vec3.atCenterOf(o.offset(47, 0, 0))),
+                    new Stop("fluxo", Vec3.atCenterOf(o.offset(54, 4, -6)), Vec3.atCenterOf(o.offset(59, 0, 0))),
+                    new Stop("eter", Vec3.atCenterOf(o.offset(66, 4, -6)), Vec3.atCenterOf(o.offset(71, 0, 0))));
             game.getSingleplayerServer().execute(() -> build(game.getSingleplayerServer().overworld(), o));
             return true;
         }
@@ -203,9 +204,15 @@ final class AssemblyTour {
         BlockPos in = t.east(1).south();
         level.setBlockAndUpdate(in, turbine(feed, Direction.SOUTH));
         if (feed == TurbinePart.WATER_INTAKE) {
-            for (int h = 1; h <= 6; h++) {
+            for (int h = 1; h <= 6; h++) { // coluna de agua num tubo de vidro, para nao alagar tudo
+                for (Direction d : Direction.Plane.HORIZONTAL) {
+                    if (level.getBlockState(in.above(h).relative(d)).isAir()) {
+                        level.setBlockAndUpdate(in.above(h).relative(d), Blocks.GLASS.defaultBlockState());
+                    }
+                }
                 level.setBlockAndUpdate(in.above(h), Blocks.WATER.defaultBlockState());
             }
+            level.setBlockAndUpdate(in.above(7), Blocks.GLASS.defaultBlockState());
         } else {
             level.setBlockAndUpdate(t.east(2).south(), turbine(TurbinePart.COOLING, Direction.SOUTH));
             level.setBlockAndUpdate(t.east(3).south(), turbine(TurbinePart.COOLING, Direction.SOUTH));

@@ -404,25 +404,25 @@ public final class ModBlocks {
     static {
         for (EnginePart part : EnginePart.values()) {
             ENGINE_PARTS.put(part, REGISTER.registerBlock("engine_" + part.name().toLowerCase(java.util.Locale.ROOT), p -> new EnginePartBlock(part, p),
-                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops()));
+                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops().noOcclusion()));
         }
     }
 
     /** Painel industrial: tela dos motores montados. */
     public static final DeferredBlock<com.mechanica.industrial.minecraft.IndustrialPanelBlock> INDUSTRIAL_PANEL = REGISTER.registerBlock("industrial_panel",
             com.mechanica.industrial.minecraft.IndustrialPanelBlock::new,
-            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.5F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops().lightLevel(state -> 6));
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.5F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops().noOcclusion().lightLevel(state -> 6));
     /** Nucleo energetico montado: hidrogenio, fluxo experimental e eter ficticio. */
     public static final DeferredBlock<com.mechanica.electrical.minecraft.EnergyCoreBlock> ENERGY_CORE = REGISTER.registerBlock("energy_core",
             com.mechanica.electrical.minecraft.EnergyCoreBlock::new,
-            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(4.0F, 8.0F).sound(SoundType.METAL).requiresCorrectToolForDrops());
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(4.0F, 8.0F).sound(SoundType.METAL).requiresCorrectToolForDrops().noOcclusion());
     public static final java.util.Map<com.mechanica.industrial.core.CorePart, DeferredBlock<com.mechanica.industrial.minecraft.CorePartBlock>> CORE_PARTS =
             new java.util.EnumMap<>(com.mechanica.industrial.core.CorePart.class);
 
     static {
         for (com.mechanica.industrial.core.CorePart part : com.mechanica.industrial.core.CorePart.values()) {
             CORE_PARTS.put(part, REGISTER.registerBlock("core_" + part.name().toLowerCase(java.util.Locale.ROOT), p -> new com.mechanica.industrial.minecraft.CorePartBlock(part, p),
-                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 8.0F).sound(SoundType.METAL).requiresCorrectToolForDrops()
+                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 8.0F).sound(SoundType.METAL).requiresCorrectToolForDrops().noOcclusion()
                             .lightLevel(state -> part.core() == null ? 0 : 10)));
         }
     }
@@ -430,31 +430,31 @@ public final class ModBlocks {
     /** Turbina ou maquina a vapor montada bloco a bloco: o controlador e uma peca de cada tipo. */
     public static final DeferredBlock<com.mechanica.industrial.minecraft.BuiltTurbineBlock> BUILT_TURBINE = REGISTER.registerBlock("built_turbine",
             com.mechanica.industrial.minecraft.BuiltTurbineBlock::new,
-            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops());
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops().noOcclusion());
     public static final java.util.Map<com.mechanica.industrial.turbine.TurbinePart, DeferredBlock<com.mechanica.industrial.minecraft.TurbinePartBlock>> TURBINE_PARTS =
             new java.util.EnumMap<>(com.mechanica.industrial.turbine.TurbinePart.class);
 
     static {
         for (com.mechanica.industrial.turbine.TurbinePart part : com.mechanica.industrial.turbine.TurbinePart.values()) {
             TURBINE_PARTS.put(part, REGISTER.registerBlock("turbine_" + part.name().toLowerCase(java.util.Locale.ROOT), p -> new com.mechanica.industrial.minecraft.TurbinePartBlock(part, p),
-                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops()));
+                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops().noOcclusion()));
         }
     }
 
     /** Motor eletrico montado bloco a bloco: o controlador, a saida extra e uma peca de cada tipo. */
     public static final DeferredBlock<com.mechanica.electrical.minecraft.BuiltMotorBlock> BUILT_MOTOR = REGISTER.registerBlock("built_motor",
             com.mechanica.electrical.minecraft.BuiltMotorBlock::new,
-            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops());
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops().noOcclusion());
     public static final DeferredBlock<com.mechanica.industrial.minecraft.MotorOutputBlock> MOTOR_OUTPUT = REGISTER.registerBlock("motor_output",
             com.mechanica.industrial.minecraft.MotorOutputBlock::new,
-            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops());
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops().noOcclusion());
     public static final java.util.Map<com.mechanica.industrial.electric.MotorPart, DeferredBlock<com.mechanica.industrial.minecraft.MotorPartBlock>> MOTOR_PARTS =
             new java.util.EnumMap<>(com.mechanica.industrial.electric.MotorPart.class);
 
     static {
         for (com.mechanica.industrial.electric.MotorPart part : com.mechanica.industrial.electric.MotorPart.values()) {
             MOTOR_PARTS.put(part, REGISTER.registerBlock("motor_" + part.name().toLowerCase(java.util.Locale.ROOT), p -> new com.mechanica.industrial.minecraft.MotorPartBlock(part, p),
-                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops()));
+                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops().noOcclusion()));
         }
     }
 

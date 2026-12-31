@@ -134,6 +134,7 @@ public final class AssemblyRenderer<T extends BlockEntity> implements BlockEntit
         double shaft = turning.shaft().angleAt(time);
         double work = turning.work().angleAt(time);
         double speed = Math.abs(turning.shaft().omega()) / AssemblyParts.RATED_OMEGA;
+        light = light(level, origin);
         if (s.out() != null) {
             poses.pushPose();
             PartDrawer.turn(poses, s.out());
@@ -166,7 +167,7 @@ public final class AssemblyRenderer<T extends BlockEntity> implements BlockEntit
             if (pieces.isEmpty()) {
                 continue;
             }
-            int here = LevelRenderer.getLightColor(level, p);
+            int here = light(level, p);
             ClientMotion.Turning own = ClientMotion.of(p);
             poses.pushPose();
             poses.translate(p.getX() - origin.getX(), p.getY() - origin.getY(), p.getZ() - origin.getZ());
@@ -244,6 +245,18 @@ public final class AssemblyRenderer<T extends BlockEntity> implements BlockEntit
         }
         PartDrawer.model(piece.model(), poses, buffers, 1.0F, 1.0F, 1.0F, light, overlay);
         poses.popPose();
+    }
+
+    /** A peca ocupa o bloco inteiro: a luz e a mais forte que chega por algum lado dele. */
+    private static int light(Level level, BlockPos p) {
+        int block = 0;
+        int sky = 0;
+        for (Direction d : Direction.values()) {
+            int packed = LevelRenderer.getLightColor(level, p.relative(d));
+            block = Math.max(block, net.minecraft.client.renderer.LightTexture.block(packed));
+            sky = Math.max(sky, net.minecraft.client.renderer.LightTexture.sky(packed));
+        }
+        return net.minecraft.client.renderer.LightTexture.pack(block, sky);
     }
 
     private static int along(BlockPos p, Direction.Axis axis) {
