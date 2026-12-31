@@ -126,7 +126,8 @@ public final class ExoHud {
             w = Math.max(w, mc.font.width(c));
         }
         int x = 6;
-        int y = g.guiHeight() - 8 - lines.size() * 10; // canto de baixo a esquerda: longe da mira e do painel do veiculo
+        // canto de cima a esquerda; dirigindo, o painel do veiculo fica la e o visor desce para o meio da esquerda
+        int y = mc.player.isPassenger() ? Math.max(6, g.guiHeight() / 2 + 24) : 6;
         g.fill(x - 3, y - 3, x + w + 3, y + lines.size() * 10 + 1, 0x7010202A);
         g.fill(x - 3, y - 3, x - 2, y + lines.size() * 10 + 1, 0xC04FD6E6);
         for (int i = 0; i < lines.size(); i++) {
