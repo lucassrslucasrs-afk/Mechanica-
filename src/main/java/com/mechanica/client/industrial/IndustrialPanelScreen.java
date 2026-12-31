@@ -20,10 +20,10 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * controles embaixo. Tudo o que muda passa pelo servidor.
  */
 public final class IndustrialPanelScreen extends InstrumentScreen {
-    private static final int WIDTH = 300;
+    private static final int WIDTH = 340;
     private static final int HEIGHT = 226;
     private static final int RULE = 31;
-    private static final int COLUMN = 140;
+    private static final int COLUMN = 150;
     private static final int TOP = 38;
     private static final int BUTTONS = 166;
     private static final int BUTTON_H = 16;
@@ -80,6 +80,9 @@ public final class IndustrialPanelScreen extends InstrumentScreen {
 
     /** Botoes de menos e mais ao lado do valor; apagados onde o motor nao tem esse controle. */
     private void stepper(int x, int y, int w, boolean active, String key, double value, Command command, double step, double max) {
+        if (!active) {
+            return; // este motor nao tem esse controle
+        }
         Button minus = Button.builder(Component.literal("-"), b -> send(command, Math.max(0.0, value - step))).bounds(x, y + 10, 16, BUTTON_H).build();
         Button plus = Button.builder(Component.literal("+"), b -> send(command, Math.min(max, value + step))).bounds(x + w - 16, y + 10, 16, BUTTON_H).build();
         minus.active = active;
