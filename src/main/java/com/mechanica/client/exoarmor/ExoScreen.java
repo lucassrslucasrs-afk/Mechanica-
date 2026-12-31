@@ -55,6 +55,12 @@ public final class ExoScreen extends PanelScreen {
         super(Component.translatable("exoarmor.mechanica.ui.title"), W, H);
     }
 
+    /** Abre numa aba (0 a 5). */
+    public static ExoScreen at(int which) {
+        tab = Tab.values()[Math.floorMod(which, Tab.values().length)];
+        return new ExoScreen();
+    }
+
     private Player player() {
         return minecraft.player;
     }

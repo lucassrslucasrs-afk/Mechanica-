@@ -31,7 +31,9 @@ final class ExoTour {
     }
 
     /** Com [exohud]: o jogador veste tudo com bateria e visao noturna, de noite, olhando um aldeao. */
-    private static final boolean HUD = String.valueOf(System.getenv("VITRINE_MSG")).contains("[exohud]");
+    private static final boolean HUD = String.valueOf(System.getenv("VITRINE_MSG")).contains("[exohud]") || String.valueOf(System.getenv("VITRINE_MSG")).contains("[exopanel]");
+    /** Com [exopanel]: depois do visor, as seis abas do painel e um salto com os propulsores. */
+    private static final boolean PANEL = String.valueOf(System.getenv("VITRINE_MSG")).contains("[exopanel]");
 
     boolean run(Minecraft game) {
         if (HUD) {
@@ -163,6 +165,21 @@ final class ExoTour {
                 ExoStacks.set(boots, new ExoCondition(0.62, 0.9));
                 p.setItemSlot(EquipmentSlot.FEET, boots);
                 p.getInventory().setItem(p.getInventory().selected, ItemStack.EMPTY);
+                if (PANEL) {
+                    with(p.getItemBySlot(EquipmentSlot.HEAD), false, com.mechanica.exoarmor.modules.ExoModule.ADV_SENSOR);
+                    with(p.getItemBySlot(EquipmentSlot.CHEST), false, com.mechanica.exoarmor.modules.ExoModule.THRUSTER, com.mechanica.exoarmor.modules.ExoModule.AUX_BATTERY,
+                            com.mechanica.exoarmor.modules.ExoModule.COOLER);
+                    with(p.getItemBySlot(EquipmentSlot.CHEST), true, com.mechanica.exoarmor.modules.ExoModule.MAGNET);
+                    with(p.getItemBySlot(EquipmentSlot.LEGS), false, com.mechanica.exoarmor.modules.ExoModule.PLATING);
+                    with(p.getItemBySlot(EquipmentSlot.FEET), false, com.mechanica.exoarmor.modules.ExoModule.THRUSTER);
+                    ItemStack c = p.getItemBySlot(EquipmentSlot.CHEST);
+                    ExoStacks.setParts(c, ExoStacks.parts(c).with(com.mechanica.exoarmor.modules.ExoUpgrade.CORE), false);
+                    c.set(com.mechanica.registry.ModDataComponents.EXO_AUX.get(), 2.1e5);
+                    ExoStacks.setThrust(c, new com.mechanica.exoarmor.mechanics.ExoThrusters.State(24_000.0, 318.15, 12.0, false));
+                    p.getInventory().setItem(3, new ItemStack(ExoItems.module(com.mechanica.exoarmor.modules.ExoModule.STORAGE)));
+                    p.getInventory().setItem(4, new ItemStack(ExoItems.module(com.mechanica.exoarmor.modules.ExoModule.AUTO_REPAIR)));
+                    p.getInventory().setItem(5, new ItemStack(ExoItems.upgrade(com.mechanica.exoarmor.modules.ExoUpgrade.DISTRIBUTOR)));
+                }
                 BlockPos at = p.blockPosition().offset(0, 0, 6);
                 net.minecraft.world.entity.npc.Villager v = EntityType.VILLAGER.create(level);
                 v.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 180.0F, 0.0F);
@@ -192,6 +209,32 @@ final class ExoTour {
             game.player.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atBottomCenterOf(o).add(0, 1.4, 0));
             camera.accept(game, "exo_visor_dia");
         }
-        return tick < 140;
+        if (PANEL && tick >= 150 && tick < 222) {
+            int i = (tick - 150) / 12;
+            int at = (tick - 150) % 12;
+            if (at == 0) {
+                game.setScreen(com.mechanica.client.exoarmor.ExoScreen.at(i));
+            }
+            if (at == 10) {
+                camera.accept(game, "exo_painel_" + i);
+            }
+        }
+        if (PANEL && tick == 224) {
+            game.setScreen(null);
+            game.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+        }
+        if (PANEL && tick >= 232 && tick <= 240) {
+            if (tick == 232) {
+                game.player.setDeltaMovement(0.0, 0.75, 0.0);
+            }
+            com.mechanica.exoarmor.equipment.ExoEvents.flames(game.player, 14);
+            if (tick == 238) {
+                camera.accept(game, "exo_propulsor");
+            }
+        }
+        if (PANEL && tick == 245) {
+            game.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+        }
+        return tick < (PANEL ? 250 : 140);
     }
 }
