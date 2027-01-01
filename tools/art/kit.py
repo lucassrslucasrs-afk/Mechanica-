@@ -25,6 +25,30 @@ FIRE = ramp('7a1c08 c43c0c f0741a fbb034 fff09a')
 GLOW = ramp('0c3318 1a6a30 2fae4c 66e27e c4ffcc')
 WATER = ramp('142c5c 1f4a8c 2f6fbe 4f97dc 8cc4f2')
 
+def nine(r):
+    """Rampa de 5 virando 9: um meio-tom entre cada degrau. r[k] fica em nine(r)[2k]."""
+    out = []
+    for i in range(len(r) - 1):
+        out += [r[i], tuple((a + b) // 2 for a, b in zip(r[i], r[i + 1]))]
+    return out + [r[-1]]
+
+def mottle(seed, w=16, h=16, cell=4):
+    """Ruido suave (grade grossa interpolada), de -1 a 1: manchas largas como no ferro e na pedra do jogo."""
+    g = random.Random(seed * 7919 + 17)
+    gw, gh = w // cell + 2, h // cell + 2
+    grid = [[g.uniform(-1, 1) for _ in range(gw)] for _ in range(gh)]
+    out = []
+    for y in range(h):
+        row = []
+        for x in range(w):
+            fx, fy = x / cell, y / cell
+            x0, y0 = int(fx), int(fy); tx, ty = fx - x0, fy - y0
+            a = grid[y0][x0] * (1 - tx) + grid[y0][x0 + 1] * tx
+            b = grid[y0 + 1][x0] * (1 - tx) + grid[y0 + 1][x0 + 1] * tx
+            row.append(a * (1 - ty) + b * ty)
+        out.append(row)
+    return out
+
 class Tex:
     def __init__(s, w=16, h=16, fill=None):
         s.im = Image.new('RGBA', (w, h), (0, 0, 0, 0) if fill is None else fill + (255,)); s.w, s.h = w, h
@@ -40,12 +64,19 @@ class Tex:
         for y in range(y0, y1 + 1): s.px(x0, y, light if y < y1 else dark); s.px(x1, y, dark if y > y0 else light)
         return s
     def grain(s, r, seed, amount=.22, box=None):
-        g = random.Random(seed); x0, y0, x1, y1 = box or (0, 0, s.w - 1, s.h - 1)
+        """
+        Textura de superficie: manchas largas em meio-tom (o ruido suave) e pontos finos, quase sempre um meio-tom acima ou
+        abaixo e so as vezes um degrau inteiro. Da os 9 a 12 tons de uma textura do jogo sem virar chuvisco.
+        """
+        g = random.Random(seed); x0, y0, x1, y1 = box or (0, 0, s.w - 1, s.h - 1); n = nine(r)
+        m = mottle(seed, max(16, s.w), max(16, s.h))
         for y in range(y0, y1 + 1):
             for x in range(x0, x1 + 1):
-                k = g.random()
-                if k < amount / 2: s.px(x, y, r[1])
-                elif k < amount: s.px(x, y, r[3])
+                k = g.random(); base = 4 + (1 if m[y][x] > .45 else -1 if m[y][x] < -.45 else 0)
+                if k < amount / 2: c = n[base - 1] if g.random() < .8 else n[base - 2]
+                elif k < amount: c = n[base + 1] if g.random() < .8 else n[min(8, base + 2)]
+                else: c = n[base]
+                s.px(x, y, c)
         return s
     def rivet(s, r, *pts):
         for x, y in pts: s.px(x, y, r[4]); s.px(x + 1, y + 1, r[0]) if x < 14 and y < 14 else None
@@ -68,10 +99,17 @@ class Tex:
         return s
 
 def panel(r, seed, border=True, rivets=True, grain=.2):
-    """Chapa: luz em cima e a esquerda, sombra embaixo e a direita."""
-    t = Tex(fill=r[2]).grain(r, seed, grain)
-    if border: t.frame(0, 0, 15, 15, r[3], r[0]).frame(1, 1, 14, 14, r[2], r[1])
-    if rivets: t.rivet(r, (2, 2), (13, 2), (2, 13), (13, 13))
+    """
+    Chapa: luz em cima e a esquerda, sombra embaixo e a direita, com borda de dois fios (o de fora mais forte) em meios-tons;
+    rebite com brilho e sombra. A quina que junta luz e sombra fica no meio-tom, como nas texturas do jogo.
+    """
+    t = Tex(fill=r[2]).grain(r, seed, grain); n = nine(r)
+    if border:
+        t.frame(0, 0, 15, 15, n[7], n[1]).frame(1, 1, 14, 14, n[5], n[3])
+        t.px(15, 0, n[4]).px(0, 15, n[3]).px(14, 1, n[4]).px(1, 14, n[4])
+    if rivets:
+        for x, y in ((2, 2), (12, 2), (2, 12), (12, 12)):
+            t.px(x, y, n[8]).px(x + 1, y, n[6]).px(x, y + 1, n[6]).px(x + 1, y + 1, n[1])
     return t
 def planks(r, seed, across=True, rows=4):
     g = random.Random(seed); t = Tex(fill=r[2]); step = 16 // rows
