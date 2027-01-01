@@ -58,6 +58,7 @@ def lesson(order, l):
         if st.get('turn'): step['turn'] = {key(p): [round(x * slow(p), 3) for x in (v if isinstance(v, tuple) else (v, 0))] for p, v in sorted(st['turn'].items())}
         if st.get('mark'): step['mark'] = [key(p) for p in st['mark']]
         if st.get('belts'): step['belts'] = [[key(a), key(b)] for a, b in st['belts']]
+        if st.get('flows'): step['flows'] = [dict(item=f['item'], **{k: ' '.join(str(round(c, 3)) for c in f[k]) for k in ('from', 'to')}, **{k: f[k] for k in ('seconds', 'delay', 'period') if k in f}) for f in st['flows']]
         if st.get('motion'): m = dict(st['motion']); m['blocks'] = [key(p) for p in (now if m['blocks'] == 'all' else m['blocks'])]; step['motion'] = m
         shown = now; steps.append(step)
     return {'order': order, 'icon': full(l['icon']), 'items': [full(i) for i in l['items']], 'steps': steps}

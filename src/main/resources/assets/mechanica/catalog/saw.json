@@ -18,6 +18,32 @@
    },
    "mark": [
     "0 0 0"
+   ],
+   "flows": [
+    {
+     "item": "#minecraft:acacia_log",
+     "from": "0.5 2.4 0.5",
+     "to": "0.5 1.0 0.5",
+     "seconds": 1.4,
+     "delay": 0.0,
+     "period": 3.6
+    },
+    {
+     "item": "minecraft:acacia_planks",
+     "from": "0.5 0.5 0.5",
+     "to": "1.8 0.25 0.5",
+     "seconds": 1.2,
+     "delay": 1.8,
+     "period": 3.6
+    },
+    {
+     "item": "mechanica:sawdust",
+     "from": "0.5 0.5 0.5",
+     "to": "1.8 0.25 0.85",
+     "seconds": 1.2,
+     "delay": 2.1,
+     "period": 3.6
+    }
    ]
   },
   {

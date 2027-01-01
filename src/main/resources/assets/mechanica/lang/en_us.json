@@ -2273,6 +2273,10 @@
   "exoarmor.mechanica.stage.control": "electronic control",
   "exoarmor.mechanica.stage.experimental": "experimental parts",
   "exoarmor.mechanica.stage.repair": "new plates",
+  "itemGroup.mechanica.energy": "Mechanica: energy and automation",
+  "itemGroup.mechanica.vehicles": "Mechanica: vehicles",
+  "itemGroup.mechanica.flight": "Mechanica: water, air and space",
+  "itemGroup.mechanica.exoarmor": "Mechanica: exo-armor",
   "catalog.mechanica.engineer_manual.1": "Engineer's manual: 42 3D lessons, from the shaft to the spacecraft. You get one when you join; H opens the lesson for the block you aim at, and Shift + H opens this catalogue.",
   "catalog.mechanica.hand_crank.1": "Turns a light machine or a generator by arm. Hold right click with an empty hand; sneak to turn the other way. It makes you a little hungry.",
   "catalog.mechanica.hand_crank.2": "No engine yet? Hold right click on the hand crank with an empty hand. It drives a generator and a lamp, or a light machine. Sneak to turn the other way. It makes you a little hungry.",
@@ -3461,9 +3465,5 @@
   "catalog.mechanica.search": "Search",
   "catalog.mechanica.open": "Catalogue",
   "catalog.mechanica.lessons": "Lesson",
-  "catalog.mechanica.hint": "Shift + %s: catalogue",
-  "itemGroup.mechanica.energy": "Mechanica: energy and automation",
-  "itemGroup.mechanica.vehicles": "Mechanica: vehicles",
-  "itemGroup.mechanica.flight": "Mechanica: water, air and space",
-  "itemGroup.mechanica.exoarmor": "Mechanica: exo-armor"
+  "catalog.mechanica.hint": "Shift + %s: catalogue"
 }

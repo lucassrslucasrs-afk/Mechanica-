@@ -99,6 +99,12 @@ public final class SceneView {
             low.set(Math.min(low.getX(), p.getX()), FLOOR, Math.min(low.getZ(), p.getZ()));
             high.set(Math.max(high.getX(), p.getX()), Math.max(high.getY(), p.getY()), Math.max(high.getZ(), p.getZ()));
         }));
+        lesson.steps().forEach(s -> s.flows().forEach(f -> {
+            for (double[] q : new double[][] {f.from(), f.to()}) {
+                low.set(Math.min(low.getX(), (int) Math.floor(q[0])), FLOOR, Math.min(low.getZ(), (int) Math.floor(q[2])));
+                high.set(Math.max(high.getX(), (int) Math.floor(q[0])), Math.max(high.getY(), (int) Math.floor(q[1])), Math.max(high.getZ(), (int) Math.floor(q[2])));
+            }
+        }));
         // o que sobe tambem precisa caber
         high.move(0, (int) Math.ceil(lesson.steps().stream().map(Lesson.Step::motion).filter(m -> m != null && m.kind() == GroupMotion.Kind.SLIDE && m.axis() == Axis.Y)
                 .mapToDouble(GroupMotion::reach).max().orElse(0.0)), 0);
@@ -118,6 +124,12 @@ public final class SceneView {
         GroupMotion m = lesson.steps().get(at).motion();
         if (m != null && m.kind() == GroupMotion.Kind.SLIDE && m.axis() == Axis.Y) {
             high.move(0, (int) Math.ceil(m.reach()), 0);
+        }
+        for (Lesson.Flow f : lesson.steps().get(at).flows()) { // os itens que andam tambem aparecem
+            for (double[] q : new double[][] {f.from(), f.to()}) {
+                low.set(Math.min(low.getX(), (int) Math.floor(q[0])), FLOOR, Math.min(low.getZ(), (int) Math.floor(q[2])));
+                high.set(Math.max(high.getX(), (int) Math.floor(q[0])), Math.max(high.getY(), (int) Math.floor(q[1])), Math.max(high.getZ(), (int) Math.floor(q[2])));
+            }
         }
         if (low.getX() != Integer.MAX_VALUE) {
             min = low.offset(-1, 0, -1);
@@ -227,6 +239,7 @@ public final class SceneView {
         floor(poses, buffers);
         blocks.forEach((p, s) -> block(poses, buffers, p, s));
         lesson.steps().get(step).belts().forEach(b -> belt(poses, buffers, b));
+        lesson.steps().get(step).flows().forEach(f -> flow(poses, buffers, f));
         marks(poses, buffers);
         buffers.endBatch();
         poses.popPose();
@@ -301,6 +314,21 @@ public final class SceneView {
         poses.translate(belt.from().getX(), belt.from().getY(), belt.from().getZ());
         BlockState first = blocks.get(belt.from());
         LinkDrawer.draw(first.getBlock() instanceof DriveJointBlock ? BeltKind.REINFORCED_BAR : BeltKind.BELT, first, blocks.get(belt.to()), belt.to().subtract(belt.from()), PartDrawer.shown(turn(belt.from()).shaft() * clock), poses, buffers, LIGHT, LIGHT, NO_OVERLAY);
+        poses.popPose();
+    }
+
+    /** Um item andando: gira devagar enquanto vai, como um item jogado no chao. */
+    private void flow(PoseStack poses, MultiBufferSource buffers, Lesson.Flow f) {
+        double[] at = f.at(clock - started);
+        if (at == null) {
+            return;
+        }
+        poses.pushPose();
+        poses.translate(at[0], at[1], at[2]);
+        poses.mulPose(new Quaternionf().rotationY((float) (clock * 2.0)));
+        poses.scale(0.6F, 0.6F, 0.6F);
+        Minecraft.getInstance().getItemRenderer().renderStatic(new net.minecraft.world.item.ItemStack(f.item()), net.minecraft.world.item.ItemDisplayContext.GROUND,
+                LIGHT, NO_OVERLAY, poses, buffers, Minecraft.getInstance().level, 0);
         poses.popPose();
     }
 

@@ -2273,6 +2273,10 @@
   "exoarmor.mechanica.stage.control": "controle eletrônico",
   "exoarmor.mechanica.stage.experimental": "componentes experimentais",
   "exoarmor.mechanica.stage.repair": "chapas novas",
+  "itemGroup.mechanica.energy": "Mechanica: energia e automação",
+  "itemGroup.mechanica.vehicles": "Mechanica: veículos",
+  "itemGroup.mechanica.flight": "Mechanica: água, ar e espaço",
+  "itemGroup.mechanica.exoarmor": "Mechanica: exoarmadura",
   "catalog.mechanica.engineer_manual.1": "Manual do engenheiro: 42 lições em 3D, do eixo à nave. Você ganha um ao entrar no mundo; H abre a lição do bloco na mira, e Shift + H abre este catálogo.",
   "catalog.mechanica.hand_crank.1": "Gira uma máquina leve ou um gerador com a força do braço. Segure o clique com a mão vazia; agachado, gira ao contrário. Gasta um pouco de fome.",
   "catalog.mechanica.hand_crank.2": "Sem motor? Segure o clique na manivela, com a mão vazia. Ela move um gerador e uma lâmpada, ou uma máquina leve. Agachado, gira ao contrário. Dá um pouco de fome.",
@@ -3461,9 +3465,5 @@
   "catalog.mechanica.search": "Buscar",
   "catalog.mechanica.open": "Catálogo",
   "catalog.mechanica.lessons": "Lição",
-  "catalog.mechanica.hint": "Shift + %s: catálogo",
-  "itemGroup.mechanica.energy": "Mechanica: energia e automação",
-  "itemGroup.mechanica.vehicles": "Mechanica: veículos",
-  "itemGroup.mechanica.flight": "Mechanica: água, ar e espaço",
-  "itemGroup.mechanica.exoarmor": "Mechanica: exoarmadura"
+  "catalog.mechanica.hint": "Shift + %s: catálogo"
 }

@@ -34,11 +34,38 @@ public record Lesson(ResourceLocation id, int order, Item icon, Set<Item> items,
     public record Belt(BlockPos from, BlockPos to) {}
 
     /**
+     * Um item que anda pela cena: entra numa maquina, sai dela, corre na esteira. Vai de {@code from} a {@code to} em
+     * {@code seconds}, comecando {@code delay} depois do inicio, e repete a cada {@code period}.
+     */
+    public record Flow(Item item, double[] from, double[] to, double seconds, double delay, double period) {
+        /** Onde esta agora, ou nulo se esta escondido. */
+        public double[] at(double time) {
+            double t = time - delay;
+            if (t < 0.0) {
+                return null;
+            }
+            t = period > 0.0 ? t % period : t;
+            if (t > seconds) {
+                return null;
+            }
+            double k = seconds <= 0.0 ? 1.0 : t / seconds;
+            k = k * k * (3.0 - 2.0 * k); // sai e chega devagar
+            return new double[] {from[0] + (to[0] - from[0]) * k, from[1] + (to[1] - from[1]) * k, from[2] + (to[2] - from[2]) * k};
+        }
+    }
+
+    /**
      * @param yaw de que lado a cena e vista (graus)
      * @param mark blocos em destaque
      * @param motion movimento de {@code moved}, ou nulo
+     * @param flows itens andando pela cena
      */
-    public record Step(double yaw, Map<BlockPos, BlockState> add, Set<BlockPos> remove, Map<BlockPos, Turn> turn, List<BlockPos> mark, List<Belt> belts, GroupMotion motion, Set<BlockPos> moved) {}
+    public record Step(double yaw, Map<BlockPos, BlockState> add, Set<BlockPos> remove, Map<BlockPos, Turn> turn, List<BlockPos> mark, List<Belt> belts, GroupMotion motion, Set<BlockPos> moved,
+            List<Flow> flows) {
+        public Step(double yaw, Map<BlockPos, BlockState> add, Set<BlockPos> remove, Map<BlockPos, Turn> turn, List<BlockPos> mark, List<Belt> belts, GroupMotion motion, Set<BlockPos> moved) {
+            this(yaw, add, remove, turn, mark, belts, motion, moved, List.of());
+        }
+    }
 
     /** Blocos da cena num passo. */
     public Map<BlockPos, BlockState> scene(int step) {
@@ -90,8 +117,15 @@ public record Lesson(ResourceLocation id, int order, Item icon, Set<Item> items,
             belts.add(new Belt(pos(e.getAsJsonArray().get(0).getAsString()), pos(e.getAsJsonArray().get(1).getAsString())));
         }
         JsonObject motion = json.has("motion") ? GsonHelper.getAsJsonObject(json, "motion") : null;
+        List<Flow> flows = new ArrayList<>();
+        for (JsonElement e : array(json, "flows")) {
+            JsonObject f = e.getAsJsonObject();
+            double seconds = GsonHelper.getAsDouble(f, "seconds", 1.0);
+            flows.add(new Flow(item(GsonHelper.getAsString(f, "item")), point(GsonHelper.getAsString(f, "from")), point(GsonHelper.getAsString(f, "to")), seconds,
+                    GsonHelper.getAsDouble(f, "delay", 0.0), GsonHelper.getAsDouble(f, "period", seconds + 1.0)));
+        }
         return new Step(GsonHelper.getAsDouble(json, "yaw"), add, Set.copyOf(positions(json, "remove")), turn, positions(json, "mark"), belts, motion == null ? null : motion(motion),
-                motion == null ? Set.of() : Set.copyOf(positions(motion, "blocks")));
+                motion == null ? Set.of() : Set.copyOf(positions(motion, "blocks")), List.copyOf(flows));
     }
 
     private static GroupMotion motion(JsonObject json) {
@@ -108,6 +142,14 @@ public record Lesson(ResourceLocation id, int order, Item icon, Set<Item> items,
         List<BlockPos> out = new ArrayList<>();
         array(json, name).forEach(e -> out.add(pos(e.getAsString())));
         return out;
+    }
+
+    private static double[] point(String text) {
+        String[] p = text.split(" ");
+        if (p.length != 3) {
+            throw new IllegalArgumentException("Ponto invalido: " + text);
+        }
+        return new double[] {Double.parseDouble(p[0]), Double.parseDouble(p[1]), Double.parseDouble(p[2])};
     }
 
     private static BlockPos pos(String text) {

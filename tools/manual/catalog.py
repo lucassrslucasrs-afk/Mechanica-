@@ -57,12 +57,48 @@ def examples(item, hosts=()):
     return found[:MOST_EXAMPLES]
 
 
+DATA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'src/main/resources/data/mechanica/mechanica'))
+
+
+def sample(machine):
+    """Uma receita que mostra bem a maquina: de preferencia com entrada do jogo comum (minerio, tronco), senao a primeira."""
+    found = []
+    for kind in ('process', 'machining'):
+        folder = f'{DATA}/{kind}/{machine}'
+        if os.path.isdir(folder):
+            for f in sorted(os.listdir(folder)):
+                found.append(json.load(open(f'{folder}/{f}')))
+    if not found:
+        return None
+    rank = lambda r: (0 if any('raw_' in i['item'] or '_ore' in i['item'] or 'log' in i['item'] for i in r['inputs'])
+                      else 1 if all(i['item'].startswith('minecraft:') for i in r['inputs']) else 2)
+    return sorted(found, key=rank)[0]
+
+
+def flows(machine, at):
+    """Itens entrando por cima da maquina e o produto saindo pelo lado, em volta."""
+    r = sample(machine)
+    if not r:
+        return []
+    x, y, z = at
+    out = []
+    real = lambda i: i[:-1] if i.endswith('_logs') or i.endswith('_stems') else i  # etiqueta de troncos: mostra um tronco
+    for k, i in enumerate(r['inputs'][:2]):
+        out.append(dict(item=real(i['item']), **{'from': (x + 0.5 - 0.25 * k, y + 2.4, z + 0.5), 'to': (x + 0.5, y + 1.0, z + 0.5)}, seconds=1.4, delay=0.35 * k, period=3.6))
+    for k, o in enumerate(r['outputs'][:2]):
+        out.append(dict(item=o['item'], **{'from': (x + 0.5, y + 0.5, z + 0.5), 'to': (x + 1.8, y + 0.25, z + 0.5 + 0.35 * k)}, seconds=1.2, delay=1.8 + 0.3 * k, period=3.6))
+    return out
+
+
 def page(order, e):
     item = e['id']
     host = e['host'] or {(0, 0, 0): item}
     spin = {p: (20.0, 20.0) for p in host} if e['spin'] else {}
     marked = [p for p, s in host.items() if name(s) == item] or list(host)[:1]
     steps = [dict(add=host, mark=marked, turn=spin, text=e['text'], yaw=e['yaw'])]
+    if name(host.get(marked[0], '')) == item and sample(item):  # maquina: mostra o que entra e o que sai
+        steps[0]['flows'] = flows(item, marked[0])
+        steps[0]['turn'] = steps[0]['turn'] or {marked[0]: (20.0, 20.0)}
     for x in e['ex']:
         steps.append(dict(add=x['add'], mark=x.get('mark', []), turn=x.get('turn', {}), belts=x.get('belts', []), text=x['text'], yaw=x.get('yaw', 35)))
     machines = [name(v) for v in host.values() if name(v) in MAKERS]
