@@ -326,7 +326,7 @@ public final class SceneView {
         poses.pushPose();
         poses.translate(at[0], at[1], at[2]);
         poses.mulPose(new Quaternionf().rotationY((float) (clock * 2.0)));
-        poses.scale(0.6F, 0.6F, 0.6F);
+        poses.scale(1.3F, 1.3F, 1.3F);
         Minecraft.getInstance().getItemRenderer().renderStatic(new net.minecraft.world.item.ItemStack(f.item()), net.minecraft.world.item.ItemDisplayContext.GROUND,
                 LIGHT, NO_OVERLAY, poses, buffers, Minecraft.getInstance().level, 0);
         poses.popPose();

@@ -136,6 +136,29 @@ public final class CollisionWorld {
     private int nextId = 1;
     private int contactCount;
 
+    private final List<Joint> joints = new ArrayList<>();
+
+    /** Liga dois corpos (cabo, mola, engate). Os dois acordam e dormem juntos. */
+    public void addJoint(Joint joint) {
+        joints.add(joint);
+        Entry b = entries.get(joint.b);
+        if (b != null) {
+            wake(b);
+        }
+        Entry a = joint.a == 0 ? null : entries.get(joint.a);
+        if (a != null) {
+            wake(a);
+        }
+    }
+
+    public void removeJoint(Joint joint) {
+        joints.remove(joint);
+    }
+
+    public List<Joint> joints() {
+        return java.util.Collections.unmodifiableList(joints);
+    }
+
     public CollisionWorld(TerrainView terrain) {
         if (terrain == null) {
             throw new IllegalArgumentException("terrain obrigatorio");
@@ -307,6 +330,21 @@ public final class CollisionWorld {
                 }
             }
         }
+        joints.removeIf(j -> j.broken() || !entries.containsKey(j.b) || (j.a != 0 && !entries.containsKey(j.a)));
+        for (Joint j : joints) { // ligados acordam juntos: um carro andando arrasta o reboque dormindo
+            Entry b = entries.get(j.b);
+            Entry a = j.a == 0 ? null : entries.get(j.a);
+            boolean any = b.activity == Activity.ACTIVE || a != null && a.activity == Activity.ACTIVE;
+            if (any) {
+                if (b.activity == Activity.SLEEPING) {
+                    wake(b);
+                }
+                if (a != null && a.activity == Activity.SLEEPING) {
+                    wake(a);
+                }
+            }
+            j.begin();
+        }
         if (entries.values().stream().anyMatch(e -> e.activity == Activity.ACTIVE)) {
             double speed = 0.0;
             boolean several = entries.values().stream().filter(e -> e.activity == Activity.ACTIVE).count() > 1; // sozinho, nao ha a quem poupar
@@ -324,6 +362,7 @@ public final class CollisionWorld {
                 forgetTerrain();
             }
         }
+        joints.forEach(j -> j.end(dt));
         for (Entry e : entries.values()) {
             if (e.activity == Activity.ACTIVE && !e.body.driven() && e.whole == null) {
                 rest(e, dt);
@@ -414,9 +453,18 @@ public final class CollisionWorld {
             }
         }
         solver.prepare(manifolds);
+        List<ContactSolver.Link> links = new ArrayList<>();
+        for (Joint j : joints) {
+            Entry b = entries.get(j.b);
+            Entry a = j.a == 0 ? null : entries.get(j.a);
+            if (b == null || b.activity != Activity.ACTIVE && (a == null || a.activity != Activity.ACTIVE)) {
+                continue;
+            }
+            links.add(new ContactSolver.Link(j, a == null ? null : a.body, b.body));
+        }
         int substeps = (int) Math.ceil(dt / SUBSTEP_SECONDS - 1.0e-9);
         for (int i = 0; i < substeps; i++) {
-            solver.substep(moving, manifolds, dt / substeps);
+            solver.substep(moving, manifolds, links, dt / substeps);
         }
         solver.bounce(manifolds);
         previous.clear();

@@ -22,17 +22,17 @@
    "flows": [
     {
      "item": "minecraft:amethyst_shard",
-     "from": "0.5 2.4 0.5",
-     "to": "0.5 1.0 0.5",
-     "seconds": 1.4,
+     "from": "0.5 2.7 0.5",
+     "to": "0.5 1.15 0.5",
+     "seconds": 1.6,
      "delay": 0.0,
      "period": 3.6
     },
     {
      "item": "minecraft:ender_pearl",
-     "from": "0.25 2.4 0.5",
-     "to": "0.5 1.0 0.5",
-     "seconds": 1.4,
+     "from": "0.25 2.7 0.5",
+     "to": "0.5 1.15 0.5",
+     "seconds": 1.6,
      "delay": 0.35,
      "period": 3.6
     },

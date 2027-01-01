@@ -12,6 +12,9 @@ final class ContactSolver {
     /** Contatos entre dois corpos; {@code a} e nulo para o terreno. */
     record Manifold(RigidBody a, RigidBody b, List<Contact> contacts) {}
 
+    /** Uma ligacao com os corpos dela neste passo ({@code a} nulo: ponto fixo do mundo). */
+    record Link(Joint joint, RigidBody a, RigidBody b) {}
+
     private static final int ITERATIONS = 4;
     private static final int RELAX_ITERATIONS = 2;
     private static final int BOUNCE_ITERATIONS = 8;
@@ -50,6 +53,11 @@ final class ContactSolver {
 
     /** Um subpasso: forcas, contatos, movimento e relaxamento. */
     void substep(List<RigidBody> bodies, List<Manifold> manifolds, double h) {
+        substep(bodies, manifolds, List.of(), h);
+    }
+
+    /** Um subpasso com as ligacoes entre corpos resolvidas junto com os contatos. */
+    void substep(List<RigidBody> bodies, List<Manifold> manifolds, List<Link> links, double h) {
         for (RigidBody b : bodies) {
             b.integrateVelocities(h);
         }
@@ -59,8 +67,10 @@ final class ContactSolver {
                 apply(m, c);
             }
         }
+        links.forEach(l -> l.joint().startSubstep());
         for (int i = 0; i < ITERATIONS; i++) {
             solve(manifolds, h, true);
+            links.forEach(l -> l.joint().solve(l.a(), l.b(), h, true));
         }
         for (RigidBody b : bodies) {
             b.integratePose(h);
@@ -70,8 +80,10 @@ final class ContactSolver {
                 follow(m, c);
             }
         }
+        links.forEach(l -> l.joint().startSubstep());
         for (int i = 0; i < RELAX_ITERATIONS; i++) {
             solve(manifolds, h, false);
+            links.forEach(l -> l.joint().solve(l.a(), l.b(), h, false));
         }
     }
 

@@ -90,7 +90,7 @@ def flows(machine, at):
             return 'minecraft:oak_planks'
         return i[:-1] if i.endswith('_logs') or i.endswith('_stems') else i
     for k, i in enumerate(r['inputs'][:2]):
-        out.append(dict(item=real(i['item']), **{'from': (x + 0.5 - 0.25 * k, y + 2.4, z + 0.5), 'to': (x + 0.5, y + 1.0, z + 0.5)}, seconds=1.4, delay=0.35 * k, period=3.6))
+        out.append(dict(item=real(i['item']), **{'from': (x + 0.5 - 0.25 * k, y + 2.7, z + 0.5), 'to': (x + 0.5, y + 1.15, z + 0.5)}, seconds=1.6, delay=0.35 * k, period=3.6))
     for k, o in enumerate(r['outputs'][:2]):
         out.append(dict(item=real(o['item']), **{'from': (x + 0.5, y + 0.5, z + 0.5), 'to': (x + 1.8, y + 0.25, z + 0.5 + 0.35 * k)}, seconds=1.2, delay=1.8 + 0.3 * k, period=3.6))
     return out
