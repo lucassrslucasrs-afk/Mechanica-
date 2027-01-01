@@ -21,7 +21,7 @@
    ],
    "flows": [
     {
-     "item": "#minecraft:logs",
+     "item": "minecraft:oak_log",
      "from": "0.5 2.4 0.5",
      "to": "0.5 1.0 0.5",
      "seconds": 1.4,

@@ -82,11 +82,17 @@ def flows(machine, at):
         return []
     x, y, z = at
     out = []
-    real = lambda i: i[:-1] if i.endswith('_logs') or i.endswith('_stems') else i  # etiqueta de troncos: mostra um tronco
+    def real(i):  # etiqueta (#...): mostra um item dela
+        i = i.lstrip('#')
+        if i in ('minecraft:logs', 'minecraft:logs_that_burn'):
+            return 'minecraft:oak_log'
+        if i == 'minecraft:planks':
+            return 'minecraft:oak_planks'
+        return i[:-1] if i.endswith('_logs') or i.endswith('_stems') else i
     for k, i in enumerate(r['inputs'][:2]):
         out.append(dict(item=real(i['item']), **{'from': (x + 0.5 - 0.25 * k, y + 2.4, z + 0.5), 'to': (x + 0.5, y + 1.0, z + 0.5)}, seconds=1.4, delay=0.35 * k, period=3.6))
     for k, o in enumerate(r['outputs'][:2]):
-        out.append(dict(item=o['item'], **{'from': (x + 0.5, y + 0.5, z + 0.5), 'to': (x + 1.8, y + 0.25, z + 0.5 + 0.35 * k)}, seconds=1.2, delay=1.8 + 0.3 * k, period=3.6))
+        out.append(dict(item=real(o['item']), **{'from': (x + 0.5, y + 0.5, z + 0.5), 'to': (x + 1.8, y + 0.25, z + 0.5 + 0.35 * k)}, seconds=1.2, delay=1.8 + 0.3 * k, period=3.6))
     return out
 
 
