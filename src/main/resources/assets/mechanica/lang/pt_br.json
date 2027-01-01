@@ -28,7 +28,7 @@
   "mechanica.configuration.warehouseBlocks": "Blocos por armazém",
   "mechanica.configuration.multiplayer": "Multijogador",
   "mechanica.configuration.machineAccess": "Quem usa as máquinas dos outros",
-  "itemGroup.mechanica": "Mechanica",
+  "itemGroup.mechanica": "Mechanica: força e máquinas",
   "material.mechanica.iron": "Ferro",
   "material.mechanica.copper": "Cobre",
   "material.mechanica.gold": "Ouro",
@@ -3461,5 +3461,9 @@
   "catalog.mechanica.search": "Buscar",
   "catalog.mechanica.open": "Catálogo",
   "catalog.mechanica.lessons": "Lição",
-  "catalog.mechanica.hint": "Shift + %s: catálogo"
+  "catalog.mechanica.hint": "Shift + %s: catálogo",
+  "itemGroup.mechanica.energy": "Mechanica: energia e automação",
+  "itemGroup.mechanica.vehicles": "Mechanica: veículos",
+  "itemGroup.mechanica.flight": "Mechanica: água, ar e espaço",
+  "itemGroup.mechanica.exoarmor": "Mechanica: exoarmadura"
 }

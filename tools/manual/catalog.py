@@ -126,6 +126,17 @@ if __name__ == '__main__':
         with open(path, 'w') as f:
             json.dump(new, f, indent=2, ensure_ascii=False)
             f.write('\n')
+    # abas do modo criativo na ordem do catalogo: quem aprende pelo catalogo acha tudo no mesmo lugar no inventario
+    tabs = [('power', 'water_wheel', (1, 2)), ('energy', 'generator', (3, 4)), ('vehicles', 'cockpit', (5, 6)), ('flight', 'propeller', (7, 8))]
+    exo = lambda i: i.startswith('exo_') or i in ('veridium_ingot', 'veridium_plate', 'zenithium_ingot', 'zenithium_plate')
+    order = {'tabs': []}
+    for tab, icon, stages in tabs:
+        order['tabs'].append({'id': tab, 'icon': 'mechanica:' + icon,
+                              'items': ['mechanica:' + e['id'] for e in entries if e['stage'] in stages and not exo(e['id'])]})
+    order['tabs'].append({'id': 'exoarmor', 'icon': 'mechanica:exo_chestplate', 'items': ['mechanica:' + e['id'] for e in entries if exo(e['id'])]})
+    with open(ASSETS + '/creative_tabs.json', 'w') as f:
+        json.dump(order, f, indent=1)
+        f.write('\n')
     pt = json.load(open(f'{ASSETS}/lang/pt_br.json'))
     every = {k.split('.')[2] for k in pt if re.match(r'(block|item)\.mechanica\.[a-z_]+$', k)}
     print(len(entries), 'paginas,', auto, 'exemplos das licoes; sem pagina:', sorted(every - seen), '; sem item:', sorted(seen - every))

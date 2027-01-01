@@ -28,7 +28,7 @@
   "mechanica.configuration.warehouseBlocks": "Blocks per warehouse",
   "mechanica.configuration.multiplayer": "Multiplayer",
   "mechanica.configuration.machineAccess": "Who can use other players' machines",
-  "itemGroup.mechanica": "Mechanica",
+  "itemGroup.mechanica": "Mechanica: power and machines",
   "material.mechanica.iron": "Iron",
   "material.mechanica.copper": "Copper",
   "material.mechanica.gold": "Gold",
@@ -3461,5 +3461,9 @@
   "catalog.mechanica.search": "Search",
   "catalog.mechanica.open": "Catalogue",
   "catalog.mechanica.lessons": "Lesson",
-  "catalog.mechanica.hint": "Shift + %s: catalogue"
+  "catalog.mechanica.hint": "Shift + %s: catalogue",
+  "itemGroup.mechanica.energy": "Mechanica: energy and automation",
+  "itemGroup.mechanica.vehicles": "Mechanica: vehicles",
+  "itemGroup.mechanica.flight": "Mechanica: water, air and space",
+  "itemGroup.mechanica.exoarmor": "Mechanica: exo-armor"
 }
