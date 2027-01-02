@@ -41,6 +41,11 @@ public final class BackpackThrustClient {
         modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAboveAll(Ids.id("backpack_thrust"), BackpackThrustClient::render));
     }
 
+    /** Arma sem os dois toques (para a vitrine). */
+    public static void arm() {
+        armed = true;
+    }
+
     public static boolean armed() {
         return armed;
     }

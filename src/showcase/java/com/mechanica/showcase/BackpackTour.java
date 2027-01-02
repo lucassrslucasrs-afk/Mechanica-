@@ -157,6 +157,47 @@ final class BackpackTour {
         if (tick == 130) {
             camera.accept(game, "mochila_lanterna_apagada");
         }
-        return tick < 134;
+        if (tick == 136) { // voo a vapor: caldeira quente, de dia, no modo sobrevivencia
+            Vec3 eye = Vec3.atBottomCenterOf(station).add(-10.0, 1.62, 2.0);
+            game.getSingleplayerServer().execute(() -> {
+                ServerPlayer p = player(game);
+                p.serverLevel().setDayTime(6000);
+                p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+                ItemStack chest = p.getItemBySlot(EquipmentSlot.CHEST);
+                BackpackData d = chest.get(ModDataComponents.BACKPACK.get());
+                var items = d.items();
+                ItemStack steam = new ItemStack(BackpackItems.module(com.mechanica.backpack.propulsion.PropulsionKind.STEAM));
+                steam.set(ModDataComponents.BACKPACK_MODULE.get(), com.mechanica.backpack.minecraft.BackpackModuleData.NEW.withState(
+                        new com.mechanica.backpack.propulsion.PropulsionState(5.0, com.mechanica.backpack.propulsion.SteamBoiler.kelvinAt(9.0), 1.0e7, 0, 43e6, 293.15, 0)));
+                items.set(BackpackLayout.FIRST_UPGRADE + 2, steam); // no lugar da auxiliar
+                chest.set(ModDataComponents.BACKPACK.get(), d.withItems(items));
+                p.connection.teleport(eye.x, eye.y - 1.62, eye.z, 90.0F, 0.0F);
+            });
+            game.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+        }
+        if (tick == 150) {
+            game.player.jumpFromGround();
+        }
+        if (tick == 153) {
+            com.mechanica.client.backpack.BackpackThrustClient.arm();
+            game.options.keyJump.setDown(true);
+        }
+        if (tick == 166) {
+            camera.accept(game, "mochila_vapor_subindo");
+        }
+        if (tick == 160) {
+            game.options.keyUp.setDown(true);
+        }
+        if (tick == 180) {
+            camera.accept(game, "mochila_vapor_voando");
+        }
+        if (tick == 182) {
+            game.options.keyJump.setDown(false);
+            game.options.keyUp.setDown(false);
+        }
+        if (tick == 186) {
+            game.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+        }
+        return tick < 190;
     }
 }
