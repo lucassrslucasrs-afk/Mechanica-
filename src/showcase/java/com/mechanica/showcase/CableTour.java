@@ -103,7 +103,14 @@ final class CableTour {
         }
         if (shot == 2 && since == 0 && tick < 240) { // o guincho enrola 2 m
             BlockPos top = o.offset(8, 8, 0);
-            game.getSingleplayerServer().execute(() -> StructureManager.get(game.getSingleplayerServer().overworld()).winch(LevelStructureView.toGridPos(top), 10.0, 0.05));
+            int now = tick;
+            game.getSingleplayerServer().execute(() -> {
+                StructureManager m = StructureManager.get(game.getSingleplayerServer().overworld());
+                double pull = m.winch(LevelStructureView.toGridPos(top), 10.0, 0.05);
+                if (now % 20 == 0) {
+                    com.mechanica.Mechanica.LOGGER.info("[vitrine] guincho {} N {}", pull, m.debugTethers());
+                }
+            });
             return true;
         }
         if (shot >= eyes.size()) {
