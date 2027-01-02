@@ -95,4 +95,9 @@ public final class ModDataComponents {
     /** De que pedido e um caixote de carga. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<PackedCrate>> CRATE = REGISTER.register("crate",
             () -> DataComponentType.<PackedCrate>builder().persistent(PackedCrate.CODEC).networkSynchronized(PackedCrate.STREAM_CODEC).build());
+
+    /** A Mochila Mecanica (geracao e os 55 espacos): no item solto ou no peitoral onde esta montada. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.mechanica.backpack.minecraft.BackpackData>> BACKPACK = REGISTER.register("backpack",
+            () -> DataComponentType.<com.mechanica.backpack.minecraft.BackpackData>builder().persistent(com.mechanica.backpack.minecraft.BackpackData.CODEC)
+                    .networkSynchronized(com.mechanica.backpack.minecraft.BackpackData.STREAM_CODEC).cacheEncoding().build());
 }

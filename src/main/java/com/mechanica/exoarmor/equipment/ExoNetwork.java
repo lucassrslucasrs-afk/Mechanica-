@@ -54,7 +54,9 @@ public final class ExoNetwork {
         }
         switch (c.action) {
             case STORAGE -> {
-                ExoStorage.open(player);
+                if (!com.mechanica.backpack.minecraft.BackpackEquipment.open(player)) { // a mochila montada vem primeiro
+                    ExoStorage.open(player);
+                }
                 return;
             }
             case DASH -> {

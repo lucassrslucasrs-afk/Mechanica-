@@ -1,0 +1,20 @@
+{
+  "values": [
+    "mechanica:bearing",
+    "mechanica:bearing_ring",
+    "mechanica:steel_gear",
+    "mechanica:iron_gear",
+    "mechanica:precision_gear",
+    "mechanica:rubber",
+    "mechanica:strong_glue",
+    "mechanica:valve",
+    "mechanica:valve_body",
+    "mechanica:steel_rod",
+    "mechanica:iron_plate",
+    "mechanica:steel_plate",
+    "mechanica:copper_wire",
+    "mechanica:hydraulic_oil",
+    "mechanica:track_pin",
+    "mechanica:track_link"
+  ]
+}

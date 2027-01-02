@@ -45,6 +45,17 @@ public final class Crafting {
                 add(Set.of(MELT + text(o, "material"), text(o, "mold"), "mechanica:casting_table"), text(o, "output")));
         read(OWN.resolve("heat_treatment")).forEach((name, o) -> add(Set.of(text(o, "input"), "mechanica:heat_treater"), text(o, "output")));
         read(OWN.resolve("exo_station")).forEach((name, o) -> station(o));
+        read(OWN.resolve("backpack_station")).forEach((name, o) -> backpack(o));
+    }
+
+    /** Estacao de montagem da mochila: as etapas, a estacao, um motor e, para evoluir, a propria mochila. */
+    private void backpack(Map<String, Object> o) {
+        Set<String> in = new HashSet<>(Set.of("mechanica:backpack_station", "mechanica:fuel_engine"));
+        if (((Number) o.get("from")).intValue() > 0) {
+            in.add("mechanica:mechanical_backpack");
+        }
+        Json.list(o.get("stages")).forEach(st -> Json.list(Json.object(st).get("inputs")).forEach(i -> in.add(text(Json.object(i), "item"))));
+        add(in, "mechanica:mechanical_backpack");
     }
 
     /** Estacao de engenharia: todas as etapas, a estacao, um motor e, para evoluir, a propria peca. */

@@ -31,7 +31,11 @@ public final class ExoArmorClient {
         modBus.addListener(ExoArmorClient::extensions);
         modBus.addListener((EntityRenderersEvent.AddLayers e) -> MODELS.clear()); // recarga de recursos: assa de novo
         modBus.addListener((net.neoforged.neoforge.client.event.RegisterMenuScreensEvent e) ->
-                e.register(com.mechanica.registry.ModMenus.EXO_STATION.get(), ExoStationScreen::new));
+{
+            e.register(com.mechanica.registry.ModMenus.EXO_STATION.get(), ExoStationScreen::new);
+            e.register(com.mechanica.registry.ModMenus.BACKPACK.get(), com.mechanica.client.backpack.BackpackScreen::new);
+            e.register(com.mechanica.registry.ModMenus.BACKPACK_STATION.get(), com.mechanica.client.backpack.BackpackStationScreen::new);
+        });
     }
 
     private static void layers(EntityRenderersEvent.RegisterLayerDefinitions event) {

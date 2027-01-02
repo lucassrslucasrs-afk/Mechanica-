@@ -265,7 +265,8 @@ public final class ExoEvents {
     static double carriedKg(Player player, Map<ExoPiece, ExoCondition> worn, com.mechanica.exoarmor.modules.ExoLoadout loadout) {
         ItemStack chest = ExoStacks.wornChest(player);
         ExoCell cell = chest.isEmpty() ? null : ExoStacks.cell(chest);
-        return ExoWear.BODY_KG + worn.keySet().stream().mapToDouble(ExoPiece::massKg).sum() + (cell == null ? 0.0 : cell.massKg()) + loadout.massKg();
+        return ExoWear.BODY_KG + worn.keySet().stream().mapToDouble(ExoPiece::massKg).sum() + (cell == null ? 0.0 : cell.massKg()) + loadout.massKg()
+                + com.mechanica.backpack.minecraft.BackpackEquipment.massKg(chest);
     }
 
     /** A eletronica esta ligada e acima da reserva do perfil: o que os propulsores precisam. Le o ultimo passo, no cliente tambem. */
@@ -291,7 +292,8 @@ public final class ExoEvents {
             worn = ExoStacks.worn(player);
         }
         // a bateria pesa nas costas; o suporte reforcado passa metade para a estrutura
-        double backKg = (cell == null ? 0.0 : cell.massKg() * (loadout.heavyBattery() ? 0.5 : 1.0)) + loadout.massKg();
+        double backKg = (cell == null ? 0.0 : cell.massKg() * (loadout.heavyBattery() ? 0.5 : 1.0)) + loadout.massKg()
+                + com.mechanica.backpack.minecraft.BackpackEquipment.massKg(chest); // a mochila e o que tem dentro
         Vec3 now = player.position();
         Vec3 before = LAST.put(player, now);
         if (before != null && player.onGround() && before.y - now.y > 0.0 && before.y - now.y < 4.0 && (worn.containsKey(ExoPiece.LEGGINGS) || worn.containsKey(ExoPiece.BOOTS))) {

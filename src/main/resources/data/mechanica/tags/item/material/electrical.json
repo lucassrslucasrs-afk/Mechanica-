@@ -3,6 +3,7 @@
     "mechanica:copper_wire",
     "mechanica:copper_coil",
     "mechanica:exo_quantum_cell",
-    "mechanica:solar_cell"
+    "mechanica:solar_cell",
+    "mechanica:backpack_control_panel"
   ]
 }

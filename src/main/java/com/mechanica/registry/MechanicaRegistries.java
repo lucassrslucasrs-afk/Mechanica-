@@ -65,6 +65,7 @@ public final class MechanicaRegistries {
 
     /** Estacao de engenharia da exoarmadura: registry de DATAPACK (data/<ns>/mechanica/exo_station). */
     public static final ResourceKey<Registry<com.mechanica.exoarmor.crafting.ExoBlueprint>> EXO_STATION_KEY = ResourceKey.createRegistryKey(Ids.id("exo_station"));
+    public static final ResourceKey<Registry<com.mechanica.backpack.station.BackpackBlueprint>> BACKPACK_STATION_KEY = ResourceKey.createRegistryKey(Ids.id("backpack_station"));
 
     // sync(true): sincroniza ids inteiros com clientes (necessario para rede). Ver docs de RegistryBuilder.
     public static final Registry<EnergyType> ENERGY_TYPES =
@@ -96,6 +97,7 @@ public final class MechanicaRegistries {
         event.dataPackRegistry(CASTING_KEY, MetallurgyCodecs.CASTING, MetallurgyCodecs.CASTING);
         event.dataPackRegistry(TREATMENT_KEY, MetallurgyCodecs.TREATMENT, MetallurgyCodecs.TREATMENT);
         event.dataPackRegistry(EXO_STATION_KEY, com.mechanica.exoarmor.crafting.ExoBlueprintCodecs.CODEC, com.mechanica.exoarmor.crafting.ExoBlueprintCodecs.CODEC);
+        event.dataPackRegistry(BACKPACK_STATION_KEY, com.mechanica.backpack.station.BackpackBlueprint.CODEC, com.mechanica.backpack.station.BackpackBlueprint.CODEC);
     }
 
     /** Registry de materiais do mundo/servidor atual. */

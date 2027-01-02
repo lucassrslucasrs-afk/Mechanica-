@@ -90,7 +90,12 @@
     "mechanica:turbine_module",
     "mechanica:cooling_module",
     "mechanica:bearing_module",
-    "mechanica:drive_module"
+    "mechanica:drive_module",
+    "mechanica:backpack_station",
+    "mechanica:mechanical_backpack",
+    "mechanica:backpack_frame",
+    "mechanica:backpack_compartment",
+    "mechanica:backpack_control_panel"
    ]
   },
   {

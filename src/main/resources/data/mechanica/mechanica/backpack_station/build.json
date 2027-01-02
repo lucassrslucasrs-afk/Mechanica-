@@ -1,0 +1,52 @@
+{
+  "from": 0,
+  "to": 1,
+  "stages": [
+    {
+      "name": "structure",
+      "inputs": [
+        {
+          "item": "mechanica:backpack_frame",
+          "count": 1
+        },
+        {
+          "item": "mechanica:steel_rod",
+          "count": 2
+        }
+      ],
+      "energy_j": 20000.0
+    },
+    {
+      "name": "storage",
+      "inputs": [
+        {
+          "item": "mechanica:backpack_compartment",
+          "count": 3
+        },
+        {
+          "item": "mechanica:iron_plate",
+          "count": 2
+        }
+      ],
+      "energy_j": 25000.0
+    },
+    {
+      "name": "harness",
+      "inputs": [
+        {
+          "item": "minecraft:leather",
+          "count": 4
+        },
+        {
+          "item": "mechanica:rubber",
+          "count": 2
+        },
+        {
+          "item": "minecraft:iron_ingot",
+          "count": 1
+        }
+      ],
+      "energy_j": 10000.0
+    }
+  ]
+}

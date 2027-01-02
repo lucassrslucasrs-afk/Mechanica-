@@ -1,0 +1,42 @@
+{
+  "from": 4,
+  "to": 5,
+  "stages": [
+    {
+      "name": "experimental",
+      "inputs": [
+        {
+          "item": "mechanica:plasma_core",
+          "count": 1
+        },
+        {
+          "item": "mechanica:aether_rod",
+          "count": 2
+        },
+        {
+          "item": "mechanica:flux_cell",
+          "count": 1
+        }
+      ],
+      "energy_j": 300000.0
+    },
+    {
+      "name": "calibration",
+      "inputs": [
+        {
+          "item": "minecraft:amethyst_shard",
+          "count": 4
+        },
+        {
+          "item": "minecraft:ender_pearl",
+          "count": 2
+        },
+        {
+          "item": "mechanica:zenithium_ingot",
+          "count": 1
+        }
+      ],
+      "energy_j": 120000.0
+    }
+  ]
+}

@@ -14,7 +14,7 @@ public final class ExoBlueprintCodecs {
     private static final Codec<ExoBlueprint.Ingredient> INGREDIENT = RecordCodecBuilder.create(i -> i.group(
             Codec.STRING.fieldOf("item").forGetter(ExoBlueprint.Ingredient::item),
             Codec.INT.fieldOf("count").forGetter(ExoBlueprint.Ingredient::count)).apply(i, ExoBlueprint.Ingredient::new));
-    private static final Codec<ExoBlueprint.Stage> STAGE = RecordCodecBuilder.create(i -> i.group(
+    public static final Codec<ExoBlueprint.Stage> STAGE = RecordCodecBuilder.create(i -> i.group(
             Codec.STRING.fieldOf("name").forGetter(ExoBlueprint.Stage::name),
             INGREDIENT.listOf().fieldOf("inputs").forGetter(ExoBlueprint.Stage::inputs),
             Codec.DOUBLE.fieldOf("energy_j").forGetter(ExoBlueprint.Stage::energyJoules)).apply(i, ExoBlueprint.Stage::new));

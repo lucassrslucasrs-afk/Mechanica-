@@ -1,0 +1,34 @@
+{
+  "from": 3,
+  "to": 4,
+  "stages": [
+    {
+      "name": "plates",
+      "inputs": [
+        {
+          "item": "mechanica:zenithium_plate",
+          "count": 3
+        }
+      ],
+      "energy_j": 180000.0
+    },
+    {
+      "name": "electrics",
+      "inputs": [
+        {
+          "item": "mechanica:high_strength_coil",
+          "count": 1
+        },
+        {
+          "item": "mechanica:industrial_coil",
+          "count": 1
+        },
+        {
+          "item": "minecraft:diamond",
+          "count": 1
+        }
+      ],
+      "energy_j": 150000.0
+    }
+  ]
+}

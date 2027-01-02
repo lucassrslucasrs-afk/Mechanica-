@@ -15,4 +15,12 @@ public final class ModMenus {
     /** Estacao de engenharia da exoarmadura. */
     public static final net.neoforged.neoforge.registries.DeferredHolder<MenuType<?>, MenuType<com.mechanica.exoarmor.crafting.ExoStationMenu>> EXO_STATION =
             REGISTER.register("exo_station", () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create(com.mechanica.exoarmor.crafting.ExoStationMenu::new));
+
+    /** Mochila Mecanica montada no peitoral. */
+    public static final net.neoforged.neoforge.registries.DeferredHolder<MenuType<?>, MenuType<com.mechanica.backpack.minecraft.BackpackMenu>> BACKPACK =
+            REGISTER.register("backpack", () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create(com.mechanica.backpack.minecraft.BackpackMenu::new));
+
+    /** Estacao de Montagem Mecanica. */
+    public static final net.neoforged.neoforge.registries.DeferredHolder<MenuType<?>, MenuType<com.mechanica.backpack.station.BackpackStationMenu>> BACKPACK_STATION =
+            REGISTER.register("backpack_station", () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create(com.mechanica.backpack.station.BackpackStationMenu::new));
 }

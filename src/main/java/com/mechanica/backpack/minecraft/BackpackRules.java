@@ -1,0 +1,59 @@
+package com.mechanica.backpack.minecraft;
+
+import com.mechanica.backpack.BackpackGeneration;
+import com.mechanica.backpack.BackpackLayout;
+import com.mechanica.registry.Ids;
+import com.mechanica.registry.ModDataComponents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.neoforged.neoforge.capabilities.Capabilities;
+
+/**
+ * O que cada espaco aceita. Os compartimentos seguem as tags {@code mechanica:backpack/<compartimento>} (pacotes de dados podem
+ * ampliar) e mais uma regra natural: combustivel e o que queima, agua e o que guarda fluido, energia e o que guarda energia,
+ * ferramenta e o que tem durabilidade. Nenhum espaco aceita outra mochila, solta ou montada num peitoral.
+ */
+public final class BackpackRules {
+    private BackpackRules() {}
+
+    public static final TagKey<Item> UPGRADES = tag("upgrades");
+
+    public static TagKey<Item> tag(String name) {
+        return TagKey.create(Registries.ITEM, Ids.id("backpack/" + name));
+    }
+
+    /** Leva uma mochila dentro (a mochila solta ou um peitoral com ela montada). */
+    public static boolean carriesBackpack(ItemStack s) {
+        return s.getItem() instanceof BackpackItem || s.has(ModDataComponents.BACKPACK.get());
+    }
+
+    public static boolean accepts(int slot, ItemStack s, BackpackGeneration gen) {
+        if (s.isEmpty()) {
+            return true;
+        }
+        if (carriesBackpack(s)) {
+            return false;
+        }
+        return switch (BackpackLayout.kind(slot)) {
+            case MAIN -> true;
+            case SIDE -> fits(BackpackLayout.compartment(slot), s);
+            case UPGRADE -> BackpackLayout.unlocked(slot, gen) && s.is(UPGRADES);
+        };
+    }
+
+    public static boolean fits(BackpackLayout.Compartment c, ItemStack s) {
+        if (s.is(tag(c.id()))) {
+            return true;
+        }
+        return switch (c) {
+            case FUEL -> s.getBurnTime(RecipeType.SMELTING) > 0;
+            case WATER -> s.getCapability(Capabilities.FluidHandler.ITEM) != null;
+            case ENERGY -> s.getCapability(Capabilities.EnergyStorage.ITEM) != null;
+            case TOOLS -> s.isDamageableItem() && s.getMaxStackSize() == 1;
+            case SPARES -> false;
+        };
+    }
+}

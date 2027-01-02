@@ -343,6 +343,7 @@
     "mechanica:thin_cable",
     "mechanica:high_voltage_cable",
     "mechanica:armored_cable",
-    "mechanica:signal_cable"
+    "mechanica:signal_cable",
+    "mechanica:backpack_station"
   ]
 }

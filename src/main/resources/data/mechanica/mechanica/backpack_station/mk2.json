@@ -1,0 +1,52 @@
+{
+  "from": 1,
+  "to": 2,
+  "stages": [
+    {
+      "name": "electrics",
+      "inputs": [
+        {
+          "item": "mechanica:copper_wire",
+          "count": 6
+        },
+        {
+          "item": "mechanica:copper_coil",
+          "count": 1
+        },
+        {
+          "item": "mechanica:steel_plate",
+          "count": 2
+        }
+      ],
+      "energy_j": 40000.0
+    },
+    {
+      "name": "control",
+      "inputs": [
+        {
+          "item": "mechanica:backpack_control_panel",
+          "count": 1
+        },
+        {
+          "item": "minecraft:redstone",
+          "count": 2
+        }
+      ],
+      "energy_j": 30000.0
+    },
+    {
+      "name": "calibration",
+      "inputs": [
+        {
+          "item": "minecraft:quartz",
+          "count": 1
+        },
+        {
+          "item": "minecraft:redstone",
+          "count": 2
+        }
+      ],
+      "energy_j": 15000.0
+    }
+  ]
+}

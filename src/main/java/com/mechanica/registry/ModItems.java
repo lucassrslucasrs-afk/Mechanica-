@@ -65,6 +65,7 @@ public final class ModItems {
     static {
         com.mechanica.decoration.DecoBlocks.registerItems(REGISTER);
         com.mechanica.exoarmor.equipment.ExoItems.init();
+        com.mechanica.backpack.minecraft.BackpackItems.init();
         REGISTER.registerSimpleBlockItem(ModBlocks.HAND_CRANK);
         REGISTER.registerSimpleBlockItem(ModBlocks.WATER_WHEEL);
         REGISTER.registerSimpleBlockItem(ModBlocks.LARGE_WATER_WHEEL);
@@ -190,6 +191,7 @@ public final class ModItems {
         REGISTER.registerSimpleBlockItem(ModBlocks.FLUID_PUMP);
         REGISTER.registerSimpleBlockItem(ModBlocks.EXO_CHARGER);
         REGISTER.registerSimpleBlockItem(ModBlocks.EXO_STATION);
+        REGISTER.registerSimpleBlockItem(ModBlocks.BACKPACK_STATION);
         REGISTER.registerSimpleBlockItem(ModBlocks.STEAM_PIPE);
         REGISTER.registerSimpleBlockItem(ModBlocks.BOILER);
         REGISTER.registerSimpleBlockItem(ModBlocks.STEAM_TURBINE);

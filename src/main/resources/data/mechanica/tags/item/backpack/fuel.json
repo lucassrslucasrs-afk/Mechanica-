@@ -1,0 +1,10 @@
+{
+  "values": [
+    "mechanica:diesel_canister",
+    "mechanica:gasoline_canister",
+    "mechanica:biofuel_canister",
+    "mechanica:fuel_briquette",
+    "mechanica:hydrogen_cylinder",
+    "mechanica:coal_dust"
+  ]
+}

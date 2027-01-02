@@ -80,6 +80,9 @@
     "mechanica:exo_part_controllers",
     "mechanica:exo_part_soles",
     "mechanica:exo_part_contact_sensors",
-    "mechanica:exo_part_aux_thrusters"
+    "mechanica:exo_part_aux_thrusters",
+    "mechanica:backpack_frame",
+    "mechanica:backpack_compartment",
+    "mechanica:mechanical_backpack"
   ]
 }

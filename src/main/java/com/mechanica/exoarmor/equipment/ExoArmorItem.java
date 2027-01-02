@@ -49,6 +49,16 @@ public class ExoArmorItem extends ArmorItem {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        if (piece == ExoPiece.CHESTPLATE && player.isShiftKeyDown() && stack.has(com.mechanica.registry.ModDataComponents.BACKPACK.get())) { // a mochila por fora de tudo
+            if (!level.isClientSide) {
+                ItemStack pack = com.mechanica.backpack.minecraft.BackpackEquipment.unmount(stack);
+                if (!player.getInventory().add(pack)) {
+                    player.drop(pack, false);
+                }
+                level.playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 1.0F, 0.8F);
+            }
+            return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+        }
         if (piece == ExoPiece.CHESTPLATE && player.isShiftKeyDown() && ExoStacks.cell(stack) != null) {
             if (!level.isClientSide) {
                 ItemStack battery = ExoBatteries.unpack(ExoStacks.cell(stack));
@@ -128,6 +138,10 @@ public class ExoArmorItem extends ArmorItem {
             ExoCondition arms = ExoStacks.arms(stack);
             tooltip.add(arms == null ? Component.translatable("exoarmor.mechanica.no_arms").withStyle(ChatFormatting.DARK_GRAY)
                     : Component.translatable("exoarmor.mechanica.arms", Math.round(arms.integrity() * 100), Math.round(arms.mechanism() * 100)).withStyle(ChatFormatting.GRAY));
+            com.mechanica.backpack.minecraft.BackpackData pack = stack.get(com.mechanica.registry.ModDataComponents.BACKPACK.get());
+            if (pack != null) {
+                tooltip.add(Component.translatable("backpack.mechanica.tip.mounted", pack.gen().label(), pack.used(), Math.round(pack.massKg())).withStyle(ChatFormatting.GRAY));
+            }
             ExoCell cell = ExoStacks.cell(stack);
             tooltip.add(cell == null ? Component.translatable("exoarmor.mechanica.no_battery").withStyle(ChatFormatting.DARK_GRAY)
                     : Component.translatable("exoarmor.mechanica.battery", Component.translatable("block.mechanica." + com.mechanica.electrical.minecraft.BatteryBlock.id(cell.tier())),

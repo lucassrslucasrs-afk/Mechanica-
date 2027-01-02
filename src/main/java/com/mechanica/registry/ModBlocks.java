@@ -186,6 +186,8 @@ public final class ModBlocks {
             com.mechanica.exoarmor.crafting.ExoChargerBlock::new, transmission());
     public static final DeferredBlock<com.mechanica.exoarmor.crafting.ExoStationBlock> EXO_STATION = REGISTER.registerBlock("exo_station",
             com.mechanica.exoarmor.crafting.ExoStationBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops());
+    public static final DeferredBlock<com.mechanica.backpack.station.BackpackStationBlock> BACKPACK_STATION = REGISTER.registerBlock("backpack_station",
+            com.mechanica.backpack.station.BackpackStationBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops());
     public static final DeferredBlock<SteamPipeBlock> STEAM_PIPE = REGISTER.registerBlock("steam_pipe", SteamPipeBlock::new, transmission());
     public static final DeferredBlock<BoilerBlock> BOILER = REGISTER.registerBlock("boiler", BoilerBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops()

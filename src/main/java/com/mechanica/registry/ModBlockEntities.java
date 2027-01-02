@@ -102,6 +102,8 @@ public final class ModBlockEntities {
             () -> BlockEntityType.Builder.of(com.mechanica.structures.minecraft.WinchBlockEntity::new, ModBlocks.WINCH.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.mechanica.exoarmor.crafting.ExoChargerBlockEntity>> EXO_CHARGER = REGISTER.register("exo_charger",
             () -> BlockEntityType.Builder.of(com.mechanica.exoarmor.crafting.ExoChargerBlockEntity::new, ModBlocks.EXO_CHARGER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.mechanica.backpack.station.BackpackStationBlockEntity>> BACKPACK_STATION = REGISTER.register("backpack_station",
+            () -> BlockEntityType.Builder.of(com.mechanica.backpack.station.BackpackStationBlockEntity::new, ModBlocks.BACKPACK_STATION.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.mechanica.exoarmor.crafting.ExoStationBlockEntity>> EXO_STATION = REGISTER.register("exo_station",
             () -> BlockEntityType.Builder.of(com.mechanica.exoarmor.crafting.ExoStationBlockEntity::new, ModBlocks.EXO_STATION.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FluidPumpBlockEntity>> FLUID_PUMP = REGISTER.register("fluid_pump",
