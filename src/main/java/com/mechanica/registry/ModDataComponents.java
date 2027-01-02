@@ -110,4 +110,9 @@ public final class ModDataComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.mechanica.backpack.minecraft.BackpackCodecs.Status>> BACKPACK_STATUS = REGISTER.register("backpack_status",
             () -> DataComponentType.<com.mechanica.backpack.minecraft.BackpackCodecs.Status>builder().persistent(com.mechanica.backpack.minecraft.BackpackCodecs.STATUS)
                     .networkSynchronized(com.mechanica.backpack.minecraft.BackpackCodecs.STATUS_STREAM).build());
+
+    /** Estado e escolhas de um modulo de propulsao da mochila. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.mechanica.backpack.minecraft.BackpackModuleData>> BACKPACK_MODULE = REGISTER.register("backpack_module",
+            () -> DataComponentType.<com.mechanica.backpack.minecraft.BackpackModuleData>builder().persistent(com.mechanica.backpack.minecraft.BackpackModuleData.CODEC)
+                    .networkSynchronized(com.mechanica.backpack.minecraft.BackpackModuleData.STREAM_CODEC).build());
 }

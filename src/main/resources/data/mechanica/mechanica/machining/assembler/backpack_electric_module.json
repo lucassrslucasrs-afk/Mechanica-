@@ -1,0 +1,29 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:jet_fan",
+      "count": 2
+    },
+    {
+      "item": "mechanica:stator",
+      "count": 2
+    },
+    {
+      "item": "mechanica:motor_controller",
+      "count": 1
+    },
+    {
+      "item": "mechanica:copper_wire",
+      "count": 8
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:backpack_electric_module",
+      "count": 1
+    }
+  ],
+  "energy_j": 90000.0,
+  "tolerance_mm": 0.2
+}

@@ -55,7 +55,8 @@ public final class BackpackRules {
             return false;
         }
         for (int i = BackpackLayout.FIRST_UPGRADE; i < BackpackLayout.SIZE; i++) {
-            if (i != slot && c.getItem(i).is(s.getItem())) {
+            // um item unico de cada, e um so modulo de propulsao de qualquer tipo
+            if (i != slot && (c.getItem(i).is(s.getItem()) || s.getItem() instanceof BackpackPropulsionItem && c.getItem(i).getItem() instanceof BackpackPropulsionItem)) {
                 return true;
             }
         }

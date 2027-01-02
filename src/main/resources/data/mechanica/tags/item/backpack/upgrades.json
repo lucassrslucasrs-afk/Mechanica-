@@ -2,6 +2,10 @@
   "values": [
     "mechanica:backpack_lantern",
     "mechanica:backpack_magnetizer",
-    "mechanica:backpack_aux_battery"
+    "mechanica:backpack_aux_battery",
+    "mechanica:backpack_steam_module",
+    "mechanica:backpack_electric_module",
+    "mechanica:backpack_fuel_module",
+    "mechanica:backpack_hybrid_module"
   ]
 }

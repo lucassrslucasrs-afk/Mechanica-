@@ -29,6 +29,19 @@ public final class BackpackItems {
         }
     }
 
+    private static final java.util.Map<com.mechanica.backpack.propulsion.PropulsionKind, DeferredItem<BackpackPropulsionItem>> MODULES =
+            new java.util.EnumMap<>(com.mechanica.backpack.propulsion.PropulsionKind.class);
+
+    static {
+        for (com.mechanica.backpack.propulsion.PropulsionKind k : com.mechanica.backpack.propulsion.PropulsionKind.values()) {
+            MODULES.put(k, ModItems.REGISTER.registerItem(k.id(), p -> new BackpackPropulsionItem(k, p), new Item.Properties()));
+        }
+    }
+
+    public static BackpackPropulsionItem module(com.mechanica.backpack.propulsion.PropulsionKind k) {
+        return MODULES.get(k).get();
+    }
+
     public static BackpackBatteryItem cell(com.mechanica.backpack.energy.BackpackCell c) {
         return CELLS.get(c).get();
     }

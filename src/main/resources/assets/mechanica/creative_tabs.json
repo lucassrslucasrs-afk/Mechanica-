@@ -93,6 +93,7 @@
     "mechanica:drive_module",
     "mechanica:backpack_station",
     "mechanica:mechanical_backpack",
+    "mechanica:backpack_steam_module",
     "mechanica:backpack_frame",
     "mechanica:backpack_compartment",
     "mechanica:backpack_control_panel"
@@ -189,6 +190,8 @@
     "mechanica:backpack_aux_battery",
     "mechanica:backpack_lantern",
     "mechanica:backpack_magnetizer",
+    "mechanica:backpack_electric_module",
+    "mechanica:backpack_fuel_module",
     "mechanica:backpack_charger",
     "mechanica:conveyor",
     "mechanica:item_elevator",
@@ -210,7 +213,8 @@
     "mechanica:freight_crate",
     "mechanica:coal_lode",
     "mechanica:copper_lode",
-    "mechanica:iron_lode"
+    "mechanica:iron_lode",
+    "mechanica:backpack_hybrid_module"
    ]
   },
   {

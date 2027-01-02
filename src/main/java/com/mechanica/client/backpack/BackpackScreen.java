@@ -107,10 +107,35 @@ public final class BackpackScreen extends AbstractContainerScreen<BackpackMenu> 
         addRenderableWidget(down);
         addRenderableWidget(up);
         addRenderableWidget(Button.builder(t(s.magnetFirst() ? "first.magnet" : "first.lantern"), b -> click(BackpackMenu.PRIORITY)).bounds(x, y + 72, 90, 14).build());
+        ItemStack module = module();
+        if (!module.isEmpty()) {
+            var md = com.mechanica.backpack.minecraft.BackpackPropulsionItem.data(module);
+            boolean hybrid = ((com.mechanica.backpack.minecraft.BackpackPropulsionItem) module.getItem()).kind() == com.mechanica.backpack.propulsion.PropulsionKind.HYBRID;
+            addRenderableWidget(Button.builder(t(md.enabled() ? "thrust.on" : "thrust.off"), b -> click(BackpackMenu.THRUST_TOGGLE)).bounds(x, y + 100, hybrid ? 40 : 56, 14).build());
+            addRenderableWidget(Button.builder(Component.literal(md.intensity() + "%"), b -> click(BackpackMenu.THRUST_INTENSITY)).bounds(x + (hybrid ? 42 : 58), y + 100, 32, 14).build());
+            if (hybrid) {
+                addRenderableWidget(Button.builder(Component.literal(md.electricFirst() ? "⚡" : "🔥"), b -> click(BackpackMenu.THRUST_PRIMARY)).bounds(x + 76, y + 100, 14, 14).build());
+            }
+        }
+    }
+
+    private ItemStack module() {
+        for (int i = BackpackLayout.FIRST_UPGRADE; i < BackpackLayout.SIZE; i++) {
+            ItemStack st = menu.slots.get(i).getItem();
+            if (st.getItem() instanceof com.mechanica.backpack.minecraft.BackpackPropulsionItem && menu.slots.get(i).isActive()) {
+                return st;
+            }
+        }
+        return ItemStack.EMPTY;
     }
 
     private String signature() {
         StringBuilder b = new StringBuilder().append(settings()).append(menu.generation());
+        ItemStack m = module();
+        if (!m.isEmpty()) {
+            var md = com.mechanica.backpack.minecraft.BackpackPropulsionItem.data(m);
+            b.append(md.enabled()).append(md.intensity()).append(md.electricFirst());
+        }
         for (int i = BackpackLayout.FIRST_UPGRADE; i < BackpackLayout.SIZE; i++) {
             b.append(menu.slots.get(i).getItem().getItem());
         }
@@ -237,6 +262,11 @@ public final class BackpackScreen extends AbstractContainerScreen<BackpackMenu> 
         Component r = t("radius", s.magnetRadius());
         g.drawString(font, r, x + 45 - font.width(r) / 2, 131, TEXT, false);
         g.drawString(font, t("priority"), x - 1, 146, TEXT, false);
+        ItemStack module = module();
+        if (!module.isEmpty()) {
+            var kind = ((com.mechanica.backpack.minecraft.BackpackPropulsionItem) module.getItem()).kind();
+            g.drawString(font, Component.translatable("backpack.mechanica.thrust.kind." + kind.name().toLowerCase(java.util.Locale.ROOT)), x - 1, 174, BRASS, false);
+        }
     }
 
     private static String kj(float j) {

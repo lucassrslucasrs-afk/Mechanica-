@@ -189,6 +189,27 @@ def charger_side():
     t.px(7, 12, COPPER[4])
     return t
 
+def module(kind):
+    k = {'o': DARK[0], 'd': DARK[2], 'D': DARK[3], 's': STEEL[1], 'S': STEEL[2], 'L': STEEL[3], 'W': STEEL[4],
+         'c': COPPER[1], 'C': COPPER[2], 'K': COPPER[3], 'b': BRASS[2], 'B': BRASS[3], 'f': FIRE[2], 'F': FIRE[3],
+         'e': BLUE[3], 'E': BLUE[4], 'g': GLOW[3], 'r': RED[3], 'z': ramp('1c1530 2e2350 463a78 6a5aa8 a596dc')[3]}
+    rows = {
+        'steam': ['................', '.....oooooo.....', '....oKKKKKCo....', '...oKCCCCCCco...', '...oCCbBBCCco...', '...oCCBrBCCco...',
+                  '...oCCbBBCCco...', '...occccccccо...', '..ooSoooooSoo...', '..oKSo....oSKo..', '..oCSo....oSCo..', '..oCSo....oSCo..',
+                  '.oLLLLo..oLLLLo.', '.oSddSo..oSddSo.', '.ooooo....ooooo.', '................'],
+        'electric': ['................', '..oooooo.oooooo.', '.oLSSSSooLSSSSo.', '.oSeddeSoSeddeSo', '.oSdEEdSoSdEEdSo', '.oSdEEdSoSdEEdSo',
+                     '.oSeddeSoSeddeSo', '.oSSSSSooSSSSSo.', '..oooooooooooo..', '....oSgSSgSo....', '....oSSSSSSo....', '....ocKKKKco....',
+                     '.....occcco.....', '......oooo......', '................', '................'],
+        'fuel': ['................', '...oooooooo.....', '..oLLLLLLLSo....', '.oLSSdDDSSSSo...', '.oSSdDDdSSSSSo..', '.oSSdDDdSSSSSSoo',
+                 '.oSSdDDdSSSSSSod', '.oSSdDDdSSSSSSoo', '.oSSdDDSSSSSSo..', '..oSSSSSSSSSo...', '...oooooooooFf..', '...........FfF..',
+                 '............f...', '................', '................', '................'],
+        'hybrid': ['................', '..oooooo.ooooo..', '.oLSSSSooLLLSSo.', '.oSeddeSoSdDDSSo', '.oSdEEdSoSdDDdSoo', '.oSdEEdSoSdDDdSSod',
+                   '.oSeddeSoSdDDSSoo', '.oSSSSSooSSSSSo..', '..oooooooooooo..', '....ozSSSSzo....', '....oSSgSSSo....', '....ozzzzzzo.Ff.',
+                   '.....oooooo..fF.', '..............f.', '................', '................'],
+    }[kind]
+    rows = [r.replace('о', 'o')[:16].ljust(16, '.') for r in rows]
+    return Tex().art(0, 0, rows, k)
+
 def screen():
     t = Tex()
     for y in range(16):
@@ -234,6 +255,10 @@ if __name__ == '__main__':
         json.dump({'parent': 'minecraft:item/generated', 'textures': {'layer0': f'mechanica:item/{name}'}}, open(f'{ASSETS}/models/item/{name}.json', 'w'))
     for name, tex in (('backpack_lantern', lantern()), ('backpack_magnetizer', magnetizer())):
         tex.im.save(f'{ASSETS}/textures/item/{name}.png')
+        json.dump({'parent': 'minecraft:item/generated', 'textures': {'layer0': f'mechanica:item/{name}'}}, open(f'{ASSETS}/models/item/{name}.json', 'w'))
+    for kind in ('steam', 'electric', 'fuel', 'hybrid'):
+        name = f'backpack_{kind}_module'
+        module(kind).im.save(f'{ASSETS}/textures/item/{name}.png')
         json.dump({'parent': 'minecraft:item/generated', 'textures': {'layer0': f'mechanica:item/{name}'}}, open(f'{ASSETS}/models/item/{name}.json', 'w'))
     charger_top().im.save(f'{ASSETS}/textures/block/backpack_charger_top.png')
     charger_side().im.save(f'{ASSETS}/textures/block/backpack_charger_side.png')

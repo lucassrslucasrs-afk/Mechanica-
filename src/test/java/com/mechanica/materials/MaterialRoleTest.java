@@ -95,7 +95,7 @@ class MaterialRoleTest {
         }
         out.computeIfAbsent("mechanica:exo_quantum_cell", k -> new TreeSet<>()).add("montar no peitoral MK-IV"); // bateria, vai direto no peitoral
         out.computeIfAbsent("mechanica:mechanical_backpack", k -> new TreeSet<>()).add("montar nas costas do peitoral"); // vai direto no peitoral vestido
-        for (String part : List.of("backpack_battery_primitive", "backpack_battery_industrial", "backpack_battery_advanced", "backpack_battery_high_density", "backpack_battery_quantum", "backpack_aux_battery", "backpack_lantern", "backpack_magnetizer")) {
+        for (String part : List.of("backpack_steam_module", "backpack_electric_module", "backpack_fuel_module", "backpack_hybrid_module", "backpack_battery_primitive", "backpack_battery_industrial", "backpack_battery_advanced", "backpack_battery_high_density", "backpack_battery_quantum", "backpack_aux_battery", "backpack_lantern", "backpack_magnetizer")) {
             out.computeIfAbsent("mechanica:" + part, k -> new TreeSet<>()).add("instalar na mochila: " + part); // vai direto nos espacos da mochila
         }
         for (com.mechanica.exoarmor.modules.ExoModule m : com.mechanica.exoarmor.modules.ExoModule.values()) {

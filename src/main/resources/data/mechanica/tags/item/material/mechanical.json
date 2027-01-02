@@ -83,6 +83,10 @@
     "mechanica:exo_part_aux_thrusters",
     "mechanica:backpack_frame",
     "mechanica:backpack_compartment",
-    "mechanica:mechanical_backpack"
+    "mechanica:mechanical_backpack",
+    "mechanica:backpack_steam_module",
+    "mechanica:backpack_electric_module",
+    "mechanica:backpack_fuel_module",
+    "mechanica:backpack_hybrid_module"
   ]
 }

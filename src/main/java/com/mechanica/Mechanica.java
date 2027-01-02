@@ -55,6 +55,7 @@ public final class Mechanica {
         com.mechanica.exoarmor.equipment.ExoEvents.register();
         com.mechanica.backpack.minecraft.BackpackPower.register();
         modEventBus.addListener(com.mechanica.exoarmor.equipment.ExoNetwork::register);
+        modEventBus.addListener(com.mechanica.backpack.minecraft.BackpackNetwork::register);
         modEventBus.addListener(this::commonSetup);
         LOGGER.info("[{}] Construtor comum executado ({} sistema(s) registrado(s))",
                 MechanicaConstants.MOD_ID, SYSTEMS.size());

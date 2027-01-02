@@ -108,6 +108,36 @@ public final class BackpackGrid {
         return new Step(charges, auxCharge, mask, watts, overload);
     }
 
+    /**
+     * Cobra (ou devolve, se negativo) uma energia ja usada: a propulsao gasta tick a tick e acerta aqui. Tira das normais na
+     * proporcao da carga e o que faltar da auxiliar; devolvido, entra nas normais na proporcao do espaco livre.
+     *
+     * @return as cargas novas, na ordem, com a auxiliar por ultimo (se houver)
+     */
+    public static List<Double> drain(List<Cell> pool, Cell aux, double joules) {
+        List<Double> out = new ArrayList<>(pool.size() + 1);
+        double[] take = new double[pool.size()];
+        if (joules > 0.0) {
+            take = share(pool, joules, 1.0e9);
+        } else if (joules < 0.0) {
+            double room = 0.0;
+            for (Cell c : pool) {
+                room += c.type().capacity() - c.charge();
+            }
+            for (int i = 0; i < pool.size() && room > 0.0; i++) {
+                take[i] = joules * (pool.get(i).type().capacity() - pool.get(i).charge()) / room; // negativo: entra carga
+            }
+        }
+        for (int i = 0; i < pool.size(); i++) {
+            out.add(Math.clamp(pool.get(i).charge() - take[i], 0.0, pool.get(i).type().capacity()));
+        }
+        if (aux != null) {
+            double left = joules > 0.0 ? joules - sum(take) : 0.0;
+            out.add(Math.max(0.0, aux.charge() - left));
+        }
+        return out;
+    }
+
     private static List<Cell> cellsWith(List<Cell> pool, List<Double> charges) {
         List<Cell> out = new ArrayList<>(pool.size());
         for (int i = 0; i < pool.size(); i++) {

@@ -114,6 +114,9 @@ public final class BackpackMenu extends AbstractContainerMenu {
     public static final int RADIUS_DOWN = 3;
     public static final int RADIUS_UP = 4;
     public static final int PRIORITY = 5;
+    public static final int THRUST_TOGGLE = 6;
+    public static final int THRUST_INTENSITY = 7;
+    public static final int THRUST_PRIMARY = 8;
 
     /** Botoes do painel eletrico: conferidos e gravados no servidor, na mochila montada. */
     @Override
@@ -122,6 +125,20 @@ public final class BackpackMenu extends AbstractContainerMenu {
             return false;
         }
         ItemStack holder = inv.holder();
+        if (id >= THRUST_TOGGLE && id <= THRUST_PRIMARY) { // escolhas do modulo de propulsao ficam no modulo
+            for (int i = BackpackLayout.FIRST_UPGRADE; i < BackpackLayout.SIZE; i++) {
+                ItemStack m = inv.getItem(i);
+                if (m.getItem() instanceof BackpackPropulsionItem) {
+                    BackpackModuleData md = BackpackPropulsionItem.data(m);
+                    ItemStack copy = m.copy();
+                    copy.set(com.mechanica.registry.ModDataComponents.BACKPACK_MODULE.get(),
+                            id == THRUST_TOGGLE ? md.toggle() : id == THRUST_INTENSITY ? md.nextIntensity() : md.swapPrimary());
+                    inv.setItem(i, copy);
+                    return true;
+                }
+            }
+            return false;
+        }
         BackpackData d = holder.get(com.mechanica.registry.ModDataComponents.BACKPACK.get());
         var s = d.settings();
         var next = switch (id) {

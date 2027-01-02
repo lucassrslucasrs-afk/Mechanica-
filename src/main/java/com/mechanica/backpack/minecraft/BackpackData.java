@@ -76,6 +76,10 @@ public record BackpackData(int generation, ItemContainerContents contents, Backp
                 cells += b.cell().massKg(); // bateria pesa o que pesa, nao como pilha
                 continue;
             }
+            if (s.getItem() instanceof BackpackPropulsionItem m) {
+                cells += m.massKg(s); // modulo com a agua e o combustivel
+                continue;
+            }
             counts[i] = s.getCount();
             max[i] = s.getMaxStackSize();
         }

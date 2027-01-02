@@ -64,10 +64,11 @@ public final class BackpackPower {
         DIRTY.put(p, true);
     }
 
-    static void tick(ServerPlayer p) {
+    public static void tick(ServerPlayer p) {
         ItemStack chest = BackpackEquipment.worn(p);
         BackpackData d = chest.isEmpty() ? null : BackpackEquipment.data(chest);
         if (d == null || d.generation() < 2) {
+            BackpackPropulsion.forget(p);
             light(p, 0);
             if (!chest.isEmpty() && chest.has(ModDataComponents.BACKPACK_STATUS.get())) {
                 chest.remove(ModDataComponents.BACKPACK_STATUS.get());
@@ -87,6 +88,7 @@ public final class BackpackPower {
         if ((st.onMask() & BackpackLoad.MAGNET.bit()) != 0 && p.tickCount % 4 == 0) {
             magnet(p, s.magnetRadius());
         }
+        BackpackPropulsion.tick(p, chest, BackpackEquipment.data(chest));
         if (p.tickCount % 5 == 0) {
             light(p, (st.onMask() & BackpackLoad.LANTERN.bit()) != 0 ? BackpackLoad.lanternLight(s.lanternLevel()) : 0);
         }
@@ -132,6 +134,16 @@ public final class BackpackPower {
                 magnet |= u.kind() == BackpackUpgradeItem.Kind.MAGNET;
             }
         }
+        double used = BackpackPropulsion.takePending(p); // o que as ventoinhas ja gastaram desde a conta anterior
+        if (used != 0.0) {
+            List<Double> after = BackpackGrid.drain(pool, aux, used);
+            for (int k = 0; k < pool.size(); k++) {
+                pool.set(k, new BackpackGrid.Cell(pool.get(k).type(), after.get(k)));
+            }
+            if (aux != null) {
+                aux = new BackpackGrid.Cell(aux.type(), after.get(pool.size()));
+            }
+        }
         BackpackSettings s = d.settings();
         BackpackGrid.Step step = BackpackGrid.step(pool, aux, BackpackGrid.demand(s, lantern, magnet, dark(p)), s.order(), dt);
         for (int k = 0; k < poolSlots.size(); k++) {
@@ -152,6 +164,18 @@ public final class BackpackPower {
         chest.set(ModDataComponents.BACKPACK_STATUS.get(), new BackpackCodecs.Status(step.onMask(), (float) step.watts(), (float) charge, (float) cap,
                 (float) step.auxCharge(), aux == null ? 0.0F : (float) BackpackCell.AUXILIARY.capacity(), step.overload()));
         DARK.put(p, step.on(BackpackLoad.LANTERN));
+        double out = 0.0;
+        double total = step.auxCharge();
+        for (int k = 0; k < pool.size(); k++) {
+            total += step.charges().get(k);
+            if (step.charges().get(k) > 0.0) {
+                out += pool.get(k).type().maxOutput();
+            }
+        }
+        if (aux != null && step.auxCharge() > 0.0) {
+            out += aux.type().maxOutput();
+        }
+        BackpackPropulsion.budget(p, out - step.watts(), total, cap <= 0.0 ? 0.0 : charge / cap);
         return step;
     }
 
