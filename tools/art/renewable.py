@@ -157,8 +157,8 @@ for name, (r, seed, stripe, spiral, k) in GRADES.items():
 # cabo de sinal: nucleo e bracos, apagado e aceso
 for state in ('off', 'on'):
     tex = {'a': 'mechanica:block/signal_' + state, 'h': 'mechanica:block/signal_' + state + '_across', 'c': 'mechanica:block/signal_' + state + '_joint'}
-    remodel('electric_cable_arm', 'signal_cable_arm_' + state, .7, tex)
-    remodel('electric_cable_core', 'signal_cable_core_' + state, .7, {'a': 'mechanica:block/signal_' + state + '_joint'}, core_all=True)
+    remodel('electric_cable_arm', 'signal_cable_arm_' + state, .55, tex)
+    remodel('electric_cable_core', 'signal_cable_core_' + state, .55, {'a': 'mechanica:block/signal_' + state + '_joint'}, core_all=True)
 parts = []
 levels_on = '|'.join(str(i) for i in range(1, 16))
 for state, when in (('off', '0'), ('on', levels_on)):

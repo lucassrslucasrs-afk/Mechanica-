@@ -140,6 +140,10 @@ public final class WindmillBlockEntity extends ShaftNodeBlockEntity {
         return blocked != null;
     }
 
+    public BlockPos blockedAt() {
+        return blocked;
+    }
+
     public boolean furled() {
         return furled;
     }

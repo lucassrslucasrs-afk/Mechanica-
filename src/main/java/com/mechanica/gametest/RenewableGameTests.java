@@ -148,7 +148,7 @@ public final class RenewableGameTests {
         helper.runAfterDelay(90, () -> {
             WindmillBlockEntity be = (WindmillBlockEntity) helper.getBlockEntity(mill);
             boolean calm = be.air().speed() < 2.5;
-            helper.assertTrue(!be.blocked(), "ainda bloqueado");
+            helper.assertTrue(!be.blocked(), "ainda bloqueado em " + be.blockedAt() + " (moinho em " + helper.absolutePos(mill) + ") por " + (be.blockedAt() == null ? "" : helper.getLevel().getBlockState(be.blockedAt())));
             helper.assertTrue(calm || be.watts() > 0.0, "ventando " + be.air().speed() + " m/s e sem potencia");
             helper.getLevel().setWeatherParameters(6000, 0, false, false);
             helper.succeed();

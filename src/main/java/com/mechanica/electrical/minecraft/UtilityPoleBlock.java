@@ -19,8 +19,8 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Poste com isolador: o cabo aereo vai de um poste a outro por cima, e um cabo comum liga o poste a rede pelos lados e por
- * baixo. O de madeira vence vaos de ate 24 m; o de aco, ate 48 m.
+ * Poste com isolador: o cabo aereo vai de um poste a outro por cima, e um cabo comum liga o poste a rede por qualquer lado.
+ * Postes empilhados conduzem. O de madeira vence vaos de ate 24 m; o de aco, ate 48 m.
  */
 public final class UtilityPoleBlock extends BaseEntityBlock implements WireEnd {
     private static final VoxelShape POST = Block.box(5, 0, 5, 11, 16, 11);
@@ -55,7 +55,7 @@ public final class UtilityPoleBlock extends BaseEntityBlock implements WireEnd {
 
     @Override
     public boolean hasWireEnd(BlockState state, Direction side) {
-        return side != Direction.UP;
+        return true;
     }
 
     @Override

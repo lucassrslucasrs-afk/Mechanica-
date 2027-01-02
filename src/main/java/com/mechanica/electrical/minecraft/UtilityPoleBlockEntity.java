@@ -20,9 +20,7 @@ public final class UtilityPoleBlockEntity extends WirePartBlockEntity {
 
     @Override
     protected WirePart part() {
-        EnumSet<Face> ends = EnumSet.allOf(Face.class);
-        ends.remove(Face.UP);
-        return WirePart.terminal(ends);
+        return WirePart.terminal(EnumSet.allOf(Face.class)); // postes empilhados conduzem; o cabo aereo sai do isolador de cima
     }
 
     @Override
