@@ -68,18 +68,18 @@ final class CableTour {
                     l.setBlockAndUpdate(at.offset(-2, y, 0), Blocks.STONE_BRICKS.defaultBlockState());
                     l.setBlockAndUpdate(at.offset(10, y, 0), Blocks.STONE_BRICKS.defaultBlockState());
                 }
-                BlockPos[] tops = {at.offset(0, 7, 0), at.offset(4, 7, 0), at.offset(8, 8, 0)};
+                BlockPos[] tops = {at.offset(0, 7, 0), at.offset(4, 7, 0), at.offset(7, 8, 0)};
                 l.setBlockAndUpdate(tops[0], ModBlocks.ANCHOR.get().defaultBlockState().setValue(BlockStateProperties.FACING, Direction.DOWN));
                 l.setBlockAndUpdate(tops[1], ModBlocks.ANCHOR.get().defaultBlockState().setValue(BlockStateProperties.FACING, Direction.DOWN));
                 l.setBlockAndUpdate(tops[2], ModBlocks.WINCH.get().defaultBlockState());
                 crate(l, at.offset(0, 2, 0));
                 crate(l, at.offset(4, 2, 0));
-                crate(l, at.offset(8, 0, 0));
+                crate(l, at.offset(7, 0, 0)); // longe do pilar: encostado, a montagem levaria o portico junto
                 m.link(TetherKind.CABLE, w(tops[0]), w(at.offset(0, 4, 0)));
                 m.link(TetherKind.SPRING, w(tops[1]), w(at.offset(4, 4, 0)));
-                m.link(TetherKind.CABLE, w(tops[2]), w(at.offset(8, 2, 0)));
-                for (int x : new int[] {0, 4, 8}) {
-                    var r = m.assemble(SelectionRequest.of(LevelStructureView.toGridPos(at.offset(x, x == 8 ? 0 : 2, 0)), SelectionMode.CONNECTED,
+                m.link(TetherKind.CABLE, w(tops[2]), w(at.offset(7, 2, 0)));
+                for (int x : new int[] {0, 4, 7}) {
+                    var r = m.assemble(SelectionRequest.of(LevelStructureView.toGridPos(at.offset(x, x == 7 ? 0 : 2, 0)), SelectionMode.CONNECTED,
                             StructureLimits.of(MechanicaConfig.serverSettings())));
                     com.mechanica.Mechanica.LOGGER.info("[vitrine] caixote {}: {}", x, r.status());
                 }
@@ -102,7 +102,7 @@ final class CableTour {
             return true;
         }
         if (shot == 2 && since == 0 && tick < 240) { // o guincho enrola 2 m
-            BlockPos top = o.offset(8, 8, 0);
+            BlockPos top = o.offset(7, 8, 0);
             int now = tick;
             game.getSingleplayerServer().execute(() -> {
                 StructureManager m = StructureManager.get(game.getSingleplayerServer().overworld());
