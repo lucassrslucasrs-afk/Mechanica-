@@ -67,8 +67,15 @@ public final class ElectricCableBlock extends Block implements EntityBlock, Wire
 
     private final Map<BlockState, VoxelShape> shapes;
 
+    private final com.mechanica.electrical.grid.CableGrade grade;
+
     public ElectricCableBlock(BlockBehaviour.Properties properties) {
+        this(com.mechanica.electrical.grid.CableGrade.COPPER, properties);
+    }
+
+    public ElectricCableBlock(com.mechanica.electrical.grid.CableGrade grade, BlockBehaviour.Properties properties) {
         super(properties);
+        this.grade = grade;
         BlockState bare = stateDefinition.any();
         for (EnumProperty<Link> side : SIDES.values()) {
             bare = bare.setValue(side, Link.NONE);
@@ -77,9 +84,30 @@ public final class ElectricCableBlock extends Block implements EntityBlock, Wire
         shapes = getShapeForEachState(state -> ConnectedPipeBlock.shape(side -> linked(state, side), RADIUS));
     }
 
+    public com.mechanica.electrical.grid.CableGrade grade() {
+        return grade;
+    }
+
     @Override
     public double massKg(BlockState state) {
-        return 4.0;
+        return switch (grade) {
+            case THIN -> 1.0;
+            case HIGH_VOLTAGE -> 9.0;
+            case ARMORED -> 12.0;
+            default -> 4.0;
+        };
+    }
+
+    /** Cabo nu com corrente: quem encosta leva choque, a cada meio segundo. */
+    @Override
+    protected void entityInside(BlockState state, Level level, BlockPos pos, net.minecraft.world.entity.Entity entity) {
+        if (grade.bare() && level instanceof ServerLevel server && entity instanceof net.minecraft.world.entity.LivingEntity living && server.getGameTime() % 10 == 0) {
+            LevelWires wires = LevelWires.get(server);
+            float hurt = com.mechanica.electrical.grid.CableGrade.shock(wires.volts(pos));
+            if (hurt > 0.0F && Math.abs(wires.amperes(pos)) > 0.5 && living.hurt(server.damageSources().lightningBolt(), hurt)) {
+                Effects.shortCircuit(server, pos);
+            }
+        }
     }
 
     public static boolean linked(BlockState state, Direction side) {

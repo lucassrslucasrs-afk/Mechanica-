@@ -1,0 +1,29 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:copper_wire",
+      "count": 1
+    },
+    {
+      "item": "minecraft:glass",
+      "count": 1
+    },
+    {
+      "item": "mechanica:iron_plate",
+      "count": 1
+    },
+    {
+      "item": "minecraft:redstone",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:energy_meter",
+      "count": 1
+    }
+  ],
+  "energy_j": 10000.0,
+  "tolerance_mm": 0.2
+}

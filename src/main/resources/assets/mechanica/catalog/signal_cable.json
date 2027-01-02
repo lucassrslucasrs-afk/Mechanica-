@@ -1,0 +1,24 @@
+{
+ "order": 132,
+ "icon": "mechanica:signal_cable",
+ "items": [
+  "mechanica:signal_cable"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "minecraft:lever",
+    "1 0 0": "mechanica:signal_cable[power=15,down=false,up=false,north=false,south=false,west=true,east=true]",
+    "2 0 0": "mechanica:signal_cable[power=15,down=false,up=false,north=false,south=false,west=true,east=true]",
+    "3 0 0": "minecraft:redstone_lamp[lit=true]"
+   },
+   "mark": [
+    "1 0 0",
+    "2 0 0"
+   ]
+  }
+ ],
+ "stage": 3,
+ "item": "mechanica:signal_cable"
+}

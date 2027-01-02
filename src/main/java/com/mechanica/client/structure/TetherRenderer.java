@@ -50,11 +50,13 @@ public final class TetherRenderer {
             int light = LevelRenderer.getLightColor(mc.level, BlockPos.containing((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2));
             float[] color = switch (t.kind()) {
                 case CABLE -> new float[] {0.22F, 0.22F, 0.24F};
+                case ROPE -> new float[] {0.62F, 0.50F, 0.32F};
                 case TOW_BAR -> new float[] {0.55F, 0.36F, 0.16F};
                 case SPRING -> new float[] {0.72F, 0.72F, 0.70F};
             };
             double half = switch (t.kind()) {
                 case CABLE -> 0.035;
+                case ROPE -> 0.03;
                 case TOW_BAR -> 0.09;
                 case SPRING -> 0.03;
             };
@@ -62,6 +64,13 @@ public final class TetherRenderer {
             ribbon(poses, buffers, path, half, false, color, light);
         }
         poses.popPose();
+    }
+
+    /** Um cabo pendurado de {@code a} a {@code b} (ja com a camera descontada no {@code poses}). */
+    public static void drawCable(PoseStack poses, MultiBufferSource.BufferSource buffers, Vector3d a, Vector3d b, double length, float[] color, double half, int light) {
+        Vector3d[] path = path(TetherKind.CABLE, a, b, length);
+        ribbon(poses, buffers, path, half, true, color, light);
+        ribbon(poses, buffers, path, half, false, color, light);
     }
 
     /** Meio do bloco da ponta, agora (no veiculo, na pose interpolada). */
@@ -86,7 +95,7 @@ public final class TetherRenderer {
     static Vector3d[] path(TetherKind kind, Vector3dc a, Vector3dc b, double length) {
         Vector3d[] p = new Vector3d[SEGMENTS + 1];
         double d = a.distance(b);
-        double sag = kind == TetherKind.CABLE && length > d ? Math.min(0.5 * Math.sqrt(length * length - d * d), length) : 0.0;
+        double sag = kind.slack() && length > d ? Math.min(0.5 * Math.sqrt(length * length - d * d), length) : 0.0;
         Vector3d axis = new Vector3d(b).sub(a);
         Vector3d side = Math.abs(axis.y) < 0.95 * d ? new Vector3d(axis).cross(0, 1, 0) : new Vector3d(axis).cross(1, 0, 0);
         side.normalize();

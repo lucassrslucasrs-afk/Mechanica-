@@ -241,7 +241,7 @@ public final class VehicleInput {
             if (entity instanceof StructureEntity structure && structure.replica() != null) {
                 List<StructureEntity.VisibleBlock> blocks = structure.visibleBlocks();
                 Ray.Hit hit = Ray.pick(blocks.stream().map(StructureEntity.VisibleBlock::pos).toList(), structure.replica()::bodyAt, from, dir, reach);
-                if (hit != null && com.mechanica.structures.minecraft.TetherItem.holds(blocks.get(hit.index()).state())) {
+                if (hit != null && com.mechanica.structures.minecraft.TetherItem.holds(blocks.get(hit.index()).state(), ((com.mechanica.structures.minecraft.TetherItem) player.getMainHandItem().getItem()).kind())) {
                     PacketDistributor.sendToServer(new StructureNetwork.FuelPayload(structure.getId(), blocks.get(hit.index()).pos()));
                     return true;
                 }

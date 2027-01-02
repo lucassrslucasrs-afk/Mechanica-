@@ -19,6 +19,8 @@ public final class ElectricEvents {
 
     public static void register(IEventBus modEventBus) {
         modEventBus.addListener(ElectricEvents::onCapabilities);
+        modEventBus.addListener(SpanNetwork::register);
+        modEventBus.addListener(BatteryBankNetwork::register);
         NeoForge.EVENT_BUS.addListener(ElectricEvents::onLevelTick);
         NeoForge.EVENT_BUS.addListener(ElectricEvents::onLevelUnload);
     }
@@ -26,7 +28,8 @@ public final class ElectricEvents {
     private static void onCapabilities(RegisterCapabilitiesEvent event) {
         for (BlockEntityType<? extends BlockEntity> type : List.of(ModBlockEntities.ELECTRIC_CABLE.get(), ModBlockEntities.GENERATOR.get(),
                 ModBlockEntities.ELECTRIC_MOTOR.get(), ModBlockEntities.ASSEMBLED_MOTOR.get(), ModBlockEntities.BATTERY.get(), ModBlockEntities.PROTECTION.get(), ModBlockEntities.TRANSFORMER.get(),
-                ModBlockEntities.ELECTRIC_LAMP.get(), ModBlockEntities.BUILT_MOTOR.get(), ModBlockEntities.MOTOR_OUTPUT.get(), ModBlockEntities.ENERGY_CORE.get())) {
+                ModBlockEntities.ELECTRIC_LAMP.get(), ModBlockEntities.BUILT_MOTOR.get(), ModBlockEntities.MOTOR_OUTPUT.get(), ModBlockEntities.ENERGY_CORE.get(),
+                ModBlockEntities.WIND_TURBINE.get(), ModBlockEntities.SOLAR_PANEL.get(), ModBlockEntities.ENERGY_METER.get(), ModBlockEntities.UTILITY_POLE.get())) {
             event.registerBlockEntity(MechanicaCapabilities.MEASURABLE, type, (block, side) -> (IMeasurable) block);
         }
         event.registerBlockEntity(MechanicaCapabilities.CONTROLLABLE, ModBlockEntities.ELECTRIC_MOTOR.get(), (motor, side) -> motor);

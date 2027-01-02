@@ -210,6 +210,35 @@ public final class ModBlocks {
             transmission());
     public static final DeferredBlock<FuseBoxBlock> FUSE_BOX = REGISTER.registerBlock("fuse_box", FuseBoxBlock::new,
             transmission());
+    // ---------- energia do vento e do sol, cabos ----------
+    public static final DeferredBlock<ElectricCableBlock> THIN_CABLE = REGISTER.registerBlock("thin_cable",
+            p -> new ElectricCableBlock(com.mechanica.electrical.grid.CableGrade.THIN, p), transmission());
+    public static final DeferredBlock<ElectricCableBlock> ARMORED_CABLE = REGISTER.registerBlock("armored_cable",
+            p -> new ElectricCableBlock(com.mechanica.electrical.grid.CableGrade.ARMORED, p), transmission().strength(4.0F, 1200.0F));
+    public static final DeferredBlock<ElectricCableBlock> HIGH_VOLTAGE_CABLE = REGISTER.registerBlock("high_voltage_cable",
+            p -> new ElectricCableBlock(com.mechanica.electrical.grid.CableGrade.HIGH_VOLTAGE, p), transmission());
+    public static final DeferredBlock<com.mechanica.electrical.minecraft.SignalCableBlock> SIGNAL_CABLE = REGISTER.registerBlock("signal_cable",
+            com.mechanica.electrical.minecraft.SignalCableBlock::new, transmission().strength(0.5F, 1.0F));
+    public static final DeferredBlock<com.mechanica.electrical.minecraft.EnergyMeterBlock> ENERGY_METER = REGISTER.registerBlock("energy_meter",
+            com.mechanica.electrical.minecraft.EnergyMeterBlock::new, transmission());
+    public static final DeferredBlock<com.mechanica.electrical.minecraft.UtilityPoleBlock> WOODEN_POLE = REGISTER.registerBlock("wooden_pole",
+            p -> new com.mechanica.electrical.minecraft.UtilityPoleBlock(24, p), BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0F, 3.0F).sound(SoundType.WOOD).noOcclusion().ignitedByLava());
+    public static final DeferredBlock<com.mechanica.electrical.minecraft.UtilityPoleBlock> STEEL_POLE = REGISTER.registerBlock("steel_pole",
+            p -> new com.mechanica.electrical.minecraft.UtilityPoleBlock(48, p), BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops());
+    public static final DeferredBlock<com.mechanica.electrical.minecraft.SolarPanelBlock> SOLAR_PANEL = REGISTER.registerBlock("solar_panel",
+            p -> new com.mechanica.electrical.minecraft.SolarPanelBlock(false, p), BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops());
+    public static final DeferredBlock<com.mechanica.electrical.minecraft.SolarPanelBlock> SOLAR_TRACKER = REGISTER.registerBlock("solar_tracker",
+            p -> new com.mechanica.electrical.minecraft.SolarPanelBlock(true, p), BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops());
+    public static final DeferredBlock<com.mechanica.electrical.minecraft.WindTurbineBlock> WIND_TURBINE = REGISTER.registerBlock("wind_turbine",
+            com.mechanica.electrical.minecraft.WindTurbineBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops());
+    public static final DeferredBlock<com.mechanica.electrical.minecraft.WindTowerBlock> WIND_TOWER = REGISTER.registerBlock("wind_tower",
+            com.mechanica.electrical.minecraft.WindTowerBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops());
+    public static final DeferredBlock<com.mechanica.electrical.minecraft.BatteryBankBlock> BATTERY_BANK = REGISTER.registerBlock("battery_bank",
+            com.mechanica.electrical.minecraft.BatteryBankBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops());
+    public static final DeferredBlock<com.mechanica.renewable.minecraft.AnemometerBlock> ANEMOMETER = REGISTER.registerBlock("anemometer",
+            com.mechanica.renewable.minecraft.AnemometerBlock::new, transmission());
+    public static final DeferredBlock<com.mechanica.industrial.minecraft.WindmillBlock> WINDMILL = REGISTER.registerBlock("windmill",
+            com.mechanica.industrial.minecraft.WindmillBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5F, 3.0F).sound(SoundType.WOOD).noOcclusion());
     public static final DeferredBlock<ElectricLampBlock> ELECTRIC_LAMP = REGISTER.registerBlock("electric_lamp", ElectricLampBlock::new,
             transmission()
                     .lightLevel(s -> s.getValue(ElectricLampBlock.LEVEL)));

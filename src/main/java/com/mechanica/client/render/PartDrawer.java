@@ -111,6 +111,7 @@ public final class PartDrawer {
         event.register(location(CableRenderer.STUB));
         event.register(location(ScrewPistonRenderer.HEAD));
         event.register(location(ScrewPistonRenderer.ROD));
+        RenewableDrawer.MODELS.forEach(m -> event.register(location(m)));
         for (com.mechanica.structures.vehicle.RotorSpec.Blade b : com.mechanica.structures.vehicle.RotorSpec.Blade.values()) {
             event.register(location("rotor_blade_" + b.name().toLowerCase(java.util.Locale.ROOT)));
         }
@@ -136,6 +137,10 @@ public final class PartDrawer {
         }
         ClientMotion.Turning turning = ClientMotion.of(pos);
         double time = ClientMotion.time(partialTick);
+        if (state.getBlock() instanceof com.mechanica.industrial.minecraft.WindmillBlock) {
+            RenewableDrawer.windmill(state, pos, turning.shaft().angleAt(time), poses, buffers, light, overlay);
+            return;
+        }
         draw(state, (pos.getX() + pos.getY() + pos.getZ()) % 2 != 0, turning.shaft().angleAt(time), turning.work().angleAt(time), poses, buffers, light, overlay, distance);
     }
 
@@ -183,6 +188,9 @@ public final class PartDrawer {
     /** Verdadeiro se o bloco tem alguma peca desenhada por aqui. */
     public static boolean moves(BlockState state) {
         ResourceLocation id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        if (state.getBlock() instanceof com.mechanica.industrial.minecraft.WindmillBlock || RenewableDrawer.drawn(state)) {
+            return true;
+        }
         if (state.getBlock() instanceof RotorHubBlock) { // as pas nao estao na lista de pecas: sem isto sumiam no veiculo montado
             return state.getValue(RotorHubBlock.BLADES) > 0;
         }
@@ -203,6 +211,14 @@ public final class PartDrawer {
      */
     public static void drawModel(BlockState state, boolean odd, double shaft, double work, PoseStack poses, MultiBufferSource buffers, int light, int overlay) {
         AssemblyRenderer.drawLoose(state, shaft, work, poses, buffers, light, overlay); // pecas de motor montado, fora do mundo
+        if (state.getBlock() instanceof com.mechanica.industrial.minecraft.WindmillBlock) {
+            RenewableDrawer.windmill(state, null, shaft, poses, buffers, light, overlay);
+            return;
+        }
+        if (RenewableDrawer.drawn(state)) {
+            RenewableDrawer.loose(state, shaft, poses, buffers, light, overlay);
+            return;
+        }
         if (state.getBlock() instanceof JointBlock) {
             joint(state, 0.0, poses, buffers, light, overlay, EVERY_FACE);
             return;

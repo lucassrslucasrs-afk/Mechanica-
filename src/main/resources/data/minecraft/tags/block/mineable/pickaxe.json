@@ -331,6 +331,18 @@
     "mechanica:exo_charger",
     "mechanica:exo_station",
     "mechanica:anchor",
-    "mechanica:winch"
+    "mechanica:winch",
+    "mechanica:wind_turbine",
+    "mechanica:wind_tower",
+    "mechanica:solar_panel",
+    "mechanica:solar_tracker",
+    "mechanica:anemometer",
+    "mechanica:energy_meter",
+    "mechanica:steel_pole",
+    "mechanica:battery_bank",
+    "mechanica:thin_cable",
+    "mechanica:high_voltage_cable",
+    "mechanica:armored_cable",
+    "mechanica:signal_cable"
   ]
 }

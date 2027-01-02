@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BLB",
+    " L ",
+    " L "
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:brick"
+    },
+    "L": {
+      "tag": "minecraft:logs"
+    }
+  },
+  "result": {
+    "id": "mechanica:wooden_pole",
+    "count": 2
+  }
+}

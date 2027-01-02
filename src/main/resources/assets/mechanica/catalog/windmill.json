@@ -1,0 +1,108 @@
+{
+ "order": 3,
+ "icon": "mechanica:windmill",
+ "items": [
+  "mechanica:windmill"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "minecraft:oak_planks",
+    "0 1 0": "minecraft:oak_planks",
+    "0 2 0": "mechanica:windmill[facing=north,sails=4,tail=true]"
+   },
+   "turn": {
+    "0 0 0": [
+     20.0,
+     20.0
+    ],
+    "0 1 0": [
+     20.0,
+     20.0
+    ],
+    "0 2 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "0 2 0"
+   ]
+  },
+  {
+   "yaw": 35,
+   "add": {
+    "-1 0 0": "mechanica:fuel_engine[facing=west,lit=true]",
+    "-1 2 -1": "minecraft:cut_copper",
+    "-1 2 0": "minecraft:oak_planks",
+    "-1 2 1": "minecraft:oak_planks",
+    "0 0 0": "mechanica:cardan[facing=west,turn=up]",
+    "0 1 0": "mechanica:screw_piston[extension=0,facing=up]",
+    "0 2 -1": "minecraft:cut_copper",
+    "0 2 0": "minecraft:oak_planks",
+    "0 2 1": "minecraft:oak_planks",
+    "1 2 -1": "minecraft:cut_copper",
+    "1 2 0": "minecraft:oak_planks",
+    "1 2 1": "minecraft:oak_planks"
+   },
+   "turn": {
+    "-1 0 0": [
+     20.0,
+     20.0
+    ],
+    "0 0 0": [
+     20.0,
+     20.0
+    ],
+    "0 1 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "1 2 1"
+   ]
+  },
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "minecraft:oak_planks",
+    "0 0 1": "minecraft:copper_block",
+    "0 0 2": "minecraft:oak_planks",
+    "0 1 0": "minecraft:oak_planks",
+    "0 1 1": "minecraft:oak_planks",
+    "0 1 2": "minecraft:oak_planks",
+    "1 0 0": "minecraft:oak_planks",
+    "1 0 1": "minecraft:copper_block",
+    "1 0 2": "minecraft:oak_planks",
+    "1 1 0": "minecraft:oak_planks",
+    "1 1 1": "minecraft:oak_planks",
+    "1 1 2": "minecraft:oak_planks",
+    "1 2 1": "mechanica:physics_core[active=false]",
+    "2 0 0": "minecraft:oak_planks",
+    "2 0 1": "minecraft:copper_block",
+    "2 0 2": "minecraft:oak_planks",
+    "2 1 0": "minecraft:oak_planks",
+    "2 1 1": "minecraft:oak_planks",
+    "2 1 2": "minecraft:oak_planks"
+   },
+   "remove": [
+    "-1 0 0",
+    "-1 2 -1",
+    "-1 2 0",
+    "-1 2 1",
+    "0 2 -1",
+    "0 2 0",
+    "0 2 1",
+    "1 2 -1",
+    "1 2 0"
+   ],
+   "mark": [
+    "0 0 0"
+   ]
+  }
+ ],
+ "stage": 1,
+ "item": "mechanica:windmill"
+}

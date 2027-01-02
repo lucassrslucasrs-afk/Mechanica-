@@ -1,0 +1,199 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "a": "mechanica:block/thin_cable",
+    "h": "mechanica:block/thin_cable_across",
+    "c": "mechanica:block/thin_cable_cut",
+    "core": "mechanica:block/thin_cable",
+    "particle": "mechanica:block/thin_cable"
+  },
+  "elements": [
+    {
+      "from": [
+        6.68,
+        6.68,
+        0
+      ],
+      "to": [
+        9.32,
+        9.32,
+        5.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#c",
+          "uv": [
+            5.8,
+            5.8,
+            10.2,
+            10.2
+          ]
+        },
+        "east": {
+          "texture": "#h",
+          "uv": [
+            10.2,
+            5.8,
+            16.0,
+            10.2
+          ]
+        },
+        "west": {
+          "texture": "#h",
+          "uv": [
+            0,
+            5.8,
+            5.8,
+            10.2
+          ]
+        },
+        "up": {
+          "texture": "#a",
+          "uv": [
+            5.8,
+            0,
+            10.2,
+            5.8
+          ]
+        },
+        "down": {
+          "texture": "#a",
+          "uv": [
+            5.8,
+            10.2,
+            10.2,
+            16.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        6.68,
+        6.68,
+        10.2
+      ],
+      "to": [
+        9.32,
+        9.32,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#c",
+          "uv": [
+            5.8,
+            5.8,
+            10.2,
+            10.2
+          ]
+        },
+        "east": {
+          "texture": "#h",
+          "uv": [
+            10.2,
+            5.8,
+            16.0,
+            10.2
+          ]
+        },
+        "west": {
+          "texture": "#h",
+          "uv": [
+            0,
+            5.8,
+            5.8,
+            10.2
+          ]
+        },
+        "up": {
+          "texture": "#a",
+          "uv": [
+            5.8,
+            0,
+            10.2,
+            5.8
+          ]
+        },
+        "down": {
+          "texture": "#a",
+          "uv": [
+            5.8,
+            10.2,
+            10.2,
+            16.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        6.2,
+        6.2,
+        5
+      ],
+      "to": [
+        9.8,
+        9.8,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#core",
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ]
+        },
+        "south": {
+          "texture": "#core",
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ]
+        },
+        "east": {
+          "texture": "#core",
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ]
+        },
+        "west": {
+          "texture": "#core",
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ]
+        },
+        "up": {
+          "texture": "#core",
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ]
+        },
+        "down": {
+          "texture": "#core",
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ]
+        }
+      }
+    }
+  ]
+}

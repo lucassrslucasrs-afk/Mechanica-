@@ -35,7 +35,8 @@ public final class MovingPartRenderer<T extends BlockEntity> implements BlockEnt
         return state.is(ModBlocks.TURBOFAN_ENGINE_BLOCK.get()) || state.is(ModBlocks.LARGE_PLASMA_THRUSTER.get()) ? cube.inflate(1.0) : state.getBlock() instanceof PropellerBlock ? cube.inflate(0.5 * PropellerBlock.size(state).diameter())
                 : state.getBlock() instanceof RotorHubBlock ? cube.inflate(0.5 + RotorHubBlock.blade(state).length())
                 : state.getBlock() instanceof WheelBlock ? cube.inflate(WheelBlock.spec(state).tire().radius() + (WheelBlock.folds(state) ? Wheel.LEG : 0.0)) :
-                state.getBlock() instanceof WaterWheelBlock wheel ? cube.inflate(wheel.size().radius()) : cube;
+                state.getBlock() instanceof WaterWheelBlock wheel ? cube.inflate(wheel.size().radius())
+                : state.getBlock() instanceof com.mechanica.industrial.minecraft.WindmillBlock ? cube.inflate(4.0) : cube;
     }
 
     @Override

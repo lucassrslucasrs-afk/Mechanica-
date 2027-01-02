@@ -1,0 +1,196 @@
+{
+  "variants": {
+    "blade=0,blades=0,facing=north": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=1,blades=0,facing=north": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=2,blades=0,facing=north": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=3,blades=0,facing=north": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=0,blades=1,facing=north": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=1,blades=1,facing=north": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=2,blades=1,facing=north": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=3,blades=1,facing=north": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=0,blades=2,facing=north": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=1,blades=2,facing=north": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=2,blades=2,facing=north": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=3,blades=2,facing=north": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=0,blades=3,facing=north": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=1,blades=3,facing=north": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=2,blades=3,facing=north": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=3,blades=3,facing=north": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=0,blades=0,facing=east": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=1,blades=0,facing=east": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=2,blades=0,facing=east": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=3,blades=0,facing=east": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=0,blades=1,facing=east": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=1,blades=1,facing=east": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=2,blades=1,facing=east": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=3,blades=1,facing=east": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=0,blades=2,facing=east": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=1,blades=2,facing=east": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=2,blades=2,facing=east": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=3,blades=2,facing=east": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=0,blades=3,facing=east": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=1,blades=3,facing=east": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=2,blades=3,facing=east": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=3,blades=3,facing=east": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=0,blades=0,facing=south": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=1,blades=0,facing=south": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=2,blades=0,facing=south": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=3,blades=0,facing=south": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=0,blades=1,facing=south": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=1,blades=1,facing=south": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=2,blades=1,facing=south": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=3,blades=1,facing=south": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=0,blades=2,facing=south": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=1,blades=2,facing=south": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=2,blades=2,facing=south": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=3,blades=2,facing=south": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=0,blades=3,facing=south": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=1,blades=3,facing=south": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=2,blades=3,facing=south": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=3,blades=3,facing=south": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=0,blades=0,facing=west": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=1,blades=0,facing=west": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=2,blades=0,facing=west": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=3,blades=0,facing=west": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=0,blades=1,facing=west": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=1,blades=1,facing=west": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=2,blades=1,facing=west": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=3,blades=1,facing=west": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=0,blades=2,facing=west": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=1,blades=2,facing=west": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=2,blades=2,facing=west": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=3,blades=2,facing=west": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=0,blades=3,facing=west": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=1,blades=3,facing=west": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=2,blades=3,facing=west": {
+      "model": "mechanica:block/wind_turbine"
+    },
+    "blade=3,blades=3,facing=west": {
+      "model": "mechanica:block/wind_turbine"
+    }
+  }
+}

@@ -113,7 +113,8 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CondenserBlockEntity>> CONDENSER = REGISTER.register("condenser",
             () -> BlockEntityType.Builder.of(CondenserBlockEntity::new, ModBlocks.CONDENSER.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ElectricCableBlockEntity>> ELECTRIC_CABLE = REGISTER.register("electric_cable",
-            () -> BlockEntityType.Builder.of(ElectricCableBlockEntity::new, ModBlocks.ELECTRIC_CABLE.get()).build(null));
+            () -> BlockEntityType.Builder.of(ElectricCableBlockEntity::new, ModBlocks.ELECTRIC_CABLE.get(), ModBlocks.THIN_CABLE.get(),
+                    ModBlocks.ARMORED_CABLE.get(), ModBlocks.HIGH_VOLTAGE_CABLE.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GeneratorBlockEntity>> GENERATOR = REGISTER.register("generator",
             () -> BlockEntityType.Builder.of(GeneratorBlockEntity::new, ModBlocks.GENERATOR.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AssembledMotorBlockEntity>> ASSEMBLED_MOTOR = REGISTER.register("assembled_motor",
@@ -127,6 +128,22 @@ public final class ModBlockEntities {
             () -> BlockEntityType.Builder.of(ProtectionBlockEntity::new, ModBlocks.CIRCUIT_BREAKER.get(), ModBlocks.FUSE_BOX.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TransformerBlockEntity>> TRANSFORMER = REGISTER.register("transformer",
             () -> BlockEntityType.Builder.of(TransformerBlockEntity::new, ModBlocks.TRANSFORMER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.mechanica.electrical.minecraft.WindTurbineBlockEntity>> WIND_TURBINE = REGISTER.register("wind_turbine",
+            () -> BlockEntityType.Builder.of(com.mechanica.electrical.minecraft.WindTurbineBlockEntity::new, ModBlocks.WIND_TURBINE.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.mechanica.electrical.minecraft.WindTowerBlockEntity>> WIND_TOWER = REGISTER.register("wind_tower",
+            () -> BlockEntityType.Builder.of(com.mechanica.electrical.minecraft.WindTowerBlockEntity::new, ModBlocks.WIND_TOWER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.mechanica.electrical.minecraft.SolarPanelBlockEntity>> SOLAR_PANEL = REGISTER.register("solar_panel",
+            () -> BlockEntityType.Builder.of(com.mechanica.electrical.minecraft.SolarPanelBlockEntity::new, ModBlocks.SOLAR_PANEL.get(), ModBlocks.SOLAR_TRACKER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.mechanica.electrical.minecraft.EnergyMeterBlockEntity>> ENERGY_METER = REGISTER.register("energy_meter",
+            () -> BlockEntityType.Builder.of(com.mechanica.electrical.minecraft.EnergyMeterBlockEntity::new, ModBlocks.ENERGY_METER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.mechanica.electrical.minecraft.UtilityPoleBlockEntity>> UTILITY_POLE = REGISTER.register("utility_pole",
+            () -> BlockEntityType.Builder.of(com.mechanica.electrical.minecraft.UtilityPoleBlockEntity::new, ModBlocks.WOODEN_POLE.get(), ModBlocks.STEEL_POLE.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.mechanica.electrical.minecraft.BatteryBankBlockEntity>> BATTERY_BANK = REGISTER.register("battery_bank",
+            () -> BlockEntityType.Builder.of(com.mechanica.electrical.minecraft.BatteryBankBlockEntity::new, ModBlocks.BATTERY_BANK.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.mechanica.renewable.minecraft.AnemometerBlockEntity>> ANEMOMETER = REGISTER.register("anemometer",
+            () -> BlockEntityType.Builder.of(com.mechanica.renewable.minecraft.AnemometerBlockEntity::new, ModBlocks.ANEMOMETER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.mechanica.industrial.minecraft.WindmillBlockEntity>> WINDMILL = REGISTER.register("windmill",
+            () -> BlockEntityType.Builder.of(com.mechanica.industrial.minecraft.WindmillBlockEntity::new, ModBlocks.WINDMILL.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ElectricLampBlockEntity>> ELECTRIC_LAMP = REGISTER.register("electric_lamp",
             () -> BlockEntityType.Builder.of(ElectricLampBlockEntity::new, ModBlocks.ELECTRIC_LAMP.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ElectricHeaterBlockEntity>> ELECTRIC_HEATER = REGISTER.register("electric_heater",

@@ -1,0 +1,26 @@
+{
+ "order": 6,
+ "icon": "mechanica:anemometer",
+ "items": [
+  "mechanica:anemometer"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:anemometer"
+   },
+   "turn": {
+    "0 0 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  }
+ ],
+ "stage": 1,
+ "item": "mechanica:anemometer"
+}

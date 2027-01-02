@@ -1,0 +1,31 @@
+{
+ "order": 141,
+ "icon": "mechanica:wind_turbine",
+ "items": [
+  "mechanica:wind_turbine"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:wind_tower",
+    "0 1 0": "mechanica:wind_turbine[facing=north,blades=3,blade=1]"
+   },
+   "turn": {
+    "0 0 0": [
+     20.0,
+     20.0
+    ],
+    "0 1 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "0 1 0"
+   ]
+  }
+ ],
+ "stage": 3,
+ "item": "mechanica:wind_turbine"
+}

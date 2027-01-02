@@ -45,6 +45,10 @@ public final class BatteryBlockEntity extends WirePartBlockEntity implements Ope
 
     private MainsBattery battery = new MainsBattery(tier(), BatteryState.fresh(0.0, ambientKelvin()));
     private int shownSignal;
+    /** O que a central de baterias mandou, e ate quando vale: sem ela, a bateria volta a ser livre. */
+    private com.mechanica.electrical.storage.BatteryPolicy policy = com.mechanica.electrical.storage.BatteryPolicy.FREE;
+    private long policyUntil;
+    private boolean connected;
 
     public BatteryBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.BATTERY.get(), pos, state);
@@ -71,6 +75,43 @@ public final class BatteryBlockEntity extends WirePartBlockEntity implements Ope
         return battery.charge();
     }
 
+    /** Leituras para a central. */
+    MainsBattery battery() {
+        return battery;
+    }
+
+    /** A central manda; vale por {@code ticks}. */
+    void command(com.mechanica.electrical.storage.BatteryPolicy p, long now, int ticks) {
+        policy = p;
+        policyUntil = now + ticks;
+    }
+
+    com.mechanica.electrical.storage.BatteryPolicy policy() {
+        return policy;
+    }
+
+    /**
+     * A fonte que vai para a rede, pela ordem da central. Bloqueada para entregar, so entra quando a rede esta acima da tensao
+     * dela (entao so carrega); bloqueada para carregar, so entra quando a rede esta abaixo (entao so entrega).
+     */
+    private com.mechanica.physics.electrical.SourceModel allowed(long now, double volts, double amperes) {
+        if (now > policyUntil) {
+            policy = com.mechanica.electrical.storage.BatteryPolicy.FREE;
+        }
+        com.mechanica.physics.electrical.SourceModel s = battery.source();
+        if (s == null || policy.mode() == com.mechanica.electrical.storage.BatteryPolicy.Mode.OFF) {
+            return null;
+        }
+        double charge = battery.charge();
+        if (!policy.mayDischarge(charge) && (connected ? amperes > 0.0 : volts <= s.emfVolts() + 0.2)) {
+            return null;
+        }
+        if (!policy.mayCharge(charge) && (connected ? amperes < 0.0 : volts >= s.emfVolts() - 0.2)) {
+            return null;
+        }
+        return s;
+    }
+
     @Override
     protected WirePart part() {
         return WirePart.clamp(LevelStructureView.toFace(terminals()));
@@ -88,8 +129,12 @@ public final class BatteryBlockEntity extends WirePartBlockEntity implements Ope
     }
 
     private void run(ServerLevel server, LevelWires wires) {
-        battery.update(wires.volts(worldPosition), wires.amperes(worldPosition), ambientKelvin(), TICK_SECONDS);
-        wires.setSource(worldPosition, battery.source());
+        double volts = wires.volts(worldPosition);
+        double amperes = wires.amperes(worldPosition);
+        battery.update(volts, connected ? amperes : 0.0, ambientKelvin(), TICK_SECONDS);
+        com.mechanica.physics.electrical.SourceModel s = allowed(server.getGameTime(), volts, amperes);
+        connected = s != null;
+        wires.setSource(worldPosition, s);
         saveLater();
         if (Stagger.due(server.getGameTime(), LIGHT_TICKS, worldPosition.asLong())) {
             BlockState now = getBlockState().setValue(BatteryBlock.CHARGE, BatteryBlock.bars(battery.charge()))

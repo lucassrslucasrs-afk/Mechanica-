@@ -3,6 +3,7 @@ package com.mechanica.electrical.minecraft;
 import com.mechanica.Mechanica;
 import com.mechanica.config.MechanicaConfig;
 import com.mechanica.electrical.ElectricalLoad;
+import com.mechanica.electrical.grid.CableGrade;
 import com.mechanica.electrical.grid.WireGrid;
 import com.mechanica.electrical.grid.WirePart;
 import com.mechanica.physics.electrical.SourceModel;
@@ -26,7 +27,63 @@ public final class LevelWires {
     private LevelWires() {}
 
     public static LevelWires get(ServerLevel level) {
-        return LEVELS.computeIfAbsent(level, l -> new LevelWires());
+        return LEVELS.computeIfAbsent(level, l -> {
+            LevelWires w = new LevelWires();
+            SpanData.get(l).spans.forEach((s, m) -> w.grid.addSpan(s, m, CableGrade.AERIAL));
+            return w;
+        });
+    }
+
+    // ---------- cabos aereos ----------
+
+    /**
+     * Liga dois postes por cima.
+     *
+     * @return falso se ja estao ligados
+     */
+    public boolean span(ServerLevel level, BlockPos a, BlockPos b, double meters) {
+        WireGrid.Span s = new WireGrid.Span(LevelStructureView.toGridPos(a), LevelStructureView.toGridPos(b));
+        SpanData data = SpanData.get(level);
+        if (data.spans.containsKey(s)) {
+            return false;
+        }
+        data.spans.put(s, meters);
+        data.changed();
+        grid.addSpan(s, meters, CableGrade.AERIAL);
+        return true;
+    }
+
+    /** Tira os cabos aereos de um poste. @return quantos */
+    public int unspan(ServerLevel level, BlockPos pole) {
+        GridPos p = LevelStructureView.toGridPos(pole);
+        SpanData data = SpanData.get(level);
+        java.util.List<WireGrid.Span> gone = data.spans.keySet().stream().filter(s -> s.a().equals(p) || s.b().equals(p)).toList();
+        gone.forEach(s -> {
+            data.spans.remove(s);
+            grid.removeSpan(s);
+        });
+        if (!gone.isEmpty()) {
+            data.changed();
+        }
+        return gone.size();
+    }
+
+    /** Cabos aereos para desenhar: as duas pontas e o comprimento. */
+    public static Map<WireGrid.Span, Double> spans(ServerLevel level) {
+        return Map.copyOf(SpanData.get(level).spans);
+    }
+
+    static int spanVersion(ServerLevel level) {
+        return SpanData.get(level).version;
+    }
+
+    public double spanAmperes(WireGrid.Span s) {
+        return grid.spanAmperes(s);
+    }
+
+    /** Tipo do cabo no bloco, ou nulo. */
+    public CableGrade grade(BlockPos pos) {
+        return grid.grade(LevelStructureView.toGridPos(pos));
     }
 
     /** Depois das block entities: elas ja disseram o que dao e o que pedem. */
@@ -40,6 +97,19 @@ public final class LevelWires {
             Effects.shortCircuit(level, pos);
             level.destroyBlock(pos, true);
         }
+        java.util.List<WireGrid.Span> snapped = wires.grid.snappedSpans();
+        if (!snapped.isEmpty()) {
+            SpanData data = SpanData.get(level);
+            for (WireGrid.Span s : snapped) {
+                data.spans.remove(s);
+                BlockPos mid = LevelStructureView.toBlockPos(new GridPos((s.a().x() + s.b().x()) / 2, (s.a().y() + s.b().y()) / 2, (s.a().z() + s.b().z()) / 2));
+                Effects.shortCircuit(level, mid);
+                net.minecraft.world.Containers.dropItemStack(level, mid.getX() + 0.5, mid.getY() + 0.5, mid.getZ() + 0.5,
+                        new net.minecraft.world.item.ItemStack(com.mechanica.registry.ModItems.AERIAL_CABLE.get()));
+            }
+            data.changed();
+        }
+        SpanNetwork.send(level);
         if (level.getGameTime() % SHOW_TICKS == 0) {
             wires.grid.changedFlows((p, flow) -> {
                 if (level.getBlockEntity(LevelStructureView.toBlockPos(p)) instanceof ElectricCableBlockEntity cable) {

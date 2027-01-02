@@ -39,6 +39,13 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> LARGE_COGWHEEL = REGISTER.registerSimpleBlockItem(ModBlocks.LARGE_COGWHEEL);
     public static final DeferredItem<BlockItem> PULLEY = REGISTER.registerSimpleBlockItem(ModBlocks.PULLEY);
     public static final DeferredItem<Item> DRIVE_BELT = REGISTER.registerSimpleItem("drive_belt");
+    public static final DeferredItem<Item> WINDMILL_SAIL = REGISTER.registerSimpleItem("windmill_sail");
+    public static final DeferredItem<Item> WINDMILL_TAIL = REGISTER.registerSimpleItem("windmill_tail");
+    public static final DeferredItem<Item> SOLAR_CELL = REGISTER.registerSimpleItem("solar_cell");
+    public static final DeferredItem<com.mechanica.electrical.minecraft.AerialCableItem> AERIAL_CABLE = REGISTER.registerItem("aerial_cable",
+            com.mechanica.electrical.minecraft.AerialCableItem::new);
+    public static final DeferredItem<com.mechanica.structures.minecraft.TetherItem> ROPE = REGISTER.registerItem("rope",
+            p -> new com.mechanica.structures.minecraft.TetherItem(com.mechanica.structures.tether.TetherKind.ROPE, p.stacksTo(16)));
     public static final DeferredItem<com.mechanica.structures.minecraft.TetherItem> STEEL_CABLE = REGISTER.registerItem("steel_cable",
             p -> new com.mechanica.structures.minecraft.TetherItem(com.mechanica.structures.tether.TetherKind.CABLE, p.stacksTo(16)));
     public static final DeferredItem<com.mechanica.structures.minecraft.TetherItem> TOW_BAR = REGISTER.registerItem("tow_bar",
@@ -197,6 +204,11 @@ public final class ModItems {
         REGISTER.registerSimpleBlockItem(ModBlocks.CIRCUIT_BREAKER);
         REGISTER.registerSimpleBlockItem(ModBlocks.FUSE_BOX);
         REGISTER.registerSimpleBlockItem(ModBlocks.ELECTRIC_LAMP);
+        for (var b : java.util.List.of(ModBlocks.THIN_CABLE, ModBlocks.ARMORED_CABLE, ModBlocks.HIGH_VOLTAGE_CABLE, ModBlocks.SIGNAL_CABLE, ModBlocks.ENERGY_METER,
+                ModBlocks.WOODEN_POLE, ModBlocks.STEEL_POLE, ModBlocks.SOLAR_PANEL, ModBlocks.SOLAR_TRACKER, ModBlocks.WIND_TURBINE, ModBlocks.WIND_TOWER,
+                ModBlocks.BATTERY_BANK, ModBlocks.ANEMOMETER, ModBlocks.WINDMILL)) {
+            REGISTER.registerSimpleBlockItem(b);
+        }
         REGISTER.registerSimpleBlockItem(ModBlocks.ELECTRIC_HEATER);
         REGISTER.registerSimpleBlockItem(ModBlocks.HEAT_CONDUCTOR);
         REGISTER.registerSimpleBlockItem(ModBlocks.PHYSICS_CORE);

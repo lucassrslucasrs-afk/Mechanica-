@@ -1,0 +1,147 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "w": "mechanica:block/windmill_wood",
+    "c": "mechanica:block/windmill_canvas",
+    "particle": "mechanica:block/windmill_wood"
+  },
+  "elements": [
+    {
+      "from": [
+        7.5,
+        9,
+        14
+      ],
+      "to": [
+        8.5,
+        10,
+        32
+      ],
+      "faces": {
+        "north": {
+          "texture": "#w",
+          "uv": [
+            7.5,
+            6,
+            8.5,
+            7
+          ]
+        },
+        "south": {
+          "texture": "#w",
+          "uv": [
+            7.5,
+            6,
+            8.5,
+            7
+          ]
+        },
+        "east": {
+          "texture": "#w",
+          "uv": [
+            14,
+            6,
+            16,
+            7
+          ]
+        },
+        "west": {
+          "texture": "#w",
+          "uv": [
+            14,
+            6,
+            16,
+            7
+          ]
+        },
+        "up": {
+          "texture": "#w",
+          "uv": [
+            7.5,
+            14,
+            8.5,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#w",
+          "uv": [
+            7.5,
+            14,
+            8.5,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7.8,
+        5,
+        22
+      ],
+      "to": [
+        8.2,
+        15,
+        32
+      ],
+      "faces": {
+        "north": {
+          "texture": "#c",
+          "uv": [
+            7.8,
+            1,
+            8.2,
+            11
+          ]
+        },
+        "south": {
+          "texture": "#c",
+          "uv": [
+            7.8,
+            1,
+            8.2,
+            11
+          ]
+        },
+        "east": {
+          "texture": "#c",
+          "uv": [
+            16,
+            1,
+            16,
+            11
+          ]
+        },
+        "west": {
+          "texture": "#c",
+          "uv": [
+            16,
+            1,
+            16,
+            11
+          ]
+        },
+        "up": {
+          "texture": "#c",
+          "uv": [
+            7.8,
+            16,
+            8.2,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#c",
+          "uv": [
+            7.8,
+            16,
+            8.2,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -82,9 +82,11 @@ public final class MechanicaClient {
         ManualAccess.register(modEventBus);
         NeoForge.EVENT_BUS.addListener(GlueOverlay::onRender);
         NeoForge.EVENT_BUS.addListener(com.mechanica.client.structure.TetherRenderer::onRender);
+        NeoForge.EVENT_BUS.addListener(com.mechanica.client.render.RenewableDrawer::spans);
         NeoForge.EVENT_BUS.addListener(MaterialTooltips::onTooltip);
         MonitorNetwork.setScreen(MonitorScreen::receive);
         com.mechanica.industrial.minecraft.IndustrialPanelNetwork.setScreen(com.mechanica.client.industrial.IndustrialPanelScreen::receive);
+        com.mechanica.electrical.minecraft.BatteryBankNetwork.setScreen(com.mechanica.client.electrical.BatteryBankScreen::receive);
         ProductionNetwork.setScreen(ProductionScreen::receive);
         DeliveryNetwork.setScreen(ContractScreen::receive);
         WorkshopNetwork.setScreen(WorkshopScreen::receive);
@@ -112,6 +114,10 @@ public final class MechanicaClient {
         event.registerBlockEntityRenderer(ModBlockEntities.SHAFT.get(), MovingPartRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.HAND_CRANK.get(), MovingPartRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.WATER_WHEEL.get(), MovingPartRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.WINDMILL.get(), MovingPartRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.WIND_TURBINE.get(), com.mechanica.client.render.RenewableDrawer.Turbine::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.SOLAR_PANEL.get(), com.mechanica.client.render.RenewableDrawer.Tracker::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.ANEMOMETER.get(), com.mechanica.client.render.RenewableDrawer.Cups::new);
         event.registerBlockEntityRenderer(ModBlockEntities.TRANSMISSION.get(), MovingPartRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.PULLEY.get(), LinkedShaftRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.DRIVE_JOINT.get(), LinkedShaftRenderer::new);

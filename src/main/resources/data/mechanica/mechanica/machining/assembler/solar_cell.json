@@ -1,0 +1,25 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "minecraft:quartz",
+      "count": 2
+    },
+    {
+      "item": "mechanica:copper_wire",
+      "count": 1
+    },
+    {
+      "item": "minecraft:glass",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:solar_cell",
+      "count": 2
+    }
+  ],
+  "energy_j": 12000.0,
+  "tolerance_mm": 0.2
+}

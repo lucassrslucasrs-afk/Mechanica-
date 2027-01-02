@@ -62,7 +62,13 @@
       "mechanica:barn_planks_stairs",
       "mechanica:barn_planks_slab",
       "mechanica:wooden_crate",
-      "mechanica:feed_sacks"
+      "mechanica:feed_sacks",
+      "mechanica:windmill",
+      "mechanica:windmill_sail",
+      "mechanica:windmill_tail",
+      "mechanica:rope",
+      "mechanica:anemometer",
+      "mechanica:wooden_pole"
     ]
   }
 }

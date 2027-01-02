@@ -14,6 +14,10 @@
     "mechanica:industrial_engine_mold",
     "mechanica:steel_cable",
     "mechanica:tow_bar",
-    "mechanica:heavy_spring"
+    "mechanica:heavy_spring",
+    "mechanica:windmill_sail",
+    "mechanica:windmill_tail",
+    "mechanica:aerial_cable",
+    "mechanica:rope"
   ]
 }

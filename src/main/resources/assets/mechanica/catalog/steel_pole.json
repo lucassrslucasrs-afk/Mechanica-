@@ -1,0 +1,22 @@
+{
+ "order": 135,
+ "icon": "mechanica:steel_pole",
+ "items": [
+  "mechanica:steel_pole"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 -1 0": "mechanica:steel_pole",
+    "0 0 0": "mechanica:steel_pole"
+   },
+   "mark": [
+    "0 0 0",
+    "0 -1 0"
+   ]
+  }
+ ],
+ "stage": 3,
+ "item": "mechanica:steel_pole"
+}

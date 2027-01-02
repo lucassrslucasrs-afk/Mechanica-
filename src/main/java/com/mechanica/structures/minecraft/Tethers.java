@@ -130,7 +130,7 @@ final class Tethers {
         int idA = a.inWorld() ? 0 : ba.id();
         TetherKind k = t.kind();
         return switch (k) {
-            case CABLE -> Joint.rope(idA, anchorA, bb.id(), localB, t.length(), k.breakingForce());
+            case CABLE, ROPE -> Joint.rope(idA, anchorA, bb.id(), localB, t.length(), k.breakingForce());
             case TOW_BAR -> Joint.rod(idA, anchorA, bb.id(), localB, t.length(), k.breakingForce());
             case SPRING -> Joint.spring(idA, anchorA, bb.id(), localB, t.length(), k.stiffness(), k.damping(), k.breakingForce());
         };

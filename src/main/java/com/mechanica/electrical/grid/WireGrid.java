@@ -76,11 +76,39 @@ public final class WireGrid {
     /** Fila de cabos entre dois nos. */
     private static final class Stretch {
         final List<Entry> cables = new ArrayList<>();
-        final Fuse heat = new Fuse(CABLE_AMPERES, CABLE_MELT, CABLE_COOLING_SECONDS);
+        /** Pelo cabo mais fraco da fila. */
+        Fuse heat = new Fuse(CABLE_AMPERES, CABLE_MELT, CABLE_COOLING_SECONDS);
         int a;
         int b;
     }
 
+    /** Cabo aereo entre dois postes: uma ligacao longa fora da grade de blocos. As duas pontas em qualquer ordem. */
+    public record Span(GridPos a, GridPos b) {
+        public Span {
+            if (a.compareTo(b) > 0) {
+                GridPos t = a;
+                a = b;
+                b = t;
+            }
+        }
+    }
+
+    private static final class SpanRun {
+        final double meters;
+        final CableGrade grade;
+        final Fuse heat;
+        int from;
+        int to;
+
+        SpanRun(double meters, CableGrade grade) {
+            this.meters = meters;
+            this.grade = grade;
+            this.heat = new Fuse(grade.amperes(), grade.melt(), CABLE_COOLING_SECONDS);
+        }
+    }
+
+    private final Map<Span, SpanRun> spans = new LinkedHashMap<>();
+    private final List<Span> snapped = new ArrayList<>();
     private final int maxParts;
     private final Map<GridPos, Entry> entries = new LinkedHashMap<>();
     private List<Stretch> stretches = List.of();
@@ -115,6 +143,36 @@ public final class WireGrid {
 
     public void remove(GridPos pos) {
         dirty |= entries.remove(pos) != null;
+    }
+
+    /** Liga dois postes por cima. @param meters comprimento do cabo, com a curva */
+    public void addSpan(Span span, double meters, CableGrade grade) {
+        SpanRun old = spans.get(span);
+        if (old == null || old.meters != meters || old.grade != grade) {
+            spans.put(span, new SpanRun(meters, grade));
+            dirty = true;
+        }
+    }
+
+    public void removeSpan(Span span) {
+        dirty |= spans.remove(span) != null;
+    }
+
+    /** Corrente no cabo aereo (A); zero se uma ponta nao esta na rede. */
+    public double spanAmperes(Span span) {
+        SpanRun r = spans.get(span);
+        return r == null || r.from == 0 || r.to == 0 ? 0.0 : network.lastCurrent(r.from, r.to);
+    }
+
+    /** Cabos aereos que derreteram no ultimo passo: quem chama os tira do mundo. */
+    public List<Span> snappedSpans() {
+        return List.copyOf(snapped);
+    }
+
+    /** Tipo do cabo do bloco, ou nulo se nao e cabo. */
+    public CableGrade grade(GridPos pos) {
+        Entry e = entries.get(pos);
+        return e == null || e.part.kind() != WirePart.Kind.CABLE ? null : e.part.grade();
     }
 
     public boolean contains(GridPos pos) {
@@ -305,11 +363,30 @@ public final class WireGrid {
         }
         for (Stretch s : stretches) {
             if (s.heat.update(current(s), seconds)) {
-                melted.add(s.cables.get(s.cables.size() / 2).pos);
+                melted.add(weakest(s).pos);
                 s.heat.replace();
             }
         }
+        snapped.clear();
+        for (Map.Entry<Span, SpanRun> e : spans.entrySet()) {
+            SpanRun r = e.getValue();
+            if (r.from != 0 && r.to != 0 && r.heat.update(network.lastCurrent(r.from, r.to), seconds)) {
+                snapped.add(e.getKey());
+            }
+        }
+        snapped.forEach(this::removeSpan);
         return melted;
+    }
+
+    /** O cabo que derrete primeiro: o de menos corrente; entre iguais, o do meio. */
+    private static Entry weakest(Stretch s) {
+        Entry out = s.cables.get(s.cables.size() / 2);
+        for (Entry c : s.cables) {
+            if (c.part.grade().amperes() < out.part.grade().amperes()) {
+                out = c;
+            }
+        }
+        return out;
     }
 
     /**
@@ -391,6 +468,17 @@ public final class WireGrid {
                 }
             }
         }
+        for (Map.Entry<Span, SpanRun> e : spans.entrySet()) {
+            SpanRun r = e.getValue();
+            Entry a = entries.get(e.getKey().a());
+            Entry b = entries.get(e.getKey().b());
+            r.from = 0;
+            r.to = 0;
+            if (a != null && b != null && a.in != 0 && b.in != 0 && a.in != b.in) {
+                r.from = a.in;
+                r.to = join(a.in, b.in, r.meters * r.grade.ohmsPerBlock() + 2.0 * CONTACT_OHMS);
+            }
+        }
     }
 
     /** Segue os cabos de passagem ate o proximo no. Cada fila e achada pelas duas pontas; vale uma. */
@@ -417,7 +505,17 @@ public final class WireGrid {
         if (order > 0 || order == 0 && side.ordinal() > entered.ordinal() || a == b) {
             return;
         }
-        double ohms = OHMS_PER_BLOCK * s.cables.size() + CONTACT_OHMS;
+        double ohms = CONTACT_OHMS;
+        double amperes = Double.POSITIVE_INFINITY;
+        double melt = Double.POSITIVE_INFINITY;
+        for (Entry c : s.cables) {
+            ohms += c.part.grade().ohmsPerBlock();
+            amperes = Math.min(amperes, c.part.grade().amperes());
+            melt = Math.min(melt, c.part.grade().melt());
+        }
+        if (!s.cables.isEmpty() && (amperes != CABLE_AMPERES || melt != CABLE_MELT)) {
+            s.heat = new Fuse(amperes, melt, CABLE_COOLING_SECONDS);
+        }
         int next = join(a, b, ohms); // a mesma corrente passa pelo caminho todo: basta o primeiro trecho
         exit(from, side, a, next);
         exit(at, entered, next, a);

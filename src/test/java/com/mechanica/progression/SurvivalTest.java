@@ -34,7 +34,7 @@ class SurvivalTest {
                 Source.MINING, "raw_iron raw_copper raw_gold iron_ingot copper_ingot gold_ingot iron_nugget iron_block copper_block coal redstone diamond stone cobblestone "
                         + "cobbled_deepslate deepslate andesite diorite granite smooth_stone furnace blast_furnace bucket hopper piston lever iron_bars iron_pickaxe shears "
                         + "glass glass_pane amethyst_shard obsidian compass",
-                Source.ANIMALS, "leather bone slime_ball book ender_pearl",
+                Source.ANIMALS, "leather bone slime_ball book ender_pearl string",
                 Source.NETHER, "quartz comparator soul_sand blackstone netherite_scrap",
                 Source.FORTRESS, "blaze_rod blaze_powder",
                 Source.END, "shulker_shell chorus_fruit popped_chorus_fruit");

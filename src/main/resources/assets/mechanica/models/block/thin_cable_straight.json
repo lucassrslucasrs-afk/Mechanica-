@@ -1,0 +1,61 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "a": "mechanica:block/thin_cable",
+    "h": "mechanica:block/thin_cable_across",
+    "particle": "mechanica:block/thin_cable"
+  },
+  "elements": [
+    {
+      "from": [
+        6.68,
+        6.68,
+        5.8
+      ],
+      "to": [
+        9.32,
+        9.32,
+        10.2
+      ],
+      "faces": {
+        "east": {
+          "texture": "#h",
+          "uv": [
+            5.8,
+            5.8,
+            10.2,
+            10.2
+          ]
+        },
+        "west": {
+          "texture": "#h",
+          "uv": [
+            5.8,
+            5.8,
+            10.2,
+            10.2
+          ]
+        },
+        "up": {
+          "texture": "#a",
+          "uv": [
+            5.8,
+            5.8,
+            10.2,
+            10.2
+          ]
+        },
+        "down": {
+          "texture": "#a",
+          "uv": [
+            5.8,
+            5.8,
+            10.2,
+            10.2
+          ]
+        }
+      }
+    }
+  ]
+}

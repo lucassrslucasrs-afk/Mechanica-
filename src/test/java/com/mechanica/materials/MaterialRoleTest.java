@@ -52,6 +52,10 @@ class MaterialRoleTest {
         out.computeIfAbsent("mechanica:steel_cable", k -> new TreeSet<>()).add("amarrar com cabo"); // usados direto entre olhais
         out.computeIfAbsent("mechanica:tow_bar", k -> new TreeSet<>()).add("rebocar com barra");
         out.computeIfAbsent("mechanica:heavy_spring", k -> new TreeSet<>()).add("amortecer com mola");
+        out.computeIfAbsent("mechanica:rope", k -> new TreeSet<>()).add("amarrar com corda");
+        out.computeIfAbsent("mechanica:windmill_sail", k -> new TreeSet<>()).add("vela no moinho"); // encaixadas na cabeca do moinho
+        out.computeIfAbsent("mechanica:windmill_tail", k -> new TreeSet<>()).add("cauda no moinho");
+        out.computeIfAbsent("mechanica:aerial_cable", k -> new TreeSet<>()).add("ligar postes");
         out.computeIfAbsent("mechanica:engineer_manual", k -> new TreeSet<>()).add("ensinar"); // aberto na mao
         out.computeIfAbsent("mechanica:waybill", k -> new TreeSet<>()).add("encaixotar"); // usada na mao
         for (String part : List.of("crankshaft", "engine_piston", "fuel_feeder", "igniter", "heavy_crankshaft", "reinforced_piston", "engine_water_pump", "turbocharger", "stator", "copper_rotor", "magnet_rotor", "motor_controller",

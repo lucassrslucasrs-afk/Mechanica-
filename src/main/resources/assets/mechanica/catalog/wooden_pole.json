@@ -1,0 +1,22 @@
+{
+ "order": 134,
+ "icon": "mechanica:wooden_pole",
+ "items": [
+  "mechanica:wooden_pole"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 -1 0": "mechanica:wooden_pole",
+    "0 0 0": "mechanica:wooden_pole"
+   },
+   "mark": [
+    "0 0 0",
+    "0 -1 0"
+   ]
+  }
+ ],
+ "stage": 3,
+ "item": "mechanica:wooden_pole"
+}

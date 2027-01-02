@@ -1,0 +1,199 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "a": "mechanica:block/armored_cable",
+    "h": "mechanica:block/armored_cable_across",
+    "c": "mechanica:block/armored_cable_cut",
+    "core": "mechanica:block/armored_cable",
+    "particle": "mechanica:block/armored_cable"
+  },
+  "elements": [
+    {
+      "from": [
+        5.36,
+        5.36,
+        0
+      ],
+      "to": [
+        10.64,
+        10.64,
+        5.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#c",
+          "uv": [
+            5.8,
+            5.8,
+            10.2,
+            10.2
+          ]
+        },
+        "east": {
+          "texture": "#h",
+          "uv": [
+            10.2,
+            5.8,
+            16.0,
+            10.2
+          ]
+        },
+        "west": {
+          "texture": "#h",
+          "uv": [
+            0,
+            5.8,
+            5.8,
+            10.2
+          ]
+        },
+        "up": {
+          "texture": "#a",
+          "uv": [
+            5.8,
+            0,
+            10.2,
+            5.8
+          ]
+        },
+        "down": {
+          "texture": "#a",
+          "uv": [
+            5.8,
+            10.2,
+            10.2,
+            16.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5.36,
+        5.36,
+        10.2
+      ],
+      "to": [
+        10.64,
+        10.64,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#c",
+          "uv": [
+            5.8,
+            5.8,
+            10.2,
+            10.2
+          ]
+        },
+        "east": {
+          "texture": "#h",
+          "uv": [
+            10.2,
+            5.8,
+            16.0,
+            10.2
+          ]
+        },
+        "west": {
+          "texture": "#h",
+          "uv": [
+            0,
+            5.8,
+            5.8,
+            10.2
+          ]
+        },
+        "up": {
+          "texture": "#a",
+          "uv": [
+            5.8,
+            0,
+            10.2,
+            5.8
+          ]
+        },
+        "down": {
+          "texture": "#a",
+          "uv": [
+            5.8,
+            10.2,
+            10.2,
+            16.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        4.4,
+        4.4,
+        5
+      ],
+      "to": [
+        11.6,
+        11.6,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#core",
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ]
+        },
+        "south": {
+          "texture": "#core",
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ]
+        },
+        "east": {
+          "texture": "#core",
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ]
+        },
+        "west": {
+          "texture": "#core",
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ]
+        },
+        "up": {
+          "texture": "#core",
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ]
+        },
+        "down": {
+          "texture": "#core",
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -47,6 +47,7 @@ public final class TetherItem extends Item {
             case CABLE -> "steel_cable";
             case TOW_BAR -> "tow_bar";
             case SPRING -> "heavy_spring";
+            case ROPE -> "rope";
         };
     }
 
@@ -54,14 +55,19 @@ public final class TetherItem extends Item {
         return BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(com.mechanica.core.MechanicaConstants.MOD_ID, id(kind)));
     }
 
-    /** Da para prender aqui: olhal ou guincho. */
+    /** Da para prender aqui: olhal ou guincho; a corda tambem amarra em cerca e mourao. */
     public static boolean holds(BlockState state) {
         return state.getBlock() instanceof AnchorBlock || state.getBlock() instanceof WinchBlock;
     }
 
+    public static boolean holds(BlockState state, TetherKind kind) {
+        return holds(state) || kind == TetherKind.ROPE && (state.getBlock() instanceof net.minecraft.world.level.block.FenceBlock
+                || state.getBlock() instanceof net.minecraft.world.level.block.WallBlock);
+    }
+
     @Override
     public InteractionResult useOn(UseOnContext ctx) {
-        if (!holds(ctx.getLevel().getBlockState(ctx.getClickedPos()))) {
+        if (!holds(ctx.getLevel().getBlockState(ctx.getClickedPos()), kind)) {
             return InteractionResult.PASS;
         }
         if (ctx.getLevel() instanceof ServerLevel level && ctx.getPlayer() instanceof Player player) {

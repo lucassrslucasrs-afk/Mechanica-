@@ -1,0 +1,21 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:copper_wire",
+      "count": 4
+    },
+    {
+      "item": "mechanica:steel_rod",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:high_voltage_cable",
+      "count": 4
+    }
+  ],
+  "energy_j": 12000.0,
+  "tolerance_mm": 0.2
+}

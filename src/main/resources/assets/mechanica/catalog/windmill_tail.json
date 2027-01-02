@@ -1,0 +1,20 @@
+{
+ "order": 5,
+ "icon": "mechanica:windmill_tail",
+ "items": [
+  "mechanica:windmill_tail"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:windmill[facing=north,sails=4,tail=true]"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  }
+ ],
+ "stage": 1,
+ "item": "mechanica:windmill_tail"
+}

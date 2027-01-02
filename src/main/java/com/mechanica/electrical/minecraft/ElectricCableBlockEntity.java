@@ -51,7 +51,7 @@ public final class ElectricCableBlockEntity extends WirePartBlockEntity {
                 ends.add(LevelStructureView.toFace(side));
             }
         }
-        return WirePart.cable(ends);
+        return WirePart.cable(ends, getBlockState().getBlock() instanceof ElectricCableBlock c ? c.grade() : com.mechanica.electrical.grid.CableGrade.COPPER);
     }
 
     @Override

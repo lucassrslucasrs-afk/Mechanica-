@@ -687,7 +687,7 @@ public final class StructureManager {
             return false;
         }
         AssembledStructure.Part<BlockSnapshot> part = a.structure.parts().get(local);
-        if (part == null || !TetherItem.holds(part.block().state())) {
+        if (part == null || !TetherItem.holds(part.block().state(), ((TetherItem) player.getMainHandItem().getItem()).kind())) {
             return false;
         }
         TetherItem.click(level, player, player.getMainHandItem(), new com.mechanica.structures.tether.Tether.End(id, local));
@@ -719,7 +719,7 @@ public final class StructureManager {
         double pull = 0.0;
         com.mechanica.structures.tether.Tether.End here = com.mechanica.structures.tether.Tether.End.world(at);
         for (com.mechanica.structures.tether.Tether t : tethersAt(here)) {
-            if (t.kind() != com.mechanica.structures.tether.TetherKind.CABLE) {
+            if (!t.kind().slack()) {
                 continue;
             }
             double now = com.mechanica.structures.tether.Reel.wound(t.length(), omega, dt, t.kind().maxLength());
@@ -735,12 +735,32 @@ public final class StructureManager {
         return pull;
     }
 
+    /** Cerca ou olhal do mundo que sumiu (quebrado por outro jeito): a ligacao cai. */
+    private void checkWorldEnds() {
+        if (level.getGameTime() % 20 != 0 || tetherData.tethers.isEmpty()) {
+            return;
+        }
+        for (com.mechanica.structures.tether.Tether t : tetherData.all()) {
+            for (com.mechanica.structures.tether.Tether.End e : java.util.List.of(t.a(), t.b())) {
+                if (e.inWorld()) {
+                    BlockPos p = LevelStructureView.toBlockPos(e.pos());
+                    if (level.isLoaded(p) && !TetherItem.holds(level.getBlockState(p), t.kind())) {
+                        tetherData.remove(t.id());
+                        net.minecraft.world.Containers.dropItemStack(level, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, new net.minecraft.world.item.ItemStack(TetherItem.item(t.kind())));
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
     private int sentTethers = -1;
     private int tetherCountdown;
     private int shownStructures = -1;
 
     /** Reenvia quando algo muda, quando um veiculo aparece ou some, e a cada 5 s para quem acabou de entrar. */
     private void sendTethers() {
+        checkWorldEnds();
         if (tetherData.tethers.isEmpty() && sentTethers == tetherData.version) {
             return;
         }

@@ -1,0 +1,21 @@
+{
+ "order": 136,
+ "icon": "mechanica:aerial_cable",
+ "items": [
+  "mechanica:aerial_cable"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:steel_pole",
+    "3 0 0": "mechanica:steel_pole"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  }
+ ],
+ "stage": 3,
+ "item": "mechanica:aerial_cable"
+}

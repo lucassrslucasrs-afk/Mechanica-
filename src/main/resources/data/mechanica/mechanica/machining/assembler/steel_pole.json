@@ -1,0 +1,21 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:steel_rod",
+      "count": 3
+    },
+    {
+      "item": "minecraft:brick",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:steel_pole",
+      "count": 2
+    }
+  ],
+  "energy_j": 14000.0,
+  "tolerance_mm": 0.2
+}

@@ -1,0 +1,274 @@
+{
+  "variants": {
+    "facing=north,sails=0,tail=false": {
+      "model": "mechanica:block/windmill"
+    },
+    "facing=north,sails=0,tail=true": {
+      "model": "mechanica:block/windmill"
+    },
+    "facing=north,sails=1,tail=false": {
+      "model": "mechanica:block/windmill"
+    },
+    "facing=north,sails=1,tail=true": {
+      "model": "mechanica:block/windmill"
+    },
+    "facing=north,sails=2,tail=false": {
+      "model": "mechanica:block/windmill"
+    },
+    "facing=north,sails=2,tail=true": {
+      "model": "mechanica:block/windmill"
+    },
+    "facing=north,sails=3,tail=false": {
+      "model": "mechanica:block/windmill"
+    },
+    "facing=north,sails=3,tail=true": {
+      "model": "mechanica:block/windmill"
+    },
+    "facing=north,sails=4,tail=false": {
+      "model": "mechanica:block/windmill"
+    },
+    "facing=north,sails=4,tail=true": {
+      "model": "mechanica:block/windmill"
+    },
+    "facing=north,sails=5,tail=false": {
+      "model": "mechanica:block/windmill"
+    },
+    "facing=north,sails=5,tail=true": {
+      "model": "mechanica:block/windmill"
+    },
+    "facing=north,sails=6,tail=false": {
+      "model": "mechanica:block/windmill"
+    },
+    "facing=north,sails=6,tail=true": {
+      "model": "mechanica:block/windmill"
+    },
+    "facing=north,sails=7,tail=false": {
+      "model": "mechanica:block/windmill"
+    },
+    "facing=north,sails=7,tail=true": {
+      "model": "mechanica:block/windmill"
+    },
+    "facing=north,sails=8,tail=false": {
+      "model": "mechanica:block/windmill"
+    },
+    "facing=north,sails=8,tail=true": {
+      "model": "mechanica:block/windmill"
+    },
+    "facing=east,sails=0,tail=false": {
+      "model": "mechanica:block/windmill",
+      "y": 90
+    },
+    "facing=east,sails=0,tail=true": {
+      "model": "mechanica:block/windmill",
+      "y": 90
+    },
+    "facing=east,sails=1,tail=false": {
+      "model": "mechanica:block/windmill",
+      "y": 90
+    },
+    "facing=east,sails=1,tail=true": {
+      "model": "mechanica:block/windmill",
+      "y": 90
+    },
+    "facing=east,sails=2,tail=false": {
+      "model": "mechanica:block/windmill",
+      "y": 90
+    },
+    "facing=east,sails=2,tail=true": {
+      "model": "mechanica:block/windmill",
+      "y": 90
+    },
+    "facing=east,sails=3,tail=false": {
+      "model": "mechanica:block/windmill",
+      "y": 90
+    },
+    "facing=east,sails=3,tail=true": {
+      "model": "mechanica:block/windmill",
+      "y": 90
+    },
+    "facing=east,sails=4,tail=false": {
+      "model": "mechanica:block/windmill",
+      "y": 90
+    },
+    "facing=east,sails=4,tail=true": {
+      "model": "mechanica:block/windmill",
+      "y": 90
+    },
+    "facing=east,sails=5,tail=false": {
+      "model": "mechanica:block/windmill",
+      "y": 90
+    },
+    "facing=east,sails=5,tail=true": {
+      "model": "mechanica:block/windmill",
+      "y": 90
+    },
+    "facing=east,sails=6,tail=false": {
+      "model": "mechanica:block/windmill",
+      "y": 90
+    },
+    "facing=east,sails=6,tail=true": {
+      "model": "mechanica:block/windmill",
+      "y": 90
+    },
+    "facing=east,sails=7,tail=false": {
+      "model": "mechanica:block/windmill",
+      "y": 90
+    },
+    "facing=east,sails=7,tail=true": {
+      "model": "mechanica:block/windmill",
+      "y": 90
+    },
+    "facing=east,sails=8,tail=false": {
+      "model": "mechanica:block/windmill",
+      "y": 90
+    },
+    "facing=east,sails=8,tail=true": {
+      "model": "mechanica:block/windmill",
+      "y": 90
+    },
+    "facing=south,sails=0,tail=false": {
+      "model": "mechanica:block/windmill",
+      "y": 180
+    },
+    "facing=south,sails=0,tail=true": {
+      "model": "mechanica:block/windmill",
+      "y": 180
+    },
+    "facing=south,sails=1,tail=false": {
+      "model": "mechanica:block/windmill",
+      "y": 180
+    },
+    "facing=south,sails=1,tail=true": {
+      "model": "mechanica:block/windmill",
+      "y": 180
+    },
+    "facing=south,sails=2,tail=false": {
+      "model": "mechanica:block/windmill",
+      "y": 180
+    },
+    "facing=south,sails=2,tail=true": {
+      "model": "mechanica:block/windmill",
+      "y": 180
+    },
+    "facing=south,sails=3,tail=false": {
+      "model": "mechanica:block/windmill",
+      "y": 180
+    },
+    "facing=south,sails=3,tail=true": {
+      "model": "mechanica:block/windmill",
+      "y": 180
+    },
+    "facing=south,sails=4,tail=false": {
+      "model": "mechanica:block/windmill",
+      "y": 180
+    },
+    "facing=south,sails=4,tail=true": {
+      "model": "mechanica:block/windmill",
+      "y": 180
+    },
+    "facing=south,sails=5,tail=false": {
+      "model": "mechanica:block/windmill",
+      "y": 180
+    },
+    "facing=south,sails=5,tail=true": {
+      "model": "mechanica:block/windmill",
+      "y": 180
+    },
+    "facing=south,sails=6,tail=false": {
+      "model": "mechanica:block/windmill",
+      "y": 180
+    },
+    "facing=south,sails=6,tail=true": {
+      "model": "mechanica:block/windmill",
+      "y": 180
+    },
+    "facing=south,sails=7,tail=false": {
+      "model": "mechanica:block/windmill",
+      "y": 180
+    },
+    "facing=south,sails=7,tail=true": {
+      "model": "mechanica:block/windmill",
+      "y": 180
+    },
+    "facing=south,sails=8,tail=false": {
+      "model": "mechanica:block/windmill",
+      "y": 180
+    },
+    "facing=south,sails=8,tail=true": {
+      "model": "mechanica:block/windmill",
+      "y": 180
+    },
+    "facing=west,sails=0,tail=false": {
+      "model": "mechanica:block/windmill",
+      "y": 270
+    },
+    "facing=west,sails=0,tail=true": {
+      "model": "mechanica:block/windmill",
+      "y": 270
+    },
+    "facing=west,sails=1,tail=false": {
+      "model": "mechanica:block/windmill",
+      "y": 270
+    },
+    "facing=west,sails=1,tail=true": {
+      "model": "mechanica:block/windmill",
+      "y": 270
+    },
+    "facing=west,sails=2,tail=false": {
+      "model": "mechanica:block/windmill",
+      "y": 270
+    },
+    "facing=west,sails=2,tail=true": {
+      "model": "mechanica:block/windmill",
+      "y": 270
+    },
+    "facing=west,sails=3,tail=false": {
+      "model": "mechanica:block/windmill",
+      "y": 270
+    },
+    "facing=west,sails=3,tail=true": {
+      "model": "mechanica:block/windmill",
+      "y": 270
+    },
+    "facing=west,sails=4,tail=false": {
+      "model": "mechanica:block/windmill",
+      "y": 270
+    },
+    "facing=west,sails=4,tail=true": {
+      "model": "mechanica:block/windmill",
+      "y": 270
+    },
+    "facing=west,sails=5,tail=false": {
+      "model": "mechanica:block/windmill",
+      "y": 270
+    },
+    "facing=west,sails=5,tail=true": {
+      "model": "mechanica:block/windmill",
+      "y": 270
+    },
+    "facing=west,sails=6,tail=false": {
+      "model": "mechanica:block/windmill",
+      "y": 270
+    },
+    "facing=west,sails=6,tail=true": {
+      "model": "mechanica:block/windmill",
+      "y": 270
+    },
+    "facing=west,sails=7,tail=false": {
+      "model": "mechanica:block/windmill",
+      "y": 270
+    },
+    "facing=west,sails=7,tail=true": {
+      "model": "mechanica:block/windmill",
+      "y": 270
+    },
+    "facing=west,sails=8,tail=false": {
+      "model": "mechanica:block/windmill",
+      "y": 270
+    },
+    "facing=west,sails=8,tail=true": {
+      "model": "mechanica:block/windmill",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+ "order": 7,
+ "icon": "mechanica:rope",
+ "items": [
+  "mechanica:rope"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "minecraft:oak_fence",
+    "2 0 0": "minecraft:oak_fence"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  }
+ ],
+ "stage": 1,
+ "item": "mechanica:rope"
+}
