@@ -694,22 +694,6 @@ public final class StructureManager {
         return true;
     }
 
-    /** Diagnostico da vitrine: a tracao do veiculo desta entidade. */
-    public String debugVehicle(net.minecraft.world.entity.Entity e) {
-        for (Active a : active.values()) {
-            if (a.entity == e) {
-                StringBuilder sags = new StringBuilder();
-                for (int i = 0; a.built != null && i < a.built.parts().wheels().size(); i++) {
-                    sags.append(String.format(java.util.Locale.ROOT, "%.2f ", a.vehicle.sag(i)));
-                }
-                return a.vehicle == null ? "sem veiculo" : a.vehicle.debugDrive() + " installed=" + (a.built == null ? "sem built" : a.built.parts().installedWatts())
-                        + " massa=" + Math.round(a.body.massKg()) + " centro=" + a.body.mass().center() + " afundado=" + collisions.terrainDepth(a.bodyId) + " sags=" + sags
-                        + " v=" + a.body.velocity() + " toques=" + collisions.terrainPoints(a.bodyId).stream().map(p -> a.body.toLocal(p, new Vector3d()).toString(new java.text.DecimalFormat("0.0"))).toList();
-            }
-        }
-        return "nao achei";
-    }
-
     /** Diagnostico dos testes: juntas vivas e o corpo de cada ponta. */
     public String debugTethers() {
         StringBuilder b = new StringBuilder("juntas=" + collisions.joints().size());

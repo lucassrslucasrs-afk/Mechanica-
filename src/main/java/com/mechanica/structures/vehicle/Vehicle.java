@@ -1173,10 +1173,6 @@ public final class Vehicle {
         double cap = car && rearing(body, Math.signum(pedal)) ? 0.0 : Math.min(parts.tracks().isEmpty() ? MAX_DRIVE : TRACK_DRIVE, tipping(body, pedal) * (keys.side() == 0 ? 1.0 : TURNING_SHARE)) * weight;
         gearbox.update(braking || pedal == 0.0 ? null : s -> Math.min(cap, total(drive(s, pull, speed, supply, cap))), seconds);
         double[] push = braking || parked ? new double[parts.wheels().size()] : drive(gearbox.state(), pedal, speed, supply, cap);
-        lastDrive = "supply=" + Math.round(supply) + " cap=" + Math.round(cap) + " pedal=" + pedal + " braking=" + braking + " parked=" + parked + " pushed=" + pushed
-                + " passes=" + gearbox.passes() + " rearing=" + rearing(body, Math.signum(pedal)) + " tipping=" + tipping(body, pedal) + " weight=" + Math.round(weight)
-                + " push=" + java.util.Arrays.toString(push) + " lines=" + gearbox.state().lines().stream().map(l -> "[" + Math.round(l.watts()) + "W " + Math.round(l.maxForce()) + "N "
-                + l.maxSpeed() + "m/s jam=" + l.jammed() + " wheels=" + l.wheels() + "]").toList();
         for (int i = 0; i < push.length; i++) {
             push[i] *= gearbox.passes();
         }
@@ -1522,13 +1518,6 @@ public final class Vehicle {
     }
 
     /** Velocidade com que uma roda passa pelo chao (m/s): a esteira de fora de uma curva anda mais. */
-    private String lastDrive = "";
-
-    /** Diagnostico: o que a tracao viu no ultimo passo. */
-    public String debugDrive() {
-        return lastDrive + " grounded=" + grounded + " running=" + running();
-    }
-
     public double rolling(int wheel, double speed) {
         return speed - yaw * rowOf(wheel, middle, TrackRow::across) + yaw * middle;
     }
