@@ -5,25 +5,25 @@ import java.util.Locale;
 /** Pecas do motor montado. Cada uma e um bloco no mundo, com funcao propria. */
 public enum EnginePart {
     /** Virabrequim: uma fila reta deles carrega os cilindros e leva a forca ate o acoplamento. */
-    CRANKSHAFT(180.0),
+    CRANKSHAFT(45.0),
     /** Cilindro com pistao e biela: encostado no virabrequim, de lado. */
-    CYLINDER(140.0),
+    CYLINDER(35.0),
     /** Cabecote com vela: o motor vira a gasolina (ou biocombustivel). */
-    SPARK_HEAD(60.0),
+    SPARK_HEAD(12.0),
     /** Cabecote com injetor: o motor vira diesel (ou biocombustivel). */
-    DIESEL_HEAD(75.0),
+    DIESEL_HEAD(15.0),
     /** Admissao: o ar de ate quatro cilindros. */
-    INTAKE(40.0),
+    INTAKE(6.0),
     /** Escape: os gases de ate quatro cilindros. */
-    EXHAUST(45.0),
+    EXHAUST(8.0),
     /** Arrefecedor: tira calor do motor. */
-    COOLER(90.0),
+    COOLER(18.0),
     /** Tanque: guarda o combustivel do motor. */
-    FUEL_TANK(70.0),
+    FUEL_TANK(15.0),
     /** Motor de partida: encostado no virabrequim. */
-    STARTER(50.0),
+    STARTER(10.0),
     /** Base: segura o motor e corta a vibracao. */
-    MOUNT(120.0);
+    MOUNT(25.0);
 
     private final double massKg;
 
