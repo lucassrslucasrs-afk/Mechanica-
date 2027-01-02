@@ -1,4 +1,17 @@
-# Relatório de testes — 0.14.0-beta.1
+# Relatório de testes — 0.15.0-beta.1
+
+| Verificação | Resultado |
+|---|---|
+| Testes de cálculo e integração | **1018 de 1018** |
+| Compilação com o NeoForge real | **passou** (21.1.265, Java 21) |
+| Testes dentro do jogo (119) | **119 de 119** |
+| Vitrine no cliente do jogo: moinho, turbina, painéis, postes com cabo aéreo acendendo lâmpadas, cabos, central e sua tela | fotografados, em computador do GitHub, sem placa de vídeo |
+| Turbina entregando energia a uma carga | não medido |
+| Modos da central com baterias carregadas | não testado (baterias da vitrine vazias) |
+| Moinho girando uma máquina pelo eixo | não testado |
+| Jogo por pessoas | pouco |
+
+## 0.14.0-beta.1
 
 | Verificação | Resultado |
 |---|---|

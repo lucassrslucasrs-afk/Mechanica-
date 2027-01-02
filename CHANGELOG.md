@@ -2,6 +2,8 @@
 
 ## Em desenvolvimento
 
+## 0.15.0-beta.1
+
 - Energia do vento e do sol. Vento do mundo: muda devagar ao longo dos dias, tem rajadas, cresce com a altura (lei logarítmica), venta mais na chuva e na tempestade, e blocos na frente tiram vento. Moinho de vento (era 1): cabeça com 2 a 8 velas em cima de uma torre livre, eixo saindo por baixo, até 12 kW pela conta do disco (½ρAv³Cp); com a cauda vira sozinho para o vento; velas batendo num bloco não giram; tempestade forte enrola as velas. Turbina eólica (era 3): nacele com gerador em cima da torre de turbina, 2 ou 3 pás de rotor (madeira 5 kW, aço 25 kW, composta 60 kW, gigante 250 kW), vira para o vento, controle de passo e freio acima de 25 m/s; a energia desce pela torre. Painel solar (250 W a pino, seno da altura do sol, 30% na chuva, nada à noite ou sem céu) e rastreador solar que segue o sol (gasta 10 W). As fontes de vento e sol nunca entregam mais do que o vento ou o sol dão. Anemômetro com sinal de redstone e medidor de energia (V, A, W, kWh, comparador).
 - Cabos: fio fino (40 A, perde o triplo), cabo blindado (aguenta explosão e picos), cabo de alta tensão (400 A, pouca perda, nu: dá choque), cabo de sinal (leva redstone e leituras de sensores sem perder força), postes de madeira (24 m) e de aço (48 m) com rolo de cabo aéreo, desenhado pendurado e que arrebenta com corrente demais. Corda (20 kN, 16 m) que amarra em olhal, cerca ou muro.
 - Central de baterias: comanda até 64 baterias encostadas nela e umas nas outras, com tela (carga somada, entrando e saindo, tempo para encher ou esvaziar, limites, temperatura), modos automático, só carregar, só entregar e desligado, e reserva; comparador lê a carga e redstone desliga o banco.
