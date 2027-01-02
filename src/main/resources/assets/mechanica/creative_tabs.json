@@ -334,7 +334,12 @@
     "mechanica:body_bracket",
     "mechanica:dashboard",
     "mechanica:tail_light",
-    "mechanica:exhaust_stack"
+    "mechanica:exhaust_stack",
+    "mechanica:anchor",
+    "mechanica:steel_cable",
+    "mechanica:tow_bar",
+    "mechanica:heavy_spring",
+    "mechanica:winch"
    ]
   },
   {

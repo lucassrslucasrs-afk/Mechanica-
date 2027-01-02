@@ -120,6 +120,7 @@ public final class Joint {
     private final Vector3d vb = new Vector3d();
     private final Vector3d imp = new Vector3d();
     private double stepImpulse;
+    private boolean solved;
 
     private void points(RigidBody A, RigidBody B) {
         if (A == null) {
@@ -155,10 +156,14 @@ public final class Joint {
     /** Comeco de um passo: esquece a forca do passo anterior. */
     void begin() {
         stepImpulse = 0.0;
+        solved = false;
     }
 
     /** Fim de um passo de {@code dt}: mede a forca e arrebenta se passou do limite. */
     void end(double dt) {
+        if (!solved) {
+            return; // as duas pontas dormem: a forca e a de quando pararam
+        }
         lastForce = stepImpulse / dt;
         if (maxForce > 0.0 && lastForce > maxForce) {
             broken = true;
@@ -170,6 +175,7 @@ public final class Joint {
         if (broken) {
             return;
         }
+        solved = true;
         points(A, B);
         switch (kind) {
             case ROPE -> axis(A, B, h, correct, 0, true);

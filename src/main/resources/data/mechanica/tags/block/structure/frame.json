@@ -146,6 +146,7 @@
     "mechanica:core_transmitter",
     "mechanica:core_monitor",
     "mechanica:core_safety",
-    "mechanica:core_feed"
+    "mechanica:core_feed",
+    "mechanica:anchor"
   ]
 }

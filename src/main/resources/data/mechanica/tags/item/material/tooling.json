@@ -11,6 +11,9 @@
     "mechanica:strong_glue",
     "mechanica:waybill",
     "mechanica:v_engine_mold",
-    "mechanica:industrial_engine_mold"
+    "mechanica:industrial_engine_mold",
+    "mechanica:steel_cable",
+    "mechanica:tow_bar",
+    "mechanica:heavy_spring"
   ]
 }

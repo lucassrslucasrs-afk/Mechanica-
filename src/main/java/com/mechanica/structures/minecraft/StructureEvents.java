@@ -24,6 +24,7 @@ public final class StructureEvents {
     public static void register(IEventBus modEventBus) {
         modEventBus.addListener(StructureNetwork::register);
         modEventBus.addListener(GlueNetwork::register);
+        modEventBus.addListener(TetherNetwork::register);
         modEventBus.addListener(WorkshopNetwork::register);
         NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent event) -> event.addListener(new ChassisLibrary()));
         modEventBus.addListener(RiderNetwork::register);

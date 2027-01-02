@@ -353,6 +353,8 @@ public final class StructureManager {
     private final LevelStructureWorld world;
     private final LevelTerrainView terrain;
     private final CollisionWorld collisions;
+    private final TetherData tetherData;
+    private final Tethers tethers;
     private final StepThrottle throttle = new StepThrottle();
     private final Map<UUID, Active> active = new LinkedHashMap<>();
     private final Hands hands = new Hands(this);
@@ -370,6 +372,11 @@ public final class StructureManager {
         this.world = new LevelStructureWorld(level, MaterialBlockMass.ofStructures(level.registryAccess()));
         this.terrain = new LevelTerrainView(level);
         this.collisions = new CollisionWorld(terrain);
+        this.tetherData = TetherData.get(level);
+        this.tethers = new Tethers(collisions, tetherData, id -> {
+            Active a = active.get(id);
+            return a == null ? null : new Tethers.Body(a.bodyId, a.body, a::center, a.structure.parts().keySet());
+        });
         recover();
     }
 
@@ -527,6 +534,7 @@ public final class StructureManager {
             data.records.put(s.id(), r);
             flush();
             Hull hull = activate(r).hull;
+            tethers.assembled(s.id(), request.seed(), s.parts().keySet());
             if (mount == null) {
                 List<GridPos> left = new ArrayList<>();
                 for (Set<GridPos> some : List.of(s.parts().keySet(), hull.dry())) {
@@ -586,6 +594,7 @@ public final class StructureManager {
                     GridPos q = fit.turn().rotate(p);
                     return new GridPos(q.x() + fit.origin().x(), q.y() + fit.origin().y(), q.z() + fit.origin().z());
                 });
+                tethers.placed(id, fit.origin(), fit.turn(), Set.of());
                 deactivate(id);
                 data.records.put(id, new StructureRecord<>(copy, a.body.state(), new StructureRecord.Pending(
                         StructureRecord.Exchange.PLACED, fit.origin(), fit.turn(), StructureRecord.SAVES_TO_CONFIRM), mountOf(a)));
@@ -593,6 +602,7 @@ public final class StructureManager {
             }
             case PARTIAL -> {
                 // a massa e a forma mudaram: recomeca com o que sobrou
+                tethers.placed(id, fit.origin(), fit.turn(), Set.copyOf(a.structure.parts().keySet()));
                 Vector3d corner = a.body.toWorld(new Vector3d(), new Vector3d());
                 deactivate(id);
                 RigidBody rest = new RigidBody(StructureBody.massOf(a.structure), a.body.state());
@@ -615,6 +625,137 @@ public final class StructureManager {
 
     private static Mount mountOf(Active a) {
         return a.held == null ? null : a.held.mount();
+    }
+
+    // ---------- ligacoes (cabos, barras, molas) ----------
+
+    /** Onde uma ponta esta no mundo agora (meio do bloco), ou nulo se a estrutura nao esta montada. */
+    public Vector3d worldOf(com.mechanica.structures.tether.Tether.End e) {
+        if (e.inWorld()) {
+            return new Vector3d(e.pos().x() + 0.5, e.pos().y() + 0.5, e.pos().z() + 0.5);
+        }
+        Active a = active.get(e.structure());
+        return a == null || !a.structure.parts().containsKey(e.pos()) ? null : a.center(e.pos());
+    }
+
+    public java.util.List<com.mechanica.structures.tether.Tether> tethersAt(com.mechanica.structures.tether.Tether.End e) {
+        return tetherData.all().stream().filter(t -> t.touches(e)).toList();
+    }
+
+    public java.util.List<com.mechanica.structures.tether.Tether> allTethers() {
+        return tetherData.all();
+    }
+
+    public int tetherVersion() {
+        return tetherData.version;
+    }
+
+    /**
+     * Liga duas pontas com o comprimento de agora.
+     *
+     * @return a ligacao, ou nulo se longe demais, iguais ou uma ponta nao existe
+     */
+    public com.mechanica.structures.tether.Tether link(com.mechanica.structures.tether.TetherKind kind, com.mechanica.structures.tether.Tether.End a,
+            com.mechanica.structures.tether.Tether.End b) {
+        Vector3d pa = worldOf(a);
+        Vector3d pb = worldOf(b);
+        if (pa == null || pb == null || a.equals(b) || pa.distance(pb) > kind.maxLength()) {
+            return null;
+        }
+        return link(kind, a, b, pa.distance(pb));
+    }
+
+    /** Liga com um comprimento dado (frouxo, se maior que a distancia). */
+    public com.mechanica.structures.tether.Tether link(com.mechanica.structures.tether.TetherKind kind, com.mechanica.structures.tether.Tether.End a,
+            com.mechanica.structures.tether.Tether.End b, double length) {
+        com.mechanica.structures.tether.Tether t = new com.mechanica.structures.tether.Tether(UUID.randomUUID(), kind, a, b, Math.clamp(length, 0.5, kind.maxLength()));
+        tetherData.put(t);
+        return t;
+    }
+
+    /** Tira as ligacoes de uma ponta e diz quais eram. */
+    public java.util.List<com.mechanica.structures.tether.Tether> unlink(com.mechanica.structures.tether.Tether.End e) {
+        java.util.List<com.mechanica.structures.tether.Tether> gone = tethersAt(e);
+        gone.forEach(t -> tetherData.remove(t.id()));
+        return gone;
+    }
+
+    /** Clique com cabo, barra ou mola num bloco de um veiculo montado. @return se era um olhal ou guincho */
+    public boolean tetherClick(UUID id, GridPos local, ServerPlayer player) {
+        Active a = active.get(id);
+        if (a == null || !(player.getMainHandItem().getItem() instanceof TetherItem)) {
+            return false;
+        }
+        AssembledStructure.Part<BlockSnapshot> part = a.structure.parts().get(local);
+        if (part == null || !TetherItem.holds(part.block().state())) {
+            return false;
+        }
+        TetherItem.click(level, player, player.getMainHandItem(), new com.mechanica.structures.tether.Tether.End(id, local));
+        return true;
+    }
+
+    /** Tracao de uma ligacao agora (N). */
+    public double tension(UUID tether) {
+        return tethers.force(tether);
+    }
+
+    /**
+     * Guincho num bloco do mundo: enrola (omega positivo) ou solta os cabos presos nele.
+     *
+     * @return tracao somada dos cabos (N), para o eixo sentir
+     */
+    public double winch(GridPos at, double omega, double dt) {
+        double pull = 0.0;
+        com.mechanica.structures.tether.Tether.End here = com.mechanica.structures.tether.Tether.End.world(at);
+        for (com.mechanica.structures.tether.Tether t : tethersAt(here)) {
+            if (t.kind() != com.mechanica.structures.tether.TetherKind.CABLE) {
+                continue;
+            }
+            double now = com.mechanica.structures.tether.Reel.wound(t.length(), omega, dt, t.kind().maxLength());
+            if (Math.abs(now - t.length()) > 1.0e-6) {
+                if ((long) (now * 10) != (long) (t.length() * 10)) { // reenvia aos jogadores a cada 10 cm
+                    tetherData.put(t.withLength(now));
+                } else {
+                    tetherData.replace(t.withLength(now));
+                }
+            }
+            pull += tethers.force(t.id());
+        }
+        return pull;
+    }
+
+    private int sentTethers = -1;
+    private int tetherCountdown;
+    private int shownStructures = -1;
+
+    /** Reenvia quando algo muda, quando um veiculo aparece ou some, e a cada 5 s para quem acabou de entrar. */
+    private void sendTethers() {
+        if (tetherData.tethers.isEmpty() && sentTethers == tetherData.version) {
+            return;
+        }
+        tetherCountdown--;
+        if (sentTethers != tetherData.version || shownStructures != active.size() || tetherCountdown <= 0) {
+            sentTethers = tetherData.version;
+            shownStructures = active.size();
+            tetherCountdown = 100;
+            TetherNetwork.send(level, tetherData.all(), id -> {
+                Active a = active.get(id);
+                return a == null || a.entity == null ? null : a.entity.getId();
+            });
+        }
+    }
+
+    /** Cabo arrebentou: estalo, o item cai onde ele estava preso. */
+    private void snap(com.mechanica.structures.tether.Tether t) {
+        Vector3d at = worldOf(t.a());
+        if (at == null) {
+            at = worldOf(t.b());
+        }
+        if (at == null) {
+            return;
+        }
+        level.playSound(null, at.x, at.y, at.z, net.minecraft.sounds.SoundEvents.CHAIN_BREAK, net.minecraft.sounds.SoundSource.BLOCKS, 1.2F, 0.7F);
+        net.minecraft.world.Containers.dropItemStack(level, at.x, at.y, at.z, new net.minecraft.world.item.ItemStack(TetherItem.item(t.kind())));
     }
 
     public Hands hands() {
@@ -994,6 +1135,7 @@ public final class StructureManager {
 
     void tick() {
         if (active.isEmpty()) {
+            sendTethers();
             return;
         }
         ServerSettings settings = MechanicaConfig.serverSettings();
@@ -1032,7 +1174,12 @@ public final class StructureManager {
                 }
             }
             hands.pull();
+            tethers.sync();
             collisions.step(TICK_SECONDS);
+            for (com.mechanica.structures.tether.Tether t : tethers.afterStep()) {
+                snap(t);
+            }
+            sendTethers();
             steps++;
             active.values().stream().filter(a -> a.waiting != null).forEach(a -> {
                 a.body.setVelocity(a.waiting[0]);

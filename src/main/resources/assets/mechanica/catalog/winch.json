@@ -1,0 +1,46 @@
+{
+ "order": 360,
+ "icon": "mechanica:winch",
+ "items": [
+  "mechanica:winch"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:hand_crank",
+    "1 0 0": "mechanica:winch"
+   },
+   "mark": [
+    "1 0 0"
+   ]
+  },
+  {
+   "yaw": 35,
+   "add": {
+    "3 1 -2": "mechanica:electric_lamp[level=15]",
+    "3 1 -1": "mechanica:generator[facing=north]",
+    "3 1 0": "mechanica:hand_crank[facing=south]"
+   },
+   "remove": [
+    "0 0 0",
+    "1 0 0"
+   ],
+   "turn": {
+    "3 1 -1": [
+     20.0,
+     20.0
+    ],
+    "3 1 0": [
+     20.0,
+     20.0
+    ]
+   },
+   "mark": [
+    "3 1 0"
+   ]
+  }
+ ],
+ "stage": 6,
+ "item": "mechanica:winch"
+}

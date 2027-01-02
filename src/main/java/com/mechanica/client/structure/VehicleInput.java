@@ -173,6 +173,12 @@ public final class VehicleInput {
     private static void onUse(InputEvent.InteractionKeyMappingTriggered event) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
+        if (!HandInput.holding() && event.isUseItem() && event.getHand() == InteractionHand.MAIN_HAND && player != null && !player.isPassenger()
+                && player.getMainHandItem().getItem() instanceof com.mechanica.structures.minecraft.TetherItem && tether(mc, player)) {
+            event.setSwingHand(true);
+            event.setCanceled(true);
+            return;
+        }
         if (HandInput.holding() || !event.isUseItem() || event.getHand() != InteractionHand.MAIN_HAND || player == null || player.isShiftKeyDown()) {
             return;
         }
@@ -219,6 +225,29 @@ public final class VehicleInput {
                 }
             }
         }
+    }
+
+    /** Cabo, barra ou mola na mao e um olhal ou guincho de um veiculo na mira, sem nada do mundo na frente. */
+    private static boolean tether(Minecraft mc, LocalPlayer player) {
+        Vec3 eye = player.getEyePosition();
+        Vec3 look = player.getLookAngle();
+        double reach = REACH;
+        if (mc.hitResult != null && mc.hitResult.getType() != HitResult.Type.MISS) {
+            reach = Math.min(reach, mc.hitResult.getLocation().distanceTo(eye));
+        }
+        Vector3d from = new Vector3d(eye.x, eye.y, eye.z);
+        Vector3d dir = new Vector3d(look.x, look.y, look.z);
+        for (var entity : mc.level.entitiesForRendering()) {
+            if (entity instanceof StructureEntity structure && structure.replica() != null) {
+                List<StructureEntity.VisibleBlock> blocks = structure.visibleBlocks();
+                Ray.Hit hit = Ray.pick(blocks.stream().map(StructureEntity.VisibleBlock::pos).toList(), structure.replica()::bodyAt, from, dir, reach);
+                if (hit != null && com.mechanica.structures.minecraft.TetherItem.holds(blocks.get(hit.index()).state())) {
+                    PacketDistributor.sendToServer(new StructureNetwork.FuelPayload(structure.getId(), blocks.get(hit.index()).pos()));
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /** Porta-malas ou escotilha na mira, sem nada do veiculo na frente dele. */

@@ -1,0 +1,21 @@
+{
+ "order": 357,
+ "icon": "mechanica:steel_cable",
+ "items": [
+  "mechanica:steel_cable"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:anchor[facing=up]",
+    "2 0 0": "mechanica:anchor[facing=up]"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  }
+ ],
+ "stage": 6,
+ "item": "mechanica:steel_cable"
+}

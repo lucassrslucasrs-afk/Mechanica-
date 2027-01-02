@@ -1,0 +1,21 @@
+{
+ "order": 359,
+ "icon": "mechanica:heavy_spring",
+ "items": [
+  "mechanica:heavy_spring"
+ ],
+ "steps": [
+  {
+   "yaw": 35,
+   "add": {
+    "0 0 0": "mechanica:anchor[facing=up]",
+    "2 0 0": "mechanica:anchor[facing=up]"
+   },
+   "mark": [
+    "0 0 0"
+   ]
+  }
+ ],
+ "stage": 6,
+ "item": "mechanica:heavy_spring"
+}

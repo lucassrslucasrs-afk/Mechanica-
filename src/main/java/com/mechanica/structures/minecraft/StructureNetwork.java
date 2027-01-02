@@ -366,7 +366,7 @@ public final class StructureNetwork {
             player.displayClientMessage(Component.translatable("vehicle.mechanica.not_yours"), true);
             return;
         }
-        if (manager.passHatch(entity.structureId(), p.engine, player) || manager.openTrunk(entity.structureId(), p.engine, player)) {
+        if (manager.tetherClick(entity.structureId(), p.engine, player) || manager.passHatch(entity.structureId(), p.engine, player) || manager.openTrunk(entity.structureId(), p.engine, player)) {
             return;
         }
         Component answer = manager.refuel(entity.structureId(), p.engine, player.getMainHandItem(), player);

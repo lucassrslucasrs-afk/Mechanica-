@@ -81,6 +81,7 @@ public final class MechanicaClient {
         HandInput.register();
         ManualAccess.register(modEventBus);
         NeoForge.EVENT_BUS.addListener(GlueOverlay::onRender);
+        NeoForge.EVENT_BUS.addListener(com.mechanica.client.structure.TetherRenderer::onRender);
         NeoForge.EVENT_BUS.addListener(MaterialTooltips::onTooltip);
         MonitorNetwork.setScreen(MonitorScreen::receive);
         com.mechanica.industrial.minecraft.IndustrialPanelNetwork.setScreen(com.mechanica.client.industrial.IndustrialPanelScreen::receive);

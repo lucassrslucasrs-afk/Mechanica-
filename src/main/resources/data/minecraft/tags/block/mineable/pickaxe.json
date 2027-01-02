@@ -329,6 +329,8 @@
     "mechanica:steel_fence",
     "mechanica:oil_drum",
     "mechanica:exo_charger",
-    "mechanica:exo_station"
+    "mechanica:exo_station",
+    "mechanica:anchor",
+    "mechanica:winch"
   ]
 }

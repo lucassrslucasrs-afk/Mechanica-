@@ -304,6 +304,10 @@ public final class ModBlocks {
             vehicle().lightLevel(state -> 5 * state.getValue(TailLightBlock.GLOW)));
     public static final DeferredBlock<ExhaustStackBlock> EXHAUST_STACK = REGISTER.registerBlock("exhaust_stack", ExhaustStackBlock::new,
             vehicle());
+    public static final DeferredBlock<com.mechanica.structures.minecraft.AnchorBlock> ANCHOR = REGISTER.registerBlock("anchor",
+            com.mechanica.structures.minecraft.AnchorBlock::new, vehicle());
+    public static final DeferredBlock<com.mechanica.structures.minecraft.WinchBlock> WINCH = REGISTER.registerBlock("winch",
+            com.mechanica.structures.minecraft.WinchBlock::new, transmission());
     public static final DeferredBlock<WorkshopBlock> VEHICLE_WORKSHOP = REGISTER.registerBlock("vehicle_workshop", WorkshopBlock::new,
             vehicle());
     /** Acabamentos. */

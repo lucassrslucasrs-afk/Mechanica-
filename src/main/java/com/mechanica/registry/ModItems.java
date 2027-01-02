@@ -39,6 +39,12 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> LARGE_COGWHEEL = REGISTER.registerSimpleBlockItem(ModBlocks.LARGE_COGWHEEL);
     public static final DeferredItem<BlockItem> PULLEY = REGISTER.registerSimpleBlockItem(ModBlocks.PULLEY);
     public static final DeferredItem<Item> DRIVE_BELT = REGISTER.registerSimpleItem("drive_belt");
+    public static final DeferredItem<com.mechanica.structures.minecraft.TetherItem> STEEL_CABLE = REGISTER.registerItem("steel_cable",
+            p -> new com.mechanica.structures.minecraft.TetherItem(com.mechanica.structures.tether.TetherKind.CABLE, p.stacksTo(16)));
+    public static final DeferredItem<com.mechanica.structures.minecraft.TetherItem> TOW_BAR = REGISTER.registerItem("tow_bar",
+            p -> new com.mechanica.structures.minecraft.TetherItem(com.mechanica.structures.tether.TetherKind.TOW_BAR, p.stacksTo(16)));
+    public static final DeferredItem<com.mechanica.structures.minecraft.TetherItem> HEAVY_SPRING = REGISTER.registerItem("heavy_spring",
+            p -> new com.mechanica.structures.minecraft.TetherItem(com.mechanica.structures.tether.TetherKind.SPRING, p.stacksTo(16)));
     public static final DeferredItem<BlockItem> DRIVE_JOINT = REGISTER.registerSimpleBlockItem(ModBlocks.DRIVE_JOINT);
     /** Uma barra por alcance. */
     public static final Map<BeltKind, DeferredItem<DriveshaftItem>> DRIVESHAFTS = new EnumMap<>(Map.of(
@@ -252,6 +258,8 @@ public final class ModItems {
         ModBlocks.TRIMS.values().forEach(REGISTER::registerSimpleBlockItem);
         REGISTER.registerSimpleBlockItem(ModBlocks.TAIL_LIGHT);
         REGISTER.registerSimpleBlockItem(ModBlocks.EXHAUST_STACK);
+        REGISTER.registerSimpleBlockItem(ModBlocks.ANCHOR);
+        REGISTER.registerSimpleBlockItem(ModBlocks.WINCH);
         REGISTER.registerSimpleBlockItem(ModBlocks.HYDRAULIC_HOSE);
         REGISTER.registerSimpleBlockItem(ModBlocks.DIGGING_BUCKET);
         REGISTER.registerSimpleBlockItem(ModBlocks.AIR_COMPRESSOR);

@@ -200,6 +200,8 @@ public final class Showcase {
     private DecoTour deco;
     /** So a helice de navio fora d'agua, com [helice] na mensagem. */
     private ScrewTour screw;
+    /** So os cabos, molas e guincho, com [cabo] na mensagem. */
+    private CableTour cable;
     /** So a exoarmadura em suportes, com [exo] na mensagem. */
     private ExoTour exo;
 
@@ -233,6 +235,15 @@ public final class Showcase {
                 exo = new ExoTour(Showcase::save);
             }
             if (exo != null && !exo.run(game)) {
+                game.stop();
+            }
+            return;
+        }
+        if (String.valueOf(System.getenv("VITRINE_MSG")).contains("[cabo]")) {
+            if (cable == null && game.player.tickCount > 100) {
+                cable = new CableTour(Showcase::save);
+            }
+            if (cable != null && !cable.run(game)) {
                 game.stop();
             }
             return;
