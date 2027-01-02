@@ -251,6 +251,20 @@ public final class CollisionWorld {
         return depth;
     }
 
+    /** Diagnostico: pontos (no mundo) onde o corpo encosta no terreno. */
+    public java.util.List<Vector3d> terrainPoints(int id) {
+        Entry e = require(id);
+        bounds(e, 0.0);
+        java.util.List<Vector3d> out = new java.util.ArrayList<>();
+        for (Contact c : againstTerrain(e, 0.0, 0.0)) {
+            if (c.separation < 0.0) {
+                out.add(new Vector3d(c.point));
+            }
+        }
+        forgetTerrain();
+        return out;
+    }
+
     private void forgetTerrain() {
         cachedFor = 0;
         terrainCache.clear();
