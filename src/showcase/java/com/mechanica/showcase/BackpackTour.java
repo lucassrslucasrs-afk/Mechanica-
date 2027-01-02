@@ -89,6 +89,18 @@ final class BackpackTour {
         }
     }
 
+    /** Troca o modulo de propulsao (no terceiro espaco de melhoria), cheio e quente para mostrar. */
+    private static void swap(ServerPlayer p, com.mechanica.backpack.propulsion.PropulsionKind kind) {
+        ItemStack chest = p.getItemBySlot(EquipmentSlot.CHEST);
+        BackpackData d = chest.get(ModDataComponents.BACKPACK.get());
+        var items = d.items();
+        ItemStack m = new ItemStack(BackpackItems.module(kind));
+        m.set(ModDataComponents.BACKPACK_MODULE.get(), com.mechanica.backpack.minecraft.BackpackModuleData.NEW.withState(
+                new com.mechanica.backpack.propulsion.PropulsionState(5.0, com.mechanica.backpack.propulsion.SteamBoiler.kelvinAt(9.0), 1.0e7, 3.0, 43e6, 293.15, 0)).withWear(0.82, 0.64));
+        items.set(BackpackLayout.FIRST_UPGRADE + 2, m);
+        chest.set(ModDataComponents.BACKPACK.get(), d.withItems(items));
+    }
+
     boolean run(Minecraft game) {
         tick++;
         if (tick == 1) {
@@ -198,6 +210,61 @@ final class BackpackTour {
         if (tick == 186) {
             game.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
         }
-        return tick < 190;
+        if (tick == 192) {
+            game.getSingleplayerServer().execute(() -> {
+                ServerPlayer p = player(game);
+                ItemStack chest = p.getItemBySlot(EquipmentSlot.CHEST);
+                ExoStacks.setGen(chest, com.mechanica.exoarmor.core.ExoGeneration.MK4, false);
+                BackpackData d = chest.get(ModDataComponents.BACKPACK.get());
+                chest.set(ModDataComponents.BACKPACK.get(), d.withGeneration(4).withSettings(d.settings().nextLantern())); // desligada -> ligada
+                com.mechanica.backpack.minecraft.BackpackPower.touch(p);
+                p.connection.teleport(p.getX(), p.getY(), p.getZ(), 200.0F, 25.0F);
+            });
+            game.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+        }
+        String[] kinds = {"vapor", "eletrica", "combustivel", "hibrida"};
+        for (int k = 0; k < 4; k++) {
+            int at = 196 + k * 14;
+            if (k > 0 && tick == at) {
+                int kk = k;
+                game.getSingleplayerServer().execute(() -> swap(player(game), com.mechanica.backpack.propulsion.PropulsionKind.values()[kk]));
+            }
+            if (tick == at + 12) {
+                camera.accept(game, "mochila_modelo_" + kinds[k]);
+            }
+        }
+        if (tick == 254) {
+            game.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            game.setScreen(com.mechanica.client.backpack.BackpackCentralScreen.at(0));
+        }
+        if (tick == 262) {
+            camera.accept(game, "mochila_central_energia");
+            game.setScreen(com.mechanica.client.backpack.BackpackCentralScreen.at(1));
+        }
+        if (tick == 270) {
+            camera.accept(game, "mochila_central_propulsao");
+            game.setScreen(com.mechanica.client.backpack.BackpackCentralScreen.at(2));
+        }
+        if (tick == 278) {
+            camera.accept(game, "mochila_central_melhorias");
+            game.setScreen(null);
+            game.getSingleplayerServer().execute(() -> swap(player(game), com.mechanica.backpack.propulsion.PropulsionKind.FUEL));
+            game.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+        }
+        if (tick == 284) {
+            game.player.jumpFromGround();
+        }
+        if (tick == 287) {
+            com.mechanica.client.backpack.BackpackThrustClient.arm();
+            game.options.keyJump.setDown(true);
+        }
+        if (tick == 308) {
+            camera.accept(game, "mochila_voo_turbina");
+        }
+        if (tick == 310) {
+            game.options.keyJump.setDown(false);
+            game.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+        }
+        return tick < 314;
     }
 }

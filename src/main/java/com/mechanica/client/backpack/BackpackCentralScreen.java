@@ -48,6 +48,12 @@ public final class BackpackCentralScreen extends Screen {
     private static int tab;
     private String seen = "";
 
+    /** Abre numa aba (para a vitrine). */
+    public static BackpackCentralScreen at(int which) {
+        tab = Math.clamp(which, 0, TABS.length - 1);
+        return new BackpackCentralScreen();
+    }
+
     public BackpackCentralScreen() {
         super(Component.translatable("backpack.mechanica.central.title"));
     }
