@@ -56,10 +56,18 @@ final class BackpackTour {
         }
         items.set(BackpackLayout.Compartment.FUEL.slot(), new ItemStack(Items.COAL, 48));
         items.set(BackpackLayout.Compartment.WATER.slot(), new ItemStack(Items.WATER_BUCKET));
-        items.set(BackpackLayout.Compartment.ENERGY.slot(), new ItemStack(item("mechanica:advanced_battery")));
+        ItemStack battery = new ItemStack(BackpackItems.cell(com.mechanica.backpack.energy.BackpackCell.ADVANCED));
+        battery.set(ModDataComponents.BACKPACK_CELL.get(), new com.mechanica.backpack.minecraft.BackpackCodecs.Cell(960_000.0, 0x4F2A19C3L));
+        items.set(BackpackLayout.Compartment.ENERGY.slot(), battery);
+        items.set(BackpackLayout.FIRST_UPGRADE, new ItemStack(BackpackItems.LANTERN.get()));
+        items.set(BackpackLayout.FIRST_UPGRADE + 1, new ItemStack(BackpackItems.MAGNET.get()));
+        ItemStack aux = new ItemStack(BackpackItems.cell(com.mechanica.backpack.energy.BackpackCell.AUXILIARY));
+        aux.set(ModDataComponents.BACKPACK_CELL.get(), new com.mechanica.backpack.minecraft.BackpackCodecs.Cell(300_000.0, 0x1B77E0A2L));
+        items.set(BackpackLayout.FIRST_UPGRADE + 2, aux);
         items.set(BackpackLayout.Compartment.TOOLS.slot(), new ItemStack(Items.IRON_PICKAXE));
         items.set(BackpackLayout.Compartment.SPARES.slot(), new ItemStack(item("mechanica:bearing"), 12));
-        chest.set(ModDataComponents.BACKPACK.get(), new BackpackData(3, net.minecraft.world.item.component.ItemContainerContents.fromItems(items)));
+        chest.set(ModDataComponents.BACKPACK.get(), new BackpackData(3, net.minecraft.world.item.component.ItemContainerContents.fromItems(items),
+                new com.mechanica.backpack.energy.BackpackSettings(com.mechanica.backpack.energy.BackpackSettings.AUTO, 3, true, 12, false)));
         p.setItemSlot(EquipmentSlot.CHEST, chest);
         p.getInventory().setItem(0, new ItemStack(BackpackItems.BACKPACK.get()));
         p.getInventory().setItem(1, new ItemStack(BackpackItems.FRAME.get()));
@@ -67,6 +75,7 @@ final class BackpackTour {
         p.getInventory().setItem(3, new ItemStack(BackpackItems.CONTROL_PANEL.get()));
         p.getInventory().setItem(4, new ItemStack(ModBlocks.BACKPACK_STATION.get()));
         p.level().setBlockAndUpdate(st, ModBlocks.BACKPACK_STATION.get().defaultBlockState());
+        p.level().setBlockAndUpdate(st.east(2), ModBlocks.BACKPACK_CHARGER.get().defaultBlockState());
         if (p.level().getBlockEntity(st) instanceof BackpackStationBlockEntity be) {
             ItemStack pack = new ItemStack(BackpackItems.BACKPACK.get());
             pack.set(ModDataComponents.BACKPACK.get(), BackpackData.NEW);
@@ -121,6 +130,33 @@ final class BackpackTour {
         if (tick == 78) {
             camera.accept(game, "mochila_estacao");
         }
-        return tick < 82;
+        if (tick == 82) {
+            Vec3 eye = Vec3.atBottomCenterOf(station).add(-6.0, 1.62, -4.0);
+            game.getSingleplayerServer().execute(() -> {
+                ServerPlayer p = player(game);
+                p.serverLevel().setDayTime(18000);
+                p.connection.teleport(eye.x, eye.y - 1.62, eye.z, 0.0F, 70.0F);
+                com.mechanica.backpack.minecraft.BackpackPower.touch(p);
+            });
+        }
+        if (tick == 88) {
+            game.getSingleplayerServer().execute(() -> com.mechanica.backpack.minecraft.BackpackPower.touch(player(game)));
+        }
+        if (tick == 110) {
+            camera.accept(game, "mochila_lanterna_noite");
+        }
+        if (tick == 112) {
+            game.getSingleplayerServer().execute(() -> {
+                ServerPlayer p = player(game);
+                ItemStack chest = p.getItemBySlot(EquipmentSlot.CHEST);
+                BackpackData d = chest.get(ModDataComponents.BACKPACK.get());
+                chest.set(ModDataComponents.BACKPACK.get(), d.withSettings(d.settings().nextLantern())); // automatica -> desligada
+                com.mechanica.backpack.minecraft.BackpackPower.touch(p);
+            });
+        }
+        if (tick == 130) {
+            camera.accept(game, "mochila_lanterna_apagada");
+        }
+        return tick < 134;
     }
 }
