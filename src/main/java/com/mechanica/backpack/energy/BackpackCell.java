@@ -71,7 +71,10 @@ public enum BackpackCell {
      * com o rendimento de carga.
      */
     public double charged(double charge, double watts, double dt) {
-        double in = Math.min(Math.max(0.0, watts), maxCharge) * dt * efficiency;
+        if (!(watts > 0.0) || !(dt > 0.0)) {
+            return charge;
+        }
+        double in = Math.min(watts, maxCharge) * dt * efficiency;
         return Math.min(capacity, charge + in);
     }
 

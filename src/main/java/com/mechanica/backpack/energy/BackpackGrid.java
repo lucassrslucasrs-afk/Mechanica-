@@ -24,7 +24,7 @@ public final class BackpackGrid {
     /** Uma bateria ligada ao controlador. */
     public record Cell(BackpackCell type, double charge) {
         public Cell {
-            charge = Math.clamp(charge, 0.0, type.capacity());
+            charge = Double.isFinite(charge) ? Math.clamp(charge, 0.0, type.capacity()) : 0.0; // carga estragada vira vazia, nunca infinita
         }
     }
 
@@ -89,7 +89,7 @@ public final class BackpackGrid {
         }
         double auxCharge = auxEnergy - Math.min(auxEnergy, need - sum(take));
         // distribuicao: com as normais acima da metade, a auxiliar recarrega delas
-        if (aux != null && auxCharge < aux.type().capacity()) {
+        if (aux != null && dt > 0.0 && auxCharge < aux.type().capacity()) {
             double cap = 0.0;
             double now = 0.0;
             for (int i = 0; i < pool.size(); i++) {

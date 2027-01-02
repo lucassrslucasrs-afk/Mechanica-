@@ -112,4 +112,13 @@ class BackpackGridTest {
         assertEquals(1, s.radius(-100).magnetRadius());
         assertEquals(50.0, BackpackLoad.magnetWatts(25), 1e-9);
     }
+
+    @Test
+    void aZeroLengthStepChangesNothing() {
+        var aux = new BackpackGrid.Cell(BackpackCell.AUXILIARY, 300_000.0);
+        var step = BackpackGrid.step(List.of(new BackpackGrid.Cell(BackpackCell.ADVANCED, 960_000.0)), aux, Map.of(BackpackLoad.CONTROLLER, 3.0), ALL_ON.order(), 0.0);
+        assertEquals(300_000.0, step.auxCharge(), 1e-9); // o primeiro passo depois de vestir tem dt zero
+        assertEquals(960_000.0, step.charges().get(0), 1e-9);
+        assertEquals(0.0, new BackpackGrid.Cell(BackpackCell.AUXILIARY, Double.NaN).charge(), 0.0);
+    }
 }
