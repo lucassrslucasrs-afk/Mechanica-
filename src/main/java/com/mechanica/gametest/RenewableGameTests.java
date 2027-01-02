@@ -134,16 +134,16 @@ public final class RenewableGameTests {
     @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 200)
     public static void windmillSailsNeedRoom(GameTestHelper helper) {
         helper.getLevel().setWeatherParameters(0, 6000, true, true); // tempestade: vento forte, quase sempre acima da partida
-        BlockPos mill = new BlockPos(4, 6, 4);
-        for (int y = 1; y < 6; y++) {
+        BlockPos mill = new BlockPos(4, 5, 4); // a sala tem chao em 1 e teto de barreira em 9: o disco de 3 blocos cabe entre eles
+        for (int y = 2; y < 5; y++) {
             helper.setBlock(new BlockPos(4, y, 4), Blocks.OAK_PLANKS);
         }
         helper.setBlock(mill, ModBlocks.WINDMILL.get().defaultBlockState().setValue(WindmillBlock.FACING, Direction.NORTH).setValue(WindmillBlock.SAILS, 4));
-        helper.setBlock(new BlockPos(6, 6, 3), Blocks.STONE); // no disco das velas, na frente
+        helper.setBlock(new BlockPos(6, 5, 3), Blocks.STONE); // no disco das velas, na frente
         helper.runAfterDelay(45, () -> {
             WindmillBlockEntity be = (WindmillBlockEntity) helper.getBlockEntity(mill);
             helper.assertTrue(be.blocked() && be.watts() == 0.0, "girou com a pedra no caminho: " + be.watts());
-            helper.setBlock(new BlockPos(6, 6, 3), Blocks.AIR);
+            helper.setBlock(new BlockPos(6, 5, 3), Blocks.AIR);
         });
         helper.runAfterDelay(90, () -> {
             WindmillBlockEntity be = (WindmillBlockEntity) helper.getBlockEntity(mill);
