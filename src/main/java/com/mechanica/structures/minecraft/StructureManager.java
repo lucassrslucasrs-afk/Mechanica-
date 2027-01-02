@@ -694,6 +694,16 @@ public final class StructureManager {
         return true;
     }
 
+    /** Diagnostico da vitrine: a tracao do veiculo desta entidade. */
+    public String debugVehicle(net.minecraft.world.entity.Entity e) {
+        for (Active a : active.values()) {
+            if (a.entity == e) {
+                return a.vehicle == null ? "sem veiculo" : a.vehicle.debugDrive() + " installed=" + (a.built == null ? "sem built" : a.built.parts().installedWatts());
+            }
+        }
+        return "nao achei";
+    }
+
     /** Diagnostico dos testes: juntas vivas e o corpo de cada ponta. */
     public String debugTethers() {
         StringBuilder b = new StringBuilder("juntas=" + collisions.joints().size());

@@ -365,6 +365,13 @@ final class TestDrive {
     private void note(Minecraft game, String when) {
         String panel = game.player.getVehicle() instanceof StructureEntity craft ? String.valueOf(craft.instruments()) : "fora do veiculo em " + game.player.position();
         LogUtils.getLogger().info("[vitrine] {} {}: {}", RIDES.get(ride).name(), when, panel);
+        if (game.player.getVehicle() instanceof StructureEntity craft) {
+            String name = RIDES.get(ride).name();
+            game.getSingleplayerServer().execute(() -> {
+                net.minecraft.world.entity.Entity e = game.getSingleplayerServer().overworld().getEntity(craft.getId());
+                LogUtils.getLogger().info("[vitrine] {} {} tracao: {}", name, when, e == null ? "?" : com.mechanica.structures.minecraft.StructureManager.get(game.getSingleplayerServer().overworld()).debugVehicle(e));
+            });
+        }
     }
 
     static void build(ServerLevel level, ServerPlayer player, int parkZ) {
