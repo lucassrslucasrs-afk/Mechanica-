@@ -78,23 +78,24 @@ public final class BackpackLayer extends RenderLayer<AbstractClientPlayer, Playe
         boolean fresh = born.isEmpty(); // jogador que acabou de aparecer: tudo ja montado
         pose.pushPose();
         getParentModel().body.translateAndRotate(pose);
-        VertexConsumer solid = buffers.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
-        VertexConsumer bright = buffers.getBuffer(RenderType.eyes(TEXTURE)); // luzes: brilham no escuro
-        for (String g : groups) {
-            float first = born.computeIfAbsent(g, k -> fresh ? time - INSTALL_TICKS : time);
-            float grow = Math.clamp((time - first) / INSTALL_TICKS, 0.05F, 1.0F);
-            boolean glow = g.endsWith("_glow") || g.endsWith("_led") || g.endsWith("_flame");
-            int color = g.equals("battery_led") ? charge(st) : 0xFFFFFFFF;
-            for (String n : BackpackMesh.GROUPS.get(g)) {
-                ModelPart p = parts.get(n);
-                p.xScale = grow;
-                p.yScale = grow;
-                p.zScale = grow;
-                int c = n.equals("pack_lid") ? GEN_TINT[Math.clamp(d.generation() - 1, 0, 4)] : color;
-                if (glow) {
-                    p.render(pose, bright, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, c);
-                } else {
-                    p.render(pose, solid, light, OverlayTexture.NO_OVERLAY, c);
+        // duas passadas: pedir outro tipo de desenho fecha o anterior, entao primeiro tudo o que e solido, depois as luzes
+        for (int pass = 0; pass < 2; pass++) {
+            VertexConsumer out = buffers.getBuffer(pass == 0 ? RenderType.entityCutoutNoCull(TEXTURE) : RenderType.eyes(TEXTURE));
+            for (String g : groups) {
+                boolean glow = g.endsWith("_glow") || g.endsWith("_led") || g.endsWith("_flame");
+                if (glow != (pass == 1)) {
+                    continue;
+                }
+                float first = born.computeIfAbsent(g, k -> fresh ? time - INSTALL_TICKS : time);
+                float grow = Math.clamp((time - first) / INSTALL_TICKS, 0.05F, 1.0F);
+                int color = g.equals("battery_led") ? charge(st) : 0xFFFFFFFF;
+                for (String n : BackpackMesh.GROUPS.get(g)) {
+                    ModelPart p = parts.get(n);
+                    p.xScale = grow;
+                    p.yScale = n.endsWith("_flame") ? p.yScale * grow : grow;
+                    p.zScale = grow;
+                    int c = n.equals("pack_lid") ? GEN_TINT[Math.clamp(d.generation() - 1, 0, 4)] : color;
+                    p.render(pose, out, glow ? LightTexture.FULL_BRIGHT : light, OverlayTexture.NO_OVERLAY, c);
                 }
             }
         }
