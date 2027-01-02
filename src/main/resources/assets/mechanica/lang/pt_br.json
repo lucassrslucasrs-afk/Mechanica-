@@ -3790,7 +3790,7 @@
   "backpack.mechanica.station.job_service": "Manutenção do módulo",
   "backpack.mechanica.station.condition": "Peças: %s%% e %s%%",
   "exoarmor.mechanica.stage.service": "peças novas",
-  "backpack.mechanica.central.title": "Central de Controle da Mochila",
+  "backpack.mechanica.central.title": "Central de Controle",
   "backpack.mechanica.central.tab.energy": "Energia",
   "backpack.mechanica.central.tab.propulsion": "Propulsão",
   "backpack.mechanica.central.tab.upgrades": "Melhorias",
