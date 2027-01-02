@@ -147,7 +147,7 @@ public final class BackpackThrustClient {
         int color = st == PropulsionSystem.Status.ACTIVE || st == PropulsionSystem.Status.READY ? 0xFF6FE08A
                 : st == PropulsionSystem.Status.OVERHEAT || st.name().startsWith("NO_") ? 0xFFFF6A50 : 0xFFF2C230;
         int x = 6;
-        int y = g.guiHeight() - 34;
+        int y = g.guiHeight() - 60; // acima dos coracoes e da fome, em qualquer escala
         g.drawString(mc.font, head, x, y - 11, color, true);
         g.drawString(mc.font, (detail.isEmpty() ? "" : detail + " · ") + String.format(Locale.ROOT, "%.0f N · %.2f×", v.available(), twr), x, y - 1, 0xFFD6E4DC, true);
     }
