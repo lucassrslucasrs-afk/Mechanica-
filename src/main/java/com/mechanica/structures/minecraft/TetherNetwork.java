@@ -85,7 +85,12 @@ public final class TetherNetwork {
                 list.add(new Shown(t.kind(), a, b, (float) t.length()));
             }
         }
-        PacketDistributor.sendToPlayersInDimension(level, new TethersPayload(list));
+        TethersPayload payload = new TethersPayload(list);
+        for (net.minecraft.server.level.ServerPlayer p : level.players()) {
+            if (p.connection != null && p.connection.hasChannel(TethersPayload.TYPE)) { // jogadores falsos dos testes nao tem o canal
+                PacketDistributor.sendToPlayer(p, payload);
+            }
+        }
     }
 
     private static ShownEnd shown(Tether.End e, java.util.function.Function<java.util.UUID, Integer> entityOf) {

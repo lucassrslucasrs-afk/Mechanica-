@@ -61,9 +61,9 @@ public final class TetherGameTests {
 
     @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 200)
     public static void cableHoldsAHangingCrate(GameTestHelper helper) {
-        crate(helper, 5, 7);
+        crate(helper, 4, 7);
         StructureManager manager = StructureManager.get(helper.getLevel());
-        double start = helper.absolutePos(new BlockPos(4, 6, 4)).getY() + 0.5;
+        double start = helper.absolutePos(new BlockPos(4, 5, 4)).getY() + 0.5;
         helper.runAfterDelay(80, () -> {
             Vector3d at = manager.worldOf(crateEnd(manager));
             helper.assertTrue(at != null, "o caixote sumiu");
@@ -75,7 +75,7 @@ public final class TetherGameTests {
 
     @GameTest(template = ContentGameTests.ROOM, timeoutTicks = 200)
     public static void windingLiftsTheCrate(GameTestHelper helper) {
-        crate(helper, 4, 7);
+        crate(helper, 2, 7);
         StructureManager manager = StructureManager.get(helper.getLevel());
         GridPos top = grid(helper, new BlockPos(4, 7, 4));
         double[] start = new double[1];
@@ -85,7 +85,7 @@ public final class TetherGameTests {
         }
         helper.runAfterDelay(120, () -> {
             double now = manager.worldOf(crateEnd(manager)).y;
-            helper.assertTrue(now - start[0] > 0.7, "subiu so " + (now - start[0]) + " m");
+            helper.assertTrue(now - start[0] > 2.0, "subiu so " + (now - start[0]) + " m");
             helper.assertTrue(manager.allTethers().get(0).length() < 1.05, "o cabo nao enrolou: " + manager.allTethers().get(0).length());
             helper.succeed();
         });
