@@ -181,6 +181,44 @@ final class Garage {
         }
     }
 
+    /** O carro com um motor a diesel montado por pecas, como um jogador faz: controlador, virabrequim atravessado, cilindros, cabecotes. */
+    static void pieces(Yard y) {
+        y.cabin();
+        y.put("steering_rod", 0, 0, 0);
+        y.put("steering_rod", 0, 0, 1);
+        y.across("cogwheel", 3, 0, 0);
+        y.across("cogwheel", 3, 0, 1);
+        y.put("vehicle_frame", 1, 0, 1);
+        y.put("vehicle_frame", 2, 0, 1);
+        y.put("vehicle_frame", 3, -1, 1);
+        for (int left : new int[] {-1, 1}) {
+            y.wheel(0, left, 0);
+            y.wheel(3, left, 0);
+            y.put("vehicle_frame", 0, left, 1);
+            y.put("vehicle_frame", 2, left, 1);
+        }
+        y.put(state("combustion_engine").setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH), 3, 1, 1);
+        for (int left = 2; left <= 3; left++) {
+            y.put(part("engine_crankshaft", Direction.EAST), 3, left, 1);
+            y.put(part("engine_cylinder", Direction.UP), 3, left, 2);
+            y.put(part("engine_diesel_head", Direction.UP), 3, left, 3);
+        }
+        y.put(part("engine_intake", Direction.UP), 3, 2, 4);
+        y.put(part("engine_exhaust", Direction.UP), 3, 3, 4);
+        y.put(part("engine_fuel_tank", Direction.DOWN), 3, 2, 0);
+        y.put(part("engine_starter", Direction.DOWN), 3, 3, 0);
+        y.put(part("engine_cooler", Direction.NORTH), 4, 2, 1);
+        y.put(part("engine_cooler", Direction.NORTH), 4, 3, 1);
+        net.neoforged.neoforge.items.IItemHandler h = y.level().getCapability(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, y.at(3, 1, 1), Direction.UP);
+        if (h != null) {
+            net.neoforged.neoforge.items.ItemHandlerHelper.insertItem(h, new ItemStack(com.mechanica.registry.ModItems.DIESEL.get(), 16), false);
+        }
+    }
+
+    private static BlockState part(String id, Direction facing) {
+        return state(id).setValue(BlockStateProperties.FACING, facing);
+    }
+
     /** Carro eletrico: motor industrial de imas sobre o eixo de tras e duas baterias industriais no meio, onde o peso nao o empina. */
     static void electric(Yard y) {
         y.cabin();

@@ -168,6 +168,10 @@ public final class PartDrawer {
             joint(state, steer, poses, buffers, light, overlay, distance);
             return;
         }
+        if (AssemblyRenderer.isLoosePart(state)) { // virabrequim, pistoes, rotor... de um motor montado por pecas, girando com o controlador
+            AssemblyRenderer.drawLoose(state, angle / MovingParts.SLOW, angle / MovingParts.SLOW, poses, buffers, light, overlay);
+            return;
+        }
         double drop = sag.here();
         if (state.getBlock() instanceof TrackBlock) {
             track(state, angle, sag, brakes, poses, buffers, light, overlay, distance);

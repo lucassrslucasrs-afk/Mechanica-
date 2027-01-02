@@ -161,9 +161,11 @@ final class TestDrive {
             // o navio com a helice de navio de sete blocos no meio, alem das duas dos lados
             new Ride("naviogrande", 2750, 15, 40.0F, 150.0F, List.of(new Leg(100, 0, 0, 0, 5), new Leg(500, 1, 0, 0, 50), new Leg(160, 1, 1, 0, 25))),
             // dois rotores gigantes coaxiais: sobe, para no ar e anda para a frente
-            new Ride("rotorgigante", 2850, 2, 34.0F, 35.0F, List.of(new Leg(60, 0, 0, 0, 5), new Leg(200, 0, 0, 1, 40), new Leg(120, 0, 0, 0, 15), new Leg(120, 1, 0, 0, 20))));
+            new Ride("rotorgigante", 2850, 2, 34.0F, 35.0F, List.of(new Leg(60, 0, 0, 0, 5), new Leg(200, 0, 0, 1, 40), new Leg(120, 0, 0, 0, 15), new Leg(120, 1, 0, 0, 20))),
+            // motor a diesel montado por pecas, como o do jogador: o virabrequim e as rodas tem que girar
+            new Ride("pecas", 2950, 2, 6.0F, 120.0F, List.of(new Leg(60, 0, 0, 0, 10), new Leg(80, 1, 0, 0, 40), new Leg(60, 1, 1, 0, 0), new Leg(80, 0, 0, 1, 0))));
     /** Nestes, o painel aparece. */
-    private static final Set<String> PANEL = Set.of("escavaesteira", "basecarro", "basecaminhao", "basetrator", "basecompacta", "baseindustrial", "basemina", "marchas", "seco", "montado", "eletrico", "fervendo", "gerador", "submarino", "bimotor", "caudav", "caudapesada", "rotor", "semcauda", "jato", "nave", "verga", "trator", "molas", "solto", "balanca", "ar", "atola", "preso", "quatro", "freia", "esteira", "duplo", "dobra", "basculante");
+    private static final Set<String> PANEL = Set.of("pecas", "escavaesteira", "basecarro", "basecaminhao", "basetrator", "basecompacta", "baseindustrial", "basemina", "marchas", "seco", "montado", "eletrico", "fervendo", "gerador", "submarino", "bimotor", "caudav", "caudapesada", "rotor", "semcauda", "jato", "nave", "verga", "trator", "molas", "solto", "balanca", "ar", "atola", "preso", "quatro", "freia", "esteira", "duplo", "dobra", "basculante");
     /** Roda so estes, se alguem pediu: a mensagem do envio tem [so:nome,nome]. */
     private static final Set<String> ONLY = only(System.getenv("VITRINE_MSG"));
 
@@ -422,6 +424,7 @@ final class TestDrive {
         Garage.shapedTwin(new Garage.Yard(level, player, RIDES.get(55).x(), parkZ + 1), true);
         Garage.ship(new Garage.Yard(level, player, RIDES.get(56).x(), parkZ), true);
         Garage.heavyLift(new Garage.Yard(level, player, RIDES.get(57).x(), parkZ));
+        Garage.pieces(new Garage.Yard(level, player, RIDES.get(RIDES.size() - 1).x(), parkZ));
         Shelf.build(level);
         Shelf.parts(level, player);
     }

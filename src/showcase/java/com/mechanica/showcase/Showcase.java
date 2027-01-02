@@ -341,6 +341,10 @@ public final class Showcase {
         if (drive != null) {
             if (!drive.run(game)) {
                 drive = null;
+                if (String.valueOf(System.getenv("VITRINE_MSG")).contains("[carro]")) {
+                    game.stop();
+                    return;
+                }
                 comeBack = new ComeBack(Showcase::save);
             }
             return;
@@ -358,7 +362,10 @@ public final class Showcase {
             game.getSingleplayerServer().execute(() -> build(game));
             aim(game, SHOTS.get(0));
             due = ticks + SHOTS.get(0).delay;
-        } else if (built && ticks >= due) {
+        } else if (built && ticks >= due && drive == null && String.valueOf(System.getenv("VITRINE_MSG")).contains("[carro]")) {
+            drive = new TestDrive(PARK_Z, Showcase::save); // so o passeio dos veiculos, pulando as fotos e as outras voltas
+            next = SHOTS.size();
+        } else if (built && ticks >= due && next < SHOTS.size()) {
             Shot shot = SHOTS.get(next);
             save(game, shot.name + String.format("_%02d", frame));
             if (frame == 3) {

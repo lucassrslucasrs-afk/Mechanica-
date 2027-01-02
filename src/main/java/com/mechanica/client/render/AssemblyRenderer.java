@@ -187,6 +187,12 @@ public final class AssemblyRenderer<T extends BlockEntity> implements BlockEntit
      * Pecas de um bloco de motor montado sem o motor em volta, como no manual: o eixo do motor e o da propria peca, e o rotor
      * leva as pas e o virabrequim que costuma ter. Mesmo giro e mesmas fases que no mundo.
      */
+    /** Verdadeiro se o bloco e peca de motor montado com algo que se mexe. */
+    static boolean isLoosePart(BlockState state) {
+        String id = BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
+        return (isPart(state.getBlock()) || id.equals("motor_output")) && !AssemblyParts.of(id).isEmpty();
+    }
+
     static void drawLoose(BlockState state, double shaft, double work, PoseStack poses, MultiBufferSource buffers, int light, int overlay) {
         String id = BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
         List<AssemblyParts.Piece> pieces = AssemblyParts.of(id);
