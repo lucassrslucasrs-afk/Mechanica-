@@ -193,10 +193,15 @@ final class Garage {
         y.put("vehicle_frame", 3, -1, 1);
         for (int left : new int[] {-1, 1}) {
             y.wheel(0, left, 0);
-            y.wheel(3, left, 0);
             y.put("vehicle_frame", 0, left, 1);
             y.put("vehicle_frame", 2, left, 1);
         }
+        // eixo de tras largo, com a roda de la embaixo do motor: o peso fica entre as rodas
+        y.wheel(3, -1, 0);
+        for (int left = 1; left <= 3; left++) {
+            y.across("shaft", 3, left, 0);
+        }
+        y.wheel(3, 4, 0);
         y.put(state("combustion_engine").setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH), 3, 1, 1);
         for (int left = 2; left <= 3; left++) {
             y.put(part("engine_crankshaft", Direction.EAST), 3, left, 1);
