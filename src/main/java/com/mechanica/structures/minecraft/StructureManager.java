@@ -1142,6 +1142,7 @@ public final class StructureManager {
         List<UUID> returning = new ArrayList<>();
         if (throttle.ready(settings.tickBudgetMillis())) {
             long start = System.nanoTime();
+            tethers.sync(); // antes do resto: um cabo que encurtou acorda o veiculo parado antes de ele ser deixado dormindo
             for (Map.Entry<UUID, Active> e : active.entrySet()) {
                 Active a = e.getValue();
                 if (a.held != null) {
@@ -1174,7 +1175,6 @@ public final class StructureManager {
                 }
             }
             hands.pull();
-            tethers.sync();
             collisions.step(TICK_SECONDS);
             for (com.mechanica.structures.tether.Tether t : tethers.afterStep()) {
                 snap(t);
