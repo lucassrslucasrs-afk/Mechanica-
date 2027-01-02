@@ -42,7 +42,7 @@ public final class BackpackNetwork {
     /** Ordens das teclas e da Central de Controle, conferidas no servidor ({@link BackpackControls}). */
     public record Command(int action) implements CustomPacketPayload {
         public static final Type<Command> TYPE = new Type<>(Ids.id("backpack_command"));
-        public static final StreamCodec<ByteBuf, Command> CODEC = StreamCodec.of((buf, v) -> buf.writeVarInt(v.action), buf -> new Command(buf.readVarInt()));
+        public static final StreamCodec<ByteBuf, Command> CODEC = StreamCodec.of((buf, v) -> net.minecraft.network.VarInt.write(buf, v.action), buf -> new Command(net.minecraft.network.VarInt.read(buf)));
 
         @Override
         public Type<Command> type() {
@@ -54,10 +54,10 @@ public final class BackpackNetwork {
     public record Active(int entity, float fraction, int kind) implements CustomPacketPayload {
         public static final Type<Active> TYPE = new Type<>(Ids.id("backpack_thrust_active"));
         public static final StreamCodec<ByteBuf, Active> CODEC = StreamCodec.of((buf, v) -> {
-            buf.writeVarInt(v.entity);
+            net.minecraft.network.VarInt.write(buf, v.entity);
             buf.writeByte(Math.round(Math.clamp(v.fraction, 0.0F, 1.0F) * 100));
             buf.writeByte(v.kind);
-        }, buf -> new Active(buf.readVarInt(), buf.readByte() / 100.0F, buf.readByte()));
+        }, buf -> new Active(net.minecraft.network.VarInt.read(buf), buf.readByte() / 100.0F, buf.readByte()));
 
         @Override
         public Type<Active> type() {
