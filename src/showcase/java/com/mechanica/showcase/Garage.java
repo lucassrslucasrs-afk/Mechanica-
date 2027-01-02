@@ -205,8 +205,8 @@ final class Garage {
         }
         y.put(part("engine_intake", Direction.UP), 3, 2, 4);
         y.put(part("engine_exhaust", Direction.UP), 3, 3, 4);
-        y.put(part("engine_fuel_tank", Direction.DOWN), 3, 2, 0);
-        y.put(part("engine_starter", Direction.DOWN), 3, 3, 0);
+        y.put(part("engine_fuel_tank", Direction.SOUTH), 2, 2, 1); // nada encostando no chao: so as rodas
+        y.put(part("engine_starter", Direction.SOUTH), 2, 3, 1);
         y.put(part("engine_cooler", Direction.NORTH), 4, 2, 1);
         y.put(part("engine_cooler", Direction.NORTH), 4, 3, 1);
         net.neoforged.neoforge.items.IItemHandler h = y.level().getCapability(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, y.at(3, 1, 1), Direction.UP);

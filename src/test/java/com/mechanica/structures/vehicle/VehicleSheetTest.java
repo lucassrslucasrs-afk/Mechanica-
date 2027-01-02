@@ -44,6 +44,28 @@ class VehicleSheetTest {
         assertEquals(1.0, Math.abs(c.speed()) / s.topSpeed(), 0.12, s.topSpeed() + " m/s na ficha e " + c.speed());
     }
 
+    /** Carro com motor montado por pecas, como o do jogador: diesel de 2 cilindros (40 kW) e de gasolina de 4 (64 kW). */
+    private static Craft builtCar(double watts, double kg) {
+        Craft c = new Craft();
+        c.put(VehicleBlock.of(VehicleBlock.Kind.COCKPIT), 40, 0, 2, 0).plain(15, 0, 2, 1).frame(0, 1, 1).plain(400, 0, 1, 2).rod(0, 1, 0);
+        c.engine(0, 1, 3);
+        c.blocks.put(new GridPos(0, 1, 3), VehicleBlock.engine(EngineSize.built(EngineSize.Built.COMBUSTION, watts, kg, 0.36, 800.0)));
+        for (int x : new int[] {-1, 1}) {
+            c.wheel(x, 1, 0).wheel(x, 1, 3);
+        }
+        return c.ready(new GridPos(0, 2, 1), 0);
+    }
+
+    @Test
+    void aBuiltEngineDrivesTheCar() {
+        for (double watts : new double[] {40_000.0, 64_000.0}) {
+            Craft c = builtCar(watts, 700.0);
+            c.run(0, 0, 0, 2);
+            c.run(1, 0, 0, 20);
+            assertTrue(Math.abs(c.speed()) > 5.0, watts / 1000 + " kW: so " + c.speed() + " m/s, ficha " + sheet(c).topSpeed());
+        }
+    }
+
     @Test
     void theSpareLoadIsWhatIsLeftBeforeTheLimit() {
         double spare = sheet(car(400, true)).spareKg();
