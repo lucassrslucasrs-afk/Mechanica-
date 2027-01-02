@@ -206,6 +206,8 @@ public final class Showcase {
     private EnergyTour energy;
     /** So a exoarmadura em suportes, com [exo] na mensagem. */
     private ExoTour exo;
+    /** A mochila mecanica e a estacao de montagem, com [mochila] na mensagem. */
+    private BackpackTour backpack;
 
     public Showcase() {
         String role = System.getProperty(DuoServer.ROLE);
@@ -230,6 +232,15 @@ public final class Showcase {
             return;
         }
         if (game.player == null || game.level == null || game.getSingleplayerServer() == null) {
+            return;
+        }
+        if (String.valueOf(System.getenv("VITRINE_MSG")).contains("[mochila]")) {
+            if (backpack == null && game.player.tickCount > 100) {
+                backpack = new BackpackTour(Showcase::save);
+            }
+            if (backpack != null && !backpack.run(game)) {
+                game.stop();
+            }
             return;
         }
         if (String.valueOf(System.getenv("VITRINE_MSG")).contains("[exo")) {
