@@ -42,15 +42,15 @@ public final class BatteryBankBlockEntity extends PersistentBlockEntity implemen
     }
 
     private BatteryPolicy policy = BatteryPolicy.FREE;
-    private Report report = Report.EMPTY;
+    private Report reading = Report.EMPTY;
     private int signal;
 
     public BatteryBankBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.BATTERY_BANK.get(), pos, state);
     }
 
-    Report report() {
-        return report;
+    Report reading() {
+        return reading;
     }
 
     int signal() {
@@ -120,7 +120,7 @@ public final class BatteryBankBlockEntity extends PersistentBlockEntity implemen
             hottest = Math.max(hottest, m.state().temperatureKelvin());
             stopped += m.stopped() ? 1 : 0;
         }
-        report = new Report(list.size(), stored, capacity, watts, charge, discharge, hottest, stopped, policy, off);
+        reading = new Report(list.size(), stored, capacity, watts, charge, discharge, hottest, stopped, policy, off);
         int now = capacity <= 0.0 ? 0 : (int) Math.round(15.0 * stored / capacity);
         if (now != signal) {
             signal = now;
@@ -145,8 +145,8 @@ public final class BatteryBankBlockEntity extends PersistentBlockEntity implemen
 
     @Override
     public Component report() {
-        return Component.translatable("renewable.mechanica.bank.short", report.batteries(), Math.round(100.0 * report.charge()),
-                String.format(java.util.Locale.ROOT, "%.1f", report.watts() / 1000.0));
+        return Component.translatable("renewable.mechanica.bank.short", reading.batteries(), Math.round(100.0 * reading.charge()),
+                String.format(java.util.Locale.ROOT, "%.1f", reading.watts() / 1000.0));
     }
 
     @Override

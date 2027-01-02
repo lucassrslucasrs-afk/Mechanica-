@@ -95,7 +95,7 @@ public final class BatteryBankNetwork {
     }
 
     static void open(ServerPlayer player, BlockPos pos, BatteryBankBlockEntity bank) {
-        PacketDistributor.sendToPlayer(player, new View(pos, true, bank.report()));
+        PacketDistributor.sendToPlayer(player, new View(pos, true, bank.reading()));
     }
 
     private static BatteryBankBlockEntity near(ServerPlayer player, BlockPos pos) {
@@ -106,7 +106,7 @@ public final class BatteryBankNetwork {
         if (context.player() instanceof ServerPlayer player && PacketGuard.allowRequest(player)) {
             BatteryBankBlockEntity b = near(player, p.pos);
             if (b != null) {
-                PacketDistributor.sendToPlayer(player, new View(p.pos, false, b.report()));
+                PacketDistributor.sendToPlayer(player, new View(p.pos, false, b.reading()));
             }
         }
     }
@@ -120,6 +120,6 @@ public final class BatteryBankNetwork {
             return;
         }
         b.setPolicy(new BatteryPolicy(mode(p.mode), p.reserve));
-        PacketDistributor.sendToPlayer(player, new View(p.pos, false, b.report()));
+        PacketDistributor.sendToPlayer(player, new View(p.pos, false, b.reading()));
     }
 }
