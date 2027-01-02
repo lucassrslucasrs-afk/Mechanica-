@@ -117,12 +117,18 @@ public final class BackpackMenu extends AbstractContainerMenu {
     public static final int THRUST_TOGGLE = 6;
     public static final int THRUST_INTENSITY = 7;
     public static final int THRUST_PRIMARY = 8;
+    /** Abre a interface de expansao (baias shulker). */
+    public static final int EXPANSION = 20;
 
     /** Botoes do painel: as mesmas ordens das teclas e da Central de Controle, conferidas no servidor. */
     @Override
     public boolean clickMenuButton(Player player, int id) {
         if (!(items instanceof BackpackInventory inv) || !inv.stillValid(player) || !(player instanceof net.minecraft.server.level.ServerPlayer sp)) {
             return false;
+        }
+        if (id == EXPANSION) {
+            BackpackExpansionMenu.open(sp);
+            return true;
         }
         int action = player.isShiftKeyDown() && id == RADIUS_DOWN ? BackpackControls.RADIUS_DOWN_5
                 : player.isShiftKeyDown() && id == RADIUS_UP ? BackpackControls.RADIUS_UP_5 : id;

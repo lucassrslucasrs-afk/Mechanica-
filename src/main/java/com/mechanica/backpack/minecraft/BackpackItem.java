@@ -36,6 +36,12 @@ public class BackpackItem extends Item {
         return BackpackEquipment.mount(player, stack) ? InteractionResultHolder.consume(stack) : InteractionResultHolder.fail(stack);
     }
 
+    /** Mochila com itens nao entra em caixa de shulker nem em saco. */
+    @Override
+    public boolean canFitInsideContainerItems() {
+        return false;
+    }
+
     @Override
     public Component getName(ItemStack stack) {
         BackpackGeneration gen = data(stack).gen();

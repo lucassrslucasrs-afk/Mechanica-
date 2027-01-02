@@ -210,6 +210,34 @@ def module(kind):
     rows = [r.replace('о', 'o')[:16].ljust(16, '.') for r in rows]
     return Tex().art(0, 0, rows, k)
 
+SHULK = ramp('2e1a3c 4a2a5e 6e4288 9a64b0 c89ade')
+
+def shulker_module():
+    k = {'o': DARK[0], 'p': SHULK[1], 'P': SHULK[2], 'Q': SHULK[3], 'W': SHULK[4], 's': STEEL[1], 'S': STEEL[2], 'L': STEEL[3],
+         'z': ramp('1c1530 2e2350 463a78 6a5aa8 a596dc')[3], 'g': ramp('0a3a44 0f6676 19a3b8 4fd6e6 b5f6fb')[4], 'y': BRASS[3]}
+    rows = ['................', '..oooooooooooo..', '.oWQQQQQQQQQQPo.', '.oQPPPPPPPPPPpo.', '.oooooooooooooo.', '.oLSSSSyySSSSso.',
+            '.oSzzzzggzzzzso.', '.oSzPPPggPPPzso.', '.oSzPPPggPPPzso.', '.oSzzzzggzzzzso.', '.oSSSSSSSSSSSso.', '.oQPPPPPPPPPPpo.',
+            '.oPPPPPPPPPPPpo.', '.oppppppppppppo.', '..oooooooooooo..', '................']
+    return Tex().art(0, 0, rows, k)
+
+def lattice():
+    k = {'o': DARK[0], 'p': SHULK[1], 'P': SHULK[2], 'Q': SHULK[3], 'W': SHULK[4], 'z': ramp('1c1530 2e2350 463a78 6a5aa8 a596dc')[2]}
+    rows = ['................', '.oooooooooooooo.', '.oQzQzQzQzQzQzo.', '.ozPzPzPzPzPzPo.', '.oQzWzQzQzWzQzo.', '.ozPzPzPzPzPzPo.',
+            '.oQzQzQzQzQzQzo.', '.ozPzPzWzPzPzPo.', '.oQzQzQzQzQzQzo.', '.ozPzPzPzPzPzPo.', '.oQzWzQzQzWzQzo.', '.ozPzPzPzPzPzPo.',
+            '.oQzQzQzQzQzQzo.', '.oooooooooooooo.', '................', '................']
+    return Tex().art(0, 0, rows, k)
+
+def core():
+    t = Tex()
+    C = ramp('0a3a44 0f6676 19a3b8 4fd6e6 b5f6fb')
+    t.ring(8, 8, 5.2, 7.0, SHULK)
+    t.disc(8, 8, 4.0, SHULK[0])
+    t.disc(8, 8, 3.0, C[2])
+    t.disc(8, 8, 1.8, C[4])
+    for p in ((8, 1), (8, 14), (1, 8), (14, 8)):
+        t.px(*p, BRASS[4])
+    return t
+
 def screen():
     t = Tex()
     for y in range(16):
@@ -259,6 +287,9 @@ if __name__ == '__main__':
     for kind in ('steam', 'electric', 'fuel', 'hybrid'):
         name = f'backpack_{kind}_module'
         module(kind).im.save(f'{ASSETS}/textures/item/{name}.png')
+        json.dump({'parent': 'minecraft:item/generated', 'textures': {'layer0': f'mechanica:item/{name}'}}, open(f'{ASSETS}/models/item/{name}.json', 'w'))
+    for name, tex in (('shulker_storage_module', shulker_module()), ('shulker_lattice', lattice()), ('dimensional_core', core())):
+        tex.im.save(f'{ASSETS}/textures/item/{name}.png')
         json.dump({'parent': 'minecraft:item/generated', 'textures': {'layer0': f'mechanica:item/{name}'}}, open(f'{ASSETS}/models/item/{name}.json', 'w'))
     charger_top().im.save(f'{ASSETS}/textures/block/backpack_charger_top.png')
     charger_side().im.save(f'{ASSETS}/textures/block/backpack_charger_side.png')

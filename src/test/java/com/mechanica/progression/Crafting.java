@@ -46,6 +46,9 @@ public final class Crafting {
         read(OWN.resolve("heat_treatment")).forEach((name, o) -> add(Set.of(text(o, "input"), "mechanica:heat_treater"), text(o, "output")));
         read(OWN.resolve("exo_station")).forEach((name, o) -> station(o));
         read(OWN.resolve("backpack_station")).forEach((name, o) -> backpack(o));
+        // o modulo shulker da estacao de montagem (etapas no codigo: BackpackStationBlockEntity.SHULKER_STAGES)
+        add(Set.of("mechanica:backpack_station", "mechanica:fuel_engine", "minecraft:shulker_box", "mechanica:zenithium_plate", "mechanica:shulker_lattice",
+                "mechanica:dimensional_core", "mechanica:flux_cell", "minecraft:ender_pearl", "minecraft:amethyst_shard", "minecraft:quartz"), "mechanica:shulker_storage_module");
     }
 
     /** Estacao de montagem da mochila: as etapas, a estacao, um motor e, para evoluir, a propria mochila. */

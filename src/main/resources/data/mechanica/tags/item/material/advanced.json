@@ -2,6 +2,9 @@
   "values": [
     "mechanica:precision_gear",
     "mechanica:turbine_blade",
-    "mechanica:plasma_core"
+    "mechanica:plasma_core",
+    "mechanica:shulker_lattice",
+    "mechanica:dimensional_core",
+    "mechanica:shulker_storage_module"
   ]
 }

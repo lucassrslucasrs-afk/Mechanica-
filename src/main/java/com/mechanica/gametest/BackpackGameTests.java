@@ -416,4 +416,70 @@ public final class BackpackGameTests {
         helper.assertTrue(fixed.state().tankKg() == 3.0, "o combustivel fica no modulo");
         helper.succeed();
     }
+
+    /** Baias shulker: so na MK-V, guardam no modulo, nada de caixa cheia dentro, tirar o modulo leva os itens. */
+    @GameTest(template = ContentGameTests.ROOM)
+    public static void shulkerBaysStoreInTheModule(GameTestHelper helper) {
+        ServerPlayer weak = helper.makeMockServerPlayerInLevel();
+        wear(weak, 4, items -> {});
+        com.mechanica.backpack.minecraft.BackpackExpansionMenu.open(weak);
+        var mk4 = (com.mechanica.backpack.minecraft.BackpackExpansionMenu) weak.containerMenu;
+        helper.assertTrue(!mk4.getSlot(0).mayPlace(new ItemStack(BackpackItems.SHULKER_MODULE.get())), "MK-IV nao tem baias");
+        weak.closeContainer();
+        ServerPlayer p = helper.makeMockServerPlayerInLevel();
+        ItemStack chest = wear(p, 5, items -> {});
+        com.mechanica.backpack.minecraft.BackpackExpansionMenu.open(p);
+        var menu = (com.mechanica.backpack.minecraft.BackpackExpansionMenu) p.containerMenu;
+        int view = BackpackLayout.BAYS;
+        helper.assertTrue(!menu.getSlot(view).isActive(), "sem modulo nao ha espacos");
+        menu.getSlot(0).set(new ItemStack(BackpackItems.SHULKER_MODULE.get()));
+        helper.assertTrue(menu.getSlot(view).isActive(), "com modulo aparecem os 27 espacos");
+        menu.getSlot(view).set(new ItemStack(Items.COBBLESTONE, 64));
+        menu.getSlot(view + 26).set(new ItemStack(Items.DIAMOND, 64));
+        ItemStack stored = BackpackEquipment.data(chest).bayItems().get(0);
+        var contents = com.mechanica.backpack.minecraft.ShulkerModuleItem.contents(stored);
+        helper.assertTrue(contents.get(0).getCount() == 64 && contents.get(26).is(Items.DIAMOND), "os itens ficam no modulo da baia");
+        helper.assertTrue(Math.abs(com.mechanica.backpack.minecraft.ShulkerModuleItem.massKg(stored) - (4.0 + 0.1 * 1.0)) < 1e-6, "10% do peso: " + com.mechanica.backpack.minecraft.ShulkerModuleItem.massKg(stored));
+        ItemStack full = new ItemStack(Items.SHULKER_BOX);
+        full.set(net.minecraft.core.component.DataComponents.CONTAINER, net.minecraft.world.item.component.ItemContainerContents.fromItems(java.util.List.of(new ItemStack(Items.STONE))));
+        helper.assertTrue(!menu.getSlot(view + 1).mayPlace(full), "caixa de shulker cheia nao entra");
+        helper.assertTrue(menu.getSlot(view + 1).mayPlace(new ItemStack(Items.SHULKER_BOX)), "vazia entra");
+        helper.assertTrue(!menu.getSlot(view + 1).mayPlace(new ItemStack(BackpackItems.SHULKER_MODULE.get())), "modulo dentro de modulo nao");
+        helper.assertTrue(!new ItemStack(BackpackItems.SHULKER_MODULE.get()).getItem().canFitInsideContainerItems(), "nem em caixa de shulker ou saco");
+        menu.clickMenuButton(p, 1);
+        helper.assertTrue(menu.page() == 1 && !menu.getSlot(view).isActive(), "a baia 2 esta vazia");
+        menu.clickMenuButton(p, 0);
+        ItemStack taken = menu.getSlot(0).remove(1); // tira o modulo da baia
+        helper.assertTrue(taken.getItem() instanceof com.mechanica.backpack.minecraft.ShulkerModuleItem
+                && com.mechanica.backpack.minecraft.ShulkerModuleItem.contents(taken).get(0).getCount() == 64, "o modulo sai com os itens");
+        menu.getSlot(view).set(new ItemStack(Items.GOLD_INGOT, 5)); // sem modulo, nada e guardado
+        helper.assertTrue(BackpackEquipment.data(chest).bayItems().get(0).isEmpty(), "a baia ficou vazia");
+        helper.assertTrue(!menu.getSlot(view).isActive() && menu.getSlot(view).getItem().isEmpty(), "sem copia velha dos itens");
+        BackpackEquipment.open(p);
+        helper.assertTrue(!p.containerMenu.getSlot(0).mayPlace(taken), "modulo cheio nao vai para os espacos da mochila");
+        p.closeContainer();
+        helper.succeed();
+    }
+
+    /** A estacao monta o modulo shulker em quatro etapas e nunca usa uma caixa de shulker que tenha itens dentro. */
+    @GameTest(template = ContentGameTests.ROOM)
+    public static void stationBuildsTheShulkerModule(GameTestHelper helper) {
+        BlockPos at = MachineGameTests.at(5);
+        helper.setBlock(at, ModBlocks.BACKPACK_STATION.get());
+        var be = (BackpackStationBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(at));
+        var stages = BackpackStationBlockEntity.SHULKER_STAGES;
+        fill(be, stages);
+        ItemStack full = new ItemStack(Items.SHULKER_BOX);
+        full.set(net.minecraft.core.component.DataComponents.CONTAINER, net.minecraft.world.item.component.ItemContainerContents.fromItems(java.util.List.of(new ItemStack(Items.DIAMOND, 64))));
+        be.items().setItem(1, full); // a primeira entrada e a caixa: trocada por uma cheia
+        helper.assertTrue(be.shulker(), "devia comecar");
+        helper.assertTrue(be.status() == BackpackStationBlockEntity.Status.NO_MATERIAL, "caixa cheia nao conta: " + be.status());
+        helper.assertTrue(be.items().getItem(1).getOrDefault(net.minecraft.core.component.DataComponents.CONTAINER, net.minecraft.world.item.component.ItemContainerContents.EMPTY)
+                .nonEmptyStream().findAny().isPresent(), "a caixa cheia continua inteira");
+        be.items().setItem(9, new ItemStack(Items.SHULKER_BOX));
+        run(be, stages);
+        helper.assertTrue(be.items().getItem(BackpackStationBlockEntity.PACK).is(BackpackItems.SHULKER_MODULE.get()), "o modulo devia sair: " + be.items().getItem(BackpackStationBlockEntity.PACK));
+        helper.assertTrue(be.items().getItem(1).is(Items.SHULKER_BOX), "a caixa cheia nao foi gasta");
+        helper.succeed();
+    }
 }

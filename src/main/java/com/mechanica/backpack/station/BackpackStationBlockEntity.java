@@ -46,7 +46,7 @@ public final class BackpackStationBlockEntity extends ShaftNodeBlockEntity {
     public static final int PACK = 0;
     public static final int MATERIALS = 9;
 
-    public enum Kind { NONE, BUILD, UPGRADE, SERVICE }
+    public enum Kind { NONE, BUILD, UPGRADE, SERVICE, SHULKER }
 
     public enum Status { IDLE, WORKING, NO_MATERIAL, NO_POWER, DONE, BLOCKED }
 
@@ -109,9 +109,23 @@ public final class BackpackStationBlockEntity extends ShaftNodeBlockEntity {
         if (kind == Kind.SERVICE) {
             return service(items.getItem(PACK));
         }
+        if (kind == Kind.SHULKER) {
+            return SHULKER_STAGES;
+        }
         BackpackBlueprint b = current();
         return b == null ? List.of() : b.stages();
     }
+
+    /**
+     * O modulo de armazenamento shulker: quatro etapas longas (900 kJ, ~5 min a 3 kW) com uma caixa de shulker vazia, duas
+     * malhas de shulker, um nucleo dimensional (estrela do Nether, nucleo de plasma, celula de fluxo) e a calibracao.
+     */
+    public static final List<ExoBlueprint.Stage> SHULKER_STAGES = List.of(
+            new ExoBlueprint.Stage("structure", List.of(new ExoBlueprint.Ingredient("minecraft:shulker_box", 1), new ExoBlueprint.Ingredient("mechanica:zenithium_plate", 4)), 150_000.0),
+            new ExoBlueprint.Stage("lattice", List.of(new ExoBlueprint.Ingredient("mechanica:shulker_lattice", 2)), 250_000.0),
+            new ExoBlueprint.Stage("core", List.of(new ExoBlueprint.Ingredient("mechanica:dimensional_core", 1), new ExoBlueprint.Ingredient("mechanica:flux_cell", 1)), 300_000.0),
+            new ExoBlueprint.Stage("calibration", List.of(new ExoBlueprint.Ingredient("minecraft:ender_pearl", 4), new ExoBlueprint.Ingredient("minecraft:amethyst_shard", 8),
+                    new ExoBlueprint.Ingredient("minecraft:quartz", 8)), 200_000.0));
 
     /** A manutencao de um modulo de propulsao: as pecas dele e 30 kJ do eixo. */
     public static List<ExoBlueprint.Stage> service(ItemStack module) {
@@ -189,6 +203,7 @@ public final class BackpackStationBlockEntity extends ShaftNodeBlockEntity {
             case BUILD -> p.isEmpty();
             case UPGRADE -> b != null && p.getItem() instanceof BackpackItem && BackpackItem.data(p).generation() == b.from();
             case SERVICE -> p.getItem() instanceof com.mechanica.backpack.minecraft.BackpackPropulsionItem;
+            case SHULKER -> p.isEmpty();
             case NONE -> true;
         };
     }
@@ -208,7 +223,7 @@ public final class BackpackStationBlockEntity extends ShaftNodeBlockEntity {
             Item it = item(in.item());
             for (int i = 1; i <= MATERIALS && left > 0; i++) {
                 ItemStack s = items.getItem(i);
-                if (s.is(it)) {
+                if (s.is(it) && unfilled(s)) {
                     int n = Math.min(left, s.getCount());
                     s.shrink(n);
                     left -= n;
@@ -222,7 +237,7 @@ public final class BackpackStationBlockEntity extends ShaftNodeBlockEntity {
     public int count(Item it) {
         int n = 0;
         for (int i = 1; i <= MATERIALS; i++) {
-            if (items.getItem(i).is(it)) {
+            if (items.getItem(i).is(it) && unfilled(items.getItem(i))) {
                 n += items.getItem(i).getCount();
             }
         }
@@ -231,7 +246,9 @@ public final class BackpackStationBlockEntity extends ShaftNodeBlockEntity {
 
     private void finish() {
         BackpackBlueprint b = current();
-        if (kind == Kind.BUILD) {
+        if (kind == Kind.SHULKER) {
+            items.setItem(PACK, new ItemStack(BackpackItems.SHULKER_MODULE.get()));
+        } else if (kind == Kind.BUILD) {
             ItemStack out = new ItemStack(BackpackItems.BACKPACK.get());
             out.set(ModDataComponents.BACKPACK.get(), BackpackData.NEW);
             items.setItem(PACK, out);
@@ -272,6 +289,25 @@ public final class BackpackStationBlockEntity extends ShaftNodeBlockEntity {
         var next = BackpackItem.data(p).gen().next();
         ResourceLocation id = next == null ? null : find(level, next.level());
         return id != null && start(Kind.UPGRADE, id);
+    }
+
+    /** Uma caixa com itens dentro nunca vira material: o que esta dentro se perderia. */
+    private static boolean unfilled(ItemStack s) {
+        return s.getOrDefault(net.minecraft.core.component.DataComponents.CONTAINER, net.minecraft.world.item.component.ItemContainerContents.EMPTY)
+                .nonEmptyStream().findAny().isEmpty();
+    }
+
+    /** Comeca o modulo shulker; o espaco do item precisa estar vazio. */
+    public boolean shulker() {
+        if (kind != Kind.NONE || !items.getItem(PACK).isEmpty()) {
+            return false;
+        }
+        kind = Kind.SHULKER;
+        blueprint = null;
+        work = ExoStationWork.START;
+        status = Status.WORKING;
+        deliver(0.0);
+        return true;
     }
 
     /** Manutencao completa do modulo de propulsao no espaco. */

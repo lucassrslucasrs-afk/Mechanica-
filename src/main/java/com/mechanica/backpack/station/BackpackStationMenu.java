@@ -20,6 +20,7 @@ public final class BackpackStationMenu extends AbstractContainerMenu {
     public static final int UPGRADE = 1;
     public static final int STOP = 2;
     public static final int SERVICE = 3;
+    public static final int SHULKER = 4;
     /** Tipo, etapa, etapas, progresso (por mil), watts, situacao, geracao alvo. */
     public static final int DATA = 7;
 
@@ -72,7 +73,8 @@ public final class BackpackStationMenu extends AbstractContainerMenu {
         addSlot(new Slot(items, BackpackStationBlockEntity.PACK, 17, 23) {
             @Override
             public boolean mayPlace(ItemStack s) {
-                return (s.getItem() instanceof BackpackItem || s.getItem() instanceof com.mechanica.backpack.minecraft.BackpackPropulsionItem) && kind() == BackpackStationBlockEntity.Kind.NONE;
+                return (s.getItem() instanceof BackpackItem || s.getItem() instanceof com.mechanica.backpack.minecraft.BackpackPropulsionItem
+                        || s.getItem() instanceof com.mechanica.backpack.minecraft.ShulkerModuleItem) && kind() == BackpackStationBlockEntity.Kind.NONE;
             }
 
             @Override
@@ -150,6 +152,7 @@ public final class BackpackStationMenu extends AbstractContainerMenu {
             case BUILD -> station.build();
             case UPGRADE -> station.upgrade();
             case SERVICE -> station.service();
+            case SHULKER -> station.shulker();
             case STOP -> {
                 station.stop();
                 yield true;

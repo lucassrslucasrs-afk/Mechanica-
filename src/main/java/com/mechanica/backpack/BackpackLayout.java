@@ -13,6 +13,16 @@ public final class BackpackLayout {
     public static final int SIZE = MAIN + SIDES + UPGRADES;
     public static final int FIRST_SIDE = MAIN;
     public static final int FIRST_UPGRADE = MAIN + SIDES;
+    /** Baias de expansao shulker (so na MK-V) e espacos de cada modulo: 27 pilhas de 64 = 1728 itens. */
+    public static final int BAYS = 10;
+    public static final int MODULE_SLOTS = 27;
+    public static final int MODULE_ITEMS = MODULE_SLOTS * 64;
+    /** Dentro do modulo a dobra dimensional deixa o conteudo com 10% do peso; o modulo vazio pesa 4 kg. */
+    public static final double MODULE_WEIGHT_SHARE = 0.10;
+    public static final double MODULE_KG = 4.0;
+    /** Geracao que tem as baias. */
+    public static final int BAY_GENERATION = 5;
+
     /** Uma pilha cheia pesa isto nas costas (kg); pilhas pela metade pesam a metade. */
     public static final double KG_PER_FULL_STACK = 0.5;
 

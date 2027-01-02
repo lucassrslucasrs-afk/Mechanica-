@@ -60,4 +60,11 @@ class BackpackLayoutTest {
         java.util.Arrays.fill(counts, 64);
         assertEquals(27.5, BackpackLayout.contentKg(counts, max), 1e-9);
     }
+
+    @Test
+    void tenShulkerModulesHoldSeventeenThousandItems() {
+        assertEquals(1728, BackpackLayout.MODULE_ITEMS);
+        assertEquals(17_280, BackpackLayout.BAYS * BackpackLayout.MODULE_ITEMS);
+        assertEquals(5, BackpackLayout.BAY_GENERATION);
+    }
 }

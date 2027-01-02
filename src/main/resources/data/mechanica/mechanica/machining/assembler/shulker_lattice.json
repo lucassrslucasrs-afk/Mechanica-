@@ -1,0 +1,29 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "minecraft:shulker_shell",
+      "count": 4
+    },
+    {
+      "item": "mechanica:zenithium_plate",
+      "count": 2
+    },
+    {
+      "item": "minecraft:amethyst_shard",
+      "count": 8
+    },
+    {
+      "item": "minecraft:ender_pearl",
+      "count": 2
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:shulker_lattice",
+      "count": 1
+    }
+  ],
+  "energy_j": 120000.0,
+  "tolerance_mm": 0.1
+}

@@ -46,6 +46,13 @@ public final class BackpackItems {
         return CELLS.get(c).get();
     }
 
+    /** Modulo de armazenamento shulker (27 espacos) e as duas pecas dificeis dele. */
+    public static final DeferredItem<ShulkerModuleItem> SHULKER_MODULE = ModItems.REGISTER.registerItem("shulker_storage_module", ShulkerModuleItem::new,
+            new Item.Properties().rarity(net.minecraft.world.item.Rarity.EPIC));
+    public static final DeferredItem<Item> SHULKER_LATTICE = ModItems.REGISTER.registerSimpleItem("shulker_lattice", new Item.Properties().rarity(net.minecraft.world.item.Rarity.RARE));
+    public static final DeferredItem<Item> DIMENSIONAL_CORE = ModItems.REGISTER.registerSimpleItem("dimensional_core",
+            new Item.Properties().rarity(net.minecraft.world.item.Rarity.EPIC).fireResistant());
+
     /** Chamado no registro de itens: so garante que esta classe carregou a tempo. */
     public static void init() {}
 }

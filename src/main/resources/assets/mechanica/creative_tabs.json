@@ -214,7 +214,10 @@
     "mechanica:coal_lode",
     "mechanica:copper_lode",
     "mechanica:iron_lode",
-    "mechanica:backpack_hybrid_module"
+    "mechanica:backpack_hybrid_module",
+    "mechanica:shulker_storage_module",
+    "mechanica:shulker_lattice",
+    "mechanica:dimensional_core"
    ]
   },
   {

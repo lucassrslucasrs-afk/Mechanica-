@@ -23,4 +23,8 @@ public final class ModMenus {
     /** Estacao de Montagem Mecanica. */
     public static final net.neoforged.neoforge.registries.DeferredHolder<MenuType<?>, MenuType<com.mechanica.backpack.station.BackpackStationMenu>> BACKPACK_STATION =
             REGISTER.register("backpack_station", () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create(com.mechanica.backpack.station.BackpackStationMenu::new));
+
+    /** Interface de expansao da mochila: baias de modulo shulker. */
+    public static final net.neoforged.neoforge.registries.DeferredHolder<MenuType<?>, MenuType<com.mechanica.backpack.minecraft.BackpackExpansionMenu>> BACKPACK_EXPANSION =
+            REGISTER.register("backpack_expansion", () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create(com.mechanica.backpack.minecraft.BackpackExpansionMenu::new));
 }

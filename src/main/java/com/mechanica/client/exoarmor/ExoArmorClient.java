@@ -35,6 +35,7 @@ public final class ExoArmorClient {
             e.register(com.mechanica.registry.ModMenus.EXO_STATION.get(), ExoStationScreen::new);
             e.register(com.mechanica.registry.ModMenus.BACKPACK.get(), com.mechanica.client.backpack.BackpackScreen::new);
             e.register(com.mechanica.registry.ModMenus.BACKPACK_STATION.get(), com.mechanica.client.backpack.BackpackStationScreen::new);
+            e.register(com.mechanica.registry.ModMenus.BACKPACK_EXPANSION.get(), com.mechanica.client.backpack.BackpackExpansionScreen::new);
         });
     }
 

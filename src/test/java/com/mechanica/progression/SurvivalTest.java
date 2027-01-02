@@ -36,8 +36,8 @@ class SurvivalTest {
                         + "glass glass_pane amethyst_shard obsidian compass",
                 Source.ANIMALS, "leather bone slime_ball book ender_pearl string",
                 Source.NETHER, "quartz comparator soul_sand blackstone netherite_scrap",
-                Source.FORTRESS, "blaze_rod blaze_powder",
-                Source.END, "shulker_shell chorus_fruit popped_chorus_fruit");
+                Source.FORTRESS, "blaze_rod blaze_powder nether_star",
+                Source.END, "shulker_shell chorus_fruit popped_chorus_fruit shulker_box");
         Map<String, Source> out = new HashMap<>();
         lists.forEach((source, items) -> {
             for (String i : items.split(" ")) {

@@ -22,7 +22,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * A propulsao no servidor, tick a tick. O estado do modulo fica em memoria enquanto o jogador voa e volta para o item a cada
- * 2 s de voo, ao parar e a cada 5 s parado (a caldeira esquenta mesmo parada). Abastece sozinho dos compartimentos: balde
+ * 5 s de voo, ao parar e a cada 5 s parado (a caldeira esquenta mesmo parada). Abastece sozinho dos compartimentos: balde
  * d'agua (5 kg, volta o balde vazio), combustivel solido para a fornalha, galao para o tanque. A energia eletrica vem do
  * controlador da mochila ({@link BackpackPower}) e e cobrada na conta seguinte dele.
  *
@@ -148,7 +148,7 @@ public final class BackpackPropulsion {
         if (r.pendingJ > 0.25 * r.budgetJ + 1.0 || r.pendingJ < -20_000.0) {
             BackpackPower.touch(p); // cobrar antes que a conta da bateria fique para tras
         }
-        if (active && now - r.lastSave >= 40 || r.wasActive && !active || now - r.lastSave >= BackpackPower.STEP_TICKS) {
+        if (active && now - r.lastSave >= 100 || r.wasActive && !active || now - r.lastSave >= BackpackPower.STEP_TICKS) {
             save(p, r, chest);
             r.lastSave = now;
         }

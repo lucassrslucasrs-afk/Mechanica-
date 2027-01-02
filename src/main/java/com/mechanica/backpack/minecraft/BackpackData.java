@@ -16,28 +16,50 @@ import net.minecraft.world.item.component.ItemContainerContents;
  * Tudo o que a mochila e: a geracao e os 55 espacos. Fica no item da mochila quando ela esta solta e no peitoral quando esta
  * montada; montar e desmontar so muda de lugar este registro, entao nada se perde nem se copia.
  */
-public record BackpackData(int generation, ItemContainerContents contents, BackpackSettings settings) {
-    public static final BackpackData NEW = new BackpackData(1, ItemContainerContents.EMPTY, BackpackSettings.DEFAULT);
+public record BackpackData(int generation, ItemContainerContents contents, BackpackSettings settings, ItemContainerContents bays) {
+    public static final BackpackData NEW = new BackpackData(1, ItemContainerContents.EMPTY, BackpackSettings.DEFAULT, ItemContainerContents.EMPTY);
 
     public BackpackData(int generation, ItemContainerContents contents) {
-        this(generation, contents, BackpackSettings.DEFAULT);
+        this(generation, contents, BackpackSettings.DEFAULT, ItemContainerContents.EMPTY);
+    }
+
+    public BackpackData(int generation, ItemContainerContents contents, BackpackSettings settings) {
+        this(generation, contents, settings, ItemContainerContents.EMPTY);
+    }
+
+    /** As 10 baias de expansao (cada uma com um modulo shulker ou vazia). */
+    public NonNullList<ItemStack> bayItems() {
+        NonNullList<ItemStack> out = NonNullList.withSize(BackpackLayout.BAYS, ItemStack.EMPTY);
+        bays.copyInto(out);
+        return out;
+    }
+
+    public BackpackData withBays(NonNullList<ItemStack> b) {
+        return new BackpackData(generation, contents, settings, ItemContainerContents.fromItems(b));
+    }
+
+    /** Modulos shulker instalados. */
+    public int modules() {
+        return (int) bays.nonEmptyStream().count();
     }
 
     public static final Codec<BackpackData> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.intRange(1, 5).fieldOf("generation").forGetter(BackpackData::generation),
             ItemContainerContents.CODEC.optionalFieldOf("items", ItemContainerContents.EMPTY).forGetter(BackpackData::contents),
-            BackpackCodecs.SETTINGS.optionalFieldOf("settings", BackpackSettings.DEFAULT).forGetter(BackpackData::settings)).apply(i, BackpackData::new));
+            BackpackCodecs.SETTINGS.optionalFieldOf("settings", BackpackSettings.DEFAULT).forGetter(BackpackData::settings),
+            ItemContainerContents.CODEC.optionalFieldOf("bays", ItemContainerContents.EMPTY).forGetter(BackpackData::bays)).apply(i, BackpackData::new));
     public static final StreamCodec<RegistryFriendlyByteBuf, BackpackData> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, BackpackData::generation,
             ItemContainerContents.STREAM_CODEC, BackpackData::contents,
-            BackpackCodecs.SETTINGS_STREAM, BackpackData::settings, BackpackData::new);
+            BackpackCodecs.SETTINGS_STREAM, BackpackData::settings,
+            ItemContainerContents.STREAM_CODEC, BackpackData::bays, BackpackData::new);
 
     public BackpackGeneration gen() {
         return BackpackGeneration.of(generation);
     }
 
     public BackpackData withGeneration(int level) {
-        return new BackpackData(level, contents, settings);
+        return new BackpackData(level, contents, settings, bays);
     }
 
     /** Os 55 espacos, copiados. */
@@ -48,11 +70,11 @@ public record BackpackData(int generation, ItemContainerContents contents, Backp
     }
 
     public BackpackData withItems(NonNullList<ItemStack> items) {
-        return new BackpackData(generation, ItemContainerContents.fromItems(items), settings);
+        return new BackpackData(generation, ItemContainerContents.fromItems(items), settings, bays);
     }
 
     public BackpackData withSettings(BackpackSettings s) {
-        return new BackpackData(generation, contents, s);
+        return new BackpackData(generation, contents, s, bays);
     }
 
     public boolean isEmpty() {
@@ -83,6 +105,12 @@ public record BackpackData(int generation, ItemContainerContents contents, Backp
             counts[i] = s.getCount();
             max[i] = s.getMaxStackSize();
         }
-        return gen().frameKg() + cells + BackpackLayout.contentKg(counts, max);
+        double modules = 0.0;
+        for (ItemStack m : bayItems()) {
+            if (m.getItem() instanceof ShulkerModuleItem) {
+                modules += ShulkerModuleItem.massKg(m);
+            }
+        }
+        return gen().frameKg() + cells + modules + BackpackLayout.contentKg(counts, max);
     }
 }

@@ -34,8 +34,8 @@ public final class BackpackRules {
         if (s.isEmpty()) {
             return true;
         }
-        if (carriesBackpack(s)) {
-            return false;
+        if (carriesBackpack(s) || !ShulkerModuleItem.allowedInside(s)) {
+            return false; // nada de mochila, modulo shulker ou caixa cheia dentro da mochila: o espaco extra vem das baias
         }
         return switch (BackpackLayout.kind(slot)) {
             case MAIN -> true;

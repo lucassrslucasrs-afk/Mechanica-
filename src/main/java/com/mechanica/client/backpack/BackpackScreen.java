@@ -82,6 +82,8 @@ public final class BackpackScreen extends AbstractContainerScreen<BackpackMenu> 
     @Override
     protected void init() {
         super.init();
+        addRenderableWidget(Button.builder(Component.translatable("backpack.mechanica.expansion.open"), b -> click(BackpackMenu.EXPANSION))
+                .bounds(leftPos + BackpackMenu.MAIN_X + 100, topPos + BackpackMenu.INV_Y - 13, 62, 12).build());
         seen = signature();
         if (menu.generation().level() < 2) {
             return;

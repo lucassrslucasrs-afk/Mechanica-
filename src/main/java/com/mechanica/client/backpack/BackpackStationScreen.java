@@ -55,10 +55,10 @@ public final class BackpackStationScreen extends AbstractContainerScreen<Backpac
         int y = topPos + 17;
         boolean idle = menu.kind() == BackpackStationBlockEntity.Kind.NONE;
         ItemStack pack = menu.pack();
-        Button build = Button.builder(t("build"), b -> click(BackpackStationMenu.BUILD)).bounds(x, y, 52, 14).build();
+        Button build = Button.builder(t("build"), b -> click(BackpackStationMenu.BUILD)).bounds(x, y, 34, 14).build();
         build.active = idle && pack.isEmpty();
         addRenderableWidget(build);
-        Button up = Button.builder(t("upgrade"), b -> click(BackpackStationMenu.UPGRADE)).bounds(x + 54, y, 52, 14).build();
+        Button up = Button.builder(t("upgrade"), b -> click(BackpackStationMenu.UPGRADE)).bounds(x + 35, y, 34, 14).build();
         up.active = idle && pack.getItem() instanceof BackpackItem && BackpackItem.data(pack).gen().next() != null;
         addRenderableWidget(up);
         boolean module = pack.getItem() instanceof com.mechanica.backpack.minecraft.BackpackPropulsionItem;
@@ -67,6 +67,9 @@ public final class BackpackStationScreen extends AbstractContainerScreen<Backpac
                 || idle && module && Math.min(com.mechanica.backpack.minecraft.BackpackPropulsionItem.data(pack).wearA(), com.mechanica.backpack.minecraft.BackpackPropulsionItem.data(pack).wearB()) < 1.0;
         addRenderableWidget(service);
         Button stop = Button.builder(t("stop"), b -> click(BackpackStationMenu.STOP)).bounds(x + 54, y + 16, 52, 14).build();
+        Button shulker = Button.builder(t("shulker"), b -> click(BackpackStationMenu.SHULKER)).bounds(x + 70, y, 36, 14).build();
+        shulker.active = idle && pack.isEmpty();
+        addRenderableWidget(shulker);
         stop.active = !idle;
         addRenderableWidget(stop);
         seen = signature();
@@ -106,6 +109,9 @@ public final class BackpackStationScreen extends AbstractContainerScreen<Backpac
         if (menu.kind() == BackpackStationBlockEntity.Kind.SERVICE) {
             return BackpackStationBlockEntity.service(menu.pack());
         }
+        if (menu.kind() == BackpackStationBlockEntity.Kind.SHULKER) {
+            return BackpackStationBlockEntity.SHULKER_STAGES;
+        }
         if (minecraft.level == null || menu.target() == 0) {
             return List.of();
         }
@@ -137,7 +143,8 @@ public final class BackpackStationScreen extends AbstractContainerScreen<Backpac
         }
         List<ExoBlueprint.Stage> stages = stages();
         String name = stages.isEmpty() || menu.stage() >= stages.size() ? "" : Component.translatable("exoarmor.mechanica.stage." + stages.get(menu.stage()).name()).getString();
-        g.drawString(font, menu.kind() == BackpackStationBlockEntity.Kind.SERVICE ? t("job_service") : t("job", BackpackGeneration.of(menu.target()).label()), x, y, TEXT, false);
+        g.drawString(font, menu.kind() == BackpackStationBlockEntity.Kind.SERVICE ? t("job_service") : menu.kind() == BackpackStationBlockEntity.Kind.SHULKER ? t("job_shulker")
+                : t("job", BackpackGeneration.of(menu.target()).label()), x, y, TEXT, false);
         g.drawString(font, font.plainSubstrByWidth(t("stage", menu.stage() + 1, Math.max(1, menu.stages()), name).getString(), 104), x, y + 10, BRASS, false);
         g.fill(x, y + 20, x + 104, y + 24, 0xFF1E3130);
         g.fill(x, y + 20, x + (int) (104 * menu.progress()), y + 24, GOOD);
