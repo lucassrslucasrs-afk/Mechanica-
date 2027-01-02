@@ -2403,7 +2403,7 @@
   "backpack.mechanica.station.next_gen": "Next: %s",
   "backpack.mechanica.station.max_gen": "Top generation",
   "backpack.mechanica.station.job": "Assembling %s",
-  "backpack.mechanica.station.stage": "Stage %s/%s: %s",
+  "backpack.mechanica.station.stage": "%s/%s · %s",
   "backpack.mechanica.station.needs": "Missing material:",
   "backpack.mechanica.station.power": "%s W from the shaft",
   "backpack.mechanica.station.status.idle": "Idle",

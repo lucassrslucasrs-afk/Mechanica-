@@ -2403,7 +2403,7 @@
   "backpack.mechanica.station.next_gen": "Próxima: %s",
   "backpack.mechanica.station.max_gen": "Geração máxima",
   "backpack.mechanica.station.job": "Montando %s",
-  "backpack.mechanica.station.stage": "Etapa %s/%s: %s",
+  "backpack.mechanica.station.stage": "%s/%s · %s",
   "backpack.mechanica.station.needs": "Falta material:",
   "backpack.mechanica.station.power": "%s W do eixo",
   "backpack.mechanica.station.status.idle": "Parada",
