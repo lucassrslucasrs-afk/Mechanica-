@@ -85,7 +85,8 @@ public final class TetherGameTests {
         }
         helper.runAfterDelay(120, () -> {
             double now = manager.worldOf(crateEnd(manager)).y;
-            helper.assertTrue(now - start[0] > 1.5, "subiu so " + (now - start[0]) + " m");
+            Tether t = manager.allTethers().get(0);
+            helper.assertTrue(now - start[0] > 1.5, "subiu so " + (now - start[0]) + " m; cabo " + t + " tracao " + manager.tension(t.id()) + " N; " + manager.debugTethers());
             helper.assertTrue(manager.allTethers().get(0).length() < 1.05, "o cabo nao enrolou: " + manager.allTethers().get(0).length());
             helper.succeed();
         });

@@ -694,6 +694,17 @@ public final class StructureManager {
         return true;
     }
 
+    /** Diagnostico dos testes: juntas vivas e o corpo de cada ponta. */
+    public String debugTethers() {
+        StringBuilder b = new StringBuilder("juntas=" + collisions.joints().size());
+        for (com.mechanica.physics.collision.Joint j : collisions.joints()) {
+            b.append(" [len=").append(j.length()).append(" a=").append(j.bodyA()).append(" b=").append(j.bodyB()).append(" f=").append(j.force())
+                    .append(" act=").append(collisions.activity(j.bodyB())).append("]");
+        }
+        active.values().forEach(a -> b.append(" corpo ").append(a.bodyId).append(" y=").append(a.body.position().y()).append(" vy=").append(a.body.velocity().y()));
+        return b.toString();
+    }
+
     /** Tracao de uma ligacao agora (N). */
     public double tension(UUID tether) {
         return tethers.force(tether);
