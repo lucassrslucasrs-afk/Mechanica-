@@ -242,8 +242,9 @@ class MultiplayerTest {
         // o painel industrial manda pedidos e ordens de liga, desliga e regulagem: o servidor confere alcance, dono e limites
         // a exoarmadura manda so "troca o perfil" e "liga a visao noturna": o servidor confere o peitoral vestido
         // a mochila manda so o comando da propulsao (armada, subir, direcao de -1 a 1): o servidor decide o empuxo com os recursos
-        // dele e so zera a contagem de voo enquanto o empuxo sai de verdade
+        // dele e so zera a contagem de voo enquanto o empuxo sai de verdade; e as ordens das teclas e da Central, por numero, que o
+        // servidor confere na mochila vestida
         // a central de baterias manda pedidos e o modo e a reserva: o servidor confere alcance, dono e limites
-        assertEquals(List.of("MonitorNetwork.java:Request", "BackpackNetwork.java:Input", "BatteryBankNetwork.java:Request", "BatteryBankNetwork.java:Order", "ExoNetwork.java:Command", "IndustrialPanelNetwork.java:Request", "IndustrialPanelNetwork.java:Order", "ProductionNetwork.java:Request", "GlueNetwork.java:CorePayload", "RiderNetwork.java:StandPayload", "StructureNetwork.java:HandPayload", "StructureNetwork.java:DockPayload", "StructureNetwork.java:SitPayload", "StructureNetwork.java:FuelPayload", "StructureNetwork.java:KeysPayload", "WorkshopNetwork.java:Request", "DeliveryNetwork.java:Choice"), sent);
+        assertEquals(List.of("MonitorNetwork.java:Request", "BackpackNetwork.java:Input", "BackpackNetwork.java:Command", "BatteryBankNetwork.java:Request", "BatteryBankNetwork.java:Order", "ExoNetwork.java:Command", "IndustrialPanelNetwork.java:Request", "IndustrialPanelNetwork.java:Order", "ProductionNetwork.java:Request", "GlueNetwork.java:CorePayload", "RiderNetwork.java:StandPayload", "StructureNetwork.java:HandPayload", "StructureNetwork.java:DockPayload", "StructureNetwork.java:SitPayload", "StructureNetwork.java:FuelPayload", "StructureNetwork.java:KeysPayload", "WorkshopNetwork.java:Request", "DeliveryNetwork.java:Choice"), sent);
     }
 }

@@ -46,7 +46,7 @@ public final class BackpackStationBlockEntity extends ShaftNodeBlockEntity {
     public static final int PACK = 0;
     public static final int MATERIALS = 9;
 
-    public enum Kind { NONE, BUILD, UPGRADE }
+    public enum Kind { NONE, BUILD, UPGRADE, SERVICE }
 
     public enum Status { IDLE, WORKING, NO_MATERIAL, NO_POWER, DONE, BLOCKED }
 
@@ -106,8 +106,21 @@ public final class BackpackStationBlockEntity extends ShaftNodeBlockEntity {
     }
 
     public List<ExoBlueprint.Stage> stages() {
+        if (kind == Kind.SERVICE) {
+            return service(items.getItem(PACK));
+        }
         BackpackBlueprint b = current();
         return b == null ? List.of() : b.stages();
+    }
+
+    /** A manutencao de um modulo de propulsao: as pecas dele e 30 kJ do eixo. */
+    public static List<ExoBlueprint.Stage> service(ItemStack module) {
+        if (!(module.getItem() instanceof com.mechanica.backpack.minecraft.BackpackPropulsionItem m)) {
+            return List.of();
+        }
+        List<ExoBlueprint.Ingredient> in = com.mechanica.backpack.propulsion.PropulsionWear.service(m.kind()).stream()
+                .map(e -> new ExoBlueprint.Ingredient(e.getKey(), e.getValue())).toList();
+        return List.of(new ExoBlueprint.Stage("service", in, 30_000.0));
     }
 
     private LoadProfile load() {
@@ -175,6 +188,7 @@ public final class BackpackStationBlockEntity extends ShaftNodeBlockEntity {
         return switch (kind) {
             case BUILD -> p.isEmpty();
             case UPGRADE -> b != null && p.getItem() instanceof BackpackItem && BackpackItem.data(p).generation() == b.from();
+            case SERVICE -> p.getItem() instanceof com.mechanica.backpack.minecraft.BackpackPropulsionItem;
             case NONE -> true;
         };
     }
@@ -221,6 +235,9 @@ public final class BackpackStationBlockEntity extends ShaftNodeBlockEntity {
             ItemStack out = new ItemStack(BackpackItems.BACKPACK.get());
             out.set(ModDataComponents.BACKPACK.get(), BackpackData.NEW);
             items.setItem(PACK, out);
+        } else if (kind == Kind.SERVICE) {
+            ItemStack p = items.getItem(PACK);
+            p.set(ModDataComponents.BACKPACK_MODULE.get(), com.mechanica.backpack.minecraft.BackpackPropulsionItem.data(p).withWear(1.0, 1.0)); // pecas novas
         } else if (kind == Kind.UPGRADE && b != null) {
             ItemStack p = items.getItem(PACK);
             p.set(ModDataComponents.BACKPACK.get(), BackpackItem.data(p).withGeneration(b.to())); // o conteudo fica
@@ -255,6 +272,24 @@ public final class BackpackStationBlockEntity extends ShaftNodeBlockEntity {
         var next = BackpackItem.data(p).gen().next();
         ResourceLocation id = next == null ? null : find(level, next.level());
         return id != null && start(Kind.UPGRADE, id);
+    }
+
+    /** Manutencao completa do modulo de propulsao no espaco. */
+    public boolean service() {
+        ItemStack p = items.getItem(PACK);
+        if (kind != Kind.NONE || !(p.getItem() instanceof com.mechanica.backpack.minecraft.BackpackPropulsionItem)) {
+            return false;
+        }
+        var d = com.mechanica.backpack.minecraft.BackpackPropulsionItem.data(p);
+        if (d.wearA() >= 1.0 && d.wearB() >= 1.0) {
+            return false;
+        }
+        kind = Kind.SERVICE;
+        blueprint = null;
+        work = ExoStationWork.START;
+        status = Status.WORKING;
+        deliver(0.0);
+        return true;
     }
 
     private boolean start(Kind k, ResourceLocation id) {

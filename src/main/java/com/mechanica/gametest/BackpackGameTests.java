@@ -306,7 +306,7 @@ public final class BackpackGameTests {
         helper.assertTrue(items.get(BackpackLayout.Compartment.FUEL.slot()).getCount() == 3, "um carvao vai para a fornalha");
         var md = moduleData(chest);
         helper.assertTrue(md != null && Math.abs(md.state().water() - 5.0) < 1e-6 && md.state().burnJ() > 1.0e7, "caldeira com 5 kg e o calor do carvao: " + md);
-        com.mechanica.backpack.minecraft.BackpackPropulsion.input(cold, new com.mechanica.backpack.minecraft.BackpackNetwork.Input(true, true, 0, 0));
+        com.mechanica.backpack.minecraft.BackpackPropulsion.input(cold, new com.mechanica.backpack.minecraft.BackpackNetwork.Input(true, 1.0F, 1.0F));
         com.mechanica.backpack.minecraft.BackpackPower.tick(cold);
         var r = com.mechanica.backpack.minecraft.BackpackPropulsion.last(cold);
         helper.assertTrue(r.thrust() == 0.0 && r.status() == com.mechanica.backpack.propulsion.PropulsionSystem.Status.LOW_PRESSURE, "fria nao empurra: " + r.status());
@@ -315,12 +315,12 @@ public final class BackpackGameTests {
         wear(hot, 2, it -> it.set(BackpackLayout.FIRST_UPGRADE, module(com.mechanica.backpack.propulsion.PropulsionKind.STEAM,
                 new com.mechanica.backpack.propulsion.PropulsionState(5.0, k, 1.0e7, 0, 43e6, 293.15, 0))));
         hot.fallDistance = 10.0F;
-        com.mechanica.backpack.minecraft.BackpackPropulsion.input(hot, new com.mechanica.backpack.minecraft.BackpackNetwork.Input(true, true, 0, 0));
+        com.mechanica.backpack.minecraft.BackpackPropulsion.input(hot, new com.mechanica.backpack.minecraft.BackpackNetwork.Input(true, 1.0F, 1.0F));
         com.mechanica.backpack.minecraft.BackpackPower.tick(hot);
         r = com.mechanica.backpack.minecraft.BackpackPropulsion.last(hot);
         helper.assertTrue(Math.abs(r.thrust() - com.mechanica.backpack.propulsion.PropulsionKind.STEAM.maxThrust()) < 1.0, "a 8 bar, empuxo total: " + r.thrust());
         helper.assertTrue(hot.fallDistance == 0.0F, "o empuxo zera a queda");
-        com.mechanica.backpack.minecraft.BackpackPropulsion.input(hot, new com.mechanica.backpack.minecraft.BackpackNetwork.Input(false, false, 0, 0));
+        com.mechanica.backpack.minecraft.BackpackPropulsion.input(hot, new com.mechanica.backpack.minecraft.BackpackNetwork.Input(false, 0.0F, 0.0F));
         com.mechanica.backpack.minecraft.BackpackPower.tick(hot);
         helper.assertTrue(com.mechanica.backpack.minecraft.BackpackPropulsion.last(hot).thrust() == 0.0, "desarmada para");
         helper.succeed();
@@ -336,7 +336,7 @@ public final class BackpackGameTests {
         });
         com.mechanica.backpack.minecraft.BackpackPower.tick(p); // a primeira conta passa a potencia que sobra
         for (int i = 0; i < 20; i++) {
-            com.mechanica.backpack.minecraft.BackpackPropulsion.input(p, new com.mechanica.backpack.minecraft.BackpackNetwork.Input(true, true, 0, 0));
+            com.mechanica.backpack.minecraft.BackpackPropulsion.input(p, new com.mechanica.backpack.minecraft.BackpackNetwork.Input(true, 1.0F, 1.0F));
             com.mechanica.backpack.minecraft.BackpackPower.tick(p);
         }
         var r = com.mechanica.backpack.minecraft.BackpackPropulsion.last(p);
@@ -357,11 +357,11 @@ public final class BackpackGameTests {
         });
         com.mechanica.backpack.minecraft.BackpackPower.tick(p);
         helper.assertTrue(BackpackEquipment.data(chest).items().get(BackpackLayout.Compartment.FUEL.slot()).getCount() == 1, "um galao vai para o tanque");
-        com.mechanica.backpack.minecraft.BackpackPropulsion.input(p, new com.mechanica.backpack.minecraft.BackpackNetwork.Input(true, true, 0, 0));
+        com.mechanica.backpack.minecraft.BackpackPropulsion.input(p, new com.mechanica.backpack.minecraft.BackpackNetwork.Input(true, 1.0F, 1.0F));
         com.mechanica.backpack.minecraft.BackpackPower.tick(p);
         double first = com.mechanica.backpack.minecraft.BackpackPropulsion.last(p).thrust();
         for (int i = 0; i < 40; i++) {
-            com.mechanica.backpack.minecraft.BackpackPropulsion.input(p, new com.mechanica.backpack.minecraft.BackpackNetwork.Input(true, true, 0, 0));
+            com.mechanica.backpack.minecraft.BackpackPropulsion.input(p, new com.mechanica.backpack.minecraft.BackpackNetwork.Input(true, 1.0F, 1.0F));
             com.mechanica.backpack.minecraft.BackpackPower.tick(p);
         }
         double later = com.mechanica.backpack.minecraft.BackpackPropulsion.last(p).thrust();
@@ -373,6 +373,47 @@ public final class BackpackGameTests {
         menu.clickMenuButton(p, BackpackMenu.THRUST_TOGGLE);
         p.closeContainer();
         helper.assertTrue(!moduleData(chest).enabled(), "o botao desliga a propulsao");
+        helper.succeed();
+    }
+
+    /** Desgaste: voar gasta, peca gasta tira desempenho, o reparo em campo usa a peca do compartimento e a estacao deixa novo. */
+    @GameTest(template = ContentGameTests.ROOM)
+    public static void wearRepairAndService(GameTestHelper helper) {
+        ServerPlayer p = helper.makeMockServerPlayerInLevel();
+        var tired = com.mechanica.backpack.minecraft.BackpackModuleData.NEW.withState(com.mechanica.backpack.propulsion.PropulsionState.COLD.withTank(3.0, 43e6)).withWear(0.0, 0.5);
+        ItemStack chest = wear(p, 3, items -> {
+            ItemStack m = new ItemStack(BackpackItems.module(com.mechanica.backpack.propulsion.PropulsionKind.FUEL));
+            m.set(ModDataComponents.BACKPACK_MODULE.get(), tired);
+            items.set(BackpackLayout.FIRST_UPGRADE, m);
+            items.set(BackpackLayout.Compartment.SPARES.slot(), new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("mechanica:bearing")), 3));
+        });
+        for (int i = 0; i < 60; i++) {
+            com.mechanica.backpack.minecraft.BackpackPropulsion.input(p, new com.mechanica.backpack.minecraft.BackpackNetwork.Input(true, 1.0F, 1.0F));
+            com.mechanica.backpack.minecraft.BackpackPower.tick(p);
+        }
+        var r = com.mechanica.backpack.minecraft.BackpackPropulsion.last(p);
+        helper.assertTrue(r.thrust() <= 0.5 * com.mechanica.backpack.propulsion.PropulsionKind.FUEL.maxThrust() + 1.0, "turbina gasta: no maximo metade: " + r.thrust());
+        helper.assertTrue(com.mechanica.backpack.minecraft.BackpackControls.apply(p, com.mechanica.backpack.minecraft.BackpackControls.FIELD_REPAIR), "o reparo em campo devia dar certo");
+        var md = moduleData(chest);
+        helper.assertTrue(Math.abs(md.wearA() - 0.25) < 0.01, "turbina +25%: " + md.wearA());
+        helper.assertTrue(BackpackEquipment.data(chest).items().get(BackpackLayout.Compartment.SPARES.slot()).getCount() == 2, "gastou um rolamento");
+        helper.assertTrue(md.wearB() < 0.5, "voar gastou a alimentacao: " + md.wearB());
+        helper.assertTrue(com.mechanica.backpack.minecraft.BackpackControls.apply(p, com.mechanica.backpack.minecraft.BackpackControls.THRUST_MODE), "a tecla troca o modo");
+        helper.assertTrue(moduleData(chest).thrustMode() == com.mechanica.backpack.propulsion.ThrustMode.HORIZONTAL, "ascensao -> horizontal: " + moduleData(chest).thrustMode());
+        // manutencao completa na estacao
+        BlockPos at = MachineGameTests.at(4);
+        helper.setBlock(at, ModBlocks.BACKPACK_STATION.get());
+        var be = (BackpackStationBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(at));
+        ItemStack module = new ItemStack(BackpackItems.module(com.mechanica.backpack.propulsion.PropulsionKind.FUEL));
+        module.set(ModDataComponents.BACKPACK_MODULE.get(), tired);
+        be.items().setItem(BackpackStationBlockEntity.PACK, module);
+        var stages = BackpackStationBlockEntity.service(module);
+        fill(be, stages);
+        helper.assertTrue(be.service(), "a manutencao devia comecar");
+        run(be, stages);
+        var fixed = com.mechanica.backpack.minecraft.BackpackPropulsionItem.data(be.items().getItem(BackpackStationBlockEntity.PACK));
+        helper.assertTrue(fixed.wearA() == 1.0 && fixed.wearB() == 1.0, "pecas novas: " + fixed);
+        helper.assertTrue(fixed.state().tankKg() == 3.0, "o combustivel fica no modulo");
         helper.succeed();
     }
 }

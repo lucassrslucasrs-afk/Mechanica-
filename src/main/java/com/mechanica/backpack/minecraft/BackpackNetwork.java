@@ -17,24 +17,50 @@ public final class BackpackNetwork {
 
     private static final String VERSION = "1";
 
-    /** Comando do jogador. {@code forward} e {@code strafe} de -1 a 1. */
-    public record Input(boolean armed, boolean up, float forward, float strafe) implements CustomPacketPayload {
+    /**
+     * Comando do voo: armada, quanto do empuxo maximo do modulo o modo pediu (0 a 1) e quanto disso e para cima (0 a 1). O
+     * servidor limita pela intensidade, pelo modo e pelo desgaste; pedir mais so gasta mais.
+     */
+    public record Input(boolean armed, float throttle, float lift) implements CustomPacketPayload {
         public static final Type<Input> TYPE = new Type<>(Ids.id("backpack_thrust_input"));
         public static final StreamCodec<ByteBuf, Input> CODEC = StreamCodec.of((buf, v) -> {
-            buf.writeByte((v.armed ? 1 : 0) | (v.up ? 2 : 0));
-            buf.writeFloat(v.forward);
-            buf.writeFloat(v.strafe);
-        }, buf -> {
-            int flags = buf.readByte();
-            return new Input((flags & 1) != 0, (flags & 2) != 0, clamp(buf.readFloat()), clamp(buf.readFloat()));
-        });
+            buf.writeBoolean(v.armed);
+            buf.writeFloat(v.throttle);
+            buf.writeFloat(v.lift);
+        }, buf -> new Input(buf.readBoolean(), unit(buf.readFloat()), unit(buf.readFloat())));
 
-        private static float clamp(float f) {
-            return Float.isFinite(f) ? Math.clamp(f, -1.0F, 1.0F) : 0.0F;
+        private static float unit(float f) {
+            return Float.isFinite(f) ? Math.clamp(f, 0.0F, 1.0F) : 0.0F;
         }
 
         @Override
         public Type<Input> type() {
+            return TYPE;
+        }
+    }
+
+    /** Ordens das teclas e da Central de Controle, conferidas no servidor ({@link BackpackControls}). */
+    public record Command(int action) implements CustomPacketPayload {
+        public static final Type<Command> TYPE = new Type<>(Ids.id("backpack_command"));
+        public static final StreamCodec<ByteBuf, Command> CODEC = StreamCodec.of((buf, v) -> buf.writeVarInt(v.action), buf -> new Command(buf.readVarInt()));
+
+        @Override
+        public Type<Command> type() {
+            return TYPE;
+        }
+    }
+
+    /** Para quem esta perto: o empuxo de outro jogador (0 a 1) e o modulo, para animar e soltar vapor e chama. */
+    public record Active(int entity, float fraction, int kind) implements CustomPacketPayload {
+        public static final Type<Active> TYPE = new Type<>(Ids.id("backpack_thrust_active"));
+        public static final StreamCodec<ByteBuf, Active> CODEC = StreamCodec.of((buf, v) -> {
+            buf.writeVarInt(v.entity);
+            buf.writeByte(Math.round(Math.clamp(v.fraction, 0.0F, 1.0F) * 100));
+            buf.writeByte(v.kind);
+        }, buf -> new Active(buf.readVarInt(), buf.readByte() / 100.0F, buf.readByte()));
+
+        @Override
+        public Type<Active> type() {
             return TYPE;
         }
     }
@@ -44,8 +70,8 @@ public final class BackpackNetwork {
      * as grandezas para o painel.
      */
     public record View(float thrust, float available, float massKg, int kind, int status, float bar, float boilerC, float water, float tankKg,
-            float engineC, boolean enabled, int intensity, boolean electricFirst) implements CustomPacketPayload {
-        public static final View NONE = new View(0, 0, 0, -1, 0, 0, 0, 0, 0, 0, false, 100, false);
+            float engineC, boolean enabled, int intensity, boolean electricFirst, float requested, int mode, float wearA, float wearB) implements CustomPacketPayload {
+        public static final View NONE = new View(0, 0, 0, -1, 0, 0, 0, 0, 0, 0, false, 100, false, 0, 1, 1, 1);
         public static final Type<View> TYPE = new Type<>(Ids.id("backpack_thrust_view"));
         public static final StreamCodec<ByteBuf, View> CODEC = StreamCodec.of((buf, v) -> {
             buf.writeFloat(v.thrust);
@@ -60,6 +86,10 @@ public final class BackpackNetwork {
             buf.writeFloat(v.engineC);
             buf.writeByte((v.enabled ? 1 : 0) | (v.electricFirst ? 2 : 0));
             buf.writeByte(v.intensity);
+            buf.writeFloat(v.requested);
+            buf.writeByte(v.mode);
+            buf.writeFloat(v.wearA);
+            buf.writeFloat(v.wearB);
         }, buf -> {
             float thrust = buf.readFloat();
             float available = buf.readFloat();
@@ -73,7 +103,11 @@ public final class BackpackNetwork {
             float engine = buf.readFloat();
             int flags = buf.readByte();
             int intensity = buf.readByte();
-            return new View(thrust, available, kg, kind, status, bar, boiler, water, tank, engine, (flags & 1) != 0, intensity, (flags & 2) != 0);
+            float requested = buf.readFloat();
+            int mode = buf.readByte();
+            float wa = buf.readFloat();
+            float wb = buf.readFloat();
+            return new View(thrust, available, kg, kind, status, bar, boiler, water, tank, engine, (flags & 1) != 0, intensity, (flags & 2) != 0, requested, mode, wa, wb);
         });
 
         @Override
@@ -84,12 +118,25 @@ public final class BackpackNetwork {
 
     /** O ultimo estado que chegou do servidor (so usado no cliente). */
     public static volatile View seen = View.NONE;
+    /** Empuxo dos outros jogadores por id de entidade, e o tick do jogo em que chegou (so no cliente). */
+    public static final java.util.Map<Integer, Active> OTHERS = new java.util.concurrent.ConcurrentHashMap<>();
 
     public static void register(RegisterPayloadHandlersEvent event) {
         event.registrar(VERSION).playToServer(Input.TYPE, Input.CODEC, (input, context) -> {
             if (context.player() instanceof ServerPlayer p && PacketGuard.allowKeys(p)) {
                 BackpackPropulsion.input(p, input);
             }
-        }).playToClient(View.TYPE, View.CODEC, (view, context) -> seen = view);
+        }).playToServer(Command.TYPE, Command.CODEC, (c, context) -> {
+            if (context.player() instanceof ServerPlayer p && PacketGuard.allowRequest(p)) {
+                BackpackControls.apply(p, c.action());
+            }
+        }).playToClient(View.TYPE, View.CODEC, (view, context) -> seen = view)
+                .playToClient(Active.TYPE, Active.CODEC, (a, context) -> {
+                    if (a.fraction() <= 0.0F) {
+                        OTHERS.remove(a.entity());
+                    } else {
+                        OTHERS.put(a.entity(), a);
+                    }
+                });
     }
 }

@@ -118,46 +118,15 @@ public final class BackpackMenu extends AbstractContainerMenu {
     public static final int THRUST_INTENSITY = 7;
     public static final int THRUST_PRIMARY = 8;
 
-    /** Botoes do painel eletrico: conferidos e gravados no servidor, na mochila montada. */
+    /** Botoes do painel: as mesmas ordens das teclas e da Central de Controle, conferidas no servidor. */
     @Override
     public boolean clickMenuButton(Player player, int id) {
-        if (!(items instanceof BackpackInventory inv) || !inv.stillValid(player) || generation().level() < 2) {
+        if (!(items instanceof BackpackInventory inv) || !inv.stillValid(player) || !(player instanceof net.minecraft.server.level.ServerPlayer sp)) {
             return false;
         }
-        ItemStack holder = inv.holder();
-        if (id >= THRUST_TOGGLE && id <= THRUST_PRIMARY) { // escolhas do modulo de propulsao ficam no modulo
-            for (int i = BackpackLayout.FIRST_UPGRADE; i < BackpackLayout.SIZE; i++) {
-                ItemStack m = inv.getItem(i);
-                if (m.getItem() instanceof BackpackPropulsionItem) {
-                    BackpackModuleData md = BackpackPropulsionItem.data(m);
-                    ItemStack copy = m.copy();
-                    copy.set(com.mechanica.registry.ModDataComponents.BACKPACK_MODULE.get(),
-                            id == THRUST_TOGGLE ? md.toggle() : id == THRUST_INTENSITY ? md.nextIntensity() : md.swapPrimary());
-                    inv.setItem(i, copy);
-                    return true;
-                }
-            }
-            return false;
-        }
-        BackpackData d = holder.get(com.mechanica.registry.ModDataComponents.BACKPACK.get());
-        var s = d.settings();
-        var next = switch (id) {
-            case LANTERN_MODE -> s.nextLantern();
-            case LANTERN_LEVEL -> s.nextLevel();
-            case MAGNET -> s.toggleMagnet();
-            case RADIUS_DOWN -> s.radius(player.isShiftKeyDown() ? -5 : -1);
-            case RADIUS_UP -> s.radius(player.isShiftKeyDown() ? 5 : 1);
-            case PRIORITY -> s.swapPriority();
-            default -> null;
-        };
-        if (next == null) {
-            return false;
-        }
-        holder.set(com.mechanica.registry.ModDataComponents.BACKPACK.get(), d.withSettings(next));
-        if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
-            BackpackPower.touch(sp);
-        }
-        return true;
+        int action = player.isShiftKeyDown() && id == RADIUS_DOWN ? BackpackControls.RADIUS_DOWN_5
+                : player.isShiftKeyDown() && id == RADIUS_UP ? BackpackControls.RADIUS_UP_5 : id;
+        return BackpackControls.apply(sp, action);
     }
 
     @Override

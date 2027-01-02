@@ -61,7 +61,12 @@ public final class BackpackStationScreen extends AbstractContainerScreen<Backpac
         Button up = Button.builder(t("upgrade"), b -> click(BackpackStationMenu.UPGRADE)).bounds(x + 54, y, 52, 14).build();
         up.active = idle && pack.getItem() instanceof BackpackItem && BackpackItem.data(pack).gen().next() != null;
         addRenderableWidget(up);
-        Button stop = Button.builder(t("stop"), b -> click(BackpackStationMenu.STOP)).bounds(x, y + 16, 106, 14).build();
+        boolean module = pack.getItem() instanceof com.mechanica.backpack.minecraft.BackpackPropulsionItem;
+        Button service = Button.builder(t("service"), b -> click(BackpackStationMenu.SERVICE)).bounds(x, y + 16, 52, 14).build();
+        service.active = idle && module && com.mechanica.backpack.minecraft.BackpackPropulsionItem.data(pack).health() < 1.0
+                || idle && module && Math.min(com.mechanica.backpack.minecraft.BackpackPropulsionItem.data(pack).wearA(), com.mechanica.backpack.minecraft.BackpackPropulsionItem.data(pack).wearB()) < 1.0;
+        addRenderableWidget(service);
+        Button stop = Button.builder(t("stop"), b -> click(BackpackStationMenu.STOP)).bounds(x + 54, y + 16, 52, 14).build();
         stop.active = !idle;
         addRenderableWidget(stop);
         seen = signature();
@@ -69,7 +74,8 @@ public final class BackpackStationScreen extends AbstractContainerScreen<Backpac
 
     private String signature() {
         ItemStack p = menu.pack();
-        return menu.kind() + "|" + p.getItem() + "|" + (p.getItem() instanceof BackpackItem ? BackpackItem.data(p).generation() : 0);
+        return menu.kind() + "|" + p.getItem() + "|" + (p.getItem() instanceof BackpackItem ? BackpackItem.data(p).generation() : 0)
+                + "|" + (p.getItem() instanceof com.mechanica.backpack.minecraft.BackpackPropulsionItem ? com.mechanica.backpack.minecraft.BackpackPropulsionItem.data(p).wearA() : 0);
     }
 
     @Override
@@ -97,6 +103,9 @@ public final class BackpackStationScreen extends AbstractContainerScreen<Backpac
     }
 
     private List<ExoBlueprint.Stage> stages() {
+        if (menu.kind() == BackpackStationBlockEntity.Kind.SERVICE) {
+            return BackpackStationBlockEntity.service(menu.pack());
+        }
         if (minecraft.level == null || menu.target() == 0) {
             return List.of();
         }
@@ -115,7 +124,10 @@ public final class BackpackStationScreen extends AbstractContainerScreen<Backpac
         ItemStack pack = menu.pack();
         if (menu.kind() == BackpackStationBlockEntity.Kind.NONE) {
             g.drawString(font, t("status." + menu.status().name().toLowerCase(Locale.ROOT)), x, y, menu.status() == BackpackStationBlockEntity.Status.DONE ? GOOD : DIM, false);
-            if (pack.getItem() instanceof BackpackItem) {
+            if (pack.getItem() instanceof com.mechanica.backpack.minecraft.BackpackPropulsionItem) {
+                var d = com.mechanica.backpack.minecraft.BackpackPropulsionItem.data(pack);
+                g.drawString(font, t("condition", Math.round(d.wearA() * 100), Math.round(d.wearB() * 100)), x, y + 11, DIM, false);
+            } else if (pack.getItem() instanceof BackpackItem) {
                 BackpackGeneration next = BackpackItem.data(pack).gen().next();
                 g.drawString(font, next == null ? t("max_gen") : t("next_gen", next.label()), x, y + 11, DIM, false);
             } else {
@@ -125,7 +137,7 @@ public final class BackpackStationScreen extends AbstractContainerScreen<Backpac
         }
         List<ExoBlueprint.Stage> stages = stages();
         String name = stages.isEmpty() || menu.stage() >= stages.size() ? "" : Component.translatable("exoarmor.mechanica.stage." + stages.get(menu.stage()).name()).getString();
-        g.drawString(font, t("job", BackpackGeneration.of(menu.target()).label()), x, y, TEXT, false);
+        g.drawString(font, menu.kind() == BackpackStationBlockEntity.Kind.SERVICE ? t("job_service") : t("job", BackpackGeneration.of(menu.target()).label()), x, y, TEXT, false);
         g.drawString(font, font.plainSubstrByWidth(t("stage", menu.stage() + 1, Math.max(1, menu.stages()), name).getString(), 104), x, y + 10, BRASS, false);
         g.fill(x, y + 20, x + 104, y + 24, 0xFF1E3130);
         g.fill(x, y + 20, x + (int) (104 * menu.progress()), y + 24, GOOD);

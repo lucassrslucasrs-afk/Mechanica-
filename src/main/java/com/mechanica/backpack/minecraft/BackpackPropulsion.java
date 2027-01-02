@@ -7,7 +7,6 @@ import com.mechanica.backpack.propulsion.PropulsionKind;
 import com.mechanica.backpack.propulsion.PropulsionState;
 import com.mechanica.backpack.propulsion.PropulsionSystem;
 import com.mechanica.backpack.propulsion.SteamBoiler;
-import com.mechanica.backpack.propulsion.ThrustMotion;
 import com.mechanica.industrial.minecraft.FuelCanisterItem;
 import com.mechanica.registry.ModDataComponents;
 import java.lang.reflect.Field;
@@ -46,7 +45,10 @@ public final class BackpackPropulsion {
         boolean limited;
         boolean wasActive;
         long lastSave;
-        BackpackNetwork.Input input = new BackpackNetwork.Input(false, false, 0, 0);
+        BackpackNetwork.Input input = new BackpackNetwork.Input(false, 0.0F, 0.0F);
+        double want;
+        float shown = -1.0F;
+        long shownAt;
         long inputTick = -100;
         double thrust;
         PropulsionSystem.Result last;
@@ -85,6 +87,20 @@ public final class BackpackPropulsion {
         return j;
     }
 
+    /** O registro do modulo neste espaco como ele esta agora (o da memoria, se e este que voa). */
+    static BackpackModuleData current(ServerPlayer p, int slot, BackpackModuleData stored) {
+        Runtime r = RUN.get(p);
+        return r != null && r.slot == slot && r.data != null ? r.data : stored;
+    }
+
+    /** Uma ordem mudou o modulo (escolhas ou reparo): a memoria passa a ser esta. */
+    static void replace(ServerPlayer p, BackpackModuleData d) {
+        Runtime r = RUN.get(p);
+        if (r != null && r.kind != null) {
+            r.data = d;
+        }
+    }
+
     public static PropulsionSystem.Result last(ServerPlayer p) {
         Runtime r = RUN.get(p);
         return r == null ? null : r.last;
@@ -109,7 +125,9 @@ public final class BackpackPropulsion {
         boolean fresh = now - r.inputTick <= 3 && r.input.armed();
         boolean can = r.data.enabled() && fresh && p.isAlive() && !p.isInWater() && !p.isInLava() && !p.isFallFlying() && !p.getAbilities().flying
                 && !p.isPassenger() && !p.isSpectator();
-        double want = can ? ThrustMotion.want(r.input.up(), r.input.forward(), r.input.strafe(), r.data.intensity() / 100.0) : 0.0;
+        double health = r.data.health();
+        double want = can ? Math.min(Math.min(r.input.throttle(), r.data.intensity() / 100.0), Math.min(r.data.thrustMode().cap(), health)) : 0.0;
+        r.want = want;
         double joules = Math.max(0.0, r.budgetJ - r.pendingJ);
         PropulsionSystem.Supply supply = new PropulsionSystem.Supply(r.budgetW, joules, r.charge, r.data.enabled() && r.data.state().burnJ() > 0.0, r.data.electricFirst());
         PropulsionSystem.Result res = PropulsionSystem.step(r.kind, r.data.state(), want, supply, r.limited, 0.05);
@@ -121,10 +139,12 @@ public final class BackpackPropulsion {
         boolean active = res.thrust() > 0.0;
         if (active) {
             p.resetFallDistance();
-            if (r.input.up()) {
+            if (r.input.lift() > 0.2F) {
                 notFloating(p);
             }
         }
+        wear(r, res, supply);
+        broadcast(p, r, res.thrust() / r.kind.maxThrust(), now);
         if (r.pendingJ > 0.25 * r.budgetJ + 1.0 || r.pendingJ < -20_000.0) {
             BackpackPower.touch(p); // cobrar antes que a conta da bateria fique para tras
         }
@@ -135,6 +155,30 @@ public final class BackpackPropulsion {
         r.wasActive = active;
         if (fresh || active || p.tickCount % 10 == 0) {
             send(p, view(p, r, d));
+        }
+    }
+
+    /** Desgaste do passo: uso, calor e sobrecarga de cada peca. */
+    private static void wear(Runtime r, PropulsionSystem.Result res, PropulsionSystem.Supply supply) {
+        PropulsionState st = res.state();
+        boolean steam = r.kind == PropulsionKind.STEAM;
+        boolean venting = steam && st.boilerK() >= SteamBoiler.VALVE_K - 0.01 && st.water() > 0.0;
+        boolean overA = venting || res.limited();
+        boolean overB = res.electricJ() > 0.0 && res.electricJ() / 0.05 > 0.9 * supply.watts();
+        double[] w = com.mechanica.backpack.propulsion.PropulsionWear.step(r.kind, r.data.wearA(), r.data.wearB(), res.thrust() / r.kind.maxThrust(),
+                steam && st.boilerK() > 373.15, overA, overB, 0.05);
+        r.data = r.data.withWear(w[0], w[1]);
+    }
+
+    /** Conta para quem esta perto que o jogador esta empurrando (so quando muda, ou a cada segundo enquanto empurra). */
+    private static void broadcast(ServerPlayer p, Runtime r, double fraction, long now) {
+        float f = Math.round(fraction * 20.0) / 20.0F;
+        if (f != r.shown || f > 0.0F && now - r.shownAt >= 20) {
+            r.shown = f;
+            r.shownAt = now;
+            if (p.connection != null && p.serverLevel() != null) {
+                PacketDistributor.sendToPlayersTrackingEntity(p, new BackpackNetwork.Active(p.getId(), f, r.kind.ordinal()));
+            }
         }
     }
 
@@ -161,7 +205,7 @@ public final class BackpackPropulsion {
         } else {
             // o mesmo modulo, com escolhas talvez mudadas pela tela: as escolhas vem do item, o estado e o daqui
             BackpackModuleData item = BackpackPropulsionItem.data(items.get(slot));
-            r.data = new BackpackModuleData(r.data.state(), item.enabled(), item.intensity(), item.electricFirst());
+            r.data = r.data.withChoicesOf(item);
         }
         r.slot = slot;
         r.kind = kind;
@@ -238,9 +282,11 @@ public final class BackpackPropulsion {
     private static BackpackNetwork.View view(ServerPlayer p, Runtime r, BackpackData d) {
         PropulsionState s = r.data.state();
         PropulsionSystem.Result res = r.last;
-        return new BackpackNetwork.View((float) r.thrust, res == null ? 0.0F : (float) res.available(), (float) carriedKg(p, d), r.kind.ordinal(),
+        double available = res == null ? 0.0 : Math.min(res.available(), r.kind.maxThrust() * r.data.health());
+        return new BackpackNetwork.View((float) r.thrust, (float) available, (float) carriedKg(p, d), r.kind.ordinal(),
                 res == null ? 0 : res.status().ordinal(), (float) SteamBoiler.bar(s.boilerK()), (float) (s.boilerK() - 273.15), (float) s.water(),
-                (float) s.tankKg(), (float) (s.engineK() - 273.15), r.data.enabled(), r.data.intensity(), r.data.electricFirst());
+                (float) s.tankKg(), (float) (s.engineK() - 273.15), r.data.enabled(), r.data.intensity(), r.data.electricFirst(),
+                (float) (r.want * r.kind.maxThrust()), r.data.mode(), (float) r.data.wearA(), (float) r.data.wearB());
     }
 
     /** Corpo, armadura vestida, bateria da exo e a mochila com tudo (kg). */
