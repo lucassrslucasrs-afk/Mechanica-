@@ -1,4 +1,16 @@
-# Relatório de testes — 0.13.1-beta.1
+# Relatório de testes — 0.14.0-beta.1
+
+| Verificação | Resultado |
+|---|---|
+| Testes de cálculo e integração | **1008 de 1008** |
+| Compilação com o NeoForge real | **passou** (21.1.265, Java 21) |
+| Testes dentro do jogo (113) | **113 de 113** |
+| Vitrine no cliente do jogo: exoarmadura, catálogo, cabos, mola e guincho | fotografados, em computador do GitHub, sem placa de vídeo |
+| Barra de reboque no jogo | só nos testes de física, não fotografada |
+| Guincho girado por eixo real | não testado: nos testes o giro foi dado pelo código |
+| Jogo por pessoas | pouco |
+
+## 0.13.1-beta.1
 
 | Verificação | Resultado |
 |---|---|

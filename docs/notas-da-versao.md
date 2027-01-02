@@ -1,5 +1,11 @@
 **Versão de teste para Minecraft Java 1.21.1 com NeoForge 21.1.265.** Ainda foi pouco jogada por pessoas: faça uma cópia do mundo antes.
 
+## 0.14.0-beta.1: exoarmadura, cabos e guincho
+- **Exoarmadura em seis partes:** cinco peças com chapas e mecanismos, bateria nas costas, motores nas articulações com torque e rpm, volante de aço, 10 módulos e 15 componentes, painel próprio (tecla J), propulsores e estação de engenharia movida a eixo com gerações MK-I a MK-IV. Metais raros fabricados: véridium e zenithium.
+- **Física entre corpos:** olhal, cabo de aço (só puxa, arrebenta acima de 160 kN), barra de reboque (puxa e empurra), mola pesada (amortecida) e guincho movido a eixo. Entre veículo e mundo ou entre dois veículos.
+- **Catálogo:** as máquinas mostram os itens entrando e saindo. **Criativo** dividido em abas por era. **Texturas** das máquinas repintadas por era e com mais tons.
+- Nada muda nos mundos da 0.13.1-beta.1 além das peças novas. Abrir um mundo antigo não foi testado por pessoas: faça uma cópia.
+
 ## 0.13.1-beta.1: catálogo de peças
 - **Um guia novo, item por item:** os 296 itens do mod na ordem de evolução, com busca, a peça em 3D e 770 exemplos montados com explicação.
 - **Como abrir:** Shift+H mirando um bloco, segurando um item ou com o mouse sobre ele no inventário, ou o botão **Catálogo** no manual.
