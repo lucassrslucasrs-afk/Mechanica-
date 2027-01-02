@@ -2570,7 +2570,7 @@
   "backpack.mechanica.expansion.need_mk5": "As baias só existem na mochila MK-V.",
   "backpack.mechanica.expansion.module": "Módulo %s: %s de %s itens",
   "backpack.mechanica.expansion.empty_bay": "Baia %s vazia: ponha um módulo shulker.",
-  "backpack.mechanica.expansion.total": "%s/%s módulos · +%s espaços · %s itens",
+  "backpack.mechanica.expansion.total": "%s/%s · +%s espaços · %s itens",
   "backpack.mechanica.station.shulker": "Shulker",
   "backpack.mechanica.station.job_shulker": "Módulo shulker",
   "exoarmor.mechanica.stage.lattice": "malha de shulker",

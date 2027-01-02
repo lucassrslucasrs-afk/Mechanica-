@@ -2570,7 +2570,7 @@
   "backpack.mechanica.expansion.need_mk5": "The bays only exist on the MK-V backpack.",
   "backpack.mechanica.expansion.module": "Module %s: %s of %s items",
   "backpack.mechanica.expansion.empty_bay": "Bay %s empty: insert a shulker module.",
-  "backpack.mechanica.expansion.total": "%s/%s modules · +%s slots · %s items",
+  "backpack.mechanica.expansion.total": "%s/%s · +%s slots · %s items",
   "backpack.mechanica.station.shulker": "Shulker",
   "backpack.mechanica.station.job_shulker": "Shulker module",
   "exoarmor.mechanica.stage.lattice": "shulker lattice",
