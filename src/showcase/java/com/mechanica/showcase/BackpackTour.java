@@ -265,6 +265,35 @@ final class BackpackTour {
             game.options.keyJump.setDown(false);
             game.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
         }
-        return tick < 314;
+        if (tick == 316) { // expansoes shulker: MK-V com quatro modulos, o primeiro cheio
+            game.getSingleplayerServer().execute(() -> {
+                ServerPlayer p = player(game);
+                ItemStack chest = p.getItemBySlot(EquipmentSlot.CHEST);
+                BackpackData d = chest.get(ModDataComponents.BACKPACK.get()).withGeneration(5);
+                var bays = net.minecraft.core.NonNullList.withSize(BackpackLayout.BAYS, ItemStack.EMPTY);
+                Item[] stuff = {Items.COBBLESTONE, Items.OAK_LOG, Items.IRON_INGOT, Items.DIAMOND, Items.REDSTONE, Items.GLASS, Items.COAL, Items.COPPER_INGOT, Items.EMERALD};
+                for (int b = 0; b < 4; b++) {
+                    ItemStack m = new ItemStack(BackpackItems.SHULKER_MODULE.get());
+                    var inside = net.minecraft.core.NonNullList.withSize(BackpackLayout.MODULE_SLOTS, ItemStack.EMPTY);
+                    for (int i = 0; i < (b == 0 ? 27 : 9 * b); i++) {
+                        inside.set(i, new ItemStack(stuff[(i + b) % stuff.length], 64));
+                    }
+                    m.set(net.minecraft.core.component.DataComponents.CONTAINER, net.minecraft.world.item.component.ItemContainerContents.fromItems(inside));
+                    bays.set(b, m);
+                }
+                p.getInventory().setItem(5, new ItemStack(BackpackItems.SHULKER_MODULE.get()));
+                p.getInventory().setItem(6, new ItemStack(BackpackItems.SHULKER_LATTICE.get(), 2));
+                p.getInventory().setItem(7, new ItemStack(BackpackItems.DIMENSIONAL_CORE.get()));
+                chest.set(ModDataComponents.BACKPACK.get(), d.withBays(bays));
+                com.mechanica.backpack.minecraft.BackpackExpansionMenu.open(p);
+            });
+        }
+        if (tick == 330) {
+            camera.accept(game, "mochila_expansoes");
+        }
+        if (tick == 332) {
+            game.setScreen(null);
+        }
+        return tick < 336;
     }
 }
