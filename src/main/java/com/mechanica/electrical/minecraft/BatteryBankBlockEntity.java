@@ -49,7 +49,7 @@ public final class BatteryBankBlockEntity extends PersistentBlockEntity implemen
         super(ModBlockEntities.BATTERY_BANK.get(), pos, state);
     }
 
-    Report reading() {
+    public Report reading() {
         return reading;
     }
 

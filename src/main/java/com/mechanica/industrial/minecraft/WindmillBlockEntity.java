@@ -127,6 +127,19 @@ public final class WindmillBlockEntity extends ShaftNodeBlockEntity {
         return shownYaw;
     }
 
+    /** Potencia no eixo agora (W). */
+    public double watts() {
+        return watts;
+    }
+
+    public Breeze.Air air() {
+        return air;
+    }
+
+    public boolean blocked() {
+        return blocked != null;
+    }
+
     public boolean furled() {
         return furled;
     }

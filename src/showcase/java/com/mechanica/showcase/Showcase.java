@@ -202,6 +202,8 @@ public final class Showcase {
     private ScrewTour screw;
     /** So os cabos, molas e guincho, com [cabo] na mensagem. */
     private CableTour cable;
+    /** Vento, sol, postes e central de baterias, com [energia] na mensagem. */
+    private EnergyTour energy;
     /** So a exoarmadura em suportes, com [exo] na mensagem. */
     private ExoTour exo;
 
@@ -235,6 +237,15 @@ public final class Showcase {
                 exo = new ExoTour(Showcase::save);
             }
             if (exo != null && !exo.run(game)) {
+                game.stop();
+            }
+            return;
+        }
+        if (String.valueOf(System.getenv("VITRINE_MSG")).contains("[energia]")) {
+            if (energy == null && game.player.tickCount > 100) {
+                energy = new EnergyTour(Showcase::save);
+            }
+            if (energy != null && !energy.run(game)) {
                 game.stop();
             }
             return;

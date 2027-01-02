@@ -86,7 +86,7 @@ public final class BatteryBlockEntity extends WirePartBlockEntity implements Ope
         policyUntil = now + ticks;
     }
 
-    com.mechanica.electrical.storage.BatteryPolicy policy() {
+    public com.mechanica.electrical.storage.BatteryPolicy policy() {
         return policy;
     }
 
