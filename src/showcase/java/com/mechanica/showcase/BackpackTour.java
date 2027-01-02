@@ -175,9 +175,6 @@ final class BackpackTour {
             });
             game.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
         }
-        if (tick == 150 || tick == 166 || tick == 180) {
-            camera.accept(game, String.format(java.util.Locale.ROOT, "mochila_altura_t%d_y%.1f_vy%.2f", tick, game.player.getY(), game.player.getDeltaMovement().y));
-        }
         if (tick == 150) {
             game.player.jumpFromGround();
         }
