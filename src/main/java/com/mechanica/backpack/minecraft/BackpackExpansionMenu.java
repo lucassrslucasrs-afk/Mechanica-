@@ -25,10 +25,10 @@ import net.minecraft.world.item.component.ItemContainerContents;
  */
 public final class BackpackExpansionMenu extends AbstractContainerMenu {
     public static final int WIDTH = 198;
-    public static final int HEIGHT = 204;
+    public static final int HEIGHT = 216;
     public static final int BAY_Y = 18;
     public static final int VIEW_Y = 50;
-    public static final int INV_Y = 122;
+    public static final int INV_Y = 134;
     /** Botao que volta para a mochila. */
     public static final int BACK = 100;
 

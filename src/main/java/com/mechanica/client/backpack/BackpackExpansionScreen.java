@@ -110,11 +110,11 @@ public final class BackpackExpansionScreen extends AbstractContainerScreen<Backp
             for (int i = 0; i < BackpackLayout.MODULE_SLOTS; i++) {
                 items += menu.slots.get(BackpackLayout.BAYS + i).getItem().getCount();
             }
-            g.drawString(font, Component.translatable("backpack.mechanica.expansion.module", menu.page() + 1, items, BackpackLayout.MODULE_ITEMS), 19, y - 2, DIM, false);
+            g.drawString(font, Component.translatable("backpack.mechanica.expansion.module", menu.page() + 1, items, BackpackLayout.MODULE_ITEMS), 19, y, DIM, false);
         } else if (menu.generation() >= BackpackLayout.BAY_GENERATION) {
             g.drawString(font, Component.translatable("backpack.mechanica.expansion.empty_bay", menu.page() + 1), 19, BackpackExpansionMenu.VIEW_Y + 20, DIM, false);
         }
         Component total = Component.translatable("backpack.mechanica.expansion.total", modules, BackpackLayout.BAYS, modules * BackpackLayout.MODULE_SLOTS, modules * BackpackLayout.MODULE_ITEMS);
-        g.drawString(font, total, imageWidth - 8 - font.width(total), inventoryLabelY, BRASS, false);
+        g.drawString(font, total, (imageWidth - font.width(total)) / 2, BackpackExpansionMenu.VIEW_Y + 67, BRASS, false);
     }
 }
