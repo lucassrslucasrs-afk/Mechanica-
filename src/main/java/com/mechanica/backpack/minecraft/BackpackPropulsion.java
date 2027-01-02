@@ -176,8 +176,11 @@ public final class BackpackPropulsion {
         if (f != r.shown || f > 0.0F && now - r.shownAt >= 20) {
             r.shown = f;
             r.shownAt = now;
-            if (p.connection != null && p.serverLevel() != null) {
-                PacketDistributor.sendToPlayersTrackingEntity(p, new BackpackNetwork.Active(p.getId(), f, r.kind.ordinal()));
+            BackpackNetwork.Active msg = new BackpackNetwork.Active(p.getId(), f, r.kind.ordinal());
+            for (ServerPlayer other : p.serverLevel().players()) { // so quem esta perto e tem o mod
+                if (other != p && other.distanceToSqr(p) < 128.0 * 128.0 && other.connection != null && other.connection.hasChannel(BackpackNetwork.Active.TYPE)) {
+                    PacketDistributor.sendToPlayer(other, msg);
+                }
             }
         }
     }
