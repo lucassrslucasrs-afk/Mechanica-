@@ -152,4 +152,117 @@ public final class BackpackGameTests {
         helper.assertTrue(!be.upgrade(), "MK-V e a ultima");
         helper.succeed();
     }
+
+    private static ItemStack cell(com.mechanica.backpack.energy.BackpackCell c, double charge) {
+        ItemStack s = new ItemStack(BackpackItems.cell(c));
+        s.set(ModDataComponents.BACKPACK_CELL.get(), new com.mechanica.backpack.minecraft.BackpackCodecs.Cell(charge, 0L));
+        return s;
+    }
+
+    /** MK-II com bateria, lanterna e magnetizador: o controlador liga os dois, gasta da bateria, da numero de serie e puxa itens. */
+    @GameTest(template = ContentGameTests.ROOM)
+    public static void electricsRunLanternAndMagnet(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        BlockPos at = helper.absolutePos(new BlockPos(1, 2, 1));
+        player.teleportTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+        ItemStack chest = new ItemStack(ExoItems.CHESTPLATE.get());
+        ExoStacks.setGen(chest, com.mechanica.exoarmor.core.ExoGeneration.MK2, false);
+        net.minecraft.core.NonNullList<ItemStack> items = net.minecraft.core.NonNullList.withSize(BackpackLayout.SIZE, ItemStack.EMPTY);
+        items.set(BackpackLayout.Compartment.ENERGY.slot(), cell(com.mechanica.backpack.energy.BackpackCell.INDUSTRIAL, 300_000.0));
+        items.set(BackpackLayout.FIRST_UPGRADE, new ItemStack(BackpackItems.LANTERN.get()));
+        items.set(BackpackLayout.FIRST_UPGRADE + 1, new ItemStack(BackpackItems.MAGNET.get()));
+        var settings = new com.mechanica.backpack.energy.BackpackSettings(com.mechanica.backpack.energy.BackpackSettings.ON, 2, true, 10, false);
+        chest.set(ModDataComponents.BACKPACK.get(), new BackpackData(2, net.minecraft.world.item.component.ItemContainerContents.fromItems(items), settings));
+        player.setItemSlot(EquipmentSlot.CHEST, chest);
+        var step = com.mechanica.backpack.minecraft.BackpackPower.step(player, chest, 5.0);
+        helper.assertTrue(step.on(com.mechanica.backpack.energy.BackpackLoad.LANTERN) && step.on(com.mechanica.backpack.energy.BackpackLoad.MAGNET), "os dois deviam ligar: " + step);
+        helper.assertTrue(Math.abs(step.watts() - (3.0 + 8.0 + 26.0)) < 1e-6, "3 + 8 + 26 W: " + step.watts());
+        ItemStack battery = BackpackEquipment.data(chest).items().get(BackpackLayout.Compartment.ENERGY.slot());
+        var state = com.mechanica.backpack.minecraft.BackpackBatteryItem.state(battery);
+        helper.assertTrue(Math.abs(state.charge() - (300_000.0 - 37.0 * 5.0)) < 1.0, "a bateria devia pagar 185 J: " + state.charge());
+        helper.assertTrue(state.serial() != 0L, "a bateria ganha numero de serie");
+        var status = chest.get(ModDataComponents.BACKPACK_STATUS.get());
+        helper.assertTrue(status != null && status.capacity() == 600_000.0F, "o estado vai para o peitoral: " + status);
+        // o magnetizador puxa o que esta a vista e nao o que esta atras da parede
+        net.minecraft.world.entity.item.ItemEntity free = new net.minecraft.world.entity.item.ItemEntity(helper.getLevel(), at.getX() + 4.5, at.getY(), at.getZ() + 0.5, new ItemStack(Items.COBBLESTONE));
+        free.setNoPickUpDelay();
+        free.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        helper.getLevel().addFreshEntity(free);
+        BlockPos wall = new BlockPos(1, 2, 3);
+        helper.setBlock(wall, net.minecraft.world.level.block.Blocks.STONE);
+        helper.setBlock(wall.above(), net.minecraft.world.level.block.Blocks.STONE);
+        helper.setBlock(wall.west(), net.minecraft.world.level.block.Blocks.STONE);
+        helper.setBlock(wall.east(), net.minecraft.world.level.block.Blocks.STONE);
+        net.minecraft.world.entity.item.ItemEntity hidden = new net.minecraft.world.entity.item.ItemEntity(helper.getLevel(), at.getX() + 0.5, at.getY(), at.getZ() + 4.5, new ItemStack(Items.DIRT));
+        hidden.setNoPickUpDelay();
+        hidden.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        helper.getLevel().addFreshEntity(hidden);
+        com.mechanica.backpack.minecraft.BackpackPower.magnet(player, 10);
+        helper.assertTrue(free.getDeltaMovement().x < -0.1, "o item a vista devia vir: " + free.getDeltaMovement());
+        helper.assertTrue(hidden.getDeltaMovement().lengthSqr() < 1e-6, "o item atras da parede fica: " + hidden.getDeltaMovement());
+        // a lanterna poe a luz na cabeca e tira
+        com.mechanica.backpack.minecraft.BackpackPower.light(player, 12);
+        BlockPos head = player.blockPosition().above();
+        helper.assertTrue(helper.getLevel().getBlockState(head).is(ModBlocks.BACKPACK_LIGHT.get()) && helper.getLevel().getBlockState(head).getValue(com.mechanica.backpack.minecraft.BackpackLightBlock.LEVEL) == 12, "a luz devia estar na cabeca");
+        com.mechanica.backpack.minecraft.BackpackPower.light(player, 0);
+        helper.assertTrue(helper.getLevel().getBlockState(head).isAir(), "apagada, a luz some");
+        free.discard();
+        hidden.discard();
+        helper.succeed();
+    }
+
+    /** Regras das baterias e melhorias; com a tela aberta a carga passa pela tela; os botoes mudam as escolhas. */
+    @GameTest(template = ContentGameTests.ROOM)
+    public static void batteryRulesAndPanel(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ItemStack chest = new ItemStack(ExoItems.CHESTPLATE.get());
+        chest.set(ModDataComponents.BACKPACK.get(), BackpackData.NEW);
+        player.setItemSlot(EquipmentSlot.CHEST, chest);
+        BackpackEquipment.open(player);
+        BackpackMenu mk1 = (BackpackMenu) player.containerMenu;
+        int energy = BackpackLayout.Compartment.ENERGY.slot();
+        helper.assertTrue(!mk1.getSlot(energy).mayPlace(cell(com.mechanica.backpack.energy.BackpackCell.PRIMITIVE, 0)), "a MK-I nao tem sistema eletrico");
+        helper.assertTrue(!mk1.getSlot(BackpackLayout.FIRST_UPGRADE).mayPlace(new ItemStack(BackpackItems.LANTERN.get())), "lanterna pede MK-II");
+        player.closeContainer();
+        ExoStacks.setGen(chest, com.mechanica.exoarmor.core.ExoGeneration.MK2, false);
+        chest.set(ModDataComponents.BACKPACK.get(), BackpackData.NEW.withGeneration(2));
+        BackpackEquipment.open(player);
+        BackpackMenu menu = (BackpackMenu) player.containerMenu;
+        helper.assertTrue(menu.getSlot(energy).mayPlace(cell(com.mechanica.backpack.energy.BackpackCell.INDUSTRIAL, 0)), "industrial na MK-II");
+        helper.assertTrue(!menu.getSlot(energy).mayPlace(cell(com.mechanica.backpack.energy.BackpackCell.ADVANCED, 0)), "avancada pede MK-III");
+        helper.assertTrue(!menu.getSlot(energy).mayPlace(cell(com.mechanica.backpack.energy.BackpackCell.AUXILIARY, 0)), "auxiliar nao e a principal");
+        menu.getSlot(BackpackLayout.FIRST_UPGRADE).set(new ItemStack(BackpackItems.LANTERN.get()));
+        helper.assertTrue(!menu.getSlot(BackpackLayout.FIRST_UPGRADE + 1).mayPlace(new ItemStack(BackpackItems.LANTERN.get())), "uma lanterna por mochila");
+        helper.assertTrue(menu.getSlot(BackpackLayout.FIRST_UPGRADE + 1).mayPlace(cell(com.mechanica.backpack.energy.BackpackCell.PRIMITIVE, 0)), "bateria extra no espaco de melhoria");
+        menu.getSlot(energy).set(cell(com.mechanica.backpack.energy.BackpackCell.INDUSTRIAL, 100_000.0));
+        menu.clickMenuButton(player, BackpackMenu.LANTERN_MODE); // automatica -> desligada
+        menu.clickMenuButton(player, BackpackMenu.LANTERN_MODE); // -> ligada
+        helper.assertTrue(BackpackEquipment.data(chest).settings().lantern() == com.mechanica.backpack.energy.BackpackSettings.ON, "o botao liga a lanterna");
+        com.mechanica.backpack.minecraft.BackpackPower.step(player, chest, 10.0);
+        double inMenu = com.mechanica.backpack.minecraft.BackpackBatteryItem.state(menu.getSlot(energy).getItem()).charge();
+        double inChest = com.mechanica.backpack.minecraft.BackpackBatteryItem.state(BackpackEquipment.data(chest).items().get(energy)).charge();
+        helper.assertTrue(Math.abs(inMenu - (100_000.0 - 110.0)) < 1.0 && Math.abs(inMenu - inChest) < 1e-6, "com a tela aberta, a carga muda na tela e no peitoral: " + inMenu + " / " + inChest);
+        menu.getSlot(3).set(new ItemStack(Items.STICK)); // mexer na tela nao devolve a carga antiga
+        double after = com.mechanica.backpack.minecraft.BackpackBatteryItem.state(BackpackEquipment.data(chest).items().get(energy)).charge();
+        helper.assertTrue(Math.abs(after - inChest) < 1e-6, "a carga nao volta: " + after);
+        player.closeContainer();
+        helper.succeed();
+    }
+
+    /** O carregador pede da rede so o que as baterias aceitam e entrega com o rendimento de carga. */
+    @GameTest(template = ContentGameTests.ROOM)
+    public static void chargerFillsBatteries(GameTestHelper helper) {
+        BlockPos at = MachineGameTests.at(2);
+        helper.setBlock(at, ModBlocks.BACKPACK_CHARGER.get());
+        var be = (com.mechanica.backpack.minecraft.BackpackChargerBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(at));
+        be.cells().setItem(0, cell(com.mechanica.backpack.energy.BackpackCell.INDUSTRIAL, 0.0));
+        be.charge(helper.getLevel(), 120.0); // pede 200 W
+        be.charge(helper.getLevel(), 120.0); // recebe 200 W por 0,5 s
+        double c = com.mechanica.backpack.minecraft.BackpackBatteryItem.state(be.cells().getItem(0)).charge();
+        helper.assertTrue(Math.abs(c - 200.0 * 0.5 * 0.85) < 1e-3, "200 W por 0,5 s com 85%: " + c);
+        helper.assertTrue(com.mechanica.backpack.minecraft.BackpackBatteryItem.state(be.cells().getItem(0)).serial() != 0L, "ganha numero de serie");
+        be.charge(helper.getLevel(), 200.0); // tensao acima do maximo: protege
+        helper.assertTrue(Math.abs(com.mechanica.backpack.minecraft.BackpackBatteryItem.state(be.cells().getItem(0)).charge() - c) < 1e-6, "acima do maximo nao carrega");
+        helper.succeed();
+    }
 }

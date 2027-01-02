@@ -1,0 +1,29 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:magnet",
+      "count": 2
+    },
+    {
+      "item": "mechanica:copper_coil",
+      "count": 2
+    },
+    {
+      "item": "mechanica:steel_plate",
+      "count": 1
+    },
+    {
+      "item": "mechanica:copper_wire",
+      "count": 4
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:backpack_magnetizer",
+      "count": 1
+    }
+  ],
+  "energy_j": 50000.0,
+  "tolerance_mm": 0.2
+}

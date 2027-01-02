@@ -1,11 +1,3 @@
 {
-  "values": [
-    "mechanica:basic_battery",
-    "mechanica:advanced_battery",
-    "mechanica:industrial_battery",
-    "mechanica:crystal_battery",
-    "mechanica:exo_quantum_cell",
-    "mechanica:flux_cell",
-    "mechanica:exo_module_aux_battery"
-  ]
+  "values": []
 }

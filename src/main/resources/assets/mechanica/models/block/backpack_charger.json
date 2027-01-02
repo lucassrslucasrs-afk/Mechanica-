@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/cube_bottom_top",
+ "textures": {
+  "top": "mechanica:block/backpack_charger_top",
+  "bottom": "mechanica:block/casing_dark",
+  "side": "mechanica:block/backpack_charger_side"
+ }
+}

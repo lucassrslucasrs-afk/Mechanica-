@@ -100,4 +100,14 @@ public final class ModDataComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.mechanica.backpack.minecraft.BackpackData>> BACKPACK = REGISTER.register("backpack",
             () -> DataComponentType.<com.mechanica.backpack.minecraft.BackpackData>builder().persistent(com.mechanica.backpack.minecraft.BackpackData.CODEC)
                     .networkSynchronized(com.mechanica.backpack.minecraft.BackpackData.STREAM_CODEC).cacheEncoding().build());
+
+    /** Carga e numero de serie de uma bateria da mochila. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.mechanica.backpack.minecraft.BackpackCodecs.Cell>> BACKPACK_CELL = REGISTER.register("backpack_cell",
+            () -> DataComponentType.<com.mechanica.backpack.minecraft.BackpackCodecs.Cell>builder().persistent(com.mechanica.backpack.minecraft.BackpackCodecs.CELL)
+                    .networkSynchronized(com.mechanica.backpack.minecraft.BackpackCodecs.CELL_STREAM).build());
+
+    /** O ultimo passo do controlador eletrico da mochila montada (no peitoral). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.mechanica.backpack.minecraft.BackpackCodecs.Status>> BACKPACK_STATUS = REGISTER.register("backpack_status",
+            () -> DataComponentType.<com.mechanica.backpack.minecraft.BackpackCodecs.Status>builder().persistent(com.mechanica.backpack.minecraft.BackpackCodecs.STATUS)
+                    .networkSynchronized(com.mechanica.backpack.minecraft.BackpackCodecs.STATUS_STREAM).build());
 }

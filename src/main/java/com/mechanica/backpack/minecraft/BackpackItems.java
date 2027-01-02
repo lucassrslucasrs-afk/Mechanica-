@@ -16,6 +16,23 @@ public final class BackpackItems {
     /** Painel de controle: tela, botoes e instrumentos (MK-II em diante). */
     public static final DeferredItem<Item> CONTROL_PANEL = ModItems.REGISTER.registerSimpleItem("backpack_control_panel");
 
+    public static final DeferredItem<BackpackUpgradeItem> LANTERN = ModItems.REGISTER.registerItem("backpack_lantern",
+            p -> new BackpackUpgradeItem(BackpackUpgradeItem.Kind.LANTERN, p), new Item.Properties());
+    public static final DeferredItem<BackpackUpgradeItem> MAGNET = ModItems.REGISTER.registerItem("backpack_magnetizer",
+            p -> new BackpackUpgradeItem(BackpackUpgradeItem.Kind.MAGNET, p), new Item.Properties());
+    private static final java.util.Map<com.mechanica.backpack.energy.BackpackCell, DeferredItem<BackpackBatteryItem>> CELLS =
+            new java.util.EnumMap<>(com.mechanica.backpack.energy.BackpackCell.class);
+
+    static {
+        for (com.mechanica.backpack.energy.BackpackCell c : com.mechanica.backpack.energy.BackpackCell.values()) {
+            CELLS.put(c, ModItems.REGISTER.registerItem(c.id(), p -> new BackpackBatteryItem(c, p), new Item.Properties()));
+        }
+    }
+
+    public static BackpackBatteryItem cell(com.mechanica.backpack.energy.BackpackCell c) {
+        return CELLS.get(c).get();
+    }
+
     /** Chamado no registro de itens: so garante que esta classe carregou a tempo. */
     public static void init() {}
 }

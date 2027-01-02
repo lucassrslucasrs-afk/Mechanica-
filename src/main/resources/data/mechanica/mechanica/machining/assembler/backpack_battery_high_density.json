@@ -1,0 +1,29 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "mechanica:veridium_plate",
+      "count": 2
+    },
+    {
+      "item": "mechanica:industrial_coil",
+      "count": 1
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 1
+    },
+    {
+      "item": "minecraft:amethyst_shard",
+      "count": 2
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:backpack_battery_high_density",
+      "count": 1
+    }
+  ],
+  "energy_j": 120000.0,
+  "tolerance_mm": 0.2
+}

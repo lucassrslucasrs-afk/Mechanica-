@@ -101,6 +101,94 @@ def panel_icon():
     ]
     return Tex().art(0, 0, rows, k)
 
+TIERS = {'primitive': ramp('3a2a18 5a4124 7a5a32 9c7a48 c0a070'), 'industrial': COPPER, 'advanced': BLUE, 'high_density': ramp('12302a 1d4c40 2b6e5a 3f9378 63b99b'),
+         'quantum': ramp('1c1530 2e2350 463a78 6a5aa8 a596dc'), 'aux': GREEN}
+
+def battery(band, glow=GLOW):
+    k = {'o': DARK[0], 'd': DARK[2], 's': STEEL[1], 'S': STEEL[2], 'L': STEEL[3], 'W': STEEL[4],
+         'b': band[1], 'B': band[2], 'C': band[3], 'K': band[4], 'g': glow[3], 'r': RED[3], 'y': BRASS[3]}
+    rows = [
+        '................',
+        '....oo....oo....',
+        '...oyyo..oWWo...',
+        '..oooooooooooo..',
+        '..oLLLLLLLLLSo..',
+        '..oLSSSSSSSSso..',
+        '..oCKKKKKKKKBo..',
+        '..oCBBBBBBBBbo..',
+        '..oCBBBBBBBBbo..',
+        '..obbbbbbbbbbo..',
+        '..oLSSSSSSSSso..',
+        '..oLSgggggdSso..',
+        '..oLSSSSSSSSso..',
+        '..oSssssssssso..',
+        '..oooooooooooo..',
+        '................',
+    ]
+    return Tex().art(0, 0, rows, k)
+
+def lantern():
+    k = {'o': DARK[0], 'd': DARK[2], 's': STEEL[1], 'S': STEEL[2], 'L': STEEL[3], 'c': COPPER[1], 'C': COPPER[2], 'K': COPPER[3],
+         'y': YELLOW[2], 'Y': YELLOW[4], 'w': CREAM[4]}
+    rows = [
+        '................',
+        '................',
+        '.....oooooo.....',
+        '....oKKKKKCo....',
+        '...oKCCCCCCco...',
+        '..ooooooooooo...',
+        '..oSwwYYYYySo...',
+        '..oSwYYYYYySo...',
+        '..oSYYYYYyySo...',
+        '..oSyyyyyyySo...',
+        '..ooooooooooo...',
+        '....oLdddSo.....',
+        '....osssssso....',
+        '.....oo..oo.....',
+        '................',
+        '................',
+    ]
+    return Tex().art(0, 0, rows, k)
+
+def magnetizer():
+    k = {'o': DARK[0], 'r': RED[2], 'R': RED[3], 'S': STEEL[2], 'W': STEEL[4], 'c': COPPER[1], 'C': COPPER[2], 'K': COPPER[3]}
+    rows = [
+        '................',
+        '...oooo..oooo...',
+        '...oRRo..oSWo...',
+        '...oRRo..oSWo...',
+        '...oKCo..oKCo...',
+        '...ocKo..ocKo...',
+        '...oKCo..oKCo...',
+        '...ocKo..ocKo...',
+        '...oKCo..oKCo...',
+        '...oRro..oSSo...',
+        '...oRRoooSSSo...',
+        '...orRRRSSSSo...',
+        '....orrrSSSo....',
+        '.....oooooo.....',
+        '................',
+        '................',
+    ]
+    return Tex().art(0, 0, rows, k)
+
+def charger_top():
+    t = panel(STEEL, 71)
+    for i, (x0, y0) in enumerate(((2, 2), (9, 2), (2, 9), (9, 9))):
+        t.rect(x0, y0, x0 + 4, y0 + 4, DARK[0])
+        t.rect(x0 + 1, y0 + 1, x0 + 3, y0 + 3, DARK[2])
+        t.px(x0 + 2, y0 + 2, GLOW[3])
+    return t
+
+def charger_side():
+    t = panel(STEEL, 72)
+    t.rect(2, 3, 13, 8, DARK[1])
+    for x in range(3, 13):
+        t.px(x, 5, GLOW[3] if x < 9 else DARK[3])
+    t.rect(6, 11, 9, 13, COPPER[2])
+    t.px(7, 12, COPPER[4])
+    return t
+
 def screen():
     t = Tex()
     for y in range(16):
@@ -140,4 +228,19 @@ if __name__ == '__main__':
     for name, tex in (('mechanical_backpack', backpack()), ('backpack_frame', frame()), ('backpack_compartment', compartment()), ('backpack_control_panel', panel_icon())):
         tex.im.save(f'{ASSETS}/textures/item/{name}.png')
         json.dump({'parent': 'minecraft:item/generated', 'textures': {'layer0': f'mechanica:item/{name}'}}, open(f'{ASSETS}/models/item/{name}.json', 'w'))
-    print('estacao e 4 icones da mochila')
+    for tier, band in TIERS.items():
+        name = 'backpack_aux_battery' if tier == 'aux' else 'backpack_battery_' + tier
+        battery(band).im.save(f'{ASSETS}/textures/item/{name}.png')
+        json.dump({'parent': 'minecraft:item/generated', 'textures': {'layer0': f'mechanica:item/{name}'}}, open(f'{ASSETS}/models/item/{name}.json', 'w'))
+    for name, tex in (('backpack_lantern', lantern()), ('backpack_magnetizer', magnetizer())):
+        tex.im.save(f'{ASSETS}/textures/item/{name}.png')
+        json.dump({'parent': 'minecraft:item/generated', 'textures': {'layer0': f'mechanica:item/{name}'}}, open(f'{ASSETS}/models/item/{name}.json', 'w'))
+    charger_top().im.save(f'{ASSETS}/textures/block/backpack_charger_top.png')
+    charger_side().im.save(f'{ASSETS}/textures/block/backpack_charger_side.png')
+    json.dump({'parent': 'minecraft:block/cube_bottom_top', 'textures': {'top': 'mechanica:block/backpack_charger_top', 'bottom': 'mechanica:block/casing_dark',
+               'side': 'mechanica:block/backpack_charger_side'}}, open(f'{ASSETS}/models/block/backpack_charger.json', 'w'), indent=1)
+    json.dump({'variants': {'': {'model': 'mechanica:block/backpack_charger'}}}, open(f'{ASSETS}/blockstates/backpack_charger.json', 'w'))
+    json.dump({'parent': 'mechanica:block/backpack_charger'}, open(f'{ASSETS}/models/item/backpack_charger.json', 'w'))
+    json.dump({'variants': {'': {'model': 'minecraft:block/air'}}}, open(f'{ASSETS}/blockstates/backpack_light.json', 'w'))
+    json.dump({'parent': 'minecraft:item/generated', 'textures': {'layer0': 'minecraft:item/light_15'}}, open(f'{ASSETS}/models/item/backpack_light.json', 'w'))
+    print('estacao, carregador e icones da mochila')

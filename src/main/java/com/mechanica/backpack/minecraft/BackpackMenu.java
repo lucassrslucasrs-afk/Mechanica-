@@ -18,7 +18,9 @@ import net.minecraft.world.item.ItemStack;
  * jogador embaixo. O servidor confere cada espaco pela regra dele; o cliente so mostra.
  */
 public final class BackpackMenu extends AbstractContainerMenu {
-    public static final int WIDTH = 220;
+    public static final int WIDTH = 320;
+    /** Onde comeca o painel eletrico, a direita das melhorias. */
+    public static final int PANEL_X = 220;
     public static final int HEIGHT = 207;
     public static final int MAIN_X = 29;
     public static final int MAIN_Y = 18;
@@ -76,6 +78,10 @@ public final class BackpackMenu extends AbstractContainerMenu {
         }
     }
 
+    public Container container() {
+        return items;
+    }
+
     public BackpackGeneration generation() {
         return BackpackGeneration.of(level.get());
     }
@@ -87,18 +93,54 @@ public final class BackpackMenu extends AbstractContainerMenu {
 
         @Override
         public boolean mayPlace(ItemStack s) {
-            return BackpackRules.accepts(getContainerSlot(), s, generation());
+            return BackpackRules.accepts(getContainerSlot(), s, generation()) && !BackpackRules.duplicate(container, getContainerSlot(), s);
         }
 
         @Override
         public int getMaxStackSize() {
-            return BackpackLayout.kind(getContainerSlot()) == BackpackLayout.Kind.UPGRADE ? 1 : super.getMaxStackSize();
+            BackpackLayout.Kind k = BackpackLayout.kind(getContainerSlot());
+            return k == BackpackLayout.Kind.UPGRADE || getContainerSlot() == BackpackLayout.Compartment.ENERGY.slot() ? 1 : super.getMaxStackSize();
         }
 
         @Override
         public boolean isActive() {
             return BackpackLayout.unlocked(getContainerSlot(), generation());
         }
+    }
+
+    public static final int LANTERN_MODE = 0;
+    public static final int LANTERN_LEVEL = 1;
+    public static final int MAGNET = 2;
+    public static final int RADIUS_DOWN = 3;
+    public static final int RADIUS_UP = 4;
+    public static final int PRIORITY = 5;
+
+    /** Botoes do painel eletrico: conferidos e gravados no servidor, na mochila montada. */
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        if (!(items instanceof BackpackInventory inv) || !inv.stillValid(player) || generation().level() < 2) {
+            return false;
+        }
+        ItemStack holder = inv.holder();
+        BackpackData d = holder.get(com.mechanica.registry.ModDataComponents.BACKPACK.get());
+        var s = d.settings();
+        var next = switch (id) {
+            case LANTERN_MODE -> s.nextLantern();
+            case LANTERN_LEVEL -> s.nextLevel();
+            case MAGNET -> s.toggleMagnet();
+            case RADIUS_DOWN -> s.radius(player.isShiftKeyDown() ? -5 : -1);
+            case RADIUS_UP -> s.radius(player.isShiftKeyDown() ? 5 : 1);
+            case PRIORITY -> s.swapPriority();
+            default -> null;
+        };
+        if (next == null) {
+            return false;
+        }
+        holder.set(com.mechanica.registry.ModDataComponents.BACKPACK.get(), d.withSettings(next));
+        if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
+            BackpackPower.touch(sp);
+        }
+        return true;
     }
 
     @Override

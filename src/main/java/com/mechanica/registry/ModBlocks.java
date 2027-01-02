@@ -188,6 +188,12 @@ public final class ModBlocks {
             com.mechanica.exoarmor.crafting.ExoStationBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops());
     public static final DeferredBlock<com.mechanica.backpack.station.BackpackStationBlock> BACKPACK_STATION = REGISTER.registerBlock("backpack_station",
             com.mechanica.backpack.station.BackpackStationBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops());
+    /** Luz invisivel da lanterna da mochila (sem item; some sozinha). */
+    public static final DeferredBlock<com.mechanica.backpack.minecraft.BackpackLightBlock> BACKPACK_LIGHT = REGISTER.registerBlock("backpack_light",
+            com.mechanica.backpack.minecraft.BackpackLightBlock::new, BlockBehaviour.Properties.of().replaceable().noCollission().noOcclusion().instabreak().noLootTable()
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).lightLevel(s -> s.getValue(com.mechanica.backpack.minecraft.BackpackLightBlock.LEVEL)));
+    public static final DeferredBlock<com.mechanica.backpack.minecraft.BackpackChargerBlock> BACKPACK_CHARGER = REGISTER.registerBlock("backpack_charger",
+            com.mechanica.backpack.minecraft.BackpackChargerBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops());
     public static final DeferredBlock<SteamPipeBlock> STEAM_PIPE = REGISTER.registerBlock("steam_pipe", SteamPipeBlock::new, transmission());
     public static final DeferredBlock<BoilerBlock> BOILER = REGISTER.registerBlock("boiler", BoilerBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops()

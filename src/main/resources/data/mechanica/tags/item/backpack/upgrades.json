@@ -1,3 +1,7 @@
 {
-  "values": []
+  "values": [
+    "mechanica:backpack_lantern",
+    "mechanica:backpack_magnetizer",
+    "mechanica:backpack_aux_battery"
+  ]
 }

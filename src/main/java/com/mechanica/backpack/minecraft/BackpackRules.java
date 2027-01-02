@@ -39,9 +39,27 @@ public final class BackpackRules {
         }
         return switch (BackpackLayout.kind(slot)) {
             case MAIN -> true;
-            case SIDE -> fits(BackpackLayout.compartment(slot), s);
-            case UPGRADE -> BackpackLayout.unlocked(slot, gen) && s.is(UPGRADES);
+            case SIDE -> BackpackLayout.compartment(slot) == BackpackLayout.Compartment.ENERGY ? mainBattery(s, gen) : fits(BackpackLayout.compartment(slot), s);
+            case UPGRADE -> BackpackLayout.unlocked(slot, gen) && (s.getItem() instanceof BackpackPart p ? p.minGeneration() <= gen.level() : s.is(UPGRADES));
         };
+    }
+
+    /** A bateria principal: uma bateria da mochila (nao a auxiliar) que o controlador desta geracao aguenta. */
+    public static boolean mainBattery(ItemStack s, BackpackGeneration gen) {
+        return s.getItem() instanceof BackpackBatteryItem b && !b.cell().auxiliary() && b.minGeneration() <= gen.level() || s.is(tag("energy"));
+    }
+
+    /** Ja existe um igual nos espacos de melhoria (para os que sao um por mochila). */
+    public static boolean duplicate(net.minecraft.world.Container c, int slot, ItemStack s) {
+        if (!(s.getItem() instanceof BackpackPart p) || !p.unique()) {
+            return false;
+        }
+        for (int i = BackpackLayout.FIRST_UPGRADE; i < BackpackLayout.SIZE; i++) {
+            if (i != slot && c.getItem(i).is(s.getItem())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static boolean fits(BackpackLayout.Compartment c, ItemStack s) {
@@ -51,7 +69,7 @@ public final class BackpackRules {
         return switch (c) {
             case FUEL -> s.getBurnTime(RecipeType.SMELTING) > 0;
             case WATER -> s.getCapability(Capabilities.FluidHandler.ITEM) != null;
-            case ENERGY -> s.getCapability(Capabilities.EnergyStorage.ITEM) != null;
+            case ENERGY -> s.getItem() instanceof BackpackBatteryItem b && !b.cell().auxiliary();
             case TOOLS -> s.isDamageableItem() && s.getMaxStackSize() == 1;
             case SPARES -> false;
         };

@@ -3,7 +3,16 @@ package com.mechanica.client.backpack;
 import com.mechanica.backpack.BackpackLayout;
 import com.mechanica.backpack.minecraft.BackpackMenu;
 import java.util.List;
+import com.mechanica.backpack.energy.BackpackLoad;
+import com.mechanica.backpack.energy.BackpackSettings;
+import com.mechanica.backpack.minecraft.BackpackCodecs;
+import com.mechanica.backpack.minecraft.BackpackData;
+import com.mechanica.backpack.minecraft.BackpackUpgradeItem;
+import com.mechanica.registry.ModDataComponents;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -33,6 +42,86 @@ public final class BackpackScreen extends AbstractContainerScreen<BackpackMenu> 
         inventoryLabelY = BackpackMenu.INV_Y - 11;
         titleLabelX = 8;
         titleLabelY = 6;
+    }
+
+    private static final int GOOD = 0xFF6FE08A;
+    private static final int BAD = 0xFFFF6A50;
+    private static final int GLASS = 0xFF10191A;
+    private String seen = "";
+
+    private ItemStack chest() {
+        return minecraft.player.getItemBySlot(EquipmentSlot.CHEST);
+    }
+
+    private BackpackSettings settings() {
+        BackpackData d = chest().get(ModDataComponents.BACKPACK.get());
+        return d == null ? BackpackSettings.DEFAULT : d.settings();
+    }
+
+    private BackpackCodecs.Status status() {
+        return chest().getOrDefault(ModDataComponents.BACKPACK_STATUS.get(), BackpackCodecs.Status.OFF);
+    }
+
+    private boolean has(BackpackUpgradeItem.Kind kind) {
+        for (int i = BackpackLayout.FIRST_UPGRADE; i < BackpackLayout.SIZE; i++) {
+            if (menu.slots.get(i).getItem().getItem() instanceof BackpackUpgradeItem u && u.kind() == kind) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static Component t(String key, Object... args) {
+        return Component.translatable("backpack.mechanica.panel." + key, args);
+    }
+
+    private void click(int id) {
+        minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id);
+    }
+
+    @Override
+    protected void init() {
+        super.init();
+        seen = signature();
+        if (menu.generation().level() < 2) {
+            return;
+        }
+        BackpackSettings s = settings();
+        int x = leftPos + BackpackMenu.PANEL_X + 4;
+        int y = topPos + 84;
+        boolean lamp = has(BackpackUpgradeItem.Kind.LANTERN);
+        boolean mag = has(BackpackUpgradeItem.Kind.MAGNET);
+        Button mode = Button.builder(t("lantern." + s.lantern()), b -> click(BackpackMenu.LANTERN_MODE)).bounds(x, y, 60, 14).build();
+        mode.active = lamp;
+        addRenderableWidget(mode);
+        Button level = Button.builder(Component.literal("☀" + s.lanternLevel()), b -> click(BackpackMenu.LANTERN_LEVEL)).bounds(x + 62, y, 28, 14).build();
+        level.active = lamp;
+        addRenderableWidget(level);
+        Button magnet = Button.builder(t(s.magnet() ? "magnet.on" : "magnet.off"), b -> click(BackpackMenu.MAGNET)).bounds(x, y + 28, 90, 14).build();
+        magnet.active = mag;
+        addRenderableWidget(magnet);
+        Button down = Button.builder(Component.literal("-"), b -> click(BackpackMenu.RADIUS_DOWN)).bounds(x, y + 44, 16, 14).build();
+        Button up = Button.builder(Component.literal("+"), b -> click(BackpackMenu.RADIUS_UP)).bounds(x + 74, y + 44, 16, 14).build();
+        down.active = mag;
+        up.active = mag;
+        addRenderableWidget(down);
+        addRenderableWidget(up);
+        addRenderableWidget(Button.builder(t(s.magnetFirst() ? "first.magnet" : "first.lantern"), b -> click(BackpackMenu.PRIORITY)).bounds(x, y + 72, 90, 14).build());
+    }
+
+    private String signature() {
+        StringBuilder b = new StringBuilder().append(settings()).append(menu.generation());
+        for (int i = BackpackLayout.FIRST_UPGRADE; i < BackpackLayout.SIZE; i++) {
+            b.append(menu.slots.get(i).getItem().getItem());
+        }
+        return b.toString();
+    }
+
+    @Override
+    protected void containerTick() {
+        if (!signature().equals(seen)) {
+            rebuildWidgets();
+        }
     }
 
     @Override
@@ -96,6 +185,9 @@ public final class BackpackScreen extends AbstractContainerScreen<BackpackMenu> 
                 g.fill(sx, sy, sx + 16, sy + 16, SLOT);
             }
         }
+        int px = x + BackpackMenu.PANEL_X;
+        g.fill(px, y + 15, px + 98, y + imageHeight - 6, DARK);
+        g.fill(px + 2, y + 17, px + 96, y + 70, GLASS);
     }
 
     @Override
@@ -112,6 +204,42 @@ public final class BackpackScreen extends AbstractContainerScreen<BackpackMenu> 
             }
         }
         Component info = Component.translatable("backpack.mechanica.info", used, BackpackLayout.SIZE, String.format(java.util.Locale.ROOT, "%.1f", kg));
-        g.drawString(font, info, imageWidth - 8 - font.width(info), titleLabelY, BRASS, false);
+        g.drawString(font, info, BackpackMenu.PANEL_X - 8 - font.width(info), titleLabelY, BRASS, false);
+        panel(g);
+    }
+
+    /** O painel eletrico: carga, consumo, sobrecarga, auxiliar e os rotulos dos controles. */
+    private void panel(GuiGraphics g) {
+        int x = BackpackMenu.PANEL_X + 5;
+        int y = 20;
+        if (menu.generation().level() < 2) {
+            for (var line : font.split(t("no_electric"), 88)) {
+                g.drawString(font, line, x, y, 0xFF7F948C, false);
+                y += 10;
+            }
+            return;
+        }
+        BackpackCodecs.Status st = status();
+        g.drawString(font, t("energy"), x, y, TEXT, false);
+        double frac = st.capacity() <= 0.0F ? 0.0 : st.charge() / st.capacity();
+        g.fill(x, y + 11, x + 88, y + 16, 0xFF1E3130);
+        g.fill(x, y + 11, x + (int) (88 * frac), y + 16, frac > 0.2 ? GOOD : BAD);
+        g.drawString(font, st.capacity() <= 0.0F ? t("no_battery") : Component.literal(Math.round(frac * 100) + "% · " + kj(st.charge())), x, y + 19, st.capacity() <= 0.0F ? BAD : TEXT, false);
+        g.drawString(font, st.overload() ? t("overload") : t("watts", String.format(java.util.Locale.ROOT, "%.0f", st.watts())), x, y + 29, st.overload() ? BAD : BRASS, false);
+        if (st.auxCapacity() > 0.0F) {
+            g.drawString(font, t("aux", Math.round(100.0 * st.auxCharge() / st.auxCapacity())), x, y + 39, 0xFF7F948C, false);
+        }
+        BackpackSettings s = settings();
+        boolean lampOn = (st.onMask() & BackpackLoad.LANTERN.bit()) != 0;
+        boolean magOn = (st.onMask() & BackpackLoad.MAGNET.bit()) != 0;
+        g.drawString(font, t("lantern", lampOn ? "●" : "○"), x - 1, 74, lampOn ? GOOD : TEXT, false);
+        g.drawString(font, t("magnet", magOn ? "●" : "○"), x - 1, 102, magOn ? GOOD : TEXT, false);
+        Component r = t("radius", s.magnetRadius());
+        g.drawString(font, r, x + 45 - font.width(r) / 2, 131, TEXT, false);
+        g.drawString(font, t("priority"), x - 1, 146, TEXT, false);
+    }
+
+    private static String kj(float j) {
+        return j >= 1.0e6F ? String.format(java.util.Locale.ROOT, "%.2f MJ", j / 1.0e6F) : Math.round(j / 1000.0F) + " kJ";
     }
 }

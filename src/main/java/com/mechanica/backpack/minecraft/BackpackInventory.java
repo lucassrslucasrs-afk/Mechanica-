@@ -27,6 +27,10 @@ public final class BackpackInventory extends SimpleContainer {
         }
     }
 
+    public ItemStack holder() {
+        return holder;
+    }
+
     public BackpackData data() {
         return opened;
     }

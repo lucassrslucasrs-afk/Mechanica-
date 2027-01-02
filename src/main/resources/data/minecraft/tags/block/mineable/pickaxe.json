@@ -344,6 +344,8 @@
     "mechanica:high_voltage_cable",
     "mechanica:armored_cable",
     "mechanica:signal_cable",
-    "mechanica:backpack_station"
+    "mechanica:backpack_station",
+    "mechanica:backpack_charger",
+    "mechanica:backpack_light"
   ]
 }

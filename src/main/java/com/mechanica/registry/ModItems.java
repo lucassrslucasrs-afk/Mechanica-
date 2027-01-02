@@ -192,6 +192,7 @@ public final class ModItems {
         REGISTER.registerSimpleBlockItem(ModBlocks.EXO_CHARGER);
         REGISTER.registerSimpleBlockItem(ModBlocks.EXO_STATION);
         REGISTER.registerSimpleBlockItem(ModBlocks.BACKPACK_STATION);
+        REGISTER.registerSimpleBlockItem(ModBlocks.BACKPACK_CHARGER);
         REGISTER.registerSimpleBlockItem(ModBlocks.STEAM_PIPE);
         REGISTER.registerSimpleBlockItem(ModBlocks.BOILER);
         REGISTER.registerSimpleBlockItem(ModBlocks.STEAM_TURBINE);

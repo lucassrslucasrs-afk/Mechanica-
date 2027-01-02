@@ -1,0 +1,29 @@
+{
+  "machine": "assembler",
+  "inputs": [
+    {
+      "item": "minecraft:glass",
+      "count": 1
+    },
+    {
+      "item": "mechanica:copper_plate",
+      "count": 2
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 1
+    },
+    {
+      "item": "mechanica:copper_wire",
+      "count": 2
+    }
+  ],
+  "outputs": [
+    {
+      "item": "mechanica:backpack_lantern",
+      "count": 1
+    }
+  ],
+  "energy_j": 30000.0,
+  "tolerance_mm": 0.2
+}

@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** Peca eletrica sem eixo: entra na rede ao carregar e sai ao ser retirada. */
-abstract class WirePartBlockEntity extends PersistentBlockEntity implements IMeasurable {
+public abstract class WirePartBlockEntity extends PersistentBlockEntity implements IMeasurable {
     private WirePart joined;
 
     protected WirePartBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
